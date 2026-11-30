@@ -6936,13 +6936,13 @@ function isoCutSVG(prof, x0, y0, S){
   if (areaP < 0) pts = pts.slice().reverse();   // anti-horário no plano (X, r): normal de fora da aresta (dx, dr) = (dr, −dx)
   pts = pts.filter((q, i) => { const n = pts[(i + 1) % pts.length]; return Math.hypot(n[0] - q[0], n[1] - q[1]) > 1e-6; });
   const P3 = (a, r, t) => [r * Math.cos(t), a, r * Math.sin(t)];
-  // usuário 30/11/2026 (5.112.0): "coloca a vista para cima" — imagem espelhada na vertical: o recorte de 1/4 fica em cima
-  const pr = ([X, Y, Z]) => [(X - Z) * c30, Y - 0.5 * (X + Z)], dep = ([X, Y, Z]) => X + Y + Z;
+  // usuário 30/11/2026: frente da peça embaixo, fundo em cima (vista de cima, normal); o 1/4 retirado fica do lado DIREITO
+  const pr = ([X, Y, Z]) => [(X - Z) * c30, 0.5 * (X + Z) - Y], dep = ([X, Y, Z]) => X + Y + Z;
   const L = [-0.3, 0.85, 0.45], Ln = Math.hypot(...L), shade = n => { const k = Math.max(0, (n[0] * L[0] + n[1] * L[1] + n[2] * L[2]) / (Math.hypot(...n) * Ln || 1)); const c = Math.round(105 + 140 * k); return `rgb(${c},${c},${c})`; };
   // arestas vivas (cantos da secção com mais de 20°): viram linhas de contorno ao redor da peça
   const sharp = pts.map((q, i) => { const a = pts[(i + pts.length - 1) % pts.length], b = pts[(i + 1) % pts.length];
     const u = [q[0] - a[0], q[1] - a[1]], v = [b[0] - q[0], b[1] - q[1]], cs = (u[0] * v[0] + u[1] * v[1]) / (Math.hypot(...u) * Math.hypot(...v) || 1); return cs < Math.cos(20 * Math.PI / 180); });
-  const t0 = Math.PI / 2, t1 = 2 * Math.PI, NT = 27, faces = [];   // 1/4 retirado: θ de 0 a 90° (o lado virado para quem olha)
+  const ra = -Math.PI / 2, rb = 0, t0 = rb, t1 = ra + 2 * Math.PI, NT = 27, faces = [];   // 1/4 retirado: θ de −90° a 0° (lado direito da vista)
   for (let i = 0; i < pts.length; i++){
     const a = pts[i], b = pts[(i + 1) % pts.length], dX = b[0] - a[0], dr = b[1] - a[1], nX = dr, nr = -dX;
     for (let j = 0; j < NT; j++){
@@ -6953,8 +6953,8 @@ function isoCutSVG(prof, x0, y0, S){
       faces.push({ Q, d: Q.reduce((s, q) => s + dep(q), 0) / 4, fill: shade(n), E });
     }
   }
-  // os dois planos do corte (θ = 0 → normal +Z; θ = 90° → normal +X), hachurados como a secção
-  for (const t of [0, Math.PI / 2]){ const Q = pts.map(([X, r]) => P3(X, r, t)); faces.push({ Q, d: Q.reduce((s, q) => s + dep(q), 0) / Q.length, sec: true }); }
+  // os dois planos do corte, hachurados como a secção — só o que fica de frente para quem olha (normal saindo para o vão)
+  for (const [t, n] of [[rb, [Math.sin(rb), 0, -Math.cos(rb)]], [ra, [-Math.sin(ra), 0, Math.cos(ra)]]]){ if (n[0] + n[1] + n[2] <= 1e-9) continue; const Q = pts.map(([X, r]) => P3(X, r, t)); faces.push({ Q, d: Q.reduce((s, q) => s + dep(q), 0) / Q.length, sec: true }); }
   faces.sort((u, v) => u.d - v.d);
   // escala: cabe no quadrado
   const all = faces.flatMap(f => f.Q.map(pr)), u0 = Math.min(...all.map(q => q[0])), u1 = Math.max(...all.map(q => q[0])), v0 = Math.min(...all.map(q => q[1])), v1 = Math.max(...all.map(q => q[1]));

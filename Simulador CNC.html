@@ -6834,7 +6834,7 @@ function drawingSVGCore(p){ // PSE 120 (usuário 16/11/2026): UM desenho só par
   const nb = PT ? 832 : 511, nY = p.tolG ? nb - 15 : nb - 3;
   g += `<text x="30" y="${nY}" class="n" ${PT ? 'style="font-size:9px"' : ""}>${esc(notes[0])}</text>`;
   if (notes[1]) g += `<text x="30" y="${nY - 13}" class="n" style="font-weight:700${PT ? ";font-size:9px" : ""}">${esc(notes[1])}</text>`;   // 2ª linha: anel ativador (DP/DH) if (p.tolG) g += `<text x="30" y="${nb}" class="n" style="font-weight:700">${esc(p.tolG)}</text>`;
-  // 5.110.0 (usuário 30/11/2026): VISTA ISOMÉTRICA com recorte de 1/4 em todas as peças de Ø externo até 100, no maior espaço
+  // 5.111.0 (usuário 30/11/2026): VISTA ISOMÉTRICA com recorte de 1/4 em todas as peças de Ø externo até 100, no maior espaço
   // livre da folha (o layout muda de perfil para perfil). p.isoPropria = o desenho já traz a sua (BUCHA 35824).
   if (p.dext > 0 && p.dext <= ISO_DMAX && !p.isoPropria) try { g += isoAutoSVG(prof, W, H, nY - 26, g); } catch(e){}
 
@@ -6922,7 +6922,7 @@ ${t}
 }
 // v5.55.0 (usuário 16/11/2026): marca d'água — logo Parts Seals repetido (reto, fileiras alternadas), 15% de opacidade,
 // atrás das vistas e cotas, dentro da moldura e acima do carimbo (testado na impressão: 7% quase não aparecia)
-// ---------- VISTA ISOMÉTRICA (5.110.0, usuário 30/11/2026: "gostei desta vista isométrica — usar em peças com Ø até 100") ----------
+// ---------- VISTA ISOMÉTRICA (5.111.0, usuário 30/11/2026: "gostei desta vista isométrica — usar em peças com Ø até 100") ----------
 const ISO_DMAX = 100;
 // peça de revolução vista em isométrica com 1/4 cortado (mostra a secção nos dois planos do corte, hachurada).
 // prof = meia secção [z, r] (z de 0 = face da frente a −h). Desenha no quadrado (x0, y0, lado S).

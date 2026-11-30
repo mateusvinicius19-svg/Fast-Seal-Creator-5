@@ -6,6 +6,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.112.2 — Isométrica: corte virado para a frente, vista mais de cima (30/11/2026)
+- Usuário: "deixa a parte em corte para frente". O 1/4 retirado voltou para a frente (θ 0 a 90°, as duas faces do corte hachuradas à vista), frente da peça embaixo e fundo em cima, olhando a 50° de cima (era 35°) para a face de cima e o corte aparecerem bem. Programas não mudaram (38 perfis).
+
 ## 5.112.1 — Isométrica: frente embaixo, fundo em cima, recorte à direita (30/11/2026)
 - Usuário: "desce a parte frontal dela, deixa a parte do fundo para cima". Tirado o espelhamento da 5.112.0 (vista de cima, normal) e o 1/4 retirado passou para o lado DIREITO (θ −90° a 0°): a peça não vira um C aberto para baixo e a secção hachurada aparece na ponta de cima do corte. Programas não mudaram (38 perfis).
 

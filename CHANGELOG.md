@@ -6,6 +6,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.112.7 — PSH 110: gravar só a base ou só a tampa (30/11/2026)
+- Usuário (046587): "por que não salvou o B?". O 💾 Salvar do conjunto gravou a intermediária e a base, e a tampa falhou (W: sem resposta na hora; o motivo ficou só na mensagem). Agora: cada peça A/B tenta mais uma vez se falhar; a mensagem diz qual peça não foi salva; e com BASE ou TAMPA escolhida em "Peça do conjunto" o 💾 Salvar grava SÓ essa peça (sugere o número da intermediária + A/B, sem pedido ARGUS). Com INTERMEDIÁRIA continua gravando as 3. Programas não mudaram (38 perfis).
+
 ## 5.112.6 — PSH 110: vista isométrica do lado esquerdo (30/11/2026)
 - Usuário: "a PSH 110 joga a isométrica do lado esquerdo" / "joga para a esquerda essa". No PSH 110 a isométrica procura primeiro o espaço livre mais perto do canto de baixo à ESQUERDA (folha em pé: embaixo do corte A-A, maior; deitada: entre o corte A-A e o detalhe B). Os outros perfis continuam no canto de baixo à direita. Programas não mudaram (38 perfis).
 

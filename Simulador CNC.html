@@ -4393,7 +4393,7 @@ const DESENHOS_W = "W:\\Parts\\PartsSeals\\PROJETOS\\DESENHOS";
 async function pedidoArgus(dd, p, num, pdf, pitName){
   const el = document.querySelector("#dwgFields [data-d=cod]"), cod = String(el ? el.value : "").trim();
   if (!cod) return " · sem Cód. interno: Anexo 1 do ARGUS não pedido";
-  if (state.save110 && state.save110.num) return " · ARGUS: só a intermediária (base e tampa não vão para o Anexo)";   // 5.99.16
+  if (state.save110 && state.save110.num || p && p.tipoGen === "psh110" && psh110Piece(p) !== "M") return " · ARGUS: só a intermediária (base e tampa não vão para o Anexo)";   // 5.99.16
   if (!/^\d+$/.test(cod)) return ` · Cód. interno "${cod}" não é número: pedido ARGUS não gravado`;
   const pd = await dd.getDirectoryHandle("_PEDIDOS ARGUS", { create: true });
   const prog = String(num || "").replace(/\D/g, "");
@@ -4649,7 +4649,9 @@ async function saveProgram0(auto){
   } catch(e){ alert("Não foi possível salvar: " + e.message); }
   return false;
 }
-$("btnSave").onclick = () => $("genType").value === "psh110" && state.genParams && state.genParams.tipoGen === "psh110" ? save110Conjunto() : saveProgram(false);
+// 5.112.7 (usuário 30/11/2026, 046587: "por que não salvou o B?"): com BASE (A) ou TAMPA (B) escolhida, o 💾 Salvar grava SÓ essa peça
+// (sugere o número da intermediária salva + A/B) — para refazer a peça que faltou sem regravar o conjunto
+$("btnSave").onclick = () => $("genType").value === "psh110" && state.genParams && state.genParams.tipoGen === "psh110" && psh110Piece(state.genParams) === "M" ? save110Conjunto() : saveProgram(false);
 // 5.99.16 (usuário 25/11/2026): PSH 110 = sempre as 3 peças. Um 💾 Salvar grava a intermediária (número normal, pergunta número,
 // Cód. interno e "Quem desenhou?"), a base (número + A) e a tampa (número + B), programa + desenho de cada uma na mesma pasta;
 // pedido ARGUS só da intermediária (o item do conjunto). No fim imprime os 3 desenhos. 🖨 Imprimir os 3 reimprime depois.
@@ -4666,7 +4668,9 @@ async function save110Conjunto(){
     state.save110.num = num;
     for (const k of ["A", "B"]){
       gps[k] = gen110(k);
-      const ok = await saveProgram(false); res.push($("genMsg").textContent);
+      let ok = await saveProgram(false);
+      if (!ok && !/já existe/.test($("genMsg").textContent)) ok = await saveProgram(false);   // 5.112.7: W: lento — tenta a peça mais uma vez
+      res.push(ok ? $("genMsg").textContent : `${PSH110_PECAS[k]} ${num}${k} ${$("genMsg").textContent} → escolha "${PSH110_PECAS[k]}" em Peça do conjunto e clique em 💾 Salvar para gravar só ela`);
       if (!ok){ num = null; break; }
     }
   } finally {

@@ -6,6 +6,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.108.3 — Desenho ANEL TC (48 X 64 X 4) 42969 em Teflon puro (30/11/2026)
+- `Programas avulsos/ANEL TC (48 X 64 X 4) 42969/`: desenho (cód. interno 42875, programa 42969) feito do STL — alma de 1,5 com dois lóbulos R1,25; gravado no W:. O `042969.PIT` que já existia é de outra peça (Ø35,8 x Ø50,5) e não foi mexido; sem pedido ARGUS. O Simulador não mudou.
+
 ## 5.108.2 — VEDADOR 46569: pré-desbaste do canal em V com a T7D7 (30/11/2026)
 - Usuário: "preciso que seja feito o pré-desbaste do canal com a T7D7, estende em 45 graus". No 046569 a T7D7 (contorno e acabamento) segue os dois chanfros 0,2 do canal a 45° até se encontrarem (V em Z −8,35, Ø14,7 teórico, 0,3 acima do fundo); o bedame T8D8 só mergulha reto nas duas paredes (Z −7,4 e −8,3) até o Ø14,1. 046569.PIT e 46569.txt regravados no W:; desenho igual. O Simulador não mudou.
 

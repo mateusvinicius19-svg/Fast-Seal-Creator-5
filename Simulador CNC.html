@@ -3311,7 +3311,9 @@ GEN.psg103 = {
       lv.forEach((x, k) => rb.push("G0 X" + g3(x), "G1 Z" + g3(-(hR - 0.2)) + (k ? "" : " F" + gF(p.fInt)), "G1 X" + g3(x - 1), "G0 Z" + g3(p.zAp)));
       L.splice(j, 0, ...(rb.length ? ["; (DESBASTE DO REBAIXO)", ...rb] : []), "G0 X" + g3(dR) + " ;(INTERNO NO REBAIXO)");
     }
-    return L;
+    // 5.112.5 (usuário 30/11/2026, PSG 103 7,7x18x5,9 PU: "aqui colocou a ferramenta T4D4 e está errado"): PU → externo T2D2, interno
+    // T4D14 (< 11) / T1D45 (11 a 40) / T2D12 (≥ 40), corte faca T5D5; NBR/Viton → corte T5D5 — mesma regra do PSG 104 (1 peça por ciclo)
+    return arrPuTools(L, q, false);
   },
   check(p){
     const a = psgAcr(p), q = Object.assign({}, p, { tipoGen: "psa108", soPSA108: false, psaSugOld: true, zCont: false, n: 1, dint: p.dint + a, dext: p.dext + a }), m = [];

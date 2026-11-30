@@ -6,6 +6,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.107.2 — Ciclo arruelas SEM CHANFRO volta a gravar o desenho (30/11/2026)
+- Usuário: "não está salvando os desenhos neste perfil". Desde a 5.98.11 o ciclo de várias peças não grava desenho (vale o do programa de 1 peça) — mas o SEM CHANFRO não tem programa de 1 peça antes. Agora ele salva como um programa normal: pergunta "Quem desenhou?", grava o PDF em DESENHOS\PSA 108 e imprime; o nome continua "… CICLO N PÇ". Também não pega mais o número de outro programa com as mesmas medidas sem perguntar (aparece o aviso "JÁ EXISTE desenho com essas medidas").
+- Só o SEM CHANFRO; PSA 108, PSE 108 e os outros ciclos continuam sem gravar o desenho de novo. Teste dos 38 perfis: nenhum programa mudou.
+
 ## 5.107.1 — Ciclos de várias peças com a faca: intervalo (G92) 0,4 (30/11/2026)
 - Usuário: "para os ciclos de várias peças corte com a faca na repetição precisamos diminuir o intervalo". O G92 padrão do Ciclo arruelas várias peças SEM CHANFRO e do PSA 108 SEM PERDA passa de 1,1 para 0,4. Digitado no campo continua valendo; o 1,1 antigo guardado na memória do perfil não volta.
 - Teste dos 38 perfis: todos geram; só esses dois mudaram, e só na linha do G92. Ciclos com bedame (PSA 108, Ciclo com chanfro...) iguais.

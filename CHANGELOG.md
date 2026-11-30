@@ -6,6 +6,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.113.2 — PSO 109: raio com 3 casas (30/11/2026)
+- Usuário: "no raio preciso que coloque até 3 casas depois da vírgula neste perfil". O R do G3 (externo) e do G2 (interno) sai com até 3 casas, como o X e o Z (secção 3,53: R1.76 → R1.765). Só o PSO 109 mudou (38 perfis geram).
+
 ## 5.113.1 — Ordem externo / interno: pouco sobremetal PRIMEIRO (30/11/2026)
 - Usuário: "pouco sobremetal primeiro". No Automático o lado com menos de 2 mm de sobremetal no Ø vem primeiro: interno < 2 (e externo ≥ 2) → interno antes do externo; externo < 2 já é a ordem normal. Com os valores padrão: PSR 101 volta ao normal (externo primeiro) e o DPR (bucha 86 para Ø87 = 1 mm no interno) passa a fazer o interno primeiro. 38 perfis geram.
 

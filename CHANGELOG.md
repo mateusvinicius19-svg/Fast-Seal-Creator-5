@@ -6,6 +6,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.113.3 — PSH 110: bucha da base/tampa separada da intermediária (30/11/2026)
+- Usuário: "está selecionando o mesmo material para todas as peças; a medida do PU é diferente do POM". O PSH 110 tinha um par só de bucha para as 3 peças. Agora: "Bucha da intermediária Ø int./ext." (material da intermediária) e "Bucha da base e da tampa Ø int./ext." (material da base/tampa), cada uma com vazio = automática. Linha ;MATERIAL / TUBE, nome do arquivo (ex.: "… B (TAMPA) 40X66") e histórico usam a bucha da peça. Nenhum programa padrão mudou (38 perfis).
+
 ## 5.113.2 — PSO 109: raio com 3 casas (30/11/2026)
 - Usuário: "no raio preciso que coloque até 3 casas depois da vírgula neste perfil". O R do G3 (externo) e do G2 (interno) sai com até 3 casas, como o X e o Z (secção 3,53: R1.76 → R1.765). Só o PSO 109 mudou (38 perfis geram).
 

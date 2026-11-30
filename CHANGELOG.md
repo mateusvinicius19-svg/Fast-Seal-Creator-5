@@ -6,6 +6,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.112.5 — PSG 103 em PU: ferramentas do PU (30/11/2026)
+- Usuário (PSG 103 7,7 x 18 x 5,9 PU): "aqui colocou a ferramenta T4D4 e está errado". O PSG 103 não passava pela regra do PU (o PSG 104 já passava, 5.99.32): agora PU → externo T2D2, interno T4D14 (< 11) / T1D45 (11 a 40) / T2D12 (≥ 40), corte faca T5D5; NBR/Viton → corte T5D5. Neste item: T2D2 / T4D14 / T5D5 (era T7D7 / T4D4 / T8D8). Outros materiais e perfis sem mudança (38 perfis).
+
 ## 5.112.4 — PSH 110: bico da base encaixa no entalhe da 1ª intermediária (30/11/2026)
 - Usuário (PSH 110 Ø70 x 97 x 34, 2 intermediárias): "esse item está com um espaço em uma das peças". O ombro da base (Ø D − 0,15·S) fica abaixo da boca do entalhe da intermediária, então não encosta na face: o bico entra até os flancos de 45° encostarem (dM − a = 4,81 aqui, era 4,05). Sem a folga de 0,76 nos flancos e o conjunto volta a fechar H exato; a altura de cada peça sobe um pouco (11,72 → 11,91 neste item). Só o PSH 110 mudou (38 perfis geram).
 

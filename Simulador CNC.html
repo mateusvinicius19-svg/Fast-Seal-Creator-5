@@ -2347,7 +2347,7 @@ function saveForm(){
 // 5.99.0 (usuário 25/11/2026): cada perfil lembra as configurações do ÚLTIMO item salvo dele (💾 Salvar) e, ao escolher o perfil
 // de novo, o formulário abre com elas (não com o padrão). Não voltam: tolerâncias do desenho (começam no padrão, como no F5) e a
 // bucha digitada (é da medida daquele item). PSE 108 (DP) e Arruela ISO são o mesmo gerador: chaves separadas.
-const PROF_MEM_SKIP = new Set(["bi", "bo", "ordIE"]);
+const PROF_MEM_SKIP = new Set(["bi", "bo", "biF", "boF", "ordIE"]);
 function profMemKey(){ const t = $("genType").value, tp = document.querySelector("#genBox [data-k=tipoP]"); return t === "iso" && tp && tp.value === "dp" ? "dp" : t; }
 function profMemSave(){ try { const vals = {}; document.querySelectorAll("#genBox input[data-k], #genBox select[data-k]").forEach(el => vals[el.dataset.k] = el.value);
   localStorage.setItem("ps_prof_" + profMemKey(), JSON.stringify(vals)); } catch(e){} }
@@ -2448,6 +2448,7 @@ function generate(fromInput){
 function generateCore(fromInput){
   if (state.tolResetPending && fromInput){ state.tolResetPending = false; resetTolDefaults(); }   // mexeu na peça depois de salvar = item novo
   const type = $("genType").value, g = GEN[type], p = readParams();
+  if (type === "psh110" && psh110Piece(p) !== "M"){ p.bi = p.biF ?? ""; p.bo = p.boF ?? ""; }   // 5.113.3: base / tampa com a bucha delas
   p.tipoGen = type === "psa108f" ? "psa108" : type; if (isPSG(type)) p.angE = psgAngE(p); if (type === "lip"){ lipFill(p); p.dext = p.dint + 2 * p.sec; } if (type === "dpr"){ lipFill(p); p.dint = p.dext - 2 * p.sec; } if (type === "pso"){ p.dext = p.dint + 2 * p.sec; p.h = p.sec; }
   // v5.50.2 (usuário 16/11/2026, 2º perfil com "Preencha" num campo opcional): campo cujo texto diz "vazio = …" é opcional sozinho
   // (não depende de lembrar do OPT_KEYS). Faltando um obrigatório, a faixa do topo diz qual campo e que o programa NÃO foi gerado.
@@ -3672,7 +3673,11 @@ GEN.psh110 = {
   name: "PSH 110 (chevron)",
   main: [["peca","Peça do conjunto","M"],["dint","Ø haste (mm)",50],["dext","Ø alojamento (mm)",65],["h","Altura (mm)",35],["nm","Quantidade de intermediárias",5],
          ["matM","Material da intermediária","PU"],["matF","Material da base e da tampa","NYLON"],["rpt","Nº de repetições RPT (vazio = intermediária: quantidade − 1; base/tampa: 0)",""],
-         ["bi","Bucha Ø interno (vazio = automática)",""],["bo","Bucha Ø externo (vazio = automática)",""],["um1","Teflon: externo e interno em 1 passe só","N"]],
+         ["bi","Bucha da intermediária Ø interno (vazio = automática)",""],["bo","Bucha da intermediária Ø externo (vazio = automática)",""],
+         // 5.113.3 (usuário 30/11/2026: "está selecionando o mesmo material para todas as peças; a medida do PU é diferente do POM"):
+         // bucha própria da base e da tampa (material da base/tampa) — no generateCore vira o bi/bo quando a peça é A ou B
+         ["biF","Bucha da base e da tampa Ø interno (vazio = automática)",""],["boF","Bucha da base e da tampa Ø externo (vazio = automática)",""],
+         ["um1","Teflon: externo e interno em 1 passe só","N"]],
   params: [["apR","Desbaste: quanto tirar por passada (no raio, mm)",3],["alR","Sobremetal deixado para o acabamento (no raio, mm)",1.5],["rn","Raio da ponta das ferramentas (mm)",0.4],["S","Rotação S (vazio = tabela pelo Ø ext.)",""],["pM","Paralelo atrás da intermediária (largura, vazio = 0,25 × secção; 0 = ponta viva)",""],["pZ","Intermediária: reta em Z no fim do externo/interno (vazio = 0,6)",""]],
   build(p){
     const g = psh110Geom(p), C = psh110Contours(p), k = C.k, L = g.L, f3 = v => fx(v, 3), r = Number(p.rn) > 0 ? Number(p.rn) : 0.4;

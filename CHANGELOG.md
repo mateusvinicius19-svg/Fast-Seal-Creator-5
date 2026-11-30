@@ -6,6 +6,16 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.107.0 — PSH 138 (DHR) com as regras do PSE 108 (DP), invertidas (30/11/2026)
+- Usuário: "o PSH 124 (DHR) é o PSE 108 invertido, quero as mesmas regras". O PSH 138 (DHR) agora usa o mesmo ciclo do PSE 108 (função `isoCycle`), com os chanfros grandes no interno e o pequeno no externo:
+  - Ø INTERNO (haste) → Secção → Altura; o Ø externo é calculado (Ø int + 2 × secção).
+  - Altura e chanfros vazios = recomendados pela tabela do PSE 108 pela secção (chanfro externo do DP → chanfros internos frente/trás do DHR, ainda a 30° com o eixo; chanfro interno do DP → chanfro externo do DHR). Digitado vale; ao digitar Ø interno ou secção os chanfros voltam ao recomendado.
+  - Peças por ciclo (1 a 10) e espessura do bedame, como o PSE 108 (2+ peças = bedame, com o alerta de PU/NBR/Viton).
+  - Material (padrão PU) com as ferramentas da regra das gaxetas (PU: T2D2 / interno pelo Ø / faca T5D5), linha ;MATERIAL e Celeron como no DP.
+  - Bucha (automática no PU e Teflon) com faceamento e desbaste externo/interno, como no DP.
+  - Tolerância padrão dos Ø pelo tamanho (0,2 a 0,8), para MENOS (o DP é para mais); altura 0/−0,1.
+- O programa padrão do DHR mudou (agora PU, bucha e altura pela tabela). PSE 108 e Arruela ISO: programas iguais (conferido 1 e 3 peças em PU, NBR, PTFE, POM e Celeron, e com chanfros diferentes). Teste dos 38 perfis: todos geram, só o DHR mudou.
+
 ## 5.106.0 — DH PSH 129: chanfro externo padrão pela secção (27/11/2026)
 - Usuário: secção 2,65 (altura 4) → chanfro externo 0,3; secção 3,5 (altura 6) → 0,5. O campo "Chanfro externo 45°" agora é vazio = padrão: 0,3 até a secção 2,65 e 0,5 acima (antes fixo em 0,5). Digitado vale.
 - O chanfro não volta da memória do perfil (fica sempre no padrão pela secção). Só o PSH 129 (PSE 125 igual).

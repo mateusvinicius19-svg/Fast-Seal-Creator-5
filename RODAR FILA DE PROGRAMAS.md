@@ -13,6 +13,37 @@ Hoje o Simulador grava o pedido na fila, mas ninguém aplica no ARGUS. A mensage
 
 ---
 
+## 0. MUDANÇA v5.108.0 (30/11/2026) — gravar ao menos o programa
+
+**Pedido do usuário:** "preciso que ao menos o programa seja salvo". Na fila de 30/11 havia 85 pedidos parados em
+`conflito`/`erro`, a maioria por causa do **Anexo 1** (PDF) — e por isso o **Código do programa** também não era gravado.
+
+**Regra nova** (escolhida pelo usuário):
+
+| Situação do pedido | O que gravar |
+|---|---|
+| Tudo certo | Anexo 1 + Código do programa (como antes) → `feito` |
+| Problema **só no Anexo 1** — PDF não existe, o item já tem **outro** Anexo 1, o **perfil ou as medidas do PDF não batem** com o item — **e o item está sem programa** | Grava **só o Código do programa**. O pedido fica na fila como `conflito`/`erro` com `programaGravado` (data) e o motivo termina com "programa NNNNN JA GRAVADO; falta so o Anexo 1" |
+| Problema só no Anexo 1 e o item **já tem o mesmo** programa | Não grava nada; motivo diz "falta so o Anexo 1" |
+| O item já tem **OUTRO** programa | Como antes: não grava nada, espera "Confirmar troca" |
+| O `.PIT` / arquivo Fagor não existe | Como antes: `erro`, não grava nada |
+
+Depois, "Confirmar troca" (`reprocessar(nome, true)`) grava o Anexo 1 também e o pedido vai para `feitos\`.
+
+**O que mudar no Kuru:**
+1. Copiar de novo o `filaPedidosArgus.js` inteiro e rodar `node teste-fila.js` (tem que dar **TESTE OK**; o teste 7 confere a regra nova).
+2. `gravarItem` do adaptador (4.2) tem que aceitar **só `{ programa }`** sem apagar o Anexo 1 atual (exemplo atualizado no 4.2).
+3. **Se o Kuru tem conferências próprias** do PDF (as mensagens "O perfil do PDF não corresponde ao modelo do item no Argus",
+   "As medidas do PDF não correspondem…", "O cadastro já tem outro valor em: Anexo 1"): elas valem **só para o Anexo 1**.
+   Com o item sem programa (ou com o mesmo), grave o Código do programa do mesmo jeito e deixe o pedido para revisar o Anexo 1.
+   Continuam barrando o programa: item com **outro** programa, "Há mais de um pedido compatível", "Há mais de um programa com
+   esse número no Argus", "vínculo atual incompleto" e arquivo Fagor/.PIT que não existe.
+4. Na tela "Pedidos do Simulador", mostrar "programa já gravado" nos pedidos com `programaGravado`.
+5. Os pedidos que já estão parados em `conflito`/`erro` só voltam com **Reprocessar** (sem confirmar): assim eles passam pela
+   regra nova e gravam o programa.
+
+---
+
 ## 1. Resumo da implementação segura
 
 | Regra | Por quê |
@@ -109,9 +140,10 @@ const argusAdaptador = {
     if (!cad) return null;
     return { anexo1: cad.ANEXO1 || '', programa: cad.CODIGO_PROGRAMA || '' };
   },
-  // grava SO estes campos; campos.programa so vem quando o pedido tem programa
+  // grava SO os campos que vierem: { anexo1, programa }, { anexo1 } ou (v5.108.0) SO { programa }
   async gravarItem(item, campos) {
-    const alt = { ANEXO1: campos.anexo1 };
+    const alt = {};
+    if (campos.anexo1) alt.ANEXO1 = campos.anexo1;   // v5.108.0: pode vir sem anexo1 -> NAO apagar o Anexo 1 atual
     if (campos.programa) alt.CODIGO_PROGRAMA = campos.programa;
     await kuruArgus.salvarItemCatalogo(item, alt);              // <- mesma rotina do F9 Salvar no ARGUS
   }

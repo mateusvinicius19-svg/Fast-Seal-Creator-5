@@ -74,6 +74,25 @@ const { criarFila } = require('./filaPedidosArgus.js');
   assert.strictEqual(r['7_046300.json'], 'feito');
   assert.strictEqual(db['7'].programa, '46300');
   assert.strictEqual(r['8_046300.json'], 'erro');
+  // 7) v5.108.0: problema so no Anexo 1 -> grava ao menos o programa (item sem programa); item com OUTRO programa nao muda
+  db['9'] = { anexo1: 'outro.pdf' }; db['10'] = {}; db['11'] = { anexo1: 'outro.pdf', programa: '25650' };
+  ped('9_046198.json', { item: '9', programa: '046198', anexo1: pdf });                              // ja tem outro Anexo 1
+  ped('10_046198.json', { item: '10', programa: '046198', anexo1: path.join(raiz, 'nao.pdf') });     // PDF nao existe
+  ped('11_046198.json', { item: '11', programa: '046198', anexo1: pdf });                             // outro Anexo 1 e outro programa
+  r = res(await f.varrer());
+  assert.strictEqual(r['9_046198.json'], 'conflito');
+  assert.deepStrictEqual(db['9'], { anexo1: 'outro.pdf', programa: '46198' });
+  assert.strictEqual(r['10_046198.json'], 'erro');
+  assert.deepStrictEqual(db['10'], { programa: '46198' });
+  assert.strictEqual(r['11_046198.json'], 'conflito');
+  assert.deepStrictEqual(db['11'], { anexo1: 'outro.pdf', programa: '25650' });
+  const j9 = JSON.parse(fs.readFileSync(path.join(q, '9_046198.json'), 'utf8'));
+  assert.ok(j9.programaGravado && /JA GRAVADO/.test(j9.erro));
+  // ... e depois "Confirmar troca" grava o Anexo 1 tambem
+  f.reprocessar('9_046198.json', true); velho(path.join(q, '9_046198.json'));
+  r = res(await f.varrer());
+  assert.strictEqual(r['9_046198.json'], 'feito');
+  assert.deepStrictEqual(db['9'], { anexo1: pdf, programa: '46198' });
   fs.rmSync(raiz, { recursive: true, force: true });
   console.log('TESTE OK');
 })().catch(e => { console.error('TESTE FALHOU:', e.message); process.exit(1); });

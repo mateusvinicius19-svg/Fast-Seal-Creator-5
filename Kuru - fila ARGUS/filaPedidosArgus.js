@@ -89,12 +89,14 @@ function criarFila(opcoes) {
     if (c.pit && !fs.existsSync(c.pit)) return { erro: 'programa nao existe: ' + c.pit };
     return { ped: c.ped, prog: c.prog };
   }
+  // v5.108.0: PDF que nao existe nao barra mais o programa -> devolve { ped, prog, erroAnexo } (o programa ainda pode ser gravado)
   async function conferirA(ped) {
     const c = conferirBase(ped);
     if (c.erro) return c;
-    if (!(await existe(c.ped.anexo1))) return { erro: 'PDF do anexo1 nao existe: ' + c.ped.anexo1 };
     if (c.pit && !(await existe(c.pit))) return { erro: 'programa nao existe: ' + c.pit };
-    return { ped: c.ped, prog: c.prog };
+    const erroAnexo = (await existe(c.ped.anexo1)) ? '' : 'PDF do anexo1 nao existe: ' + c.ped.anexo1;
+    if (erroAnexo && !c.prog) return { erro: erroAnexo };
+    return { ped: c.ped, prog: c.prog, erroAnexo: erroAnexo };
   }
 
   // Um pedido. Devolve 'feito' | 'simulado' | 'conflito' | 'erro' | 'ocupado' | 'ignorado'.
@@ -119,8 +121,31 @@ function criarFila(opcoes) {
       const anexoAtual = String(atual.anexo1 || '').trim();
       const progAtual = semZero(atual.programa);
       const conflitos = [];
-      if (anexoAtual && anexoAtual.toLowerCase() !== ped.anexo1.trim().toLowerCase()) conflitos.push('Anexo 1 atual: ' + anexoAtual);
-      if (prog && progAtual && progAtual !== prog) conflitos.push('programa atual: ' + progAtual);
+      const conflitoAnexo = !!(anexoAtual && anexoAtual.toLowerCase() !== ped.anexo1.trim().toLowerCase());
+      const conflitoProg = !!(prog && progAtual && progAtual !== prog);
+      if (conflitoAnexo) conflitos.push('Anexo 1 atual: ' + anexoAtual);
+      if (conflitoProg) conflitos.push('programa atual: ' + progAtual);
+      // v5.108.0 (usuario 30/11/2026: "preciso que ao menos o programa seja salvo"): problema SO no Anexo 1 (PDF nao existe,
+      // ou o item ja tem outro Anexo 1) e o item sem programa (ou com o mesmo) -> grava so o Codigo do programa e o pedido
+      // continua na fila (erro / conflito) para revisar o Anexo 1. Item com OUTRO programa: continua pedindo confirmacao.
+      const soAnexo = (c.erroAnexo || (conflitoAnexo && !bruto.confirmado)) && !(conflitoProg && !bruto.confirmado);
+      if (soAnexo && prog) {
+        const st = c.erroAnexo ? 'erro' : 'conflito', motivo = c.erroAnexo || conflitos.join('; ');
+        if (progAtual === prog) {
+          return await marcar(arq, Object.assign(bruto, { status: st, atual: { anexo1: anexoAtual, programa: progAtual }, erro: motivo + ' (o item ja tem o programa ' + prog + '; falta so o Anexo 1)' }));
+        }
+        if (cfg.simular) { log('[SIMULAR] gravaria so o programa no item ' + ped.item + ': ' + prog + ' (' + motivo + ')'); return 'simulado'; }
+        await argus.gravarItem(ped.item, { programa: prog });
+        const dep = await argus.lerItem(ped.item);
+        if (!dep || semZero(dep.programa) !== prog) {
+          return await marcar(arq, Object.assign(bruto, { status: 'erro', erro: motivo + '; tentou gravar so o programa, mas a releitura do ARGUS nao confere' }));
+        }
+        if (typeof cfg.auditoria === 'function') {
+          try { cfg.auditoria({ item: ped.item, antes: { anexo1: anexoAtual, programa: progAtual }, depois: { programa: prog }, em: agora() }); } catch (e) { log('auditoria: ' + e.message); }
+        }
+        return await marcar(arq, Object.assign(bruto, { status: st, programaGravado: agora(), atual: { anexo1: anexoAtual, programa: prog }, erro: motivo + ' (programa ' + prog + ' JA GRAVADO; falta so o Anexo 1)' }));
+      }
+      if (c.erroAnexo) return await marcar(arq, Object.assign(bruto, { status: 'erro', erro: c.erroAnexo }));
       if (conflitos.length && !bruto.confirmado) {
         return await marcar(arq, Object.assign(bruto, { status: 'conflito', atual: { anexo1: anexoAtual, programa: progAtual }, erro: conflitos.join('; ') }));
       }

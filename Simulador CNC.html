@@ -4418,9 +4418,12 @@ async function progArquivo(prog, pitName){
 }
 // próximo número livre: a pasta tem ~50 mil arquivos (listar tudo pela rede demora), então parte do último número
 // conhecido e só confere se NNNNNN.PIT já existe, avançando até achar um livre
-const PROG_SEED = 46007;   // último programa visto no Programas_CNC (06/11/2026)
+// usuário 30/11/2026 ("preciso preencher essa lacuna de programas"): o número novo é o PRIMEIRO LIVRE depois de PROG_SEED, não o
+// seguinte ao maior já gravado — a sequência pulou de 046586 para 046670 (046587–046669 vazios) e agora esse buraco é preenchido.
+// Depois dele segue pelos vagos (046671, 046715, 046724…). ps_lastProg continua gravado, mas não manda mais no começo da busca.
+const PROG_SEED = 46586;
 async function nextFreeProg(dir){
-  let n = PROG_SEED; try { n = Math.max(n, +localStorage.getItem("ps_lastProg") || 0); } catch(e){}
+  let n = PROG_SEED;
   // pelo servidor: a lista da pasta vem de uma vez, então também conta "046140 CICLO 5 PÇ.PIT", "037512 53X91.PIT" etc.
   // v5.85.0: pelo servidor, primeiro só os milhares de n+1 e n+1000 ("046*" e "047*"): cobre os próximos 1000 números sem listar os ~50 mil
   if (SRV) try { const used = new Set(), mil = k => String(k).padStart(6, "0").slice(0, 3);

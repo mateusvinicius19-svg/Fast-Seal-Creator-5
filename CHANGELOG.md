@@ -6,6 +6,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.112.3 — Número do programa: preencher a lacuna 046587–046669 (30/11/2026)
+- Usuário: "preciso preencher essa lacuna de programas" (a sequência pulou de 046586 para 046670). `nextFreeProg` (Simulador) e `gerar.ps1` (lote) passam a dar o PRIMEIRO número livre a partir de 046587 (não mais o seguinte ao maior gravado); depois do buraco seguem pelos vagos (046671, …). O lote conta como ocupado .PIT, MCS 500 e Para conferir. Programas não mudaram (38 perfis).
+
 ## 5.112.2 — Isométrica: corte virado para a frente, vista mais de cima (30/11/2026)
 - Usuário: "deixa a parte em corte para frente". O 1/4 retirado voltou para a frente (θ 0 a 90°, as duas faces do corte hachuradas à vista), frente da peça embaixo e fundo em cima, olhando a 50° de cima (era 35°) para a face de cima e o corte aparecerem bem. Programas não mudaram (38 perfis).
 

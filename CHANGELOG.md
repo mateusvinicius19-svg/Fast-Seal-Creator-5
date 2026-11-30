@@ -6,6 +6,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.108.1 — Programa e desenho VEDADOR (8.1 X 17 X 16.6) 46569 em POM (30/11/2026)
+- `Programas avulsos/VEDADOR (8.1 X 17 X 16.6) 46569/`: programa 046569 (POM, bucha Ø5 x Ø25: T3D3 face, T7D7 externo, T2D10 interno com o rebaixo Ø12,7 x 3,7, T8D8 canal Ø14,1 x 1,9 com chanfros 0,2 e corte) e desenho (cód. interno 46480) feitos do STL; gravados no W: com o pedido ARGUS 46480_046569. Z0 = face do rebaixo. O Simulador não mudou.
+
 ## 5.108.0 — Fila ARGUS: grava ao menos o programa (30/11/2026)
 - Usuário: "preciso que ao menos o programa seja salvo". Na fila `_PEDIDOS ARGUS` havia 130 pedidos parados (85 em conflito/erro, a maioria por causa do Anexo 1), e nesses o Código do programa também não ia para o ARGUS.
 - `Kuru - fila ARGUS/filaPedidosArgus.js`: problema SÓ no Anexo 1 (PDF não existe ou o item já tem outro Anexo 1) e o item sem programa → grava só o Código do programa; o pedido fica na fila com `programaGravado` para revisar o Anexo 1. Item com OUTRO programa continua esperando "Confirmar troca"; .PIT que não existe continua erro. `teste-fila.js` ganhou o teste 7.

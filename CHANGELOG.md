@@ -6,6 +6,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.110.0 — Vista isométrica nos desenhos (Ø externo até 100) (30/11/2026)
+- Usuário gostou da isométrica da BUCHA 35824 e pediu em todos os desenhos de peças com Ø externo até 100, com recorte de 1/4. `isoCutSVG`: peça deitada (face da frente em cima), feita a partir da secção (`profileOf`), 1/4 retirado na frente com os dois planos do corte hachurados, sombreado e arestas vivas. `isoAutoSVG`: mede o que já foi desenhado e põe a vista no maior espaço livre acima das notas (molduras das gaxetas contam só pela borda); sem espaço de 80 px, fica sem. `p.isoPropria` = desenho com a isométrica própria. Vale para todos os perfis e para os avulsos do 3D; os programas não mudaram (teste: 38 perfis, nenhum programa mudou).
+
+## 5.110.0 — PSR 211: ângulo do raspador automático entre 75° e 65° (30/11/2026)
+- Usuário: "corpo muito robusto" atrás; "espessura mínima 1 mm, ângulo entre 75 e 65". O campo **Ângulo do raspador com a face** foi para o formulário principal do PSR 211 (antes escondido nos parâmetros, fixo em 65°). Vazio = automático: o maior ângulo de 75° até 65° (de 1 em 1) em que o raspador fica com pelo menos 1 mm de espessura (raio) na raiz; valor digitado vale. Peças comuns saem a 75° (raiz mais fina, ex.: 100x112,5: Ø105,06 → Ø103,87); secção fina desce sozinha (40x46: 66°).
+- Só o PSR 211 mudou: o PSR 212 continua 65° (campo nos parâmetros). Teste: 38 perfis geraram, só o psr211 mudou.
+
 ## 5.109.0 — Tabela de RPM no Simulador (30/11/2026)
 - Tela inicial: card novo **⚙️ Tabela de RPM** (também acha pela pesquisa) abre a janela com a `RPM_TABLE` — faixas do maior Ø e o G97 S de cada uma, a coluna do Celeron (metade no corte) e as regras (campo Rotação S vazio = tabela; Ø = maior entre peça e bucha; no limite vale a faixa de baixo). Só consulta: os programas gerados não mudaram (38 perfis iguais à main).
 

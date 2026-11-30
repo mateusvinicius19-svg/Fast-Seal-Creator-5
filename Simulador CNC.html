@@ -1378,16 +1378,16 @@ GEN.psh121 = Object.assign({}, GEN.psh107, { name: "PSH 121", params: GEN.psh107
 GEN.psh125 = Object.assign({}, GEN.psh117, { name: "PSH 125", params: [...GEN.psh117.params.filter(f => !["fO","fI"].includes(f[0])).map(f => [f[0], f[1].replace("PSH 117", "PSH 125"), f[2]]), ["oc","O-ring: secção (1,78 · 2,62 · 3,53 · 5,33 · 6,99 — vazio = automático)",""],["oID","O-ring: Ø interno (vazio = Ø médio − secção)",""]] });
 GEN.psr211 = Object.assign({}, GEN.psh105, { name: "PSR 211",
   main: [["dint","Diâmetro interno – haste (mm)",100],["dext","Diâmetro externo (mm)",112.5],["hb","Altura do corpo (mm)",6.5],["h","Altura total com o raspador (mm)",9.5],
-         ["rpt","Nº de repetições RPT (vazio = 0)",""],["mat","Material","PU"],["bi","Bucha Ø interno (vazio = automática)",""],["bo","Bucha Ø externo (vazio = automática)",""]],
+         ["wAng","Ângulo do raspador com a face (°) (vazio = automático: o maior entre 65° e 75° com espessura mínima de 1 mm)",""],["rpt","Nº de repetições RPT (vazio = 0)",""],["mat","Material","PU"],["bi","Bucha Ø interno (vazio = automática)",""],["bo","Bucha Ø externo (vazio = automática)",""]],
   params: [...GEN.psh105.params.map(f => f[0] === "ae" ? ["ae","Aperto externo (vazio = 1,0 como nos programas)",""] : [f[0], f[1].replace("PSH 105", "PSR 211"), f[2]]),
-           ["tL","Raspador: espessura da ponta (vazio = 0,3 × secção)",""],["wAng","Raspador: ângulo com a face (°)",65],
+           ["tL","Raspador: espessura da ponta (vazio = 0,3 × secção)",""],
            ["rampa","Raspador: rampa interna (vazio = 1,24 × altura do raspador)",""],["bed","Largura do bedame do canal de trás (desbaste externo vai até altura + isso; mínimo 2)",2]],
   build(p){ return pseFscBuild(p, psr211Geom(p)); } });
 // PSR 212 (usuário 16/11/2026): PSR 211 com degrau no externo, atrás do corpo (foto do catálogo)
 GEN.psr212 = Object.assign({}, GEN.psr211, { name: "PSR 212",
   // v5.82.1 (usuário 19/11/2026): "Comprimento do degrau" virou "Altura menor" e é a 1ª altura a preencher · v5.82.2: medida DA FACE até a parede do degrau (chave hm; Ls = corpo − hm)
-  main: [...GEN.psr211.main.slice(0, 2), ["hm","Altura menor — da face até o degrau (vazio = corpo − 0,3 × corpo)",""], ...GEN.psr211.main.slice(2, 4), ["ds","Ø do degrau externo (vazio = Ø ext. − 0,6 × secção)",""],["pt","Passes da T6D6 na parte de trás — degrau + raspador (vazio = 1)",""], ...GEN.psr211.main.slice(4)],
-  params: [...GEN.psr211.params.map(f => [f[0], f[1].replace("PSR 211", "PSR 212"), f[2]])],   // v5.73.2: sem o campo do chanfro da ponta (PSR 211 e PSR 212 sem esse chanfro)
+  main: [...GEN.psr211.main.slice(0, 2), ["hm","Altura menor — da face até o degrau (vazio = corpo − 0,3 × corpo)",""], ...GEN.psr211.main.slice(2, 4), ["ds","Ø do degrau externo (vazio = Ø ext. − 0,6 × secção)",""],["pt","Passes da T6D6 na parte de trás — degrau + raspador (vazio = 1)",""], ...GEN.psr211.main.slice(5)],   // v5.110.0: sem o ângulo automático do PSR 211
+  params: [...GEN.psr211.params.flatMap(f => f[0] === "tL" ? [[f[0], f[1], f[2]], ["wAng","Raspador: ângulo com a face (°)",65]] : [[f[0], f[1].replace("PSR 211", "PSR 212"), f[2]]])],   // v5.73.2: sem o campo do chanfro da ponta (PSR 211 e PSR 212 sem esse chanfro)
   check(p){
     const base = GEN.psr211.check(p), g = psr211Geom(p), m = [];
     if (!(g.dS < g.extCalc - 2 * g.chc - 0.2)) m.push(`Ø do degrau (${fmtN(g.dS, 2)}) tem que ficar abaixo do Ø externo do corpo (${fmtN(g.extCalc, 2)}) menos os chanfros`);
@@ -1741,7 +1741,15 @@ function psr211Geom(p){
   const Ht = Number(p.h), Hb = Number(p.hb), prot = Ht - Hb, R = x => x / 2;
   const g = pseFscGeom(Object.assign({}, p, { h: Hb, ae: opt(p.ae) ?? 1.0 }));   // aperto externo 1,0 como nos programas do Fast Seal
   const tth = opt(p.tL) ?? xround(0.3 * g.sec, 2), tipIn = g.intAp, tipOut = tipIn + 2 * tth;      // ponta do raspador: Ø int. = lábio int.; espessura 0,3 × secção
-  const wAng = Number(p.wAng) > 0 ? Number(p.wAng) : 65, rootOut = xround(tipOut + 2 * prot * Math.tan((90 - wAng) * Math.PI / 180), 2);
+  // v5.110.0 (usuário 30/11/2026: "corpo muito robusto"; "espessura mínima 1 mm, ângulo entre 75 e 65"): PSR 211 com o campo vazio =
+  // o maior ângulo de 75° até 65° (de 1 em 1) em que o raspador fica com pelo menos 1 mm de espessura (raio) na raiz (Z = −corpo).
+  // PSR 212 continua 65° quando vazio. Espessura na raiz = raio da raiz − raio da rampa interna nesse Z.
+  const rampL0 = opt(p.rampa) ?? xround(Math.min(Math.max(1.24 * prot, (g.intCalc - tipIn) / 2 / Math.tan(20 * Math.PI / 180)), Ht + g.zI - g.lipLen - 0.3), 2);
+  const rInRoot = R(tipIn) + (R(g.intCalc) - R(tipIn)) * Math.min(1, prot / Math.max(rampL0, 1e-6));
+  const rootOf = a => xround(tipOut + 2 * prot * Math.tan((90 - a) * Math.PI / 180), 2);
+  let wAng = Number(p.wAng) > 0 ? Number(p.wAng) : 65;
+  if (p.tipoGen === "psr211" && !(Number(p.wAng) > 0)){ wAng = 65; for (let a = 75; a >= 65; a--) if (R(rootOf(a)) - rInRoot >= 1 - 1e-9){ wAng = a; break; } }
+  const rootOut = rootOf(wAng);
   // v5.57.2 (usuário 16/11/2026): com as alturas próximas (raspador baixo) a rampa interna de trás ficava curta e muito inclinada
   // (41° a 84° com o eixo). Agora ela tem no mínimo o comprimento para 20° com o eixo (o mesmo dos padrões, raspador 3 mm) —
   // avança para a frente; os Ø não mudam. Limite de sempre: até 0,3 antes do lábio interno.
@@ -6826,7 +6834,7 @@ function drawingSVGCore(p){ // PSE 120 (usuário 16/11/2026): UM desenho só par
   const nb = PT ? 832 : 511, nY = p.tolG ? nb - 15 : nb - 3;
   g += `<text x="30" y="${nY}" class="n" ${PT ? 'style="font-size:9px"' : ""}>${esc(notes[0])}</text>`;
   if (notes[1]) g += `<text x="30" y="${nY - 13}" class="n" style="font-weight:700${PT ? ";font-size:9px" : ""}">${esc(notes[1])}</text>`;   // 2ª linha: anel ativador (DP/DH) if (p.tolG) g += `<text x="30" y="${nb}" class="n" style="font-weight:700">${esc(p.tolG)}</text>`;
-  // 5.109.0 (usuário 30/11/2026): VISTA ISOMÉTRICA com recorte de 1/4 em todas as peças de Ø externo até 100, no maior espaço
+  // 5.110.0 (usuário 30/11/2026): VISTA ISOMÉTRICA com recorte de 1/4 em todas as peças de Ø externo até 100, no maior espaço
   // livre da folha (o layout muda de perfil para perfil). p.isoPropria = o desenho já traz a sua (BUCHA 35824).
   if (p.dext > 0 && p.dext <= ISO_DMAX && !p.isoPropria) try { g += isoAutoSVG(prof, W, H, nY - 26, g); } catch(e){}
 
@@ -6914,39 +6922,44 @@ ${t}
 }
 // v5.55.0 (usuário 16/11/2026): marca d'água — logo Parts Seals repetido (reto, fileiras alternadas), 15% de opacidade,
 // atrás das vistas e cotas, dentro da moldura e acima do carimbo (testado na impressão: 7% quase não aparecia)
-// ---------- VISTA ISOMÉTRICA (5.109.0, usuário 30/11/2026: "gostei desta vista isométrica — usar em peças com Ø até 100") ----------
+// ---------- VISTA ISOMÉTRICA (5.110.0, usuário 30/11/2026: "gostei desta vista isométrica — usar em peças com Ø até 100") ----------
 const ISO_DMAX = 100;
 // peça de revolução vista em isométrica com 1/4 cortado (mostra a secção nos dois planos do corte, hachurada).
 // prof = meia secção [z, r] (z de 0 = face da frente a −h). Desenha no quadrado (x0, y0, lado S).
 function isoCutSVG(prof, x0, y0, S){
   const c30 = Math.cos(Math.PI / 6), zs = prof.map(q => q[0]), h = Math.max(...zs) - Math.min(...zs), zMax = Math.max(...zs);
-  // eixo da peça no X do mundo (face da frente em X = h, à vista); Y para cima; observador em (+1,+1,+1)
-  let pts = prof.map(([z, r]) => [h - (zMax - z), r]);
+  // peça deitada: eixo da peça = Y do mundo (para cima), face da frente (Z0) em cima, à vista; observador em (+1,+1,+1)
+  let pts = prof.map(([z, r]) => [h - (zMax - z), r]);   // [a (altura), r]
   const areaP = pts.reduce((s, q, i) => { const n = pts[(i + 1) % pts.length]; return s + q[0] * n[1] - n[0] * q[1]; }, 0);
   if (areaP < 0) pts = pts.slice().reverse();   // anti-horário no plano (X, r): normal de fora da aresta (dx, dr) = (dr, −dx)
   pts = pts.filter((q, i) => { const n = pts[(i + 1) % pts.length]; return Math.hypot(n[0] - q[0], n[1] - q[1]) > 1e-6; });
-  const P3 = (X, r, t) => [X, r * Math.cos(t), r * Math.sin(t)];
+  const P3 = (a, r, t) => [r * Math.cos(t), a, r * Math.sin(t)];
   const pr = ([X, Y, Z]) => [(X - Z) * c30, 0.5 * (X + Z) - Y], dep = ([X, Y, Z]) => X + Y + Z;
-  const L = [0.35, 0.85, 0.4], Ln = Math.hypot(...L), shade = n => { const k = Math.max(0, (n[0] * L[0] + n[1] * L[1] + n[2] * L[2]) / (Math.hypot(...n) * Ln || 1)); const c = Math.round(150 + 95 * k); return `rgb(${c},${c},${c})`; };
-  const t0 = Math.PI / 2, t1 = 2 * Math.PI, NT = 36, faces = [];   // 1/4 retirado: θ de 0 a 90° (o lado virado para quem olha)
+  const L = [-0.3, 0.85, 0.45], Ln = Math.hypot(...L), shade = n => { const k = Math.max(0, (n[0] * L[0] + n[1] * L[1] + n[2] * L[2]) / (Math.hypot(...n) * Ln || 1)); const c = Math.round(105 + 140 * k); return `rgb(${c},${c},${c})`; };
+  // arestas vivas (cantos da secção com mais de 20°): viram linhas de contorno ao redor da peça
+  const sharp = pts.map((q, i) => { const a = pts[(i + pts.length - 1) % pts.length], b = pts[(i + 1) % pts.length];
+    const u = [q[0] - a[0], q[1] - a[1]], v = [b[0] - q[0], b[1] - q[1]], cs = (u[0] * v[0] + u[1] * v[1]) / (Math.hypot(...u) * Math.hypot(...v) || 1); return cs < Math.cos(20 * Math.PI / 180); });
+  const t0 = Math.PI / 2, t1 = 2 * Math.PI, NT = 27, faces = [];   // 1/4 retirado: θ de 0 a 90° (o lado virado para quem olha)
   for (let i = 0; i < pts.length; i++){
     const a = pts[i], b = pts[(i + 1) % pts.length], dX = b[0] - a[0], dr = b[1] - a[1], nX = dr, nr = -dX;
     for (let j = 0; j < NT; j++){
-      const ta = t0 + (t1 - t0) * j / NT, tb = t0 + (t1 - t0) * (j + 1) / NT, tm = (ta + tb) / 2, n = [nX, nr * Math.cos(tm), nr * Math.sin(tm)];
+      const ta = t0 + (t1 - t0) * j / NT, tb = t0 + (t1 - t0) * (j + 1) / NT, tm = (ta + tb) / 2, n = [nr * Math.cos(tm), nX, nr * Math.sin(tm)];
       if (n[0] + n[1] + n[2] <= 1e-9) continue;   // virada para trás
       const Q = [P3(a[0], a[1], ta), P3(b[0], b[1], ta), P3(b[0], b[1], tb), P3(a[0], a[1], tb)];
-      faces.push({ Q, d: Q.reduce((s, q) => s + dep(q), 0) / 4, fill: shade(n) });
+      const E = []; if (sharp[i]) E.push([Q[0], Q[3]]); if (sharp[(i + 1) % pts.length]) E.push([Q[1], Q[2]]);
+      faces.push({ Q, d: Q.reduce((s, q) => s + dep(q), 0) / 4, fill: shade(n), E });
     }
   }
-  // os dois planos do corte (θ = 0 → normal +Z; θ = 90° → normal +Y), hachurados como a secção
+  // os dois planos do corte (θ = 0 → normal +Z; θ = 90° → normal +X), hachurados como a secção
   for (const t of [0, Math.PI / 2]){ const Q = pts.map(([X, r]) => P3(X, r, t)); faces.push({ Q, d: Q.reduce((s, q) => s + dep(q), 0) / Q.length, sec: true }); }
   faces.sort((u, v) => u.d - v.d);
   // escala: cabe no quadrado
   const all = faces.flatMap(f => f.Q.map(pr)), u0 = Math.min(...all.map(q => q[0])), u1 = Math.max(...all.map(q => q[0])), v0 = Math.min(...all.map(q => q[1])), v1 = Math.max(...all.map(q => q[1]));
   const k = S / Math.max(u1 - u0, v1 - v0), ox = x0 + (S - (u1 - u0) * k) / 2 - u0 * k, oy = y0 + (S - (v1 - v0) * k) / 2 - v0 * k;
   const d = Q => Q.map(pr).map(([u, v], i) => `${i ? "L" : "M"}${(ox + u * k).toFixed(1)},${(oy + v * k).toFixed(1)}`).join("") + "Z";
-  return faces.map(f => f.sec ? `<path d="${d(f.Q)}" style="fill:url(#hatch);stroke:#111;stroke-width:.9;stroke-linejoin:round"/>`
-    : `<path d="${d(f.Q)}" style="fill:${f.fill};stroke:${f.fill};stroke-width:.45;stroke-linejoin:round"/>`).join("");
+  const ln = ([p1, p2]) => { const [a, b] = [pr(p1), pr(p2)]; return `<line x1="${(ox + a[0] * k).toFixed(1)}" y1="${(oy + a[1] * k).toFixed(1)}" x2="${(ox + b[0] * k).toFixed(1)}" y2="${(oy + b[1] * k).toFixed(1)}" stroke="#222" stroke-width=".8" stroke-linecap="round"/>`; };
+  return faces.map(f => f.sec ? `<path d="${d(f.Q)}" fill="url(#hatch)" stroke="#111" stroke-width="1" stroke-linejoin="round"/>`
+    : `<path d="${d(f.Q)}" fill="${f.fill}" stroke="${f.fill}" stroke-width=".45" stroke-linejoin="round"/>` + f.E.map(ln).join("")).join("");
 }
 // acha o maior quadrado livre da folha (acima das notas) medindo o que já foi desenhado, e põe a isométrica nele
 function isoAutoSVG(prof, W, H, yMax, gSoFar){
@@ -6957,10 +6970,14 @@ function isoAutoSVG(prof, W, H, yMax, gSoFar){
   const occ = Array.from({ length: ny }, () => new Uint8Array(nx));
   try {
     const svg = hold.firstElementChild, base = svg.getBoundingClientRect(), pad = 10;
+    const mark = (L, T, R, B) => { const a = Math.max(0, Math.floor((L - base.left - pad - gx0) / cell)), b = Math.min(nx - 1, Math.floor((R - base.left + pad - gx0) / cell));
+      const c = Math.max(0, Math.floor((T - base.top - pad - gy0) / cell)), e = Math.min(ny - 1, Math.floor((B - base.top + pad - gy0) / cell));
+      for (let y = c; y <= e; y++) for (let x = a; x <= b; x++) occ[y][x] = 1; };
     for (const el of svg.children){ const r = el.getBoundingClientRect(); if (!r.width && !r.height) continue;
-      const a = Math.max(0, Math.floor((r.left - base.left - pad - gx0) / cell)), b = Math.min(nx - 1, Math.floor((r.right - base.left + pad - gx0) / cell));
-      const c = Math.max(0, Math.floor((r.top - base.top - pad - gy0) / cell)), e = Math.min(ny - 1, Math.floor((r.bottom - base.top + pad - gy0) / cell));
-      for (let y = c; y <= e; y++) for (let x = a; x <= b; x++) occ[y][x] = 1; }
+      // moldura (retângulo sem preenchimento, ex. os quadros das vistas das gaxetas): só a borda ocupa
+      if (el.tagName.toLowerCase() === "rect" && el.getAttribute("fill") === "none" && r.width > 120 && r.height > 120){
+        mark(r.left, r.top, r.right, r.top); mark(r.left, r.bottom, r.right, r.bottom); mark(r.left, r.top, r.left, r.bottom); mark(r.right, r.top, r.right, r.bottom); continue; }
+      mark(r.left, r.top, r.right, r.bottom); }
   } finally { hold.remove(); }
   // maior quadrado livre (programação dinâmica); empate: o mais à direita/em cima fica
   const dp = Array.from({ length: ny }, () => new Uint16Array(nx)); let best = 0, bx = 0, by = 0;
@@ -6968,7 +6985,7 @@ function isoAutoSVG(prof, W, H, yMax, gSoFar){
     dp[y][x] = (y && x) ? 1 + Math.min(dp[y - 1][x], dp[y][x - 1], dp[y - 1][x - 1]) : 1;
     if (dp[y][x] > best){ best = dp[y][x]; bx = x; by = y; } }
   const side = best * cell, lab = 18, S = Math.min(side - lab - 6, 250);
-  if (S < 110) return "";   // sem espaço: fica sem a vista
+  if (S < 80) return "";   // sem espaço: fica sem a vista
   const x0 = gx0 + (bx - best + 1) * cell + (side - S) / 2, y0 = gy0 + (by - best + 1) * cell + (side - lab - S) / 2;
   return isoCutSVG(prof, x0, y0, S) + `<text x="${(x0 + S / 2).toFixed(1)}" y="${(y0 + S + lab).toFixed(1)}" class="vt" text-anchor="middle">VISTA ISOMÉTRICA</text>`;
 }

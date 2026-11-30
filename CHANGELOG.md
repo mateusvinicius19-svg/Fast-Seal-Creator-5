@@ -6,6 +6,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.112.1 — Isométrica: frente embaixo, fundo em cima, recorte à direita (30/11/2026)
+- Usuário: "desce a parte frontal dela, deixa a parte do fundo para cima". Tirado o espelhamento da 5.112.0 (vista de cima, normal) e o 1/4 retirado passou para o lado DIREITO (θ −90° a 0°): a peça não vira um C aberto para baixo e a secção hachurada aparece na ponta de cima do corte. Programas não mudaram (38 perfis).
+
 ## 5.112.0 — Vista isométrica no canto de baixo à direita, virada para cima (30/11/2026)
 - Usuário: "colocar a vista isométrica no lado direito embaixo, nem que joguemos o desenho um pouco para o lado esquerdo" e "coloca a vista para cima, ela está virada para baixo". `isoAutoSVG` procura o canto de baixo à direita (acima das notas), do tamanho maior (≈200) para o menor; se não couber, desloca as vistas para a esquerda até a margem (notas e carimbo não mexem). Imagem espelhada na vertical: o recorte de 1/4 e a secção ficam em cima. PSR 211 (cotas ocupando a direita) fica onde couber. Programas não mudaram (38 perfis).
 

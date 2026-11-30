@@ -8,7 +8,7 @@ window.des35824 = function(){
   const I = ITEM35824, ri = I.DI / 2, re = I.DE / 2, L = I.L, c = I.CH, a0 = I.AF - I.FURO / 2, a1 = I.AF + I.FURO / 2, f = v => fv3(v);
   const set = (k, v) => { const e = document.querySelector(`#dwgFields input[data-d="${k}"]`); if (e) e.value = v; }; set("prog", "35824"); set("mat", "TEFLON PURO"); set("cod", "33567");
   const poly = [[0, ri + c], [0, re - c], [c, re], [L - c, re], [L, re - c], [L, ri + c], [L - c, ri], [c, ri]];
-  const q = rev3DParams("BUCHA (27 X 32 X 66.5)", poly, L, "do croqui (pptx)"); q.desc = "BUCHA"; q.mat = "TEFLON PURO";
+  const q = rev3DParams("BUCHA (27 X 32 X 66.5)", poly, L, "do croqui (pptx)"); q.desc = "BUCHA"; q.mat = "TEFLON PURO"; q.isoPropria = true;   // já tem a isométrica própria (sem a automática da 5.110.0)
   Object.defineProperty(q, "customNotes", { value: `BUCHA Ø27 x Ø32 x 66,5 (revestimento de eixo) · furo passante Ø6,5 no meio (atravessa as 2 paredes) · chanfros 0,5 x 45° (4x) · cotas em mm`, writable: true });
   q.customViews = (pp, PT) => {
     let g = "";

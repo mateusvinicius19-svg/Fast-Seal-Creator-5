@@ -6,6 +6,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.113.1 — Ordem externo / interno: pouco sobremetal PRIMEIRO (30/11/2026)
+- Usuário: "pouco sobremetal primeiro". No Automático o lado com menos de 2 mm de sobremetal no Ø vem primeiro: interno < 2 (e externo ≥ 2) → interno antes do externo; externo < 2 já é a ordem normal. Com os valores padrão: PSR 101 volta ao normal (externo primeiro) e o DPR (bucha 86 para Ø87 = 1 mm no interno) passa a fazer o interno primeiro. 38 perfis geram.
+
 ## 5.113.0 — Ordem externo / interno em todos os perfis (30/11/2026)
 - Usuário: "quero uma opção para fazer o interno na frente ou o externo quando o material de sobremetal esteja abaixo de 2 mm das peças". Campo novo "Ordem externo / interno" em todos os perfis: **Automático** (padrão) = externo e depois interno, como sempre, menos quando a bucha deixa menos de 2 mm no Ø externo (bucha Ø ext − peça Ø ext) e 2 mm ou mais no interno — aí o interno vem primeiro (o lado com pouco sobremetal fica por último); **Externo primeiro**; **Interno primeiro**. Os blocos inteiros de cada ferramenta trocam de lugar (externo + ranhura T6D6 ↔ interno); face, canal T4D72 e corte ficam onde estão; cada bloco movido leva o G90/G91, avanço e rotação que valiam antes dele, e a subida em Z vira G0. Linha "; (INTERNO ANTES DO EXTERNO - SOBREMETAL EXTERNO x NO DIAMETRO)" no programa. Roda depois da regra do PU (5.99.7). O campo não fica lembrado de um item para o outro. Teste: os 38 perfis geram com "Interno primeiro" sem perder nem repetir linha; com os valores padrão só o PSR 101 mudou (bucha 72 para Ø71 = 1 mm → interno primeiro).
 

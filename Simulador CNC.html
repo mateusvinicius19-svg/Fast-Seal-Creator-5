@@ -2165,7 +2165,7 @@ const GAX_MAT = [["PU", "PU"], ["NBR", "NBR / borracha"], ["VITON", "Viton (FKM)
 // material salvo antes como texto livre (ex.: "TEFLON", "nbr") → opção da lista; vazio/desconhecido = PU
 function matFromText(v){ const m = String(v || "").toUpperCase().trim(); return /VITON|FKM/.test(m) ? "VITON" : /NBR|BORRACHA/.test(m) ? "NBR" : /T-?46/.test(m) ? "PTFE+T46" : /\+\s*BR/.test(m) ? "PTFE+BR" : /\+\s*GR/.test(m) ? "PTFE+GR" : /\+\s*FV|VIDRO/.test(m) ? "PTFE+FV" : /PTFE|TEFLON/.test(m) ? "PTFE PURO" : "PU"; }
 function fieldHTML([k, label, def], wide){
-  if (k === "ordIE") return `<label>${label}<select data-k="ordIE" class="orient" style="width:100%"><option value=""${!["E","I"].includes(def) ? " selected" : ""}>Automático · sobremetal &lt; ${fmtN(ORD_SOBRA, 0)} mm no Ø: esse lado por último</option><option value="E"${def === "E" ? " selected" : ""}>Externo primeiro, depois o interno</option><option value="I"${def === "I" ? " selected" : ""}>Interno primeiro, depois o externo</option></select></label>`;
+  if (k === "ordIE") return `<label>${label}<select data-k="ordIE" class="orient" style="width:100%"><option value=""${!["E","I"].includes(def) ? " selected" : ""}>Automático · sobremetal &lt; ${fmtN(ORD_SOBRA, 0)} mm no Ø: esse lado primeiro</option><option value="E"${def === "E" ? " selected" : ""}>Externo primeiro, depois o interno</option><option value="I"${def === "I" ? " selected" : ""}>Interno primeiro, depois o externo</option></select></label>`;
   if (k === "aloj") return `<label>${label}<select data-k="aloj" class="orient" style="width:100%"><option value="N"${def !== "S" ? " selected" : ""}>Não · medidas da peça</option><option value="S"${def === "S" ? " selected" : ""}>${S15_TYPES.includes($("genType").value) ? "Sim · altura menor como o Fast Seal (8,5 → 8,19)" : ALOJ_RASP[$("genType").value] ? "Sim · altura menor −4 % (0,3 a 1 mm)" : "Sim · altura −10 % (máx. 1 mm até 20; máx. 2 mm acima)"}</option></select></label>`;
   if (k === "sec" && $("genType").value === "pso") return `<label>${label}<input data-k="sec" type="text" inputmode="decimal" list="psoSecList" value="${String(def).replace(".", ",")}" placeholder="1,78 · 2,62 · 3,53 · 5,33 · 6,99 · 8,4 ou outra"><datalist id="psoSecList">${[1.78, 2.62, 3.53, 5.33, 6.99, 8.4].map(v => `<option value="${String(v).replace(".", ",")}">Parker ±${String(parkerTol(50, v).wTol).replace(".", ",")}</option>`).join("")}</datalist></label>`;   // PSO 109: secção livre, 5 padrão Parker sugeridas
   if (k === "med") return `<label>${label}<select data-k="med" class="orient" style="width:100%"><option value="A"${!["P","T"].includes(def) ? " selected" : ""}>Padrão · Ø de haste/alojamento, altura da peça</option><option value="P"${def === "P" ? " selected" : ""}>Medidas da peça · pontas dos lábios no Ø digitado</option><option value="T"${def === "T" ? " selected" : ""}>Tudo alojamento · altura menor (−10 %, máx. 0,7 até H10)</option></select></label>`;   // DUAL SEAL (usuário 17/11/2026)
@@ -2392,8 +2392,8 @@ window.addEventListener("error", ev => { if (ev && ev.error) errShow("Erro no Si
 window.addEventListener("unhandledrejection", ev => errShow("Erro no Simulador", ev && ev.reason));
 // 5.113.0 (usuário 30/11/2026: "quero uma opção para fazer o interno na frente ou o externo quando o material de sobremetal esteja abaixo
 // de 2 mm das peças"): campo "Ordem externo / interno" em TODOS os perfis. Automático = como sempre (externo e depois interno), menos quando
-// a bucha deixa menos de 2 mm no Ø externo (bucha Ø ext − peça Ø ext) e 2 mm ou mais no interno: aí o interno vem primeiro (o lado com
-// pouco sobremetal fica por último). Troca os blocos inteiros de cada ferramenta (título da seção + subida em Z + troca de ferramenta até a
+// a bucha deixa menos de 2 mm no Ø interno (peça Ø int − bucha Ø int) e 2 mm ou mais no externo: aí o interno vem primeiro (5.113.1: o lado com
+// pouco sobremetal vem PRIMEIRO). Troca os blocos inteiros de cada ferramenta (título da seção + subida em Z + troca de ferramenta até a
 // saída), sem mexer na face, no canal frontal e no corte; cada bloco movido leva o G90/G91, o avanço e a rotação que valiam antes dele.
 const ORD_SOBRA = 2;
 function ordIEBucha(lines, p){
@@ -2407,8 +2407,10 @@ function ordIE(lines, p){
     const b = ordIEBucha(lines, p), di = Number(p.dint), de = Number(p.dext);
     if (!b || !(de > 0)) return { lines, txt: "" };
     const sE = b[1] - de, sI = di > 0 ? di - b[0] : Infinity;
-    if (!(sE < ORD_SOBRA - 1e-9 && sI >= ORD_SOBRA - 1e-9)) return { lines, txt: "" };
-    first = "int"; why = ` - SOBREMETAL EXTERNO ${fx(sE, 2)} NO DIAMETRO`;
+    // 5.113.1 (usuário 30/11/2026: "pouco sobremetal primeiro"): o lado com pouco sobremetal vem PRIMEIRO — interno < 2 no Ø (e externo
+    // ≥ 2) → interno primeiro; externo < 2 já é a ordem normal (externo primeiro)
+    if (!(sI < ORD_SOBRA - 1e-9 && sE >= ORD_SOBRA - 1e-9)) return { lines, txt: "" };
+    first = "int"; why = ` - SOBREMETAL INTERNO ${fx(sI, 2)} NO DIAMETRO`;
   }
   const L = lines.map(String), kind = c => { const t = (FERR.find(f => f.c === c) || {}).tipo; return t === "ext" || t === "ranhura" ? "ext" : t === "int" ? "int" : "out"; };
   const tl = []; L.forEach((l, i) => { const m = l.trim().match(/^(T\d+D\d+)\b/); if (m) tl.push({ i, k: kind(m[1]) }); });
@@ -2437,7 +2439,7 @@ function ordIE(lines, p){
     out.push(...blk);
   }
   out.push(...L.slice(run[run.length - 1].e));
-  return { lines: out, txt: first === "int" ? `interno antes do externo${why ? " (sobremetal externo " + fmtN(Number(why.match(/[\d.]+/)[0]), 2) + " no Ø)" : ""}` : "externo antes do interno" };
+  return { lines: out, txt: first === "int" ? `interno antes do externo${why ? " (sobremetal interno " + fmtN(Number(why.match(/[\d.]+/)[0]), 2) + " no Ø)" : ""}` : "externo antes do interno" };
 }
 function generate(fromInput){
   try { state.lastWarn = ""; const r = generateCore(fromInput); if (state.lastWarn) warnShow(state.lastWarn); else errHide(); return r; } catch(e){ errShow("Erro ao gerar o programa", e); }

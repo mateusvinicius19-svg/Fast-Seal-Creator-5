@@ -6,6 +6,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.113.4 — Interno primeiro: facear antes (30/11/2026)
+- Usuário: "em colocar o interno primeiro precisa facear a peça primeiro". Nos perfis em que a face é feita pela ferramenta do externo (arruelas, ciclos, PSA/PSG, ISO, DPR, DH, PSO), com o interno primeiro a ferramenta do externo agora FACEIA no começo ("; (FACE ANTES DO INTERNO)"), sai, vem o interno, e depois ela volta ao ponto onde a face terminou ("G0 X Z ; (VOLTA AO FIM DA FACE)", absoluto, depois o G91 se o externo é incremental) e faz o resto do externo. Gaxetas (face com a T3D3) já faceavam antes. Antes de cada bloco movido vai G90 (a subida em Z não fica incremental). Conferido com o leitor de G-code do Simulador: nos 38 perfis os cortes (G1/G2/G3, em coordenadas absolutas) são os mesmos nas duas ordens e a face é o 1º corte. Com os valores padrão só o DPR mudou (interno primeiro pelo automático, agora com a face antes).
+
 ## 5.113.3 — PSH 110: bucha da base/tampa separada da intermediária (30/11/2026)
 - Usuário: "está selecionando o mesmo material para todas as peças; a medida do PU é diferente do POM". O PSH 110 tinha um par só de bucha para as 3 peças. Agora: "Bucha da intermediária Ø int./ext." (material da intermediária) e "Bucha da base e da tampa Ø int./ext." (material da base/tampa), cada uma com vazio = automática. Linha ;MATERIAL / TUBE, nome do arquivo (ex.: "… B (TAMPA) 40X66") e histórico usam a bucha da peça. Nenhum programa padrão mudou (38 perfis).
 

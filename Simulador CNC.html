@@ -2429,10 +2429,33 @@ function ordIE(lines, p){
     if (mg) g = mg[mg.length - 1]; if (mf) f = mf[1]; if (/\bG9[67]\b/.test(c) && /S\s*\d/.test(c)) s = String(A[i]).trim(); } return { g, f, s }; };
   const out = L.slice(0, run[0].s);
   out.push(`; (${first === "int" ? "INTERNO ANTES DO EXTERNO" : "EXTERNO ANTES DO INTERNO"}${why})`);
+  // 5.113.4 (usuário 30/11/2026: "em colocar o interno primeiro precisa facear a peça primeiro"): quando a face é feita pela ferramenta do
+  // externo (arruelas, guias, ISO, DPR, DH, PSO), ela fica no começo — a ferramenta do externo faceia, sai, vem o interno, e depois a mesma
+  // ferramenta volta ao ponto onde a face terminou (G90 X Z absolutos, mesmo G90/G91) e segue o externo.
+  const e0 = run.find(t => t.k === "ext");
+  if (first === "int" && e0 && order.indexOf(e0) > 0){
+    let abs = st(L, e0.s).g !== "G91", x = null, z = null, faced = false, fEnd = -1;
+    for (let i = e0.i + 1; i < e0.e; i++){
+      const c = code(L[i]); if (/\bG91\b/.test(c)) abs = false; if (/\bG90\b/.test(c)) abs = true;
+      const mx = c.match(/X(-?[\d.]+)/), mz = c.match(/Z(-?[\d.]+)/), x0 = x;
+      if (mx) x = abs || x === null ? +mx[1] : x + +mx[1]; if (mz) z = abs || z === null ? +mz[1] : z + +mz[1];
+      if (/\bG0?1\b/.test(c) && mx && x0 !== null && Math.abs(x - x0) >= 2 && z !== null && Math.abs(z) <= 0.5) faced = true;
+      if (faced && !mx && mz && /^G0+\b/.test(c.trim()) && z > 0){ fEnd = i; break; }   // saída da face: "G0 Z3"
+    }
+    if (fEnd > 0 && x !== null){
+      const r3 = v => gen15(+(+v).toFixed(3)), ti = e0.i - e0.s;
+      const face = L.slice(e0.s, fEnd + 1).map((l, j) => j < ti && /^Z-?[\d.]+$/i.test(l.trim()) ? "G0 " + l.trim() : l);
+      out.push(...face.slice(0, ti + 1), "; (FACE ANTES DO INTERNO)", ...face.slice(ti + 1));
+      const pre = L.slice(e0.s, e0.i).filter(l => /^((G0+\s+)?Z-?[\d.]+)$/i.test(l.trim())).map(l => /^Z/i.test(l.trim()) ? "G0 " + l.trim() : l);
+      e0.blk = [...(pre.length ? pre : ["G0 Z70"]), L[e0.i], "G90", `G0 X${r3(x)} Z${r3(z)} ; (VOLTA AO FIM DA FACE)`, ...(abs ? [] : ["G91"]), ...L.slice(fEnd + 1, e0.e)];
+      e0.oAt = fEnd + 1;
+    }
+  }
   for (const t of order){
-    const blk = L.slice(t.s, t.e), ti = t.i - t.s, o = st(L, t.s), n = st(out, out.length), add = [];
+    if (st(out, out.length).g === "G91") out.push("G90");   // a subida em Z antes da troca de ferramenta tem que ser absoluta
+    const blk = t.blk ? t.blk.slice() : L.slice(t.s, t.e), ti = t.blk ? t.blk.indexOf(L[t.i]) : t.i - t.s, o = st(L, t.oAt || t.s), n = st(out, out.length), add = [];
     for (let x = 0; x < ti; x++) if (/^Z-?[\d.]+$/i.test(blk[x].trim())) blk[x] = "G0 " + blk[x].trim();   // subida em Z sem G0 (dependia do bloco anterior)
-    if (o.g && o.g !== n.g) add.push(o.g);
+    if (o.g && o.g !== n.g && !t.blk) add.push(o.g);   // bloco que volta ao fim da face já traz o G90 / G91 dele
     if (o.s && o.s !== n.s) add.push(o.s);
     blk.splice(ti + 1, 0, ...add);
     if (o.f && o.f !== n.f){ const k = blk.findIndex((l, x) => x > ti && (/F\d*\.?\d/.test(code(l)) || /\bG0?[123]\b/.test(code(l))));

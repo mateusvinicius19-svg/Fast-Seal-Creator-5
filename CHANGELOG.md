@@ -6,6 +6,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.108.5 — Contexto para outra IA (30/11/2026)
+- `CONTEXTO PARA OUTRA IA.md`: resumo do Simulador (o que é, como roda, regras de trabalho, mapa do código, avulsos, regras de usinagem, fila ARGUS) para o ChatGPT trabalhar em paralelo. O Simulador não mudou.
+
 ## 5.108.4 — ANEL TC 42969 corrigido: é o 35.8 X 50.5 X 4 (30/11/2026)
 - O usuário tinha mandado o 48 x 64 x 4 por engano. `Programas avulsos/ANEL TC (35.8 X 50.5 X 4) 42969/` (renomeado): desenho refeito do STL certo — alma de 2,1 de Ø35,8 a Ø50,5 com lóbulos R0,95 (Ø41,7 a Ø45,5), largura 4. PDF gravado no W:, PDF errado do 48 x 64 apagado e pedido ARGUS `42875_042969.json` criado (o `042969.PIT` de 08/07 confere com esta peça). O Simulador não mudou.
 

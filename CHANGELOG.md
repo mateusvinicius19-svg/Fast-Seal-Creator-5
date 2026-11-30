@@ -6,7 +6,7 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
-## 5.110.0 — Vista isométrica nos desenhos (Ø externo até 100) (30/11/2026)
+## 5.111.0 — Vista isométrica nos desenhos (Ø externo até 100) (30/11/2026)
 - Usuário gostou da isométrica da BUCHA 35824 e pediu em todos os desenhos de peças com Ø externo até 100, com recorte de 1/4. `isoCutSVG`: peça deitada (face da frente em cima), feita a partir da secção (`profileOf`), 1/4 retirado na frente com os dois planos do corte hachurados, sombreado e arestas vivas. `isoAutoSVG`: mede o que já foi desenhado e põe a vista no maior espaço livre acima das notas (molduras das gaxetas contam só pela borda); sem espaço de 80 px, fica sem. `p.isoPropria` = desenho com a isométrica própria. Vale para todos os perfis e para os avulsos do 3D; os programas não mudaram (teste: 38 perfis, nenhum programa mudou).
 
 ## 5.110.0 — PSR 211: ângulo do raspador automático entre 75° e 65° (30/11/2026)

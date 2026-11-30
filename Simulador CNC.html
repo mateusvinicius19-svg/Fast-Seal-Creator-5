@@ -4023,6 +4023,22 @@ async function docsOpen(){
     } catch(e){ alert("Não consegui abrir " + n + ": " + e.message); }
   });
 }
+// ---- ⚙️ Tabela de RPM (usuário 30/11/2026): mostra a RPM_TABLE (rotação usada quando o campo "Rotação S" fica vazio) ----
+function rpmOpen(){
+  let m = $("rpmModal"); if (m) m.remove();
+  m = document.createElement("div"); m.id = "rpmModal"; m.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:flex-start;justify-content:center;padding:60px 12px";
+  const td = "padding:6px 12px;border-bottom:1px solid var(--line)", rows = RPM_TABLE.map(([d, s], i) => {
+    const nx = RPM_TABLE[i + 1], faixa = nx ? `${d} até &lt; ${nx[0]}` : `${d} ou mais`;
+    return `<tr><td style="${td}">${faixa}</td><td style="${td};text-align:right"><b>S${s}</b></td><td style="${td};text-align:right;color:var(--muted)">S${Math.round(s / 2)}</td></tr>`; }).join("");
+  m.innerHTML = `<div style="background:#fff;border-radius:12px;max-width:460px;width:100%;padding:16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.35);color:#222;font:13px Segoe UI,Arial;display:grid;gap:10px">
+    <b style="font:700 16px Segoe UI,Arial">⚙️ Tabela de RPM</b>
+    <table style="border-collapse:collapse;width:100%;font:14px Segoe UI,Arial"><thead><tr style="background:var(--bg)"><th style="${td};text-align:left">Maior Ø (mm)</th><th style="${td};text-align:right">G97 S</th><th style="${td};text-align:right">Celeron (corte)</th></tr></thead><tbody>${rows}</tbody></table>
+    <div style="color:var(--muted);line-height:1.45">• Vale quando o campo <b>Rotação S</b> fica vazio; valor digitado no campo tem prioridade.<br>• O Ø é o <b>maior</b> entre o Ø externo da peça e o Ø externo da bucha (tubo).<br>• No limite vale a faixa de baixo (Ø 100 → S1500).<br>• Celeron: a ferramenta de corte (T6D16 / T8D8 / T5D5) roda com a metade; antes do G92 volta à rotação normal.</div>
+    <div style="text-align:right"><button class="btn" type="button" id="rpmClose">Fechar</button></div></div>`;
+  document.body.appendChild(m);
+  m.onclick = e => { if (e.target === m) m.remove(); };
+  $("rpmClose").onclick = () => m.remove();
+}
 function homeHide(){ const h = $("home"); if (h) h.style.display = "none"; }
 function homeShow(){
   let h = $("home");
@@ -4043,6 +4059,7 @@ function homeShow(){
       ${card("hist", "&#x1F5C2;&#xFE0F;", "Histórico", "Programas salvos pelo Simulador")}
       ${card("ferr", "&#x1F527;", "Ferramentas", "Cadastro das ferramentas e pastilhas de cada T")}
       ${card("docs", "&#x1F4C4;", "Documentos", "POPs e manuais do Simulador")}
+      ${card("rpm", "&#x2699;&#xFE0F;", "Tabela de RPM", "Rotação S pelo maior Ø (e Celeron)")}
     </div>
     <div class="hsec">Perfis</div>` +
     PROF_GROUPS.map(([gname, list]) => `<div class="hfam">${esc(gname)}</div><div class="hprofs">` +
@@ -4071,7 +4088,7 @@ function homeShow(){
     const k = b.dataset.h; homeHide();
     if (k === "novo") openProfPicker(); else if (k === "ver") $("btnVer").click(); else if (k === "alt") $("btnAlt").click();
     else if (k === "past") pastOpen(); else if (k === "abrir") $("file").click(); else if (k === "colar") $("btnPaste").click();
-    else if (k === "progdes") $("btnProgDes").click(); else if (k === "hist") $("btnHist").click(); else if (k === "ferr" && $("btnFerr")) $("btnFerr").click(); else if (k === "docs") docsOpen();
+    else if (k === "progdes") $("btnProgDes").click(); else if (k === "hist") $("btnHist").click(); else if (k === "ferr" && $("btnFerr")) $("btnFerr").click(); else if (k === "docs") docsOpen(); else if (k === "rpm") rpmOpen();
   });
 }
 $("btnHome").onclick = () => { const h = $("home"); h && h.style.display !== "none" ? homeHide() : homeShow(); };
@@ -6809,6 +6826,9 @@ function drawingSVGCore(p){ // PSE 120 (usuário 16/11/2026): UM desenho só par
   const nb = PT ? 832 : 511, nY = p.tolG ? nb - 15 : nb - 3;
   g += `<text x="30" y="${nY}" class="n" ${PT ? 'style="font-size:9px"' : ""}>${esc(notes[0])}</text>`;
   if (notes[1]) g += `<text x="30" y="${nY - 13}" class="n" style="font-weight:700${PT ? ";font-size:9px" : ""}">${esc(notes[1])}</text>`;   // 2ª linha: anel ativador (DP/DH) if (p.tolG) g += `<text x="30" y="${nb}" class="n" style="font-weight:700">${esc(p.tolG)}</text>`;
+  // 5.109.0 (usuário 30/11/2026): VISTA ISOMÉTRICA com recorte de 1/4 em todas as peças de Ø externo até 100, no maior espaço
+  // livre da folha (o layout muda de perfil para perfil). p.isoPropria = o desenho já traz a sua (BUCHA 35824).
+  if (p.dext > 0 && p.dext <= ISO_DMAX && !p.isoPropria) try { g += isoAutoSVG(prof, W, H, nY - 26, g); } catch(e){}
 
   // ---- CABEÇALHO PARTS SEALS ----
   const L = 20, R = W - 20, B = H - 20, T0 = B - 256;
@@ -6894,6 +6914,64 @@ ${t}
 }
 // v5.55.0 (usuário 16/11/2026): marca d'água — logo Parts Seals repetido (reto, fileiras alternadas), 15% de opacidade,
 // atrás das vistas e cotas, dentro da moldura e acima do carimbo (testado na impressão: 7% quase não aparecia)
+// ---------- VISTA ISOMÉTRICA (5.109.0, usuário 30/11/2026: "gostei desta vista isométrica — usar em peças com Ø até 100") ----------
+const ISO_DMAX = 100;
+// peça de revolução vista em isométrica com 1/4 cortado (mostra a secção nos dois planos do corte, hachurada).
+// prof = meia secção [z, r] (z de 0 = face da frente a −h). Desenha no quadrado (x0, y0, lado S).
+function isoCutSVG(prof, x0, y0, S){
+  const c30 = Math.cos(Math.PI / 6), zs = prof.map(q => q[0]), h = Math.max(...zs) - Math.min(...zs), zMax = Math.max(...zs);
+  // eixo da peça no X do mundo (face da frente em X = h, à vista); Y para cima; observador em (+1,+1,+1)
+  let pts = prof.map(([z, r]) => [h - (zMax - z), r]);
+  const areaP = pts.reduce((s, q, i) => { const n = pts[(i + 1) % pts.length]; return s + q[0] * n[1] - n[0] * q[1]; }, 0);
+  if (areaP < 0) pts = pts.slice().reverse();   // anti-horário no plano (X, r): normal de fora da aresta (dx, dr) = (dr, −dx)
+  pts = pts.filter((q, i) => { const n = pts[(i + 1) % pts.length]; return Math.hypot(n[0] - q[0], n[1] - q[1]) > 1e-6; });
+  const P3 = (X, r, t) => [X, r * Math.cos(t), r * Math.sin(t)];
+  const pr = ([X, Y, Z]) => [(X - Z) * c30, 0.5 * (X + Z) - Y], dep = ([X, Y, Z]) => X + Y + Z;
+  const L = [0.35, 0.85, 0.4], Ln = Math.hypot(...L), shade = n => { const k = Math.max(0, (n[0] * L[0] + n[1] * L[1] + n[2] * L[2]) / (Math.hypot(...n) * Ln || 1)); const c = Math.round(150 + 95 * k); return `rgb(${c},${c},${c})`; };
+  const t0 = Math.PI / 2, t1 = 2 * Math.PI, NT = 36, faces = [];   // 1/4 retirado: θ de 0 a 90° (o lado virado para quem olha)
+  for (let i = 0; i < pts.length; i++){
+    const a = pts[i], b = pts[(i + 1) % pts.length], dX = b[0] - a[0], dr = b[1] - a[1], nX = dr, nr = -dX;
+    for (let j = 0; j < NT; j++){
+      const ta = t0 + (t1 - t0) * j / NT, tb = t0 + (t1 - t0) * (j + 1) / NT, tm = (ta + tb) / 2, n = [nX, nr * Math.cos(tm), nr * Math.sin(tm)];
+      if (n[0] + n[1] + n[2] <= 1e-9) continue;   // virada para trás
+      const Q = [P3(a[0], a[1], ta), P3(b[0], b[1], ta), P3(b[0], b[1], tb), P3(a[0], a[1], tb)];
+      faces.push({ Q, d: Q.reduce((s, q) => s + dep(q), 0) / 4, fill: shade(n) });
+    }
+  }
+  // os dois planos do corte (θ = 0 → normal +Z; θ = 90° → normal +Y), hachurados como a secção
+  for (const t of [0, Math.PI / 2]){ const Q = pts.map(([X, r]) => P3(X, r, t)); faces.push({ Q, d: Q.reduce((s, q) => s + dep(q), 0) / Q.length, sec: true }); }
+  faces.sort((u, v) => u.d - v.d);
+  // escala: cabe no quadrado
+  const all = faces.flatMap(f => f.Q.map(pr)), u0 = Math.min(...all.map(q => q[0])), u1 = Math.max(...all.map(q => q[0])), v0 = Math.min(...all.map(q => q[1])), v1 = Math.max(...all.map(q => q[1]));
+  const k = S / Math.max(u1 - u0, v1 - v0), ox = x0 + (S - (u1 - u0) * k) / 2 - u0 * k, oy = y0 + (S - (v1 - v0) * k) / 2 - v0 * k;
+  const d = Q => Q.map(pr).map(([u, v], i) => `${i ? "L" : "M"}${(ox + u * k).toFixed(1)},${(oy + v * k).toFixed(1)}`).join("") + "Z";
+  return faces.map(f => f.sec ? `<path d="${d(f.Q)}" style="fill:url(#hatch);stroke:#111;stroke-width:.9;stroke-linejoin:round"/>`
+    : `<path d="${d(f.Q)}" style="fill:${f.fill};stroke:${f.fill};stroke-width:.45;stroke-linejoin:round"/>`).join("");
+}
+// acha o maior quadrado livre da folha (acima das notas) medindo o que já foi desenhado, e põe a isométrica nele
+function isoAutoSVG(prof, W, H, yMax, gSoFar){
+  const hold = document.createElement("div"); hold.style.cssText = "position:fixed;left:-30000px;top:0;visibility:hidden";
+  hold.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Arial">${gSoFar}</svg>`;
+  document.body.appendChild(hold);
+  const cell = 6, gx0 = 24, gy0 = 24, nx = Math.floor((W - 24 - gx0) / cell), ny = Math.floor((yMax - gy0) / cell);
+  const occ = Array.from({ length: ny }, () => new Uint8Array(nx));
+  try {
+    const svg = hold.firstElementChild, base = svg.getBoundingClientRect(), pad = 10;
+    for (const el of svg.children){ const r = el.getBoundingClientRect(); if (!r.width && !r.height) continue;
+      const a = Math.max(0, Math.floor((r.left - base.left - pad - gx0) / cell)), b = Math.min(nx - 1, Math.floor((r.right - base.left + pad - gx0) / cell));
+      const c = Math.max(0, Math.floor((r.top - base.top - pad - gy0) / cell)), e = Math.min(ny - 1, Math.floor((r.bottom - base.top + pad - gy0) / cell));
+      for (let y = c; y <= e; y++) for (let x = a; x <= b; x++) occ[y][x] = 1; }
+  } finally { hold.remove(); }
+  // maior quadrado livre (programação dinâmica); empate: o mais à direita/em cima fica
+  const dp = Array.from({ length: ny }, () => new Uint16Array(nx)); let best = 0, bx = 0, by = 0;
+  for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++){ if (occ[y][x]) continue;
+    dp[y][x] = (y && x) ? 1 + Math.min(dp[y - 1][x], dp[y][x - 1], dp[y - 1][x - 1]) : 1;
+    if (dp[y][x] > best){ best = dp[y][x]; bx = x; by = y; } }
+  const side = best * cell, lab = 18, S = Math.min(side - lab - 6, 250);
+  if (S < 110) return "";   // sem espaço: fica sem a vista
+  const x0 = gx0 + (bx - best + 1) * cell + (side - S) / 2, y0 = gy0 + (by - best + 1) * cell + (side - lab - S) / 2;
+  return isoCutSVG(prof, x0, y0, S) + `<text x="${(x0 + S / 2).toFixed(1)}" y="${(y0 + S + lab).toFixed(1)}" class="vt" text-anchor="middle">VISTA ISOMÉTRICA</text>`;
+}
 function dwgWatermark(W, yTop){
   const w = 220, h = w * 144 / 640, cols = Math.floor((W - 40) / (w + 30)), gap = (W - 20 - cols * w) / cols;
   let wm = "";

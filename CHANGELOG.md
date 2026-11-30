@@ -6,6 +6,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.108.6 — Desenho BUCHA (27 X 32 X 66.5) 35824 em Teflon puro (30/11/2026)
+- `Programas avulsos/BUCHA (27 X 32 X 66.5) 35824/`: desenho do croqui (pptx) do usuário — tubo Ø27 x Ø32 x 66,5, furo passante Ø6,5 no meio, chanfros 0,5 x 45° — cód. interno 33567. PDF gravado no W: e pedido ARGUS `33567_035824.json` (o `035824.PIT` de 30/01 já existia e confere; não faz o furo). O Simulador não mudou.
+
 ## 5.108.5 — Contexto para outra IA (30/11/2026)
 - `CONTEXTO PARA OUTRA IA.md`: resumo do Simulador (o que é, como roda, regras de trabalho, mapa do código, avulsos, regras de usinagem, fila ARGUS) para o ChatGPT trabalhar em paralelo. O Simulador não mudou.
 

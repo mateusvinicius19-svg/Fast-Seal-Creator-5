@@ -6,6 +6,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.112.4 — PSH 110: bico da base encaixa no entalhe da 1ª intermediária (30/11/2026)
+- Usuário (PSH 110 Ø70 x 97 x 34, 2 intermediárias): "esse item está com um espaço em uma das peças". O ombro da base (Ø D − 0,15·S) fica abaixo da boca do entalhe da intermediária, então não encosta na face: o bico entra até os flancos de 45° encostarem (dM − a = 4,81 aqui, era 4,05). Sem a folga de 0,76 nos flancos e o conjunto volta a fechar H exato; a altura de cada peça sobe um pouco (11,72 → 11,91 neste item). Só o PSH 110 mudou (38 perfis geram).
+
 ## 5.112.3 — Número do programa: preencher a lacuna 046587–046669 (30/11/2026)
 - Usuário: "preciso preencher essa lacuna de programas" (a sequência pulou de 046586 para 046670). `nextFreeProg` (Simulador) e `gerar.ps1` (lote) passam a dar o PRIMEIRO número livre a partir de 046587 (não mais o seguinte ao maior gravado); depois do buraco seguem pelos vagos (046671, …). O lote conta como ocupado .PIT, MCS 500 e Para conferir. Programas não mudaram (38 perfis).
 

@@ -6,6 +6,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.108.0 — Fila ARGUS: grava ao menos o programa (30/11/2026)
+- Usuário: "preciso que ao menos o programa seja salvo". Na fila `_PEDIDOS ARGUS` havia 130 pedidos parados (85 em conflito/erro, a maioria por causa do Anexo 1), e nesses o Código do programa também não ia para o ARGUS.
+- `Kuru - fila ARGUS/filaPedidosArgus.js`: problema SÓ no Anexo 1 (PDF não existe ou o item já tem outro Anexo 1) e o item sem programa → grava só o Código do programa; o pedido fica na fila com `programaGravado` para revisar o Anexo 1. Item com OUTRO programa continua esperando "Confirmar troca"; .PIT que não existe continua erro. `teste-fila.js` ganhou o teste 7.
+- `RODAR FILA DE PROGRAMAS.md`: seção 0 com a regra nova para quem mantém o Kuru (incluindo as conferências próprias do Kuru — perfil/medidas do PDF valem só para o Anexo 1) e o adaptador `gravarItem` aceitando só `{ programa }`.
+- O Simulador não mudou. Precisa ser aplicado no Kuru por quem mantém (copiar o módulo e rodar `node teste-fila.js`; aqui não há Node para rodar o teste).
+
 ## 5.107.2 — Ciclo arruelas SEM CHANFRO volta a gravar o desenho (30/11/2026)
 - Usuário: "não está salvando os desenhos neste perfil". Desde a 5.98.11 o ciclo de várias peças não grava desenho (vale o do programa de 1 peça) — mas o SEM CHANFRO não tem programa de 1 peça antes. Agora ele salva como um programa normal: pergunta "Quem desenhou?", grava o PDF em DESENHOS\PSA 108 e imprime; o nome continua "… CICLO N PÇ". Também não pega mais o número de outro programa com as mesmas medidas sem perguntar (aparece o aviso "JÁ EXISTE desenho com essas medidas").
 - Só o SEM CHANFRO; PSA 108, PSE 108 e os outros ciclos continuam sem gravar o desenho de novo. Teste dos 38 perfis: nenhum programa mudou.

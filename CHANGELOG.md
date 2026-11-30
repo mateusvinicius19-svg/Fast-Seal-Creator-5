@@ -6,6 +6,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.109.0 — Tabela de RPM no Simulador (30/11/2026)
+- Tela inicial: card novo **⚙️ Tabela de RPM** (também acha pela pesquisa) abre a janela com a `RPM_TABLE` — faixas do maior Ø e o G97 S de cada uma, a coluna do Celeron (metade no corte) e as regras (campo Rotação S vazio = tabela; Ø = maior entre peça e bucha; no limite vale a faixa de baixo). Só consulta: os programas gerados não mudaram (38 perfis iguais à main).
+
 ## 5.108.7 — BUCHA 35824: furo atravessando o tubo + vista isométrica (30/11/2026)
 - Desfeita a versão de "1 furo numa parede só" (o usuário: estava certo antes — é 1 furo que atravessa as duas paredes). Acrescentada a VISTA ISOMÉTRICA (à direita da vista frontal). PDF regravado no W:. O Simulador não mudou.
 

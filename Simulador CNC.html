@@ -1079,7 +1079,7 @@ const GEN = {
            ["h","Altura da peça (mm)",2.9],["n0","Número de ciclos - N0",0],["nome","Nome (1ª linha) — vazio = automático",""]],
     params: [["folga","Folga em Z no final do ext./int. (mm)",1],["zAp","Z de aproximação",3],["recE","Recuo externo (diâm.)",4],["recI","Recuo interno (diâm.)",4],
              ["xAb","Faceamento/corte: X abaixo do Dint",2.7],["fExt","Avanço externo F",0.15],["fInt","Avanço interno F",0.1],["fCor","Avanço corte F",0.2],
-             ["z0","Z inicial (G0 Z)",50],["zExt","Z afastamento externo",70],["zInt","Z afastamento interno",50],["g92","Valor do G92 Z",1.1],
+             ["z0","Z inicial (G0 Z)",50],["zExt","Z afastamento externo",70],["zInt","Z afastamento interno",50],["g92","Valor do G92 Z (intervalo; corte com a faca)",0.4],
              ["zN20","Z do bloco N20",100],["zFim","Z final (G00)",250],["afX","Afastamento final em X (se N0 = 0)",50],["posC","Posicionamento do corte em X (diâm.)",8],
              ["S","Rotação S (vazio = tabela pelo Ø ext.)",""]],
     build(p){
@@ -2345,6 +2345,7 @@ function profMemLoad(){
   if (!v) return false;
   for (const [k, x] of Object.entries(v)){ if ((TOL_KEYS.includes(k) && k !== "tipoP") || PROF_MEM_SKIP.has(k)) continue;
     if (k === "peca" && ["pse102r","pse120"].includes($("genType").value)) continue;
+    if (k === "g92" && ["semch", "psa108f"].includes($("genType").value) && parseFloat(String(x).replace(",", ".")) === 1.1) continue;   // 5.107.1: o 1,1 antigo guardado não volta (padrão 0,4)
     if (k === "ch" && $("genType").value === "lip") continue;   // 5.106.0: PSH 129 — chanfro externo vazio = padrão pela secção   // 5.103.0: PSE 120 também (ANEL GT)   // 5.100.3 (usuário 27/11/2026): PSE 102 R abre sempre na gaxeta U
     const el = document.querySelector(`#genBox [data-k="${k}"]`); if (el && !el.readOnly) el.value = x; }
   try { syncTolRows(); } catch(e){}
@@ -3182,7 +3183,7 @@ function dpBucha(L, p){
 // o PSA 108 continua igual. A peça (desenho, bucha, pasta PSA 108) é a do PSA 108: generateCore troca o tipoGen para "psa108".
 GEN.psa108f = { name: "PSA 108 SEM PERDA (corte com a faca T5D5)",
   main: GEN.psa108.main.filter(f => f[0] !== "bed"),
-  params: GEN.psa108.params.filter(f => f[0] !== "sobrep").map(f => f[0] === "fCor" ? ["fCor", "Avanço do corte com a faca F", 0.2] : f),
+  params: GEN.psa108.params.filter(f => f[0] !== "sobrep").map(f => f[0] === "fCor" ? ["fCor", "Avanço do corte com a faca F", 0.2] : f[0] === "g92" ? ["g92", "Valor do G92 Z (intervalo; corte com a faca)", 0.4] : f),   // 5.107.1: intervalo 0,4
   build(p){
     p.bed = 0; p.sobrep = 0;
     const L = GEN.psa108.build(p).map(l => String(l));

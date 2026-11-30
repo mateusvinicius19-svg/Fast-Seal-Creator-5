@@ -6,6 +6,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.107.1 — Ciclos de várias peças com a faca: intervalo (G92) 0,4 (30/11/2026)
+- Usuário: "para os ciclos de várias peças corte com a faca na repetição precisamos diminuir o intervalo". O G92 padrão do Ciclo arruelas várias peças SEM CHANFRO e do PSA 108 SEM PERDA passa de 1,1 para 0,4. Digitado no campo continua valendo; o 1,1 antigo guardado na memória do perfil não volta.
+- Teste dos 38 perfis: todos geram; só esses dois mudaram, e só na linha do G92. Ciclos com bedame (PSA 108, Ciclo com chanfro...) iguais.
+
 ## 5.107.0 — PSH 138 (DHR) com as regras do PSE 108 (DP), invertidas (30/11/2026)
 - Usuário: "o PSH 124 (DHR) é o PSE 108 invertido, quero as mesmas regras". O PSH 138 (DHR) agora usa o mesmo ciclo do PSE 108 (função `isoCycle`), com os chanfros grandes no interno e o pequeno no externo:
   - Ø INTERNO (haste) → Secção → Altura; o Ø externo é calculado (Ø int + 2 × secção).

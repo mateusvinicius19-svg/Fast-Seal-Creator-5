@@ -6,6 +6,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.108.2 — VEDADOR 46569: pré-desbaste do canal em V com a T7D7 (30/11/2026)
+- Usuário: "preciso que seja feito o pré-desbaste do canal com a T7D7, estende em 45 graus". No 046569 a T7D7 (contorno e acabamento) segue os dois chanfros 0,2 do canal a 45° até se encontrarem (V em Z −8,35, Ø14,7 teórico, 0,3 acima do fundo); o bedame T8D8 só mergulha reto nas duas paredes (Z −7,4 e −8,3) até o Ø14,1. 046569.PIT e 46569.txt regravados no W:; desenho igual. O Simulador não mudou.
+
 ## 5.108.1 — Programa e desenho VEDADOR (8.1 X 17 X 16.6) 46569 em POM (30/11/2026)
 - `Programas avulsos/VEDADOR (8.1 X 17 X 16.6) 46569/`: programa 046569 (POM, bucha Ø5 x Ø25: T3D3 face, T7D7 externo, T2D10 interno com o rebaixo Ø12,7 x 3,7, T8D8 canal Ø14,1 x 1,9 com chanfros 0,2 e corte) e desenho (cód. interno 46480) feitos do STL; gravados no W: com o pedido ARGUS 46480_046569. Z0 = face do rebaixo. O Simulador não mudou.
 

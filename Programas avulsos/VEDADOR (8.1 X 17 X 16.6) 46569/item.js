@@ -24,9 +24,12 @@ window.prog46569 = function(){
   // ---- faceamento (T3D3): da bucha Ø25 até abaixo do furo Ø5 ----
   L.push(...sec("FACING DOWNWARD"), "G0 Z100", "T3D3", `G0 X${f3(tO + 4)} Z0.690`, `G1 X${f3(tO + 4)} Z0.000`, ";( FINISH )", `G1 X${f3(tI - 4)} Z0.000 F0.150`, `G0 X${f3(tI - 4)} Z0.690`, "");
   // ---- externo (T7D7, raio 0,4 compensado nas coordenadas, sem G41/G42): desbaste Ø25 → Ø21 e contorno a +1 no Ø (Ø18) até
-  //      Z −17,6 (face de trás + bedame); acabamento: chanfro 0,2, Ø17 reto (o canal é do bedame), chanfro de trás ----
-  const outerR = [[0, D_EXT / 2 - CH], [-CH, D_EXT / 2], [ZE + r, D_EXT / 2]];
-  const outer = [[0, D_EXT / 2 - CH], [-CH, D_EXT / 2], [-(H - CH), D_EXT / 2], [-H, D_EXT / 2 - CH]];
+  //      Z −17,6 (face de trás + bedame); acabamento: chanfro 0,2, Ø17, chanfro de trás.
+  //      v2 (usuário 30/11/2026): a T7D7 faz o PRÉ-DESBASTE DO CANAL em V — os dois chanfros 0,2 do canal seguem a 45° até se
+  //      encontrarem (Z −8,35, Ø14,7, 0,3 acima do fundo); o bedame só tira as paredes retas e o fundo ----
+  const zv = (ZC1 + ZC2) / 2, rv = D_EXT / 2 - (zv - (ZC1 - CH)), V = [[-(ZC1 - CH), D_EXT / 2], [-zv, rv], [-(ZC2 + CH), D_EXT / 2]];
+  const outerR = [[0, D_EXT / 2 - CH], [-CH, D_EXT / 2], ...V, [ZE + r, D_EXT / 2]];
+  const outer = [[0, D_EXT / 2 - CH], [-CH, D_EXT / 2], ...V, [-(H - CH), D_EXT / 2], [-H, D_EXT / 2 - CH]];
   L.push(...sec("OUTSIDE"), "G0 Z70", "T7D7", ";", ";");
   L.push(...roughPasses(tipPath(extendStart(outerR, 1.0), r, "right", [-r, -r]), tO, "od", "0.160", 2, SOB / 2, r));
   const pout = tipPath(extendStart(outer, 1.0), r, "right", [-r, -r]), lo = pout[pout.length - 1].p;
@@ -41,14 +44,13 @@ window.prog46569 = function(){
   const pin = tipPath(extendStart(inner, 1.0), r, "left", [-r, r]), li = pin[pin.length - 1].p;
   L.push(";( FINISH )", `G0 X${f3(2 * pin[0].p[1])} Z3.000`, `G1 X${f3(2 * pin[0].p[1])} Z${f3(pin[0].p[0])}`, ...tipLines(pin, r, "0.120"),
          `G1 X${f3(2 * li[1] - 1)}`, `G0 X${f3(2 * li[1] - 1)} Z5.000`, "");
-  // ---- bedame T8D8 (1 mm, R0, referência = lado da frente da lâmina): canal de 1,9 em 2 mergulhos até o Ø14,1, cada um
-  //      começando pelo chanfro 0,2 do seu canto (frente: canto da frente da lâmina; trás: canto de trás) → corte em Z −16,6 ----
-  const rc = D_EXT / 2, X17 = v => f3(2 * v);
+  // ---- bedame T8D8 (1 mm, R0, referência = lado da frente da lâmina): canal de 1,9 em 2 mergulhos retos até o Ø14,1 (os
+  //      chanfros e o V já são da T7D7) → corte em Z −16,6 ----
   L.push(...sec("GROOVING / CUTTING"), "G0 Z70", "T8D8", ";", ";", `G0 X${f3(XF)} Z3.000`,
-    "; (CANAL - PAREDE DA FRENTE)", `G0 X${f3(XF)} Z${f3(-(ZC1 - 2 * CH))}`, `G0 X${X17(rc + CH)} Z${f3(-(ZC1 - 2 * CH))}`,
-    `G1 X${X17(rc - CH)} Z${f3(-ZC1)} F0.100`, `G1 X${f3(D_CAN)} Z${f3(-ZC1)}`, `G0 X${f3(XA)} Z${f3(-ZC1)}`,
-    "; (CANAL - PAREDE DE TRAS)", `G0 X${f3(XA)} Z${f3(-(ZC2 + 2 * CH - BED))}`, `G0 X${X17(rc + CH)} Z${f3(-(ZC2 + 2 * CH - BED))}`,
-    `G1 X${X17(rc - CH)} Z${f3(-(ZC2 - BED))} F0.100`, `G1 X${f3(D_CAN)} Z${f3(-(ZC2 - BED))}`, `G0 X${f3(XA)} Z${f3(-(ZC2 - BED))}`,
+    "; (CANAL - PAREDE DA FRENTE)", `G0 X${f3(XF)} Z${f3(-ZC1)}`, `G0 X${f3(XA)} Z${f3(-ZC1)}`,
+    `G1 X${f3(D_CAN)} Z${f3(-ZC1)} F0.100`, `G0 X${f3(XA)} Z${f3(-ZC1)}`,
+    "; (CANAL - PAREDE DE TRAS)", `G0 X${f3(XA)} Z${f3(-(ZC2 - BED))}`,
+    `G1 X${f3(D_CAN)} Z${f3(-(ZC2 - BED))} F0.100`, `G0 X${f3(XA)} Z${f3(-(ZC2 - BED))}`,
     "; (CORTE)", `G0 X${f3(XA)} Z${f3(-H)}`, `G1 X${f3(D_INT - 0.1)} Z${f3(-H)} F0.100`, `G0 X${f3(XF)} Z${f3(-H)}`, `G0 X${f3(XF)} Z15.000`, "", "");
   const g92 = 15 + Math.max(progMaxZ(L), H + BED + 0.4) + 0.15;   // avanço = altura + bedame + 0,55 de face (como o 46499)
   L.push(`G92 Z${f3(g92)}`, "N20 G00 Z100", "(RPT N10,N20)N0", "G54", "G00 X250 Z250", "M05", "M30");

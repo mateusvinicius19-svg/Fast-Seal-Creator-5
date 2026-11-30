@@ -6842,7 +6842,7 @@ function drawingSVGCore(p){ // PSE 120 (usuário 16/11/2026): UM desenho só par
   // 5.111.0 (usuário 30/11/2026): VISTA ISOMÉTRICA com recorte de 1/4 em todas as peças de Ø externo até 100; 5.112.0: no canto de
   // baixo à direita — se não couber, as vistas vão um pouco para a esquerda (as notas e o carimbo não mexem). p.isoPropria = o
   // desenho já traz a sua (BUCHA 35824).
-  if (p.dext > 0 && p.dext <= ISO_DMAX && !p.isoPropria) try { const iso = isoAutoSVG(prof, W, H, nY - 26, g);
+  if (p.dext > 0 && p.dext <= ISO_DMAX && !p.isoPropria) try { const iso = isoAutoSVG(prof, W, H, nY - 26, g, p.tipoGen === "psh110");
     if (iso.shift > 0) g = `<g transform="translate(${-iso.shift},0)">${g}</g>`; g += iso.svg; } catch(e){}
   g += `<text x="30" y="${nY}" class="n" ${PT ? 'style="font-size:9px"' : ""}>${esc(notes[0])}</text>`;
   if (notes[1]) g += `<text x="30" y="${nY - 13}" class="n" style="font-weight:700${PT ? ";font-size:9px" : ""}">${esc(notes[1])}</text>`;   // 2ª linha: anel ativador (DP/DH) if (p.tolG) g += `<text x="30" y="${nb}" class="n" style="font-weight:700">${esc(p.tolG)}</text>`;
@@ -6976,7 +6976,8 @@ function isoCutSVG(prof, x0, y0, S){
 // põe a isométrica no canto de BAIXO À DIREITA (acima das notas), medindo o que já foi desenhado. Usuário 30/11/2026 (5.112.0):
 // "no lado direito embaixo, nem que joguemos o desenho um pouco para o lado esquerdo" → se não couber, as vistas vão para a
 // esquerda (até a margem) para abrir o lugar. Devolve { svg, shift } (shift = quanto as vistas andam para a esquerda).
-function isoAutoSVG(prof, W, H, yMax, gSoFar){
+// esq (5.112.6, usuário 30/11/2026: "a PSH 110 joga a isométrica do lado esquerdo"): procura primeiro o canto de baixo à ESQUERDA
+function isoAutoSVG(prof, W, H, yMax, gSoFar, esq){
   const hold = document.createElement("div"); hold.style.cssText = "position:fixed;left:-30000px;top:0;visibility:hidden";
   hold.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Arial">${gSoFar}</svg>`;
   document.body.appendChild(hold);
@@ -7003,12 +7004,18 @@ function isoAutoSVG(prof, W, H, yMax, gSoFar){
   const all = boxes.concat(frames), minL = all.length ? Math.min(...all.map(b => b[0])) : 0, maxShift = Math.max(0, Math.floor((minL - 22) / cell) * cell);
   const sMax = Math.ceil((200 + 24) / cell), sMin = Math.ceil((80 + 24) / cell), dps = new Map(), dpAt = dx => dps.get(dx) || (dps.set(dx, free(dx)), dps.get(dx));
   let sel = null;
+  if (esq){   // quadrado mais perto do canto de baixo à esquerda (borda esquerda nos 30 % da esquerda, embaixo nos 20 % de baixo)
+    const dp = dpAt(0);
+    for (let s = sMax; s >= sMin && !sel; s--){ let bx = -1, by = -1, sc = -Infinity;
+      for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) if (dp[y][x] >= s && y - (x - s + 1) > sc){ sc = y - (x - s + 1); bx = x; by = y; }
+      if (bx >= 0 && bx - s + 1 <= nx * 0.3 && by >= ny * 0.8) sel = { s, x: bx, y: by, dx: 0, esq: true }; }
+  }
   // do maior para o menor; para cada tamanho, primeiro sem mexer, depois empurrando as vistas para a esquerda
   for (let s = sMax; s >= sMin && !sel; s--) for (let dx = 0; dx <= maxShift; dx += cell){ const [x, y] = pick(dpAt(dx), s); if (inBR(x, y, s)){ sel = { s, x, y, dx }; break; } }
   if (!sel){ const dp = dpAt(0); let s = sMax; for (; s >= sMin; s--){ const [x, y] = pick(dp, s); if (x >= 0){ sel = { s, x, y, dx: 0 }; break; } } }   // sem lugar no canto: o maior que houver
   if (!sel) return { svg: "", shift: 0 };   // sem espaço: fica sem a vista
   const side = sel.s * cell, lab = 18, S = Math.min(side - lab - 6, 250);
-  const x0 = gx0 + (sel.x - sel.s + 1) * cell + (side - S), y0 = gy0 + (sel.y - sel.s + 1) * cell + (side - lab - S);   // encostada no canto de baixo à direita
+  const x0 = gx0 + (sel.x - sel.s + 1) * cell + (sel.esq ? 0 : side - S), y0 = gy0 + (sel.y - sel.s + 1) * cell + (side - lab - S);   // encostada no canto de baixo à direita
   return { shift: sel.dx, svg: isoCutSVG(prof, x0, y0, S) + `<text x="${(x0 + S / 2).toFixed(1)}" y="${(y0 + S + lab).toFixed(1)}" class="vt" text-anchor="middle">VISTA ISOMÉTRICA</text>` };
 }
 function dwgWatermark(W, yTop){

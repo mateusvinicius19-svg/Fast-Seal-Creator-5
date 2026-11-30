@@ -6,6 +6,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.112.6 — PSH 110: vista isométrica do lado esquerdo (30/11/2026)
+- Usuário: "a PSH 110 joga a isométrica do lado esquerdo" / "joga para a esquerda essa". No PSH 110 a isométrica procura primeiro o espaço livre mais perto do canto de baixo à ESQUERDA (folha em pé: embaixo do corte A-A, maior; deitada: entre o corte A-A e o detalhe B). Os outros perfis continuam no canto de baixo à direita. Programas não mudaram (38 perfis).
+
 ## 5.112.5 — PSG 103 em PU: ferramentas do PU (30/11/2026)
 - Usuário (PSG 103 7,7 x 18 x 5,9 PU): "aqui colocou a ferramenta T4D4 e está errado". O PSG 103 não passava pela regra do PU (o PSG 104 já passava, 5.99.32): agora PU → externo T2D2, interno T4D14 (< 11) / T1D45 (11 a 40) / T2D12 (≥ 40), corte faca T5D5; NBR/Viton → corte T5D5. Neste item: T2D2 / T4D14 / T5D5 (era T7D7 / T4D4 / T8D8). Outros materiais e perfis sem mudança (38 perfis).
 

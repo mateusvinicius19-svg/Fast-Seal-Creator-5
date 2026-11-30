@@ -1338,7 +1338,7 @@ function isoCycle(p, G, N){
   ];
 }
 /* ------------------------- formulário --------------------------- */
-const TEXT_KEYS = new Set(["med","um1","peca","matM","matF","matR","corte","aloj","sf","tExt","tInt","tBed","nome","desc","mat","tipoP","tiT","tiV","tiV2","teT","teV","teV2","thT","thV","thV2","tsT","tsV","tsV2","tolG"]);
+const TEXT_KEYS = new Set(["med","um1","peca","matM","matF","matR","corte","aloj","sf","tExt","tInt","tBed","nome","desc","mat","tipoP","tiT","tiV","tiV2","teT","teV","teV2","thT","thV","thV2","tsT","tsV","tsV2","tolG","ordIE"]);
 const TOL_KEYS = ["tipoP","tiT","tiV","tiV2","teT","teV","teV2","thT","thV","thV2","tsT","tsV","tsV2","tolG"];
 const TOL_DIMS = [["ti","Ø interno"],["te","Ø externo"],["th","Altura"],["ts","Secção"]];   // Secção: v5.21.21 ("sem" = tolerância padrão do perfil)
 // v5.21.21: tolerância da secção escolhida no bloco "Tolerâncias do desenho" (substitui a padrão do perfil); null = usar a padrão
@@ -2165,6 +2165,7 @@ const GAX_MAT = [["PU", "PU"], ["NBR", "NBR / borracha"], ["VITON", "Viton (FKM)
 // material salvo antes como texto livre (ex.: "TEFLON", "nbr") → opção da lista; vazio/desconhecido = PU
 function matFromText(v){ const m = String(v || "").toUpperCase().trim(); return /VITON|FKM/.test(m) ? "VITON" : /NBR|BORRACHA/.test(m) ? "NBR" : /T-?46/.test(m) ? "PTFE+T46" : /\+\s*BR/.test(m) ? "PTFE+BR" : /\+\s*GR/.test(m) ? "PTFE+GR" : /\+\s*FV|VIDRO/.test(m) ? "PTFE+FV" : /PTFE|TEFLON/.test(m) ? "PTFE PURO" : "PU"; }
 function fieldHTML([k, label, def], wide){
+  if (k === "ordIE") return `<label>${label}<select data-k="ordIE" class="orient" style="width:100%"><option value=""${!["E","I"].includes(def) ? " selected" : ""}>Automático · sobremetal &lt; ${fmtN(ORD_SOBRA, 0)} mm no Ø: esse lado por último</option><option value="E"${def === "E" ? " selected" : ""}>Externo primeiro, depois o interno</option><option value="I"${def === "I" ? " selected" : ""}>Interno primeiro, depois o externo</option></select></label>`;
   if (k === "aloj") return `<label>${label}<select data-k="aloj" class="orient" style="width:100%"><option value="N"${def !== "S" ? " selected" : ""}>Não · medidas da peça</option><option value="S"${def === "S" ? " selected" : ""}>${S15_TYPES.includes($("genType").value) ? "Sim · altura menor como o Fast Seal (8,5 → 8,19)" : ALOJ_RASP[$("genType").value] ? "Sim · altura menor −4 % (0,3 a 1 mm)" : "Sim · altura −10 % (máx. 1 mm até 20; máx. 2 mm acima)"}</option></select></label>`;
   if (k === "sec" && $("genType").value === "pso") return `<label>${label}<input data-k="sec" type="text" inputmode="decimal" list="psoSecList" value="${String(def).replace(".", ",")}" placeholder="1,78 · 2,62 · 3,53 · 5,33 · 6,99 · 8,4 ou outra"><datalist id="psoSecList">${[1.78, 2.62, 3.53, 5.33, 6.99, 8.4].map(v => `<option value="${String(v).replace(".", ",")}">Parker ±${String(parkerTol(50, v).wTol).replace(".", ",")}</option>`).join("")}</datalist></label>`;   // PSO 109: secção livre, 5 padrão Parker sugeridas
   if (k === "med") return `<label>${label}<select data-k="med" class="orient" style="width:100%"><option value="A"${!["P","T"].includes(def) ? " selected" : ""}>Padrão · Ø de haste/alojamento, altura da peça</option><option value="P"${def === "P" ? " selected" : ""}>Medidas da peça · pontas dos lábios no Ø digitado</option><option value="T"${def === "T" ? " selected" : ""}>Tudo alojamento · altura menor (−10 %, máx. 0,7 até H10)</option></select></label>`;   // DUAL SEAL (usuário 17/11/2026)
@@ -2206,6 +2207,7 @@ function buildForm(){
   $("genMain").innerHTML = g.main.map(f => fieldHTML(f)).join("");
   if (ALOJ_GAX.includes($("genType").value) || ALOJ_RASP[$("genType").value]) $("genMain").insertAdjacentHTML("beforeend", fieldHTML(["aloj", ALOJ_RASP[$("genType").value] ? "Medidas do alojamento? (só a altura menor)" : "Medidas do alojamento?", "N"]));
   if ($("genType").value === "lip"){ $("genMain").insertAdjacentHTML("afterbegin", LIP_REF_SVG); }   // alojamento só no PSE 108 (DP)
+  $("genMain").insertAdjacentHTML("beforeend", fieldHTML(["ordIE", "Ordem externo / interno", ""]));   // 5.113.0: todos os perfis (ver ordIE)
   if (["dual","pse127","psh131","iso","dhr","dpr","psh110","psh110t","psr101","psa108","psa108f","psa108c","psa109","psg101","psg103","psg104","semch","lip","pso","pse106","psh106","psh108","psh117","psh105","pse105","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr211","psr212","pse102r","pse120","psr102"].includes($("genType").value)) $("genMain").insertAdjacentHTML("beforeend", tolBlockHTML("data-k", k => (state.tolVals || {})[k], $("genType").value === "iso"));
   syncTolRows();
   $("genParams").innerHTML = g.params.map(f => fieldHTML(f)).join("");
@@ -2344,7 +2346,7 @@ function saveForm(){
 // 5.99.0 (usuário 25/11/2026): cada perfil lembra as configurações do ÚLTIMO item salvo dele (💾 Salvar) e, ao escolher o perfil
 // de novo, o formulário abre com elas (não com o padrão). Não voltam: tolerâncias do desenho (começam no padrão, como no F5) e a
 // bucha digitada (é da medida daquele item). PSE 108 (DP) e Arruela ISO são o mesmo gerador: chaves separadas.
-const PROF_MEM_SKIP = new Set(["bi", "bo"]);
+const PROF_MEM_SKIP = new Set(["bi", "bo", "ordIE"]);
 function profMemKey(){ const t = $("genType").value, tp = document.querySelector("#genBox [data-k=tipoP]"); return t === "iso" && tp && tp.value === "dp" ? "dp" : t; }
 function profMemSave(){ try { const vals = {}; document.querySelectorAll("#genBox input[data-k], #genBox select[data-k]").forEach(el => vals[el.dataset.k] = el.value);
   localStorage.setItem("ps_prof_" + profMemKey(), JSON.stringify(vals)); } catch(e){} }
@@ -2388,6 +2390,55 @@ function warnShow(txt){
 function loopGuard(n, onde){ if (n > 20000) throw new Error(`cálculo sem fim em ${onde} (alguma medida inválida)`); }
 window.addEventListener("error", ev => { if (ev && ev.error) errShow("Erro no Simulador", ev.error); });
 window.addEventListener("unhandledrejection", ev => errShow("Erro no Simulador", ev && ev.reason));
+// 5.113.0 (usuário 30/11/2026: "quero uma opção para fazer o interno na frente ou o externo quando o material de sobremetal esteja abaixo
+// de 2 mm das peças"): campo "Ordem externo / interno" em TODOS os perfis. Automático = como sempre (externo e depois interno), menos quando
+// a bucha deixa menos de 2 mm no Ø externo (bucha Ø ext − peça Ø ext) e 2 mm ou mais no interno: aí o interno vem primeiro (o lado com
+// pouco sobremetal fica por último). Troca os blocos inteiros de cada ferramenta (título da seção + subida em Z + troca de ferramenta até a
+// saída), sem mexer na face, no canal frontal e no corte; cada bloco movido leva o G90/G91, o avanço e a rotação que valiam antes dele.
+const ORD_SOBRA = 2;
+function ordIEBucha(lines, p){
+  for (const l of lines){ const s = String(l), m = s.match(/TUBE\s+([\d.]+)\/([\d.]+)/i) || s.match(/^;\s*BUCHA\s+([\d.]+)\s*X\s*([\d.]+)/i); if (m && +m[2] > +m[1]) return [+m[1], +m[2]]; }
+  try { const b = buchaOf(p); if (b.bo > b.bi) return [b.bi, b.bo]; } catch(e){}
+  return null;
+}
+function ordIE(lines, p){
+  const want = String(p.ordIE || "").toUpperCase(); let first = want === "I" ? "int" : want === "E" ? "ext" : "", why = "";
+  if (!first){
+    const b = ordIEBucha(lines, p), di = Number(p.dint), de = Number(p.dext);
+    if (!b || !(de > 0)) return { lines, txt: "" };
+    const sE = b[1] - de, sI = di > 0 ? di - b[0] : Infinity;
+    if (!(sE < ORD_SOBRA - 1e-9 && sI >= ORD_SOBRA - 1e-9)) return { lines, txt: "" };
+    first = "int"; why = ` - SOBREMETAL EXTERNO ${fx(sE, 2)} NO DIAMETRO`;
+  }
+  const L = lines.map(String), kind = c => { const t = (FERR.find(f => f.c === c) || {}).tipo; return t === "ext" || t === "ranhura" ? "ext" : t === "int" ? "int" : "out"; };
+  const tl = []; L.forEach((l, i) => { const m = l.trim().match(/^(T\d+D\d+)\b/); if (m) tl.push({ i, k: kind(m[1]) }); });
+  // começo do bloco: sobe as linhas de subida em Z, linhas vazias e o título da seção (";( OUTSIDE )") logo antes da ferramenta
+  tl.forEach(t => { let s = t.i; while (s > 0 && /^((G0+\s+)?Z-?[\d.]+|;\(\s.*\)|)$/i.test(L[s - 1].trim())) s--; t.s = s; });
+  tl.forEach((t, j) => t.e = j + 1 < tl.length ? tl[j + 1].s : L.length);
+  let run = null;   // 1º trecho seguido de blocos externo/interno que tem os dois e não é o fim do programa
+  for (let j = 0; j < tl.length && !run; ){ if (tl[j].k === "out"){ j++; continue; } let k = j; while (k + 1 < tl.length && tl[k + 1].k !== "out") k++;
+    const r = tl.slice(j, k + 1); if (k + 1 < tl.length && r.some(t => t.k === "int") && r.some(t => t.k === "ext")) run = r; j = k + 1; }
+  if (!run) return { lines, txt: "" };
+  const order = [...run.filter(t => t.k === first), ...run.filter(t => t.k !== first)];
+  if (order.every((t, j) => t === run[j])) return { lines, txt: "" };
+  const code = l => String(l).replace(/;.*$/, "").replace(/\(.*?\)/g, "").toUpperCase();
+  const st = (A, n) => { let g = "", f = "", s = ""; for (let i = 0; i < n; i++){ const c = code(A[i]), mg = c.match(/\bG9[01]\b/g), mf = c.match(/F(\d*\.?\d+)/);
+    if (mg) g = mg[mg.length - 1]; if (mf) f = mf[1]; if (/\bG9[67]\b/.test(c) && /S\s*\d/.test(c)) s = String(A[i]).trim(); } return { g, f, s }; };
+  const out = L.slice(0, run[0].s);
+  out.push(`; (${first === "int" ? "INTERNO ANTES DO EXTERNO" : "EXTERNO ANTES DO INTERNO"}${why})`);
+  for (const t of order){
+    const blk = L.slice(t.s, t.e), ti = t.i - t.s, o = st(L, t.s), n = st(out, out.length), add = [];
+    for (let x = 0; x < ti; x++) if (/^Z-?[\d.]+$/i.test(blk[x].trim())) blk[x] = "G0 " + blk[x].trim();   // subida em Z sem G0 (dependia do bloco anterior)
+    if (o.g && o.g !== n.g) add.push(o.g);
+    if (o.s && o.s !== n.s) add.push(o.s);
+    blk.splice(ti + 1, 0, ...add);
+    if (o.f && o.f !== n.f){ const k = blk.findIndex((l, x) => x > ti && (/F\d*\.?\d/.test(code(l)) || /\bG0?[123]\b/.test(code(l))));
+      if (k > 0 && !/F\d*\.?\d/.test(code(blk[k])) && /\bG0?[123]\b/.test(code(blk[k]))) blk[k] = blk[k].replace(/^(\s*[^;(]*?)(\s*([;(].*)?)$/, (m, a, b) => a + " F" + o.f + b); }
+    out.push(...blk);
+  }
+  out.push(...L.slice(run[run.length - 1].e));
+  return { lines: out, txt: first === "int" ? `interno antes do externo${why ? " (sobremetal externo " + fmtN(Number(why.match(/[\d.]+/)[0]), 2) + " no Ø)" : ""}` : "externo antes do interno" };
+}
 function generate(fromInput){
   try { state.lastWarn = ""; const r = generateCore(fromInput); if (state.lastWarn) warnShow(state.lastWarn); else errHide(); return r; } catch(e){ errShow("Erro ao gerar o programa", e); }
 }
@@ -2469,6 +2520,7 @@ function generateCore(fromInput){
   if (type !== "psr102") lines = puRetracts(lines);   // v5.81.0: recuos do PU como no PSR 102 (o PSR 102 já sai assim do gerador)
   lines = retractRules(lines, type);   // v5.84.0: + folga mínima por ferramenta, material e faixa de Ø (D14: exata)
   lines = puOutsideFirst(lines);   // 5.99.7: PU — externo (e canais do externo) antes do interno
+  try { const r = ordIE(lines, p); lines = r.lines; if (r.txt) $("genMsg").textContent += " · " + r.txt; } catch(e){}   // 5.113.0: ordem externo / interno (depois das regras do PU)
   // 5.105.0 (usuário 27/11/2026): Celeron — a máquina não lê os ":" dos comentários (;MATERIAL: / ;(CELERON: ...)) → sai sem os ":";
   // e os afastamentos em Z (G0 Z50 do início, Z70 / Z50 antes de trocar a ferramenta) vão para Z100. Só no Celeron.
   if (type !== "pso" && (p.matA === "CELERON" || /CELERON/i.test(String(p.mat || ""))))

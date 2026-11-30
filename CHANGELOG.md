@@ -6,6 +6,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.114.0 — PSA 108 e PSG 101 em programação absoluta (30/11/2026)
+- Usuário: "os operadores quase não mudam nada desta parte e no incremental eles não conseguem mudar nem o desbaste se for preciso; no absoluto é mais fácil". PSA 108 e PSG 101 saem sem G91: `toAbsolute` acompanha a posição linha a linha e troca cada X / Z incremental pelo absoluto (G92 Z redefine o Z, RPT recomeça igual); linhas que já eram absolutas ficam iguais; sai o comentário "VALOR PARA ALTERAR NA ALTURA". O gerador não mudou, então os outros perfis que usam o mesmo código (PSA 108 C/ corte e sem chanfro, PSA 109, PSG 103/104, ciclos) continuam incrementais. Conferido no leitor de G-code do Simulador: 1 e várias peças, POM, Celeron, PTFE, sem corte e interno primeiro — todos os movimentos (rápidos e cortes) iguais aos do incremental. Só psa108 e psg101 mudaram (38 perfis geram).
+
 ## 5.113.4 — Interno primeiro: facear antes (30/11/2026)
 - Usuário: "em colocar o interno primeiro precisa facear a peça primeiro". Nos perfis em que a face é feita pela ferramenta do externo (arruelas, ciclos, PSA/PSG, ISO, DPR, DH, PSO), com o interno primeiro a ferramenta do externo agora FACEIA no começo ("; (FACE ANTES DO INTERNO)"), sai, vem o interno, e depois ela volta ao ponto onde a face terminou ("G0 X Z ; (VOLTA AO FIM DA FACE)", absoluto, depois o G91 se o externo é incremental) e faz o resto do externo. Gaxetas (face com a T3D3) já faceavam antes. Antes de cada bloco movido vai G90 (a subida em Z não fica incremental). Conferido com o leitor de G-code do Simulador: nos 38 perfis os cortes (G1/G2/G3, em coordenadas absolutas) são os mesmos nas duas ordens e a face é o 1º corte. Com os valores padrão só o DPR mudou (interno primeiro pelo automático, agora com a face antes).
 

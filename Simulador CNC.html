@@ -2465,6 +2465,36 @@ function ordIE(lines, p){
   out.push(...L.slice(run[run.length - 1].e));
   return { lines: out, txt: first === "int" ? `interno antes do externo${why ? " (sobremetal interno " + fmtN(Number(why.match(/[\d.]+/)[0]), 2) + " no Ø)" : ""}` : "externo antes do interno" };
 }
+// 5.114.0 (usuário 30/11/2026: "os operadores quase não mudam nada desta parte e no incremental eles não conseguem mudar nem o desbaste
+// se for preciso; no absoluto é mais fácil"): PSA 108 e PSG 101 saem em ABSOLUTO. O gerador continua o mesmo (incremental); aqui a
+// posição da ferramenta é acompanhada linha a linha e cada X / Z dos trechos G91 vira o valor absoluto (G2/G3: I/K não mudam);
+// as linhas "G91" saem; G92 Z redefine o Z (RPT: cada volta recomeça igual). O comentário "VALOR PARA ALTERAR NA ALTURA" sai
+// (era o valor incremental da altura).
+function toAbsolute(lines){
+  const L = lines.map(String), out = [], num = v => gen15(+(+v).toFixed(3));
+  let abs = true, x = null, z = null;
+  for (const l of L){
+    const t = l.trim(), semi = t.search(/[;(]/), cd = (semi >= 0 ? t.slice(0, semi) : t).toUpperCase(), cm = semi >= 0 ? t.slice(semi) : "";
+    if (!cd || /^%/.test(t) || /^N\d+\s*$/.test(cd)){ out.push(l); continue; }
+    const g91 = /\bG91\b/.test(cd), g90 = /\bG90\b/.test(cd), g92 = /\bG92\b/.test(cd);
+    const mx = cd.match(/X\s*(-?[\d.]+)/), mz = cd.match(/Z\s*(-?[\d.]+)/);
+    let s = cd;
+    if (g90) abs = true;
+    if (g91){ abs = false; s = s.replace(/\bG91\b\s*/, ""); }
+    if (g92){ if (mx) x = +mx[1]; if (mz) z = +mz[1]; out.push(l); continue; }
+    if (!abs && (mx || mz)){
+      if ((mx && x === null) || (mz && z === null)) return lines;   // posição desconhecida: não converte
+      if (mx){ x += +mx[1]; s = s.replace(/X\s*-?[\d.]+/, "X" + num(x)); }
+      if (mz){ z += +mz[1]; s = s.replace(/Z\s*-?[\d.]+/, "Z" + num(z)); }
+    } else { if (mx) x = +mx[1]; if (mz) z = +mz[1]; if (!g91){ out.push(l); continue; } }   // já absoluta: linha igual
+    s = s.trim();
+    const c2 = cm.replace(/\s*;?\(VALOR PARA ALTERAR NA ALTURA\)\s*/i, "").trim();
+    if (!s && g91){ if (c2) out.push(c2); continue; }   // linha só com G91
+    out.push((s + (c2 ? " " + c2 : "")).trim());
+  }
+  if (out.some(l => /\bG91\b/.test(l.replace(/[;(].*$/, "")))) return lines;
+  return out;
+}
 function generate(fromInput){
   try { state.lastWarn = ""; const r = generateCore(fromInput); if (state.lastWarn) warnShow(state.lastWarn); else errHide(); return r; } catch(e){ errShow("Erro ao gerar o programa", e); }
 }
@@ -2548,6 +2578,7 @@ function generateCore(fromInput){
   lines = retractRules(lines, type);   // v5.84.0: + folga mínima por ferramenta, material e faixa de Ø (D14: exata)
   lines = puOutsideFirst(lines);   // 5.99.7: PU — externo (e canais do externo) antes do interno
   try { const r = ordIE(lines, p); lines = r.lines; if (r.txt) $("genMsg").textContent += " · " + r.txt; } catch(e){}   // 5.113.0: ordem externo / interno (depois das regras do PU)
+  if (type === "psa108" || type === "psg101") lines = toAbsolute(lines);   // 5.114.0: PSA 108 e PSG 101 em programação absoluta
   // 5.105.0 (usuário 27/11/2026): Celeron — a máquina não lê os ":" dos comentários (;MATERIAL: / ;(CELERON: ...)) → sai sem os ":";
   // e os afastamentos em Z (G0 Z50 do início, Z70 / Z50 antes de trocar a ferramenta) vão para Z100. Só no Celeron.
   if (type !== "pso" && (p.matA === "CELERON" || /CELERON/i.test(String(p.mat || ""))))

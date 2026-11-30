@@ -1143,16 +1143,17 @@ const GEN = {
       // (> 15: +2) e a faca entra/recua a 10 mm acima da peça (De + 10), não mais pela bucha. G92 é o do campo, não muda.
       const dA = deepAbove({ mat: "PU", dext: De }, bu.bo), xF = dA ? De + FACA_MIN : Math.max(bu.bo + 5, De + FACA_MIN);
       for (const x of roughLevels(bu.bo, De, 1)) L.push("G0 X" + X(x), "G1 Z" + X(zD - (dA && x > De ? dA.dz : 0)), "G1 X" + X(x + 2), "G0 Z3");
+      // 5.113.2 (usuário 30/11/2026: "no raio preciso que coloque até 3 casas depois da vírgula neste perfil"): R com 3 casas (era 2: 1.76 → 1.765)
       L.push("G0 X" + X(Dc - p.folga) + " ; (VALOR DO MEIO DO ORING - FOLGA)", "G1 Z0",
         "G42 X" + X(Dc) + " Z" + X(zA) + " ; (VALOR DO CENTRO DO ORING)",
-        "G3 X" + X(Dc) + " Z" + X(zB) + " R" + R.toFixed(2) + " ; (ALTURA DO ANEL + FACEADO)",
+        "G3 X" + X(Dc) + " Z" + X(zB) + " R" + X(R) + " ; (ALTURA DO ANEL + FACEADO)",
         "G1 Z" + X(zD) + " ; (ALTURA DO ANEL + FACEADO + DESBASTE)",
         "X" + X(De + 5) + " ; (5 MM ACIMA DO DIAMETRO EXTERNO DA PECA)", "G0 G40 Z3", "Z100",
         ti.t + " ; (INTERNO) PECA 1");
       for (const x of psoIdLevels(bu.bi, p.dint, ti.min)) L.push("G0 X" + X(x) + " Z3", "G1 Z" + X(zD) + " F" + gF(p.fFace), "G1 X" + X(x - 1), "G0 Z3");
       L.push("G0 X" + X(Dc + p.folga) + " Z3 ; (VALOR DO CENTRO DO ANEL + FOLGA)", "G1 Z0",
         "G41 X" + X(Dc) + " Z" + X(zA) + " ; (DIAMETRO DO CENTRO DO ANEL DO ORING)",
-        "G2 X" + X(Dc) + " Z" + X(zB) + " R" + R.toFixed(2) + " ; (ALTURA DO ANEL + FACEADO)",
+        "G2 X" + X(Dc) + " Z" + X(zB) + " R" + X(R) + " ; (ALTURA DO ANEL + FACEADO)",
         "G1 Z" + X(zD) + " ; (ALTURA DO ANEL + FACEADO + DESBASTE)",
         "X" + X(Math.max(p.dint - 5, ti.min)) + " ; (ABAIXO DO DIAMETRO INTERNO DA PECA)", "G0 G40 Z3", "Z100",
         "T5D5 ; (FACA) PECA 1",

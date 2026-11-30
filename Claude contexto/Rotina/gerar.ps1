@@ -80,11 +80,16 @@ $byKey = @{}
 foreach ($e in $hdrs.GetEnumerator()) { foreach ($k in (Get-Key $e.Value)) { if (-not $byKey[$k]) { $byKey[$k] = @() }; $byKey[$k] += $e.Key } }
 . (Join-Path $ROT 'duplicados.ps1') -DupProg $PROG -DupDes 'W:\Parts\PartsSeals\PROJETOS\DESENHOS'   # Find-Dup (v5.1.0)
 
-# ---------- 3. numeracao: proximo numero depois do maior da pasta Programas_CNC (e dos ja reservados em Para conferir) ----------
-function Get-MaxNum {
-  $n = 0
-  Get-ChildItem -LiteralPath $PROG -Filter '0*.PIT' -File | ForEach-Object { if ($_.Name -match '^(\d{6})') { $v = [int]$matches[1]; if ($v -gt $n -and $v -lt 900000) { $n = $v } } }
-  if (Test-Path $CONF) { Get-ChildItem -LiteralPath $CONF -Recurse -Filter '*.PIT' -File | ForEach-Object { if ($_.Name -match '^(\d{6})') { $v = [int]$matches[1]; if ($v -gt $n) { $n = $v } } } }
+# ---------- 3. numeracao: PRIMEIRO numero livre a partir de $PROG_FLOOR (usuario 30/11/2026: "preencher essa lacuna de programas" ----------
+# a sequencia pulou de 046586 para 046670; agora preenche 046587-046669 e depois os vagos seguintes, igual ao nextFreeProg do Simulador).
+# Ocupado = .PIT em Programas_CNC (qualquer sufixo: "046140 CICLO 5 PÇ.PIT", "037512 53X91.PIT"), .txt no MCS 500 ou reservado em Para conferir.
+$PROG_FLOOR = 46587
+function Get-FreeNum([int]$from) {
+  $used = @{}
+  foreach ($f in [IO.Directory]::EnumerateFiles($PROG, '0*.PIT')) { if ([IO.Path]::GetFileName($f) -match '^(\d{6})') { $used[[int]$matches[1]] = $true } }
+  foreach ($f in [IO.Directory]::EnumerateFiles((Join-Path $PROG 'MCS 500'), '4*.txt')) { if ([IO.Path]::GetFileName($f) -match '^(\d{5})(\D|$)') { $used[[int]$matches[1]] = $true } }
+  if (Test-Path $CONF) { Get-ChildItem -LiteralPath $CONF -Recurse -Filter '*.PIT' -File | ForEach-Object { if ($_.Name -match '^(\d{6})') { $used[[int]$matches[1]] = $true } } }
+  $n = [math]::Max($from, $PROG_FLOOR); while ($used[$n]) { $n++ }
   return $n
 }
 
@@ -98,7 +103,7 @@ function New-PedidoArgus([string]$item, [string]$prog, [string]$pdf, [string]$pe
 }
 $tmp = ConvertFrom-Json ([IO.File]::ReadAllText($Jobs, [Text.Encoding]::UTF8)); $jobsList = @(); foreach ($x in $tmp) { $jobsList += $x }
 # Destino (pedido do usuario 06/11/2026): pastas normais -> Programas_CNC (.PIT), Programas_CNC\MCS 500 (.txt), PROJETOS\DESENHOS (PDF).
-# Numero: antes de CADA programa rele o maior numero da pasta (o usuario tambem salva ao mesmo tempo) e nunca sobrescreve arquivo existente.
+# Numero: antes de CADA programa rele a pasta e pega o primeiro numero livre (o usuario tambem salva ao mesmo tempo); nunca sobrescreve arquivo existente.
 $DES = 'W:\Parts\PartsSeals\PROJETOS\DESENHOS'
 $REL = Join-Path $ROT 'relatorios'
 if (-not $DryRun) { New-Item -ItemType Directory -Force $REL | Out-Null }
@@ -134,7 +139,7 @@ foreach ($j in $jobsList) {
       $res += [pscustomobject]$r; continue
     }
     if ($dup.status -eq 'SEM CONFERENCIA') { $r.obs += "ATENCAO: $($dup.detalhe). " }
-    $n = [math]::Max($next, (Get-MaxNum) + 1)
+    $n = Get-FreeNum $next
     while ((Test-Path -LiteralPath (Join-Path $PROG ('{0:D6}.PIT' -f $n))) -or (Test-Path -LiteralPath (Join-Path $PROG "MCS 500\$n.txt"))) { $n++ }
     $num = '{0:D6}' -f $n
     $o = Invoke-Sim @{ type = $j.type; num = $num; p = $pp; dwg = $dw; desc = [string]$j.desc }

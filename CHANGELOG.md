@@ -6,6 +6,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.117.6 — Desenho do anel do PQ (88.6 X 101.6 X 8.3) 15154 (01/12/2026)
+- Usuário: desenho só do perfil do anel (sem os O-rings) da imagem do Inventor + STL do PQ. PDF gravado em DESENHOS\PQ\PQ (88.6 X 101.6 X 8.3)\PQ (88.6 X 101.6 X 8.3) 15154.pdf com as tolerâncias da imagem; código em `Programas avulsos/`. Material e cód. interno não informados. O Simulador não mudou.
+
 ## 5.117.5 — LEIA-ME do 46725 com o PDF (01/12/2026)
 - Faltava a linha do PDF na tabela de arquivos gravados do VEDADOR 46725. Só documentação.
 

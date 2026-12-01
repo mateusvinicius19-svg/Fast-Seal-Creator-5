@@ -6,6 +6,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.116.1 — Alterar programa acha número salvo sem os zeros (01/12/2026)
+- Usuário: "dá erro que não tem o programa, mas foi feito ontem" (6728 CICLO 3 PÇ). Programa salvo com CICLO/bucha no nome fica sem os zeros na frente ("6728 CICLO 3 PÇ"), e o ✏️ Alterar completava o número para 006728 e só procurava assim. Agora 📂 Abrir configurações (histórico) e o Refazer com outra bucha (.PIT no Programas_CNC) acham o número com e sem os zeros. Geradores não mudaram.
+
 ## 5.116.0 — Material UHMW (01/12/2026)
 - Usuário: "acrescenta o material UHMW". UHMW entrou na lista de material das arruelas, guias, ciclos, PSE 108, PSH 110 (macho/fêmea e intermediária) e anel de apoio (PSE 102 R / PSE 120), com as mesmas ferramentas e regras do PEAD: T7D7 / T4D4, T2D14 abaixo do Ø15, sem bucha automática; linha `;MATERIAL: UHMW`. As gaxetas (lista própria) não mudaram. Nenhum programa mudou (38 perfis geram).
 

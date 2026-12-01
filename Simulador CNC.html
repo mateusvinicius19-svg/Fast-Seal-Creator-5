@@ -2843,7 +2843,10 @@ function roughLevels(from, finish, dir){   // dir +1 = externo (desce), -1 = int
 // v5.9.0 (usuário 10/11/2026): Teflon (PTFE puro e PTFE+BR) — bucha bem próxima da medida: externo e interno num passe só (o de acabamento)
 const arrPU = p => (p.matA || "PU") === "PU";
 const arrTeflon = p => p.matA === "PTFE" || p.matA === "PTFEBR" || p.matA === "PTFEGR" || p.matA === "PTFEFV" || p.matA === "PTFET46";
-const arrTeflonPasse = p => arrTeflon(p) && buchaOf(p).bi > 0;   // passe único: Teflon saindo de bucha, não de tarugo
+// 5.119.0 (usuário 01/12/2026: "os itens em teflon que fazem em apenas um passe alterar para as vezes que for digitado material"):
+// Teflon saindo de bucha deixou de ser sempre passe único: desbasta pela bucha digitada, como os outros materiais (roughLevels:
+// menos de 5 no Ø = passe único; senão passes de no máx. 8 no Ø até 2 do acabamento). Bucha automática (Ø − 2 / Ø + 2) segue 1 passe.
+const arrTeflonPasse = p => false;
 // v5.9.3 (usuário 10/11): Teflon saindo de TARUGO — interno: 1º passe em Ø16 e depois passes de no máximo 8 no Ø até Ø int − 2 (acabamento 2)
 function tarugoTeflonLevels(dint){
   const last = dint - 2; if (!(last > 0)) return [];

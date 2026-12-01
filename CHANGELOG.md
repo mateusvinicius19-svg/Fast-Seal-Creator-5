@@ -6,11 +6,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.117.2 — UHMW também nas gaxetas (PSH 106 etc.) (01/12/2026)
+- Usuário: "não tem UHMW na PSH 106". As gaxetas/raspadores têm lista de material própria (GAX_MAT) e o UHMW tinha entrado só na das arruelas (5.116.0). Agora o UHMW está também na lista das gaxetas (PSH 106, PSE 106 e as outras com o campo Material), com as mesmas ferramentas e regras do PTFE puro (`isTeflon`): T7D7 / T4D4 / bedame T8D8, bucha automática Ø int − 2 / Ø ext + 2; linha `;MATERIAL: USER DEFINED UHMW …`. Nenhum programa mudou (38 perfis geram).
+
 ## 5.117.1 — Alterar programa acha número salvo sem os zeros (01/12/2026)
 - Usuário: "dá erro que não tem o programa, mas foi feito ontem" (6728 CICLO 3 PÇ). Programa salvo com CICLO/bucha no nome fica sem os zeros na frente ("6728 CICLO 3 PÇ"), e o ✏️ Alterar completava o número para 006728 e só procurava assim. Agora 📂 Abrir configurações (histórico) e o Refazer com outra bucha (.PIT no Programas_CNC) acham o número com e sem os zeros. Geradores não mudaram.
-
-## 5.117.1 — UHMW também nas gaxetas (PSH 106 etc.) (01/12/2026)
-- Usuário: "não tem UHMW na PSH 106". As gaxetas/raspadores têm lista de material própria (GAX_MAT) e o UHMW tinha entrado só na das arruelas (5.116.0). Agora o UHMW está também na lista das gaxetas (PSH 106, PSE 106 e as outras com o campo Material), com as mesmas ferramentas e regras do PTFE puro (`isTeflon`): T7D7 / T4D4 / bedame T8D8, bucha automática Ø int − 2 / Ø ext + 2; linha `;MATERIAL: USER DEFINED UHMW …`. Nenhum programa mudou (38 perfis geram).
 
 ## 5.117.0 — Alterar programa (só bucha): programa igual ao feito novo (01/12/2026)
 - Usuário: "para alterar programa referente a bucha está ficando diferente o programa ao alterar e fazer novo". O ✏️ Alterar → só trocar a bucha remendava o desbaste do .PIT antigo (passes a mais), então não batia com um programa novo com a mesma bucha. Agora, se a peça está no histórico com as configurações (coluna Parametros), o Simulador abre o perfil com elas, troca só a bucha, gera de novo e salva como `NNNNNN BIxBO` (Programas_CNC + MCS 500, sem mexer no original nem no desenho) — o programa sai igual ao "fazer novo" com essa bucha. Peça fora do histórico (feita antes ou fora do Simulador), perfil sem campo de bucha ou programa que não usou a bucha digitada: continua o remendo do desbaste de antes. Conferido: PSA 108, PSE 106, PSH 106 e PSG 101 refeitos = programa novo; nenhum programa dos 38 perfis mudou.

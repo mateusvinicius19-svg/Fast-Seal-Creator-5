@@ -6,6 +6,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.118.2 — PSA 108 C/ CORTE: corte de 90° (01/12/2026)
+- Usuário: "as arruelas com corte 90 não está mostrando no desenho". O ângulo do corte só valia abaixo de 90 — com 90 o Simulador usava 45 no comentário do programa (CORTE NO ACABAMENTO A 45 GRAUS), na vista "CORTE DA ARRUELA" e na nota do desenho. Agora o PSA 108 C/ CORTE aceita 90° (corte reto): programa, mensagem e desenho mostram 90°. Só esse perfil (as guias PSG seguem abaixo de 90). O caminho da ferramenta não muda; 38 perfis iguais no teste (padrão 45°).
+
 ## 5.118.1 — ✏️ Alterar programa: peças A / B (01/12/2026)
 - Usuário: "como eu altero a bucha de itens que têm A e B? 46595A e 46595B POM 27x66". O ✏️ Alterar jogava a letra fora (procurava só o 046595 e pegava qualquer variante). Agora o número aceita a letra (46595A, 046595a, 46595 B → 046595A / 046595B): a troca de bucha e o 📂 Abrir configurações usam só a linha do histórico daquela peça, e salva como `046595A 27X66`. PSH 110 base / tampa: a bucha nova vai nos campos da base e da tampa (biF / boF), senão o perfil ignorava. Sem letra: só a peça sem letra (não pega mais o A / B). Geradores não mudaram (38 perfis iguais).
 

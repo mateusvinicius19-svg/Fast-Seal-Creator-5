@@ -3325,7 +3325,9 @@ const isPSG = t => t === "psg101" || t === "psg103" || t === "psg104";
 const PSG_SERRA = 1.8;
 // v5.21.2 (usuário 11/11): PSG 101 em Celeron = chanfro externo a 30° (como o interno: medida em Z, 30° com o eixo)
 const psgAngE = p => p.matA === "CELERON" ? 30 : 45;
-const psgAng = p => { const v = Number(p.angC); return v > 0 && v < 90 ? v : 45; };
+// 5.118.2 (usuário 01/12/2026: "as arruelas com corte 90 não está mostrando no desenho"): 90 virava 45 (programa e desenho). PSA 108 C/ CORTE
+// aceita até 90° (corte reto); as guias PSG seguem abaixo de 90.
+const psgAng = p => { const v = Number(p.angC); return v > 0 && (v < 90 || (v === 90 && p.tipoGen === "psa108c")) ? v : 45; };
 const psgAcr = p => p.corte === "N" ? 0 : (p.matA === "POM" || p.matA === "CELERON") ? (Number(p.psgAcr) >= 0 ? Number(p.psgAcr) : 0.9) : 0;
 GEN.psg101 = {
   name: "PSG 101 (guia)",

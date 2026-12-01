@@ -1,0 +1,151 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conferir 046725</title>
+<style>
+:root{--bg:#fff;--fg:#1d1d1f;--mut:#666;--peca:#f3d9d6;--borda:#b2221f;--bucha:#999;--g0:#888}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1b1d;--fg:#eee;--mut:#aaa;--peca:#4a2522;--borda:#ff6b63;--bucha:#777;--g0:#999}}
+:root[data-theme="dark"]{--bg:#1b1b1d;--fg:#eee;--mut:#aaa;--peca:#4a2522;--borda:#ff6b63;--bucha:#777;--g0:#999}
+body{background:var(--bg);color:var(--fg);font:14px system-ui,sans-serif;margin:0;padding:16px}
+h1{font-size:18px;margin:0 0 4px}p{margin:4px 0;color:var(--mut)}svg{width:100%;height:auto;display:block;max-width:1100px}
+.leg span{display:inline-block;margin-right:14px}.leg i{display:inline-block;width:22px;height:3px;vertical-align:middle;margin-right:4px}
+</style></head><body>
+<h1>VEDADOR (100 X 116.5 X 2 X 6.5) 46725 · programa 046725 (prévia, NÃO salvo)</h1>
+<p>Secção do STL (metade de cima, Z0 = face dos lábios à direita) · PTFE+GR · bucha 98 x 121 · linha cheia = G1, tracejada = G0 · caminho = ponta programada (raio 0,4 compensado)</p>
+<p class="leg" id="leg"></p>
+<svg id="s" viewBox="0 0 1000 560"></svg>
+<script type="text/plain" id="prog">
+%VEDADOR 100.000/116.500/6.800,MX,
+;VEDADOR (100 X 116.5 X 2 X 6.5) 46725 - Z0 = FACE DOS LABIOS / CANAL - SECCAO DO STL
+;MATERIAL: USER DEFINED PTFE+GR 98.000/121.000 - TUBE 98.000/121.000
+;DATE OF FILE: 01/12/2026 @ 10:09:50
+;INTERVALO    MM
+G90
+G95
+G54
+G97S1500M3
+N10
+
+
+;( *********************** )
+;( FACING DOWNWARD         )
+;( *********************** )
+G0 Z100
+T7D7
+G0 X125.000 Z0.690
+G1 X125.000 Z0.000
+;( FINISH )
+G1 X94.000 Z0.000 F0.150
+G0 X94.000 Z0.690
+
+;( *********************** )
+;( FRONT GROOVE            )
+;( *********************** )
+G0 Z70
+T6D86; (BDM FRONTAL 3MM)
+;
+;
+G0 X108.500 Z3.000
+G1 X108.500 Z-4.000 F0.050
+G0 X108.500 Z3.000
+
+;( *********************** )
+;( REBAIXO DO CANAL        )
+;( *********************** )
+G0 Z70
+T4D97; (REBAIXO DO CANAL)
+;
+;
+G0 X103.000 Z3.000
+G1 X103.000 Z-4.000 F0.050
+G1 X102.000 Z-4.000
+G1 X102.000 Z-2.100; (GANCHO L 2.5 X 1.6: TOPO NA BORDA Z-0.5)
+G1 X103.000 Z-2.100
+G0 X103.000 Z3.000
+
+;( *********************** )
+;( OUTSIDE                 )
+;( *********************** )
+G0 Z70
+T7D7
+;
+;
+;( FINISH )
+G0 X107.566 Z3.000
+G1 X107.566 Z0.883 F0.130
+G1 X110.766 Z-0.717
+G3 X110.991 Z-1.058 R0.400
+G1 X110.000 Z-4.429
+G1 X110.000 Z-5.000
+G1 X115.200 Z-5.000
+G3 X115.766 Z-5.117 R0.400
+G1 X116.266 Z-5.367
+G3 X116.500 Z-5.650 R0.400
+G1 X116.500 Z-6.950
+G3 X116.266 Z-7.233 R0.400
+G1 X115.132 Z-7.800
+G0 X123.000 Z-7.600
+G0 X123.000 Z5.000
+
+;( *********************** )
+;( INSIDE                  )
+;( *********************** )
+G0 Z70
+T4D4
+;
+;
+;( FINISH )
+G0 X102.434 Z3.000
+G1 X102.434 Z0.883 F0.120
+G1 X99.234 Z-0.717
+G2 X99.019 Z-1.086 R0.400
+G1 X100.500 Z-4.444
+G1 X100.500 Z-6.950
+G2 X100.607 Z-7.150 R0.400
+G1 X101.349 Z-7.800
+G1 X96.000 Z-7.800
+G0 X96.000 Z5.000
+
+;( *********************** )
+;( CUTTING                 )
+;( *********************** )
+G0 Z70
+T8D8
+;
+;
+G0 X128.000 Z3.000
+G0 X128.000 Z-6.800
+G1 X100.400 Z-6.800 F0.100
+G0 X128.000 Z-6.800
+G0 X128.000 Z15.000
+
+
+G92 Z23.350
+N20 G00 Z100
+(RPT N10,N20)N0
+G54
+G00 X250 Z250
+M05
+M30
+</script>
+<script>
+const prof=[[0,50.1],[-0.6,49.5],[-4,50.25],[-6.55,50.25],[-6.8,50.394],[-6.8,58],[-6.55,58.25],[-5.25,58.25],[-5,58],[-5,55],[-4,55],[-0.6,55.5],[0,54.9],[0,54.25],[-4,54.25],[-4,51],[-0.5,51],[-0.5,51.25],[0,51.25]];
+const Z0=-9,Z1=4,R0=48,R1=61,W=1000,H=560,s=Math.min(W/(Z1-Z0),H/(R1-R0));
+const X=z=>(z-Z0)*s,Y=r=>H-(r-R0)*s;
+const C={T3D3:"#7a7a7a",T6D86:"#1f77b4",T6D97:"#d62728",T4D4:"#2ca02c",T7D7:"#9467bd",T8D8:"#ff7f0e"};
+let g=`<rect x="${X(-9)}" y="${Y(60.5)}" width="${X(3)-X(-9)}" height="${Y(49)-Y(60.5)}" fill="none" stroke="var(--bucha)" stroke-dasharray="2 4"/>`;
+g+=`<text x="${X(-8.9)}" y="${Y(60.5)-4}" fill="var(--mut)" font-size="12">bucha Ø98 x Ø121</text>`;
+g+=`<path d="M${prof.map(p=>X(p[0])+","+Y(p[1])).join("L")}Z" fill="var(--peca)" stroke="var(--borda)" stroke-width="1.5"/>`;
+for(let z=-8;z<=3;z++)g+=`<line x1="${X(z)}" y1="${H-14}" x2="${X(z)}" y2="${H-8}" stroke="var(--mut)"/><text x="${X(z)}" y="${H-18}" font-size="10" fill="var(--mut)" text-anchor="middle">${z}</text>`;
+let t="",x=0,z=0,rr=0;const used=new Set();
+for(const raw of document.getElementById("prog").textContent.split("\n")){const l=raw.replace(/;.*$/,"").trim();
+ const tm=l.match(/^T(\d+)D(\d+)/);if(tm){t=tm[0];used.add(t);continue}
+ const m=l.match(/^G0?([0-3])\b/);const mx=l.match(/X(-?[\d.]+)/),mz=l.match(/Z(-?[\d.]+)/),mr=l.match(/R(-?[\d.]+)/);
+ if(!m||!t||(!mx&&!mz)){continue}
+ const nx=mx?+mx[1]:x,nz=mz?+mz[1]:z,ty=+m[1];
+ const vis=(Math.min(z,nz)<3.6&&Math.min(x,nx)/2<R1);
+ if(vis){const st=C[t]||"#000";
+  if(ty>=2){const sw=ty===3?0:1;g+=`<path d="M${X(z)},${Y(x/2)} A${+mr[1]*s},${+mr[1]*s} 0 0 ${sw} ${X(nz)},${Y(nx/2)}" fill="none" stroke="${st}" stroke-width="2"/>`}
+  else g+=`<line x1="${X(z)}" y1="${Y(x/2)}" x2="${X(nz)}" y2="${Y(nx/2)}" stroke="${ty?st:"var(--g0)"}" stroke-width="${ty?2:1}" ${ty?"":'stroke-dasharray="4 3"'}/>`}
+ x=nx;z=nz}
+document.getElementById("s").innerHTML=g;
+document.getElementById("leg").innerHTML=[...used].map(k=>`<span><i style="background:${C[k]}"></i>${k}</span>`).join("")+'<span><i style="background:var(--g0)"></i>G0</span>';
+</script></body></html>

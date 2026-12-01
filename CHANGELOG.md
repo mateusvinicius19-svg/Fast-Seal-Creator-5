@@ -6,6 +6,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.115.0 — Desenho: medida do material (bucha) do programa no carimbo (01/12/2026)
+- Usuário: "acrescenta nos desenhos a medida do material que foi feito o programa". Embaixo do MATERIAL do carimbo agora sai a bucha do programa ("Bucha Ø32 x Ø62", ou "Tarugo Ø…" quando o Ø int. é 0) em todos os desenhos — antes só as gaxetas (pela geometria, que continua igual). A medida vem da linha `;MATERIAL ... TUBE a/b` ou `;BUCHA AXB` do programa gerado (guardada na hora de gerar, então o PSH 110 com 3 peças leva a bucha de cada peça) e também no desenho feito do programa aberto. Programa sem bucha (`;BUCHA ----`) não escreve nada. Nenhum programa mudou (38 perfis geram).
+
 ## 5.114.0 — PSA 108 e PSG 101 em programação absoluta (30/11/2026)
 - Usuário: "os operadores quase não mudam nada desta parte e no incremental eles não conseguem mudar nem o desbaste se for preciso; no absoluto é mais fácil". PSA 108 e PSG 101 saem sem G91: `toAbsolute` acompanha a posição linha a linha e troca cada X / Z incremental pelo absoluto (G92 Z redefine o Z, RPT recomeça igual); linhas que já eram absolutas ficam iguais; sai o comentário "VALOR PARA ALTERAR NA ALTURA". O gerador não mudou, então os outros perfis que usam o mesmo código (PSA 108 C/ corte e sem chanfro, PSA 109, PSG 103/104, ciclos) continuam incrementais. Conferido no leitor de G-code do Simulador: 1 e várias peças, POM, Celeron, PTFE, sem corte e interno primeiro — todos os movimentos (rápidos e cortes) iguais aos do incremental. Só psa108 e psg101 mudaram (38 perfis geram).
 

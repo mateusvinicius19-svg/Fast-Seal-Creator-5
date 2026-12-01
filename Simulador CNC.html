@@ -2563,6 +2563,7 @@ function generateCore(fromInput){
   if (ARR_FACA.includes(p.matA) && variasSemFaca(type, p)){
     const a = `ATENÇÃO: ${(ARR_MAT[p.matA] || [p.matA])[0].split(" ")[0]} com várias peças por ciclo só no "Ciclo arruelas várias peças SEM CHANFRO" — neste perfil faça 1 peça por ciclo.`;
     $("genMsg").textContent = a + " " + $("genMsg").textContent; $("genMsg").style.color = "#a2231d"; state.lastWarn = state.lastWarn ? a + " " + state.lastWarn : a; }
+  p.buchaProg = buchaDoProg(lines);   // 5.115.0: medida do material (bucha/tarugo) do programa, no carimbo do desenho
   state.genType = type; state.genParams = p; saveForm();
   if (!state.alterNum) desDupCheck(p);   // já existe desenho com essas medidas? (pasta DESENHOS)
   { // bloco do alojamento: DP (PSE 108, O-ring por dentro) e DH (PSH 129, O-ring por fora)
@@ -5990,6 +5991,17 @@ function dwgMat(p){
   try { const m = /;MATERIAL:?\s*(?:USER DEFINED\s+)?(.+?)(?:\s+[\d.]+\/[\d.]+.*|\s+-\s+.*)?$/im.exec(currentText().split("\n").slice(0, 12).join("\n")); if (m && m[1].trim()) return m[1].trim(); } catch(e){}
   return ["pse106","psh106","psh108","psh117","psh105","pse105","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr211","psr212","pse102r","pse120","psr102","dual","pse127","psh131"].includes(p.tipoGen) ? "PU" : "";
 }
+// 5.115.0 (usuário 01/12/2026: "acrescenta nos desenhos a medida do material que foi feito o programa"): as gaxetas já mostravam a
+// bucha pela geometria (DWG_BUCHA_GEOM); os outros perfis mostram a bucha da linha ;MATERIAL ... TUBE a/b ou ;BUCHA AXB do programa
+// gerado (p.buchaProg, guardado no generate / desenho do programa). Sem bucha no programa (;BUCHA ----) não escreve nada.
+const DWG_BUCHA_GEOM = ["pse106","psh106","psh108","psh117","psh105","pse105","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr211","psr212","pse102r","pse120","psr102","dual","pse127","psh131"];
+function buchaDoProg(lines){
+  for (const l of (lines || []).slice(0, 40)){ const s = String(l), m = s.match(/TUBE\s+([\d.]+)\s*\/\s*([\d.]+)/i) || s.match(/^\s*;\s*BUCHA\s+([\d.]+)\s*X\s*([\d.]+)/i);
+    if (m && +m[2] > 0 && +m[2] > +m[1]) return [+m[1], +m[2]]; }
+  return null;
+}
+function buchaTxt(b){ const n = v => fmtN(v, Math.round(v * 100) % 100 === 0 ? 0 : Math.round(v * 100) % 10 === 0 ? 1 : 2);
+  return b[0] > 0 ? `Bucha Ø${n(b[0])} x Ø${n(b[1])}` : `Tarugo Ø${n(b[1])}`; }
 function dwgInfo(){
   const o = {}; document.querySelectorAll("#dwgFields input[data-d]").forEach(i => o[i.dataset.d] = i.value.trim()); return o;
 }
@@ -7001,7 +7013,7 @@ function drawingSVGCore(p){ // PSE 120 (usuário 16/11/2026): UM desenho só par
   // -- logo, material, assinaturas
   const yLogoEnd = yT + 58, yMatEnd = yT + 140;
   t += `<image href="${LOGO}" x="${c1 + 8}" y="${yT + 6}" width="${c2 - c1 - 16}" height="${(c2 - c1 - 16) * 144 / 640}" preserveAspectRatio="xMidYMid meet"/>`;
-  t += `<line x1="${c1}" y1="${yLogoEnd}" x2="${c2}" y2="${yLogoEnd}" class="tb"/>` + lbl(c1 + 4, yLogoEnd + 12, "MATERIAL:") + val(c1 + 8, yLogoEnd + 34, info.mat || dwgMat(p), "tv big") + (["pse102r","pse120"].includes(p.tipoGen) && !p.ringA ? val(c1 + 8, yLogoEnd + 52, "PEÇA: " + (pse102rPiece(p) === "A" ? ringMatLabel(p) + " (ANEL A)" : String(p.mat || "PU") + (p.tipoGen === "pse120" ? " (ANEL GT)" : " (GAXETA)"))) : "")   /* 5.100.2 (usuário 27/11/2026): PSE 102 R — embaixo do PU+POM, o material da peça deste desenho */ + (!p.ringA && ["pse106","psh106","psh108","psh117","psh105","pse105","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr211","psr212","pse102r","pse120","psr102","dual","pse127","psh131"].includes(p.tipoGen) ? (() => { const G = p.tipoGen === "dual" ? dualGeom(p) : S15_TYPES.includes(p.tipoGen) ? s15Geom(p) : p.tipoGen === "psr102" ? psr102Geom(p) : pseG(p); return G.bi !== null && G.bo !== null ? val(c1 + 8, yLogoEnd + (["pse102r","pse120"].includes(p.tipoGen) ? 70 : 52), `${G.sobMedida ? "Tubo" : G.bi ? "Bucha" : "Tarugo"} ${G.bi ? "Ø" + fmtN(G.bi, G.bi % 1 ? 1 : 0) + " x " : ""}Ø${fmtN(G.bo, G.bo % 1 ? 1 : 0)}${G.sobMedida ? " sob med." : ""}`, "tv sm") : ""; })() : "");
+  t += `<line x1="${c1}" y1="${yLogoEnd}" x2="${c2}" y2="${yLogoEnd}" class="tb"/>` + lbl(c1 + 4, yLogoEnd + 12, "MATERIAL:") + val(c1 + 8, yLogoEnd + 34, info.mat || dwgMat(p), "tv big") + (["pse102r","pse120"].includes(p.tipoGen) && !p.ringA ? val(c1 + 8, yLogoEnd + 52, "PEÇA: " + (pse102rPiece(p) === "A" ? ringMatLabel(p) + " (ANEL A)" : String(p.mat || "PU") + (p.tipoGen === "pse120" ? " (ANEL GT)" : " (GAXETA)"))) : "")   /* 5.100.2 (usuário 27/11/2026): PSE 102 R — embaixo do PU+POM, o material da peça deste desenho */ + (!p.ringA && DWG_BUCHA_GEOM.includes(p.tipoGen) ? (() => { const G = p.tipoGen === "dual" ? dualGeom(p) : S15_TYPES.includes(p.tipoGen) ? s15Geom(p) : p.tipoGen === "psr102" ? psr102Geom(p) : pseG(p); return G.bi !== null && G.bo !== null ? val(c1 + 8, yLogoEnd + (["pse102r","pse120"].includes(p.tipoGen) ? 70 : 52), `${G.sobMedida ? "Tubo" : G.bi ? "Bucha" : "Tarugo"} ${G.bi ? "Ø" + fmtN(G.bi, G.bi % 1 ? 1 : 0) + " x " : ""}Ø${fmtN(G.bo, G.bo % 1 ? 1 : 0)}${G.sobMedida ? " sob med." : ""}`, "tv sm") : ""; })() : (p.buchaProg ? val(c1 + 8, yLogoEnd + 52, buchaTxt(p.buchaProg), "tv sm") : ""));
   const s0 = yMatEnd, s1 = s0 + 14, s2 = s1 + 18, s3 = s2 + 18, sx1 = c1 + 48, sx2 = c1 + 124;
   t += `<line x1="${c1}" y1="${s0}" x2="${c2}" y2="${s0}" class="tb"/><line x1="${c1}" y1="${s1}" x2="${c2}" y2="${s1}" class="tb"/><line x1="${c1}" y1="${s2}" x2="${c2}" y2="${s2}" class="tb"/><line x1="${c1}" y1="${s3}" x2="${c2}" y2="${s3}" class="tb"/>`;
   t += `<line x1="${sx1}" y1="${s0}" x2="${sx1}" y2="${yBot}" class="tb"/><line x1="${sx2}" y1="${s0}" x2="${sx2}" y2="${yBot}" class="tb"/><line x1="${c1}" y1="${s0}" x2="${sx1}" y2="${s1}" class="tb"/>`;
@@ -7714,7 +7726,9 @@ function progDrawing(){
     { const iDp = rank.findIndex(r => r.t === "dp"), fit = !std && iDp >= 0 ? progFitDP(poly, L) : null;
       if (fit && fit.dev <= 0.3){ const it = rank.splice(iDp, 1)[0]; rank.splice(iDp === 0 ? 0 : 1, 0, it); dpAuto = iDp > 0;
         std = { t: "dp", name: it.name, p: fit.p, dev: fit.dev, txt: fit.txt }; } }
+    p.buchaProg = buchaDoProg(currentText().split("\n"));
     progTolAsk(p, rank, sp => { if (sp) state.genParams = sp;
+      state.genParams.buchaProg = p.buchaProg;   // 5.115.0
       state.genParams.fromProg = true;   // v5.71.0: desenho do programa → Imprimir também salva no W: e grava o pedido ARGUS
       state.progExt = "feito";   // 5.99.2: o 👁 / Desenho seguintes mostram este desenho (sem perguntar de novo)
       // v5.61.2 (usuário 16/11/2026): Programa Nº = o do programa aberto (ficava o da peça anterior); Cód. interno da peça anterior sai

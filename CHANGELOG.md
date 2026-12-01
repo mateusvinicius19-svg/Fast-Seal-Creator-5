@@ -6,6 +6,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.117.5 — LEIA-ME do 46725 com o PDF (01/12/2026)
+- Faltava a linha do PDF na tabela de arquivos gravados do VEDADOR 46725. Só documentação.
+
 ## 5.117.4 — Desenho do VEDADOR (100 X 116.5 X 2 X 6.5) 46725 (01/12/2026)
 - Usuário: "e o desenho". PDF no padrão aprovado dos avulsos (Ø só no corte A-A, secção ampliada com alturas e secções, Z0 à direita), PTFE + GRAFITE, bucha 98x121, cód. interno 46591, gravado em DESENHOS\VEDADOR\VEDADOR (100 X 116.5 X 2 X 6.5) 46725\. Código em `Programas avulsos/.../item.js`. O Simulador não mudou.
 

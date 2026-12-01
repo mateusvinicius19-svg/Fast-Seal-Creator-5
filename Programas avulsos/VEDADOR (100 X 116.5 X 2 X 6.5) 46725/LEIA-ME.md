@@ -10,6 +10,7 @@ Secção tirada do STL do Inventor (`W:\...\DESENHOS\VEDADOR\VEDADOR (100 X 116.
 |---|---|
 | `046725.PIT` | `Programas_CNC` (Fagor) |
 | `46725.txt` | `Programas_CNC\MCS 500` (convertido pelo `fagorToMcs` do Simulador) |
+| `VEDADOR (100 X 116.5 X 2 X 6.5) 46725.pdf` | `DESENHOS\VEDADOR\VEDADOR (100 X 116.5 X 2 X 6.5) 46725\` |
 
 Cópias nesta pasta; `conferir 046725.html` = secção com os caminhos das ferramentas (G1 cheio / G0 tracejado).
 

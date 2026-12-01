@@ -6,6 +6,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.117.7 — Programa do anel do PQ: 015154 101.6 (01/12/2026)
+- Usuário: programa do PQ (anel 93,2 x 101,6 x 8, PTFE+BR, bucha 91x103) com o número 15154; o 015154.PIT já existia (outro anel), então variante `015154 101.6.PIT` / `15154 101.6.txt` (usuário: "coloca 101,6 na frente"). Face e externo T7D7, interno T4D4 com os alojamentos R2,5, canal e corte T8D8. Código em `Programas avulsos/`. O Simulador não mudou.
+
 ## 5.117.6 — Desenho do anel do PQ (88.6 X 101.6 X 8.3) 15154 (01/12/2026)
 - Usuário: desenho só do perfil do anel (sem os O-rings) da imagem do Inventor + STL do PQ. PDF gravado em DESENHOS\PQ\PQ (88.6 X 101.6 X 8.3)\PQ (88.6 X 101.6 X 8.3) 15154.pdf com as tolerâncias da imagem; código em `Programas avulsos/`. Material e cód. interno não informados. O Simulador não mudou.
 

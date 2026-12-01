@@ -4963,7 +4963,7 @@ function altRough(txt, bi, bo){
 // v5.6.3 (usuário 11/11/2026): "Não achei 046158.PIT" sem dizer por quê → mostra a pasta lembrada, se ela parece a Programas_CNC,
 // e o que existe com esse número (variantes NNNNNN BIxBO.PIT na lista do Ver programa / Histórico, .txt no MCS 500)
 async function altNotFound(dir, num){
-  const n5 = num.replace(/^0+(?=\d)/, ""), reP = new RegExp("^0*" + n5 + "(?!\\d).*\\.pit$", "i");   // 5.116.1: "6728 CICLO 3 PÇ.PIT" (sem os zeros) também
+  const n5 = num.replace(/^0+(?=\d)/, ""), reP = new RegExp("^0*" + n5 + "(?!\\d).*\\.pit$", "i");   // 5.117.1: "6728 CICLO 3 PÇ.PIT" (sem os zeros) também
   let mcs = null; try { mcs = await dir.getDirectoryHandle("MCS 500"); } catch(e){}
   const pasta = `Pasta lembrada: "${dir.name}"` + (mcs ? "" : ` — não parece a Programas_CNC (não tem a subpasta MCS 500). Clique em 📁 Programas_CNC e escolha W:\\Parts\\PartsSeals\\PROJETOS\\Programas_CNC`);
   const vars = new Set();
@@ -4980,7 +4980,7 @@ async function altNotFound(dir, num){
 // v5.6.4 (usuário 11/11/2026): muitos programas só existem com a bucha no nome ("046158 194X222.PIT", sem o 046158.PIT).
 // Procura: nome exato → variantes "NNNNNN ...PIT" (lista do Ver programa + Histórico; senão lê a pasta). Várias: tira os CICLO e usa a mais nova.
 async function altFind(dir, num, progress){
-  // 5.116.1 (usuário 01/12/2026: "6728 CICLO 3 PÇ" feito ontem dava "não tem o programa"): nome com CICLO/bucha não ganha os zeros
+  // 5.117.1 (usuário 01/12/2026: "6728 CICLO 3 PÇ" feito ontem dava "não tem o programa"): nome com CICLO/bucha não ganha os zeros
   // na frente ao salvar, então o arquivo é "6728 ...PIT" — procura com e sem os zeros.
   const n5 = num.replace(/^0+(?=\d)/, "");
   for (const nm of [num + ".PIT", num + ".pit", num + ".Pit"]) { try { return { fh: await dir.getFileHandle(nm), name: nm }; } catch(e){} }
@@ -4998,11 +4998,41 @@ async function altFind(dir, num, progress){
   if (ok.length > 1){ const t = await Promise.all(ok.map(async o => { try { return (await o.fh.getFile()).lastModified; } catch(e){ return 0; } })); ok = ok.map((o, k) => [o, t[k]]).sort((a, b) => b[1] - a[1]).map(x => x[0]); }
   return ok[0];
 }
+// 5.117.0 (usuário 01/12/2026: "para alterar programa referente a bucha está ficando diferente o programa ao alterar e fazer novo"):
+// o ✏️ só bucha remendava o desbaste do .PIT antigo, então saía diferente de um programa novo com a mesma bucha. Agora, se a peça
+// está no histórico com as configurações (Parametros), abre o perfil com elas, troca só a bucha e GERA de novo — o programa sai igual
+// ao "fazer novo" com essa bucha — e salva como NNNNNN BIxBO (sem desenho, como antes). Peça fora do histórico / perfil sem campo de
+// bucha / programa que não usa a bucha digitada: continua o remendo do desbaste (altRough).
+async function altRegen(dir, num, bi, bo, msg){
+  const rows = await histRead(dir), head = rows[0] || [], iP = head.indexOf("Programa"), iJ = head.indexOf("Parametros");
+  if (iP < 0 || iJ < 0) return false;
+  const all = rows.slice(1).filter(r => { const m = String(r[iP] || "").match(/^(\d+)([A-Z]?)/i); return m && m[1].padStart(6, "0") === num && /^\{/.test(String(r[iJ] || "").trim()); });
+  const ok = all.filter(r => !/CICLO/i.test(r[iP]) && !/^\d+[A-Z]/i.test(r[iP])), r = (ok.length ? ok : all).pop();
+  if (!r) return false;
+  const snap = JSON.parse(r[iJ]);
+  if (!snap || !snap.vals || !("bi" in snap.vals) || !("bo" in snap.vals) || !GEN[snap.type]) return false;
+  const back = (() => { try { return formSnapshot(); } catch(e){ return null; } })();
+  snap.vals.bi = String(bi); snap.vals.bo = String(bo);
+  formRestore(snap);
+  const b = buchaDoProg(currentText().split("\n"));
+  if (!b || Math.abs(b[0] - bi) > 1e-6 || Math.abs(b[1] - bo) > 1e-6 || /Preencha|ERRO/i.test($("genMsg").textContent)){   // não usou a bucha: volta o formulário
+    if (back) try { formRestore(back); } catch(e){}
+    return false; }
+  const sfx = `${gen15(bi)}X${gen15(bo)}`, h = (currentText().split("\n")[0] || "").trim(), hm = h.match(/^%\s*([^ ,]+)\s+([\d.\/]+)/);
+  state.fileName = `${num} ${sfx}`; state.alterNum = num;
+  state.alterRec = { "Perfil": hm ? hm[1] : "", "Nominais": hm ? hm[2] : "", "Material": dwgMat(state.genParams || {}), "Bucha I": bi.toFixed(3), "Bucha E": bo.toFixed(3), "Comentario": `refeito de ${r[iP]} pelo perfil (bucha ${gen15(bi)}x${gen15(bo)})`, "Parametros": formSnapshot() };
+  state.alterNote = `${r[iP]}: programa refeito pelo perfil com a bucha ${gen15(bi)}x${gen15(bo)} — igual a um programa novo com essa bucha (configurações do histórico, só a bucha mudou).`;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  msg(`✏️ ${state.alterNote} Salvando…`);
+  if (await saveProgram(true)){ state.alterNum = ""; state.alterRec = null; }
+  return true;
+}
 async function altRun(num, bi, bo){
   const msg = (t, err) => { $("genMsg").textContent = t; $("genMsg").style.color = err ? "#b2221f" : ""; };
   let dir = await progDir(false, true); if (!dir) dir = await progDir(false, false); if (!dir) return;
   let txt = "";
   num = (String(num).match(/^\d{6}/) || [num])[0];   // digitou "046158 194X222": o número é só o 046158
+  try { if (await altRegen(dir, num, bi, bo, msg)) return; } catch(e){}   // 5.117.0: peça do histórico → refaz pelo perfil
   const fd = await altFind(dir, num, t => msg(t));
   if (!fd) return msg(await altNotFound(dir, num), true);
   const fh = fd.fh, fname = fd.name;
@@ -5121,7 +5151,7 @@ async function altOpenConfig(num){
   if (!dir) return "Sem acesso à pasta Programas_CNC (onde fica o histórico).";
   const rows = await histRead(dir), head = rows[0] || [], iP = head.indexOf("Programa"), iJ = head.indexOf("Parametros"), iD = head.indexOf("Data");
   if (iP < 0) return "O histórico está vazio.";
-  const all = rows.slice(1).filter(r => ((String(r[iP] || "").match(/^(\d+)/) || [])[1] || "").padStart(6, "0") === num);   // 5.116.1: "6728 CICLO 3 PÇ" = 006728
+  const all = rows.slice(1).filter(r => ((String(r[iP] || "").match(/^(\d+)/) || [])[1] || "").padStart(6, "0") === num);   // 5.117.1: "6728 CICLO 3 PÇ" = 006728
   if (!all.length) return `O ${num} não está no histórico do Simulador (foi feito fora dele ou antes do histórico).`;
   const ok = all.filter(r => iJ >= 0 && /^\{/.test(String(r[iJ] || "").trim()));
   if (!ok.length) return `O ${num} está no histórico, mas foi salvo sem as configurações (versão antiga ou pelo ✏️ só bucha). Abra pelo perfil e digite as medidas.`;
@@ -5147,7 +5177,7 @@ $("btnAlt").onclick = () => {
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
       <label>Bucha Ø interno<input id="altBi" style="${inp}" inputmode="decimal" placeholder="0 = tarugo"></label>
       <label>Bucha Ø externo<input id="altBo" style="${inp}" inputmode="decimal"></label></div>
-    <span style="color:#666;font-size:12px">Abre o programa do Programas_CNC, muda <b>só o desbaste</b> para esta bucha (perfil, acabamento e desenho iguais) e já salva como <b>NNNNNN BIxBO</b> (Programas_CNC + MCS 500). O programa original não é alterado.</span>
+    <span style="color:#666;font-size:12px">Peça salva pelo Simulador (está no histórico): refaz o programa <b>pelo perfil</b> com as mesmas configurações e esta bucha — igual a um programa novo. Programa antigo / feito fora: muda <b>só o desbaste</b> do .PIT. Salva como <b>NNNNNN BIxBO</b> (Programas_CNC + MCS 500); o original e o desenho não mudam.</span>
     <span id="altErr" style="color:#b2221f"></span>
     <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" type="button" id="altCancel">Cancelar</button><button class="btn primary" type="submit">Refazer e salvar</button></div></form>`;
   document.body.appendChild(m);

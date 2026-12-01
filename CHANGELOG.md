@@ -6,6 +6,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.118.1 — ✏️ Alterar programa: peças A / B (01/12/2026)
+- Usuário: "como eu altero a bucha de itens que têm A e B? 46595A e 46595B POM 27x66". O ✏️ Alterar jogava a letra fora (procurava só o 046595 e pegava qualquer variante). Agora o número aceita a letra (46595A, 046595a, 46595 B → 046595A / 046595B): a troca de bucha e o 📂 Abrir configurações usam só a linha do histórico daquela peça, e salva como `046595A 27X66`. PSH 110 base / tampa: a bucha nova vai nos campos da base e da tampa (biF / boF), senão o perfil ignorava. Sem letra: só a peça sem letra (não pega mais o A / B). Geradores não mudaram (38 perfis iguais).
+
 ## 5.118.0 — Ciclo arruelas várias peças SEM CHANFRO em absoluto (01/12/2026)
 - Usuário: "coloca esse perfil no absoluto no lugar do incremental". O Ciclo SEM CHANFRO (semch) agora sai em G90 absoluto pelo mesmo `toAbsolute` do PSA 108 / PSG 101 (5.114.0): sem as linhas G91, cada X / Z com o valor absoluto. Conferido em 7 combinações (PU, PTFE, POM, NBR, Celeron, PEAD com interno primeiro; 2 a 6 peças): movimentos iguais aos do incremental. Os outros perfis não mudaram (38 perfis geram).
 

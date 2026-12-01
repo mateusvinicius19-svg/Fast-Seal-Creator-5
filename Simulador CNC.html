@@ -4995,6 +4995,11 @@ async function altFind(dir, num, progress){
   }
   if (!ok.length) return null;
   const sem = ok.filter(o => !/CICLO/i.test(o.name)); if (sem.length) ok = sem;
+  if (!/[A-Z]$/i.test(num)){ const semL = ok.filter(o => !new RegExp("^0*" + n5 + "[A-Z]", "i").test(o.name)); if (semL.length) ok = semL; }   // 5.118.1: sem letra não pega o A / B
+  return altPick(ok);
+}
+// 5.118.1: a mais nova entre as que sobraram
+async function altPick(ok){
   if (ok.length > 1){ const t = await Promise.all(ok.map(async o => { try { return (await o.fh.getFile()).lastModified; } catch(e){ return 0; } })); ok = ok.map((o, k) => [o, t[k]]).sort((a, b) => b[1] - a[1]).map(x => x[0]); }
   return ok[0];
 }
@@ -5006,13 +5011,17 @@ async function altFind(dir, num, progress){
 async function altRegen(dir, num, bi, bo, msg){
   const rows = await histRead(dir), head = rows[0] || [], iP = head.indexOf("Programa"), iJ = head.indexOf("Parametros");
   if (iP < 0 || iJ < 0) return false;
-  const all = rows.slice(1).filter(r => { const m = String(r[iP] || "").match(/^(\d+)([A-Z]?)/i); return m && m[1].padStart(6, "0") === num && /^\{/.test(String(r[iJ] || "").trim()); });
-  const ok = all.filter(r => !/CICLO/i.test(r[iP]) && !/^\d+[A-Z]/i.test(r[iP])), r = (ok.length ? ok : all).pop();
+  // 5.118.1 (usuário 01/12/2026: "como eu altero a bucha de itens que têm A e B? 46595A e 46595B"): com a letra (046595A) só a linha
+  // daquela peça; sem letra, a peça sem letra (como antes)
+  const n6 = num.slice(0, 6), let_ = num.slice(6).toUpperCase();
+  const all = rows.slice(1).filter(r => { const m = String(r[iP] || "").match(/^(\d+)([A-Z]?)/i); return m && m[1].padStart(6, "0") === n6 && (!let_ || m[2].toUpperCase() === let_) && /^\{/.test(String(r[iJ] || "").trim()); });
+  const ok = all.filter(r => !/CICLO/i.test(r[iP]) && (let_ || !/^\d+[A-Z]/i.test(r[iP]))), r = (ok.length ? ok : all).pop();
   if (!r) return false;
   const snap = JSON.parse(r[iJ]);
   if (!snap || !snap.vals || !("bi" in snap.vals) || !("bo" in snap.vals) || !GEN[snap.type]) return false;
   const back = (() => { try { return formSnapshot(); } catch(e){ return null; } })();
   snap.vals.bi = String(bi); snap.vals.bo = String(bo);
+  if (snap.type === "psh110" && snap.vals.peca && snap.vals.peca !== "M"){ snap.vals.biF = String(bi); snap.vals.boF = String(bo); }   // base / tampa: bucha nos campos delas (5.113.3)
   formRestore(snap);
   const b = buchaDoProg(currentText().split("\n"));
   if (!b || Math.abs(b[0] - bi) > 1e-6 || Math.abs(b[1] - bo) > 1e-6 || /Preencha|ERRO/i.test($("genMsg").textContent)){   // não usou a bucha: volta o formulário
@@ -5031,7 +5040,7 @@ async function altRun(num, bi, bo){
   const msg = (t, err) => { $("genMsg").textContent = t; $("genMsg").style.color = err ? "#b2221f" : ""; };
   let dir = await progDir(false, true); if (!dir) dir = await progDir(false, false); if (!dir) return;
   let txt = "";
-  num = (String(num).match(/^\d{6}/) || [num])[0];   // digitou "046158 194X222": o número é só o 046158
+  num = altNumNorm(num);   // digitou "046158 194X222": o número é só o 046158; 5.118.1: "46595A" → 046595A (a letra da peça fica)
   try { if (await altRegen(dir, num, bi, bo, msg)) return; } catch(e){}   // 5.117.0: peça do histórico → refaz pelo perfil
   const fd = await altFind(dir, num, t => msg(t));
   if (!fd) return msg(await altNotFound(dir, num), true);
@@ -5146,12 +5155,16 @@ function formRestore(snap){
   generate(); try { updateProfBtn(); } catch(e){}
   return n;
 }
+// 5.118.1 (usuário 01/12/2026, 46595A / 46595B): número do ✏️ Alterar → 6 dígitos + a letra da peça (A / B), sem o resto
+// ("46595a" → 046595A; "046158 194X222" → 046158; "46595 B" → 046595B)
+function altNumNorm(v){ const m = String(v || "").trim().replace(/\.pit$/i, "").match(/^(\d{1,6})\s*([A-Z](?![A-Z\d]))?/i); return m ? m[1].padStart(6, "0") + (m[2] || "").toUpperCase() : String(v || "").trim(); }
 async function altOpenConfig(num){
   const dir = await progDir(false, true) || await progDir(false, false);
   if (!dir) return "Sem acesso à pasta Programas_CNC (onde fica o histórico).";
   const rows = await histRead(dir), head = rows[0] || [], iP = head.indexOf("Programa"), iJ = head.indexOf("Parametros"), iD = head.indexOf("Data");
   if (iP < 0) return "O histórico está vazio.";
-  const all = rows.slice(1).filter(r => ((String(r[iP] || "").match(/^(\d+)/) || [])[1] || "").padStart(6, "0") === num);   // 5.117.1: "6728 CICLO 3 PÇ" = 006728
+  const n6 = num.slice(0, 6), let_ = num.slice(6).toUpperCase();   // 5.118.1: com a letra, só aquela peça (A / B)
+  const all = rows.slice(1).filter(r => { const m = String(r[iP] || "").match(/^(\d+)([A-Z]?)/i) || []; return (m[1] || "").padStart(6, "0") === n6 && (!let_ || (m[2] || "").toUpperCase() === let_); });   // 5.117.1: "6728 CICLO 3 PÇ" = 006728
   if (!all.length) return `O ${num} não está no histórico do Simulador (foi feito fora dele ou antes do histórico).`;
   const ok = all.filter(r => iJ >= 0 && /^\{/.test(String(r[iJ] || "").trim()));
   if (!ok.length) return `O ${num} está no histórico, mas foi salvo sem as configurações (versão antiga ou pelo ✏️ só bucha). Abra pelo perfil e digite as medidas.`;
@@ -5169,7 +5182,7 @@ $("btnAlt").onclick = () => {
   const inp = "padding:7px 9px;border:1px solid #ccd;border-radius:6px;font:14px Segoe UI,Arial;width:100%;box-sizing:border-box";
   m.innerHTML = `<form id="altForm" style="background:#fff;border-radius:12px;max-width:420px;width:100%;padding:16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.35);color:#222;font:13px Segoe UI,Arial;display:grid;gap:10px">
     <b style="font:700 16px Segoe UI,Arial">✏️ Alterar programa</b>
-    <label>Número do programa<input id="altNum" style="${inp}" placeholder="ex.: 046048" autocomplete="off"></label>
+    <label>Número do programa<input id="altNum" style="${inp}" placeholder="ex.: 046048 — peça A / B: 046595A" autocomplete="off"></label>
     <div style="border:1px solid #d5d9de;border-radius:8px;padding:10px;display:grid;gap:6px;background:#f7f8fa">
       <button class="btn" type="button" id="altCfg" style="justify-self:start">&#x1F4C2; Abrir configurações da peça</button>
       <span style="color:#666;font-size:12px">Abre no formulário as medidas e opções com que a peça foi salva (mesmo perfil), para mudar <b>peças por ciclo, tolerâncias do desenho</b> etc. e salvar de novo (💾 Salvar sugere o mesmo número).</span></div>
@@ -5185,17 +5198,15 @@ $("btnAlt").onclick = () => {
   $("altCancel").onclick = () => m.remove();
   $("altNum").focus();
   $("altCfg").onclick = () => {
-    let num = $("altNum").value.trim().replace(/\.pit$/i, "");
-    if (/^\d{1,6}$/.test(num)) num = num.padStart(6, "0");
+    const num = altNumNorm($("altNum").value);   // 5.118.1: a letra (A / B) fica
     if (!/^\d{6}/.test(num)) return $("altErr").textContent = "Digite o número do programa (ex.: 046048).";
     $("altErr").style.color = "#555"; $("altErr").textContent = "Procurando no histórico…";
-    altOpenConfig(num.slice(0, 6)).then(r => { if (r === true) m.remove(); else { $("altErr").style.color = "#b2221f"; $("altErr").textContent = r; } })
+    altOpenConfig(num).then(r => { if (r === true) m.remove(); else { $("altErr").style.color = "#b2221f"; $("altErr").textContent = r; } })
       .catch(e => { $("altErr").style.color = "#b2221f"; $("altErr").textContent = "Erro: " + (e && e.message || e); });
   };
   $("altForm").onsubmit = e => {
     e.preventDefault();
-    let num = $("altNum").value.trim().replace(/\.pit$/i, "");
-    if (/^\d{1,6}$/.test(num)) num = num.padStart(6, "0");
+    const num = altNumNorm($("altNum").value);   // 5.118.1: a letra (A / B) fica
     const bi = parseFloat($("altBi").value.replace(",", ".")), bo = parseFloat($("altBo").value.replace(",", "."));
     if (!num) return $("altErr").textContent = "Digite o número do programa.";
     if (!(bi >= 0) || !(bo > bi)) return $("altErr").textContent = "Bucha inválida: Ø externo tem que ser maior que o interno.";

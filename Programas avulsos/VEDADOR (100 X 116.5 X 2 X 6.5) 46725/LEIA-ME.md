@@ -26,4 +26,9 @@ usuário) → corte **T8D8** em Z −6,8 até X100,4, F0,100. G92 Z23,35.
 - Externo em 1 passe tira até 5,5 por lado no lábio (bucha Ø121 → Ø110).
 - Lábio interno fica com 0,75 de parede entre o Ø100,5 e o rebaixo Ø102 (como o STL).
 
-Sem desenho (PDF) e sem pedido ARGUS por enquanto.
+**Desenho**: padrão aprovado (Ø 100,5 / 102 / 110 / 116,5 atrás e 99 / 102,5 / 108,5 / 111 na frente, só no corte A-A; secção com 6,8,
+1,8 / 5 em cima, 2,8 / 4 embaixo, canal 4 de fundo, secções 1,75 / 3 / 1,25 / 8,75 na frente e 3,25 / 8 atrás, rebaixo 0,25), face dos
+lábios (Z0) à direita, material PTFE + GRAFITE, bucha Ø98 x Ø121 no carimbo, cód. interno 46591. Sem isométrica (Ø ext > 100).
+Gerado no Simulador com `item.js` (`des46725()` + `drawingPdfBytes`).
+
+Sem pedido ARGUS por enquanto.

@@ -6,6 +6,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.119.0 — Teflon: desbaste pela bucha digitada (01/12/2026)
+- Usuário: "os itens em teflon que fazem em apenas um passe alterar para as vezes que for digitado material". Teflon (PTFE, +BR, +GR, +FV, +T46) saindo de bucha era sempre passe único (sem desbaste), mesmo com bucha grande — só aparecia um aviso. Agora desbasta pela bucha digitada, como os outros materiais: menos de 5 no Ø = passe único; senão passes de no máx. 8 no Ø até 2 do acabamento. Vale nas arruelas/guias/ciclos (PSA 108, 108 C/ CORTE, SEM PERDA, 109, PSG 101/103/104, ciclos) e no PSE 108 (DP) com bucha. Bucha automática (Ø int − 2 / Ø ext + 2) continua num passe só; o "1 passe só" do PSH 110 continua como opção. 38 perfis iguais no teste (padrão em PU).
+
 ## 5.118.2 — PSA 108 C/ CORTE: corte de 90° (01/12/2026)
 - Usuário: "as arruelas com corte 90 não está mostrando no desenho". O ângulo do corte só valia abaixo de 90 — com 90 o Simulador usava 45 no comentário do programa (CORTE NO ACABAMENTO A 45 GRAUS), na vista "CORTE DA ARRUELA" e na nota do desenho. Agora o PSA 108 C/ CORTE aceita 90° (corte reto): programa, mensagem e desenho mostram 90°. Só esse perfil (as guias PSG seguem abaixo de 90). O caminho da ferramenta não muda; 38 perfis iguais no teste (padrão 45°).
 

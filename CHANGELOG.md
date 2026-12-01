@@ -6,6 +6,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.117.3 — Programa avulso VEDADOR (100 X 116.5 X 2 X 6.5) 46725 (01/12/2026)
+- Usuário: programa do vedador 46725 (cód. interno 46591, PTFE+GR, bucha 98x121) do STL, com T7D7 externo (e face), T4D4 interno, T8D8 corte, T6D86 canal frontal e T4D97 rebaixo do canal (gancho L 2,5 x 1,6). Interno e externo em 1 passe até Z −7,8, externo antes do interno. Gravado 046725.PIT (Programas_CNC) e 46725.txt (MCS 500); cópias e LEIA-ME em `Programas avulsos/`. O Simulador não mudou.
+
 ## 5.117.2 — UHMW também nas gaxetas (PSH 106 etc.) (01/12/2026)
 - Usuário: "não tem UHMW na PSH 106". As gaxetas/raspadores têm lista de material própria (GAX_MAT) e o UHMW tinha entrado só na das arruelas (5.116.0). Agora o UHMW está também na lista das gaxetas (PSH 106, PSE 106 e as outras com o campo Material), com as mesmas ferramentas e regras do PTFE puro (`isTeflon`): T7D7 / T4D4 / bedame T8D8, bucha automática Ø int − 2 / Ø ext + 2; linha `;MATERIAL: USER DEFINED UHMW …`. Nenhum programa mudou (38 perfis geram).
 

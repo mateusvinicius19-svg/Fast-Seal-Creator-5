@@ -6,6 +6,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.116.0 — Material UHMW (01/12/2026)
+- Usuário: "acrescenta o material UHMW". UHMW entrou na lista de material das arruelas, guias, ciclos, PSE 108, PSH 110 (macho/fêmea e intermediária) e anel de apoio (PSE 102 R / PSE 120), com as mesmas ferramentas e regras do PEAD: T7D7 / T4D4, T2D14 abaixo do Ø15, sem bucha automática; linha `;MATERIAL: UHMW`. As gaxetas (lista própria) não mudaram. Nenhum programa mudou (38 perfis geram).
+
 ## 5.115.0 — Desenho: medida do material (bucha) do programa no carimbo (01/12/2026)
 - Usuário: "acrescenta nos desenhos a medida do material que foi feito o programa". Embaixo do MATERIAL do carimbo agora sai a bucha do programa ("Bucha Ø32 x Ø62", ou "Tarugo Ø…" quando o Ø int. é 0) em todos os desenhos — antes só as gaxetas (pela geometria, que continua igual). A medida vem da linha `;MATERIAL ... TUBE a/b` ou `;BUCHA AXB` do programa gerado (guardada na hora de gerar, então o PSH 110 com 3 peças leva a bucha de cada peça) e também no desenho feito do programa aberto. Programa sem bucha (`;BUCHA ----`) não escreve nada. Nenhum programa mudou (38 perfis geram).
 

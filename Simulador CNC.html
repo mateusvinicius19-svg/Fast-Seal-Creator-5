@@ -1868,10 +1868,10 @@ function pse102rRingBuild(p){ return fscRingBuild(p, pse102rGeom(p), { hdr: "PSE
 function ringMatKey(p){
   const v = String(p.matR || "PTFE").trim().toUpperCase();
   if (ARR_MAT[v]) return v;
-  return /PTFE|TEFLON|T-?46/.test(v) ? (/T-?46/.test(v) ? "PTFET46" : /BR/.test(v) ? "PTFEBR" : /GR/.test(v) ? "PTFEGR" : /FV|VIDRO/.test(v) ? "PTFEFV" : "PTFE") : /PEAD|NYLON/.test(v) ? "NYLON" : /POM/.test(v) ? "POM" : /CELERON/.test(v) ? "CELERON"
+  return /PTFE|TEFLON|T-?46/.test(v) ? (/T-?46/.test(v) ? "PTFET46" : /BR/.test(v) ? "PTFEBR" : /GR/.test(v) ? "PTFEGR" : /FV|VIDRO/.test(v) ? "PTFEFV" : "PTFE") : /UHMW/.test(v) ? "UHMW" : /PEAD|NYLON/.test(v) ? "NYLON" : /POM/.test(v) ? "POM" : /CELERON/.test(v) ? "CELERON"
        : /VITON|FKM/.test(v) ? "VITON" : /NBR|BORRACHA/.test(v) ? "NBR" : /\bPU\b/.test(v) ? "PU" : "PTFE";
 }
-function ringMatLabel(p){ return ({ PTFE: "PTFE", PTFEBR: "PTFE+BR", PTFEGR: "PTFE+GR", PTFEFV: "PTFE+FV", PTFET46: "PTFE+T46", NYLON: "PEAD", POM: "POM", PU: "PU", NBR: "NBR", VITON: "VITON", CELERON: "CELERON" })[ringMatKey(p)]; }
+function ringMatLabel(p){ return ({ PTFE: "PTFE", PTFEBR: "PTFE+BR", PTFEGR: "PTFE+GR", PTFEFV: "PTFE+FV", PTFET46: "PTFE+T46", NYLON: "PEAD", UHMW: "UHMW", POM: "POM", PU: "PU", NBR: "NBR", VITON: "VITON", CELERON: "CELERON" })[ringMatKey(p)]; }
 function ringOpts(p){ return p.tipoGen === "pse120" ? { g: pse120Geom(p), o: { hdr: "PSE120-A", desc: "PSE 120 - ANEL DE APOIO (A) - 2 POR CONJUNTO", c: 0.2, cF: 0.2, zBI: 0.2 } }
                                                     : { g: pse102rGeom(p), o: { hdr: "PSE102R-A", desc: "PSE 102 R - ANEL DE APOIO (A)" } }; }
 function ringChamf(p, g, o){
@@ -1906,7 +1906,7 @@ function fscRingBuild(p, g, o){
   }
   const tI = bi, tO = bo, S = (p.S === "" || isNaN(p.S)) ? rpmLookup(Math.max(g.ringO, tO), RPM_TABLE) : p.S;
   // ferramentas pelo material, como nas arruelas (ARR_MAT): externo / interno / corte (vazio = T8D8); T4D4 no mínimo Ø14
-  const am = N120 ? ARR_MAT[mk] : null, TL = !N120 ? fscTools(q, "T7D7", "T4D4") : { ext: am[1], int: p.tInt || (["PTFE", "PTFEBR", "PTFEGR", "PTFEFV", "PTFET46", "POM", "NYLON"].includes(mk) && g.ringI < T4D4_MIN ? "T2D14" : am[2]), cut: am[3] || "T8D8", fCut: "0.100" };
+  const am = N120 ? ARR_MAT[mk] : null, TL = !N120 ? fscTools(q, "T7D7", "T4D4") : { ext: am[1], int: p.tInt || (["PTFE", "PTFEBR", "PTFEGR", "PTFEFV", "PTFET46", "POM", "NYLON", "UHMW"].includes(mk) && g.ringI < T4D4_MIN ? "T2D14" : am[2]), cut: am[3] || "T8D8", fCut: "0.100" };
   const now = new Date(), pad = n => String(n).padStart(2, "0");
   const date = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} @ ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
   const sec = name => [";( *********************** )", ";( " + name.padEnd(24, " ").slice(0, 24) + ")", ";( *********************** )"];
@@ -2733,7 +2733,7 @@ function intToolBlocks(lines, cand, g91){
 function intToolByMin(g, p, lines, type){
   const typed = String(p.tInt || "").trim().toUpperCase(), auto = !typed || (type === "iso" && typed === "T4D4");
   if (!auto) return { lines, txt: "" };
-  const ptfe = isTeflon(p) || ["PTFE", "PTFEBR", "PTFEGR", "PTFEFV", "PTFET46", "POM", "NYLON"].includes(p.matA);
+  const ptfe = isTeflon(p) || ["PTFE", "PTFEBR", "PTFEGR", "PTFEFV", "PTFET46", "POM", "NYLON", "UHMW"].includes(p.matA);
   // v5.92.0: NBR e Viton seguem a coluna do PTFE (usuário 21/11/2026)
   const outro = ptfe || isBorracha(p.mat) || ["NBR", "VITON"].includes(p.matA);
   const want = b => PU_INT_TOOLS.includes(b.tool) ? puIntTool(b.min, b.reto) : outro ? outIntTool(b.min, b.reto) : b.tool;
@@ -3057,12 +3057,12 @@ function buchaOf(p){
   return { bi: p.dint, bo: p.dext, txt: "----", auto: false };
 }
 const ARR_MAT = { PU: ["PU", "T7D7", "T4D4", "", true], NBR: ["NBR / borracha", "T7D7", "T4D4", "", true], VITON: ["Viton (FKM)", "T7D7", "T4D4", "", true], PTFE: ["PTFE puro (Teflon)", "T7D7", "T4D4", "", true], PTFEBR: ["PTFE+BR (mesmas ferram. do PTFE puro)", "T7D7", "T4D4", "", true], PTFEGR: ["PTFE+GR (grafite · mesmas ferram. do PTFE puro)", "T7D7", "T4D4", "", true], PTFEFV: ["PTFE+FV (Teflon + fibra de vidro · mesmas ferram. do PTFE puro)", "T7D7", "T4D4", "", true], PTFET46: ["PTFE+T46 (T-46 · mesmas ferram. do PTFE puro)", "T7D7", "T4D4", "", true], POM: ["POM (poliacetal)", "T7D7", "T4D4", "", true],
-                  NYLON: ["Nylon / PEAD", "T7D7", "T4D4", "", true], CELERON: ["Celeron (T2D54 · T2D64 · T6D16)", "T2D54", "T2D64", "T6D16", true] };
+                  NYLON: ["Nylon / PEAD", "T7D7", "T4D4", "", true], UHMW: ["UHMW (PE de ultra alto peso molecular · mesmas ferram. do PEAD)", "T7D7", "T4D4", "", true], CELERON: ["Celeron (T2D54 · T2D64 · T6D16)", "T2D54", "T2D64", "T6D16", true] };
 // v5.21.18 (usuário 12/11/2026): PTFE puro, PTFE+BR, POM e PEAD — a T4D4 faz no mínimo Ø14; abaixo de Ø14 o interno é a T2D14
 const T4D4_MIN = 15;   // v5.92.0 (usuário 20/11/2026): a D4 faz a partir de Ø15 (era 14)
 function applyArrMat(L, p){
   let [lab, e, i, c, comp] = ARR_MAT[p.matA] || ARR_MAT.PU;
-  if (["PTFE", "PTFEBR", "PTFEGR", "PTFEFV", "PTFET46", "POM", "NYLON"].includes(p.matA) && Number(p.dint) < T4D4_MIN) i = "T2D14";   // v5.21.18
+  if (["PTFE", "PTFEBR", "PTFEGR", "PTFEFV", "PTFET46", "POM", "NYLON", "UHMW"].includes(p.matA) && Number(p.dint) < T4D4_MIN) i = "T2D14";   // v5.21.18
   let out = L.map(s => {
     if (p.matA === "CELERON" && /^;T\d+D\d+ \((EXTERNO|INTERNO|BEDAME|CORTE)\)/.test(s)) return ";" + ({EXTERNO: e, INTERNO: i}[s.match(/\((\w+)\)/)[1]] || c) + " " + s.match(/\(\w+\)/)[0];
     s = s.replace(/\bT7D7\b/g, e).replace(/\bT4D4\b/g, i);

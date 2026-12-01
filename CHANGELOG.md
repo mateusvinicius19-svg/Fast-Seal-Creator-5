@@ -6,6 +6,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.117.0 — Alterar programa (só bucha): programa igual ao feito novo (01/12/2026)
+- Usuário: "para alterar programa referente a bucha está ficando diferente o programa ao alterar e fazer novo". O ✏️ Alterar → só trocar a bucha remendava o desbaste do .PIT antigo (passes a mais), então não batia com um programa novo com a mesma bucha. Agora, se a peça está no histórico com as configurações (coluna Parametros), o Simulador abre o perfil com elas, troca só a bucha, gera de novo e salva como `NNNNNN BIxBO` (Programas_CNC + MCS 500, sem mexer no original nem no desenho) — o programa sai igual ao "fazer novo" com essa bucha. Peça fora do histórico (feita antes ou fora do Simulador), perfil sem campo de bucha ou programa que não usou a bucha digitada: continua o remendo do desbaste de antes. Conferido: PSA 108, PSE 106, PSH 106 e PSG 101 refeitos = programa novo; nenhum programa dos 38 perfis mudou.
+
 ## 5.116.0 — Material UHMW (01/12/2026)
 - Usuário: "acrescenta o material UHMW". UHMW entrou na lista de material das arruelas, guias, ciclos, PSE 108, PSH 110 (macho/fêmea e intermediária) e anel de apoio (PSE 102 R / PSE 120), com as mesmas ferramentas e regras do PEAD: T7D7 / T4D4, T2D14 abaixo do Ø15, sem bucha automática; linha `;MATERIAL: UHMW`. As gaxetas (lista própria) não mudaram. Nenhum programa mudou (38 perfis geram).
 

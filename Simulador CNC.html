@@ -2579,7 +2579,7 @@ function generateCore(fromInput){
   lines = retractRules(lines, type);   // v5.84.0: + folga mínima por ferramenta, material e faixa de Ø (D14: exata)
   lines = puOutsideFirst(lines);   // 5.99.7: PU — externo (e canais do externo) antes do interno
   try { const r = ordIE(lines, p); lines = r.lines; if (r.txt) $("genMsg").textContent += " · " + r.txt; } catch(e){}   // 5.113.0: ordem externo / interno (depois das regras do PU)
-  if (type === "psa108" || type === "psg101") lines = toAbsolute(lines);   // 5.114.0: PSA 108 e PSG 101 em programação absoluta
+  if (type === "psa108" || type === "psg101" || type === "semch") lines = toAbsolute(lines);   // 5.114.0: PSA 108 e PSG 101 em programação absoluta; 5.118.0: Ciclo SEM CHANFRO também
   // 5.105.0 (usuário 27/11/2026): Celeron — a máquina não lê os ":" dos comentários (;MATERIAL: / ;(CELERON: ...)) → sai sem os ":";
   // e os afastamentos em Z (G0 Z50 do início, Z70 / Z50 antes de trocar a ferramenta) vão para Z100. Só no Celeron.
   if (type !== "pso" && (p.matA === "CELERON" || /CELERON/i.test(String(p.mat || ""))))

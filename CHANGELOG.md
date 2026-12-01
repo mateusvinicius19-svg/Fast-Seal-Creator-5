@@ -6,6 +6,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.118.0 — Ciclo arruelas várias peças SEM CHANFRO em absoluto (01/12/2026)
+- Usuário: "coloca esse perfil no absoluto no lugar do incremental". O Ciclo SEM CHANFRO (semch) agora sai em G90 absoluto pelo mesmo `toAbsolute` do PSA 108 / PSG 101 (5.114.0): sem as linhas G91, cada X / Z com o valor absoluto. Conferido em 7 combinações (PU, PTFE, POM, NBR, Celeron, PEAD com interno primeiro; 2 a 6 peças): movimentos iguais aos do incremental. Os outros perfis não mudaram (38 perfis geram).
+
 ## 5.117.7 — Programa do anel do PQ: 015154 101.6 (01/12/2026)
 - Usuário: programa do PQ (anel 93,2 x 101,6 x 8, PTFE+BR, bucha 91x103) com o número 15154; o 015154.PIT já existia (outro anel), então variante `015154 101.6.PIT` / `15154 101.6.txt` (usuário: "coloca 101,6 na frente"). Face e externo T7D7, interno T4D4 com os alojamentos R2,5, canal e corte T8D8. Código em `Programas avulsos/`. O Simulador não mudou.
 

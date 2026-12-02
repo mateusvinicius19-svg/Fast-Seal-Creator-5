@@ -1,5 +1,6 @@
 'use strict';
 // Fila de pedidos do Simulador CNC -> cadastro do item no ARGUS (Anexo 1 + Codigo do programa).
+// v5.124.0: item com o Anexo 1 ja ocupado por outro PDF -> o PDF vai para o Anexo 2 (se estiver livre).
 // Modulo isolado: so usa 'fs' e 'path' do Node. Nao importa nada do Kuru; o Kuru entrega as funcoes do ARGUS em "argus".
 // v5.87.0: a varredura automatica (a cada 45 s e a cada pedido novo) acessa o W: sem travar o Kuru (fs.promises):
 // se o W: ficar lento ou sumir, so a fila espera; a janela do Kuru continua respondendo. Os botoes (listar, reprocessar,
@@ -121,9 +122,16 @@ function criarFila(opcoes) {
       const anexoAtual = String(atual.anexo1 || '').trim();
       const progAtual = semZero(atual.programa);
       const conflitos = [];
-      const conflitoAnexo = !!(anexoAtual && anexoAtual.toLowerCase() !== ped.anexo1.trim().toLowerCase());
+      const mesmo = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
+      // v5.124.0 (usuario 02/12/2026: "os que tiverem ocupado no Anexo 1, utilizar Anexo 2"): Anexo 1 com OUTRO PDF e o
+      // Anexo 2 vazio (ou ja com este PDF) -> o PDF vai para o Anexo 2 e o Anexo 1 atual fica como esta. So quando o
+      // adaptador devolve o campo anexo2 (adaptador antigo, sem anexo2 = como antes). Os dois ocupados = conflito como antes.
+      const temAnexo2 = atual.anexo2 !== undefined && atual.anexo2 !== null;
+      const anexo2Atual = temAnexo2 ? String(atual.anexo2).trim() : '';
+      const campoAnexo = anexoAtual && !mesmo(anexoAtual, ped.anexo1) && temAnexo2 && (!anexo2Atual || mesmo(anexo2Atual, ped.anexo1)) ? 'anexo2' : 'anexo1';
+      const conflitoAnexo = campoAnexo === 'anexo1' && !!(anexoAtual && !mesmo(anexoAtual, ped.anexo1));
       const conflitoProg = !!(prog && progAtual && progAtual !== prog);
-      if (conflitoAnexo) conflitos.push('Anexo 1 atual: ' + anexoAtual);
+      if (conflitoAnexo) conflitos.push('Anexo 1 atual: ' + anexoAtual + (temAnexo2 ? '; Anexo 2 atual: ' + anexo2Atual : ''));
       if (conflitoProg) conflitos.push('programa atual: ' + progAtual);
       // v5.108.0 (usuario 30/11/2026: "preciso que ao menos o programa seja salvo"): problema SO no Anexo 1 (PDF nao existe,
       // ou o item ja tem outro Anexo 1) e o item sem programa (ou com o mesmo) -> grava so o Codigo do programa e o pedido
@@ -150,24 +158,26 @@ function criarFila(opcoes) {
         return await marcar(arq, Object.assign(bruto, { status: 'conflito', atual: { anexo1: anexoAtual, programa: progAtual }, erro: conflitos.join('; ') }));
       }
 
-      const campos = { anexo1: ped.anexo1 };
+      const campos = {};
+      campos[campoAnexo] = ped.anexo1;
       if (prog) campos.programa = prog;
       if (cfg.simular) { log('[SIMULAR] gravaria item ' + ped.item + ': ' + JSON.stringify(campos)); return 'simulado'; }
 
       await argus.gravarItem(ped.item, campos);
       const depois = await argus.lerItem(ped.item);
-      if (!depois || String(depois.anexo1 || '').trim().toLowerCase() !== ped.anexo1.trim().toLowerCase() || (prog && semZero(depois.programa) !== prog)) {
+      if (!depois || !mesmo(depois[campoAnexo], ped.anexo1) || (prog && semZero(depois.programa) !== prog)) {
         return await marcar(arq, Object.assign(bruto, { status: 'erro', erro: 'gravou, mas a releitura do ARGUS nao confere' }));
       }
       if (typeof cfg.auditoria === 'function') {
-        try { cfg.auditoria({ item: ped.item, antes: { anexo1: anexoAtual, programa: progAtual }, depois: campos, em: agora() }); } catch (e) { log('auditoria: ' + e.message); }
+        try { cfg.auditoria({ item: ped.item, antes: { anexo1: anexoAtual, anexo2: anexo2Atual, programa: progAtual }, depois: campos, em: agora() }); } catch (e) { log('auditoria: ' + e.message); }
       }
       await fsp.mkdir(feitos, { recursive: true });
       const fim = Object.assign(bruto, { status: 'feito', gravado: agora(), estacao: cfg.estacao || '' });
+      if (campoAnexo === 'anexo2') fim.gravadoNoAnexo = 2;
       delete fim.erro;
       await gravarJsonA(path.join(feitos, path.basename(arq)), fim);
       await fsp.unlink(arq);
-      log('feito: ' + path.basename(arq));
+      log('feito: ' + path.basename(arq) + (campoAnexo === 'anexo2' ? ' (PDF no Anexo 2; Anexo 1 ja ocupado)' : ''));
       return 'feito';
     } catch (e) {
       try { const b = await lerJsonA(arq); return await marcar(arq, Object.assign(b, { status: 'erro', erro: e.message })); } catch (e2) { log('erro em ' + arq + ': ' + e.message); return 'erro'; }

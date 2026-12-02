@@ -1339,7 +1339,7 @@ function isoCycle(p, G, N){
   ];
 }
 /* ------------------------- formulário --------------------------- */
-const TEXT_KEYS = new Set(["med","um1","peca","matM","matF","matR","corte","aloj","sf","tExt","tInt","tBed","nome","desc","mat","tipoP","tiT","tiV","tiV2","teT","teV","teV2","thT","thV","thV2","tsT","tsV","tsV2","tolG","ordIE"]);
+const TEXT_KEYS = new Set(["oSug","med","um1","peca","matM","matF","matR","corte","aloj","sf","tExt","tInt","tBed","nome","desc","mat","tipoP","tiT","tiV","tiV2","teT","teV","teV2","thT","thV","thV2","tsT","tsV","tsV2","tolG","ordIE"]);
 const TOL_KEYS = ["tipoP","tiT","tiV","tiV2","teT","teV","teV2","thT","thV","thV2","tsT","tsV","tsV2","tolG"];
 const TOL_DIMS = [["ti","Ø interno"],["te","Ø externo"],["th","Altura"],["ts","Secção"]];   // Secção: v5.21.21 ("sem" = tolerância padrão do perfil)
 // v5.21.21: tolerância da secção escolhida no bloco "Tolerâncias do desenho" (substitui a padrão do perfil); null = usar a padrão
@@ -1360,6 +1360,20 @@ function orDepth(cs){ const e = OR107[Number(cs).toFixed(2)]; return e ? e[0] : 
 // NBR e VITON (usuário 11/11/2026): a ferramenta do anel (canal do O-ring) fica na posição T2 do torno — T4D62 → T2D62
 function orTool(cs, mat){ const e = OR107[Number(cs).toFixed(2)], t = e ? e[1] : "T4D62"; return isBorracha(mat) ? t.replace(/^T4/, "T2") : t; }
 function oc107(sec, p){ const v = Number(String(p.oc ?? "").replace(",", ".")); if (v > 0) return v; const L = [1.78, 2.62, 3.53, 5.33, 6.99].filter(c => c <= 0.57 * sec); return L.length ? L[L.length - 1] : 1.78; }
+// 5.125.0 (usuário 02/12/2026): gaxetas com O-ring — "Medida sugerida" mostra nos campos a secção e o Ø interno que o programa usa
+// (travados, acompanham as medidas da peça); "Alterar" libera os campos (começam na sugestão) e o digitado vale.
+function oringSugSync(p){
+  const ec = document.querySelector('#genBox [data-k="oc"]'), ei = document.querySelector('#genBox [data-k="oID"]');
+  if (!ec || !ei) return;
+  let G = null; try { G = pseG(Object.assign({}, p, { oc: "", oID: "" })); } catch(e){}
+  const ok = G && G.OC > 0 && G.Dm > G.OC, nf = v => String(xround(v, 2)).replace(".", ","), sc = ok ? nf(G.OC) : "", si = ok ? nf(G.Dm - G.OC) : "";
+  const trava = p.oSug === "S";
+  for (const [e, v] of [[ec, sc], [ei, si]]){
+    e.placeholder = v ? "sugestão: " + v : "";
+    if (trava){ e.value = v; e.readOnly = true; e.style.opacity = ".7"; e.title = "Medida sugerida — escolha \"Alterar\" para digitar"; }
+    else { if (e.readOnly && !String(e.value).trim()) e.value = v; e.readOnly = false; e.style.opacity = ""; e.title = ""; }
+  }
+}
 GEN.psh106 = Object.assign({}, GEN.pse106, { name: "PSH 106" });
 // PSH 108 (usuário 12/11/2026): igual ao PSH 106, canal com 1/3 da profundidade do 106 (secção / 6 em vez de secção / 2)
 GEN.psh108 = Object.assign({}, GEN.pse106, { name: "PSH 108" });
@@ -1367,16 +1381,16 @@ GEN.psh117 = Object.assign({}, GEN.pse106, { name: "PSH 117", params: [...GEN.ps
   ["rec","PSH 117: recuo da face do lábio interno (vazio = 0,12 × secção)",""],["fO","PSH 117: face do lábio externo (% da secção total)",24.8],["fI","PSH 117: face do lábio interno (% da secção total)",27],
   ["vD","PSH 117: Ø do lábio de estabilidade V (vazio = Ø interno − 0,6)",""],["vAb","PSH 117: V – ângulo do flanco de trás (°)",30],["vAf","PSH 117: V – ângulo do flanco da frente (°)",45]] });
 GEN.psh105 = Object.assign({}, GEN.psh117, { name: "PSH 105", params: GEN.psh117.params.filter(f => !["vD","vAb","vAf"].includes(f[0])).map(f => [f[0], f[1].replace("PSH 117", "PSH 105"), f[2]]) });
-GEN.pse107 = Object.assign({}, GEN.pse106, { name: "PSE 107", params: [...GEN.pse106.params.filter(f => f[0] !== "fi"), ["oc","O-ring: secção (1,78 · 2,62 · 3,53 · 5,33 · 6,99 — vazio = automático)",""],["oID","O-ring: Ø interno (vazio = Ø médio − secção)",""]] });
+GEN.pse107 = Object.assign({}, GEN.pse106, { name: "PSE 107", params: [...GEN.pse106.params.filter(f => f[0] !== "fi"), ["oSug","O-ring: medida do anel","S"],["oc","O-ring: secção (1,78 · 2,62 · 3,53 · 5,33 · 6,99 — vazio = automático)",""],["oID","O-ring: Ø interno (vazio = Ø médio − secção)",""]] });
 // PSE 118 (usuário 12/11/2026): igual ao PSE 107 (O-ring no canal), só o chanfro frontal dos lábios = 1/4 do 107 (espessura do lábio ÷ 12)
 GEN.pse118 = Object.assign({}, GEN.pse107, { name: "PSE 118", params: GEN.pse107.params.map(f => f[0] === "cLab" ? ["cLab","ESPECIAL: chanfro frontal 45° dos lábios (vazio = 1/4 do PSE 107 = espessura ÷ 12)",""] : f) });
-GEN.psh107 = Object.assign({}, GEN.pse106, { name: "PSH 107", params: [...GEN.pse106.params.filter(f => f[0] !== "fe"), ["oc","O-ring: secção (1,78 · 2,62 · 3,53 · 5,33 · 6,99 — vazio = automático)",""],["oID","O-ring: Ø interno (vazio = Ø médio − secção)",""]] });
+GEN.psh107 = Object.assign({}, GEN.pse106, { name: "PSH 107", params: [...GEN.pse106.params.filter(f => f[0] !== "fe"), ["oSug","O-ring: medida do anel","S"],["oc","O-ring: secção (1,78 · 2,62 · 3,53 · 5,33 · 6,99 — vazio = automático)",""],["oID","O-ring: Ø interno (vazio = Ø médio − secção)",""]] });
 // PSH 103 (usuário 12/11/2026): PSH 105 (lábio interno recuado, folga int. 0,134 × secção) + O-ring do PSH 107 no canal (centrado no Ø médio)
-GEN.psh103 = Object.assign({}, GEN.psh105, { name: "PSH 103", params: [...GEN.psh105.params.filter(f => !["fO","fI"].includes(f[0])).map(f => [f[0], f[1].replace("PSH 105", "PSH 103"), f[2]]), ["oc","O-ring: secção (1,78 · 2,62 · 3,53 · 5,33 · 6,99 — vazio = automático)",""],["oID","O-ring: Ø interno (vazio = Ø médio − secção)",""]] });
+GEN.psh103 = Object.assign({}, GEN.psh105, { name: "PSH 103", params: [...GEN.psh105.params.filter(f => !["fO","fI"].includes(f[0])).map(f => [f[0], f[1].replace("PSH 105", "PSH 103"), f[2]]), ["oSug","O-ring: medida do anel","S"],["oc","O-ring: secção (1,78 · 2,62 · 3,53 · 5,33 · 6,99 — vazio = automático)",""],["oID","O-ring: Ø interno (vazio = Ø médio − secção)",""]] });
 // PSH 121 (usuário 12/11/2026): PSE 118 com as regras de PSH = PSH 107 (externo sem folga, O-ring no canal) com o chanfro frontal dos lábios = 1/4 do 107
 GEN.psh121 = Object.assign({}, GEN.psh107, { name: "PSH 121", params: GEN.psh107.params.map(f => f[0] === "cLab" ? ["cLab","ESPECIAL: chanfro frontal 45° dos lábios (vazio = 1/4 do PSH 107 = espessura ÷ 12)",""] : f) });
 // PSH 125 (usuário 12/11/2026): PSH 117 (lábio interno recuado + lábio de estabilidade V atrás) + O-ring do PSH 107 no canal (centrado no Ø médio)
-GEN.psh125 = Object.assign({}, GEN.psh117, { name: "PSH 125", params: [...GEN.psh117.params.filter(f => !["fO","fI"].includes(f[0])).map(f => [f[0], f[1].replace("PSH 117", "PSH 125"), f[2]]), ["oc","O-ring: secção (1,78 · 2,62 · 3,53 · 5,33 · 6,99 — vazio = automático)",""],["oID","O-ring: Ø interno (vazio = Ø médio − secção)",""]] });
+GEN.psh125 = Object.assign({}, GEN.psh117, { name: "PSH 125", params: [...GEN.psh117.params.filter(f => !["fO","fI"].includes(f[0])).map(f => [f[0], f[1].replace("PSH 117", "PSH 125"), f[2]]), ["oSug","O-ring: medida do anel","S"],["oc","O-ring: secção (1,78 · 2,62 · 3,53 · 5,33 · 6,99 — vazio = automático)",""],["oID","O-ring: Ø interno (vazio = Ø médio − secção)",""]] });
 GEN.psr211 = Object.assign({}, GEN.psh105, { name: "PSR 211",
   main: [["dint","Diâmetro interno – haste (mm)",100],["dext","Diâmetro externo (mm)",112.5],["hb","Altura do corpo (mm)",6.5],["h","Altura total com o raspador (mm)",9.5],
          ["wAng","Ângulo do raspador com a face (°) (vazio = automático: o maior entre 65° e 75° com espessura mínima de 1 mm)",""],["rpt","Nº de repetições RPT (vazio = 0)",""],["mat","Material","PU"],["bi","Bucha Ø interno (vazio = automática)",""],["bo","Bucha Ø externo (vazio = automática)",""]],
@@ -1442,7 +1456,7 @@ GEN.pse120 = { name: "PSE 120",
 GEN.pse105 = Object.assign({}, GEN.pse106, { name: "PSE 105", params: [...GEN.pse106.params.filter(f => f[0] !== "fi").map(f => f[0] === "fe" ? ["fe","Folga externa (vazio = 0,7 como no Fast Seal)",""] : f),
   ["rec","PSE 105: recuo da face do lábio externo (vazio = 0,12 × secção)",""],["fO","PSE 105: face do lábio externo (% da secção total)",27],["fI","PSE 105: face do lábio interno (% da secção total)",24.8]] });
 // PSE 103 (usuário 12/11/2026): PSE 105 (lábio externo recuado, folga externa 0,7) + O-ring do PSH/PSE 107 no canal (centrado no Ø médio)
-GEN.pse103 = Object.assign({}, GEN.pse105, { name: "PSE 103", params: [...GEN.pse105.params.filter(f => !["fO","fI"].includes(f[0])).map(f => [f[0], f[1].replace("PSE 105", "PSE 103"), f[2]]), ["oc","O-ring: secção (1,78 · 2,62 · 3,53 · 5,33 · 6,99 — vazio = automático)",""],["oID","O-ring: Ø interno (vazio = Ø médio − secção)",""]] });
+GEN.pse103 = Object.assign({}, GEN.pse105, { name: "PSE 103", params: [...GEN.pse105.params.filter(f => !["fO","fI"].includes(f[0])).map(f => [f[0], f[1].replace("PSE 105", "PSE 103"), f[2]]), ["oSug","O-ring: medida do anel","S"],["oc","O-ring: secção (1,78 · 2,62 · 3,53 · 5,33 · 6,99 — vazio = automático)",""],["oID","O-ring: Ø interno (vazio = Ø médio − secção)",""]] });
 // ---- PSH 138 (DHR) (antes chamado PSH 124; usuário 17/11/2026: a pasta do W: é PSH 138 (DHR)), usuário 12/11/2026: igual ao PSE 108 (DP) só que invertido — anel de PTFE para HASTE: chanfros GRANDES no
 // INTERNO (frente e trás a 30° com o eixo — pedido do usuário; 30° é também o máximo que a T4D4 faz nas costas) e o chanfro
 // pequeno no EXTERNO (como o interno do DP: compr. em Z × ângulo, 60° = 30° com o eixo). O-ring ativador por fora (alojamento DH).
@@ -2180,6 +2194,7 @@ function fieldHTML([k, label, def], wide){
   // gaxetas / raspadores (usuário 09/11/2026): material em lista, com NBR como nas arruelas; o texto vai na linha ;MATERIAL
   if (k === "mat") return `<label>${label}<select data-k="mat" class="orient" style="width:100%">${GAX_MAT.map(([v, t]) => `<option value="${v}"${def === v ? " selected" : ""}>${t}</option>`).join("")}</select></label>`;
   if (k === "um1") return `<label>${label}<select data-k="um1" class="orient" style="width:100%"><option value="N"${def !== "S" ? " selected" : ""}>Não · desbaste normal</option><option value="S"${def === "S" ? " selected" : ""}>Sim · só o passe de acabamento</option></select></label>`;   // 5.99.15: PSH 110 Teflon
+  if (k === "oSug") return `<label>${label}<select data-k="oSug" class="orient" style="width:100%"><option value="S"${def !== "N" ? " selected" : ""}>Medida sugerida (secção e Ø interno calculados, travados)</option><option value="N"${def === "N" ? " selected" : ""}>Alterar · digitar secção e Ø interno do O-ring</option></select></label>`;   // 5.125.0: gaxetas com O-ring
   if (k === "sf") return `<label>${label}<select data-k="sf" class="orient" style="width:100%"><option value="PSE"${def === "PSE" ? " selected" : ""}>PSE · interno sem folga</option><option value="PSH"${def === "PSH" ? " selected" : ""}>PSH · externo sem folga</option></select></label>`;
   const isText = TEXT_KEYS.has(k);
   const ph = {tiS:"+0,1",tiI:"-0,1",teS:"+0,2",teI:"0",thS:"+0,1",thI:"-0,1",tolG:"ex.: Demais cotas NBR ISO 2768-1 classe média"}[k] || "";
@@ -2334,6 +2349,7 @@ function readParams(){
   }
   // Arruela ISO (usuário 16/11/2026): altura para menos (0/−0,1, como PSA 108 e DP) quando o campo está vazio
   if ($("genType").value === "iso" && pieceKind(p) !== "dp" && (p.thS === "" || p.thS === undefined) && (p.thI === "" || p.thI === undefined)){ p.thS = 0; p.thI = -0.1; }
+  if (p.oSug === "S"){ p.oc = ""; p.oID = ""; }   // 5.125.0: O-ring na medida sugerida → os campos só mostram a sugestão (oringSugSync)
   return p;
 }
 const OPT_KEYS = new Set(["r1CP","r1Ap","r1ZT","r1St","r1LipE","r1E0","r1BR","r1BB","r1C45","r1CB","r1CI","pZ","pM","pL","chEF","chIF","rF","pF","chR","angIT","rpt","S","rpm","ai","ae","fi","fe","chc","bi","bo","tInt","xLe","xHe","xLi","xHi","lLab","cLab","pCan","rCan","wCan","rec","vD","vL","oc","oID","tL","lipF","rampa","chE","hb"]);
@@ -2526,6 +2542,7 @@ function generateCore(fromInput){
     if (bi && bed2 && !bi.readOnly){ bi.dataset.prev = String(bi.value).trim() === "2" ? "1" : bi.value; bi.value = "2"; bi.readOnly = true; bi.title = "Corte com a T6D16 (Celeron ou secção > 14,8) — bedame 2"; }
     else if (bi && !bed2 && bi.readOnly){ bi.value = bi.dataset.prev || "1"; bi.readOnly = false; bi.title = ""; p.bed = Number(String(bi.value).replace(",", ".")) || 1; } }
   if (bed2 && "bed" in p && !["psr211","psr212"].includes(type)){ p.bedOrig = p.bed; p.bed = 2; p.bedD16 = true; }
+  if ("oSug" in p) oringSugSync(p);
   let lines = g.build(p), d16 = false;
   const toolTxt = type === "pso" ? "" : (() => { const r = intToolByMin(g, p, lines, type); lines = r.lines; return r.txt; })();   // v5.84.0: interno pelo MENOR Ø trabalhado (PSO 109: ferramentas próprias, o material não muda o programa)
   if (bed2 && (celD16 || lines.some(l => /\bT8D8\b/.test(String(l))))){

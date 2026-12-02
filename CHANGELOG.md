@@ -6,6 +6,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.125.0 — Gaxetas com O-ring: medida sugerida do anel (02/12/2026)
+- Usuário: "para as gaxetas que vai anel O-ring quero uma opção que fique a medida sugerida para o anel e se precisar alterar deixar habilitado".
+- PSE 103 / 107 / 118 e PSH 103 / 107 / 121 / 125: campo novo **"O-ring: medida do anel"** antes da secção e do Ø interno do O-ring.
+  - **Medida sugerida** (padrão): os campos mostram a secção e o Ø interno que o programa usa (secção automática pela secção da peça; Ø interno = Ø médio − secção), travados, e acompanham as medidas da peça.
+  - **Alterar**: os campos ficam liberados, começando na sugestão; o valor digitado vale.
+- Programas não mudam com a medida sugerida. Teste: 38 perfis geraram programa, nenhum mudou em relação à main.
+
 ## 5.124.0 — Fila ARGUS: Anexo 1 ocupado → PDF no Anexo 2 (02/12/2026)
 - Usuário: "para os que tiverem ocupado no Anexo 1, utilizar Anexo 2 do ARGUS". Na fila `_PEDIDOS ARGUS` havia 27 pedidos parados em "O cadastro já tem outro valor em: Anexo 1" (+ 11 com Anexo 1 e programa).
 - `Kuru - fila ARGUS/filaPedidosArgus.js`: Anexo 1 com outro PDF e Anexo 2 vazio (ou já com este PDF) → grava o PDF no **Anexo 2** (o Anexo 1 não muda) + o programa; pedido vai para `feitos\` com `gravadoNoAnexo: 2`. Os dois anexos ocupados = como antes (grava só o programa, fica em conflito). Item com outro programa continua pedindo "Confirmar troca". Só vale quando o adaptador devolve `anexo2` (adaptador antigo = igual antes). `teste-fila.js` ganhou o teste 8.

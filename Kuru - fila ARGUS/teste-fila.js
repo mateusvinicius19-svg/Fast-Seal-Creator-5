@@ -93,6 +93,29 @@ const { criarFila } = require('./filaPedidosArgus.js');
   r = res(await f.varrer());
   assert.strictEqual(r['9_046198.json'], 'feito');
   assert.deepStrictEqual(db['9'], { anexo1: pdf, programa: '46198' });
+  // 8) v5.124.0: Anexo 1 ocupado por outro PDF -> usa o Anexo 2 (se o adaptador devolve anexo2 e ele esta livre)
+  db['12'] = { anexo1: 'outro.pdf', anexo2: '' };                                   // Anexo 2 livre
+  db['13'] = { anexo1: 'outro.pdf', anexo2: 'mais-um.pdf' };                        // os dois ocupados
+  db['14'] = { anexo1: 'outro.pdf', anexo2: '', programa: '25650' };                // Anexo 2 livre, mas OUTRO programa
+  db['15'] = { anexo1: pdf, anexo2: '' };                                           // Anexo 1 ja e este PDF
+  ped('12_046198.json', { item: '12', programa: '046198', anexo1: pdf });
+  ped('13_046198.json', { item: '13', programa: '046198', anexo1: pdf });
+  ped('14_046198.json', { item: '14', programa: '046198', anexo1: pdf });
+  ped('15_046198.json', { item: '15', programa: '046198', anexo1: pdf });
+  r = res(await f.varrer());
+  assert.strictEqual(r['12_046198.json'], 'feito');
+  assert.deepStrictEqual(db['12'], { anexo1: 'outro.pdf', anexo2: pdf, programa: '46198' });
+  assert.strictEqual(JSON.parse(fs.readFileSync(path.join(q, 'feitos', '12_046198.json'), 'utf8')).gravadoNoAnexo, 2);
+  assert.strictEqual(r['13_046198.json'], 'conflito');                       // os dois ocupados: grava so o programa (5.108.0)
+  assert.deepStrictEqual(db['13'], { anexo1: 'outro.pdf', anexo2: 'mais-um.pdf', programa: '46198' });
+  assert.strictEqual(r['14_046198.json'], 'conflito');                       // outro programa continua pedindo confirmacao
+  assert.deepStrictEqual(db['14'], { anexo1: 'outro.pdf', anexo2: '', programa: '25650' });
+  f.reprocessar('14_046198.json', true); velho(path.join(q, '14_046198.json'));
+  r = res(await f.varrer());
+  assert.strictEqual(r['14_046198.json'], 'feito');                          // confirmado: Anexo 2 + programa novo
+  assert.deepStrictEqual(db['14'], { anexo1: 'outro.pdf', anexo2: pdf, programa: '46198' });
+  assert.strictEqual(r['15_046198.json'], undefined);                         // ja tinha saido como feito na varredura anterior
+  assert.deepStrictEqual(db['15'], { anexo1: pdf, anexo2: '', programa: '46198' });
   fs.rmSync(raiz, { recursive: true, force: true });
   console.log('TESTE OK');
 })().catch(e => { console.error('TESTE FALHOU:', e.message); process.exit(1); });

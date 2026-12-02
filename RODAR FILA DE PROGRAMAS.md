@@ -13,7 +13,29 @@ Hoje o Simulador grava o pedido na fila, mas ninguém aplica no ARGUS. A mensage
 
 ---
 
-## 0. MUDANÇA v5.108.0 (30/11/2026) — gravar ao menos o programa
+## 0. MUDANÇA v5.124.0 (02/12/2026) — Anexo 1 ocupado → usar o Anexo 2
+
+**Pedido do usuário:** "para os que tiverem ocupado no Anexo 1, utilizar Anexo 2 do ARGUS".
+
+| Situação do item no ARGUS | Onde vai o PDF |
+|---|---|
+| Anexo 1 vazio ou já com este PDF | Anexo 1 (como antes) |
+| Anexo 1 com **outro** PDF e Anexo 2 **vazio** (ou já com este PDF) | **Anexo 2**. O Anexo 1 atual não muda. O programa é gravado junto e o pedido vai para `feitos\` com `"gravadoNoAnexo": 2` |
+| Anexo 1 **e** Anexo 2 com outros PDFs | Como antes (v5.108.0): grava só o programa e o pedido fica em `conflito` para revisar |
+
+Item com **outro** programa continua esperando "Confirmar troca"; confirmado, o PDF também vai para o Anexo 2 se ele estiver livre.
+
+**O que mudar no Kuru:**
+1. Copiar de novo o `filaPedidosArgus.js` inteiro e rodar `node teste-fila.js` (**TESTE OK**; o teste 8 confere a regra nova).
+2. Adaptador (4.2): `lerItem` devolve também `anexo2` (`''` se vazio) e `gravarItem` grava `{ anexo2 }` no campo Anexo 2 da
+   aba Outras informações, sem apagar o Anexo 1. Enquanto o `lerItem` não devolver `anexo2`, a fila segue como antes.
+3. Se o Kuru tem a conferência própria "O cadastro já tem outro valor em: Anexo 1": com o Anexo 2 livre, gravar no Anexo 2
+   em vez de parar. As conferências de perfil/medidas do PDF continuam valendo para o PDF (em qualquer um dos dois anexos).
+4. Pedidos que já estão em `conflito` por "Anexo 1 atual: …" voltam com **Reprocessar** (sem confirmar) e vão para o Anexo 2.
+
+---
+
+## 0.1 MUDANÇA v5.108.0 (30/11/2026) — gravar ao menos o programa
 
 **Pedido do usuário:** "preciso que ao menos o programa seja salvo". Na fila de 30/11 havia 85 pedidos parados em
 `conflito`/`erro`, a maioria por causa do **Anexo 1** (PDF) — e por isso o **Código do programa** também não era gravado.
@@ -138,12 +160,14 @@ const argusAdaptador = {
   async lerItem(item) {
     const cad = await kuruArgus.buscarItemCatalogo(item);      // <- rotina existente do Kuru
     if (!cad) return null;
-    return { anexo1: cad.ANEXO1 || '', programa: cad.CODIGO_PROGRAMA || '' };
+    // v5.124.0: devolver tambem o anexo2 ('' se vazio). Sem o campo anexo2, a fila nunca usa o Anexo 2.
+    return { anexo1: cad.ANEXO1 || '', anexo2: cad.ANEXO2 || '', programa: cad.CODIGO_PROGRAMA || '' };
   },
-  // grava SO os campos que vierem: { anexo1, programa }, { anexo1 } ou (v5.108.0) SO { programa }
+  // grava SO os campos que vierem: { anexo1, programa }, { anexo1 }, (v5.108.0) SO { programa } ou (v5.124.0) { anexo2, programa }
   async gravarItem(item, campos) {
     const alt = {};
     if (campos.anexo1) alt.ANEXO1 = campos.anexo1;   // v5.108.0: pode vir sem anexo1 -> NAO apagar o Anexo 1 atual
+    if (campos.anexo2) alt.ANEXO2 = campos.anexo2;   // v5.124.0: Anexo 1 ocupado -> PDF no Anexo 2 (Anexo 1 fica como esta)
     if (campos.programa) alt.CODIGO_PROGRAMA = campos.programa;
     await kuruArgus.salvarItemCatalogo(item, alt);              // <- mesma rotina do F9 Salvar no ARGUS
   }

@@ -6,6 +6,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.124.0 — Fila ARGUS: Anexo 1 ocupado → PDF no Anexo 2 (02/12/2026)
+- Usuário: "para os que tiverem ocupado no Anexo 1, utilizar Anexo 2 do ARGUS". Na fila `_PEDIDOS ARGUS` havia 27 pedidos parados em "O cadastro já tem outro valor em: Anexo 1" (+ 11 com Anexo 1 e programa).
+- `Kuru - fila ARGUS/filaPedidosArgus.js`: Anexo 1 com outro PDF e Anexo 2 vazio (ou já com este PDF) → grava o PDF no **Anexo 2** (o Anexo 1 não muda) + o programa; pedido vai para `feitos\` com `gravadoNoAnexo: 2`. Os dois anexos ocupados = como antes (grava só o programa, fica em conflito). Item com outro programa continua pedindo "Confirmar troca". Só vale quando o adaptador devolve `anexo2` (adaptador antigo = igual antes). `teste-fila.js` ganhou o teste 8.
+- `RODAR FILA DE PROGRAMAS.md`: seção 0 com a regra nova e o adaptador (`lerItem` com `anexo2`, `gravarItem` com `{ anexo2 }`). Precisa ser aplicado no Kuru por quem mantém. Simulador não mudou.
+
 ## 5.123.0 — Desenho avulso PSR E (20 X 28 X 4.3 X 8) 46769 com interno reto (02/12/2026)
 - Usuário: refazer o desenho do Mastor (PSR118DR) "com o interno reto, sem esse rebaixo, apenas chanfro nos dois lados do interno".
 - `Desenhos avulsos/PSR E (20 X 28 X 4.3 X 8) 46769/desenho.js` (`des46769()`): Ø20 x Ø28 x 8, colar 3,7 com chanfro 0,25 x 45°, R0,64 na raiz do lábio (Ø21,8), lábio em cone até Ø22,6 com 0,6 reto na ponta; interno Ø20 reto em todo o comprimento com chanfro 0,3 x 45° nos dois lados. Padrão dos avulsos: Ø só no corte A-A, secção com 0,9 / 1,3 / 4, isométrica.

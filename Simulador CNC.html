@@ -1406,7 +1406,7 @@ GEN.pse102r = Object.assign({}, GEN.pse106, { name: "PSE 102 R",
          ...GEN.pse106.main.slice(3), ["matR","Material do anel (peça A)","POM"]],   // 5.100.0 (usuário 27/11/2026): anel de apoio do PSE 102 R em POM por padrão
   params: [...GEN.pse106.params.filter(f => !["ai","ae","fe","fi","chc","cLab","rCan"].includes(f[0])),
            ["cA","Anel (peça A): chanfros 45° do externo, frente e trás (vazio = 0,042 × espessura do anel)",""],["cAF","Anel (peça A): chanfro 45° do interno na frente (vazio = 0,105 × espessura)",""],["cAI","Anel (peça A): chanfro interno de trás a 30° com o eixo, comprimento em Z (vazio = 0,063 × espessura)",""],
-           ["ai","Aperto interno no Ø (vazio = 1,5 como no Fast Seal)",""],["ae","Aperto externo no Ø (vazio = 1,5 como no Fast Seal)",""],
+           ["ai","Aperto interno no Ø (vazio = Tolerâncias Gaxetas, como o PSE 106)",""],["ae","Aperto externo no Ø (vazio = tabela, como o PSE 106)",""],
            ["fe","Folga externa no Ø (vazio = 0,25 + 0,06 × secção)",""],["rec","Recuo da face do lábio externo (vazio = 0,11 × secção)",""],
            ["chc","Chanfro interno de trás 45° (vazio = 0,5; secção a partir de 7,5: 0,8)",""],
            ["cLabE","Chanfro do lábio externo a 52° com o eixo, no raio (vazio = 0,6 + 0,015 × secção)",""],["cLabI","Chanfro 45° do lábio interno (vazio = 0,5 + 0,015 × secção)",""],
@@ -1813,7 +1813,8 @@ function intD45(p){ const d = Number(p.dint); return /^T[12]D45$/.test(String(fs
 function pse102rGeom(p){
   const opt = v => (v === "" || v === null || v === undefined || isNaN(v)) ? null : Number(v);
   const sec = (p.dext - p.dint) / 2, R = x => x / 2, H = Number(p.h);
-  const ai = opt(p.ai) ?? 1.5, ae = opt(p.ae) ?? 1.5, Wt = sec + (ai + ae) / 2;
+  // 5.120.0 (usuário 02/12/2026): apertos pela tabela Tolerâncias Gaxetas, igual ao PSE 106 (antes 1,5 / 1,5 fixo em todo Ø)
+  const ai = opt(p.ai) ?? TG_A[tgFaixa(p.dint)][0], ae = opt(p.ae) ?? TG_D[tgFaixa(p.dext)][0], Wt = sec + (ai + ae) / 2;
   const g = pseFscGeom(Object.assign({}, p, { tipoGen: "pse105", ai, ae,
     fe: opt(p.fe) ?? xround(0.25 + 0.06 * sec, 2), rec: opt(p.rec) ?? xround(0.11 * sec, 2),
     pCan: opt(p.pCan) ?? xround(sec / 2, 2), rCan: opt(p.rCan) ?? Math.max(0.5, xround(0.08 * sec, 2)), lLab: opt(p.lLab) ?? sec / 2,
@@ -1825,7 +1826,8 @@ function pse102rGeom(p){
   // (Z −recuo, lábio ext. até o canal 0,25 × secção + 0,5) e o interno até a borda na face Z0 (lábio int. até o canal 0,36 × secção).
   // Fica ~32° (externo) e ~21° (interno) com o eixo, como nos programas PS05P. beO / beI no lugar do "be" simétrico.
   const Dm = opt(p.dCan) ?? (Number(p.dint) + Number(p.dext)) / 2, Rg = g.Rg, Cg = [-g.prof + Rg, Dm / 2];
-  const xgOut = g.extAp - 2 * (0.25 * sec + 0.5), xgIn = g.intAp + 2 * 0.36 * sec;
+  // 5.120.0: aperto acima de 1,5 (tabela, Ø ≥ 150) engrossa o lábio; o canal fica onde estava com 1,5 (senão abre até ~67°)
+  const xgOut = g.extAp - Math.max(0, ae - 1.5) - 2 * (0.25 * sec + 0.5), xgIn = g.intAp + Math.max(0, ai - 1.5) + 2 * 0.36 * sec;
   const tang = (dz, dr) => Math.acos(Math.min(1, Rg / Math.hypot(dz, dr))) - Math.atan2(dz, dr);   // ângulo do flanco tangente ao fundo
   const beO = tang(g.zO - Cg[0], R(xgOut) - Cg[1]), beI = tang(0 - Cg[0], Cg[1] - R(xgIn));
   const Tout = [Cg[0] - Rg * Math.sin(beO), Cg[1] + Rg * Math.cos(beO)], Tin = [Cg[0] - Rg * Math.sin(beI), Cg[1] - Rg * Math.cos(beI)];

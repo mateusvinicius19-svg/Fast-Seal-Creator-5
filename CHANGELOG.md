@@ -6,6 +6,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.119.1 — Desenho VEDADOR 6,2 x 20 x 5 (36435) (02/12/2026)
+- Usuário: "faz um desenho para mim" (NYLON PRETO, tarugo Ø25, cód. interno 35929, programa 36435, T7D7 / T4D14 / T8D8). Desenho do STL no padrão aprovado (Ø só no corte A-A, face da ponta à direita), com R8 / R1 / 45° na secção. PDF em DESENHOS\VEDADOR\VEDADOR (6.2 X 20 X 5)\ e pedido ARGUS na fila. Só arquivos em `Programas avulsos/`; Simulador não mudou.
+
 ## 5.119.0 — Teflon: desbaste pela bucha digitada (01/12/2026)
 - Usuário: "os itens em teflon que fazem em apenas um passe alterar para as vezes que for digitado material". Teflon (PTFE, +BR, +GR, +FV, +T46) saindo de bucha era sempre passe único (sem desbaste), mesmo com bucha grande — só aparecia um aviso. Agora desbasta pela bucha digitada, como os outros materiais: menos de 5 no Ø = passe único; senão passes de no máx. 8 no Ø até 2 do acabamento. Vale nas arruelas/guias/ciclos (PSA 108, 108 C/ CORTE, SEM PERDA, 109, PSG 101/103/104, ciclos) e no PSE 108 (DP) com bucha. Bucha automática (Ø int − 2 / Ø ext + 2) continua num passe só; o "1 passe só" do PSH 110 continua como opção. 38 perfis iguais no teste (padrão em PU).
 

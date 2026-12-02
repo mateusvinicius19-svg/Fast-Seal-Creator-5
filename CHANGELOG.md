@@ -6,6 +6,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.125.4 — PSG 101: "Peças por ciclo" junto do RPT (02/12/2026)
+- Usuário: "desce o campo peças por ciclo para junto com o número de RPT".
+- PSG 101: "Peças por ciclo (1 a 10)" saiu do topo e fica na mesma linha de "Nº de repetições RPT - N0". Só o PSG 101 (PSA 108 continua com o campo no topo).
+- Programas não mudam. Teste: 38 perfis geraram programa, nenhum mudou em relação à main.
+
 ## 5.125.3 — O-ring: Ø interno sai da tela principal (02/12/2026)
 - Usuário: "pode tirar o diâmetro da tela principal".
 - Gaxetas com O-ring: na tela principal ficam só "O-ring: medida do anel" e a secção; o Ø interno do O-ring voltou para "Parâmetros fixos (aba Medidas)" e continua acompanhando a secção (centro no Ø médio) enquanto não for digitado.

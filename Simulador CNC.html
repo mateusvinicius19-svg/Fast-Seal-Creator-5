@@ -3365,6 +3365,7 @@ GEN.psg101 = {
   main: (() => { const m = GEN.psa108.main.map(f => f[0] === "dint" ? ["dint", f[1], 50] : f[0] === "dext" ? ["dext", f[1], 55] : f[0] === "h" ? ["h", f[1], 9.7] : f[0] === "matA" ? ["matA", f[1], "POM"] : f);
     m.splice(m.findIndex(f => f[0] === "nome"), 0, ["angC", "Ângulo do corte da guia (°)", 45]);
     m.splice(m.findIndex(f => f[0] === "angC") + 1, 0, ["corte", "Corte da guia", "S"]);   // v5.72.0 (usuário 18/11/2026): PSG 101 sem corte, como o PSG 103
+    { const n = m.splice(m.findIndex(f => f[0] === "n"), 1)[0]; m.splice(m.findIndex(f => f[0] === "n0"), 0, n); }   // 5.125.4 (usuário): peças por ciclo junto do RPT
     return m; })(),
   params: [...GEN.psa108.params.filter(f => f[0] !== "zSeg" && f[0] !== "zMin"), ["psgAcr", "POM / Celeron: usinar maior nos diâmetros (mm)", 0.9]],   // PSG 101: desbaste em Z contínuo (sem etapas)
   build(p){

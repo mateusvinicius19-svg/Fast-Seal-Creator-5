@@ -6,6 +6,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.125.6 — PSA 108: "Peças por ciclo" junto do RPT (02/12/2026)
+- Usuário: "essa também" (PSA 108). O campo "Peças por ciclo (1 a 10)" saiu do topo e fica na mesma linha do "Nº de repetições RPT - N0", como nos outros perfis de arruela (5.125.4/5).
+- Programas não mudam. Teste: 38 perfis geraram programa, nenhum mudou em relação à main.
+
 ## 5.125.5 — "Peças por ciclo" junto do RPT em mais 4 perfis (02/12/2026)
 - Usuário: "essas aqui também faz essa alteração" (PSA 108 SEM PERDA, PSA 108 C/ CORTE, Ciclo arruelas várias peças com chanfro e SEM CHANFRO).
 - O campo de peças por ciclo fica na mesma linha do "Nº de repetições RPT - N0" / "Número de ciclos - N0", como no PSG 101 (5.125.4). No SEM CHANFRO os dois descem para depois do material e das buchas. O PSA 108 (arruela) continua com o campo no topo.

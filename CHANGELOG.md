@@ -6,6 +6,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.123.0 — Desenho avulso PSR E (20 X 28 X 4.3 X 8) 46769 com interno reto (02/12/2026)
+- Usuário: refazer o desenho do Mastor (PSR118DR) "com o interno reto, sem esse rebaixo, apenas chanfro nos dois lados do interno".
+- `Desenhos avulsos/PSR E (20 X 28 X 4.3 X 8) 46769/desenho.js` (`des46769()`): Ø20 x Ø28 x 8, colar 3,7 com chanfro 0,25 x 45°, R0,64 na raiz do lábio (Ø21,8), lábio em cone até Ø22,6 com 0,6 reto na ponta; interno Ø20 reto em todo o comprimento com chanfro 0,3 x 45° nos dois lados. Padrão dos avulsos: Ø só no corte A-A, secção com 0,9 / 1,3 / 4, isométrica.
+- PDF do Mastor guardado como "... - MASTOR.pdf"; o novo foi gravado no W:. Simulador não mudou.
+
 ## 5.122.0 — PSR 102 sem os raios R0,4 (alarme na máquina, 46625) (02/12/2026)
 - Usuário: "PROG 46625 está dando alarme na máquina sobre o raio, em alguns casos; preciso tirar os raios de 0,4".
 - Causa: no acabamento externo e interno saía um arco que começa e termina no mesmo ponto (`G1 X372.753 Z-15.600` seguido de `G3 X372.753 Z-15.600 R0.400`; idem `G2 X349.647 Z-15.600` no interno) — a máquina dá alarme.

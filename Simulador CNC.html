@@ -2229,6 +2229,9 @@ function buildForm(){
   if (["dual","pse127","psh131","iso","dhr","dpr","psh110","psh110t","psr101","psa108","psa108f","psa108c","psa109","psg101","psg103","psg104","semch","lip","pso","pse106","psh106","psh108","psh117","psh105","pse105","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr211","psr212","pse102r","pse120","psr102"].includes($("genType").value)) $("genMain").insertAdjacentHTML("beforeend", tolBlockHTML("data-k", k => (state.tolVals || {})[k], $("genType").value === "iso"));
   syncTolRows();
   $("genParams").innerHTML = g.params.map(f => fieldHTML(f)).join("");
+  { // 5.125.1 (usuário: "onde fica?"): O-ring (medida do anel, secção, Ø interno) à vista, junto das medidas, antes da ordem ext./int.
+    const ord = $("genMain").querySelector('[data-k="ordIE"]');
+    for (const k of ["oSug", "oc", "oID"]){ const e = $("genParams").querySelector(`[data-k="${k}"]`); if (e && ord) ord.closest("label").before(e.closest("label")); } }
   $("btnPreview").style.display = $("btnDraw").style.display = ["dual","pse127","psh131","iso","dhr","dpr","psh110","psh110t","psr101","psa108","psa108f","psa108c","psa109","psg101","psg103","psg104","semch","lip","pso","pse106","psh106","psh108","psh117","psh105","pse105","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr211","psr212","pse102r","pse120","psr102"].includes($("genType").value) ? "" : "none";
   state.orient = "portrait"; $("pvOrient").value = $("dwgOrient").value = "portrait";   // padrão: folha em pé (retrato) em todos os perfis
   generate();

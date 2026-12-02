@@ -6,6 +6,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.125.1 — O-ring à vista no formulário (02/12/2026)
+- Usuário: "onde fica?" — os campos do O-ring (5.125.0) ficavam dentro de "Parâmetros fixos (aba Medidas)", que vem fechado.
+- Gaxetas com O-ring: "O-ring: medida do anel", secção e Ø interno do O-ring agora ficam junto das medidas, logo depois de "Medidas do alojamento?".
+- Programas não mudam. Teste: 38 perfis geraram programa, nenhum mudou em relação à main.
+
 ## 5.125.0 — Gaxetas com O-ring: medida sugerida do anel (02/12/2026)
 - Usuário: "para as gaxetas que vai anel O-ring quero uma opção que fique a medida sugerida para o anel e se precisar alterar deixar habilitado".
 - PSE 103 / 107 / 118 e PSH 103 / 107 / 121 / 125: campo novo **"O-ring: medida do anel"** antes da secção e do Ø interno do O-ring.

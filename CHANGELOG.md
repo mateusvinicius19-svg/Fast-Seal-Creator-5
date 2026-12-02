@@ -6,6 +6,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.121.0 — Campos ESPECIAL voltam vazios ao reabrir (02/12/2026)
+- Usuário: "hora que fizer alteração nos parâmetros especial, para a próxima que eu abrir zera para o valor original".
+- Campos cujo texto começa com "ESPECIAL" (Ø dos lábios/calcanhares, comprimento e chanfro do lábio, profundidade/abertura/raio/Ø do canal) não voltam mais ao abrir o Simulador (`restoreForm`) nem ao escolher o perfil de novo (memória do perfil, `profMemLoad`): começam vazios = regra. Os outros campos continuam lembrados.
+- Programas não mudam. Teste: 38 perfis geraram programa, nenhum mudou em relação à main.
+
 ## 5.120.0 — PSE 102 R: aperto pela tabela das gaxetas, igual ao PSE 106 (02/12/2026)
 - Usuário: "diferença no padrão de aperto das gaxetas acima de 150: PSE 106 diferente da PSE 102 R" → escolheu "PSE 102 R usa a tabela inteira".
 - PSE 102 R: aperto interno e externo vazios = Tolerâncias Gaxetas (TG_A / TG_D, como o PSE 106): 0,8 até Ø20 · 1,0 até 50 · 1,5 até 150 · 2,0 até 250 · 3,0 até 400 · 4,0 acima. Antes: 1,5 fixo em qualquer Ø.

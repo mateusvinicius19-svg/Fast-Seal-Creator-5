@@ -2350,13 +2350,15 @@ function saveForm(){
 // de novo, o formulário abre com elas (não com o padrão). Não voltam: tolerâncias do desenho (começam no padrão, como no F5) e a
 // bucha digitada (é da medida daquele item). PSE 108 (DP) e Arruela ISO são o mesmo gerador: chaves separadas.
 const PROF_MEM_SKIP = new Set(["bi", "bo", "biF", "boF", "ordIE"]);
+// 5.121.0 (usuário 02/12/2026): campos "ESPECIAL: …" não voltam ao abrir o Simulador nem ao escolher o perfil de novo (começam vazios = regra)
+function especialKey(type, k){ const G = GEN[type]; return !!G && [...(G.main || []), ...(G.params || [])].some(f => f[0] === k && /^ESPECIAL/i.test(String(f[1]))); }
 function profMemKey(){ const t = $("genType").value, tp = document.querySelector("#genBox [data-k=tipoP]"); return t === "iso" && tp && tp.value === "dp" ? "dp" : t; }
 function profMemSave(){ try { const vals = {}; document.querySelectorAll("#genBox input[data-k], #genBox select[data-k]").forEach(el => vals[el.dataset.k] = el.value);
   localStorage.setItem("ps_prof_" + profMemKey(), JSON.stringify(vals)); } catch(e){} }
 function profMemLoad(){
   let v = null; try { v = JSON.parse(localStorage.getItem("ps_prof_" + profMemKey()) || "null"); } catch(e){}
   if (!v) return false;
-  for (const [k, x] of Object.entries(v)){ if ((TOL_KEYS.includes(k) && k !== "tipoP") || PROF_MEM_SKIP.has(k)) continue;
+  for (const [k, x] of Object.entries(v)){ if ((TOL_KEYS.includes(k) && k !== "tipoP") || PROF_MEM_SKIP.has(k) || especialKey($("genType").value, k)) continue;
     if (k === "peca" && ["pse102r","pse120"].includes($("genType").value)) continue;
     if (k === "g92" && ["semch", "psa108f"].includes($("genType").value) && parseFloat(String(x).replace(",", ".")) === 1.1) continue;   // 5.107.1: o 1,1 antigo guardado não volta (padrão 0,4)
     if (k === "ch" && $("genType").value === "lip") continue;   // 5.106.0: PSH 129 — chanfro externo vazio = padrão pela secção   // 5.103.0: PSE 120 também (ANEL GT)   // 5.100.3 (usuário 27/11/2026): PSE 102 R abre sempre na gaxeta U
@@ -7991,7 +7993,7 @@ sizeCanvas(); draw();
   if (s && s.type && GEN[s.type]) $("genType").value = s.type;
   buildForm();
   if (!s || s.type !== $("genType").value) return;
-  for (const [k, v] of Object.entries(s.vals || {})){ if (TOL_KEYS.includes(k) && k !== "tipoP") continue;
+  for (const [k, v] of Object.entries(s.vals || {})){ if ((TOL_KEYS.includes(k) && k !== "tipoP") || especialKey(s.type, k)) continue;
     if (k === "peca" && ["pse102r","pse120"].includes(s.type)) continue;
     if (k === "ch" && s.type === "lip") continue;   // 5.100.3: PSE 102 R abre sempre na gaxeta U   // tolerâncias não voltam: começam no padrão
     // v5.57.1 (usuário 16/11/2026): o TIPO DA PEÇA volta (PSE 108 = "dp"); sem ele, ao reabrir, o PSE 108 virava "Automático"

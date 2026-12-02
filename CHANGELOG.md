@@ -6,6 +6,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.120.0 — PSE 102 R: aperto pela tabela das gaxetas, igual ao PSE 106 (02/12/2026)
+- Usuário: "diferença no padrão de aperto das gaxetas acima de 150: PSE 106 diferente da PSE 102 R" → escolheu "PSE 102 R usa a tabela inteira".
+- PSE 102 R: aperto interno e externo vazios = Tolerâncias Gaxetas (TG_A / TG_D, como o PSE 106): 0,8 até Ø20 · 1,0 até 50 · 1,5 até 150 · 2,0 até 250 · 3,0 até 400 · 4,0 acima. Antes: 1,5 fixo em qualquer Ø.
+- O aperto acima de 1,5 engrossa o lábio; o canal fica no mesmo lugar de antes (senão a abertura ia a 64–67° nos Ø grandes).
+- Só o PSE 102 R mudou (peça U; o anel A não depende do aperto). Faixa Ø50–150 (o padrão 121,2 x 133,8) fica igual. Teste: 38 perfis geraram programa, nenhum mudou em relação à main.
+
 ## 5.119.2 — VEDADOR 36435: tolerâncias e ponta do STL novo (02/12/2026)
 - Usuário: "coloca tolerância 6,2 ±0,1 / 20 ±0,1 / 5 ±0,1" e "a parte da face está errada, está com um degrau" (e refez o STL). Desenho refeito: ponta R0,5 tangente ao R8 e à reta do interno (sem o retinho de 0,37 na face), tolerâncias nas três cotas. PDF e pedido ARGUS regravados no W:. Só `Programas avulsos/`; Simulador não mudou.
 

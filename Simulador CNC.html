@@ -3361,10 +3361,11 @@ const psgAngE = p => p.matA === "CELERON" ? 30 : 45;
 const psgAng = p => { const v = Number(p.angC); return v > 0 && (v < 90 || (v === 90 && p.tipoGen === "psa108c")) ? v : 45; };
 const psgAcr = p => p.corte === "N" ? 0 : (p.matA === "POM" || p.matA === "CELERON") ? (Number(p.psgAcr) >= 0 ? Number(p.psgAcr) : 0.9) : 0;
 // 5.125.4/5 (usuário 02/12/2026): "Peças por ciclo" desce para junto do RPT / Nº de ciclos (N0) — PSG 101, PSA 108 SEM PERDA,
-// PSA 108 C/ CORTE e os ciclos de arruelas (com e sem chanfro). O PSA 108 continua com o campo no topo.
+// PSA 108 C/ CORTE, os ciclos de arruelas (com e sem chanfro) e o PSA 108 (5.125.6).
 function nJuntoN0(m){ const i = m.findIndex(f => f[0] === "n"), j = m.findIndex(f => f[0] === "n0"); if (i < 0 || j < 0) return m;
   const n = m.splice(i, 1)[0]; m.splice(m.findIndex(f => f[0] === "n0"), 0, n); return m; }
 GEN.ciclo.main = nJuntoN0(GEN.ciclo.main.slice());
+GEN.psa108.main = nJuntoN0(GEN.psa108.main.slice());   // 5.125.6 (usuário): PSA 108 também
 { // SEM CHANFRO: peças e N0 depois do material e das buchas (assim ficam lado a lado na mesma linha)
   const m = GEN.semch.main.slice(), pn = ["n", "n0"].map(k => m.splice(m.findIndex(f => f[0] === k), 1)[0]);
   m.splice(m.findIndex(f => f[0] === "nome"), 0, ...pn); GEN.semch.main = m; }

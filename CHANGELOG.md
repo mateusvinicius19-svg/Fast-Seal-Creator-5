@@ -6,6 +6,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.122.0 — PSR 102 sem os raios R0,4 (alarme na máquina, 46625) (02/12/2026)
+- Usuário: "PROG 46625 está dando alarme na máquina sobre o raio, em alguns casos; preciso tirar os raios de 0,4".
+- Causa: no acabamento externo e interno saía um arco que começa e termina no mesmo ponto (`G1 X372.753 Z-15.600` seguido de `G3 X372.753 Z-15.600 R0.400`; idem `G2 X349.647 Z-15.600` no interno) — a máquina dá alarme.
+- PSR 102 (`semRaios` no fim do `psr102Build`): todo `G2/G3 … R` vira `G1` até o mesmo ponto; arco no mesmo ponto sai. A reta corta o canto no máximo ~0,03 mm a mais. Só o PSR 102 mudou; os outros perfis seguem com os raios.
+- Programas 046625 330X390 / 330X445 (.PIT e MCS 500 .txt) corrigidos direto no W: com a mesma troca (cópias antigas guardadas antes).
+- Teste: 38 perfis geraram programa; só o psr102 mudou.
+
 ## 5.121.0 — Campos ESPECIAL voltam vazios ao reabrir (02/12/2026)
 - Usuário: "hora que fizer alteração nos parâmetros especial, para a próxima que eu abrir zera para o valor original".
 - Campos cujo texto começa com "ESPECIAL" (Ø dos lábios/calcanhares, comprimento e chanfro do lábio, profundidade/abertura/raio/Ø do canal) não voltam mais ao abrir o Simulador (`restoreForm`) nem ao escolher o perfil de novo (memória do perfil, `profMemLoad`): começam vazios = regra. Os outros campos continuam lembrados.

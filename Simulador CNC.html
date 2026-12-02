@@ -6347,7 +6347,16 @@ function psr102Build(p){
   const g92 = 15 + progMaxZ(deepAbove(p, tO) ? L.filter(l => !l.includes(`Z${f3(zDeep)}`) && !l.includes(`Z${f3(zDeep + 0.2)}`)) : L) + 0.15;   // intervalo = Z mais fundo das ferramentas + 0,15 (sem o 1 mm extra dos passes de cima)
   const rpt = (p.rpt === "" || isNaN(p.rpt)) ? "0" : gen15(p.rpt);
   L.push(`G92 Z${f3(g92)}`, "N20 G00 Z100", `(RPT N10,N20)N${rpt}`, "G54", "G00 X250 Z250", "M05", "M30");
-  return L;
+  return semRaios(L);
+}
+// 5.122.0 (usuário 02/12/2026, PSR 102 46625: alarme de raio na máquina): sem os raios R0,4 da ponta — G2/G3 viram G1 até o
+// mesmo ponto; arco que começa e termina no mesmo ponto (era o que dava o alarme) sai do programa
+function semRaios(L){
+  const xz = l => { const m = /X(-?[\d.]+) Z(-?[\d.]+)/.exec(l || ""); return m ? m[1] + "/" + m[2] : null; }, out = [];
+  for (const l of L){ const m = /^G[23] (X-?[\d.]+ Z-?[\d.]+) R[\d.]+$/.exec(l);
+    if (!m){ out.push(l); continue; }
+    if (xz(l) !== xz(out[out.length - 1])) out.push("G1 " + m[1]); }
+  return out;
 }
 // ---- DUAL SEAL (base Fast Seal S03), usuário 17/11/2026 ----
 // Vedação simétrica com dois lábios por fora e dois por dentro (zigue-zague). Regras tiradas dos programas S03 do W:

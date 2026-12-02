@@ -6,6 +6,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.119.2 — VEDADOR 36435: tolerâncias e ponta do STL novo (02/12/2026)
+- Usuário: "coloca tolerância 6,2 ±0,1 / 20 ±0,1 / 5 ±0,1" e "a parte da face está errada, está com um degrau" (e refez o STL). Desenho refeito: ponta R0,5 tangente ao R8 e à reta do interno (sem o retinho de 0,37 na face), tolerâncias nas três cotas. PDF e pedido ARGUS regravados no W:. Só `Programas avulsos/`; Simulador não mudou.
+
 ## 5.119.1 — Desenho VEDADOR 6,2 x 20 x 5 (36435) (02/12/2026)
 - Usuário: "faz um desenho para mim" (NYLON PRETO, tarugo Ø25, cód. interno 35929, programa 36435, T7D7 / T4D14 / T8D8). Desenho do STL no padrão aprovado (Ø só no corte A-A, face da ponta à direita), com R8 / R1 / 45° na secção. PDF em DESENHOS\VEDADOR\VEDADOR (6.2 X 20 X 5)\ e pedido ARGUS na fila. Só arquivos em `Programas avulsos/`; Simulador não mudou.
 

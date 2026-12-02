@@ -1365,14 +1365,18 @@ function oc107(sec, p){ const v = Number(String(p.oc ?? "").replace(",", ".")); 
 function oringSugSync(p){
   const ec = document.querySelector('#genBox [data-k="oc"]'), ei = document.querySelector('#genBox [data-k="oID"]');
   if (!ec || !ei) return;
-  let G = null; try { G = pseG(Object.assign({}, p, { oc: "", oID: "" })); } catch(e){}
-  const ok = G && G.OC > 0 && G.Dm > G.OC, nf = v => String(xround(v, 2)).replace(".", ","), sc = ok ? nf(G.OC) : "", si = ok ? nf(G.Dm - G.OC) : "";
-  const trava = p.oSug === "S";
+  // 5.125.2 (usuário: "alterei, mas o canal ficou deslocado"): o Ø interno sugerido é pela secção ESCOLHIDA (centro do O-ring no
+  // Ø médio). Em "Alterar", enquanto o Ø interno não for digitado (= a sugestão anterior), ele acompanha a secção; digitado, vale.
+  const nf = v => String(xround(v, 2)).replace(".", ","), sug = q => { try { const G = pseG(Object.assign({}, p, q)); return G && G.OC > 0 && G.Dm > G.OC ? G : null; } catch(e){ return null; } };
+  const Gc = sug({ oc: "", oID: "" }), Gi = sug({ oID: "" }), sc = Gc ? nf(Gc.OC) : "", si = Gi ? nf(Gi.Dm - Gi.OC) : "";
+  const trava = p.oSug === "S", segue = !trava && (ei.readOnly || !String(ei.value).trim() || [ei.dataset.sug, si, Gc ? nf(Gc.Dm - Gc.OC) : ""].includes(ei.value));   // = sugestão anterior / desta secção / da secção automática
   for (const [e, v] of [[ec, sc], [ei, si]]){
     e.placeholder = v ? "sugestão: " + v : "";
     if (trava){ e.value = v; e.readOnly = true; e.style.opacity = ".7"; e.title = "Medida sugerida — escolha \"Alterar\" para digitar"; }
-    else { if (e.readOnly && !String(e.value).trim()) e.value = v; e.readOnly = false; e.style.opacity = ""; e.title = ""; }
+    else { if ((e === ei && segue) || (e.readOnly && !String(e.value).trim())) e.value = v; e.readOnly = false; e.style.opacity = ""; e.title = ""; }
   }
+  if (segue) p.oID = "";   // não digitado: centro do O-ring no Ø médio (sem o arredondamento do campo)
+  ei.dataset.sug = si;
 }
 GEN.psh106 = Object.assign({}, GEN.pse106, { name: "PSH 106" });
 // PSH 108 (usuário 12/11/2026): igual ao PSH 106, canal com 1/3 da profundidade do 106 (secção / 6 em vez de secção / 2)

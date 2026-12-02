@@ -6,6 +6,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.125.3 — O-ring: Ø interno sai da tela principal (02/12/2026)
+- Usuário: "pode tirar o diâmetro da tela principal".
+- Gaxetas com O-ring: na tela principal ficam só "O-ring: medida do anel" e a secção; o Ø interno do O-ring voltou para "Parâmetros fixos (aba Medidas)" e continua acompanhando a secção (centro no Ø médio) enquanto não for digitado.
+- Programas não mudam. Teste: 38 perfis geraram programa, nenhum mudou em relação à main.
+
 ## 5.125.2 — O-ring: Ø interno acompanha a secção alterada (02/12/2026)
 - Usuário (PSH 107 26,99 x 39,69 x 9,53): "alterei, mas o canal ficou deslocado". Em "Alterar" a secção foi para 2,62 e o Ø interno ficou 29,81 (o da secção 3,53) → centro do O-ring em 32,43 em vez de 33,34.
 - Agora, em "Alterar", o Ø interno sugerido é pela secção escolhida (Ø médio − secção) e acompanha a secção enquanto não for digitado; nesse caso o canal fica centrado no Ø médio. Ø interno digitado continua valendo.

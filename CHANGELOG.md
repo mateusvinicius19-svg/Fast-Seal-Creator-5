@@ -6,6 +6,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.138.0 — PSR 118: imagem do perfil sem cortar o O-ring (03/12/2026)
+- Usuário: "ajusta a imagem, está cortando a imagem". No quadro do PSR 118 (tela inicial e "Escolha o perfil") a bolinha do O-ring saía para fora do quadro; agora o enquadramento conta o O-ring. Nenhum programa mudou.
+
 ## 5.137.0 — PSR 118: paralelo na ponta do lábio (03/12/2026)
 - Usuário: "coloca um paralelo nesta parte da ponta pelo menos 0,2". Na frente do lábio, reta no Ø da ponta (padrão 0,2, mínimo 0,2; campo "Paralelo na ponta do lábio") antes do convite; o convite (0,5 em 0,6) começa depois do paralelo. Desenho ("ponta Ø… · paralelo 0,20") e programa do externo.
 - Só o PSR 118 mudou (teste de todos os perfis: 42 geram).

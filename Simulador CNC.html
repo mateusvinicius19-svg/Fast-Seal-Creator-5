@@ -4414,7 +4414,9 @@ function profThumb(type){
   // cada um com as medidas dele e centrado na largura do alojamento
   if (is138(type)) try { const P = profDefaults(type), H = Number(P.h), sh = (q, L) => ringProfile(pse138DrawP(Object.assign({}, P, { peca: q }))).map(([z, r]) => [z - (H - L) / 2, r]);
     const G = pse138Geom(P); pts = sh("A", G.nbr.Ls); ring = sh("U", G.ptfe.Ls); } catch(e){ ring = null; }
-  const zs = pts.concat(ring || [], ring2 || []).map(q => q[0]), rs = pts.concat(ring || [], ring2 || []).map(q => q[1]);
+  // 5.138.0: PSR 118 — o O-ring entra no enquadramento (a bolinha saía cortada do quadro)
+  const oBox = type === "psr118" ? (G => [[-G.H - G.za - G.R, G.rC - G.R], [-G.H - G.za + G.R, G.rC + G.R]])(psr118Geom(profDefaults(type))) : [];
+  const zs = pts.concat(ring || [], ring2 || [], oBox).map(q => q[0]), rs = pts.concat(ring || [], ring2 || [], oBox).map(q => q[1]);
   const z0 = Math.min(...zs), z1 = Math.max(...zs), r0 = Math.min(...rs), r1 = Math.max(...rs);
   const W = 112, Hh = 80, pad = 8, s = Math.min((W - 2 * pad) / Math.max(z1 - z0, 1e-6), (Hh - 2 * pad) / Math.max(r1 - r0, 1e-6));
   const ox = pad + ((W - 2 * pad) - (z1 - z0) * s) / 2, oy = pad + ((Hh - 2 * pad) - (r1 - r0) * s) / 2;

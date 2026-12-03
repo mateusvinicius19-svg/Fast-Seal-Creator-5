@@ -6,6 +6,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.128.5 — PSE 138: conjunto com o nome do material (03/12/2026)
+- Usuário: "altera o nome que você colocou ao lado para PTFE+BR e NBR" — no CONJUNTO MONTADO, ao lado de cada anel, o material dele (padrão PTFE+BR e NBR; segue o material escolhido, ex. PU). Nenhum programa mudou.
+
 ## 5.128.4 — PSE 138: conjunto montado, salvar as 2 peças de uma vez, bucha de cada anel (03/12/2026)
 - Usuário: "faz um desenho com os dois juntos, um conjunto igual ao PSH 110" — vista CONJUNTO MONTADO nas duas folhas (anel de teflon marrom por fora + anel de borracha por dentro, no alojamento tracejado, cota H; a peça da folha com contorno mais forte). Deitada: no alto, entre o Corte A-A e a vista frontal (vista frontal menor, como no PSH 110); em pé: ao lado da vista frontal.
 - Usuário: "no PSH 110 tem a opção de salvar os 3 desenhos de uma vez e os programas também" — com o ANEL DE TEFLON escolhido, 💾 Salvar grava o teflon (número normal; pergunta número, Cód. interno e Quem desenhou) e o anel de borracha (mesmo número + A), programa + desenho de cada um, e imprime os 2. Com o anel de borracha escolhido salva só ele. Botão 🖨 Imprimir os 2.

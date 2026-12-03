@@ -1944,7 +1944,7 @@ function pse138Opts(p){
 // material da peça escolhida (anel = mat, PTFE padrão; arruela = matR, NBR padrão) no campo que o fscRingBuild / ringMatLabel leem
 function pse138Q(p){ const A = pse102rPiece(p) === "A";   // 5.128.4: a peça A usa a bucha do anel de borracha (biR / boR)
   return Object.assign({}, p, { matR: A ? (p.matR || "NBR") : (p.mat || "PTFEBR") }, A ? { bi: p.biR ?? "", bo: p.boR ?? "" } : {}); }
-function pse138DrawP(p){ return p.ringA ? p : ringDrawP(pse138Q(p)); }
+function pse138DrawP(p){ return p.ringA ? p : Object.assign(ringDrawP(pse138Q(p)), { mat138U: p.mat || "PTFEBR", mat138A: p.matR || "NBR" }); }   // materiais dos dois anéis para o conjunto montado
 // ferramentas: PTFE e outros plásticos como o anel do PS20A-1 (T7D7 / T4D4 / bedame T8D8); PU e NBR pela regra das gaxetas
 // (face T3D3, corte só com a faca T5D5): PU externo T2D2, interno T4D14 / T1D45 / T2D12; NBR / Viton externo e interno do cadastro das arruelas
 function pse138Tools(mk, dI, p){
@@ -7167,7 +7167,7 @@ function drawingSVGCore(p){ // PSE 120 (usuário 16/11/2026): UM desenho só par
     }
     g += `<rect x="${X(0).toFixed(2)}" y="${Y(D / 2).toFixed(2)}" width="${(Hh * sc).toFixed(2)}" height="${(S * sc).toFixed(2)}" fill="none" stroke="#777" stroke-width="0.8" stroke-dasharray="4 3"/>`;
     g += ext(X(0), Y(D / 2) - 3, X(0), Y(D / 2) - 16) + ext(X(Hh), Y(D / 2) - 3, X(Hh), Y(D / 2) - 16) + dimH(X(0), X(Hh), Y(D / 2) - 12, "H " + f2(Hh));
-    g += `<text x="${X(Hh) + 6}" y="${Y(D / 2) + 10}" class="n">teflon</text><text x="${X(Hh) + 6}" y="${Y(d / 2) - 4}" class="n">borracha</text>`;
+    g += `<text x="${X(Hh) + 6}" y="${Y(D / 2) + 10}" class="n">${ringMatLabel({ matR: p.mat138U || "PTFEBR" })}</text><text x="${X(Hh) + 6}" y="${Y(d / 2) - 4}" class="n">${ringMatLabel({ matR: p.mat138A || "NBR" })}</text>`;
     g += `<text x="${X(Hh / 2)}" y="${Y(d / 2) + 20}" class="vt" text-anchor="middle" style="font-size:12px">CONJUNTO MONTADO</text>` +
          `<text x="${X(Hh / 2)}" y="${Y(d / 2) + 33}" class="n" text-anchor="middle">alojamento Ø${f2(d)} x Ø${f2(D)} x ${f2(Hh)}</text>` +
          `<text x="${X(Hh / 2)}" y="${Y(d / 2) + 45}" class="n" text-anchor="middle">este desenho: ${A ? "anel de borracha (A)" : "anel de teflon"}</text>`;

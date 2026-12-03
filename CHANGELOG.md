@@ -6,6 +6,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.130.0 — NBR e Viton com a mesma regra de bucha do PU (03/12/2026)
+- Usuário: "os materiais padrão em NBR e Viton já sugerir para os perfis que vamos fazer utilizando a regra que te passei para o PU". NBR / Viton: a bucha automática é a mais barata (R$/mm) da tabela ROT que serve, com 1 mm de folga; se nenhuma ROT serve, tubo sob medida com o aviso "nenhuma bucha da lista serve" (como no PU) — não usa mais a lista do PU como reserva.
+- Regra registrada para os perfis novos (CLAUDE.md): a bucha sai sempre por buchaPick / buchaOf, que já escolhem a tabela pelo material. Texto de ajuda atualizado (NBR e Viton não precisam mais da bucha digitada). Custo da bucha por peça com o preço ROT (não mais "estimado").
+
 ## 5.129.1 — PSE 138: face e externo de uma vez com a T7D7 (03/12/2026)
 - Usuário: "sempre que for a T7D7 a facear e fazer o externo, fazer de uma vez sem afastamento". PSE 138 com a mesma ferramenta na face e no externo (anel de teflon, T7D7): depois da face segue direto para o externo — sem título, sem G0 Z70 e sem chamar a T7D7 de novo (como o 045731A do Fast Seal). Interno antes do externo (campo ou regra dos 2 mm) continua separado: face → interno → externo. Só o PSE 138 mudou.
 - (Tinha saído como 5.128.7 por engano, depois da 5.129.0; o código foi junto no commit da 5.129.0.)

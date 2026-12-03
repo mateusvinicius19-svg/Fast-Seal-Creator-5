@@ -320,7 +320,7 @@ header .logo{background:linear-gradient(135deg,#c8102e,#8f1a17);box-shadow:0 2px
       </div>
       <div class="fields" id="genMain"></div>
       <details class="params"><summary>Parâmetros fixos (aba Medidas)</summary><div class="fields" id="genParams"></div></details>
-      <details class="params" id="buchaBox" style="display:none"><summary>Buchas (tabela + adicionadas)</summary><div class="buchas" id="buchaList"></div><div class="fields"><label>Ø interno da bucha<input id="bNewI" type="text" inputmode="decimal"></label><label>Ø externo da bucha<input id="bNewO" type="text" inputmode="decimal"></label></div><button class="btn" id="bAdd" type="button">+ Adicionar bucha</button> <span class="note">Vermelha: a escolhida (a mais leve que serve, com 1 mm de folga). T = tarugo. Amarelas: adicionadas. ✕ remove. Mudanças ficam salvas neste computador.</span></details>
+      <details class="params" id="buchaBox" style="display:none"><summary id="buchaSum">Buchas (tabela + adicionadas)</summary><div class="buchas" id="buchaList"></div><div class="fields"><label>Ø interno da bucha<input id="bNewI" type="text" inputmode="decimal"></label><label>Ø externo da bucha<input id="bNewO" type="text" inputmode="decimal"></label></div><button class="btn" id="bAdd" type="button">+ Adicionar bucha</button> <span class="note">Vermelha: a escolhida (a mais leve que serve, com 1 mm de folga). T = tarugo. Amarelas: adicionadas. ✕ remove. Mudanças ficam salvas neste computador.</span></details>
       <div class="genbar">
         <button class="btn primary" id="btnCopy" style="display:none">&#x29C9; Copiar</button>
         <button class="btn" id="btnSave" title="Salva o Fagor (.PIT) no Programas_CNC e a versão convertida (.txt) no MCS 500">&#x1F4BE; Salvar Fagor + MCS 500</button><button class="btn" id="btnPrint110" style="display:none" title="PSH 110: imprime os 3 desenhos do conjunto (intermediária, base A e tampa B) com as medidas da tela">&#x1F5A8; Imprimir os 3</button><button class="btn" id="btnSaveDes" style="display:none" title="Grava SÓ o desenho (PDF) na pasta DESENHOS para um programa que já existe — não mexe no .PIT nem no MCS 500">&#x1F4D0; Salvar só o desenho</button><button class="btn" id="btnPreview" style="display:none" title="Ver o desenho desta peça antes de salvar (não salva nada e não pede o código)">&#x1F441; Ver desenho</button><button class="btn" id="btnCopyMcs" style="display:none" title="Copia a versão convertida para o MCS 500">&#x29C9; Copiar MCS</button><button class="btn" id="btnDirRoot" style="display:none" title="Pasta única W:\Parts\PartsSeals\PROJETOS (tem Programas_CNC, MCS 500 e DESENHOS): escolha uma vez; nos outros dias é só clicar e Permitir">&#x1F513; PROJETOS</button><button class="btn" id="btnDirProg" style="display:none" title="Escolher a pasta W:\Parts\PartsSeals\PROJETOS\Programas_CNC">&#x1F4C1; Programas_CNC</button><button class="btn" id="btnDirMcs" style="display:none" title="Escolher a pasta W:\Parts\PartsSeals\PROJETOS\Programas_CNC\MCS 500">&#x1F4C1; MCS 500</button><button class="btn" id="btnAlt" title="Abrir um programa do Programas_CNC pelo número e refazer com outra bucha (salva como NNNNNN BIxBO — o original não muda)">&#x270F;&#xFE0F; Alterar programa</button><button class="btn" id="btnVer" title="Digitar o número e ver o programa e as variantes (NNNNNN BIxBO...)">&#x1F50E; Ver programa</button><button class="btn" id="btnPast" title="Estoque de pastilhas: entrada, baixa e histórico">&#x1F9F0; Pastilhas</button><button class="btn" id="btnHist" title="Programas salvos pelo Simulador (Programas_CNC\Historico Simulador CNC.csv)">&#x1F4CB; Histórico</button><button class="btn" id="btnDirDes" title="Escolher a pasta W:\Parts\PartsSeals\PROJETOS\DESENHOS">&#x1F4C1; DESENHOS</button>
@@ -1194,7 +1194,7 @@ const GEN = {
       const X = v => fx(v, 3);
       const rpt = (p.rpt === "" || p.rpt === null || isNaN(p.rpt)) ? "0" : gen15(p.rpt);
       const bu = lipBucha(p, g), zR = -(p.h + p.prolT + p.parT);
-      { const iI = document.querySelector("#genBox [data-k=bi]"), iO = document.querySelector("#genBox [data-k=bo]"), pu = (p.matA || "PU") === "PU", a = pu ? buchaPick(p.dint, g.Dext) : null, dg = "digite (" + (ARR_MAT[p.matA] || ARR_MAT.PU)[0] + ")";
+      { const iI = document.querySelector("#genBox [data-k=bi]"), iO = document.querySelector("#genBox [data-k=bo]"), pu = (p.matA || "PU") === "PU", bm = buchaMatDe(p.matA), a = pu || bm ? buchaPickDe(p.dint, g.Dext, bm) : null, dg = "digite (" + (ARR_MAT[p.matA] || ARR_MAT.PU)[0] + ")";
         if (iI) iI.placeholder = a ? "automática: " + a[0] : dg; if (iO) iO.placeholder = a ? "automática: " + a[1] : dg;
         const d = dhPadrao(Number(p.sec)); for (const k of ["h", "h2", "b"]){ const el = document.querySelector("#genBox [data-k=" + k + "]"); if (el && d) el.placeholder = "tabela: " + fmtN(d[k], 3); } }
       // material (usuário 09/11/2026): lista das arruelas. v5.76.0 (usuário 19/11/2026: "no PSH 129 quando troca de material não está
@@ -1978,7 +1978,8 @@ function fscRingBuild(p, g, o){
   let bi = opt(p.bi), bo = opt(p.bo);
   if (bi === null || bo === null){
     // PU: bucha da lista; os outros materiais (PTFE, POM, PEAD...): tubo sob medida 2 mm para cada lado no Ø (regra do PTFE)
-    const hit = !N120 ? (teflonBucha(q, g.ringI, g.ringO) || buchaPick(g.ringI, g.ringO)) : (mk === "PU" || (p.tipoGen === "pse138" && mk === "NBR")) ? buchaPick(g.ringI, g.ringO) : g.ringI > 2 ? [+(g.ringI - 2).toFixed(3), +(g.ringO + 2).toFixed(3)] : null;
+    const hit = !N120 ? (teflonBucha(q, g.ringI, g.ringO) || buchaPick(g.ringI, g.ringO, buchaMatDe(q.mat))) : (mk === "PU" || (p.tipoGen === "pse138" && mk === "NBR")) ? buchaPick(g.ringI, g.ringO, buchaMatDe(mk))
+      : (mk === "NBR" || mk === "VITON") && buchaPickDe(g.ringI, g.ringO, mk) ? buchaPickDe(g.ringI, g.ringO, mk) : g.ringI > 2 ? [+(g.ringI - 2).toFixed(3), +(g.ringO + 2).toFixed(3)] : null;
     if (bi === null) bi = hit ? hit[0] : Math.max(0, Math.floor(g.ringI - 3));
     if (bo === null) bo = hit ? hit[1] : Math.ceil(g.ringO + 3);
   }
@@ -2012,7 +2013,20 @@ function fscRingBuild(p, g, o){
           ";( FINISH )", `G0 X${f3(2 * pout[0].p[1])} Z3.000`, `G1 X${f3(2 * pout[0].p[1])} Z${f3(pout[0].p[0])}`, ...tipLines(pout, r, "0.120"));
   const lastOut = pout[pout.length - 1].p;
   L0.push(`G0 X${f3(tO + 1)} Z${f3(lastOut[0] + 0.2)}`, `G0 X${f3(tO + 1)} Z5.000`, "");
-  if (p.tipoGen === "pse138"){ const n = iOut - iIns; L0.push(...L0.splice(iIns, n)); }
+  if (p.tipoGen === "pse138"){
+    // ordem decidida aqui (mesma regra do campo Ordem externo / interno, com os Ø da peça): externo primeiro; interno antes só com "I" ou
+    // sobremetal interno < 2 no Ø (e externo ≥ 2) — sempre depois da face
+    const want = String(p.ordIE || "").toUpperCase(), sI = g.ringI - tI, sE = tO - g.ringO;
+    if (want === "I" || (want !== "E" && sI < ORD_SOBRA - 1e-9 && sE >= ORD_SOBRA - 1e-9))
+      L0.splice(iIns, 0, `; (INTERNO ANTES DO EXTERNO${want === "I" ? "" : " - SOBREMETAL INTERNO " + fx(sI, 2) + " NO DIAMETRO"})`);
+    else {
+      const ins = L0.splice(iIns, iOut - iIns);
+      // 5.128.7 (usuário 03/12/2026: "sempre que for a T7D7 a facear e fazer o externo, fazer de uma vez sem afastamento"): mesma
+      // ferramenta na face e no externo → segue da face direto para o externo (sem título, sem G0 Z70 e sem chamar a ferramenta de novo), como o 045731A
+      if ((TL.face || TL.ext) === TL.ext && L0[iIns + 4] === TL.ext){ L0.splice(iIns, 7); if (L0[iIns - 1] === "") L0.splice(iIns - 1, 1); }
+      L0.push(...ins);
+    }
+  }
   // corte (T8D8) na largura do anel
   const xc = Math.max(tO + 1.5, g.ringO + FACA_MIN), xe = g.ringI - 1.6;
   L0.push(...sec("CUTTING"), "G0 Z70", TL.cut, ";", ";", `G0 X${f3(xc)} Z3.000`, `G0 X${f3(xc)} Z${f3(-L)}`, `G1 X${f3(xe)} Z${f3(-L)} F${TL.fCut}`,
@@ -2593,6 +2607,7 @@ function generateCore(fromInput){
   if (state.tolResetPending && fromInput){ state.tolResetPending = false; resetTolDefaults(); }   // mexeu na peça depois de salvar = item novo
   const type = $("genType").value, g = GEN[type], p = readParams();
   if (type === "psh110" && psh110Piece(p) !== "M"){ p.bi = p.biF ?? ""; p.bo = p.boF ?? ""; }   // 5.113.3: base / tampa com a bucha delas
+  BUCHA_MAT = buchaMatP(p);   // v5.129.0: NBR / Viton escolhem a bucha na tabela ROT
   p.tipoGen = type === "psa108f" ? "psa108" : type; if (isPSG(type)) p.angE = psgAngE(p); if (type === "lip"){ lipFill(p); p.dext = p.dint + 2 * p.sec; } if (type === "dpr"){ lipFill(p); p.dint = p.dext - 2 * p.sec; } if (type === "pso"){ p.dext = p.dint + 2 * p.sec; p.h = p.sec; }
   // v5.50.2 (usuário 16/11/2026, 2º perfil com "Preencha" num campo opcional): campo cujo texto diz "vazio = …" é opcional sozinho
   // (não depende de lembrar do OPT_KEYS). Faltando um obrigatório, a faixa do topo diz qual campo e que o programa NÃO foi gerado.
@@ -2980,9 +2995,10 @@ function arrRough(p, mode, zEnd, xBack, feed, dzAcima){
 // v5.9.4 (usuário 10/11): Teflon (PTFE puro e PTFE+BR) sugere bucha com 2 mm de sobremetal nos 2 diâmetros: Ø int − 2 × Ø ext + 2
 function arrBuchaAuto(p){
   if (p.matA === "PTFE" || p.matA === "PTFEBR" || p.matA === "PTFEGR" || p.matA === "PTFEFV" || p.matA === "PTFET46" || p.matA === "PTFEMOL") return (p.dint > 2 && p.dext > p.dint) ? [+(p.dint - 2).toFixed(3), +(p.dext + 2).toFixed(3)] : null;
-  if ((p.matA || "PU") !== "PU") return null;
-  const fit = buchasList().filter(([a, b]) => a <= p.dint - BUCHA_FOLGA + 1e-9 && b >= p.dext + BUCHA_FOLGA - 1e-9);
-  return fit.sort((x, y) => buchaRank(...x) - buchaRank(...y))[0] || null;   // a mais barata por mm (tabela PU 27/01/25)
+  const bm = buchaMatDe(p.matA);   // v5.129.0: NBR / Viton = tabela ROT
+  if ((p.matA || "PU") !== "PU" && !bm) return null;
+  const fit = buchasList(bm).filter(([a, b]) => a <= p.dint - BUCHA_FOLGA + 1e-9 && b >= p.dext + BUCHA_FOLGA - 1e-9);
+  return fit.sort((x, y) => buchaRank(...x, bm) - buchaRank(...y, bm))[0] || null;   // a mais barata por mm (tabela PU 27/01/25; ROT no NBR / Viton)
 }
 // DH PSH 129: bucha digitada ou automática (a mais barata da tabela PU que serve, com 1 mm de folga)
 // PSO 109 (O-ring): ferramenta interna pelo Ø interno — ≥ 28 T1D11, < 28 T1D51 (mín. Ø21), < 21 T4D4 afiada (mín. Ø14)
@@ -3854,7 +3870,7 @@ GEN.psh110 = {
     const xs = [...C.outer, ...C.inner].map(q => 2 * q[1]), xMax = Math.max(...xs), xMin = Math.min(...xs);
     const ok = v => v !== "" && v !== undefined && v !== null && !isNaN(v);
     let bi = ok(p.bi) ? Number(p.bi) : null, bo = ok(p.bo) ? Number(p.bo) : null;
-    if (bi === null || bo === null){ const hit = PU ? buchaPick(xMin, xMax) : null; if (bi === null) bi = hit ? hit[0] : Math.max(0, Math.floor(xMin - 3)); if (bo === null) bo = hit ? hit[1] : Math.ceil(xMax + 3); }
+    if (bi === null || bo === null){ const bm = buchaMatDe(mat), hit = PU || bm ? buchaPickDe(xMin, xMax, bm) : null; if (bi === null) bi = hit ? hit[0] : Math.max(0, Math.floor(xMin - 3)); if (bo === null) bo = hit ? hit[1] : Math.ceil(xMax + 3); }
     const S = (p.S === "" || p.S === undefined || isNaN(p.S)) ? rpmLookup(Math.max(g.D, bo), RPM_TABLE) : p.S;
     const now = new Date(), pad = q => String(q).padStart(2, "0");
     const date = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} @ ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
@@ -4022,7 +4038,7 @@ GEN.psh110t = {
     const xs = [...C.outer, ...C.inner].map(q => 2 * q[1]), xMax = Math.max(...xs), xMin = Math.min(...xs);
     const ok = v => v !== "" && v !== undefined && v !== null && !isNaN(v);
     let bi = ok(p.bi) ? Number(p.bi) : null, bo = ok(p.bo) ? Number(p.bo) : null;
-    if (bi === null || bo === null){ const hit = PU ? buchaPick(xMin, xMax) : null; if (bi === null) bi = hit ? hit[0] : Math.max(0, Math.floor(xMin - 3)); if (bo === null) bo = hit ? hit[1] : Math.ceil(xMax + 3); }
+    if (bi === null || bo === null){ const bm = buchaMatDe(mat), hit = PU || bm ? buchaPickDe(xMin, xMax, bm) : null; if (bi === null) bi = hit ? hit[0] : Math.max(0, Math.floor(xMin - 3)); if (bo === null) bo = hit ? hit[1] : Math.ceil(xMax + 3); }
     const S = (p.S === "" || p.S === undefined || isNaN(p.S)) ? rpmLookup(Math.max(g.D, bo), RPM_TABLE) : p.S;
     const now = new Date(), pad = q => String(q).padStart(2, "0");
     const date = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} @ ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
@@ -5757,9 +5773,21 @@ const BUCHAS_PROGRAMAS = [[0,15.5],[0,20],[0,21],[0,25],[0,26],[0,30],[0,31],[0,
 const PSE_BUCHAS_BASE = PU_TABELA.map(([a, b, pr, len]) => { const r = BUCHA_REAL[a + "/" + b] || [a, b]; BUCHA_PRICE[r[0] + "/" + r[1]] = { price: pr, len, perMm: pr / len, nominal: a + "x" + b }; return r; }).concat(BUCHAS_PROGRAMAS);
 // custo por mm de comprimento; sem preço (bucha adicionada à mão): estimado pela área, na média R$/mm por mm² da tabela
 const BUCHA_K = (() => { const v = PU_TABELA.map(([a, b, pr, len]) => (pr / len) / (b * b - a * a)).sort((x, y) => x - y); return v[Math.floor(v.length / 2)]; })();
-function buchaCost(a, b){ const q = BUCHA_PRICE[a + "/" + b]; return q ? q.perMm : BUCHA_K * (b * b - a * a); }
+// v5.129.0 (usuário 03/12/2026): buchas ROT = padrão do NBR e do Viton. [código, Ø int, Ø ext, altura mm, preço NBR, preço Viton]
+const ROT_TABELA = [["P5-380",10,50,100,47.25,315.00],["P5-478",18,65,100,70.35,388.50],["P5-479",27,84,100,78.75,572.25],["P5-381",35,70,100,65.10,540.75],
+  ["P5-480",37,84,100,75.19,584.33],["P5-481",47,84,100,66.11,556.50],["P5-482",56,104,100,126.00,640.50],["P5-393",60,105,100,131.25,640.50],
+  ["P5-483",76,114,100,92.40,661.50],["P5-394",95,135,100,168.00,735.00],["P5-484",105,155,100,189.00,1029.00],["P5-395",125,170,100,215.25,1029.00],
+  ["26.092",145,190,100,273.00,1050.00],["P5-412",165,210,60,241.50,645.00],["P5-485",178,235,100,420.00,2016.00],["P5-413",205,260,60,283.50,1596.00],
+  ["26.096",240,285,100,561.75,1764.00],["P5-468",255,315,60,630.00,1995.00],["P5-469",310,375,60,787.50,2572.50],["26.070",370,410,60,866.25,2415.00]];
+const ROT_PRICE = { NBR: {}, VITON: {} };        // "int/ext" -> { price, len, perMm, cod }
+ROT_TABELA.forEach(([cod, a, b, len, pN, pV]) => { ROT_PRICE.NBR[a + "/" + b] = { price: pN, len, perMm: pN / len, cod }; ROT_PRICE.VITON[a + "/" + b] = { price: pV, len, perMm: pV / len, cod }; });
+let BUCHA_MAT = null;                            // material da peça sendo gerada (generateCore): "NBR" / "VITON" = tabela ROT; null = lista PU
+function buchaMatDe(v){ v = String(v || "").toUpperCase(); return /VITON|FKM/.test(v) ? "VITON" : /\bNBR\b|BORRACHA/.test(v) ? "NBR" : null; }
+function buchaMatP(p){ return p.matA ? buchaMatDe(p.matA) : buchaMatDe(p.mat); }
+function buchaPriceOf(a, b, mat = BUCHA_MAT){ return mat ? ROT_PRICE[mat][a + "/" + b] : BUCHA_PRICE[a + "/" + b]; }
+function buchaCost(a, b, mat = BUCHA_MAT){ const q = buchaPriceOf(a, b, mat); return q ? q.perMm : BUCHA_K * (b * b - a * a); }
 // para escolher: as da tabela de compra (com preço) primeiro; as antigas sem preço só se nenhuma da tabela servir
-function buchaRank(a, b){ return buchaCost(a, b) + (BUCHA_PRICE[a + "/" + b] ? 0 : 1e6); }
+function buchaRank(a, b, mat = BUCHA_MAT){ return buchaCost(a, b, mat) + (buchaPriceOf(a, b, mat) ? 0 : 1e6); }
 const BUCHA_NOMINAL = Object.fromEntries(Object.entries(BUCHA_REAL).map(([k, [a, b]]) => [a + "/" + b, k.replace("/", "x")]));   // medida de compra, quando o interno real é diferente
 const BUCHA_FOLGA = 1;                          // mm no diâmetro: bucha ≥ 1 mm menor que o lábio int. e ≥ 1 mm maior que o lábio ext.
 // buchas: lista da tabela + as adicionadas na tela (salvas neste computador); escolha = 1ª que serve, como na tabela
@@ -5768,8 +5796,10 @@ function buchasAll(){ let x = [], h = []; try { x = JSON.parse(localStorage.getI
 // v5.20.0 (usuário 11/11/2026): Teflon (PTFE puro e PTFE+BR) em QUALQUER perfil → bucha sugerida com 2 mm de sobremetal
 // no interno e no externo, a partir dos Ø extremos da peça: Ø int − 2 × Ø ext + 2 (como já era nas arruelas desde a 5.9.4)
 function teflonBucha(p, dMin, dMax){ const tf = isTeflon(p) || p.matA === "PTFE" || p.matA === "PTFEBR" || p.matA === "PTFEGR" || p.matA === "PTFEFV" || p.matA === "PTFET46" || p.matA === "PTFEMOL"; return tf && dMax > dMin && dMin > 2 ? [+(dMin - 2).toFixed(3), +(dMax + 2).toFixed(3)] : null; }
-function buchaPick(intAp, extAp){ let best = null, bC = Infinity; for (const [a, b] of buchasList()){ if (!(a <= intAp - BUCHA_FOLGA + 1e-9 && b >= extAp + BUCHA_FOLGA - 1e-9)) continue; const C = buchaRank(a, b); if (C < bC - 1e-9 || (Math.abs(C - bC) < 1e-9 && b * b - a * a < best[1] * best[1] - best[0] * best[0])){ best = [a, b]; bC = C; } } return best; }
-function buchasList(){ const { base, extra } = buchasAll(), m = new Map(); [...base, ...extra].forEach(([a, b]) => m.set(a + "/" + b, [Number(a), Number(b)])); return [...m.values()].sort((u, v) => u[0] - v[0] || u[1] - v[1]); }function pse106Geom(p){
+// NBR / Viton: a mais barata (R$/mm) da tabela ROT que serve; se nenhuma ROT serve, a regra de antes (lista PU)
+function buchaPick(intAp, extAp, mat = BUCHA_MAT){ return (mat && buchaPickDe(intAp, extAp, mat)) || buchaPickDe(intAp, extAp, null); }
+function buchaPickDe(intAp, extAp, mat){ let best = null, bC = Infinity; for (const [a, b] of buchasList(mat)){ if (!(a <= intAp - BUCHA_FOLGA + 1e-9 && b >= extAp + BUCHA_FOLGA - 1e-9)) continue; const C = buchaRank(a, b, mat); if (C < bC - 1e-9 || (Math.abs(C - bC) < 1e-9 && b * b - a * a < best[1] * best[1] - best[0] * best[0])){ best = [a, b]; bC = C; } } return best; }
+function buchasList(mat = BUCHA_MAT){ if (mat) return ROT_TABELA.map(([, a, b]) => [a, b]).sort((u, v) => u[0] - v[0] || u[1] - v[1]); const { base, extra } = buchasAll(), m = new Map(); [...base, ...extra].forEach(([a, b]) => m.set(a + "/" + b, [Number(a), Number(b)])); return [...m.values()].sort((u, v) => u[0] - v[0] || u[1] - v[1]); }function pse106Geom(p){
   const opt = v => (v === "" || v === null || v === undefined || isNaN(v)) ? null : Number(v);
   const D = Math.PI / 180, tan = a => Math.tan(a * D);
   const ai = opt(p.ai) ?? pseFaixa(p.dint, [0.8, 1, 1.5, 2, 3, 4]);
@@ -8082,7 +8112,8 @@ function renderBuchas(){
   let cur = null; try { if (state.genParams && ["pse106","psh106","psh108","psh117","psh105","pse105","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr211","psr212","pse102r","pse120","psr102","psr101","dual","pse127","psh131"].includes(state.genParams.tipoGen)){ const g = state.genParams.tipoGen === "dual" ? dualGeom(state.genParams) : S15_TYPES.includes(state.genParams.tipoGen) ? s15Geom(state.genParams) : state.genParams.tipoGen === "psr101" ? psr101Geom(state.genParams) : state.genParams.tipoGen === "psr102" ? psr102Geom(state.genParams) : pseG(state.genParams); cur = g.bi + "/" + g.bo; } } catch(e){}
   const ex = new Set(buchasAll().extra.map(([a, b]) => a + "/" + b));
   if (cur){ const [ci, co] = cur.split("/"); const iI = document.querySelector("#genBox [data-k=bi]"), iO = document.querySelector("#genBox [data-k=bo]"); if (iI) iI.placeholder = "automática: " + ci; if (iO) iO.placeholder = "automática: " + co; }
-  $("buchaList").innerHTML = buchasList().map(([a, b]) => { const k = a + "/" + b, nm = BUCHA_NOMINAL[k]; return `<span class="${ex.has(k) ? "x" : ""} ${k === cur ? "on" : ""}" title="${a ? "bucha" : "tarugo"}${nm ? " (compra " + nm + ")" : ""}${BUCHA_PRICE[k] ? " · R$ " + BUCHA_PRICE[k].price.toFixed(2).replace(".", ",") + " / " + BUCHA_PRICE[k].len + " mm (R$ " + BUCHA_PRICE[k].perMm.toFixed(2).replace(".", ",") + "/mm)" : " · sem preço"}">${a ? a + "/" + b : "T Ø" + b}${nm ? ` (${nm})` : ""}<a href="#" data-rm="${k}" title="remover">✕</a></span>`; }).join("")
+  $("buchaSum").textContent = BUCHA_MAT ? "Buchas ROT (" + (BUCHA_MAT === "VITON" ? "Viton" : "NBR") + ")" : "Buchas (tabela + adicionadas)";
+  $("buchaList").innerHTML = buchasList().map(([a, b]) => { const k = a + "/" + b, nm = BUCHA_MAT ? (buchaPriceOf(a, b) || {}).cod : BUCHA_NOMINAL[k], pr = buchaPriceOf(a, b); return `<span class="${ex.has(k) ? "x" : ""} ${k === cur ? "on" : ""}" title="${a ? "bucha" : "tarugo"}${BUCHA_MAT ? " ROT " + BUCHA_MAT : ""}${nm ? " (" + (BUCHA_MAT ? "cód. " : "compra ") + nm + ")" : ""}${pr ? " · R$ " + pr.price.toFixed(2).replace(".", ",") + " / " + pr.len + " mm (R$ " + pr.perMm.toFixed(2).replace(".", ",") + "/mm)" : " · sem preço"}">${a ? a + "/" + b : "T Ø" + b}${nm ? ` (${nm})` : ""}<a href="#" data-rm="${k}" title="remover">✕</a></span>`; }).join("")
     + (buchasAll().hide.size ? ` <a href="#" data-restore="1" style="font-size:12px">restaurar removidas (${buchasAll().hide.size})</a>` : "");
 }
 $("bAdd").onclick = () => {

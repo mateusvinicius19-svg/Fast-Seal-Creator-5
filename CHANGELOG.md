@@ -6,6 +6,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.129.0 — Buchas ROT padrão no NBR e no Viton (03/12/2026)
+- Usuário: "acrescenta esses materiais como padrão para utilizar em NBR e Viton" — catálogo de buchas ROT (20 medidas, Ø 10x50 a 370x410, altura 100 ou 60 mm, preço NBR e Viton). Em qualquer perfil com material NBR ou Viton a bucha automática agora é a mais barata (R$/mm) da tabela ROT que serve (1 mm de folga no Ø); se nenhuma ROT serve, segue a regra de antes. Bucha digitada não muda.
+- Arruelas, PSH 110 e anéis de apoio em NBR / Viton, que antes pediam a bucha digitada / tubo sob medida, também sugerem a ROT.
+- Painel "Buchas" mostra "Buchas ROT (NBR/Viton)" com código e preço de cada uma.
+
 ## 5.128.6 — PSE 138: face antes do interno, externo primeiro (03/12/2026)
 - Usuário: "está fazendo o interno antes mas sem facear". A ordem automática externo/interno calculava o sobremetal com o Ø do ALOJAMENTO (75 → "sobremetal interno −7,64") e levava a face (bloco próprio da T7D7) junto com o externo, depois do interno. Agora, só no PSE 138: sobremetal pelos Ø da PEÇA, a face fica sempre no começo, e a ordem normal é externo e depois interno (como o PS20A do Fast Seal e os outros perfis); interno antes só pela regra dos 2 mm ou escolhido no campo Ordem externo / interno — sempre depois da face.
 - Só o PSE 138 mudou (teste de todos os perfis).

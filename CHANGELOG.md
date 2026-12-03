@@ -6,6 +6,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.140.0 — PSR 118: cota até a ponta do lábio, secção do outro lado, tolerâncias do PSH 129 (03/12/2026)
+- Usuário: "está errada a cota, quero do interno até a ponta do lábio e joga a cota da secção total para o outro lado". A cota da 5.139.0 (lábio → Ø ext.) saiu; no lugar, cota do furo até a ponta do lábio (D + convite) com +0,1 / −0,05. A secção total foi para o lado do corpo (esquerda); à direita ficam D e a cota até a ponta.
+- Usuário: "nos diâmetros interno e altura a tolerância é a mesma do PSH 129": Ø interno 0 / −(0,2…0,8 pelo Ø, como o PSH 129) e altura 0 / −0,1 (campo vazio = padrão). Nenhum programa mudou.
+
 ## 5.139.0 — PSR 118: cota da outra parte da secção (03/12/2026)
 - Usuário: "preciso de uma cota na outra parte da secção também". Desenho do PSR 118: cota do lábio até o Ø externo (secção − D) em sequência com a cota D, com a mesma tolerância +0,1 / −0,05. Nenhum programa mudou.
 

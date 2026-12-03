@@ -2608,6 +2608,11 @@ function readParams(){
   if ($("genType").value === "dhr"){
     for (const pre of ["ti", "te", "th"]) if ((p[pre + "S"] === "" || p[pre + "S"] === undefined) && (p[pre + "I"] === "" || p[pre + "I"] === undefined)){ p[pre + "S"] = 0; p[pre + "I"] = pre === "th" ? -0.1 : -dhTolVal(pre === "ti" ? p.dint : p.dext); }
   }
+  // 5.140.0 (usuário 03/12/2026: "nos diâmetros interno e altura a tolerância é a mesma do PSH 129"): PSR 118 — Ø int. 0/−(dhTolVal) e altura 0/−0,1
+  if ($("genType").value === "psr118"){
+    if ((p.tiS === "" || p.tiS === undefined) && (p.tiI === "" || p.tiI === undefined)){ p.tiS = 0; p.tiI = -dhTolVal(p.dint); }
+    if ((p.thS === "" || p.thS === undefined) && (p.thI === "" || p.thI === undefined)){ p.thS = 0; p.thI = -0.1; }
+  }
   // PSA 108 (arruela): diâmetros ± pela tabela PSA_DIA_TOL (quanto menor o Ø, menor a tolerância) e altura 0/−0,1
   // quando o campo está vazio (usuário 10/11/2026; antes ±0,2 fixo). Secção ±0,1 no desenho.
   if ($("genType").value === "semch"){ p.chE = p.chI = 0; psaFill(p); }   // v5.21.17: desenho = PSA 108 sem chanfros
@@ -7279,7 +7284,9 @@ function drawingSVGCore(p){ // PSE 120 (usuário 16/11/2026): UM desenho só par
   const dS = (p.tipoGen === "lip" || p.tipoGen === "dpr") ? dzb + 48 : dzb + 118;   // arruela/DP: secção depois das chamadas de chanfro da direita
   const secTol = p.tipoGen === "lip" || p.tipoGen === "psr118" ||p.tipoGen === "dhr" || p.tipoGen === "dpr" || (p.tipoGen === "iso" && pieceKind(p) === "dp");   // DH PSH 129 e DP: secção +0,1 / −0,05
   const psoW = p.tipoGen === "pso" ? parkerTol(p.dint, sec).wTol : 0;                       // PSO 109: secção ±W (Parker)
-  g += ext(dzb + 4, dyE, dS + 8, dyE) + ext(dzb + 4, dyI, dS + 8, dyI) + dimV(dS, dyE, dyI, secTolOv(p, "Secção " + f2(sec)) || (psoW ? tolMk("Secção " + f2(sec), String(psoW), String(-psoW)) : isPSG(p.tipoGen) ? tolMk("Secção " + f2(sec), "0", "-0.05") : isPSA(p.tipoGen) || p.tipoGen === "semch" ? tolMk("Secção " + f2(sec), "0.1", "-0.1") : secTol ? tolMk("Secção " + f2(sec), "0.1", "-0.05") : "Secção " + f2(sec)), 1);
+  // 5.140.0 (usuário 03/12/2026): PSR 118 — secção total do outro lado (corpo, à esquerda); à direita ficam D e a cota até a ponta do lábio
+  const sL = p.tipoGen === "psr118", xS = sL ? dzf - 34 : dS;
+  g += (sL ? ext(dzf - 4, dyE, xS - 8, dyE) + ext(dzf - 4, dyI, xS - 8, dyI) : ext(dzb + 4, dyE, dS + 8, dyE) + ext(dzb + 4, dyI, dS + 8, dyI)) + dimV(xS, dyE, dyI, secTolOv(p, "Secção " + f2(sec)) || (psoW ? tolMk("Secção " + f2(sec), String(psoW), String(-psoW)) : isPSG(p.tipoGen) ? tolMk("Secção " + f2(sec), "0", "-0.05") : isPSA(p.tipoGen) || p.tipoGen === "semch" ? tolMk("Secção " + f2(sec), "0.1", "-0.1") : secTol ? tolMk("Secção " + f2(sec), "0.1", "-0.05") : "Secção " + f2(sec)), 1);
   const call = (x, y, tx, ty, txt) => `<line x1="${x}" y1="${y}" x2="${tx}" y2="${ty}" class="e"/><text x="${tx + (tx < x ? -4 : 4)}" y="${ty + 4}" class="tn" text-anchor="${tx < x ? "end" : "start"}">${txt}</text>`;
   if (p.tipoGen === "pse106") {
     const G = pseFscGeom(p);
@@ -7312,8 +7319,8 @@ function drawingSVGCore(p){ // PSE 120 (usuário 16/11/2026): UM desenho só par
     g += call(M(-G.P - G.Lc - 0.1), DY(G.rL), dzb + 22, dyI + 26, `lábio Ø${fmtN(2 * G.rL, 2)}`);
     // 5.136.0 (usuário 03/12/2026): cota D (do furo até o lábio) com a tolerância da secção do PSH 129 (+0,1 / −0,05) e o chanfro do raio no Ø ext.
     const xD = dzb + 62; g += ext(M(-G.P - G.Lc - 0.1) + 4, DY(G.rL), xD + 8, DY(G.rL)) + ext(dzb + 4, dyI, xD + 8, dyI) + dimV(xD, DY(G.rL), dyI, tolMk("D " + fmtN(G.Dl, 2), "0.1", "-0.05"), 1);
-    // 5.139.0 (usuário 03/12/2026: "preciso de uma cota na outra parte da secção também"): do lábio até o Ø externo, em sequência com a D
-    g += dimV(xD, dyE, DY(G.rL), tolMk(fmtN(G.s - G.Dl, 2), "0.1", "-0.05"), 1);
+    // 5.140.0 (usuário 03/12/2026: "quero do interno até a ponta do lábio"): cota do furo até a ponta do lábio (D + convite), no lugar da 5.139.0
+    const xT = dzb + 104; g += ext(M(0) + 4, DY(G.rT), xT + 8, DY(G.rT)) + ext(xD + 8, dyI, xT + 8, dyI) + dimV(xT, DY(G.rT), dyI, tolMk(fmtN(G.rT - G.ri, 2), "0.1", "-0.05"), 1);
     if (G.cX > 0.01) g += call(M(G.zE - G.cX / 2), DY(G.rO - G.cX / 2), dzf - 40, dyE - 6, `${fmtN(G.cX, 2)} x 45°`);
     g += call(M(G.za) - G.R * ds * 0.7, DY(G.rC) - G.R * ds * 0.7, dzf - 40, dyE - 22, `R${fmtN(G.R, 2)} (O-ring)`);
     g += call(M(-G.C / 2), DY(G.ri), dzb + 22, dyI + 44, `C ${fmtN(G.C, 2)} · alívio ${fmtN(G.n, 2)}`);

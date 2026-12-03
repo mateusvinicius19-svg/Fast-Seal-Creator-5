@@ -6,8 +6,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
-## 5.128.7 — PSE 138: face e externo de uma vez com a T7D7 (03/12/2026)
+## 5.129.1 — PSE 138: face e externo de uma vez com a T7D7 (03/12/2026)
 - Usuário: "sempre que for a T7D7 a facear e fazer o externo, fazer de uma vez sem afastamento". PSE 138 com a mesma ferramenta na face e no externo (anel de teflon, T7D7): depois da face segue direto para o externo — sem título, sem G0 Z70 e sem chamar a T7D7 de novo (como o 045731A do Fast Seal). Interno antes do externo (campo ou regra dos 2 mm) continua separado: face → interno → externo. Só o PSE 138 mudou.
+- (Tinha saído como 5.128.7 por engano, depois da 5.129.0; o código foi junto no commit da 5.129.0.)
 
 ## 5.129.0 — Buchas ROT padrão no NBR e no Viton (03/12/2026)
 - Usuário: "acrescenta esses materiais como padrão para utilizar em NBR e Viton" — catálogo de buchas ROT (20 medidas, Ø 10x50 a 370x410, altura 100 ou 60 mm, preço NBR e Viton). Em qualquer perfil com material NBR ou Viton a bucha automática agora é a mais barata (R$/mm) da tabela ROT que serve (1 mm de folga no Ø); se nenhuma ROT serve, segue a regra de antes. Bucha digitada não muda.
@@ -2256,3 +2257,8 @@ Junta as branches paralelas (5.12.0 servidor/celular, 5.7.x Cód. interno/cancel
 - Simulador CNC.html: gera Fagor .PIT + MCS 500 + desenho PDF para PSE/PSH 105/106/107, PSH 103, PSE 103, PSE 118, PSH 121, PSH 125, PSH 124 (DHR), PSE 125 (DPR), PSH 110, PSG 103, PSG 104, PSA 109, PSH 108, PSH 117, PSR 102/211,
   DH PSH 129, PSO 109, arruelas (ISO, ciclo com/sem chanfro); Alterar programa (só desbaste); Ver programa.
 - Rotina noturna (`Claude contexto/Rotina/*.ps1`): gerar, revisar, controle, imprimir, regerar, índice de .PIT, pit2mcs.
+
+## 5.129.1 — PSE 138: face e externo de uma vez com a T7D7 (03/12/2026)
+- Usuário: "sempre que for a T7D7 a facear e fazer o externo, fazer de uma vez sem afastamento". PSE 138 com a mesma ferramenta na face e no externo (anel de teflon, T7D7): depois da face segue direto para o externo — sem título, sem G0 Z70 e sem chamar a T7D7 de novo (como o 045731A do Fast Seal). Interno antes do externo (campo ou regra dos 2 mm) continua separado: face → interno → externo. Só o PSE 138 mudou.
+(a versão tinha saído como 5.128.7 por engano, depois da 5.129.0; o código já foi junto no commit da 5.129.0)
+

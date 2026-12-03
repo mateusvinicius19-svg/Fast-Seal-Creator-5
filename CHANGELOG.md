@@ -6,6 +6,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.128.2 — PSE 138: imagem com os dois anéis (03/12/2026)
+- Usuário: "a imagem precisa ter os dois". Quadro do PSE 138 na escolha do perfil / tela inicial: anel de teflon (claro, por fora) + anel de borracha (escuro, por dentro), com as medidas de cada um. Programas sem mudança (teste de todos os perfis: nenhum programa mudou).
+
 ## 5.128.1 — PSE 138: anel de teflon + anel de borracha (03/12/2026)
 - Usuário: "vai ser composto por dois itens, anel de teflon e anel de borracha". Nomes no Simulador: peça U = ANEL DE TEFLON, peça A = ANEL DE BORRACHA (era "arruela NBR/PU") — lista de perfis, campo Peça, materiais, 2ª linha do programa, nome do arquivo e nota do desenho. Medidas e programas iguais aos da 5.128.0; outros perfis sem mudança.
 

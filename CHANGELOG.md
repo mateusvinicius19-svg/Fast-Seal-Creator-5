@@ -6,6 +6,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.128.0 — Perfil novo PSE 138 (PS20A): anel PTFE + arruela NBR/PU (03/12/2026)
+- Perfil **PSE 138** (Pistão), campo "Peça do conjunto": **U = anel de PTFE** (número do programa, PS20A-1) e **A = arruela NBR/PU** (número + A, PS20A-2). Digita-se o ALOJAMENTO: Ø do fundo d, Ø do cilindro D, largura H; as medidas das duas peças saem pelas regras do Mastor (`Claude contexto/pse138-parametros.md`).
+- Programas no formato do Fast Seal (face, interno, externo, corte). PTFE: T7D7 / T4D4 / bedame T8D8. PU: face T3D3, externo T2D2, interno T4D14 / T1D45 / T2D12, faca T5D5. NBR: face T3D3, T7D7 / T4D4, faca T5D5. Conferido com 045731/045731A (75/90/7,5) e 046552/046552A (118/140/11): mesmos contornos (Ø ±0,02).
+- Desenho de cada peça com as medidas dela (Corte A-A + Detalhe B), nota com o alojamento. Depois de salvar o anel, o formulário passa para a arruela A (como o PSE 120).
+- Os outros perfis geram o mesmo programa de antes (teste de todos os perfis: só o PSE 138 mudou).
+
 ## 5.127.2 — PSE 138 (PS20A): regras tiradas do Mastor (03/12/2026)
 - `Claude contexto/pse138-parametros.md`: parâmetros dos programas (anel PTFE + arruela NBR/PU) e regras do Mastor FSC PS20A (aba V, 21 medidas, erro máx. 0,02): Ø/secção/altura/chanfros dos dois anéis. Base para o gerador do PSE 138; o Simulador ainda não mudou.
 

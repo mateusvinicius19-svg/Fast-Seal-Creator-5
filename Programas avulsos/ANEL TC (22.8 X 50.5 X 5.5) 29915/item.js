@@ -2,11 +2,11 @@
 // T7D7 / T3D3 / T4D4 / T8D8, usinagem em 2 lados).
 // Secção tirada do STL do Inventor (W:\...\DESENHOS\ANEL TC\ANEL TC (22.8 X 50.5 X 5.5)\): alma de 3,9 de Ø22,8 a Ø50,5
 // (chanfros 0,5 x 45° no externo dos dois lados e no interno de um lado; do outro lado o interno tem 0,5 x 30° com o eixo) e,
-// em cada face, um lóbulo de 0,7725 de altura: base do Ø28,8 ao Ø32,4, R0,881 (centro no Ø30,6, a 0,853 da face — o mesmo R0.881
-// do 029915.PIT), cortado reto na face do Ø30,162 ao Ø31,038. Largura total 5,445 (o nome diz 5.5).
+// em cada face, um lóbulo de 0,8 de altura (STL: 0,7725 — usuário 03/12: "altura total da peça é 5,5" → lóbulos 0,8): base do Ø28,8 ao Ø32,4, R0,881 (centro no Ø30,6, a 0,853 da face — o mesmo R0.881
+// do 029915.PIT), cortado reto na face do Ø30,162 ao Ø31,038. Largura total 5,5 (o STL tem 5,445).
 // Roda dentro do Simulador CNC.html: des29915().
 (function(){
-  const H = 0.7725, B = 3.9, L = B + 2 * H, R = 0.881, RC = 15.3, AC = Math.sqrt(R * R - 0.2191 ** 2), AT = 0.581;
+  const H = 0.8, B = 3.9, L = B + 2 * H, R = 0.881, RC = 15.3, AC = Math.sqrt(R * R - 0.2191 ** 2), AT = 0.581;
   // lóbulo de uma face (a = 0 na face): da base de fora até a base de dentro, passando pelo arco R0,881
   const lobe = () => { const P = [[H, 16.2]], t0 = Math.acos((AC - AT) / R), t1 = Math.acos(AC / R), n = 10;
     for (let i = 0; i <= n; i++){ const t = t0 + (t1 - t0) * i / n; P.push([AC - R * Math.cos(t), RC + R * Math.sin(t)]); }
@@ -30,7 +30,7 @@ window.des29915 = function(){
   // padrão aprovado dos desenhos do 3D (42969 / 36435): Ø só no CORTE A-A; secção ampliada só com o contorno, larguras e secções
   const poly = q.customProfile.map(([z, r]) => [-z, r]), L = q.h, rmax = Math.max(...poly.map(v => v[1])), rmin = Math.min(...poly.map(v => v[1]));
   q.corteD = [I.D_INT / 2, I.R_LO, I.R_HI, I.D_EXT / 2];
-  Object.defineProperty(q, "customNotes", { value: "ANEL TC Ø22,8 x Ø50,5 x 5,445 · gerado do 3D · lóbulos R0,881 nas duas faces · chanfros 0,5 x 45° (interno de um lado 0,5 x 30°) · cotas em mm", writable: true });
+  Object.defineProperty(q, "customNotes", { value: "ANEL TC Ø22,8 x Ø50,5 x 5,5 · gerado do 3D · lóbulos R0,881 nas duas faces · chanfros 0,5 x 45° (interno de um lado 0,5 x 30°) · cotas em mm", writable: true });
   const orig = q.customViews;
   q.customViews = (pp, PT) => { let g = orig(pp, PT);
     g = g.replace(/<line[^>]*class="e"\/><line[^>]*class="e"\/><line[^>]*class="d"[^>]*\/><text[^>]*rotate\(-90[^>]*>Ø[^<]*<\/text>/g, "");

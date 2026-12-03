@@ -6,6 +6,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.147.0 — Ciclo SEM CHANFRO: primeiro afastamento em Z100 (03/12/2026)
+- Usuário: "alterar esse primeiro afastamento de G0 Z50 para G0 Z100 abaixo do N10". Ciclo arruelas várias peças SEM CHANFRO: a linha logo depois do N10 sai G0 Z100 (era G0 Z50). Os outros afastamentos e perfis seguem iguais (teste de todos os perfis: só o semch mudou).
+
 ## 5.146.0 — PSR 101: desbaste interno no tarugo (03/12/2026)
 - Usuário: "fiz uma PSR 101 prog 46660 tarugo de 35 e não colocou desbaste no interno". O PSR 101 só desbastava o interno quando a bucha tinha furo; do tarugo (Ø int. 0) ia direto para o acabamento. Agora usa a regra do tarugo dos outros perfis (PSR 102 / gaxetas): passes retos, 1º a Ø13 (ou Ø int − 1,5), depois +8 no Ø até ~2 abaixo do acabamento, cada um até o Z final.
 - Só o PSR 101 com tarugo mudou.

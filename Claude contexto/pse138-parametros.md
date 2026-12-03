@@ -42,3 +42,13 @@ Limites do Mastor: O ≥ I + 4 (s ≥ 2), O − I ≥ 1,3·H, H ≤ 20. Padrão 
 
 ## Conferência
 Script de conferência das regras contra os 21 pontos: ver histórico desta sessão (PowerShell, `Interp` + tabelas acima).
+
+## PSH 138 (haste) = Fast Seal RS20A — PSE 138 com os anéis invertidos (5.130.0, 03/12/2026)
+Mastor › Rod › Square ring activated › RS20A (padrão 230/258/13; exige O − I ≥ 1,4·H). Programas no W:: 045338 (RS20A-1, teflon)
+e 045338A (RS20A-2, borracha) — só 3 programas RS20A no W:. d = Ø da haste, D = Ø do fundo do alojamento, s = (D − d)/2.
+- Teflon: Ø int. = d − 0,00375·d − 0,1875 (0,135 de 300 a 315; 0,05 acima) · secção 0,3925·s (máx. 6,965) · altura = PSE 138.
+  Chanfros (045338): grande na haste = 0,25/0,45/0,9 pela altura (frente 45°, trás 30°), 0,25 por fora (45°).
+- Borracha: Ø ext. = D + g(D) − 0,05·s + 0,045 (g = tabela do PSE 138) · secção 0,648·s + 0,22 · altura = tabela do PSE 138.
+  Chanfros (045338A): por fora pela secção (0,35…0,75, 45°), por dentro metade do chanfro do teflon (frente 45°, trás 30°).
+- Conferido (aba V): 230/258/13, 100/115/8, 100/120/8, 100/130/12, 75/90/7,5, 50/65/8, 150/165/8 — erro ≤ 0,03.
+- O antigo "PSH 138 (DHR)" (PTFE na haste + O-ring) passou a se chamar PSH 124 (DHR) (pasta de desenho PSH 124).

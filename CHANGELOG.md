@@ -6,6 +6,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.137.0 — PSR 118: paralelo na ponta do lábio (03/12/2026)
+- Usuário: "coloca um paralelo nesta parte da ponta pelo menos 0,2". Na frente do lábio, reta no Ø da ponta (padrão 0,2, mínimo 0,2; campo "Paralelo na ponta do lábio") antes do convite; o convite (0,5 em 0,6) começa depois do paralelo. Desenho ("ponta Ø… · paralelo 0,20") e programa do externo.
+- Só o PSR 118 mudou (teste de todos os perfis: 42 geram).
+
 ## 5.136.0 — PSR 118: secção e lábio com tolerância, chanfros de 0,4 (03/12/2026)
 - Usuário: "coloca cota na secção com tolerância, pode usar a mesma tolerância da PSH 129; coloca uma cota na secção menor do interno até o lábio; reduz o chanfro da frente no interno, no máximo 0,4, e coloca um chanfro na parte externa com no máximo 0,4".
 - Desenho: Secção com +0,1 / −0,05 (como o PSH 129) e cota nova D (do furo até o lábio) com a mesma tolerância.

@@ -6,6 +6,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.143.0 — perfil novo PSE 102 (calço 45°) (03/12/2026)
+- Usuário: "faz a PSE 102, utiliza a PSE 102 R como base, ela vai um calço em 45 graus encaixando" (escolheu: degrau chanfrado 45°). Mesma gaxeta U do PSE 102 R (lábios, canal, apertos, bucha), mas a parede do degrau é a 45°: da aresta do corpo desce 0,2 reto e vai a 45° até o Ø do degrau. A T2D2 faz o degrau inteiro (sem a passada da T6D6).
+- Peça A = calço (POM por padrão, lista de materiais das arruelas): a frente do interno é o mesmo 45° (espessura − 0,2), então encaixa no degrau sem folga. Campo "lr" = largura do calço no Ø do degrau (1,5 · 2 · 2,5 · 3 pela secção, como o 102 R); no Ø externo o calço fica lr + a face 45° (= altura do calço / corte). Programa da peça A: mesmo número + "A".
+- Desenho do conjunto mostra o calço encaixado ("calço 45°" e "degrau 45°"). Marcado como PERFIL EM TESTE.
+- Teste: 45 perfis geraram programa; só entrou o PSE 102 (os outros, inclusive o PSE 102 R, iguais).
+
 ## 5.142.0 — material novo PEKK (03/12/2026)
 - Usuário: "acrescenta material PEKK nos materiais, mesmas ferramentas de PTFE+BR". PEKK entra nas listas de material (arruelas/guias, gaxetas, anéis, datalist da peça) e segue todas as regras do PTFE+BR: T7D7/T4D4 (T2D14 em furo pequeno), faca do teflon, bucha automática, sobremetal.
 - Teste: 44 perfis geraram programa, nenhum mudou; com PEKK cada perfil gera o mesmo programa do PTFE+BR (só o nome do material muda).

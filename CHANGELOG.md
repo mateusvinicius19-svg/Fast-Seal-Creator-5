@@ -6,6 +6,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.134.0 — Perfil novo PSR 118: raspador com O-ring por fora (03/12/2026)
+- Usuário: "vamos trabalhar agora em cima da psr 118" com a tabela padrão (A = secção, B, C, D, R/anel) e a foto do convite na ponta. Gerador `psr118` (Raspadores): Ø haste, Ø alojamento e altura; B, C, D e R saem da tabela (alturas 3,3 · 3,9 · 4,6 · 5,6 · 5,8 · 7,7 · 7,9 · 8,9) e podem ser digitados. Fora da tabela: linha mais próxima, proporcional (aviso para conferir).
+- Forma tirada dos programas do W: (manuais 017665, 019472, 021681 e Fast Seal PSR118DR 030652/046734): lábio na frente com convite (0,5 a mais no raio em 0,6), raio R do O-ring tangente ao lábio até a face do corpo, chanfros 0,3 x 45° no corpo; furo com chanfro 0,5 x 45°, reto C, alívio 0,5 a 45° e chanfro de trás a 30°.
+- Material padrão PTFE+BR (T7D7 face/externo, T4D4 interno, T8D8 corte). Desenho com B, C, D, R, ponta do convite e o O-ring tracejado — serve para os PSR 118 que só têm programa. Os outros perfis não mudaram.
+
 ## 5.133.0 — Opção para ocultar os perfis que ainda não fazemos (03/12/2026)
 - Usuário: "coloca uma opção para poder ocultar os perfis que ainda não fazemos". Caixa "Ocultar perfis que ainda não fazemos" na tela inicial (ao lado de Perfis) e na janela "Escolha o perfil": marcada, somem os cartões do catálogo sem gerador (apagados); ficam só os perfis com gerador. A escolha fica guardada neste computador e vale nas duas telas. Nenhum programa mudou.
 

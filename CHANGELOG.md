@@ -6,6 +6,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.146.0 — PSR 101: desbaste interno no tarugo (03/12/2026)
+- Usuário: "fiz uma PSR 101 prog 46660 tarugo de 35 e não colocou desbaste no interno". O PSR 101 só desbastava o interno quando a bucha tinha furo; do tarugo (Ø int. 0) ia direto para o acabamento. Agora usa a regra do tarugo dos outros perfis (PSR 102 / gaxetas): passes retos, 1º a Ø13 (ou Ø int − 1,5), depois +8 no Ø até ~2 abaixo do acabamento, cada um até o Z final.
+- Só o PSR 101 com tarugo mudou.
+
 ## 5.145.0 — PSR 118: face e externo de uma vez com a T7D7; desbaste 1 mm mais curto atrás (03/12/2026)
 - Usuário: "está faceando com a T7D7 e depois afastando e fazendo o externo com ela; nesses casos colocar tudo de uma vez". Teflon (face e externo com a T7D7): depois da face segue direto para o externo, sem G0 Z70 e sem chamar a T7D7 de novo (como o PSE 138). NBR / PU (face T3D3) seguem iguais.
 - Usuário: "de trás reduzir o desbaste em 1 mm em Z". Os passes de desbaste (externo e interno) param 1 mm antes do fim do acabamento; o acabamento continua até o fim.

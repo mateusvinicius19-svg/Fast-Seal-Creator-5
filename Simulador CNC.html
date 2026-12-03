@@ -4197,7 +4197,12 @@ function catKey(f){ const m = /^(ps[a-z])-(\d+)([a-z]*)/.exec(f); const k = m ? 
 function catBuilt(){ const b = new Set(); PROF_GROUPS.forEach(([, l]) => l.forEach(t => { if (!(GEN[t] || t === "dp")) return; const m = /^(PS[A-Z]) (\d+)( ?R\b)?/.exec(profCode(t)); if (m) b.add(m[1] + m[2] + (m[3] ? "R" : "")); })); return b; }
 // famílias da janela: as do Simulador + "Rotativos (PSO)" (só catálogo)
 function catGroups(){ return [...PROF_GROUPS, ...(PROF_GROUPS.some(([g]) => g === "Rotativos (PSO)") ? [] : [["Rotativos (PSO)", []]])]; }
-function catList(gname){ const b = catBuilt(); return (CAT_FAM[gname] || []).filter(f => !b.has(catKey(f))); }
+// 5.133.0 (usuário 03/12/2026: "coloca uma opção para poder ocultar os perfis que ainda não fazemos"): caixa na tela inicial e na janela
+// "Escolha o perfil"; guardada neste computador (localStorage ps_catOculto)
+function catOculto(){ try { return localStorage.getItem("ps_catOculto") === "1"; } catch(e){ return false; } }
+function catOcultoSet(v){ try { localStorage.setItem("ps_catOculto", v ? "1" : "0"); } catch(e){} }
+function catOcultoBox(id){ return `<label style="display:inline-flex;align-items:center;gap:6px;font:600 12px Segoe UI,Arial;cursor:pointer;user-select:none"><input type="checkbox" id="${id}"${catOculto() ? " checked" : ""}> Ocultar perfis que ainda não fazemos</label>`; }
+function catList(gname){ if (catOculto()) return []; const b = catBuilt(); return (CAT_FAM[gname] || []).filter(f => !b.has(catKey(f))); }
 function catImg(f, w, h){ return `<img src="data:image/webp;base64,${CAT_IMG[f]}" width="${w}" height="${h}" alt="${esc(catLabel(f))}" style="display:block;border-radius:6px">`; }
 function catCardsModal(gname){ return catList(gname).map(f => `<button type="button" data-cat="${f}" title="${esc(catLabel(f))} · do catálogo, sem gerador ainda" style="border:2px dashed #d5d9de;border-radius:10px;background:#f7f8fa;padding:6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;width:136px;opacity:.6">${catImg(f, 112, 80)}<span style="font:700 12px Segoe UI,Arial;color:#222;text-align:center;line-height:1.2">${esc(catLabel(f))}</span><span style="font:11px Segoe UI,Arial;color:#888">sem gerador ainda</span></button>`).join(""); }
 function catCardsHome(gname){ return catList(gname).map(f => `<button type="button" class="hprof hcat" data-cat="${f}" title="${esc(catLabel(f))} · ${esc(gname)} · do catálogo, sem gerador ainda" style="opacity:.6;border-style:dashed">${catImg(f, 112, 80)}<span>${esc(catLabel(f))}</span><small>sem gerador ainda</small></button>`).join(""); }
@@ -4302,10 +4307,11 @@ function openProfPicker(){
   m.onclick = e => { if (e.target === m) m.remove(); };
   const cur = ($("genType").value === "iso" && (document.querySelector("#genBox [data-k=tipoP]") || {}).value === "dp") ? "dp" : $("genType").value;
   m.innerHTML = `<div style="background:#fff;border-radius:12px;max-width:920px;width:100%;padding:18px 20px;box-shadow:0 10px 40px rgba(0,0,0,.35);color:#222">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px"><b style="font:700 17px Segoe UI,Arial">Escolha o perfil</b><button class="btn" id="profClose" type="button">Fechar</button></div>` +
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px"><b style="font:700 17px Segoe UI,Arial">Escolha o perfil</b><span style="display:flex;align-items:center;gap:14px">${catOcultoBox("catHideM")}<button class="btn" id="profClose" type="button">Fechar</button></span></div>` +
     catGroups().map(([gname, list]) => `<div style="margin:14px 0 6px;font:700 13px Segoe UI,Arial;color:#b2221f;text-transform:uppercase;letter-spacing:.5px">${gname}</div><div style="display:flex;flex-wrap:wrap;gap:10px">` +
       list.filter(t => GEN[t] || t === "dp").map(t => `<button type="button" data-prof="${t}" title="${esc(profOptText(t))}" style="border:2px solid ${t === cur ? "#b2221f" : "#d5d9de"};border-radius:10px;background:#f7f8fa;padding:6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;width:136px">${profThumb(t)}<span style="font:600 12px Segoe UI,Arial;color:#222;text-align:center;line-height:1.2">${esc(profCode(t))}</span></button>`).join("") + catCardsModal(gname) + `</div>`).join("") + `</div>`;
   $("profClose").onclick = () => m.remove();
+  $("catHideM").onchange = e => { catOcultoSet(e.target.checked); openProfPicker(); };
   m.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => catInfo(b.dataset.cat));   // 5.127.0: catálogo sem gerador
   m.querySelectorAll("[data-prof]").forEach(b => b.onclick = () => {
     const dp = b.dataset.prof === "dp";
@@ -4404,11 +4410,12 @@ function homeShow(){
       ${card("docs", "&#x1F4C4;", "Documentos", "POPs e manuais do Simulador")}
       ${card("rpm", "&#x2699;&#xFE0F;", "Tabela de RPM", "Rotação S pelo maior Ø (e Celeron)")}
     </div>
-    <div class="hsec">Perfis</div>` +
+    <div class="hsec" style="display:flex;align-items:center;justify-content:space-between;gap:10px"><span>Perfis</span>${catOcultoBox("catHideH")}</div>` +
     catGroups().map(([gname, list]) => `<div class="hfam">${esc(gname)}</div><div class="hprofs">` +
       list.filter(t => GEN[t] || t === "dp").map(t => `<button type="button" class="hprof" data-prof="${t}" title="${esc(profOptText(t))}">${profThumb(t)}<span>${esc((s => s.length > 16 ? s.replace(/\s*\(.*$/, "") : s)(profCode(t)))}</span></button>`).join("") + catCardsHome(gname) + `</div>`).join("") +
     `</div>`;
   h.style.display = ""; homeClock();
+  { const c = $("catHideH"); if (c) c.onchange = e => { catOcultoSet(e.target.checked); homeShow(); }; }
   // pesquisa (usuário 17/11/2026): filtra atalhos e perfis pelo nome / descrição; só número = Ver programa com esse nº
   const fi = $("hFind"), norm = x => String(x || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
   h.querySelectorAll(".hprof").forEach(b => { b.dataset.q = norm(b.textContent + " " + b.title); b.dataset.c = norm(b.querySelector("span").textContent).replace(/\s+/g, ""); });

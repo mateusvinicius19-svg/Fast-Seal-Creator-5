@@ -6,6 +6,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.139.0 — PSR 118: cota da outra parte da secção (03/12/2026)
+- Usuário: "preciso de uma cota na outra parte da secção também". Desenho do PSR 118: cota do lábio até o Ø externo (secção − D) em sequência com a cota D, com a mesma tolerância +0,1 / −0,05. Nenhum programa mudou.
+
 ## 5.138.0 — PSR 118: imagem do perfil sem cortar o O-ring (03/12/2026)
 - Usuário: "ajusta a imagem, está cortando a imagem". No quadro do PSR 118 (tela inicial e "Escolha o perfil") a bolinha do O-ring saía para fora do quadro; agora o enquadramento conta o O-ring. Nenhum programa mudou.
 

@@ -6,6 +6,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.135.0 — Perfis novos de hoje marcados como EM TESTE (03/12/2026)
+- Usuário: "os perfis que acrescentamos hoje colocar como teste". PSE 138, PSH 138, PSE 104 R e PSR 118: selo laranja EM TESTE no cartão (tela inicial e janela "Escolha o perfil") e aviso "PERFIL EM TESTE — confira a primeira peça antes de produzir." ao gerar. Lista em `PROF_TESTE`: quando o perfil for aprovado na máquina, é só tirar de lá.
+- Nenhum programa mudou (teste de todos os perfis).
+
 ## 5.134.0 — Perfil novo PSR 118: raspador com O-ring por fora (03/12/2026)
 - Usuário: "vamos trabalhar agora em cima da psr 118" com a tabela padrão (A = secção, B, C, D, R/anel) e a foto do convite na ponta. Gerador `psr118` (Raspadores): Ø haste, Ø alojamento e altura; B, C, D e R saem da tabela (alturas 3,3 · 3,9 · 4,6 · 5,6 · 5,8 · 7,7 · 7,9 · 8,9) e podem ser digitados. Fora da tabela: linha mais próxima, proporcional (aviso para conferir).
 - Forma tirada dos programas do W: (manuais 017665, 019472, 021681 e Fast Seal PSR118DR 030652/046734): lábio na frente com convite (0,5 a mais no raio em 0,6), raio R do O-ring tangente ao lábio até a face do corpo, chanfros 0,3 x 45° no corpo; furo com chanfro 0,5 x 45°, reto C, alívio 0,5 a 45° e chanfro de trás a 30°.

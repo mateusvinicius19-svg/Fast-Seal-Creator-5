@@ -13,6 +13,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - Usuário: "tolerância no diâmetro externo também". Ø externo como o PSH 129 (0 / −0,2…−0,8 pelo Ø).
 - Só o PSR 118 mudou (teste de todos os perfis: 45 geram).
 
+## 5.143.1 — PSE 102: calço mais baixo, 45° só no canto (03/12/2026)
+- Usuário: "achei muito grande a altura do calço" (escolheu: altura do 102 R, 45° só no canto). Calço com a altura do PSE 102 R (1,5 · 2 · 2,5 · 3 pela secção) e a mesma espessura; o degrau desce reto e só o canto de dentro é 45° (metade da altura do calço; campo novo "c45"). O calço tem o mesmo 45° no interno da frente e encaixa no canto. Ex.: 121,2 × 133,8 × 9 → calço 2,00 de altura (antes 4,32), canto 45° de 1,0.
+- Teste: 45 perfis geraram programa; só o PSE 102 mudou.
+
 ## 5.143.0 — perfil novo PSE 102 (calço 45°) (03/12/2026)
 - Usuário: "faz a PSE 102, utiliza a PSE 102 R como base, ela vai um calço em 45 graus encaixando" (escolheu: degrau chanfrado 45°). Mesma gaxeta U do PSE 102 R (lábios, canal, apertos, bucha), mas a parede do degrau é a 45°: da aresta do corpo desce 0,2 reto e vai a 45° até o Ø do degrau. A T2D2 faz o degrau inteiro (sem a passada da T6D6).
 - Peça A = calço (POM por padrão, lista de materiais das arruelas): a frente do interno é o mesmo 45° (espessura − 0,2), então encaixa no degrau sem folga. Campo "lr" = largura do calço no Ø do degrau (1,5 · 2 · 2,5 · 3 pela secção, como o 102 R); no Ø externo o calço fica lr + a face 45° (= altura do calço / corte). Programa da peça A: mesmo número + "A".

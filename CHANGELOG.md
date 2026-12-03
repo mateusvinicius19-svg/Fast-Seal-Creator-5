@@ -6,6 +6,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.128.6 — PSE 138: face antes do interno, externo primeiro (03/12/2026)
+- Usuário: "está fazendo o interno antes mas sem facear". A ordem automática externo/interno calculava o sobremetal com o Ø do ALOJAMENTO (75 → "sobremetal interno −7,64") e levava a face (bloco próprio da T7D7) junto com o externo, depois do interno. Agora, só no PSE 138: sobremetal pelos Ø da PEÇA, a face fica sempre no começo, e a ordem normal é externo e depois interno (como o PS20A do Fast Seal e os outros perfis); interno antes só pela regra dos 2 mm ou escolhido no campo Ordem externo / interno — sempre depois da face.
+- Só o PSE 138 mudou (teste de todos os perfis).
+
 ## 5.128.5 — PSE 138: conjunto com o nome do material (03/12/2026)
 - Usuário: "altera o nome que você colocou ao lado para PTFE+BR e NBR" — no CONJUNTO MONTADO, ao lado de cada anel, o material dele (padrão PTFE+BR e NBR; segue o material escolhido, ex. PU). Nenhum programa mudou.
 

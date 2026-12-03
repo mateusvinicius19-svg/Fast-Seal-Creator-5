@@ -1999,6 +1999,7 @@ function fscRingBuild(p, g, o){
   // chanfros de trás continuam 0,5 além do corte e depois seguem retos (como o Fast Seal; o corte fica no meio do chanfro)
   const inner = [[0, rI + cF], [-cF, rI], [-L + zBI, rI], [-L - 0.5, rI + (zBI + 0.5) * T30], [zE, rI + (zBI + 0.5) * T30]];
   const pin = tipPath(extendStart(inner, 1.0), r, "left", [-r, r]);
+  const iIns = L0.length;   // 5.128.6: PSE 138 — externo antes do interno (como o PS20A do Fast Seal e a regra dos outros perfis)
   L0.push(...sec("INSIDE"), "G0 Z70", TL.int, ";", ";", ...roughPasses(pin, tI, "id", "0.140", Number(p.apR), Number(p.alR), r),
           ";( FINISH )", `G0 X${f3(2 * pin[0].p[1])} Z3.000`, `G1 X${f3(2 * pin[0].p[1])} Z${f3(pin[0].p[0])}`, ...tipLines(pin, r, "0.140"));
   const lastIn = pin[pin.length - 1].p;
@@ -2006,10 +2007,12 @@ function fscRingBuild(p, g, o){
   // externo (T7D7): chanfros 45° na frente e atrás
   const outer = [[0, rO - c], [-c, rO], [-L + c, rO], [-L - 0.5, rO - c - 0.5], [zE, rO - c - 0.5]];
   const pout = tipPath(extendStart(outer, 1.0), r, "right", [-r, -r]);
+  const iOut = L0.length;
   L0.push(...sec("OUTSIDE"), "G0 Z70", TL.ext, ";", ";", ...roughPasses(pout, tO, "od", "0.140", Number(p.apR), Number(p.alR), r),
           ";( FINISH )", `G0 X${f3(2 * pout[0].p[1])} Z3.000`, `G1 X${f3(2 * pout[0].p[1])} Z${f3(pout[0].p[0])}`, ...tipLines(pout, r, "0.120"));
   const lastOut = pout[pout.length - 1].p;
   L0.push(`G0 X${f3(tO + 1)} Z${f3(lastOut[0] + 0.2)}`, `G0 X${f3(tO + 1)} Z5.000`, "");
+  if (p.tipoGen === "pse138"){ const n = iOut - iIns; L0.push(...L0.splice(iIns, n)); }
   // corte (T8D8) na largura do anel
   const xc = Math.max(tO + 1.5, g.ringO + FACA_MIN), xe = g.ringI - 1.6;
   L0.push(...sec("CUTTING"), "G0 Z70", TL.cut, ";", ";", `G0 X${f3(xc)} Z3.000`, `G0 X${f3(xc)} Z${f3(-L)}`, `G1 X${f3(xe)} Z${f3(-L)} F${TL.fCut}`,
@@ -2503,6 +2506,9 @@ function ordIE(lines, p){
   // começo do bloco: sobe as linhas de subida em Z, linhas vazias e o título da seção (";( OUTSIDE )") logo antes da ferramenta
   tl.forEach(t => { let s = t.i; while (s > 0 && /^((G0+\s+)?Z-?[\d.]+|;\(\s.*\)|)$/i.test(L[s - 1].trim())) s--; t.s = s; });
   tl.forEach((t, j) => t.e = j + 1 < tl.length ? tl[j + 1].s : L.length);
+  // 5.128.6 (usuário 03/12/2026, PSE 138: "fazendo o interno antes mas sem facear"): a face tem bloco próprio com a ferramenta do externo —
+  // conta como "fora" (fica no começo, não vai junto com o externo)
+  if (p.tipoGen === "pse138") tl.forEach(t => { if (L.slice(t.s, t.i).some(l => /FACING/i.test(l))) t.k = "out"; });
   let run = null;   // 1º trecho seguido de blocos externo/interno que tem os dois e não é o fim do programa
   for (let j = 0; j < tl.length && !run; ){ if (tl[j].k === "out"){ j++; continue; } let k = j; while (k + 1 < tl.length && tl[k + 1].k !== "out") k++;
     const r = tl.slice(j, k + 1); if (k + 1 < tl.length && r.some(t => t.k === "int") && r.some(t => t.k === "ext")) run = r; j = k + 1; }
@@ -2664,7 +2670,8 @@ function generateCore(fromInput){
   if (type !== "psr102") lines = puRetracts(lines);   // v5.81.0: recuos do PU como no PSR 102 (o PSR 102 já sai assim do gerador)
   lines = retractRules(lines, type);   // v5.84.0: + folga mínima por ferramenta, material e faixa de Ø (D14: exata)
   lines = puOutsideFirst(lines);   // 5.99.7: PU — externo (e canais do externo) antes do interno
-  try { const r = ordIE(lines, p); lines = r.lines; if (r.txt) $("genMsg").textContent += " · " + r.txt; } catch(e){}   // 5.113.0: ordem externo / interno (depois das regras do PU)
+  try { const r = ordIE(lines, type === "pse138" ? (G => Object.assign({}, p, { dint: G.ringI, dext: G.ringO }))(pse138Opts(pse138Q(p)).g) : p);   // 5.128.6: PSE 138 — sobremetal pelos Ø da PEÇA (não do alojamento)
+  lines = r.lines; if (r.txt) $("genMsg").textContent += " · " + r.txt; } catch(e){}   // 5.113.0: ordem externo / interno (depois das regras do PU)
   if (type === "psa108" || type === "psg101" || type === "semch") lines = toAbsolute(lines);   // 5.114.0: PSA 108 e PSG 101 em programação absoluta; 5.118.0: Ciclo SEM CHANFRO também
   // 5.105.0 (usuário 27/11/2026): Celeron — a máquina não lê os ":" dos comentários (;MATERIAL: / ;(CELERON: ...)) → sai sem os ":";
   // e os afastamentos em Z (G0 Z50 do início, Z70 / Z50 antes de trocar a ferramenta) vão para Z100. Só no Celeron.

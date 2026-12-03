@@ -6,6 +6,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.127.2 — PSE 138 (PS20A): regras tiradas do Mastor (03/12/2026)
+- `Claude contexto/pse138-parametros.md`: parâmetros dos programas (anel PTFE + arruela NBR/PU) e regras do Mastor FSC PS20A (aba V, 21 medidas, erro máx. 0,02): Ø/secção/altura/chanfros dos dois anéis. Base para o gerador do PSE 138; o Simulador ainda não mudou.
+
 ## 5.126.2 — ANEL TC 29915: altura total 5,5 (03/12/2026)
 - Usuário: "altura total da peça é 5,5" (o STL tem 5,445). Lóbulos passam de 0,7725 para 0,8 em cada face (0,8 + 3,9 + 0,8); alma, chanfros e R0,881 iguais. PDF regravado no W:. O Simulador não mudou.
 

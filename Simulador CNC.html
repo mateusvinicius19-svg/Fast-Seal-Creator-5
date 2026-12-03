@@ -1924,6 +1924,13 @@ function psr118OuterPath(g, r){
 }
 // 5.144.0 (usuário 03/12/2026: "tirar em um passe igual à regra dos outros"): menos de 5 no Ø de sobra = passe único (só o acabamento)
 function psr118Um(path, stock, mode){ const xs = path.map(it => 2 * it.p[1]), pk = mode === "od" ? Math.max(...xs) : Math.min(...xs); return Math.abs(stock - pk) < 5 - 1e-9; }
+// percurso cortado dz mm antes do fim em Z (para o desbaste não ir até o fundo do acabamento)
+function psr118Trim(path, dz){
+  const zL = path[path.length - 1].p[0] + dz, i = path.findIndex((it, k) => k > 0 && it.p[0] < zL - 1e-9);
+  if (i < 1) return path;
+  const a = path[i - 1].p, b = path[i].p, t = (zL - a[0]) / (b[0] - a[0] || 1);
+  return [...path.slice(0, i), { t: "L", p: [zL, a[1] + (b[1] - a[1]) * Math.min(1, Math.max(0, t))] }];
+}
 function psr118Lines(path, r, feedFirst){
   const f3 = v => fx(v, 3);
   return psr118Dedup(path.slice(1).map((it, i) => it.t === "A" ? `G${it.ccw ? 3 : 2} X${f3(2 * it.p[1])} Z${f3(it.p[0])} R${f3(it.R ?? r)}` : `G1 X${f3(2 * it.p[1])} Z${f3(it.p[0])}` + (i === 0 && feedFirst ? " F" + feedFirst : "")));
@@ -1952,18 +1959,21 @@ GEN.psr118 = { name: "PSR 118",
     const L = [`%PSR118 ${f3(g.d)}/${f3(g.D)}/${f3(H)},MX,`, `;MATERIAL: USER DEFINED ${p.mat || "PTFE+BR"} ${f3(tI)}/${f3(tO)} - TUBE ${f3(tI)}/${f3(tO)}`,
                `;DATE OF FILE: ${date}`, ";INTERVALO    MM", "G90 ", "G95 ", "G54", `G97S${gen15(S)}M3`, "N10", "", ""];
     const xf0 = tO + 4, xf1 = tI >= 20 ? tI - 4 : -4;
-    L.push(...sec("FACING DOWNWARD"), "G0 Z100", TL.tf ? TL.ext : "T3D3", `G0 X${f3(xf0)} Z0.690`, `G1 X${f3(xf0)} Z0.000`, ";( FINISH )", `G1 X${f3(xf0)} Z0.000`, `G1 X${f3(xf1)} Z0.000 F0.120`, `G0 X${f3(xf1)} Z0.690`, "");
+    const fT = TL.tf ? TL.ext : "T3D3";
+    L.push(...sec("FACING DOWNWARD"), "G0 Z100", fT, `G0 X${f3(xf0)} Z0.690`, `G1 X${f3(xf0)} Z0.000`, ";( FINISH )", `G1 X${f3(xf0)} Z0.000`, `G1 X${f3(xf1)} Z0.000 F0.120`, `G0 X${f3(xf1)} Z0.690`, "");
     // ---- externo: convite, lábio, raio R do O-ring, corpo ----
-    L.push(...sec("OUTSIDE"), "G0 Z70", TL.ext, ";", ";");
+    // 5.145.0 (usuário 03/12/2026): face e externo com a mesma ferramenta (T7D7) = de uma vez, sem afastar (sem G0 Z70 e sem chamar de novo)
+    if (fT === TL.ext) L.splice(L.length - 1, 1, ...sec("OUTSIDE")); else L.push(...sec("OUTSIDE"), "G0 Z70", TL.ext, ";", ";");
     const pout = psr118OuterPath(g, r);
-    const rough = psr118Um(pout, tO, "od") ? Object.assign([], { extraZ: [] }) : roughPasses(pout, tO, "od", "0.160", Number(p.apR), Number(p.alR), r, deepAbove(p, tO));
+    // 5.145.0 (usuário 03/12/2026: "de trás reduzir o desbaste em 1 mm em Z"): o desbaste (externo e interno) para 1 mm antes do fim do acabamento
+    const rough = psr118Um(pout, tO, "od") ? Object.assign([], { extraZ: [] }) : roughPasses(psr118Trim(pout, 1), tO, "od", "0.160", Number(p.apR), Number(p.alR), r, deepAbove(p, tO));
     L.push(...rough);
     L.push(";( FINISH )", `G0 X${f3(2 * pout[0].p[1])} Z3.000`, `G1 X${f3(2 * pout[0].p[1])} Z${f3(pout[0].p[0])}`, ...psr118Lines(pout, r, "0.130"));
     const lo = pout[pout.length - 1].p, xS = puAcimaPeca(p, tO, g.D, tO + 1); L.push(`G0 X${f3(xS)} Z${f3(lo[0] + 0.2)}`, `G0 X${f3(xS)} Z5.000`, "");
     // ---- interno: chanfro da frente, furo reto C, alívio 45° e rampa, chanfro de trás 30° ----
     L.push(...sec("INSIDE"), "G0 Z70", TL.int, ";", ";");
     const pin = tipPath(extendStart([...g.inner, [-H - 0.6, g.ri + g.Lbt + 0.6 * Math.tan(30 * Math.PI / 180)]], 0.8), r, "left", [-r, r]);
-    if (tI > 0 && !psr118Um(pin, tI, "id")) L.push(...roughPasses(pin, tI, "id", "0.150", Number(p.apR), Number(p.alR), r));
+    if (tI > 0 && !psr118Um(pin, tI, "id")) L.push(...roughPasses(psr118Trim(pin, 1), tI, "id", "0.150", Number(p.apR), Number(p.alR), r));
     L.push(";( FINISH )", `G0 X${f3(2 * pin[0].p[1])} Z3.000`, `G1 X${f3(2 * pin[0].p[1])} Z${f3(pin[0].p[0])}`, ...psr118Dedup(tipLines(pin, r, "0.150")));
     const li = pin[pin.length - 1].p, xr = Math.max(0, g.d - 2); L.push(`G0 X${f3(xr)} Z${f3(li[0] + 0.2)}`, `G0 X${f3(xr)} Z5.000`, "");
     // ---- corte: até um pouco abaixo do chanfro de trás do furo ----

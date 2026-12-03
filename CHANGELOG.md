@@ -6,6 +6,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.145.0 — PSR 118: face e externo de uma vez com a T7D7; desbaste 1 mm mais curto atrás (03/12/2026)
+- Usuário: "está faceando com a T7D7 e depois afastando e fazendo o externo com ela; nesses casos colocar tudo de uma vez". Teflon (face e externo com a T7D7): depois da face segue direto para o externo, sem G0 Z70 e sem chamar a T7D7 de novo (como o PSE 138). NBR / PU (face T3D3) seguem iguais.
+- Usuário: "de trás reduzir o desbaste em 1 mm em Z". Os passes de desbaste (externo e interno) param 1 mm antes do fim do acabamento; o acabamento continua até o fim.
+- Só o PSR 118 mudou (teste de todos os perfis: 45 geram).
+
 ## 5.144.1 — VERSION corrigido (03/12/2026)
 - O merge da 5.143.1 (PSE 102 com calço mais baixo) entrou na main depois da 5.144.0 (PSR 118) e deixou o VERSION em 5.143.1. Código das duas está na main; só o número sobe para 5.144.1.
 

@@ -1104,7 +1104,7 @@ const GEN = {
         ";T7D7 (EXTERNO)  CUTA 93 - NOSEA 35 - NOSEW 16  - R0.4 - F3",
         ";T4D4 (INTERNO)   CUTA 93 - NOSEA 55 - NOSEW 7   - R0.4 - F5",
         ";T5D5 (CORTE)", ";BUCHA " + buchaOf(p).txt, ";SEM CHANFRO - CORTE SEM PERDA (passo = altura)", ";INTERVALO mm",
-        "G90", "G95", "G54", "G97 S" + c(44) + " M3", "N10", "G0 Z" + c(39),
+        "G90", "G95", "G54", "G97 S" + c(44) + " M3", "N10", "G0 Z100",   // 5.147.0 (usuário 03/12/2026): 1º afastamento depois do N10 em Z100 (era Z50, c(39))
         "T7D7; (EXTERNO) PECA 1", "G0 X" + c(29) + " Z" + c(19) + "; (DIAMETRO EXTERNO) PECA 1", "G91",
         "X" + c(16), "Z" + c(17), "G1 X" + c(18) + " F" + gF(p.fExt), "G0 Z" + c(19), ...odSeq, "G1 Z" + c(21)];
       for (let i = 1; i <= N; i++) L.push(";(INICIO PERFIL PEÇA " + i + ")", "Z" + c(26) + " ;(VALOR PARA ALTERAR NA ALTURA)", "; (FIM DO PERFIL PEÇA " + i + ")");

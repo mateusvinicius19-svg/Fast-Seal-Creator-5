@@ -6,6 +6,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.128.3 — PSE 138: botão Ver desenho, teflon PTFE+BR (03/12/2026)
+- Usuário: "quero o botão para poder visualizar o desenho" — 👁 Ver desenho e 📐 Desenho aparecem no PSE 138.
+- Usuário: "o padrão sempre vai ser PTFE+BR" — material padrão do anel de teflon = PTFE+BR (;MATERIAL PTFE+BR, mesmas ferramentas T7D7 / T4D4 / T8D8) e o anel de teflon marrom na imagem do perfil.
+- Numeração (usuário): teflon sempre com o número normal, NBR com o A no final — já era assim (peça U / peça A). Só o PSE 138 mudou (teste de todos os perfis).
+
 ## 5.128.2 — PSE 138: imagem com os dois anéis (03/12/2026)
 - Usuário: "a imagem precisa ter os dois". Quadro do PSE 138 na escolha do perfil / tela inicial: anel de teflon (claro, por fora) + anel de borracha (escuro, por dentro), com as medidas de cada um. Programas sem mudança (teste de todos os perfis: nenhum programa mudou).
 

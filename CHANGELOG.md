@@ -6,6 +6,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.126.0 — Material novo: PTFE+MOL (molibdênio) (03/12/2026)
+- Usuário: "acrescenta ao simulador ptfe+mol". Entra em todas as listas de material, com as mesmas regras do PTFE puro / +BR / +GR / +FV / +T46: ferramentas de Teflon (T7D7 / T4D4, T2D14 abaixo do mínimo da T4D4, bedame T8D8; faca T5D5 na secção de 1 a 3 com 1 peça), bucha automática Ø int − 2 / Ø ext + 2, passe único saindo de bucha. Na linha ;MATERIAL sai "PTFE+MOL"; o texto "PTFE + MOL" em programas/desenhos antigos é reconhecido.
+- Teste: 38 perfis geraram programa, nenhum mudou em relação à main.
+
 ## 5.125.6 — PSA 108: "Peças por ciclo" junto do RPT (02/12/2026)
 - Usuário: "essa também" (PSA 108). O campo "Peças por ciclo (1 a 10)" saiu do topo e fica na mesma linha do "Nº de repetições RPT - N0", como nos outros perfis de arruela (5.125.4/5).
 - Programas não mudam. Teste: 38 perfis geraram programa, nenhum mudou em relação à main.

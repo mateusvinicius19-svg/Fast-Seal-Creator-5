@@ -6,6 +6,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.142.0 — material novo PEKK (03/12/2026)
+- Usuário: "acrescenta material PEKK nos materiais, mesmas ferramentas de PTFE+BR". PEKK entra nas listas de material (arruelas/guias, gaxetas, anéis, datalist da peça) e segue todas as regras do PTFE+BR: T7D7/T4D4 (T2D14 em furo pequeno), faca do teflon, bucha automática, sobremetal.
+- Teste: 44 perfis geraram programa, nenhum mudou; com PEKK cada perfil gera o mesmo programa do PTFE+BR (só o nome do material muda).
+
 ## 5.141.3 — PSE 101: canal um pouco mais fundo (03/12/2026)
 - Usuário: "Sim, no PSE 101" (o canal mais fundo da 5.141.2 também no PSE 101). Canal 0,6 × secção (PSE 105: 0,5), como nos programas PS01P, que já saíam mais fundos. Ex.: 100×120×12 → fundo do canal em Z −6,0 (105: Z −5,0), raio do fundo 0,75.
 - Teste: 44 perfis geraram programa; só o PSE 101 mudou.

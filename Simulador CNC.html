@@ -4313,7 +4313,7 @@ const PROF_GROUPS = [
   ["Arruelas", ["psa108", "psa108f", "psa108c", "psa109", "iso", "ciclo", "semch"]]];
 // 5.134.0 (usuário 03/12/2026: "os perfis que acrescentamos hoje colocar como teste"): selo EM TESTE nos cartões e aviso ao gerar.
 // Quando o perfil for aprovado na máquina, é só tirar daqui.
-const PROF_TESTE = new Set(["pse138", "psh138", "pse104r"]);
+const PROF_TESTE = new Set(["pse138", "psh138", "pse104r", "psr118"]);
 function profTesteTag(t){ return PROF_TESTE.has(t) ? `<b style="font:700 9.5px Segoe UI,Arial;color:#fff;background:#d97706;border-radius:4px;padding:1px 5px;letter-spacing:.3px">EM TESTE</b>` : ""; }
 // 5.127.0 (usuário 03/12/2026: "acrescenta essa lista de perfil ao nosso simulador" — catálogo PARTS-SEALS - LISTA DE PERFIS.pdf):
 // CATÁLOGO COMPLETO na janela "Escolha o perfil" e na tela inicial. Imagens do site parts-seals.com.br/produtos (melhores que as do

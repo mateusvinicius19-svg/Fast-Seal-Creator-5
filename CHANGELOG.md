@@ -6,6 +6,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.136.0 — PSR 118: secção e lábio com tolerância, chanfros de 0,4 (03/12/2026)
+- Usuário: "coloca cota na secção com tolerância, pode usar a mesma tolerância da PSH 129; coloca uma cota na secção menor do interno até o lábio; reduz o chanfro da frente no interno, no máximo 0,4, e coloca um chanfro na parte externa com no máximo 0,4".
+- Desenho: Secção com +0,1 / −0,05 (como o PSH 129) e cota nova D (do furo até o lábio) com a mesma tolerância.
+- Chanfro 45° da frente do furo: padrão 0,4 e no máximo 0,4 (era 0,5). Chanfro 45° novo onde o raio R do O-ring chega no Ø externo: padrão 0,4, no máximo 0,4 (campo "Chanfro 45° onde o raio R chega no Ø externo"); aparece no desenho e no programa (externo).
+- Só o PSR 118 mudou (teste de todos os perfis: 42 geram).
+
 ## 5.135.0 — Perfis novos de hoje marcados como EM TESTE (03/12/2026)
 - Usuário: "os perfis que acrescentamos hoje colocar como teste". PSE 138, PSH 138, PSE 104 R e PSR 118: selo laranja EM TESTE no cartão (tela inicial e janela "Escolha o perfil") e aviso "PERFIL EM TESTE — confira a primeira peça antes de produzir." ao gerar. Lista em `PROF_TESTE`: quando o perfil for aprovado na máquina, é só tirar de lá.
 - Nenhum programa mudou (teste de todos os perfis).

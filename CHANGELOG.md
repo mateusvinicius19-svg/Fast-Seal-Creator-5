@@ -6,7 +6,7 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
-## 5.130.0 — Perfil novo PSH 138 (RS20A): PSE 138 com os anéis invertidos; DHR vira PSH 124 (03/12/2026)
+## 5.131.0 — Perfil novo PSH 138 (RS20A): PSE 138 com os anéis invertidos; DHR vira PSH 124 (03/12/2026)
 - Usuário: "agora faz o PSH 138, ele é igual ao PSE 138 só que os anéis são invertidos" e "altera o PSH 138 de antes para PSH 124 (DHR)".
 - **PSH 138** (Veio/haste): anel de teflon na haste (peça U = número) + anel de borracha por fora (peça A = número + A). Entradas: Ø da haste, Ø do fundo do alojamento, largura. Regras do Mastor RS20A (aba V) = espelho do PS20A; chanfros como 045338 / 045338A (teflon 0,9 na haste e 0,25 por fora; borracha pela secção por fora e 0,45 por dentro). Mesmas ferramentas do Fast Seal (teflon T7D7 face+externo, T4D4, T8D8; borracha T3D3, T7D7, T4D4, faca T5D5). Tudo do PSE 138: salvar as 2 peças, conjunto montado, imprimir os 2, buchas de cada anel, PTFE+BR padrão.
 - O antigo PSH 138 (DHR, PTFE + O-ring) passa a se chamar **PSH 124 (DHR)** (lista, nome do arquivo e pasta de desenho PSH 124). Programa dele igual.

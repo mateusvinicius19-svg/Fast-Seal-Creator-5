@@ -6,6 +6,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.141.1 — PSH 101: lábio de baixo mais baixo que o externo (03/12/2026)
+- Usuário: "a psh 101 o lábio de baixo é menor que o lábio externo na altura". A face do lábio interno volta a ser recuada 0,12 × secção (como no PSH 105 e nos RS01P com recuo, ex. 026250: 0,8 em secção 6,35); vazio no campo = 0,12 × secção.
+- Teste: 44 perfis geraram programa; só o PSH 101 mudou.
+
 ## 5.141.0 — Perfis novos PSH 101 e PSE 101 (para aprovar) (03/12/2026)
 - Usuário: "gera o psh 101 e o pse 101 para eu poder aprovar vou testar e ver como fica".
 - Regras tiradas dos programas do Fast Seal (cópia local dos .PIT): o PSH 101 sai do RS01P, a mesma base do PSH 105 (241 programas RS01P × 429 PSH105-P — canal, lábios e apertos iguais ao nosso PSH 105 dentro de 0,1 mm). Diferença: 60 % dos RS01P têm a **face plana** (sem recuo do lábio interno) → PSH 101 = PSH 105 com recuo 0 (o campo continua para digitar).

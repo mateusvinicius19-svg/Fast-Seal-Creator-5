@@ -1,5 +1,7 @@
 # PSE 138 — parâmetros (base FSC PS20A)
 
+Gerador no Simulador desde a 5.128.0 (`GEN.pse138`, `pse138Geom`): peça U = anel PTFE (número), A = arruela (número + A).
+
 PSE 138 = FSC **PS20A** (VEDANTES → Piston → Square ring activated). Cada item tem 2 programas: o número e o número + A.
 - **PS20A-1** = anel de PTFE no Ø externo (igual ao anel do PSE 108).
 - **PS20A-2** = arruela retangular de NBR/PU por dentro (no lugar do O-ring).

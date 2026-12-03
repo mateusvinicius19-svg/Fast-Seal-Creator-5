@@ -1461,7 +1461,8 @@ GEN.pse120 = { name: "PSE 120",
 GEN.pse138 = { name: "PSE 138",
   main: [["peca","Peça do conjunto","U"],["dint","Ø do fundo do alojamento d (mm)",75],["dext","Ø do cilindro D (mm)",90],["h","Largura do alojamento H (mm)",7.5],
          ["rpt","Nº de repetições RPT (vazio = 0)",""],["mat","Material do anel de teflon (peça U)","PTFEBR"],["matR","Material do anel de borracha (peça A)","NBR"],
-         ["bi","Bucha Ø interno (vazio = automática)",""],["bo","Bucha Ø externo (vazio = automática)",""]],
+         ["bi","Anel de teflon: bucha Ø interno (vazio = automática)",""],["bo","Anel de teflon: bucha Ø externo (vazio = automática)",""],
+         ["biR","Anel de borracha: bucha Ø interno (vazio = automática)",""],["boR","Anel de borracha: bucha Ø externo (vazio = automática)",""]],
   params: [["apR","Desbaste ext./int.: quanto tirar por passada (no raio, mm)",3],["alR","Acabamento ext./int.: sobremetal deixado (no raio, mm)",3],
            ["rn","Raio da ponta das ferramentas (mm)",0.4],["tInt","Ferramenta interna (vazio = pelo material e pelo Ø)",""],["S","Rotação S (vazio = tabela pelo Ø ext.)",""]],
   build(p){ const q = pse138Q(p), { g, o } = pse138Opts(q); return fscRingBuild(q, g, o); },
@@ -1941,7 +1942,8 @@ function pse138Opts(p){
   return { g: Object.assign({}, G, k), o: { hdr: A ? "PSE138-A" : "PSE138", desc: A ? "PSE 138 - ANEL DE BORRACHA (A)" : "PSE 138 - ANEL DE TEFLON", c: k.c, cF: k.cF, zBI: k.zBI } };
 }
 // material da peça escolhida (anel = mat, PTFE padrão; arruela = matR, NBR padrão) no campo que o fscRingBuild / ringMatLabel leem
-function pse138Q(p){ return Object.assign({}, p, { matR: pse102rPiece(p) === "A" ? (p.matR || "NBR") : (p.mat || "PTFEBR") }); }
+function pse138Q(p){ const A = pse102rPiece(p) === "A";   // 5.128.4: a peça A usa a bucha do anel de borracha (biR / boR)
+  return Object.assign({}, p, { matR: A ? (p.matR || "NBR") : (p.mat || "PTFEBR") }, A ? { bi: p.biR ?? "", bo: p.boR ?? "" } : {}); }
 function pse138DrawP(p){ return p.ringA ? p : ringDrawP(pse138Q(p)); }
 // ferramentas: PTFE e outros plásticos como o anel do PS20A-1 (T7D7 / T4D4 / bedame T8D8); PU e NBR pela regra das gaxetas
 // (face T3D3, corte só com a faca T5D5): PU externo T2D2, interno T4D14 / T1D45 / T2D12; NBR / Viton externo e interno do cadastro das arruelas
@@ -2313,7 +2315,7 @@ function dpFormSync(){
   const box = $("genMain"); if (!box) return;
   const tp = document.querySelector("#genBox [data-k=tipoP]"), dhr = $("genType").value === "dhr", on = dhr || ($("genType").value === "iso" && tp && tp.value === "dp");
   { const b = $("btnSaveDes"); if (b) b.style.display = on || DESENHO_TYPES.includes($("genType").value) ? "" : "none"; }   // 5.104.0 (usuário 27/11/2026): em todos os perfis com desenho
-  { const b = $("btnPrint110"); if (b) b.style.display = $("genType").value === "psh110" ? "" : "none"; }   // 5.99.16   // 5.99.8: "Salvar só o desenho" no PSE 108 (5.99.9: e no PSG 101; 5.99.13: e no PSA 108)
+  { const b = $("btnPrint110"), t = $("genType").value; if (b){ b.style.display = t === "psh110" || t === "pse138" ? "" : "none"; b.innerHTML = t === "pse138" ? "&#x1F5A8; Imprimir os 2" : "&#x1F5A8; Imprimir os 3"; b.title = t === "pse138" ? "PSE 138: imprime os 2 desenhos (anel de teflon e anel de borracha A) com as medidas da tela" : "PSH 110: imprime os 3 desenhos do conjunto (intermediária, base A e tampa B) com as medidas da tela"; } }   // 5.128.4: PSE 138 também   // 5.99.16   // 5.99.8: "Salvar só o desenho" no PSE 108 (5.99.9: e no PSG 101; 5.99.13: e no PSA 108)
   const lab = k => { const e = box.querySelector(`[data-k="${k}"]`); return e ? e.closest("label") : null; };
   let sec = box.querySelector("[data-k=sec][data-dpsec]");   // só o campo criado aqui (lip, dpr, pso têm secção própria)
   const di = box.querySelector("[data-k=dint]"), de = box.querySelector("[data-k=dext]"), hh = box.querySelector("[data-k=h]");
@@ -2668,7 +2670,7 @@ function generateCore(fromInput){
   // e os afastamentos em Z (G0 Z50 do início, Z70 / Z50 antes de trocar a ferramenta) vão para Z100. Só no Celeron.
   if (type !== "pso" && (p.matA === "CELERON" || /CELERON/i.test(String(p.mat || ""))))
     lines = lines.map(l => { l = String(l).replace(/:/g, ""); return /^\s*(G0+\s+)?Z(50|70)(\.0+)?\s*$/.test(l) ? l.replace(/Z(50|70)(\.0+)?/, "Z100") : l; });
-  const fname = (type === "dual" || type === "pse127" || type === "psh131" || type === "iso" || type === "dhr" || type === "dpr" || type === "psh110" || type === "psh110t" || type === "psr101" || type === "psa108" || type === "psa108f" || type === "psa108c" || type === "psa109" || type === "psg101" || type === "psg103" || type === "psg104" || type === "lip" || type === "pso" || type === "pse106" || type === "psh106" || type === "psh108" || type === "psh117" || type === "psh125" || type === "psh105" || type === "pse105" || type === "pse103" || type === "pse107" || type === "pse118" || type === "psh107" || type === "psh121" || type === "psh103" || type === "psr102" || type === "psr211" || type === "psr212" || type === "pse102r" || type === "pse120" || type === "pse138") ? pieceFile(p) + (buchaIsException(p) || (state.alterNum && p.bi !== "" && p.bo !== "") ? ` ${gen15(p.bi)}X${gen15(p.bo)}` : "") : `PSA108 ${gen15(p.dint)}X${gen15(p.dext)}X${gen15(p.h)} - ${xround(p.n,0)} pcs`;
+  const fname = (type === "dual" || type === "pse127" || type === "psh131" || type === "iso" || type === "dhr" || type === "dpr" || type === "psh110" || type === "psh110t" || type === "psr101" || type === "psa108" || type === "psa108f" || type === "psa108c" || type === "psa109" || type === "psg101" || type === "psg103" || type === "psg104" || type === "lip" || type === "pso" || type === "pse106" || type === "psh106" || type === "psh108" || type === "psh117" || type === "psh125" || type === "psh105" || type === "pse105" || type === "pse103" || type === "pse107" || type === "pse118" || type === "psh107" || type === "psh121" || type === "psh103" || type === "psr102" || type === "psr211" || type === "psr212" || type === "pse102r" || type === "pse120" || type === "pse138") ? pieceFile(p) + ((pb => buchaIsException(pb) || (state.alterNum && pb.bi !== "" && pb.bo !== "") ? ` ${gen15(pb.bi)}X${gen15(pb.bo)}` : "")(type === "pse138" ? pse138Q(p) : p)) : `PSA108 ${gen15(p.dint)}X${gen15(p.dext)}X${gen15(p.h)} - ${xround(p.n,0)} pcs`;
   load(lines.join("\n"), fname); state.progExt = false;   // 5.99.2: programa do formulário → desenho do formulário
   if (!g.check(p)) try { $("genMsg").textContent += costTxt(pieceCost(lines.join("\n"), ["ciclo", "semch"].includes(type) ? xround(p.n, 0) : (isPSA(type) || type === "iso" || type === "dhr") ? cicloPcs(p) : 1)); } catch(e){}
   // 🧰 T8D8 → T6D16 quando a secção passa de 14,8 (feito acima, antes de montar o programa)
@@ -4898,7 +4900,7 @@ async function saveProgram0(auto){
 }
 // 5.112.7 (usuário 30/11/2026, 046587: "por que não salvou o B?"): com BASE (A) ou TAMPA (B) escolhida, o 💾 Salvar grava SÓ essa peça
 // (sugere o número da intermediária salva + A/B) — para refazer a peça que faltou sem regravar o conjunto
-$("btnSave").onclick = () => $("genType").value === "psh110" && state.genParams && state.genParams.tipoGen === "psh110" && psh110Piece(state.genParams) === "M" ? save110Conjunto() : saveProgram(false);
+$("btnSave").onclick = () => $("genType").value === "pse138" && state.genParams && state.genParams.tipoGen === "pse138" && pse102rPiece(state.genParams) === "U" ? save138Conjunto() : $("genType").value === "psh110" && state.genParams && state.genParams.tipoGen === "psh110" && psh110Piece(state.genParams) === "M" ? save110Conjunto() : saveProgram(false);
 // 5.99.16 (usuário 25/11/2026): PSH 110 = sempre as 3 peças. Um 💾 Salvar grava a intermediária (número normal, pergunta número,
 // Cód. interno e "Quem desenhou?"), a base (número + A) e a tampa (número + B), programa + desenho de cada uma na mesma pasta;
 // pedido ARGUS só da intermediária (o item do conjunto). No fim imprime os 3 desenhos. 🖨 Imprimir os 3 reimprime depois.
@@ -4935,12 +4937,47 @@ function print110(gps, num){
   if (fp) fp.value = String(num);
   printDrawings(svgs);
 }
+// 5.128.4 (usuário 03/12/2026: "no PSH 110 tem a opção de salvar os 3 desenhos de uma vez e os programas também"): PSE 138 —
+// com o ANEL DE TEFLON escolhido, um 💾 Salvar grava o teflon (número normal: pergunta número, Cód. interno e "Quem desenhou?") e o
+// anel de borracha (mesmo número + A), programa + desenho de cada um, e imprime os 2 desenhos. Com o anel de borracha escolhido, salva só ele.
+async function save138Conjunto(){
+  const gps = {}, res = []; let num = null;
+  try {
+    state.save110 = {};
+    gps.U = gen110("U");
+    if (!(await saveProgram(false))) return;
+    res.push($("genMsg").textContent);
+    num = ((state.save110.base || "").match(/^\d+/) || [null])[0]; if (!num) return;
+    state.save110.num = num;
+    gps.A = gen110("A");
+    let ok = await saveProgram(false);
+    if (!ok && !/já existe/.test($("genMsg").textContent)) ok = await saveProgram(false);   // W: lento — tenta mais uma vez
+    res.push(ok ? $("genMsg").textContent : `anel de borracha ${num}A ${$("genMsg").textContent} → escolha "${PSE138_PECAS.A}" em Peça do conjunto e clique em 💾 Salvar para gravar só ele`);
+    if (!ok) num = null;
+  } finally {
+    state.save110 = null;
+    if (res.length){ gen110("U"); const t = res.join("  ‖  "), bad = /NÃO salvo|não salvo/.test(t);
+      setTimeout(() => { $("genMsg").textContent = t; $("genMsg").style.color = bad ? "#b2221f" : ""; }, 300); }
+    else gen110("U");
+  }
+  if (num && gps.U && gps.A) print138(gps, num);
+}
+function print138(gps, num){
+  const fp = document.querySelector("#dwgFields input[data-d=prog]");
+  const svgs = ["U", "A"].map(k => { if (fp) fp.value = String(num) + (k === "A" ? "A" : ""); return drawingSVG(gps[k]); });
+  if (fp) fp.value = String(num);
+  printDrawings(svgs);
+}
 function printDrawings(svgs){
   openPreview(); $("pvPage").innerHTML = svgs[0];
   let at = $("pvPage"); for (const s of svgs.slice(1)){ const d = document.createElement("div"); d.className = "pvpage pvExtra"; d.innerHTML = s; at.after(d); at = d; }
   pvLayout(); setTimeout(() => { updatePrintCss(); window.print(); }, 400);
 }
 $("btnPrint110").onclick = () => {
+  if ($("genType").value === "pse138"){   // 5.128.4: PSE 138 — anel de teflon (número) e anel de borracha (número + A)
+    const fp = document.querySelector("#dwgFields input[data-d=prog]"), v = prompt("Número do programa do anel de teflon (anel de borracha = número + A):", String(fp && fp.value || "").replace(/A$/i, ""));
+    if (v === null) return; const num = v.trim().replace(/^(d+)/, d => d.padStart(6, "0")), k0 = (document.querySelector("#genBox [data-k=peca]") || {}).value || "U";
+    const gps = { U: gen110("U"), A: gen110("A") }; gen110(k0); return print138(gps, num); }
   const fp = document.querySelector("#dwgFields input[data-d=prog]"), cur = String(fp && fp.value || "").replace(/[AB]$/i, "");
   const v = prompt("Número do programa da intermediária (base = número + A, tampa = número + B):", cur);
   if (v === null) return; const num = v.trim().replace(/^(\d+)/, d => d.padStart(6, "0"));
@@ -7099,7 +7136,7 @@ function drawingSVGCore(p){ // PSE 120 (usuário 16/11/2026): UM desenho só par
   }
 
   // ---- VISTA FRONTAL ----
-  const fx0 = PT ? 397 : 900, fy0 = PT ? 618 : ((p.tipoGen === "psh110" || p.tipoGen === "psh110t") ? 215 : 245), fs = (PT ? 120 : ((p.tipoGen === "psh110" || p.tipoGen === "psh110t") ? 100 : 140)) / re;   // PSH 110 deitada: vista menor, conjunto montado embaixo
+  const fx0 = PT ? 397 : 900, fy0 = PT ? 618 : ((p.tipoGen === "psh110" || p.tipoGen === "psh110t" || p.tipoGen === "pse138") ? 215 : 245), fs = (PT ? 120 : ((p.tipoGen === "psh110" || p.tipoGen === "psh110t" || p.tipoGen === "pse138") ? 100 : 140)) / re;   // PSH 110 deitada: vista menor, conjunto montado embaixo
   g += `<circle cx="${fx0}" cy="${fy0}" r="${re * fs}" class="pl" fill="#f3f3f3"/><circle cx="${fx0}" cy="${fy0}" r="${ri * fs}" fill="#fff" class="pl"/>`;
   g += `<line x1="${fx0 - re * fs - 16}" y1="${fy0}" x2="${fx0 + re * fs + 16}" y2="${fy0}" class="ax"/><line x1="${fx0}" y1="${fy0 - re * fs - 16}" x2="${fx0}" y2="${fy0 + re * fs + 16}" class="ax"/>`;
   g += `<text x="${fx0 - re * fs - 30}" y="${fy0 - 6}" class="t">A</text><text x="${fx0 + re * fs + 22}" y="${fy0 - 6}" class="t">A</text>`;
@@ -7118,6 +7155,22 @@ function drawingSVGCore(p){ // PSE 120 (usuário 16/11/2026): UM desenho só par
     g += ext(X(0), Y(G.D / 2) - 3, X(0), Y(G.D / 2) - 16) + ext(X(G.H), Y(G.D / 2) - 3, X(G.H), Y(G.D / 2) - 16) + dimH(X(0), X(G.H), Y(G.D / 2) - 12, "H " + f2(G.H));
     g += `<text x="${X(G.H / 2)}" y="${Y(G.d / 2) + 20}" class="vt" text-anchor="middle" style="font-size:12px">CONJUNTO MONTADO</text>` +
          `<text x="${X(G.H / 2)}" y="${Y(G.d / 2) + 33}" class="n" text-anchor="middle">base + ${n} intermediárias + tampa · ${fmtN(Lp, 2)} cada</text>`;
+  }
+  if (p.tipoGen === "pse138" && p.ringA){   // PSE 138 (usuário 03/12/2026: "um conjunto igual a PSH 110"): anel de teflon + anel de borracha no alojamento
+    const d = p.dAl, D = p.DAl, Hh = p.hAl, S = (D - d) / 2, A = pse102rPiece(p) === "A";
+    const bw = PT ? 150 : 300, bh = PT ? 150 : 150, bx = PT ? 560 : 420, by = PT ? 505 : 55;   // deitada: no alto, entre o Corte A-A e a vista frontal
+    const r0 = d / 2 - 1, sc = Math.min(bw / Hh, bh / (S + 2)), yB = by + (bh + (S + 2) * sc) / 2, X = x => bx + x * sc, Y = r => yB - (r - r0) * sc;
+    for (const [k, fill] of [["U", "#e3cfc6"], ["A", "#cfcfcf"]]){
+      const q = pse138Q(Object.assign({}, p, { peca: k, dint: d, dext: D, h: Hh, ringA: false })), L = pse138Opts(q).g.Ls, x0 = (Hh - L) / 2;
+      const prof = ringProfile(pse138DrawP(q));
+      g += `<path d="${prof.map(([z, r], i) => `${i ? "L" : "M"}${X(x0 - z).toFixed(2)},${Y(r).toFixed(2)}`).join("")}Z" class="p" style="stroke-width:${(k === "A") === A ? 1.6 : 0.8};fill:${fill}"/>`;
+    }
+    g += `<rect x="${X(0).toFixed(2)}" y="${Y(D / 2).toFixed(2)}" width="${(Hh * sc).toFixed(2)}" height="${(S * sc).toFixed(2)}" fill="none" stroke="#777" stroke-width="0.8" stroke-dasharray="4 3"/>`;
+    g += ext(X(0), Y(D / 2) - 3, X(0), Y(D / 2) - 16) + ext(X(Hh), Y(D / 2) - 3, X(Hh), Y(D / 2) - 16) + dimH(X(0), X(Hh), Y(D / 2) - 12, "H " + f2(Hh));
+    g += `<text x="${X(Hh) + 6}" y="${Y(D / 2) + 10}" class="n">teflon</text><text x="${X(Hh) + 6}" y="${Y(d / 2) - 4}" class="n">borracha</text>`;
+    g += `<text x="${X(Hh / 2)}" y="${Y(d / 2) + 20}" class="vt" text-anchor="middle" style="font-size:12px">CONJUNTO MONTADO</text>` +
+         `<text x="${X(Hh / 2)}" y="${Y(d / 2) + 33}" class="n" text-anchor="middle">alojamento Ø${f2(d)} x Ø${f2(D)} x ${f2(Hh)}</text>` +
+         `<text x="${X(Hh / 2)}" y="${Y(d / 2) + 45}" class="n" text-anchor="middle">este desenho: ${A ? "anel de borracha (A)" : "anel de teflon"}</text>`;
   }
   if (p.tipoGen === "psh110t"){   // PSH 110 30° (usuário 14/11/2026): conjunto montado — base virada + n intermediárias + tampa, flanco com flanco
     const G = psh110tGeom(p), n = G.n, Lp = G.L, st = Lp - G.ovM, xB = n * st + Lp - G.ovF;   // a tampa recebe a última intermediária (entalhe da tampa)

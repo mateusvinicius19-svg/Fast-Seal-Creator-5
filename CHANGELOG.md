@@ -6,6 +6,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.144.1 — VERSION corrigido (03/12/2026)
+- O merge da 5.143.1 (PSE 102 com calço mais baixo) entrou na main depois da 5.144.0 (PSR 118) e deixou o VERSION em 5.143.1. Código das duas está na main; só o número sobe para 5.144.1.
+
 ## 5.144.0 — PSR 118: campos pela peça, valores sugeridos preenchidos, passe único pela regra, tolerância no Ø externo (03/12/2026)
 - Usuário: "coloca como externo peça, altura peça". Campos "Ø externo peça (mm)" e "Altura peça (mm)" (eram Ø alojamento D / Altura H).
 - Usuário: "o resto dos valores preenche com os sugeridos". B, C, D, R, convite, paralelo, alívio e chanfros aparecem preenchidos com o sugerido e acompanham as medidas enquanto não forem trocados; ao reabrir, voltam ao sugerido.

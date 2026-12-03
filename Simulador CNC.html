@@ -7312,6 +7312,8 @@ function drawingSVGCore(p){ // PSE 120 (usuário 16/11/2026): UM desenho só par
     g += call(M(-G.P - G.Lc - 0.1), DY(G.rL), dzb + 22, dyI + 26, `lábio Ø${fmtN(2 * G.rL, 2)}`);
     // 5.136.0 (usuário 03/12/2026): cota D (do furo até o lábio) com a tolerância da secção do PSH 129 (+0,1 / −0,05) e o chanfro do raio no Ø ext.
     const xD = dzb + 62; g += ext(M(-G.P - G.Lc - 0.1) + 4, DY(G.rL), xD + 8, DY(G.rL)) + ext(dzb + 4, dyI, xD + 8, dyI) + dimV(xD, DY(G.rL), dyI, tolMk("D " + fmtN(G.Dl, 2), "0.1", "-0.05"), 1);
+    // 5.139.0 (usuário 03/12/2026: "preciso de uma cota na outra parte da secção também"): do lábio até o Ø externo, em sequência com a D
+    g += dimV(xD, dyE, DY(G.rL), tolMk(fmtN(G.s - G.Dl, 2), "0.1", "-0.05"), 1);
     if (G.cX > 0.01) g += call(M(G.zE - G.cX / 2), DY(G.rO - G.cX / 2), dzf - 40, dyE - 6, `${fmtN(G.cX, 2)} x 45°`);
     g += call(M(G.za) - G.R * ds * 0.7, DY(G.rC) - G.R * ds * 0.7, dzf - 40, dyE - 22, `R${fmtN(G.R, 2)} (O-ring)`);
     g += call(M(-G.C / 2), DY(G.ri), dzb + 22, dyI + 44, `C ${fmtN(G.C, 2)} · alívio ${fmtN(G.n, 2)}`);

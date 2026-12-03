@@ -12,6 +12,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 ## 5.126.1 — Desenho ANEL TC 22,8 x 50,5 x 5,5 (29915) em Teflon puro (03/12/2026)
 - Usuário: "faz o desenho deste item" (cód. interno 28748, programa 29915, T7D7 / T3D3 / T4D4 / T8D8, usinagem em 2 lados). `Programas avulsos/ANEL TC (22.8 X 50.5 X 5.5) 29915/`: desenho do STL no padrão aprovado — alma 3,9 de Ø22,8 a Ø50,5, chanfros 0,5, lóbulos R0,881 (Ø28,8 a Ø32,4) nas duas faces, largura 5,445. PDF em DESENHOS\ANEL TC\ANEL TC (22.8 X 50.5 X 5.5)\ e pedido ARGUS `28748_29915.json` na fila. O Simulador não mudou.
 
+## 5.127.0 — Catálogo completo de perfis na escolha do perfil (03/12/2026)
+- Usuário: "acrescenta essa lista de perfil ao nosso simulador" (PARTS-SEALS - LISTA DE PERFIS.pdf) "se quiser pode acessar ao nosso site … veja o que fica melhor".
+- Janela "Escolha o perfil" e tela inicial: em cada família, depois dos perfis que já têm gerador, entram os do catálogo que ainda não têm (100 perfis), apagados e com "sem gerador ainda". Família nova "Rotativos (PSO)". Clicar mostra a imagem maior e o que falta para criar o gerador; a pesquisa da tela inicial acha esses perfis pelo código ou pela família.
+- Imagens do site parts-seals.com.br/produtos (mais nítidas e com mais perfis que o PDF: DH/DP, PSR 118B, PSG 45, TGH…), recortadas e reduzidas a 224×160 webp, embutidas no HTML (+366 kB).
+- Programas não mudam. Teste: 38 perfis geraram programa, nenhum mudou em relação à main.
+
 ## 5.126.0 — Material novo: PTFE+MOL (molibdênio) (03/12/2026)
 - Usuário: "acrescenta ao simulador ptfe+mol". Entra em todas as listas de material, com as mesmas regras do PTFE puro / +BR / +GR / +FV / +T46: ferramentas de Teflon (T7D7 / T4D4, T2D14 abaixo do mínimo da T4D4, bedame T8D8; faca T5D5 na secção de 1 a 3 com 1 peça), bucha automática Ø int − 2 / Ø ext + 2, passe único saindo de bucha. Na linha ;MATERIAL sai "PTFE+MOL"; o texto "PTFE + MOL" em programas/desenhos antigos é reconhecido.
 - Teste: 38 perfis geraram programa, nenhum mudou em relação à main.

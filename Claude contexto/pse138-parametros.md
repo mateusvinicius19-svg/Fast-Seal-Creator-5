@@ -43,7 +43,7 @@ Limites do Mastor: O ≥ I + 4 (s ≥ 2), O − I ≥ 1,3·H, H ≤ 20. Padrão 
 ## Conferência
 Script de conferência das regras contra os 21 pontos: ver histórico desta sessão (PowerShell, `Interp` + tabelas acima).
 
-## PSH 138 (haste) = Fast Seal RS20A — PSE 138 com os anéis invertidos (5.130.0, 03/12/2026)
+## PSH 138 (haste) = Fast Seal RS20A — PSE 138 com os anéis invertidos (5.131.0, 03/12/2026)
 Mastor › Rod › Square ring activated › RS20A (padrão 230/258/13; exige O − I ≥ 1,4·H). Programas no W:: 045338 (RS20A-1, teflon)
 e 045338A (RS20A-2, borracha) — só 3 programas RS20A no W:. d = Ø da haste, D = Ø do fundo do alojamento, s = (D − d)/2.
 - Teflon: Ø int. = d − 0,00375·d − 0,1875 (0,135 de 300 a 315; 0,05 acima) · secção 0,3925·s (máx. 6,965) · altura = PSE 138.

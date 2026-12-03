@@ -31,6 +31,8 @@ merge na main que mexa no `Simulador CNC.html`:
   `origin/main` no navegador (`-Ref`/`-Base` para outra base; `-SemAbrir` + config `testar-perfis` do launch.json para o navegador
   do app; resultado em `%LOCALAPPDATA%\FastSealCreator\teste\resultado.txt`). Vale o mesmo critério dos itens 1 e 2.
 - Perfil novo: entra no `<select id="genType">` **e** no `PROF_GROUPS` (a janela por imagem; o select fica escondido).
+- Bucha automática em perfil novo: sempre por `buchaPick` / `buchaOf` / `arrBuchaAuto` (PU → `PU_TABELA`; NBR e Viton → `ROT_TABELA`, mesma
+  regra: a mais barata R$/mm que serve com 1 mm de folga; nenhuma → tubo sob medida + aviso). Nunca travar a sugestão só no PU.
 - Campo opcional: escreva "vazio = …" no texto do campo (vira opcional sozinho) e trate o vazio no gerador com `opt()`.
 
 ## Como o usuário usa

@@ -2085,10 +2085,10 @@ function pse102rRingBuild(p){ return fscRingBuild(p, pse102rGeom(p), { hdr: "PSE
 function ringMatKey(p){
   const v = String(p.matR || "PTFE").trim().toUpperCase();
   if (ARR_MAT[v]) return v;
-  return /PTFE|TEFLON|T-?46/.test(v) ? (/T-?46/.test(v) ? "PTFET46" : /MOL/.test(v) ? "PTFEMOL" : /BR/.test(v) ? "PTFEBR" : /GR/.test(v) ? "PTFEGR" : /FV|VIDRO/.test(v) ? "PTFEFV" : "PTFE") : /UHMW/.test(v) ? "UHMW" : /PEAD|NYLON/.test(v) ? "NYLON" : /POM/.test(v) ? "POM" : /CELERON/.test(v) ? "CELERON"
+  return /PTFE|TEFLON|T-?46/.test(v) ? (/T-?46/.test(v) ? "PTFET46" : /MOL/.test(v) ? "PTFEMOL" : /BR/.test(v) ? "PTFEBR" : /GR/.test(v) ? "PTFEGR" : /FV|VIDRO/.test(v) ? "PTFEFV" : "PTFE") : /PEKK/.test(v) ? "PEKK" : /UHMW/.test(v) ? "UHMW" : /PEAD|NYLON/.test(v) ? "NYLON" : /POM/.test(v) ? "POM" : /CELERON/.test(v) ? "CELERON"
        : /VITON|FKM/.test(v) ? "VITON" : /NBR|BORRACHA/.test(v) ? "NBR" : /\bPU\b/.test(v) ? "PU" : "PTFE";
 }
-function ringMatLabel(p){ return ({ PTFE: "PTFE", PTFEBR: "PTFE+BR", PTFEGR: "PTFE+GR", PTFEFV: "PTFE+FV", PTFET46: "PTFE+T46", PTFEMOL: "PTFE+MOL", NYLON: "PEAD", UHMW: "UHMW", POM: "POM", PU: "PU", NBR: "NBR", VITON: "VITON", CELERON: "CELERON" })[ringMatKey(p)]; }
+function ringMatLabel(p){ return ({ PTFE: "PTFE", PTFEBR: "PTFE+BR", PTFEGR: "PTFE+GR", PTFEFV: "PTFE+FV", PTFET46: "PTFE+T46", PTFEMOL: "PTFE+MOL", PEKK: "PEKK", NYLON: "PEAD", UHMW: "UHMW", POM: "POM", PU: "PU", NBR: "NBR", VITON: "VITON", CELERON: "CELERON" })[ringMatKey(p)]; }
 function ringOpts(p){ if (is138(p.tipoGen)) return pse138Opts(p);
                        if (p.tipoGen === "pse104r") return { g: pse104rGeom(p), o: { hdr: "PSE104R-A", desc: "PSE 104 R - ANEL DE APOIO (A)" } };
                        return p.tipoGen === "pse120" ? { g: pse120Geom(p), o: { hdr: "PSE120-A", desc: "PSE 120 - ANEL DE APOIO (A) - 2 POR CONJUNTO", c: 0.2, cF: 0.2, zBI: 0.2 } }
@@ -2182,7 +2182,7 @@ function fscRingBuild(p, g, o){
   }
   const tI = bi, tO = bo, S = (p.S === "" || isNaN(p.S)) ? rpmLookup(Math.max(g.ringO, tO), RPM_TABLE) : p.S;
   // ferramentas pelo material, como nas arruelas (ARR_MAT): externo / interno / corte (vazio = T8D8); T4D4 no mínimo Ø14
-  const am = N120 ? ARR_MAT[mk] : null, TL = is138(p.tipoGen) ? pse138Tools(mk, g.ringI, p) : !N120 ? fscTools(q, "T7D7", "T4D4") : { ext: am[1], int: p.tInt || (["PTFE", "PTFEBR", "PTFEGR", "PTFEFV", "PTFET46", "PTFEMOL", "POM", "NYLON", "UHMW"].includes(mk) && g.ringI < T4D4_MIN ? "T2D14" : am[2]), cut: am[3] || "T8D8", fCut: "0.100" };
+  const am = N120 ? ARR_MAT[mk] : null, TL = is138(p.tipoGen) ? pse138Tools(mk, g.ringI, p) : !N120 ? fscTools(q, "T7D7", "T4D4") : { ext: am[1], int: p.tInt || (["PTFE", "PTFEBR", "PTFEGR", "PTFEFV", "PTFET46", "PTFEMOL", "PEKK", "POM", "NYLON", "UHMW"].includes(mk) && g.ringI < T4D4_MIN ? "T2D14" : am[2]), cut: am[3] || "T8D8", fCut: "0.100" };
   const now = new Date(), pad = n => String(n).padStart(2, "0");
   const date = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} @ ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
   const sec = name => [";( *********************** )", ";( " + name.padEnd(24, " ").slice(0, 24) + ")", ";( *********************** )"];
@@ -2454,9 +2454,9 @@ function applyAloj(p){
   return `Alojamento: altura ${fmtN(H0, 2)} → ${fmtN(p[k], 2)} (−${fmtN(red, 2)})`;
 }
 // v5.80.0 (usuário 19/11/2026): material novo PTFE+FV (Teflon + fibra de vidro) — mesmas regras do PTFE puro / +BR / +GR em todas as listas
-const GAX_MAT = [["PU", "PU"], ["NBR", "NBR / borracha"], ["VITON", "Viton (FKM) · mesmo padrão do NBR"], ["PTFE PURO", "PTFE puro (Teflon)"], ["PTFE+BR", "PTFE+BR (mesmas ferram. do PTFE puro)"], ["PTFE+GR", "PTFE+GR (grafite · mesmas ferram. do PTFE puro)"], ["PTFE+FV", "PTFE+FV (Teflon + fibra de vidro · mesmas ferram. do PTFE puro)"], ["PTFE+T46", "PTFE+T46 (T-46 · mesmas ferram. do PTFE puro)"], ["PTFE+MOL", "PTFE+MOL (molibdênio · mesmas ferram. do PTFE puro)"], ["UHMW", "UHMW (PE de ultra alto peso molecular · mesmas ferram. e regras do PTFE puro)"]];   // valor = texto da linha ;MATERIAL (PTFE: isTeflon)
+const GAX_MAT = [["PU", "PU"], ["NBR", "NBR / borracha"], ["VITON", "Viton (FKM) · mesmo padrão do NBR"], ["PTFE PURO", "PTFE puro (Teflon)"], ["PTFE+BR", "PTFE+BR (mesmas ferram. do PTFE puro)"], ["PTFE+GR", "PTFE+GR (grafite · mesmas ferram. do PTFE puro)"], ["PTFE+FV", "PTFE+FV (Teflon + fibra de vidro · mesmas ferram. do PTFE puro)"], ["PTFE+T46", "PTFE+T46 (T-46 · mesmas ferram. do PTFE puro)"], ["PTFE+MOL", "PTFE+MOL (molibdênio · mesmas ferram. do PTFE puro)"], ["PEKK", "PEKK (mesmas ferram. do PTFE+BR)"], ["UHMW", "UHMW (PE de ultra alto peso molecular · mesmas ferram. e regras do PTFE puro)"]];   // valor = texto da linha ;MATERIAL (PTFE: isTeflon)
 // material salvo antes como texto livre (ex.: "TEFLON", "nbr") → opção da lista; vazio/desconhecido = PU
-function matFromText(v){ const m = String(v || "").toUpperCase().trim(); return /UHMW/.test(m) ? "UHMW" : /VITON|FKM/.test(m) ? "VITON" : /NBR|BORRACHA/.test(m) ? "NBR" : /T-?46/.test(m) ? "PTFE+T46" : /\+\s*MOL/.test(m) ? "PTFE+MOL" : /\+\s*BR/.test(m) ? "PTFE+BR" : /\+\s*GR/.test(m) ? "PTFE+GR" : /\+\s*FV|VIDRO/.test(m) ? "PTFE+FV" : /PTFE|TEFLON/.test(m) ? "PTFE PURO" : "PU"; }
+function matFromText(v){ const m = String(v || "").toUpperCase().trim(); return /PEKK/.test(m) ? "PEKK" : /UHMW/.test(m) ? "UHMW" : /VITON|FKM/.test(m) ? "VITON" : /NBR|BORRACHA/.test(m) ? "NBR" : /T-?46/.test(m) ? "PTFE+T46" : /\+\s*MOL/.test(m) ? "PTFE+MOL" : /\+\s*BR/.test(m) ? "PTFE+BR" : /\+\s*GR/.test(m) ? "PTFE+GR" : /\+\s*FV|VIDRO/.test(m) ? "PTFE+FV" : /PTFE|TEFLON/.test(m) ? "PTFE PURO" : "PU"; }
 function fieldHTML([k, label, def], wide){
   if (k === "ordIE") return `<label>${label}<select data-k="ordIE" class="orient" style="width:100%"><option value=""${!["E","I"].includes(def) ? " selected" : ""}>Automático · sobremetal &lt; ${fmtN(ORD_SOBRA, 0)} mm no Ø: esse lado primeiro</option><option value="E"${def === "E" ? " selected" : ""}>Externo primeiro, depois o interno</option><option value="I"${def === "I" ? " selected" : ""}>Interno primeiro, depois o externo</option></select></label>`;
   if (k === "aloj") return `<label>${label}<select data-k="aloj" class="orient" style="width:100%"><option value="N"${def !== "S" ? " selected" : ""}>Não · medidas da peça</option><option value="S"${def === "S" ? " selected" : ""}>${S15_TYPES.includes($("genType").value) ? "Sim · altura menor como o Fast Seal (8,5 → 8,19)" : ALOJ_RASP[$("genType").value] ? "Sim · altura menor −4 % (0,3 a 1 mm)" : "Sim · altura −10 % (máx. 1 mm até 20; máx. 2 mm acima)"}</option></select></label>`;
@@ -2841,7 +2841,7 @@ function generateCore(fromInput){
   } else if (p.bedD16){ p.bed = p.bedOrig; delete p.bedD16; }
   // v5.92.0 (usuário 20-21/11/2026): PTFE (puro, +BR, +GR, +FV) com secção de 1 a 3 mm corta com a FACA T5D5 F0.22, não com o
   // bedame T8D8 (as linhas do corte trocam a ferramenta e o avanço; o resto do programa não muda)
-  const tefFaca = !d16 && !variasSemFaca(type, p) && (isTeflon(p) || ["PTFE", "PTFEBR", "PTFEGR", "PTFEFV", "PTFET46", "PTFEMOL"].includes(p.matA)) && secCorte >= 1 - 1e-9 && secCorte <= 3 + 1e-9
+  const tefFaca = !d16 && !variasSemFaca(type, p) && (isTeflon(p) || ["PTFE", "PTFEBR", "PTFEGR", "PTFEFV", "PTFET46", "PTFEMOL", "PEKK"].includes(p.matA)) && secCorte >= 1 - 1e-9 && secCorte <= 3 + 1e-9
     && lines.some(l => /^\s*T8D8\b/.test(String(l)));
   if (tefFaca){
     let cut = false;
@@ -3045,7 +3045,7 @@ function intToolBlocks(lines, cand, g91){
 function intToolByMin(g, p, lines, type){
   const typed = String(p.tInt || "").trim().toUpperCase(), auto = !typed || (type === "iso" && typed === "T4D4");
   if (!auto) return { lines, txt: "" };
-  const ptfe = isTeflon(p) || ["PTFE", "PTFEBR", "PTFEGR", "PTFEFV", "PTFET46", "PTFEMOL", "POM", "NYLON", "UHMW"].includes(p.matA);
+  const ptfe = isTeflon(p) || ["PTFE", "PTFEBR", "PTFEGR", "PTFEFV", "PTFET46", "PTFEMOL", "PEKK", "POM", "NYLON", "UHMW"].includes(p.matA);
   // v5.92.0: NBR e Viton seguem a coluna do PTFE (usuário 21/11/2026)
   const outro = ptfe || isBorracha(p.mat) || ["NBR", "VITON"].includes(p.matA);
   const want = b => PU_INT_TOOLS.includes(b.tool) ? puIntTool(b.min, b.reto) : outro ? outIntTool(b.min, b.reto) : b.tool;
@@ -3155,7 +3155,7 @@ function roughLevels(from, finish, dir){   // dir +1 = externo (desce), -1 = int
 // passes retos em G90 até zEnd; termina onde estava (xBack, Z zAp) para o G91 seguinte continuar valendo
 // v5.9.0 (usuário 10/11/2026): Teflon (PTFE puro e PTFE+BR) — bucha bem próxima da medida: externo e interno num passe só (o de acabamento)
 const arrPU = p => (p.matA || "PU") === "PU";
-const arrTeflon = p => p.matA === "PTFE" || p.matA === "PTFEBR" || p.matA === "PTFEGR" || p.matA === "PTFEFV" || p.matA === "PTFET46" || p.matA === "PTFEMOL";
+const arrTeflon = p => p.matA === "PTFE" || p.matA === "PTFEBR" || p.matA === "PTFEGR" || p.matA === "PTFEFV" || p.matA === "PTFET46" || p.matA === "PTFEMOL" || p.matA === "PEKK";
 // 5.119.0 (usuário 01/12/2026: "os itens em teflon que fazem em apenas um passe alterar para as vezes que for digitado material"):
 // Teflon saindo de bucha deixou de ser sempre passe único: desbasta pela bucha digitada, como os outros materiais (roughLevels:
 // menos de 5 no Ø = passe único; senão passes de no máx. 8 no Ø até 2 do acabamento). Bucha automática (Ø − 2 / Ø + 2) segue 1 passe.
@@ -3199,7 +3199,7 @@ function arrRough(p, mode, zEnd, xBack, feed, dzAcima){
 // bucha da arruela: digitada, ou (PU) a mais leve da lista que serve — tubo antes de tarugo; NBR / Viton: tabela ROT (5.129.0); outros: só digitada
 // v5.9.4 (usuário 10/11): Teflon (PTFE puro e PTFE+BR) sugere bucha com 2 mm de sobremetal nos 2 diâmetros: Ø int − 2 × Ø ext + 2
 function arrBuchaAuto(p){
-  if (p.matA === "PTFE" || p.matA === "PTFEBR" || p.matA === "PTFEGR" || p.matA === "PTFEFV" || p.matA === "PTFET46" || p.matA === "PTFEMOL") return (p.dint > 2 && p.dext > p.dint) ? [+(p.dint - 2).toFixed(3), +(p.dext + 2).toFixed(3)] : null;
+  if (p.matA === "PTFE" || p.matA === "PTFEBR" || p.matA === "PTFEGR" || p.matA === "PTFEFV" || p.matA === "PTFET46" || p.matA === "PTFEMOL" || p.matA === "PEKK") return (p.dint > 2 && p.dext > p.dint) ? [+(p.dint - 2).toFixed(3), +(p.dext + 2).toFixed(3)] : null;
   const bm = buchaMatDe(p.matA);   // v5.129.0: NBR / Viton = tabela ROT
   if ((p.matA || "PU") !== "PU" && !bm) return null;
   const fit = buchasList(bm).filter(([a, b]) => a <= p.dint - BUCHA_FOLGA + 1e-9 && b >= p.dext + BUCHA_FOLGA - 1e-9);
@@ -3373,13 +3373,13 @@ function buchaOf(p){
   if (a) return { bi: ok(p.bi) ? p.bi : a[0], bo: ok(p.bo) ? p.bo : a[1], txt: gen15(ok(p.bi) ? p.bi : a[0]) + "X" + gen15(ok(p.bo) ? p.bo : a[1]), auto: true };
   return { bi: p.dint, bo: p.dext, txt: "----", auto: false };
 }
-const ARR_MAT = { PU: ["PU", "T7D7", "T4D4", "", true], NBR: ["NBR / borracha", "T7D7", "T4D4", "", true], VITON: ["Viton (FKM)", "T7D7", "T4D4", "", true], PTFE: ["PTFE puro (Teflon)", "T7D7", "T4D4", "", true], PTFEBR: ["PTFE+BR (mesmas ferram. do PTFE puro)", "T7D7", "T4D4", "", true], PTFEGR: ["PTFE+GR (grafite · mesmas ferram. do PTFE puro)", "T7D7", "T4D4", "", true], PTFEFV: ["PTFE+FV (Teflon + fibra de vidro · mesmas ferram. do PTFE puro)", "T7D7", "T4D4", "", true], PTFET46: ["PTFE+T46 (T-46 · mesmas ferram. do PTFE puro)", "T7D7", "T4D4", "", true], PTFEMOL: ["PTFE+MOL (molibdênio · mesmas ferram. do PTFE puro)", "T7D7", "T4D4", "", true], POM: ["POM (poliacetal)", "T7D7", "T4D4", "", true],
+const ARR_MAT = { PU: ["PU", "T7D7", "T4D4", "", true], NBR: ["NBR / borracha", "T7D7", "T4D4", "", true], VITON: ["Viton (FKM)", "T7D7", "T4D4", "", true], PTFE: ["PTFE puro (Teflon)", "T7D7", "T4D4", "", true], PTFEBR: ["PTFE+BR (mesmas ferram. do PTFE puro)", "T7D7", "T4D4", "", true], PTFEGR: ["PTFE+GR (grafite · mesmas ferram. do PTFE puro)", "T7D7", "T4D4", "", true], PTFEFV: ["PTFE+FV (Teflon + fibra de vidro · mesmas ferram. do PTFE puro)", "T7D7", "T4D4", "", true], PTFET46: ["PTFE+T46 (T-46 · mesmas ferram. do PTFE puro)", "T7D7", "T4D4", "", true], PTFEMOL: ["PTFE+MOL (molibdênio · mesmas ferram. do PTFE puro)", "T7D7", "T4D4", "", true], PEKK: ["PEKK (mesmas ferram. do PTFE+BR)", "T7D7", "T4D4", "", true], POM: ["POM (poliacetal)", "T7D7", "T4D4", "", true],
                   NYLON: ["Nylon / PEAD", "T7D7", "T4D4", "", true], UHMW: ["UHMW (PE de ultra alto peso molecular · mesmas ferram. do PEAD)", "T7D7", "T4D4", "", true], CELERON: ["Celeron (T2D54 · T2D64 · T6D16)", "T2D54", "T2D64", "T6D16", true] };
 // v5.21.18 (usuário 12/11/2026): PTFE puro, PTFE+BR, POM e PEAD — a T4D4 faz no mínimo Ø14; abaixo de Ø14 o interno é a T2D14
 const T4D4_MIN = 15;   // v5.92.0 (usuário 20/11/2026): a D4 faz a partir de Ø15 (era 14)
 function applyArrMat(L, p){
   let [lab, e, i, c, comp] = ARR_MAT[p.matA] || ARR_MAT.PU;
-  if (["PTFE", "PTFEBR", "PTFEGR", "PTFEFV", "PTFET46", "PTFEMOL", "POM", "NYLON", "UHMW"].includes(p.matA) && Number(p.dint) < T4D4_MIN) i = "T2D14";   // v5.21.18
+  if (["PTFE", "PTFEBR", "PTFEGR", "PTFEFV", "PTFET46", "PTFEMOL", "PEKK", "POM", "NYLON", "UHMW"].includes(p.matA) && Number(p.dint) < T4D4_MIN) i = "T2D14";   // v5.21.18
   let out = L.map(s => {
     if (p.matA === "CELERON" && /^;T\d+D\d+ \((EXTERNO|INTERNO|BEDAME|CORTE)\)/.test(s)) return ";" + ({EXTERNO: e, INTERNO: i}[s.match(/\((\w+)\)/)[1]] || c) + " " + s.match(/\(\w+\)/)[0];
     s = s.replace(/\bT7D7\b/g, e).replace(/\bT4D4\b/g, i);
@@ -3562,7 +3562,7 @@ for (const k of ["psa108", "semch"]){
 // PU: externo T2D2, interno T4D14 (< 11) / T1D45 (11 a 40) / T2D12 (> 40), corte T5D5 F0.22 · NBR/Viton: T7D7 / T4D4 / T5D5 ·
 // PTFE, +BR, +GR: T7D7 / T4D4 (T2D14 < 14) / bedame T8D8. POM, PEAD e Celeron: como nas arruelas. Ferramenta trocada à mão
 // nos parâmetros (diferente do padrão T7D7 / T4D4 / T8D8) continua valendo.
-const DP_GAX_MAT = { PU: "PU", NBR: "NBR", VITON: "VITON", PTFE: "PTFE PURO", PTFEBR: "PTFE+BR", PTFEGR: "PTFE+GR", PTFEFV: "PTFE+FV", PTFET46: "PTFE+T46", PTFEMOL: "PTFE+MOL" };
+const DP_GAX_MAT = { PU: "PU", NBR: "NBR", VITON: "VITON", PTFE: "PTFE PURO", PTFEBR: "PTFE+BR", PTFEGR: "PTFE+GR", PTFEFV: "PTFE+FV", PTFET46: "PTFE+T46", PTFEMOL: "PTFE+MOL", PEKK: "PEKK" };
 function dpGaxTools(p, type = "iso"){
   const mat = DP_GAX_MAT[p.matA || "PU"]; if (!mat) return p;
   const T = fscTools({ mat, dint: p.dint }, "T2D2", p.dint < 11 ? "T4D14" : p.dint < 40 ? "T1D45" : "T2D12"), q = Object.assign({}, p);
@@ -6014,7 +6014,7 @@ function buchasAll(){ let x = [], h = []; try { x = JSON.parse(localStorage.getI
 // escolha: entre as buchas que servem (Ø int ≤ lábio int. − 1 e Ø ext ≥ lábio ext. + 1), a de menor área da secção (mais leve/barata); empate = parede mais fina
 // v5.20.0 (usuário 11/11/2026): Teflon (PTFE puro e PTFE+BR) em QUALQUER perfil → bucha sugerida com 2 mm de sobremetal
 // no interno e no externo, a partir dos Ø extremos da peça: Ø int − 2 × Ø ext + 2 (como já era nas arruelas desde a 5.9.4)
-function teflonBucha(p, dMin, dMax){ const tf = isTeflon(p) || p.matA === "PTFE" || p.matA === "PTFEBR" || p.matA === "PTFEGR" || p.matA === "PTFEFV" || p.matA === "PTFET46" || p.matA === "PTFEMOL"; return tf && dMax > dMin && dMin > 2 ? [+(dMin - 2).toFixed(3), +(dMax + 2).toFixed(3)] : null; }
+function teflonBucha(p, dMin, dMax){ const tf = isTeflon(p) || p.matA === "PTFE" || p.matA === "PTFEBR" || p.matA === "PTFEGR" || p.matA === "PTFEFV" || p.matA === "PTFET46" || p.matA === "PTFEMOL" || p.matA === "PEKK"; return tf && dMax > dMin && dMin > 2 ? [+(dMin - 2).toFixed(3), +(dMax + 2).toFixed(3)] : null; }
 // v5.130.0 (usuário 03/12/2026): NBR / Viton = MESMA regra do PU, na tabela ROT: a mais barata (R$/mm) que serve com 1 mm de folga;
 // nenhuma ROT serve → null (tubo sob medida + aviso "nenhuma bucha da lista serve", como no PU) — não cai mais na lista do PU.
 // Perfil novo: escolher a bucha sempre por buchaPick / buchaOf (o material da peça já decide a tabela pelo BUCHA_MAT).
@@ -6245,7 +6245,7 @@ function roughPasses(path, stock, mode, feed, apRad, allowRad, rn, above){
 }
 // Ferramentas por material (usuário 06/11/2026): TEFLON / PTFE puro → face T3D3, externo T7D7, interno T4D4, corte T8D8
 // (corte F0.100 e G92 = 15 + H + 1,25, como nos programas PSR 102 em PTFE 020537/020765/021029). PU e demais: T2D2 / T1D45-T2D12 / T5D5.
-function isTeflon(p){ const m = String(p.mat || "").toUpperCase().trim(); return /TEFLON|^UHMW/.test(m) || /^(PTFE\s*\+\s*)?T-?46$/.test(m) || /^PTFE\s*(PURO|\+\s*BR(ONZE)?|\+\s*GR(AFITE)?|\+\s*FV|\+\s*MOL\w*)?$/.test(m); }   // v5.126.0: PTFE+MOL (molibdênio) também   // v5.98.4: PTFE+T46 (T-46) também   // PTFE+GR (grafite) também (usuário 17/11/2026)   // PTFE+BR usa as mesmas do PTFE puro (usuário 07/11/2026)
+function isTeflon(p){ const m = String(p.mat || "").toUpperCase().trim(); return /TEFLON|^UHMW|^PEKK$/.test(m) || /^(PTFE\s*\+\s*)?T-?46$/.test(m) || /^PTFE\s*(PURO|\+\s*BR(ONZE)?|\+\s*GR(AFITE)?|\+\s*FV|\+\s*MOL\w*)?$/.test(m); }   // v5.126.0: PTFE+MOL (molibdênio) também   // v5.98.4: PTFE+T46 (T-46) também   // PTFE+GR (grafite) também (usuário 17/11/2026)   // PTFE+BR usa as mesmas do PTFE puro (usuário 07/11/2026)
 // PU (usuário 09/11/2026, todos os perfis): sobremetal externo > 10 no Ø (bucha ext − Ø ext) → passes acima do Ø ext vão 1 mm a mais em Z (sem mudar o G92)
 function isPU(mat){ return !isTeflon({ mat }) && /\bPU\b/i.test(String(mat || "PU")); }
 // v5.89.0 (usuário 20/11/2026): sobremetal externo > 15 no Ø → esses passes vão 2 mm a mais em Z (o suporte da faca não pega no material que sobra)
@@ -8152,7 +8152,7 @@ function progTolAsk(q, rank, done, std){
     <b style="font-size:17px">Desenho do programa</b>
     <label style="display:flex;flex-direction:column;gap:4px;font-weight:600">Material da peça (vai no desenho)
       <input id="ptMat" list="ptMatL" value="${esc(progMatGuess())}" placeholder="ex.: PU, NBR, PTFE…" style="padding:8px 10px;border:1px solid #bbb;border-radius:8px;font:15px Segoe UI,Arial;font-weight:400">
-      <datalist id="ptMatL">${["PU","PU 95 SHORE A","NBR","VITON","PTFE","PTFE + BRONZE","PTFE + FIBRA DE VIDRO","PTFE + GRAFITE","PTFE + MOL","POM","NYLON","PEAD","UHMW","CELERON"].map(m => `<option value="${m}">`).join("")}</datalist></label>
+      <datalist id="ptMatL">${["PU","PU 95 SHORE A","NBR","VITON","PTFE","PTFE + BRONZE","PTFE + FIBRA DE VIDRO","PTFE + GRAFITE","PTFE + MOL","PEKK","POM","NYLON","PEAD","UHMW","CELERON"].map(m => `<option value="${m}">`).join("")}</datalist></label>
     <b style="font-size:15px;margin-top:4px">Tolerâncias</b>
     <span>Perfil mais parecido com o programa: <b>${esc(top[0] ? top[0].name : "—")}</b>${top[0] ? ` (${pc(top[0].sc)} igual no formato)` : ""}. Usar as tolerâncias de:</span>
     <select id="ptSel" style="padding:8px;border:1px solid #bbb;border-radius:8px;font:15px Segoe UI,Arial">${top.map((it, i) => `<option value="${i}">${esc(it.name)} — ${pc(it.sc)}</option>`).join("")}<option value="-1">Sem tolerância</option></select>

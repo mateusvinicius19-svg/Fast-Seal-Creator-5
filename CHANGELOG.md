@@ -6,6 +6,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.133.0 — Opção para ocultar os perfis que ainda não fazemos (03/12/2026)
+- Usuário: "coloca uma opção para poder ocultar os perfis que ainda não fazemos". Caixa "Ocultar perfis que ainda não fazemos" na tela inicial (ao lado de Perfis) e na janela "Escolha o perfil": marcada, somem os cartões do catálogo sem gerador (apagados); ficam só os perfis com gerador. A escolha fica guardada neste computador e vale nas duas telas. Nenhum programa mudou.
+
 ## 5.132.0 — Perfil novo PSE 104 R: PSE 102 R + O-ring do PSE 103 (03/12/2026)
 - Usuário: "faz agora o PSE 104 R, vai tomar como padrão a PSE 102 R e a PSE 103, é um conjunto das duas". Fast Seal PS07A (desenhos em DESENHOS\PSE 104 R).
 - Gaxeta, lábios, recuo do lábio externo, degrau atrás e ANEL DE APOIO (peça A = número + A, POM padrão) com as regras do PSE 102 R; canal = alojamento de O-ring do PSE 103 (O-ring no Ø médio, secção automática = a maior até 0,57 × secção, campos de O-ring como no PSE 103), feito com a ferramenta de perfil (T4D62 para 3,53).

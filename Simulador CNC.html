@@ -3630,7 +3630,10 @@ function arrPuTools(L, p, semFaca){
 }
 for (const k of ["psa108", "semch"]){
   const b = GEN[k].build;
-  GEN[k].build = function(p){ const L = b.call(this, p); return k === "psa108" && p.soPSA108 === false ? L : arrPuTools(L, p, k === "psa108" && psa108Varias(p)); };
+  GEN[k].build = function(p){ const L = b.call(this, p); if (k === "psa108" && p.soPSA108 === false) return L;
+    // 5.148.0 (usuário 03/12/2026): PSA 108 com as ferramentas de PU — 1º afastamento depois do N10 em Z100 (como o SEM CHANFRO, 5.147.0)
+    if (k === "psa108" && !p.semPerda108 && (p.matA || "PU") === "PU"){ const i = L.findIndex(s => String(s).trim() === "N10"); if (i >= 0 && /^G0 Z[\d.]+$/.test(String(L[i + 1]).trim())) L[i + 1] = "G0 Z100"; }
+    return arrPuTools(L, p, k === "psa108" && psa108Varias(p)); };
 }
 // v5.75.0 (usuário 19/11/2026): PSE 108 (DP) com MATERIAL em lista (mesma lista e ferramentas das arruelas: linha ;MATERIAL,
 // Celeron T2D54/T2D64/T6D16, T2D14 abaixo de Ø14). Só no DP — a Arruela ISO (mesmo GEN.iso) continua igual, sem material.
@@ -3697,7 +3700,7 @@ GEN.psa108f = { name: "PSA 108 SEM PERDA (corte com a faca T5D5)",
   main: nJuntoN0(GEN.psa108.main.filter(f => f[0] !== "bed")),
   params: GEN.psa108.params.filter(f => f[0] !== "sobrep").map(f => f[0] === "fCor" ? ["fCor", "Avanço do corte com a faca F", 0.2] : f[0] === "g92" ? ["g92", "Valor do G92 Z (intervalo; corte com a faca)", 0.4] : f),   // 5.107.1: intervalo 0,4
   build(p){
-    p.bed = 0; p.sobrep = 0;
+    p.bed = 0; p.sobrep = 0; p.semPerda108 = true;   // 5.148.0: o Z100 do PU é só do PSA 108
     const L = GEN.psa108.build(p).map(l => String(l));
     let cut = false;
     return L.map(l => { const t = l.trim();

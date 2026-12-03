@@ -6,6 +6,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.148.0 — PSA 108 em PU: primeiro afastamento em Z100 (03/12/2026)
+- Usuário: "faz essa mesma alteração nessa aqui, mas só quando as ferramentas forem para PU". PSA 108 com material PU (ferramentas T2D2 / T1D45-T2D12 / T5D5): a linha logo depois do N10 sai G0 Z100 (era G0 Z50), como o Ciclo SEM CHANFRO (5.147.0). PSA 108 em outros materiais, PSA 108 SEM PERDA e os demais perfis seguem iguais (teste de todos os perfis: só o psa108 mudou).
+
 ## 5.147.0 — Ciclo SEM CHANFRO: primeiro afastamento em Z100 (03/12/2026)
 - Usuário: "alterar esse primeiro afastamento de G0 Z50 para G0 Z100 abaixo do N10". Ciclo arruelas várias peças SEM CHANFRO: a linha logo depois do N10 sai G0 Z100 (era G0 Z50). Os outros afastamentos e perfis seguem iguais (teste de todos os perfis: só o semch mudou).
 

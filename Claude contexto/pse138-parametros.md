@@ -1,0 +1,42 @@
+# PSE 138 — parâmetros (base FSC PS20A)
+
+PSE 138 = FSC **PS20A** (VEDANTES → Piston → Square ring activated). Cada item tem 2 programas: o número e o número + A.
+- **PS20A-1** = anel de PTFE no Ø externo (igual ao anel do PSE 108).
+- **PS20A-2** = arruela retangular de NBR/PU por dentro (no lugar do O-ring).
+
+## Programas (cópia local dos .PIT, 114 programas; só 2023 em diante — os de 2021 são manuais)
+| | Anel PTFE | Arruela NBR/PU |
+|---|---|---|
+| Ferramentas | T7D7 face/externo, T4D4 interno, T8D8 bedame | T3D3 face, T2D2 externo, T2D12 interno (T1D45 Ø pequeno), T5D5 faca |
+
+Exemplo 045731 / 045731A, alojamento 75/90/7,5: PTFE 84,64/90,527 altura 7,2; NBR 73,81/83,966 altura 6,073 —
+**igual ao padrão do Mastor** (aba V), então as regras abaixo valem para o gerador.
+
+## Regras do Mastor FSC PS20A (aba V, 03/12/2026, 21 medidas; erro máx. 0,02 = arredondamento da tela)
+Entradas: I = Ø fundo do alojamento (d), O = Ø cilindro (D), H = largura do alojamento. s = (O − I)/2.
+Limites do Mastor: O ≥ I + 4 (s ≥ 2), O − I ≥ 1,3·H, H ≤ 20. Padrão do perfil: 118/140/11.
+
+**Anel PTFE (PS20A-1)** — variáveis OC1, IC1, HC1, CHO1/CHO2 (chanfros externos, 45°)
+- OC1 = O + 0,00375·O + c, c = 0,1875 (O < 300) · 0,135 (300 ≤ O < 315) · 0,05 (O ≥ 315)
+- secção = 0,3925·s, no máximo 6,965 (s > 17,75) → IC1 = OC1 − 2·secção
+- HC1 = H − folga, folga = 0,25 (H < 6,25) · 0,04·H (6,25 ≤ H ≤ 13) · 0,5 (H > 13)
+- chanfro CHO (dois lados iguais): 0,25 (H ≤ 4) · 0,45 (4,5 ≤ H ≤ 9,2) · 0,90 (H ≥ 9,5)
+
+**Arruela NBR/PU (PS20A-2)** — variáveis IC11, OC11, HC11, CHI11/CHI12 (chanfros internos, 45°)
+- IC11 = I − g(I) + 0,05·s, g(I) por tabela (interpolar):
+  20 0,71 · 30 0,895 · 50 1,215 · 75 1,565 · 100 1,875 · 150 2,415 · 200 2,865 · 250 3,265 · 300 3,605 · 400 4,185 · 500 4,635
+  (I = 10 com s 7,5 sai fora da curva: IC11 8,88, secção 5,575 — Ø < 20 não calibrado)
+- secção = 0,648·s + 0,22 → OC11 = IC11 + 2·secção (vale até s 15; s 20/25 o Mastor aumenta a secção: 14,11 / 19,44)
+- HC11 por tabela de H (interpolar), H ≥ 15 → 0,854·H:
+  3 2,39 · 4 3,19 · 4,5 3,59 · 5 4,00 · 6 4,82 · 7 5,65 · 7,5 6,07 · 8 6,50 · 9 7,36 · 9,2 7,53 · 9,5 7,80 · 10 8,23 ·
+  11 9,12 · 12 10,02 · 13 10,94 · 14 11,87 · 15 12,81 · 16 13,66 · 17 14,52 · 18 15,37 · 20 17,08
+  (não depende de s nem de I)
+- chanfro CHI (dois lados iguais) pela secção da arruela: 0,35 (s ≤ 6) · 0,40 (s 6,5–7,5) · 0,50 (s 8–8,5) ·
+  0,60 (s 9–9,5) · 0,75 (s ≥ 9,75)
+
+## Tolerâncias no desenho do Mastor
+- Alturas: ±0,2 (H 11) / ±0,1 (H 3).
+- OC1: +0,4 / −0,3 (aprox., leitura pequena na tela). IC11: tolerância maior, negativa (ainda não lida com precisão).
+
+## Conferência
+Script de conferência das regras contra os 21 pontos: ver histórico desta sessão (PowerShell, `Interp` + tabelas acima).

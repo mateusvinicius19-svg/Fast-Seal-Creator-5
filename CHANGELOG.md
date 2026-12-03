@@ -6,6 +6,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.141.3 — PSE 101: canal um pouco mais fundo (03/12/2026)
+- Usuário: "Sim, no PSE 101" (o canal mais fundo da 5.141.2 também no PSE 101). Canal 0,6 × secção (PSE 105: 0,5), como nos programas PS01P, que já saíam mais fundos. Ex.: 100×120×12 → fundo do canal em Z −6,0 (105: Z −5,0), raio do fundo 0,75.
+- Teste: 44 perfis geraram programa; só o PSE 101 mudou.
+
 ## 5.141.2 — PSH 101: canal um pouco mais fundo (03/12/2026)
 - Usuário: "aumenta um pouco a profundidade do canal na 101". Canal do PSH 101 20 % mais fundo que o do PSH 105 (0,6 × secção em vez de 0,5; com altura < secção, 0,6 × altura). Ex.: 100×120×12 → fundo do canal em Z −5,0 (105: Z −4,0); o raio do fundo se ajusta sozinho (0,75) para a abertura ficar entre 40° e 50°. Campo "profundidade do canal" digitado continua valendo. Só o PSH 101 (o PSE 101 não mudou).
 - Teste: 44 perfis geraram programa; só o PSH 101 mudou.

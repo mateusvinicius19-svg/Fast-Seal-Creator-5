@@ -6,6 +6,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.141.0 — Perfis novos PSH 101 e PSE 101 (para aprovar) (03/12/2026)
+- Usuário: "gera o psh 101 e o pse 101 para eu poder aprovar vou testar e ver como fica".
+- Regras tiradas dos programas do Fast Seal (cópia local dos .PIT): o PSH 101 sai do RS01P, a mesma base do PSH 105 (241 programas RS01P × 429 PSH105-P — canal, lábios e apertos iguais ao nosso PSH 105 dentro de 0,1 mm). Diferença: 60 % dos RS01P têm a **face plana** (sem recuo do lábio interno) → PSH 101 = PSH 105 com recuo 0 (o campo continua para digitar).
+- PSE 101 = Fast Seal PS01P (15 programas): igual ao PSE 105 (lábio externo recuado), com **folga externa 0,5** (mediana dos programas; o 105 usa 0,7).
+- Conferido: PSH 101 76,2×88,9×7,94 sai com o externo igual ao RS01P 026250 e o canal na mesma profundidade (3,17); PSE 101 113×125×14 com a folga externa 0,5 do PS01P 026258.
+- Os dois entram na janela "Escolha o perfil" (saem da lista "sem gerador ainda" do catálogo). Teste: 44 perfis geraram programa; só os 2 novos mudaram.
+
 ## 5.140.0 — PSR 118: cota até a ponta do lábio, secção do outro lado, tolerâncias do PSH 129 (03/12/2026)
 - Usuário: "está errada a cota, quero do interno até a ponta do lábio e joga a cota da secção total para o outro lado". A cota da 5.139.0 (lábio → Ø ext.) saiu; no lugar, cota do furo até a ponta do lábio (D + convite) com +0,1 / −0,05. A secção total foi para o lado do corpo (esquerda); à direita ficam D e a cota até a ponta.
 - Usuário: "nos diâmetros interno e altura a tolerância é a mesma do PSH 129": Ø interno 0 / −(0,2…0,8 pelo Ø, como o PSH 129) e altura 0 / −0,1 (campo vazio = padrão). Nenhum programa mudou.

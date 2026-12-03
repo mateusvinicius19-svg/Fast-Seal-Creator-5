@@ -1818,7 +1818,17 @@ GEN.psr101 = { name: "PSR 101",
     // ---- interno ----
     L.push(...sec("INSIDE"), "G0 Z70", TL.int, ";", ";");
     const pin = tipPath(extendStart(dd(g.inner.filter((q, k) => k !== 4)), 0.8), r, "left", [-r, r]);
-    if (tI > 0) L.push(...roughPasses(pin, tI, "id", "0.150", Number(p.apR), Number(p.alR), r));
+    if (!(tI > 0)){
+      // 5.146.0 (usuário 03/12/2026, 46660 do tarugo Ø35 saiu sem desbaste no interno): tarugo = mesma regra do PSR 102 / gaxetas —
+      // passes retos, 1º a Ø13 (ou Ø int − 1,5), depois +8 no Ø até ~2 abaixo do acabamento, cada um até o Z final, recuo X −1,5
+      const xmin = Math.min(...pin.map(q => 2 * q.p[1])), tgt = Math.round((xmin - 2) * 2) / 2, zc = Math.floor(pin[pin.length - 1].p[0] * 10) / 10;
+      let x = Math.min(13, Math.floor((g.d - 1.5) * 2) / 2), first = true;
+      if (x > 0 && tgt > 0) for (let gq = 0;; gq++){ loopGuard(gq, "furo no tarugo");
+        const xp = Math.min(x, tgt);
+        L.push(`G0 X${gen15(xp)} Z3`, `G1 Z${gen15(zc)}` + (first ? " F0.150" : ""), `G1 X${gen15(xp - 1.5)}`, "G0 Z3"); first = false;
+        if (xp >= tgt) break; x = xp + (tgt - xp) / Math.ceil((tgt - xp) / 8 - 1e-9);
+      }
+    } else L.push(...roughPasses(pin, tI, "id", "0.150", Number(p.apR), Number(p.alR), r));
     L.push(";( FINISH )", `G0 X${f3(2 * pin[0].p[1])} Z3.000`, `G1 X${f3(2 * pin[0].p[1])} Z${f3(pin[0].p[0])}`, ...tipLines(pin, r, "0.150"));
     const li = pin[pin.length - 1].p, xr = Math.max(0, g.d - g.ap - 2); L.push(`G0 X${f3(xr)} Z${f3(li[0] + 0.2)}`, `G0 X${f3(xr)} Z5.000`, "");
     // ---- corte (como nos PSR101-P: até um pouco abaixo do furo de trás) ----

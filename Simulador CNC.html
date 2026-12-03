@@ -1460,7 +1460,7 @@ GEN.pse120 = { name: "PSE 120",
 // PSE 138 (usuário 03/12/2026, base Fast Seal PS20A): regras em pse138Geom — as duas peças com as medidas do alojamento
 GEN.pse138 = { name: "PSE 138",
   main: [["peca","Peça do conjunto","U"],["dint","Ø do fundo do alojamento d (mm)",75],["dext","Ø do cilindro D (mm)",90],["h","Largura do alojamento H (mm)",7.5],
-         ["rpt","Nº de repetições RPT (vazio = 0)",""],["mat","Material do anel de teflon (peça U)","PTFE"],["matR","Material do anel de borracha (peça A)","NBR"],
+         ["rpt","Nº de repetições RPT (vazio = 0)",""],["mat","Material do anel de teflon (peça U)","PTFEBR"],["matR","Material do anel de borracha (peça A)","NBR"],
          ["bi","Bucha Ø interno (vazio = automática)",""],["bo","Bucha Ø externo (vazio = automática)",""]],
   params: [["apR","Desbaste ext./int.: quanto tirar por passada (no raio, mm)",3],["alR","Acabamento ext./int.: sobremetal deixado (no raio, mm)",3],
            ["rn","Raio da ponta das ferramentas (mm)",0.4],["tInt","Ferramenta interna (vazio = pelo material e pelo Ø)",""],["S","Rotação S (vazio = tabela pelo Ø ext.)",""]],
@@ -1941,7 +1941,7 @@ function pse138Opts(p){
   return { g: Object.assign({}, G, k), o: { hdr: A ? "PSE138-A" : "PSE138", desc: A ? "PSE 138 - ANEL DE BORRACHA (A)" : "PSE 138 - ANEL DE TEFLON", c: k.c, cF: k.cF, zBI: k.zBI } };
 }
 // material da peça escolhida (anel = mat, PTFE padrão; arruela = matR, NBR padrão) no campo que o fscRingBuild / ringMatLabel leem
-function pse138Q(p){ return Object.assign({}, p, { matR: pse102rPiece(p) === "A" ? (p.matR || "NBR") : (p.mat || "PTFE") }); }
+function pse138Q(p){ return Object.assign({}, p, { matR: pse102rPiece(p) === "A" ? (p.matR || "NBR") : (p.mat || "PTFEBR") }); }
 function pse138DrawP(p){ return p.ringA ? p : ringDrawP(pse138Q(p)); }
 // ferramentas: PTFE e outros plásticos como o anel do PS20A-1 (T7D7 / T4D4 / bedame T8D8); PU e NBR pela regra das gaxetas
 // (face T3D3, corte só com a faca T5D5): PU externo T2D2, interno T4D14 / T1D45 / T2D12; NBR / Viton externo e interno do cadastro das arruelas
@@ -2292,7 +2292,7 @@ function buildForm(){
   { // 5.125.1 (usuário: "onde fica?"): O-ring (medida do anel, secção, Ø interno) à vista, junto das medidas, antes da ordem ext./int.; 5.125.3: Ø interno fica em Parâmetros fixos
     const ord = $("genMain").querySelector('[data-k="ordIE"]');
     for (const k of ["oSug", "oc"]){ const e = $("genParams").querySelector(`[data-k="${k}"]`); if (e && ord) ord.closest("label").before(e.closest("label")); } }
-  $("btnPreview").style.display = $("btnDraw").style.display = ["dual","pse127","psh131","iso","dhr","dpr","psh110","psh110t","psr101","psa108","psa108f","psa108c","psa109","psg101","psg103","psg104","semch","lip","pso","pse106","psh106","psh108","psh117","psh105","pse105","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr211","psr212","pse102r","pse120","psr102"].includes($("genType").value) ? "" : "none";
+  $("btnPreview").style.display = $("btnDraw").style.display = ["dual","pse127","psh131","iso","dhr","dpr","psh110","psh110t","psr101","psa108","psa108f","psa108c","psa109","psg101","psg103","psg104","semch","lip","pso","pse106","psh106","psh108","psh117","psh105","pse105","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr211","psr212","pse102r","pse120","pse138","psr102"].includes($("genType").value) ? "" : "none";
   state.orient = "portrait"; $("pvOrient").value = $("dwgOrient").value = "portrait";   // padrão: folha em pé (retrato) em todos os perfis
   generate();
   try { updateProfBtn(); } catch(e){}
@@ -4184,7 +4184,7 @@ function profThumb(type){
   let ring2 = null;
   if (type === "pse120") try { const g = pse120Geom(profDefaults("pse120")), H = g.H, a = g.s, b = g.D / 2;
     ring = [[0, a], [-g.w, a], [-g.w, b], [0, b]]; ring2 = [[-H + g.w, a], [-H, a], [-H, b], [-H + g.w, b]]; } catch(e){ ring = ring2 = null; }
-  // PSE 138 (usuário 03/12/2026: "a imagem precisa ter os dois"): anel de teflon (claro, por fora) + anel de borracha (escuro, por dentro),
+  // PSE 138 (usuário 03/12/2026: "a imagem precisa ter os dois"): anel de teflon (marrom = PTFE+BR, por fora) + anel de borracha (escuro, por dentro),
   // cada um com as medidas dele e centrado na largura do alojamento
   if (type === "pse138") try { const P = profDefaults("pse138"), H = Number(P.h), sh = (q, L) => ringProfile(pse138DrawP(Object.assign({}, P, { peca: q }))).map(([z, r]) => [z - (H - L) / 2, r]);
     const G = pse138Geom(P); pts = sh("A", G.nbr.Ls); ring = sh("U", G.ptfe.Ls); } catch(e){ ring = null; }
@@ -4197,7 +4197,7 @@ function profThumb(type){
   const dR = ring ? ring.map(([z, r], i) => `${i ? "L" : "M"}${(ox + (z1 - z) * s).toFixed(1)},${(oy + (r1 - r) * s).toFixed(1)}`).join("") + "Z" : "";
   const dR2 = ring2 ? ring2.map(([z, r], i) => `${i ? "L" : "M"}${(ox + (z1 - z) * s).toFixed(1)},${(oy + (r1 - r) * s).toFixed(1)}`).join("") + "Z" : "";
   return `<svg viewBox="0 0 ${W} ${Hh}" width="${W}" height="${Hh}"><path d="${d}" fill="${col}" stroke="${col === "#e2dfd8" ? "#8d8a83" : "#222"}" stroke-width="1"/>` +
-    (dR ? `<path d="${dR}" fill="#ecebe6" stroke="#222" stroke-width="1" stroke-linejoin="round"/>` : "") + (dR2 ? `<path d="${dR2}" fill="#ecebe6" stroke="#222" stroke-width="1" stroke-linejoin="round"/>` : "") + `</svg>`;
+    (dR ? `<path d="${dR}" fill="${type === "pse138" ? "#a0705e" : "#ecebe6"}" stroke="#222" stroke-width="1" stroke-linejoin="round"/>` : "") + (dR2 ? `<path d="${dR2}" fill="#ecebe6" stroke="#222" stroke-width="1" stroke-linejoin="round"/>` : "") + `</svg>`;
 }
 function profOptText(t){ if (t === "dp") return "PSE 108 (DP)"; const o = [...$("genType").options].find(o => o.value === t); return o ? o.textContent : (GEN[t] && GEN[t].name) || t; }
 // quadros da escolha pela imagem: só o código do perfil (ex.: "PSH 108"), sem a descrição entre parênteses (usuário 12/11/2026);

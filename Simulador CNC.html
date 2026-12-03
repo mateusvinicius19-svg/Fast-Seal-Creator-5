@@ -2725,6 +2725,8 @@ function generateCore(fromInput){
   }
   $("genMsg").textContent = (g.check(p) ? g.check(p) + " AVISE O RESPONSÁVEL antes de usar este programa." : `${g.name}: ${lines.length} linhas geradas.`) + (alojTxt ? " · " + alojTxt : "") + (toolTxt ? " · " + toolTxt : "");   // v5.48.1 (usuário): avisos pedem para avisar o responsável
   $("genMsg").style.color = g.check(p) ? "#a2231d" : ""; state.lastWarn = g.check(p) || "";   // v5.48.2: vai para a faixa do topo
+  if (PROF_TESTE.has(type)){ const a = "PERFIL EM TESTE — confira a primeira peça antes de produzir.";   // 5.134.0
+    $("genMsg").textContent = a + " " + $("genMsg").textContent; $("genMsg").style.color = "#a2231d"; state.lastWarn = state.lastWarn ? a + " " + state.lastWarn : a; }
   // v5.98.3 (usuário 24/11/2026: "PU e NBR para fazer de várias peças apenas o perfil SEM CHANFRO, os outros coloca um alerta"):
   // PU / NBR / Viton com 2+ peças por ciclo fora do Ciclo arruelas SEM CHANFRO → alerta (o programa sai, com bedame)
   if (ARR_FACA.includes(p.matA) && variasSemFaca(type, p)){
@@ -4183,6 +4185,10 @@ const PROF_GROUPS = [
   ["Estáticos", ["pso", "dual"]],   // DUAL SEAL na aba Estáticos (usuário 18/11/2026)
   ["Guias", ["psg101", "psg103", "psg104"]],
   ["Arruelas", ["psa108", "psa108f", "psa108c", "psa109", "iso", "ciclo", "semch"]]];
+// 5.134.0 (usuário 03/12/2026: "os perfis que acrescentamos hoje colocar como teste"): selo EM TESTE nos cartões e aviso ao gerar.
+// Quando o perfil for aprovado na máquina, é só tirar daqui.
+const PROF_TESTE = new Set(["pse138", "psh138", "pse104r"]);
+function profTesteTag(t){ return PROF_TESTE.has(t) ? `<b style="font:700 9.5px Segoe UI,Arial;color:#fff;background:#d97706;border-radius:4px;padding:1px 5px;letter-spacing:.3px">EM TESTE</b>` : ""; }
 // 5.127.0 (usuário 03/12/2026: "acrescenta essa lista de perfil ao nosso simulador" — catálogo PARTS-SEALS - LISTA DE PERFIS.pdf):
 // CATÁLOGO COMPLETO na janela "Escolha o perfil" e na tela inicial. Imagens do site parts-seals.com.br/produtos (melhores que as do
 // PDF), reduzidas a 224×160 webp. O perfil que já tem gerador continua com o botão de sempre; os outros aparecem apagados,
@@ -4309,7 +4315,7 @@ function openProfPicker(){
   m.innerHTML = `<div style="background:#fff;border-radius:12px;max-width:920px;width:100%;padding:18px 20px;box-shadow:0 10px 40px rgba(0,0,0,.35);color:#222">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px"><b style="font:700 17px Segoe UI,Arial">Escolha o perfil</b><span style="display:flex;align-items:center;gap:14px">${catOcultoBox("catHideM")}<button class="btn" id="profClose" type="button">Fechar</button></span></div>` +
     catGroups().map(([gname, list]) => `<div style="margin:14px 0 6px;font:700 13px Segoe UI,Arial;color:#b2221f;text-transform:uppercase;letter-spacing:.5px">${gname}</div><div style="display:flex;flex-wrap:wrap;gap:10px">` +
-      list.filter(t => GEN[t] || t === "dp").map(t => `<button type="button" data-prof="${t}" title="${esc(profOptText(t))}" style="border:2px solid ${t === cur ? "#b2221f" : "#d5d9de"};border-radius:10px;background:#f7f8fa;padding:6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;width:136px">${profThumb(t)}<span style="font:600 12px Segoe UI,Arial;color:#222;text-align:center;line-height:1.2">${esc(profCode(t))}</span></button>`).join("") + catCardsModal(gname) + `</div>`).join("") + `</div>`;
+      list.filter(t => GEN[t] || t === "dp").map(t => `<button type="button" data-prof="${t}" title="${esc(profOptText(t))}" style="border:2px solid ${t === cur ? "#b2221f" : "#d5d9de"};border-radius:10px;background:#f7f8fa;padding:6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;width:136px">${profThumb(t)}<span style="font:600 12px Segoe UI,Arial;color:#222;text-align:center;line-height:1.2">${esc(profCode(t))}</span>${profTesteTag(t)}</button>`).join("") + catCardsModal(gname) + `</div>`).join("") + `</div>`;
   $("profClose").onclick = () => m.remove();
   $("catHideM").onchange = e => { catOcultoSet(e.target.checked); openProfPicker(); };
   m.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => catInfo(b.dataset.cat));   // 5.127.0: catálogo sem gerador
@@ -4412,7 +4418,7 @@ function homeShow(){
     </div>
     <div class="hsec" style="display:flex;align-items:center;justify-content:space-between;gap:10px"><span>Perfis</span>${catOcultoBox("catHideH")}</div>` +
     catGroups().map(([gname, list]) => `<div class="hfam">${esc(gname)}</div><div class="hprofs">` +
-      list.filter(t => GEN[t] || t === "dp").map(t => `<button type="button" class="hprof" data-prof="${t}" title="${esc(profOptText(t))}">${profThumb(t)}<span>${esc((s => s.length > 16 ? s.replace(/\s*\(.*$/, "") : s)(profCode(t)))}</span></button>`).join("") + catCardsHome(gname) + `</div>`).join("") +
+      list.filter(t => GEN[t] || t === "dp").map(t => `<button type="button" class="hprof" data-prof="${t}" title="${esc(profOptText(t))}">${profThumb(t)}<span>${esc((s => s.length > 16 ? s.replace(/\s*\(.*$/, "") : s)(profCode(t)))}</span>${profTesteTag(t)}</button>`).join("") + catCardsHome(gname) + `</div>`).join("") +
     `</div>`;
   h.style.display = ""; homeClock();
   { const c = $("catHideH"); if (c) c.onchange = e => { catOcultoSet(e.target.checked); homeShow(); }; }

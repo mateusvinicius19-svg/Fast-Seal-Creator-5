@@ -1876,6 +1876,22 @@ function psr118Geom(p){
   }
   return { d, D, H, s, ri, rO, row, exato, B, C, Dl, R, cv, P, Lc, cIf, n, cE, cH, cB, Lb, Lbt, rL, rT, zf, rC, rE, zE, cX, za, quarter, zN, zT, outer, inner, bi, bo, sobMedida };
 }
+// 5.144.0 (usuário 03/12/2026: "o resto dos valores preenche com os sugeridos"): campos B, C, D, R, convite, paralelo, chanfros...
+// aparecem preenchidos com o valor sugerido; enquanto não for digitado outro valor (= a sugestão anterior), acompanham as medidas
+const PSR118_SUG = { r8B: "B", r8C: "C", r8D: "Dl", r8R: "R", r8Cv: "cv", r8P: "P", r8Lc: "Lc", r8N: "n", r8Ci: "cIf", r8Cx: "cX", r8Ce: "cE" };
+function psr118FormSync(p){
+  if (!(p.dint > 0 && p.dext > p.dint + 2 && p.h > 0)) return;
+  const nf = v => String(xround(v, 2)).replace(".", ",");
+  for (const [k, prop] of Object.entries(PSR118_SUG)){
+    const e = document.querySelector(`#genBox [data-k="${k}"]`); if (!e) continue;
+    let v; try { v = psr118Geom(Object.assign({}, p, { [k]: "" }))[prop]; } catch(er){ continue; }
+    if (!isFinite(v)) continue;
+    const s = nf(v), raw = e.value.trim();
+    e.placeholder = "sugestão: " + s;
+    if (raw === "" || raw === e.dataset.sug){ e.value = s; p[k] = xround(v, 2); }
+    e.dataset.sug = s;
+  }
+}
 // perfil para o desenho: corpo à esquerda e lábio à direita (como a tabela do usuário e o desenho do Fast Seal)
 function psr118Profile(p){
   const g = psr118Geom(p);
@@ -1883,11 +1899,11 @@ function psr118Profile(p){
 }
 function psr118Bad(p){
   const m = [], d = Number(p.dint), D = Number(p.dext), H = Number(p.h);
-  if (!(d > 0 && D > 0 && H > 0)) { m.push("preencha Ø haste, Ø alojamento e a altura"); return m; }
-  if (!(D > d + 2)) { m.push("Ø alojamento tem que ser pelo menos 2 mm maior que a haste"); return m; }
+  if (!(d > 0 && D > 0 && H > 0)) { m.push("preencha Ø haste, Ø externo e a altura da peça"); return m; }
+  if (!(D > d + 2)) { m.push("Ø externo tem que ser pelo menos 2 mm maior que a haste"); return m; }
   const g = psr118Geom(p);
   if (!(g.B > 0 && g.B < H - 0.3)) m.push(`largura do corpo B ${fmtN(g.B, 2)} tem que ser menor que a altura`);
-  if (!(g.rT < g.rO - 0.1)) m.push("lábio + convite passam do Ø alojamento");
+  if (!(g.rT < g.rO - 0.1)) m.push("lábio + convite passam do Ø externo");
   if (!(g.R > 0.5)) m.push("raio R pequeno demais (mínimo 0,5)");
   if (g.za > -0.15) m.push("o raio R não cabe na frente do corpo: diminua R ou B");
   if (!(g.zN > g.zT + 0.1)) m.push("furo reto C + alívio passam do chanfro de trás: diminua C");
@@ -1906,6 +1922,8 @@ function psr118OuterPath(g, r){
   out.push(...tp.slice(1));
   return out;
 }
+// 5.144.0 (usuário 03/12/2026: "tirar em um passe igual à regra dos outros"): menos de 5 no Ø de sobra = passe único (só o acabamento)
+function psr118Um(path, stock, mode){ const xs = path.map(it => 2 * it.p[1]), pk = mode === "od" ? Math.max(...xs) : Math.min(...xs); return Math.abs(stock - pk) < 5 - 1e-9; }
 function psr118Lines(path, r, feedFirst){
   const f3 = v => fx(v, 3);
   return psr118Dedup(path.slice(1).map((it, i) => it.t === "A" ? `G${it.ccw ? 3 : 2} X${f3(2 * it.p[1])} Z${f3(it.p[0])} R${f3(it.R ?? r)}` : `G1 X${f3(2 * it.p[1])} Z${f3(it.p[0])}` + (i === 0 && feedFirst ? " F" + feedFirst : "")));
@@ -1913,11 +1931,11 @@ function psr118Lines(path, r, feedFirst){
 // sem linha repetida (G1 até onde a ferramenta já está: chanfro seguido do prolongamento na mesma direção)
 function psr118Dedup(a){ const xz = l => (/X(-?[\d.]+) Z(-?[\d.]+)/.exec(l) || [])[0]; return a.filter((l, i) => !(i > 0 && /^G1 /.test(l) && xz(l) && xz(l) === xz(a[i - 1]))); }
 GEN.psr118 = { name: "PSR 118",
-  main: [["dint","Ø haste d (mm)",50],["dext","Ø alojamento D (mm)",58],["h","Altura H (mm)",5.8],
+  main: [["dint","Ø haste d (mm)",50],["dext","Ø externo peça (mm)",58],["h","Altura peça (mm)",5.8],
          ["r8B","B — largura do corpo, de trás até o raio (vazio = tabela)",""],["r8C","C — furo reto na frente (vazio = tabela)",""],
          ["r8D","D — espessura do lábio, sem o convite (vazio = tabela)",""],["r8R","R — raio do alojamento do O-ring (vazio = tabela)",""],
          ["rpt","Nº de repetições RPT (vazio = 0)",""],["mat","Material","PTFE+BR"],["bi","Bucha Ø interno (vazio = automática)",""],["bo","Bucha Ø externo (vazio = automática)",""]],
-  params: [["apR","Desbaste: quanto tirar por passada (no raio, mm)",3],["alR","Sobremetal deixado para o acabamento (no raio, mm)",1.5],["rn","Raio da ponta das ferramentas (mm)",0.4],
+  params: [["apR","Desbaste: quanto tirar por passada (no raio, mm; regra = 4, 8 no Ø)",4],["alR","Sobremetal deixado para o acabamento (no raio, mm; regra = 1, 2 no Ø)",1],["rn","Raio da ponta das ferramentas (mm)",0.4],
            ["tInt","Ferramenta interna (vazio = pelo material e Ø)",""],["S","Rotação S (vazio = tabela pelo Ø ext.)",""],
            ["r8Cv","Convite na ponta do lábio, a mais no raio (vazio = 0,5; secção abaixo de 3: 0,25)",""],["r8P","Paralelo na ponta do lábio, no Ø da ponta (vazio = 0,2; mínimo 0,2)",""],["r8Lc","Comprimento do convite em Z, depois do paralelo (vazio = 0,6)",""],
            ["r8N","Alívio do furo, no raio (vazio = 0,5)",""],["r8Ci","Chanfro 45° da frente do furo (vazio = 0,4; máx. 0,4)",""],["r8Cx","Chanfro 45° onde o raio R chega no Ø externo (vazio = 0,4; máx. 0,4)",""],["r8Ce","Chanfros 45° do corpo (vazio = 0,3; secção abaixo de 3: 0,2)",""]],
@@ -1938,14 +1956,14 @@ GEN.psr118 = { name: "PSR 118",
     // ---- externo: convite, lábio, raio R do O-ring, corpo ----
     L.push(...sec("OUTSIDE"), "G0 Z70", TL.ext, ";", ";");
     const pout = psr118OuterPath(g, r);
-    const rough = roughPasses(pout, tO, "od", "0.160", Number(p.apR), Number(p.alR), r, deepAbove(p, tO));
+    const rough = psr118Um(pout, tO, "od") ? Object.assign([], { extraZ: [] }) : roughPasses(pout, tO, "od", "0.160", Number(p.apR), Number(p.alR), r, deepAbove(p, tO));
     L.push(...rough);
     L.push(";( FINISH )", `G0 X${f3(2 * pout[0].p[1])} Z3.000`, `G1 X${f3(2 * pout[0].p[1])} Z${f3(pout[0].p[0])}`, ...psr118Lines(pout, r, "0.130"));
     const lo = pout[pout.length - 1].p, xS = puAcimaPeca(p, tO, g.D, tO + 1); L.push(`G0 X${f3(xS)} Z${f3(lo[0] + 0.2)}`, `G0 X${f3(xS)} Z5.000`, "");
     // ---- interno: chanfro da frente, furo reto C, alívio 45° e rampa, chanfro de trás 30° ----
     L.push(...sec("INSIDE"), "G0 Z70", TL.int, ";", ";");
     const pin = tipPath(extendStart([...g.inner, [-H - 0.6, g.ri + g.Lbt + 0.6 * Math.tan(30 * Math.PI / 180)]], 0.8), r, "left", [-r, r]);
-    if (tI > 0) L.push(...roughPasses(pin, tI, "id", "0.150", Number(p.apR), Number(p.alR), r));
+    if (tI > 0 && !psr118Um(pin, tI, "id")) L.push(...roughPasses(pin, tI, "id", "0.150", Number(p.apR), Number(p.alR), r));
     L.push(";( FINISH )", `G0 X${f3(2 * pin[0].p[1])} Z3.000`, `G1 X${f3(2 * pin[0].p[1])} Z${f3(pin[0].p[0])}`, ...psr118Dedup(tipLines(pin, r, "0.150")));
     const li = pin[pin.length - 1].p, xr = Math.max(0, g.d - 2); L.push(`G0 X${f3(xr)} Z${f3(li[0] + 0.2)}`, `G0 X${f3(xr)} Z5.000`, "");
     // ---- corte: até um pouco abaixo do chanfro de trás do furo ----
@@ -2653,6 +2671,9 @@ function readParams(){
   if ($("genType").value === "psr118"){
     if ((p.tiS === "" || p.tiS === undefined) && (p.tiI === "" || p.tiI === undefined)){ p.tiS = 0; p.tiI = -dhTolVal(p.dint); }
     if ((p.thS === "" || p.thS === undefined) && (p.thI === "" || p.thI === undefined)){ p.thS = 0; p.thI = -0.1; }
+    // 5.144.0 (usuário 03/12/2026: "tolerância no diâmetro externo também"): Ø ext. como o PSH 129 (0/−dhTolVal)
+    if ((p.teS === "" || p.teS === undefined) && (p.teI === "" || p.teI === undefined)){ p.teS = 0; p.teI = -dhTolVal(p.dext); }
+    psr118FormSync(p);
   }
   // PSA 108 (arruela): diâmetros ± pela tabela PSA_DIA_TOL (quanto menor o Ø, menor a tolerância) e altura 0/−0,1
   // quando o campo está vazio (usuário 10/11/2026; antes ±0,2 fixo). Secção ±0,1 no desenho.
@@ -8494,6 +8515,7 @@ sizeCanvas(); draw();
   if (!s || s.type !== $("genType").value) return;
   for (const [k, v] of Object.entries(s.vals || {})){ if ((TOL_KEYS.includes(k) && k !== "tipoP") || especialKey(s.type, k)) continue;
     if (k === "peca" && ["pse102r","pse104r","pse102","pse120","pse138","psh138"].includes(s.type)) continue;
+    if (s.type === "psr118" && (k in PSR118_SUG || k === "apR" || k === "alR")) continue;   // 5.144.0: medidas sugeridas e desbaste do PSR 118 recalculam ao abrir
     if (k === "ch" && s.type === "lip") continue;   // 5.100.3: PSE 102 R abre sempre na gaxeta U   // tolerâncias não voltam: começam no padrão
     // v5.57.1 (usuário 16/11/2026): o TIPO DA PEÇA volta (PSE 108 = "dp"); sem ele, ao reabrir, o PSE 108 virava "Automático"
     // e as peças por ciclo eram ignoradas (isoN só vale com o PSE 108 escolhido) → gerava 1 peça

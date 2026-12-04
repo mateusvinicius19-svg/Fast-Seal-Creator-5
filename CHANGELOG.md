@@ -6,6 +6,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.153.0 — Desenho sem a assinatura do aprovado (04/12/2026)
+- Usuário: "tira a assinatura de aprovado do desenho" (todos os desenhos; só a assinatura). O carimbo continua com o nome em APROVADO, mas a linha ASSINATURA não traz mais o nome em letra de assinatura do aprovador. A assinatura do DESENHADO (quando preenchido) continua.
+- PDFs já gravados no W: não mudam. Nenhum programa mudou (teste de todos os perfis: 45 geram, todos iguais à main).
+
 ## 5.152.0 — Nylon no PSR 102 (04/12/2026)
 - Usuário: "acrescenta Nylon no PSR 102". Nylon entra na lista de material só do PSR 102, com as mesmas ferramentas e regras do PTFE puro (face T3D3, externo T7D7, interno T4D4, corte T8D8, bucha Ø int − 2 / Ø ext + 2); linha ;MATERIAL e desenho saem "NYLON".
 - Os outros perfis não têm a opção e não mudaram (teste de todos os perfis: 45 geram, nenhum programa mudou).

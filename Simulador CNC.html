@@ -7622,7 +7622,7 @@ p.tipoGen === "psr101" ? (() => { const G = psr101Geom(p); return [`Raspador PSR
   t += lbl(c1 + 4, s1 + 13, "NOME", "tx") + lbl(c1 + 4, s2 + 13, "DATA", "tx") + `<text x="${c1 + 2}" y="${s3 + 12}" class="tx" style="font-size:6.2px">ASSINATURA</text>`;
   // v5.75.0 (usuário 19/11/2026): não assinam à mão — a linha ASSINATURA já sai com o nome em letra de assinatura
   const sig = (x, n) => n ? `<text x="${x}" y="${s3 + 14}" class="tsig" style="font-size:${Math.min(11, 66 / (String(n).length * 0.62)).toFixed(1)}px">${esc(n)}</text>` : "";   // nome comprido diminui para caber na coluna
-  t += sig(sx1 + 5, info.des) + sig(sx2 + 5, info.apr);
+  t += sig(sx1 + 5, info.des);   // 5.153.0 (usuário 04/12/2026): sem a assinatura do APROVADO (o nome continua na coluna)
   const today = new Date().toLocaleDateString("pt-BR");
   t += val(sx1 + 4, s1 + 13, info.des, "tv sm") + val(sx2 + 4, s1 + 13, info.apr, "tv sm") + val(sx1 + 4, s2 + 13, today, "tv sm") + (info.apr ? val(sx2 + 4, s2 + 13, today, "tv sm") : "");
   // -- programa, dimensão, descrição, intervalo/escala/folha/formato

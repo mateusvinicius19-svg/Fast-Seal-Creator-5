@@ -6,6 +6,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.151.1 — Desenho avulso ANEL TC COM ABA (73 X 93 X 4.4) 46809 (04/12/2026)
+- Usuário: "faz o desenho" — cód. interno 46686, programa 46809, TEFLON PURO, secção do STL do Inventor.
+- `Programas avulsos/ANEL TC COM ABA (73 X 93 X 4.4) 46809/item.js` (`des46809()`): alma 2,4 do Ø73 ao Ø93, aba 2 x 1,2 (Ø90,6) na face do Z0 (à direita, como o `046809.PIT`), lóbulos R1,5 (centro Ø83, Ø80–Ø86) dos dois lados, largura total 6 / 4,4. Padrão dos avulsos: Ø só no corte A-A, secção com 6 / 4,4 / 1,6 / 2,4 / 2 / 1,2 / 3 / 10, isométrica.
+- PDF gravado no W: (`DESENHOS\ANEL TC COM ABA\ANEL TC COM ABA (73 X 93 X 4.4)\`). Simulador não mudou.
+
 ## 5.151.0 — 04/12/2026
 - PSE 102: paralelo no encaixe. Mesma altura do calço (largura do degrau − 0,2); o 45° vai até o Ø do degrau e o resto é reto
   (paralelo) no Ø do degrau do PU e no interno do calço. Campo novo "Paralelo do encaixe" (vazio = metade da altura do calço), porque

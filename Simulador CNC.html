@@ -1264,7 +1264,7 @@ const GEN = {
              ["tInt","Ferramenta interna (vazio = pelo menor Ø trabalhado: T4D14 abaixo de Ø11, T1D45 até Ø40, senão T2D12)",""],["S","Rotação S (vazio = tabela pelo Ø ext.)",""],
              ["g92a","G92: parte fixa do extra (mm)",0.768],["g92b","G92: acréscimo por mm de corte no raio",0.0265],
              ["ai","Aperto interno (vazio = Tolerâncias Gaxetas)",""],["ae","Aperto externo (vazio = tabela)",""],
-             ["fe","Folga externa – só PSE (vazio = tabela C)",""],["fi","Folga interna – só PSH (vazio = tabela B)",""],["chc","Chanfro do calcanhar (vazio = tabela)",""],
+             ["fe","Folga externa – só PSE (vazio = tabela C)",""],["fi","Folga interna – só PSH (vazio = tabela B)",""],["chc","Chanfro do calcanhar (vazio = tabela; altura < 5: 0,2)",""],
 
              ["xLe","ESPECIAL: Ø do lábio externo (vazio = regra)",""],["xHe","ESPECIAL: Ø do calcanhar externo",""],
              ["xLi","ESPECIAL: Ø do lábio interno",""],["xHi","ESPECIAL: Ø do calcanhar interno",""],
@@ -1433,7 +1433,7 @@ GEN.pse102r = Object.assign({}, GEN.pse106, { name: "PSE 102 R",
            ["cA","Anel (peça A): chanfros 45° do externo, frente e trás (vazio = 0,042 × espessura do anel)",""],["cAF","Anel (peça A): chanfro 45° do interno na frente (vazio = 0,105 × espessura)",""],["cAI","Anel (peça A): chanfro interno de trás a 30° com o eixo, comprimento em Z (vazio = 0,063 × espessura)",""],
            ["ai","Aperto interno no Ø (vazio = Tolerâncias Gaxetas, como o PSE 106)",""],["ae","Aperto externo no Ø (vazio = tabela, como o PSE 106)",""],
            ["fe","Folga externa no Ø (vazio = 0,25 + 0,06 × secção)",""],["rec","Recuo da face do lábio externo (vazio = 0,11 × secção)",""],
-           ["chc","Chanfro interno de trás 45° (vazio = 0,5; secção a partir de 7,5: 0,8)",""],
+           ["chc","Chanfro interno de trás 45° (vazio = 0,5; secção a partir de 7,5: 0,8; altura < 5: 0,2)",""],
            ["cLabE","Chanfro do lábio externo a 52° com o eixo, no raio (vazio = 0,6 + 0,015 × secção)",""],["cLabI","Chanfro 45° do lábio interno (vazio = 0,5 + 0,015 × secção)",""],
            ["rCan","ESPECIAL: raio do fundo do canal (vazio = 0,08 × secção, mín. 0,5)",""],["dCan","ESPECIAL: Ø do fundo do canal (vazio = Ø médio)",""]],
   build(p){ return pse102rPiece(p) === "A" ? pse102rRingBuild(p) : pseFscBuild(p, pse102rGeom(p)); },
@@ -2084,7 +2084,7 @@ function pse102rGeom(p){
   const g = pseFscGeom(Object.assign({}, p, { tipoGen: "pse105", ai, ae,
     fe: opt(p.fe) ?? xround(0.25 + 0.06 * sec, 2), rec: opt(p.rec) ?? xround(0.11 * sec, 2),
     pCan: opt(p.pCan) ?? xround(sec / 2, 2), rCan: opt(p.rCan) ?? Math.max(0.5, xround(0.08 * sec, 2)), lLab: opt(p.lLab) ?? sec / 2,
-    chc: opt(p.chc) ?? (sec < 7.5 ? 0.5 : 0.8), fO: 100 * (0.25 * sec + 0.5) / Wt, fI: 100 * 0.36 * sec / Wt, cLab: "" }));
+    chc: opt(p.chc) ?? (H < 5 ? 0.2 : sec < 7.5 ? 0.5 : 0.8), fO: 100 * (0.25 * sec + 0.5) / Wt, fI: 100 * 0.36 * sec / Wt, cLab: "" }));
   const chO = opt(p.cLabE) ?? xround(0.6 + 0.015 * sec, 2), chI = opt(p.cLabI) ?? xround(0.5 + 0.015 * sec, 2);
   const chOz = xround(chO / Math.tan(52 * Math.PI / 180), 3);   // chanfro do lábio externo a 52° com o eixo (todos os programas PS05P); o interno é 45°
   const xo1 = g.extAp - 2 * chO, xi1 = g.intAp + 2 * chI;
@@ -6123,7 +6123,7 @@ function buchasList(mat = BUCHA_MAT){ if (mat) return ROT_TABELA.map(([, a, b]) 
   const intCalc = p.dint + fi, intAp = p.dint - ai, extCalc = p.dext - fe, extAp = p.dext + ae;
   const sec = (p.dext - p.dint) / 2, prof = sec / 2, secAp = sec + ai, larg = secAp / 2, chCanal = secAp / 4 / 3;
   const secCalc = sec - fi / 2 - fe / 2;
-  const chc = opt(p.chc) ?? (secCalc < 10 ? 0.5 : secCalc < 15 ? 0.75 : 1.0);
+  const chc = opt(p.chc) ?? (Number(p.h) < 5 && !/^psr/.test(p.tipoGen) ? 0.2 : secCalc < 10 ? 0.5 : secCalc < 15 ? 0.75 : 1.0);   // 5.155.0 (usuário 04/12/2026): gaxeta com altura < 5 → chanfro do calcanhar 0,2 (raspadores PSR seguem a tabela)
   let bi = opt(p.bi), bo = opt(p.bo);
   if (bi === null || bo === null){
     let hit = null;
@@ -6166,8 +6166,9 @@ function pseFscGeom(p){
   const sec = (p.dext - p.dint) / 2, prof = opt(p.pCan) ?? (["pse107","psh107","psh103","pse103","pse118","psh121","psh125"].includes(p.tipoGen) ? orDepth(oc107(sec, p)) : p.tipoGen === "psh108" ? sec / 6 : (["psh101","pse101"].includes(p.tipoGen) ? 1.2 : 1) * (HM2_TYPES.includes(p.tipoGen) && !p._g108 && Number(p.h) < sec ? Number(p.h) / 2 : sec / 2)), secAp = sec + (PSH ? ae : ai), larg = secAp / 2;   // PSE/PSH 106 (usuário 25/11/2026; 5.98.9: + PSH 105/117, PSE 105, PSR 211/212 — altura do corpo): altura < secção → canal com altura ÷ 2
   const lipLen = opt(p.lLab) ?? (HM2_TYPES.includes(p.tipoGen) && !p._g108 && Number(p.h) < sec ? Number(p.h) / 2 : sec / 2);   // PSE/PSH 106 (usuário 25/11/2026): altura < secção → lábios com altura ÷ 2 (igual ao canal)
   const secCalc = sec - fi / 2 - fe / 2;
-  const chc = opt(p.chc) ?? (secCalc < 10 ? 0.5 : secCalc < 15 ? 0.75 : 1.0);
-  const chcZ = chc / Math.tan(30 * D);   // chanfro interno do calcanhar a 30° (comprimento em Z)
+  const chc = opt(p.chc) ?? (Number(p.h) < 5 && !/^psr/.test(p.tipoGen) ? 0.2 : secCalc < 10 ? 0.5 : secCalc < 15 ? 0.75 : 1.0);   // 5.155.0 (usuário 04/12/2026): gaxeta com altura < 5 → chanfro do calcanhar 0,2 (raspadores PSR seguem a tabela)
+  const baixa = Number(p.h) < 5 && !/^psr/.test(p.tipoGen);   // 5.155.0 (usuário 04/12/2026): altura < 5 → interno do calcanhar igual ao externo (chc x 45°)
+  const chcZ = baixa ? chc : chc / Math.tan(30 * D);   // chanfro interno do calcanhar a 30° (comprimento em Z)
   // canal frontal (mesma construção da tabela de 2020)
   const G24 = larg / 2; let Dm = (p.dint + p.dext) / 2;
   const G28 = tan(20) * prof, G29 = tan(35) * G24, G30 = sec / 2 - G29, G32 = tan(20) * G30, G39 = Math.cos(20 * D) * G32;
@@ -6221,9 +6222,9 @@ function pseFscGeom(p){
   const Vd = P117 ? (opt(p.vD) ?? (p.dint - 0.6)) : null, dV = P117 ? (intCalc - Vd) / 2 : 0, aVb = P117 && dV > 0 ? dV / Math.tan((Number(p.vAb) > 5 ? Number(p.vAb) : 30) * D) : 0, aVf = P117 && dV > 0 ? dV / Math.tan((Number(p.vAf) > 5 ? Number(p.vAf) : 45) * D) : 0, aV = (aVb + aVf) / 2;   // V: flanco de trás 30°, da frente 45° (com o eixo)
   const inner = P117
     ? [[zI, R(xi1)], [zI - chI, R(intAp)], [zI - lipLen, R(intCalc)], [-H + aVb + aVf, R(intCalc)], [-H + aVb, R(Vd)], [-H, R(intCalc)], [-H - 0.5, R(intCalc) + 0.5 * (intD45(p) ? Math.tan(D45_COSTAS * D) : 1)]]   // v5.97.0: saída a 30° com a T1D45
-    : [[zI, R(xi1)], [zI - chI, R(intAp)], [zI - lipLen, R(intCalc)], [-H + chcZ, R(intCalc)], [-H - 0.5, R(intCalc) + chc + 0.5 * Math.tan(30 * D)]];
+    : [[zI, R(xi1)], [zI - chI, R(intAp)], [zI - lipLen, R(intCalc)], [-H + chcZ, R(intCalc)], [-H - 0.5, R(intCalc) + chc + 0.5 * (baixa ? 1 : Math.tan(30 * D))]];
   const xoBack = extCalc - (2 * chc + 1) * chc / (chc + 0.5), xiBack = intCalc + 2 * chc;
-  return { ai, ae, fi, fe, chc, chcZ, bi, bo, intCalc, intAp, extCalc, extAp, sec, prof, larg, chCanal, chO, chI, lipO, lipI, sobMedida, Dm, Rg, zb, xB1, xB2, xgOut, xgIn, xo1, xi1, outer, inner, xoBack, xiBack,
+  return { ai, ae, fi, fe, chc, chcZ: baixa ? undefined : chcZ, bi, bo, intCalc, intAp, extCalc, extAp, sec, prof, larg, chCanal, chO, chI, lipO, lipI, sobMedida, Dm, Rg, zb, xB1, xB2, xgOut, xgIn, xo1, xi1, outer, inner, xoBack, xiBack,
            ang, be, wCan, Cg, Tout, Tin, hb, lipLen, P117, REC, recOut, rec, zI, zO, O107, OC, Vd, dV, aV, aVb, aVf,
            PSH, tol: { A: dTol(TG_A[fi_][1]), B: dTol(TG_B[fi_][1]), C: dTol(TG_C[fe_][1]), D: dTol(TG_D[fe_][1]), F: TG_F[fi_][1], sec: tgSecTol(sec) } };
 }

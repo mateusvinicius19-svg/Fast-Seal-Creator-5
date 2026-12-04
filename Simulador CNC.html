@@ -4947,25 +4947,30 @@ async function desDupCheck(p){
 }
 function desDir(forceNew, silent){ return pickDir("dirDesenhos", "desenhos", forceNew, silent, "DESENHOS"); }
 async function isDesenhosDir(dd){ for (const n of ["PSA 108", "PSE 106", "PSH 106"]) { try { await dd.getDirectoryHandle(n); return true; } catch(e){} } return false; }
-async function saveDrawingPdf(p, num, dd, keepIfExists, pitName){
+async function saveDrawingPdf(p, num, dd, keepIfExists, pitName, extra){
   if (!dd) return " · PDF não salvo (clique em 📁 DESENHOS e salve de novo)";
   if (!(await isDesenhosDir(dd))) return ` · PDF NÃO salvo: a pasta escolhida em 📁 DESENHOS ("${dd.name}") não é a W:\\Parts\\PartsSeals\\PROJETOS\\DESENHOS — clique em 📁 DESENHOS e escolha a certa`;
   const fp = document.querySelector("#dwgFields input[data-d=prog]"); if (fp) fp.value = String(num) + (p.tipoGen === "psh110" && psh110Piece(p) !== "M" ? psh110Piece(p) : "") + (["pse102r","pse104r","pse102","pse120","pse138","psh138"].includes(p.tipoGen) && pse102rPiece(p) === "A" ? "A" : "");   // 5.103.0: + PSE 120 · 5.100.0: PSE 102 R anel com o A no carimbo   // 5.99.16: base / tampa com o A / B no carimbo
   const fam = await dd.getDirectoryHandle(desFam(p), { create: true });
-  const fd = desenhoFolderName(p, num), sub = await fam.getDirectoryHandle(fd, { create: true });
+  let fd = desenhoFolderName(p, num);
+  // 5.156.0 (usuário 04/12/2026): desenho AJUSTADO (peça mexida para a bucha que temos) junto do correto — vai na pasta que já
+  // existe com o número (as medidas do ajustado podem ser outras), nome "<pasta> <texto>.pdf"; o correto e o pedido ARGUS ficam
+  if (extra){ const nn = String(num).replace(/^0+(?=\d)/, ""); try { for await (const [n, h] of fam.entries("* " + nn)) if (h.kind === "directory" && n.endsWith(" " + nn)){ fd = n; break; } } catch(e){ if (e && e.srvFalha) throw e; } }
+  const sub = await fam.getDirectoryHandle(fd, { create: true });
   // PSH 110 (usuário 13/11/2026): as 3 peças na MESMA pasta do conjunto, como no W: — meio "… 30249.pdf", macho "…A.pdf", fêmea "…B.pdf"
   const nm = fd + (p.tipoGen === "psh110" || p.tipoGen === "psh110t" ? ({ M: "", A: "A", B: "B" })[psh110Piece(p)] : "") + (["pse102r","pse104r","pse102","pse120","pse138","psh138"].includes(p.tipoGen) && pse102rPiece(p) === "A" ? "A" : "");   // PSE 102 R: anel de apoio "…A.pdf" na mesma pasta
   // v5.80.1 (usuário 19/11/2026: "está duplicando os desenhos"): a pasta pode já ter o desenho com sufixo, salvo pelo navegador
   // (ex.: "PSH 129 (235 X 245 X 7.9) 46359 - PU - PREPARACAO.pdf"). Antes o simulador só via o nome exato e criava outro PDF
   // ("… 46359.pdf"). Agora acha "<nome> - ….pdf" e, se substituir, grava em cima DELE (mesmo nome) — um PDF só por desenho.
-  let fn = nm + ".pdf";
-  if (!(await fileExists(sub, fn))) try { for await (const [n, h] of sub.entries()) if (h.kind === "file" && n.startsWith(nm + " - ") && /\.pdf$/i.test(n)){ fn = n; break; } } catch(e){}
+  let fn = extra ? fd + " " + extra + ".pdf" : nm + ".pdf";
+  if (!extra && !(await fileExists(sub, fn))) try { for await (const [n, h] of sub.entries()) if (h.kind === "file" && n.startsWith(nm + " - ") && /\.pdf$/i.test(n)){ fn = n; break; } } catch(e){}
   if (await fileExists(sub, fn)){ if (keepIfExists) return " · desenho já existe (mantido)"; if (!confirm(`O desenho "${fn}" já existe. Substituir?`)) return " · PDF mantido"; }
   await writeFile(sub, fn, await drawingPdfBytes(p));
   delete desListCache[desFam(p)];   // 5.99.6: a lista da família já vê o desenho novo (ciclo logo depois sugere o número dele)
   let ped = "";
   // v5.88.0: a PASTA é "fd" (sem o A/B da peça). Antes ia "nm" e o pedido do PSE 102 R/PSE 120 (anel A) e do PSH 110 (A/B)
   // apontava para "…46354A\…46354A.pdf", pasta que não existe — o Kuru dava "PDF não encontrado".
+  if (extra) return ` · desenho: DESENHOS\\${desFam(p)}\\${fd}\\${fn} (o desenho correto e o pedido ARGUS ficaram como estavam)`;
   state.lastDrawing = { dd, p, num, pit: pitName || "", pdf: `${DESENHOS_W}\\${desFam(p)}\\${fd}\\${fn}` };   // imprimir depois (pvPrint) também grava o pedido
   try { ped = await pedidoArgus(dd, p, num, state.lastDrawing.pdf, pitName); } catch(e){ ped = " · pedido ARGUS NÃO gravado: " + e.message; }
   return ` · desenho: DESENHOS\\${desFam(p)}\\${fd}\\${fn}${ped}`;
@@ -5328,9 +5333,11 @@ async function saveDrawingOnly(){
     const gp = state.genParams; if (!gp || !DESENHO_TYPES.includes(gp.tipoGen)) return msg("Gere a peça primeiro.", true);
     let dd = await desDir(false, true); if (!dd) dd = await desDir(false, false);
     if (!dd) return msg("NÃO salvo: sem acesso à pasta DESENHOS.", true);
-    const v = prompt("Número do programa que JÁ EXISTE (só o desenho vai ser salvo; o programa não é mexido):", state.alterNum || "");
+    const v = prompt("Número do programa que JÁ EXISTE (só o desenho vai ser salvo; o programa não é mexido).\nDesenho ajustado junto do correto: número + texto (ex.: 46815 AJUSTADO INTERNO):", state.alterNum || "");
     if (v === null) return msg("NÃO salvo: número cancelado.", true);
-    const n = v.trim().replace(/\.pit$/i, ""); if (!/^\d{1,6}[A-Z]?$/i.test(n)) return msg("NÃO salvo: digite só o número do programa (ex.: 000830).", true);
+    // 5.156.0: "46815 AJUSTADO INTERNO" → número 46815 + texto no nome do PDF, na pasta do desenho correto (que não é mexido)
+    const mm = /^(\d{1,6}[A-Z]?)(?:\.pit)?(?:\s+(.+))?$/i.exec(v.trim()); if (!mm) return msg("NÃO salvo: digite o número do programa (ex.: 000830 ou 46815 AJUSTADO INTERNO).", true);
+    const n = mm[1], extra = (mm[2] || "").trim().toUpperCase().replace(/[\\/:*?"<>|]/g, "");
     // 5.104.0: peça com letra (PSE 102 R / PSE 120 anel A, PSH 110 A/B): o saveDrawingPdf já põe a letra — tira a digitada
     const suf = ["pse102r","pse104r","pse102","pse120","pse138","psh138"].includes(gp.tipoGen) && pse102rPiece(gp) === "A" ? "A" : ["psh110","psh110t"].includes(gp.tipoGen) && psh110Piece(gp) !== "M" ? psh110Piece(gp) : "";
     const num = n.replace(/^(\d+)/, d => d.padStart(6, "0")).replace(suf ? new RegExp(suf + "$", "i") : /$^/, ""), pit = num + suf + ".PIT";
@@ -5339,8 +5346,8 @@ async function saveDrawingOnly(){
     if (!askCod()) return msg("NÃO salvo: Cód. interno cancelado.", true);
     if (!askDes()) return msg("NÃO salvo: \"Quem desenhou?\" cancelado.", true);
     msg("Salvando o desenho…");
-    const m = await saveDrawingPdf(gp, num, dd, false, pit);
-    msg(`Só o desenho (programa ${num} não foi mexido)${m}.`, /NÃO salvo|não salvo/.test(m));
+    const m = await saveDrawingPdf(gp, num, dd, false, pit, extra);
+    msg(`Só o desenho${extra ? " " + extra : ""} (programa ${num} não foi mexido)${m}.`, /NÃO salvo|não salvo/.test(m));
     if (!/NÃO salvo|não salvo|mantido/.test(m)) setTimeout(() => { openPreview(); setTimeout(() => { updatePrintCss(); window.print(); }, 400); }, 100);   // imprime, como no 💾 Salvar
   } catch(e){ msg("NÃO salvo: " + (e && e.message || e), true); }
 }

@@ -6,6 +6,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.155.2 — Desenho VEDADOR 42006: secção 2,85 (04/12/2026)
+- Usuário: "coloca a secção de 2,85". Secção do Viton atrás (Ø24,8 → Ø30,5) cotada à esquerda, acima do 1,2 do anel; balão 1 mudou de lugar. PDF regravado no W:. Simulador não mudou.
+
 ## 5.155.1 — Desenho avulso VEDADOR (22.2 X 30.5 X 5.9) 42006, conjunto (04/12/2026)
 - Usuário: "faz um desenho, essa peça é um conjunto" — cód. interno 41926; 1 = VITON (042006), 2 = PTFE+BR (042006A, anel encaixado dentro).
 - `Programas avulsos/VEDADOR (22.2 X 30.5 X 5.9) 42006/item.js` (`des42006()`): secção dos 2 corpos do STL — Viton Ø22,2 (nervuras) x Ø30,5 x 5,9 com Ø29 na face, rebaixo Ø24,8 x 2,1 atrás; anel Ø22,4 x Ø24,8 x 2,1 com chanfros 0,2. Secção com as duas peças em hachuras diferentes e balões 1 / 2, Ø só no corte A-A, isométrica do conjunto.

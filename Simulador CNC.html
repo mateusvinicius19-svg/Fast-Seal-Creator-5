@@ -3450,7 +3450,8 @@ function buchaOf(p){
   return { bi: p.dint, bo: p.dext, txt: "----", auto: false };
 }
 const ARR_MAT = { PU: ["PU", "T7D7", "T4D4", "", true], NBR: ["NBR / borracha", "T7D7", "T4D4", "", true], VITON: ["Viton (FKM)", "T7D7", "T4D4", "", true], PTFE: ["PTFE puro (Teflon)", "T7D7", "T4D4", "", true], PTFEBR: ["PTFE+BR (mesmas ferram. do PTFE puro)", "T7D7", "T4D4", "", true], PTFEGR: ["PTFE+GR (grafite · mesmas ferram. do PTFE puro)", "T7D7", "T4D4", "", true], PTFEFV: ["PTFE+FV (Teflon + fibra de vidro · mesmas ferram. do PTFE puro)", "T7D7", "T4D4", "", true], PTFET46: ["PTFE+T46 (T-46 · mesmas ferram. do PTFE puro)", "T7D7", "T4D4", "", true], PTFEMOL: ["PTFE+MOL (molibdênio · mesmas ferram. do PTFE puro)", "T7D7", "T4D4", "", true], PEKK: ["PEKK (mesmas ferram. do PTFE+BR)", "T7D7", "T4D4", "", true], POM: ["POM (poliacetal)", "T7D7", "T4D4", "", true],
-                  NYLON: ["Nylon / PEAD", "T7D7", "T4D4", "", true], UHMW: ["UHMW (PE de ultra alto peso molecular · mesmas ferram. do PEAD)", "T7D7", "T4D4", "", true], CELERON: ["Celeron (T2D54 · T2D64 · T6D16)", "T2D54", "T2D64", "T6D16", true] };
+                  NYLON: ["Nylon / PEAD", "T7D7", "T4D4", "", true], UHMW: ["UHMW (PE de ultra alto peso molecular · mesmas ferram. do PEAD)", "T7D7", "T4D4", "", true], CELERON: ["Celeron (T2D54 · T2D64 · T6D16)", "T2D54", "T2D64", "T6D16", true],
+                  LATAO: ["Latão (corte com a T6D16)", "T7D7", "T4D4", "T6D16", true] };   // 5.149.0 (usuário 04/12/2026): PSA 108 em latão, corte com a D16
 // v5.21.18 (usuário 12/11/2026): PTFE puro, PTFE+BR, POM e PEAD — a T4D4 faz no mínimo Ø14; abaixo de Ø14 o interno é a T2D14
 const T4D4_MIN = 15;   // v5.92.0 (usuário 20/11/2026): a D4 faz a partir de Ø15 (era 14)
 function applyArrMat(L, p){

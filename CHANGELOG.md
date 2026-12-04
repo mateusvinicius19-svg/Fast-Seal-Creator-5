@@ -6,6 +6,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.155.0 — Gaxetas baixas: chanfro do calcanhar 0,2 (04/12/2026)
+- Usuário: "chanfros do calcanhar muito grandes para peças baixas — menor que 5 mm altera para 0,2 e deixa externo e interno no mesmo valor". Gaxetas (pseFscGeom: PSE/PSH 106, 105, 101, 107, 117… e PSE 102 R / 104 R / 120 / 138) com altura < 5: chanfro do calcanhar 0,2 x 45° no externo e no interno (antes pela secção: 0,5 / 0,75 / 1,0, e o interno a 30°). Altura 5 ou mais segue a tabela de antes. Campo "Chanfro do calcanhar" digitado continua valendo. Raspadores PSR não mudaram.
+- Teste de todos os perfis: 45 geram, nenhum programa mudou (os exemplos do teste têm altura ≥ 5). Conferido PSE 106 50x62x4: 0,20 x 45° nos dois lados.
+
 ## 5.154.0 — Parâmetros fixos voltam ao original no item seguinte (04/12/2026)
 - Usuário: "nos parâmetros fixos, sempre que houver alteração, voltar para o original na seguinte". Todos os perfis: o que for mudado em "Parâmetros fixos" vale só para o item que está sendo salvo. Depois do 💾 Salvar, ao mexer na peça seguinte, os parâmetros fixos voltam ao original (o campo que está sendo digitado fica); ao escolher o perfil de novo ou reabrir o Simulador também começam no original (antes voltavam os do último item salvo). Medidas, material etc. continuam lembrados como antes; "Alterar programa" segue reabrindo com os parâmetros do programa.
 - Nenhum programa mudou (teste de todos os perfis: 45 geram, todos iguais à main).

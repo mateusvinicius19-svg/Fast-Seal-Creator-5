@@ -21,7 +21,7 @@ window.des42006 = function(){
   const q = rev3DParams("VEDADOR (22.2 X 30.5 X 5.9).stl", I.uniao, L); q.desc = "VEDADOR"; q.mat = MAT; q.dint = 22.2; q.dext = 30.5;
   const rmax = 15.25, rmin = 11.1;
   q.corteD = [11.1, 11.2, 11.6, 12.4, 14.5, rmax];
-  Object.defineProperty(q, "customNotes", { value: "CONJUNTO · 1 = VITON (prog. 42006) · 2 = PTFE+BR (prog. 42006A, anel Ø22,4 x Ø24,8 x 2,1 encaixado atrás, chanfros 0,2 x 45°) · gerado do 3D · cotas em mm", writable: true });
+  Object.defineProperty(q, "customNotes", { value: "CONJUNTO · VITON (prog. 42006) + PTFE+BR (prog. 42006A, anel Ø22,4 x Ø24,8 x 2,1 encaixado atrás, chanfros 0,2 x 45°) · gerado do 3D · cotas em mm", writable: true });
   const orig = q.customViews;
   q.customViews = (pp, PT) => { let g = orig(pp, PT);
     g = g.replace(/<line[^>]*class="e"\/><line[^>]*class="e"\/><line[^>]*class="d"[^>]*\/><text[^>]*rotate\(-90[^>]*>Ø[^<]*<\/text>/g, "");
@@ -29,7 +29,9 @@ window.des42006 = function(){
     const pth = (P, X, Y, cls) => `<path d="${P.map(([a, r], i) => `${i ? "L" : "M"}${X(a).toFixed(2)},${Y(r).toFixed(2)}`).join("")}Z" ${cls}/>`;
     const arr = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="d" marker-start="url(#a)" marker-end="url(#a)"/>`;
     const ext = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="e"/>`;
-    const ball = (x, y, tx, ty, n) => `<line x1="${x}" y1="${y}" x2="${tx}" y2="${ty}" class="e"/><circle cx="${tx}" cy="${ty}" r="8" fill="#fff" stroke="#111" stroke-width="1"/><text x="${tx}" y="${ty + 4}" class="t" text-anchor="middle" style="fill:#111">${n}</text>`;
+    // seta com o material em cada peça (usuário 04/12/2026): texto e seta encostando na peça
+    const seta = (x, y, tx, ty, txt) => { const dx = x - tx, dy = y - ty, n = Math.hypot(dx, dy), ux = dx / n, uy = dy / n, bx = x - 9 * ux, by = y - 9 * uy;
+      return `<line x1="${tx}" y1="${ty}" x2="${bx}" y2="${by}" class="e"/><path d="M${x},${y}L${bx - 3 * uy},${by + 3 * ux}L${bx + 3 * uy},${by - 3 * ux}Z" fill="#111"/><text x="${tx - 4}" y="${ty + 4}" class="t" text-anchor="end" style="fill:#111;font-weight:700">${txt}</text>`; };
     // ---- corte A-A: anel com a outra hachura + Ø (trás à esquerda, frente / Z0 à direita) ----
     const sc = 300 / (2 * rmax), cy = 238, ox2 = 540, sc2 = Math.min(sc, 180 / L), X2 = a => ox2 + (a - L / 2) * sc2, Y2 = r => cy - r * sc;
     g += H2 + pth(I.anel, X2, Y2, 'fill="url(#hatch2)" stroke="#111" stroke-width="1.2"') + pth(I.anel, X2, r => Y2(-r), 'fill="url(#hatch2)" stroke="#111" stroke-width="1.2"');
@@ -59,10 +61,9 @@ window.des42006 = function(){
     const xa = X(0) - 30, xc = X(0) - 64;
     h += ext(X(0) - 4, Y(12.4), xa - 6, Y(12.4)) + ext(X(0) - 4, Y(11.2), xa - 6, Y(11.2)) + ext(X(0) - 4, yT, xc - 6, yT) + ext(X(2.863) - 4, yB, xc - 6, yB);
     h += dimV2(xa, Y(12.4), Y(11.2), f(1.2), -6) + dimV2(xa, yT, Y(12.4), f(rmax - 12.4), -6) + dimV2(xc, yT, yB, f(rmax - rmin), -6);
-    // balões: 1 = Viton, 2 = PTFE+BR
-    h += ball(X(0.8), Y(14.7), X(0) - 30, yT - 30, 1) + ball(X(1.05), Y(11.8), X(1.05) - 70, yB + 22, 2);
+    // setas com o material: Viton (42006) e anel PTFE+BR (42006A)
+    h += seta(X(0.7), yT, X(0) - 22, yT - 30, "VITON (42006)") + seta(X(0.6), Y(11.2), X(0) - 22, yB + 26, "PTFE+BR (42006A)");
     h += `<text x="${X(L / 2)}" y="${yB + 64}" class="vt" text-anchor="middle">SECÇÃO (ampliada)</text>`;
-    h += `<text x="${X(L) + 60}" y="${yB + 40}" class="t" style="fill:#111">1 = VITON (42006)</text><text x="${X(L) + 60}" y="${yB + 56}" class="t" style="fill:#111">2 = PTFE+BR (42006A)</text>`;
     return h + tail; };   // a secção automática (antes do título) sai inteira: fica a do conjunto
   return q;
 };

@@ -16,7 +16,7 @@ Secção tirada do STL do Inventor (`W:\...\DESENHOS\VEDADOR\VEDADOR (22.2 X 30.
 | `VEDADOR (22.2 X 30.5 X 5.9) 42006.pdf` | `DESENHOS\VEDADOR\VEDADOR (22.2 X 30.5 X 5.9)\` |
 
 **Desenho do conjunto**: padrão dos desenhos do 3D — Ø só no corte A-A (trás: Ø22,4 / Ø24,8 / Ø30,5; frente: Ø22,2 / Ø23,2 / Ø24,8 /
-Ø29); secção ampliada com as duas peças em hachuras diferentes, balões 1 (Viton) e 2 (PTFE+BR), cotas 5,9 / 5,15 / 0,75 em cima,
+Ø29); secção ampliada com as duas peças em hachuras diferentes, seta com o material em cada peça (VITON (42006) / PTFE+BR (42006A)), cotas 5,9 / 5,15 / 0,75 em cima,
 2,1 / 3,05 / 0,75 embaixo, 0,75 / 2,1 à direita, 2,85 (Viton atrás), 1,2 (anel) e 4,15 à esquerda; isométrica do conjunto montado. Face do Z0 à direita.
 Material "VITON + PTFE+BR", programa 42006, cód. interno 41926. Gerado pelo Simulador com `item.js` (`des42006()` + `drawingPdfBytes`).
 

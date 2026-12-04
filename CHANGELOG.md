@@ -6,6 +6,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.155.3 — Desenho VEDADOR 42006: seta com o material em cada peça (04/12/2026)
+- Usuário: "coloca uma seta com o material escrito em cada peça". Na secção do conjunto os balões 1 / 2 e a legenda viraram setas com "VITON (42006)" e "PTFE+BR (42006A)" encostando em cada peça. PDF regravado no W:. Simulador não mudou.
+
 ## 5.155.2 — Desenho VEDADOR 42006: secção 2,85 (04/12/2026)
 - Usuário: "coloca a secção de 2,85". Secção do Viton atrás (Ø24,8 → Ø30,5) cotada à esquerda, acima do 1,2 do anel; balão 1 mudou de lugar. PDF regravado no W:. Simulador não mudou.
 

@@ -6,6 +6,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.151.0 — 04/12/2026
+- PSE 102: paralelo no encaixe. Mesma altura do calço (largura do degrau − 0,2); o 45° vai até o Ø do degrau e o resto é reto
+  (paralelo) no Ø do degrau do PU e no interno do calço. Campo novo "Paralelo do encaixe" (vazio = metade da altura do calço), porque
+  depende do encaixe. A face reta no Ø externo fica com o que sobra da largura do degrau. Só o PSE 102 mudou (teste dos 45 perfis).
+
 ## 5.150.0 — 04/12/2026
 - PSE 102: encaixe do calço em 45° direto, sem o paralelo. O degrau da gaxeta desce 0,2 reto no Ø externo e vai a 45° até a face de
   trás (sem o trecho reto no Ø do degrau). Calço mais baixo: altura = largura do degrau − 0,2 (campo "lr" muda a altura); o interno do

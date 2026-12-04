@@ -1455,8 +1455,8 @@ GEN.pse102r = Object.assign({}, GEN.pse106, { name: "PSE 102 R",
 // PSE 102 (usuário 03/12/2026: "faz a PSE 102 tomando como base a PSE 102 R ... vai um calço em 45 graus encaixando"):
 // mesma gaxeta U do PSE 102 R, mas a parede do degrau é a 45° (em vez de reta) e o calço (peça A) tem a face a 45° que encaixa nela.
 GEN.pse102 = Object.assign({}, GEN.pse102r, { name: "PSE 102",
-  main: GEN.pse102r.main.map(f => f[0] === "lr" ? ["lr","Altura do calço = comprimento do degrau (vazio = 1,5 · 2 · 2,5 · 3 pela secção, como o PSE 102 R)",""] : f[0] === "ds" ? ["ds","Ø do degrau do calço (vazio = Ø int. + 1,1 × secção)",""] : f[0] === "matR" ? ["matR","Material do calço (peça A)","POM"] : f),
-  params: GEN.pse102r.params.filter(f => f[0] !== "cAF").map(f => f[0] === "cA" ? ["cA","Calço (peça A): chanfros 45° do externo (vazio = 0,042 × espessura)",""] : f[0] === "cAI" ? ["cAI","Calço (peça A): chanfro interno de trás a 30° com o eixo, comprimento em Z (vazio = 0,063 × espessura)",""] : f).concat([["c45","Canto 45° do degrau / do interno da frente do calço (vazio = metade da altura do calço)",""]]),
+  main: GEN.pse102r.main.map(f => f[0] === "lr" ? ["lr","Altura do calço = 45° do degrau (vazio = largura do degrau − 0,2: 45° direto do Ø externo até a face de trás)",""] : f[0] === "ds" ? ["ds","Ø do degrau do calço (vazio = Ø int. + 1,1 × secção)",""] : f[0] === "matR" ? ["matR","Material do calço (peça A)","POM"] : f),
+  params: GEN.pse102r.params.filter(f => f[0] !== "cAF" && f[0] !== "cAI").map(f => f[0] === "cA" ? ["cA","Calço (peça A): chanfros 45° do externo (vazio = 0,042 × espessura)",""] : f),
   build(p){ return pse102rPiece(p) === "A" ? fscRingBuild(p, pse102Geom(p), pse102Opts(p).o) : pseFscBuild(p, pse102Geom(p)); },
   check(p){
     if (!(p.dext > p.dint) || !(p.h > 0)) return "ATENÇÃO: diâmetro externo tem que ser maior que o interno e a altura maior que zero.";
@@ -1465,7 +1465,8 @@ GEN.pse102 = Object.assign({}, GEN.pse102r, { name: "PSE 102",
     if (!(g.intAp < g.intCalc)) m.push("lábio interno tem que ser menor que o Ø interno");
     if (!(g.Rg > Number(p.rn || 0.4))) m.push("raio do fundo do canal menor que o raio da ferramenta");
     if (!(g.xgOut < g.xo1 && g.xgIn > g.xi1)) m.push("canal largo demais: invade os lábios");
-    if (!(g.prof < p.h - g.LsI - 0.5)) m.push("canal fundo demais: chega no degrau do calço");
+    if (!(g.prof < p.h - g.Ls - 0.5)) m.push("canal fundo demais: chega no degrau do calço");
+    if (!(g.cone.f >= 0.1)) m.push(`altura do calço (${fmtN(g.Ls, 2)}) maior que a largura do degrau − 0,1`);
     if (!(g.zS - 0.4 < g.zO - g.lipLen - 0.2)) m.push("altura pequena: o degrau do calço invade o lábio externo");
     if (!(g.dS > g.intCalc + 2 * g.chc + 1 && g.dS < g.extCalc - 1)) m.push(`Ø do degrau (${fmtN(g.dS, 2)}) fora do corpo`);
     if (!(g.ang >= 30 && g.ang <= 60)) m.push(`abertura do canal ${fmtN(g.ang, 1)}° (normal 40 a 50°)`);
@@ -2123,15 +2124,16 @@ function pse104rGeom(p){
 // degrau; o calço tem o mesmo 45° na frente do interno (cF = espessura − 0,2), então encaixa sem folga. lr = largura do calço no Ø do
 // degrau (tabela do 102 R); no Ø externo o calço fica lr + a face 45° (Ls = altura do calço = corte). A T2D2 faz o degrau inteiro (sem T6D6).
 function pse102Geom(p){
-  // 5.143.1 (usuário 03/12/2026: "achei muito grande a altura do calço" → "altura do 102 R, 45° só no canto"): calço com a altura do
-  // PSE 102 R (lr) e a espessura de antes; o degrau desce reto e só o canto de dentro é 45° (c45 = metade da altura do calço).
+  // 5.150.0 (usuário 04/12/2026: "o encaixe da arruela precisa ser em 45 graus direto sem o paralelo" → calço mais baixo): o degrau
+  // desce 0,2 reto no Ø externo e vai a 45° direto até a face de trás (sem o trecho reto no Ø do degrau). Altura do calço = o 45°
+  // (largura do degrau − 0,2); o interno do calço é 45° inteiro (cF = altura, sem o chanfro de trás) e fica 0,1 % acima do degrau.
   const g = pse102rGeom(Object.assign({}, p, { tipoGen: "pse102r" })), H = Number(p.h), R = x => x / 2, opt = v => (v === "" || v === null || v === undefined || isNaN(v)) ? null : Number(v);
-  const Ls = g.Ls, zS = g.zS, k = Math.max(0.1, Math.min(opt(p.c45) ?? xround(Ls / 2, 2), Ls - 0.3, R(g.extCalc) - R(g.dS) - 0.2)), f = R(g.extCalc) - R(g.dS) - k, LsI = Ls - k;
-  const outer = [...g.outer.slice(0, 3), [zS, R(g.extCalc)], [zS, R(g.extCalc) - f], [zS - k, R(g.dS)], [-H - 2, R(g.dS)]];
-  const f2 = Math.max(0.1, R(g.dS) + k - R(g.ringI));   // chanfro 45° do calço na mesma linha do degrau (Ø int. do calço = degrau + 0,1 %)
+  const w = R(g.extCalc) - R(g.dS), Ls = Math.max(0.3, xround(opt(p.lr) ?? (w - 0.2), 2)), k = Ls, f = xround(w - k, 3), LsI = 0, zS = -H + Ls;
+  const outer = [...g.outer.slice(0, 3), [zS, R(g.extCalc)], [zS, R(g.extCalc) - f], [-H, R(g.dS)], [-H - 2, R(g.dS)]];
+  const f2 = Ls;
   return Object.assign({}, g, { Ls, LsI, zS, outer, cone: { f, k, f2 } });
 }
-function pse102Opts(p){ const g = pse102Geom(p); return { g, o: { hdr: "PSE102-A", desc: "PSE 102 - CALCO 45 GRAUS (A)", cF: g.cone.f2 } }; }
+function pse102Opts(p){ const g = pse102Geom(p); return { g, o: { hdr: "PSE102-A", desc: "PSE 102 - CALCO 45 GRAUS (A)", cF: g.cone.f2, zBI: 0 } }; }
 function pse102rProfile(p, G){
   const g = G || pse102rGeom(p), H = Number(p.h), R = x => x / 2, c = g.Rg, cz = g.Cg[0];
   const arc = []; const a0 = Math.atan2(g.Tout[1] - g.Cg[1], g.Tout[0] - cz), a1 = Math.atan2(g.Tin[1] - g.Cg[1], g.Tin[0] - cz);
@@ -2236,7 +2238,7 @@ function ringDrawP(p){
 function ringProfile(p){   // z de 0 (frente) a −L, como as arruelas
   const P = p.ringA ? p : ringDrawP(p), { g, o } = ringOpts(Object.assign({}, P, { dint: P.dAl, dext: P.DAl, h: P.hAl })), { c, cF, zBI } = ringChamf(P, g, o);
   const rI = g.ringI / 2, rO = g.ringO / 2, L = g.Ls, T30 = Math.tan(30 * Math.PI / 180);
-  return [[0, rO - c], [-c, rO], [-(L - c), rO], [-L, rO - c], [-L, rI + zBI * T30], [-(L - zBI), rI], [-cF, rI], [0, rI + cF]];
+  return [[0, rO - c], [-c, rO], [-(L - c), rO], [-L, rO - c], [-L, rI + zBI * T30], [-(L - zBI), rI], [-cF, rI], [0, rI + cF]].filter((q, i, a) => !i || Math.hypot(q[0] - a[i - 1][0], q[1] - a[i - 1][1]) > 1e-9);
 }
 // anel de apoio em PTFE (PSE 102 R e PSE 120): g = { ringI, ringO, Ls, ... }; o = { hdr, desc, c, cF, zBI } (chanfros padrão do perfil)
 function fscRingBuild(p, g, o){
@@ -2268,7 +2270,7 @@ function fscRingBuild(p, g, o){
   // interno (T4D4): chanfro 45° na frente, reto, chanfro 30° com o eixo atrás
   const zE = -L - 1.25;
   // chanfros de trás continuam 0,5 além do corte e depois seguem retos (como o Fast Seal; o corte fica no meio do chanfro)
-  const inner = [[0, rI + cF], [-cF, rI], [-L + zBI, rI], [-L - 0.5, rI + (zBI + 0.5) * T30], [zE, rI + (zBI + 0.5) * T30]];
+  const inner = [[0, rI + cF], [-cF, rI], [-L + zBI, rI], [-L - 0.5, rI + (zBI + 0.5) * T30], [zE, rI + (zBI + 0.5) * T30]].filter((q, i, a) => !i || Math.hypot(q[0] - a[i - 1][0], q[1] - a[i - 1][1]) > 1e-9);   // PSE 102: 45° inteiro
   const pin = tipPath(extendStart(inner, 1.0), r, "left", [-r, r]);
   const iIns = L0.length;   // 5.128.6: PSE 138 — externo antes do interno (como o PS20A do Fast Seal e a regra dos outros perfis)
   L0.push(...sec("INSIDE"), "G0 Z70", TL.int, ";", ";", ...roughPasses(pin, tI, "id", "0.140", Number(p.apR), Number(p.alR), r),
@@ -4500,7 +4502,7 @@ function profThumb(type){
   if (type === "pse102r" || type === "pse104r") try { const g = pse102rGeom(Object.assign(profDefaults(type), { tipoGen: "pse102r" }));
     ring = [[0, g.dS / 2], [-g.Ls, g.dS / 2], [-g.Ls, g.extCalc / 2], [0, g.extCalc / 2]]; } catch(e){ ring = null; }
   if (type === "pse102") try { const g = pse102Geom(profDefaults(type));   // 5.143.0: calço com a face a 45° encaixando no degrau
-    ring = [[0, g.dS / 2], [-g.LsI, g.dS / 2], [-g.Ls, g.extCalc / 2 - g.cone.f], [-g.Ls, g.extCalc / 2], [0, g.extCalc / 2]]; } catch(e){ ring = null; }
+    ring = [[0, g.dS / 2], [-g.Ls, g.extCalc / 2 - g.cone.f], [-g.Ls, g.extCalc / 2], [0, g.extCalc / 2]]; } catch(e){ ring = null; }
   // PSE 120: os dois anéis de apoio encaixados nos assentos (largura do assento, do Ø do assento ao Ø externo)
   let ring2 = null;
   if (type === "pse120") try { const g = pse120Geom(profDefaults("pse120")), H = g.H, a = g.s, b = g.D / 2;
@@ -6678,7 +6680,7 @@ function pseViewsSVG(p, PT){
     g += `<path d="${prof.map(([z, r], i) => `${i ? "L" : "M"}${(x0 - z * sc).toFixed(2)},${PY(r).toFixed(2)}`).join("")}Z" class="p"/>`;
     if (G.ring){   // PSE 102 R: anel de apoio no degrau (peça separada, como no desenho do Fast Seal)
       const c = Math.min(0.2, G.Ls / 6), rI = G.ringI / 2, rO = G.ringO / 2, za = -H, zb = G.zS;
-      const ring = G.cone ? [[za + c, rO], [zb - c, rO], [zb, rO - c], [zb, rI + G.cone.f2], [zb - G.cone.f2, rI], [za + c, rI], [za, rI + c], [za, rO - c]]   // PSE 102: face 45° do calço
+      const ring = G.cone ? [[za + c, rO], [zb - c, rO], [zb, rO - c], [zb, rI + G.cone.f2], [zb - G.cone.f2, rI], [za, rO - c]]   // PSE 102: face 45° do calço, direto até a face de trás
                           : [[za + c, rO], [zb - c, rO], [zb, rO - c], [zb, rI + c], [zb - c, rI], [za + c, rI], [za, rI + c], [za, rO - c]];
       g += `<path d="${ring.map(([z, r], i) => `${i ? "L" : "M"}${PX(z).toFixed(2)},${PY(r).toFixed(2)}`).join("")}Z" fill="#f4f4f1" stroke="#111" stroke-width="1"/>`;
       g += call(PX((za + zb) / 2), PY((rI + rO) / 2), xb - 12, PY(rO) - (vi ? 40 : 30), vi ? `${G.cone ? "calço 45°" : "anel de apoio"} altura ${ringHTol(p, G.Ls)} x ${f((G.ringO - G.ringI) / 2)}` : `${G.cone ? "calço 45°" : "anel de apoio"} Ø${f(G.ringI)} x Ø${f(G.ringO)} x ${ringHTol(p, G.Ls)}`, "end");

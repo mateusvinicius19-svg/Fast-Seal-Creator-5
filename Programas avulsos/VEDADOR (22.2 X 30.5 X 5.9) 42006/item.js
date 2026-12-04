@@ -55,12 +55,12 @@ window.des42006 = function(){
     const x1 = X(L) + 30;
     h += ext(X(L) + 4, Y(12.4), x1 + 6, Y(12.4)) + ext(X(L) + 4, Y(14.5), x1 + 6, Y(14.5)) + ext(X(5.15) + 4, yT, x1 + 6, yT);
     h += dimV2(x1, Y(14.5), Y(12.4), f(2.1)) + dimV2(x1, yT, Y(14.5), f(0.75));
-    // à esquerda (trás): secção do anel 1,2 e secção total 4,15 (Ø22,2 → Ø30,5)
+    // à esquerda (trás): secção do Viton atrás 2,85 (Ø24,8 → Ø30,5 — usuário 04/12), do anel 1,2 e total 4,15 (Ø22,2 → Ø30,5)
     const xa = X(0) - 30, xc = X(0) - 64;
     h += ext(X(0) - 4, Y(12.4), xa - 6, Y(12.4)) + ext(X(0) - 4, Y(11.2), xa - 6, Y(11.2)) + ext(X(0) - 4, yT, xc - 6, yT) + ext(X(2.863) - 4, yB, xc - 6, yB);
-    h += dimV2(xa, Y(12.4), Y(11.2), f(1.2), -6) + dimV2(xc, yT, yB, f(rmax - rmin), -6);
+    h += dimV2(xa, Y(12.4), Y(11.2), f(1.2), -6) + dimV2(xa, yT, Y(12.4), f(rmax - 12.4), -6) + dimV2(xc, yT, yB, f(rmax - rmin), -6);
     // balões: 1 = Viton, 2 = PTFE+BR
-    h += ball(X(1.2), Y(14.6), X(0) - 30, yT - 26, 1) + ball(X(1.05), Y(11.8), X(1.05) - 70, yB + 22, 2);
+    h += ball(X(0.8), Y(14.7), X(0) - 30, yT - 30, 1) + ball(X(1.05), Y(11.8), X(1.05) - 70, yB + 22, 2);
     h += `<text x="${X(L / 2)}" y="${yB + 64}" class="vt" text-anchor="middle">SECÇÃO (ampliada)</text>`;
     h += `<text x="${X(L) + 60}" y="${yB + 40}" class="t" style="fill:#111">1 = VITON (42006)</text><text x="${X(L) + 60}" y="${yB + 56}" class="t" style="fill:#111">2 = PTFE+BR (42006A)</text>`;
     return h + tail; };   // a secção automática (antes do título) sai inteira: fica a do conjunto

@@ -6,6 +6,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.155.1 — Desenho avulso VEDADOR (22.2 X 30.5 X 5.9) 42006, conjunto (04/12/2026)
+- Usuário: "faz um desenho, essa peça é um conjunto" — cód. interno 41926; 1 = VITON (042006), 2 = PTFE+BR (042006A, anel encaixado dentro).
+- `Programas avulsos/VEDADOR (22.2 X 30.5 X 5.9) 42006/item.js` (`des42006()`): secção dos 2 corpos do STL — Viton Ø22,2 (nervuras) x Ø30,5 x 5,9 com Ø29 na face, rebaixo Ø24,8 x 2,1 atrás; anel Ø22,4 x Ø24,8 x 2,1 com chanfros 0,2. Secção com as duas peças em hachuras diferentes e balões 1 / 2, Ø só no corte A-A, isométrica do conjunto.
+- PDF gravado no W: (`DESENHOS\VEDADOR\VEDADOR (22.2 X 30.5 X 5.9)\... 42006.pdf`); o "... 42006A.pdf" do Mastor ficou. Simulador não mudou.
+
 ## 5.155.0 — Gaxetas baixas: chanfro do calcanhar 0,2 (04/12/2026)
 - Usuário: "chanfros do calcanhar muito grandes para peças baixas — menor que 5 mm altera para 0,2 e deixa externo e interno no mesmo valor". Gaxetas (pseFscGeom: PSE/PSH 106, 105, 101, 107, 117… e PSE 102 R / 104 R / 120 / 138) com altura < 5: chanfro do calcanhar 0,2 x 45° no externo e no interno (antes pela secção: 0,5 / 0,75 / 1,0, e o interno a 30°). Altura 5 ou mais segue a tabela de antes. Campo "Chanfro do calcanhar" digitado continua valendo. Raspadores PSR não mudaram.
 - Teste de todos os perfis: 45 geram, nenhum programa mudou (os exemplos do teste têm altura ≥ 5). Conferido PSE 106 50x62x4: 0,20 x 45° nos dois lados.

@@ -6,6 +6,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.150.0 — 04/12/2026
+- PSE 102: encaixe do calço em 45° direto, sem o paralelo. O degrau da gaxeta desce 0,2 reto no Ø externo e vai a 45° até a face de
+  trás (sem o trecho reto no Ø do degrau). Calço mais baixo: altura = largura do degrau − 0,2 (campo "lr" muda a altura); o interno do
+  calço é 45° inteiro (sem o chanfro de trás a 30°, campo cAI e c45 saíram). Só o PSE 102 mudou (teste dos 45 perfis).
+
 ## 5.149.0 — Material Latão (04/12/2026)
 - Usuário: "PSA 108 com corte ... MATERIAL LATÃO, acrescenta ele". Latão entra na lista de material das arruelas / guias (corte com a T6D16; externo/interno T7D7/T4D4 só como base — o programa da peça já existe, 34452). No desenho sai "Latão".
 - Nenhum programa mudou (teste de todos os perfis: 45 geram, todos iguais à main).

@@ -6,6 +6,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.157.0 — PSH 110 em Viton / NBR corta com a faca T5D5 (04/12/2026)
+- Usuário: "programa 46652, material é Viton, por que o corte foi com T8D8?". No PSH 110 só o PU cortava com a T5D5; NBR e Viton pegavam a T8D8 (lista das arruelas). Agora NBR / Viton cortam com a faca T5D5 (F0,220), como o PU e as gaxetas. Teflon / PEAD / POM seguem com a T8D8. Só o PSH 110 mudou (o PSH 110 30° não).
+- Teste de todos os perfis: 45 geram, nenhum programa mudou (o exemplo do PSH 110 é PU).
+
 ## 5.156.0 — Só o desenho: desenho AJUSTADO junto do correto (04/12/2026)
 - Usuário: "preciso salvar esse desenho junto com outro — fiz uns ajustes na peça para fazer com a bucha que temos; tem que deixar o desenho correto salvo e o desenho ajustado". No 📐 Só o desenho, digitar o número + um texto (ex.: `46815 AJUSTADO INTERNO`) grava o PDF na pasta do desenho que já existe com esse número (mesmo que as medidas do ajustado sejam outras), com o texto no nome: `PSE 106 (236.5 X 254 X 7.9) 46815 AJUSTADO INTERNO.pdf`. O desenho correto e o pedido ARGUS não são mexidos. Só o número continua como antes.
 - Nenhum programa mudou (teste de todos os perfis: 45 geram, todos iguais à main).

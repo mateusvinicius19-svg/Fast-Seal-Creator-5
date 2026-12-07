@@ -6,6 +6,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.164.0 — PSE 102: salva gaxeta e calço num clique, como o PSH 110 (06/12/2026)
+- Usuário: "na hora de salvar irei salvar os dois desenhos e programas, o da arruela com a letra A no final" / "não é melhor colocar igual a PSH 110". PSE 102 com a GAXETA (U) escolhida: um 💾 Salvar grava a gaxeta (pergunta número, Cód. interno e "Quem desenhou?") e o calço com o mesmo número + A, programa + desenho de cada um, e imprime os 2 desenhos (como o PSE 138). Com o calço (A) escolhido, salva só ele. Botão 🖨 Imprimir os 2 no PSE 102. Pedido ARGUS só da gaxeta.
+- Nenhum programa mudou (teste de todos os perfis: 46 geram, todos iguais à main); fluxo do salvar conferido (046123 + 046123A, 2 desenhos).
+
 ## 5.163.0 — PSA 110: desenho espelhado, chanfro grande à direita (06/12/2026)
 - Usuário: "inverte o desenho na folha — todo desenho precisa sair igual e no programa, para ficar de fácil entendimento para o processo". O desenho do PSA 110 (corte A-A, detalhe B e isométrica) sai espelhado: a frente com o chanfro grande fica à DIREITA, igual à imagem do catálogo e ao lado do Z0 na máquina (face que o programa usina primeiro). Cotas dos chanfros trocadas de lado junto.
 - O programa não mudou (o chanfro grande já é feito na face do Z0). Só o PSA 110; teste de todos os perfis: 46 geram, nenhum programa mudou; teste do 3D ok.

@@ -6,6 +6,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.181.0 — Material novo: PTFE+CB (Teflon + carbono) (07/12/2026)
+- Usuário: "acrescenta o material Teflon + carbono ao Simulador".
+- Nas listas de material de todos os perfis (gaxetas, raspadores, arruelas, guias, DP, DH, PSE 120/102 R/104 R/138, PSH 110, DUAL...), logo depois do PTFE+FV: "PTFE+CB (Teflon + carbono · mesmas ferram. do PTFE puro)".
+- Mesmas regras do PTFE puro / +BR / +GR / +FV: ferramentas de Teflon, bucha de Teflon, passes, faca. Na linha ;MATERIAL sai "PTFE+CB". Texto livre antigo "TEFLON + CARBONO" / "PTFE+CB" é reconhecido como PTFE+CB.
+- Teste: em cada perfil e cada lista de material (56 casos) o programa com PTFE+CB saiu idêntico ao PTFE+FV (só o nome do material muda). Teste dos perfis: os 48 perfis geraram o mesmo programa no padrão.
+
 ## 5.180.1 — Imagem do PSE 142 (DPD) nas cores do material (07/12/2026)
 - Usuário: "a peça de cima coloca no marrom, já que vai ser em Teflon + BR; [o anel] coloca em preto". A imagem do PSE 142 (DPD) na janela "Escolha o perfil" (e no catálogo) era toda vermelha: agora a peça de cima é marrom (Teflon/bronze) e o anel redondo preto (borracha), no padrão do PSE 108 (DP). Mesma imagem do catálogo, só recolorida (WebP).
 - Nenhum programa nem desenho mudou. Teste dos perfis: os 48 perfis geraram o mesmo programa.

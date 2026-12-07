@@ -6,6 +6,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.173.0 — Agente de perfis do Simulador (06/12/2026)
+- Usuário: "gostaria que fizesse um agente para poder fazer alterações nos perfis do simulador e criar novos perfis também". Arquivo novo `.claude/agents/perfis-simulador.md` (agente "perfis-simulador" do Claude Code): de onde tirar as regras (programas .PIT, desenhos do W:, perfil parecido), onde fica cada coisa no Simulador (GEN, geometria, PROF_GROUPS, listas, conjunto U + A, PSE 108/PSE 142), regras de usinagem que já deram retrabalho, a regra do perfil pedido, como testar no navegador do app e como entregar na main (VERSION + topo, CHANGELOG, PR e merge).
+- Nenhum programa nem desenho mudou (só o número do topo do Simulador).
+
 ## 5.172.0 — Versão no topo do Simulador (06/12/2026)
 - Usuário: "sim" (coloco o número da versão no topo da tela, ao lado de "Simulador CNC · Torno"?). O topo mostra agora "Simulador CNC · Torno v5.172.0" — dá para conferir na hora se o Simulador aberto é o mais novo (versão velha: feche e abra de novo pelo atalho Abrir Simulador).
 - Regra nova no CLAUDE.md: toda versão nova sobe o `VERSION` e o número do topo juntos; o `testes/testar-perfis.js` falha se forem diferentes.

@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.197.2</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.198.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -3744,7 +3744,7 @@ GEN.psa108 = {
     const L = [name,
       ";T7D7 (EXTERNO)  CUTA 93 - NOSEA 35 - NOSEW 16  - R0.4 - F3",
       ";T4D4 (INTERNO)   CUTA 93 - NOSEA 55 - NOSEW 7   - R0.4 - F5",
-      ";T8D8 (BEDAME)   CUTA 90 - NOSEA 90 - NOSEW 1   - R0   - F21",
+      p.tipoGen === "psa108" && Math.abs(p.bed - 1) > 1e-9 ? `;T8D8 (BEDAME)   CUTA 90 - NOSEA 90 - NOSEW ${String(+p.bed)} - R0   - F21` : ";T8D8 (BEDAME)   CUTA 90 - NOSEA 90 - NOSEW 1   - R0   - F21",   // 5.198.0: PSA 108 com bedame 1,5
       ";BUCHA " + buchaOf(p).txt, `;${N} PECA(S) POR CICLO - CHANFRO EXT ${fx3(cE)} X ${fx(aE, 0)} - INT ${fx3(cI)} X 30` + (IB !== I3 ? ` (TRAS X ${fx(p.angIB, 0)})` : ""), "G90", "G95", "G54", "G97 S" + c(S) + " M3", "N10", "G0 Z" + c(p.z0),
       "T7D7; (EXTERNO) PECA 1", "G0 X" + c(p.dext) + " Z" + c(p.zAp) + "; (DIAMETRO EXTERNO) PECA 1", "G91",
       "X" + c(B7 - p.dext), "Z" + c(-p.zAp), "G1 X" + c(-B9) + " F" + gF(p.fExt), "G0 Z" + c(p.zAp), ...odSeq, "G1 Z" + c(-(p.zAp - prol))];
@@ -3769,7 +3769,8 @@ GEN.psa108 = {
   },
   check(p){ psaFill(p); const m = []; if (!(p.dext > p.dint)) m.push("diâmetro externo tem que ser maior que o interno"); if (p.n > 10) m.push("máximo de 10 peças (usado 10)");
     if (p.n > psaMaxN(p)) m.push(`desbaste em Z passaria de ${p.zMax > 0 ? p.zMax : 40} mm: máximo ${psaMaxN(p)} peças por ciclo (usado ${Math.min(10, psaMaxN(p))})`);
-    if (!p.bedD16 && (p.bed < 0.8 || p.bed > 1)) m.push("bedame fora de 0,8 a 1 mm"); if (!(p.h > 2 * Math.max(p.chE, p.chI))) m.push("chanfros maiores que a metade da altura");
+    if (p.tipoGen === "psa108" && !p.bedD16){ if (p.bed < 0.8 || p.bed > 1.5) m.push("bedame fora de 0,8 a 1,5 mm"); }   // 5.198.0 (usuário 07/12/2026): PSA 108 aceita bedame 1,5 (T8D8)
+    else if (!p.bedD16 && (p.bed < 0.8 || p.bed > 1)) m.push("bedame fora de 0,8 a 1 mm"); if (!(p.h > 2 * Math.max(p.chE, p.chI))) m.push("chanfros maiores que a metade da altura");
     if (p.chI * TAN(Math.max(30, p.angIB || 30)) > (p.dext - p.dint) / 4) m.push("chanfro interno grande para a secção");
     if ((p.angIB || 30) > 30) m.push(`chanfro interno de trás a ${fmtN(p.angIB, 0)}°: a T4D4 faz no máximo 30° nas costas`); return m.length ? "ATENÇÃO: " + m.join("; ") + "." : ""; }
 };
@@ -3906,7 +3907,7 @@ GEN.psa108f = { name: "PSA 108 SEM PERDA (corte com a faca T5D5)",
       l = l.replace(/\bT(8D8|6D16)\b/g, "T5D5");
       return cut ? l.replace(/; \(CORTE PEÇA/, "; (CORTE COM A FACA PEÇA") : l; });
   },
-  check(p){ const q = Object.assign({}, p, { bed: 0, sobrep: 0 }); const m = (GEN.psa108.check(q) || "").replace(/\s*bedame fora de 0,8 a 1 mm;?/, "");
+  check(p){ const q = Object.assign({}, p, { bed: 0, sobrep: 0 }); const m = (GEN.psa108.check(q) || "").replace(/\s*bedame fora de 0,8 a 1(,5)? mm;?/, "");
     const r = /ATENÇÃO:\s*\.?$/.test(m.trim()) ? "" : m;
     return p.matA === "CELERON" ? (r ? r + " " : "") + "ATENÇÃO: Celeron não corta com a faca T5D5 — use o PSA 108 (bedame)." : r; }
 };
@@ -4840,6 +4841,9 @@ function pieceCost(text, perCycle){
 }
 function costTxt(c){ if (!c) return ""; const R = v => "R$ " + v.toFixed(2).replace(".", ","); return ` · Bucha ${c.a ? gen15(c.a) + "x" + gen15(c.b) : "tarugo Ø" + gen15(c.b)}: ${R(c.perMm)}/mm${c.est ? " (estimado)" : ""} × ${fmtN(c.mm, 2)} mm = ${R(c.cost)} por peça`; }
 $("genType").onchange = buildForm;
+// 5.198.0 (usuário 07/12/2026, "programa para várias peças na PSA 108 com um bedame de 1.5"): só o campo do PSA 108 diz 0,8 a 1,5
+// (os perfis que copiaram a lista do PSA 108 continuam com o texto 0,8 a 1 mm)
+GEN.psa108.main = GEN.psa108.main.map(f => f[0] === "bed" ? ["bed", "Espessura do bedame (0,8 a 1,5 mm)", f[2]] : f);
 // ---- escolha do perfil pela imagem (como a galeria do Fast Seal): separado por veio, pistão, raspadores e arruelas ----
 const PROF_GROUPS = [
   ["Veio (haste)", ["psh131", "psh106", "psh108", "psh101", "psh105", "psh117", "psh125", "psh107", "psh121", "psh103", "psh110", "psh110t", "lip", "dhr", "psh138"]],

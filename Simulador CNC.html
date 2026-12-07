@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Simulador CNC</title>
-<script>try{var t=localStorage.getItem("ps_theme");document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
+<script>try{var t=localStorage.getItem("ps_theme");document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}
+/* 5.179.0 tema de Natal: liga sozinho de 1/12 a 6/1 (botão 🎄 desliga/liga; fica lembrado só naquela temporada) */
+try{var d=new Date(),m=d.getMonth(),dia=d.getDate(),temp=(m===11)||(m===0&&dia<=6),ano=m===0?d.getFullYear()-1:d.getFullYear(),nz=localStorage.getItem("ps_natal");
+if(temp){document.documentElement.dataset.natalTemp=ano;if(nz!=="off-"+ano)document.documentElement.classList.add("natal")}}catch(e){}</script>
 <style>
 :root{
   --bg:#eef1f5; --card:#ffffff; --line:#dfe3ea; --text:#1d232c; --muted:#667085;
@@ -275,18 +278,47 @@ header .logo{background:linear-gradient(135deg,#c8102e,#8f1a17);box-shadow:0 2px
 #stepBar .stepline{display:none}
 .hprof{width:138px}
 .hprof small{font:400 10.5px "Segoe UI",Arial;color:var(--muted);text-align:center;line-height:1.25;min-height:26px}
+
+/* ===== 5.179.0 — tema de Natal (só a tela; impressão, desenho, PDF e programas não mudam) ===== */
+#btnNatal{display:none;width:38px;justify-content:center;padding:7px 0;font-size:15px}
+html[data-natal-temp] #btnNatal{display:inline-flex}
+html:not(.natal) #btnNatal{filter:grayscale(1);opacity:.6}
+.natal header{border-bottom:0;padding-bottom:13px}
+.natal header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;
+  background:repeating-linear-gradient(-45deg,#c8102e 0 12px,#fff 12px 24px,#1f7a3a 24px 36px,#fff 36px 48px)}
+.natal header .logo{position:relative;overflow:visible}
+.natal header .logo::after{content:"";position:absolute;top:-11px;right:-9px;width:24px;height:16px;transform:rotate(22deg);
+  background:linear-gradient(#c8102e,#9e0d24);border-radius:60% 80% 4px 4px;box-shadow:inset 0 -4px 0 #fff;pointer-events:none}
+.natal header .logo::before{content:"";position:absolute;top:-15px;right:-13px;width:8px;height:8px;border-radius:50%;background:#fff;z-index:1;box-shadow:0 0 0 1px #e5e7eb}
+.natal header h1::after{content:"🎄 Boas Festas!";margin-left:10px;font-size:12px;font-weight:700;color:#1f7a3a;background:#e8f5ec;border:1px solid #b9e0c5;border-radius:999px;padding:2px 9px;vertical-align:2px;white-space:nowrap}
+.natal[data-theme="dark"] header h1::after{color:#8fe0a8;background:#173022;border-color:#285a3b}
+.natal .luzes{position:absolute;left:0;right:0;bottom:-7px;height:12px;pointer-events:none;display:flex;justify-content:space-around;z-index:3}
+.natal .luzes i{width:7px;height:10px;border-radius:50% 50% 45% 45%;animation:natalPisca 1.6s ease-in-out infinite}
+.natal .luzes i:nth-child(4n+1){background:#ff3b3b;box-shadow:0 0 8px #ff3b3b}
+.natal .luzes i:nth-child(4n+2){background:#ffd23f;box-shadow:0 0 8px #ffd23f;animation-delay:.4s}
+.natal .luzes i:nth-child(4n+3){background:#3ddc84;box-shadow:0 0 8px #3ddc84;animation-delay:.8s}
+.natal .luzes i:nth-child(4n){background:#4aa8ff;box-shadow:0 0 8px #4aa8ff;animation-delay:1.2s}
+@keyframes natalPisca{0%,100%{opacity:1}50%{opacity:.35}}
+html:not(.natal) .luzes,html:not(.natal) #neve{display:none}
+#neve{position:fixed;inset:0;pointer-events:none;z-index:8;overflow:hidden}
+#neve i{position:absolute;top:-12px;color:#9dbbe0;text-shadow:0 0 2px #fff;font-style:normal;animation:natalNeve linear infinite;opacity:.85}
+[data-theme="dark"] #neve i{color:#fff;text-shadow:0 0 3px rgba(150,190,255,.6)}
+@keyframes natalNeve{to{transform:translate(var(--dx,20px),105vh) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#neve{display:none}.natal .luzes i{animation:none}}
+@media print{#neve,.luzes{display:none!important}}
 </style>
 </head>
 <body>
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.178.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.179.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
   <button class="btn" id="btnHome" title="Tela inicial">&#x1F3E0; Início</button>
   <button class="btn" id="btnTheme" title="Tema claro / escuro">&#x1F319;</button>
+  <button class="btn" id="btnNatal" title="Tema de Natal (liga/desliga)">&#x1F384;</button>
   <button class="btn" id="argusCfg" title="Conexão com o banco do ARGUS: com ela, salvar/imprimir o desenho grava o Anexo e o programa no item na hora">&#x1F50C; ARGUS</button>   <!-- 5.175.1: no topo (na janela do desenho o usuário não achou) -->
   <button class="btn" id="argusDesf" style="display:none" title="Volta o item do ARGUS para como estava antes desta gravação (Cód. interno digitado errado)">&#x21A9; Desfazer ARGUS</button>
   <button class="btn" id="btnUser" title="Usuário (vai no DESENHADO do carimbo) · trocar senha · cadastrar usuários">&#x1F464; Entrar</button>
@@ -9140,6 +9172,22 @@ async function pastOpen(){
 }
 $("btnPast").onclick = () => pastOpen();
 $("btnTheme").onclick = () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+// 5.179.0 tema de Natal: luzes piscando embaixo do topo + neve leve (não pega clique; some na impressão e com "reduzir movimento")
+(function natal(){
+  const hd = document.querySelector("header"); if (!hd) return;
+  const lz = document.createElement("div"); lz.className = "luzes"; lz.setAttribute("aria-hidden", "true"); lz.innerHTML = "<i></i>".repeat(28); hd.appendChild(lz);
+  const nv = document.createElement("div"); nv.id = "neve"; nv.setAttribute("aria-hidden", "true");
+  for (let i = 0; i < 36; i++){ const f = document.createElement("i"); f.textContent = i % 3 ? "•" : "❄";
+    f.style.cssText = `left:${Math.random() * 100}%;font-size:${7 + Math.random() * 9}px;animation-duration:${9 + Math.random() * 12}s;animation-delay:${-Math.random() * 20}s;--dx:${Math.round(Math.random() * 80 - 40)}px`;
+    nv.appendChild(f); }
+  document.body.appendChild(nv);
+  const b = $("btnNatal"), ano = document.documentElement.dataset.natalTemp;
+  const tit = () => b.title = document.documentElement.classList.contains("natal") ? "Desligar o tema de Natal" : "Ligar o tema de Natal";
+  tit();
+  b.onclick = () => { const on = document.documentElement.classList.toggle("natal");
+    try { if (on) localStorage.removeItem("ps_natal"); else localStorage.setItem("ps_natal", "off-" + ano); } catch(e){}
+    tit(); };
+})();
 setTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
 setTimeout(() => pastRead().then(r => pastBadge(r.db)).catch(() => {}), 2500);
 function loginCard(html){

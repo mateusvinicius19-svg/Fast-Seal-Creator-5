@@ -6,6 +6,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.179.0 — Tema de Natal (07/12/2026)
+- Usuário: "coloca um tema especial por conta do Natal no Simulador".
+- Liga sozinho de 1º/12 a 6/1 (Dia de Reis); fora disso o Simulador fica como sempre. No topo: listra vermelha/branca/verde, luzinhas piscando, gorro de Papai Noel no logo "PS" e o selo "🎄 Boas Festas!"; neve leve caindo (azul-clara no tema claro, branca no escuro), que não pega clique.
+- Botão 🎄 ao lado do claro/escuro (só na temporada) liga/desliga; desligado fica lembrado só até o fim daquela temporada (no Natal seguinte liga de novo).
+- Só a tela: impressão, desenhos, PDF e programas não mudam (neve e luzes somem na impressão; com "reduzir movimento" do Windows a neve não aparece e as luzes não piscam).
+- Teste dos perfis: os 48 perfis geraram o mesmo programa.
+
 ## 5.178.0 — Desfazer a gravação no ARGUS (07/12/2026)
 - Usuário: "preciso que acrescente um botão para desfazer no caso de digitar algum número errado na hora de salvar".
 - Depois de cada gravação direta aparece no topo **↩ Desfazer ARGUS (item N)**; a janela 🔌 ARGUS lista as últimas 15 gravações deste PC, cada uma com ↩ Desfazer (as já desfeitas aparecem como "desfeito").

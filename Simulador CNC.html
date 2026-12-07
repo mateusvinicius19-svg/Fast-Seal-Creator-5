@@ -281,7 +281,7 @@ header .logo{background:linear-gradient(135deg,#c8102e,#8f1a17);box-shadow:0 2px
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.175.1</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.176.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -448,7 +448,7 @@ header .logo{background:linear-gradient(135deg,#c8102e,#8f1a17);box-shadow:0 2px
     <b>&#x1F50C; Conexão com o ARGUS</b>
     <div class="note">Com a conexão, salvar ou imprimir o desenho com o <b>Cód. interno</b> grava <b>na hora</b> no item do ARGUS o PDF
       (Anexo 1, ou Anexo 2 se o 1 já tiver outro PDF) e o Código do programa, com as mesmas conferências do Kuru. A senha fica
-      guardada criptografada pelo Windows só neste usuário deste PC.</div>
+      guardada cifrada no W: (pasta do Simulador): digitada uma vez, os outros PCs da empresa já usam. Nunca vai para o GitHub.</div>
     <div class="fields" id="argusCampos">
       <label>Servidor<input data-a="host"></label>
       <label>Porta<input data-a="port" inputmode="numeric"></label>
@@ -5317,7 +5317,7 @@ async function argusAbrir(){
   if (!SRV){ msg.textContent = "Abra o Simulador pelo atalho (servidor em localhost:8765) para conectar ao ARGUS."; return; }
   try { const e = await argusPost("estado");
     document.querySelectorAll("#argusCampos [data-a]").forEach(el => { el.value = el.dataset.a === "senha" ? "" : (e[el.dataset.a] ?? ""); });
-    msg.textContent = e.configurado ? "✔ Conectado: salvar/imprimir o desenho grava no ARGUS na hora. Para trocar, digite a nova senha." : "Sem conexão: os pedidos só vão para a fila do Kuru. Digite a senha do banco do ARGUS.";
+    msg.textContent = e.configurado ? `✔ Conectado (senha ${e.onde === "rede" ? "do W:, vale para todos os PCs" : "só deste PC"}): salvar/imprimir o desenho grava no ARGUS na hora. Para trocar, digite a nova senha.` : "Sem conexão: os pedidos só vão para a fila do Kuru. Digite a senha do banco do ARGUS.";
   } catch(e){ msg.textContent = "⚠ " + e.message; }
 }
 $("argusCfg").onclick = argusAbrir;
@@ -5333,10 +5333,10 @@ $("argusSalvar").onclick = async () => {
   const b = {}; document.querySelectorAll("#argusCampos [data-a]").forEach(el => b[el.dataset.a] = el.value);
   const msg = $("argusMsg"); msg.textContent = "Testando a conexão…";
   try { const r = await argusPost("conexao", b); $("argusCampos").querySelector("[data-a=senha]").value = "";
-    argusBotao(); msg.textContent = r.ok ? "✔ Conectado e salvo. Salvar/imprimir o desenho agora grava no ARGUS na hora." : "⚠ " + r.erro; }
+    argusBotao(); msg.textContent = r.ok ? "✔ Conectado e salvo" + (r.rede === "rede" ? " no W: (os outros PCs já usam)" : " só neste PC — ⚠ " + r.rede) + ". Salvar/imprimir o desenho agora grava no ARGUS na hora." : "⚠ " + r.erro; }
   catch(e){ msg.textContent = "⚠ " + e.message; }
 };
-$("argusEsquecer").onclick = async () => { if (!confirm("Apagar a senha do ARGUS deste PC? Os pedidos voltam a ir só para a fila do Kuru.")) return;
+$("argusEsquecer").onclick = async () => { if (!confirm("Apagar a senha do ARGUS deste PC e do W:? TODOS os PCs voltam a mandar os pedidos só para a fila do Kuru.")) return;
   try { await argusPost("esquecer"); argusBotao(); $("argusMsg").textContent = "Senha apagada: os pedidos vão só para a fila do Kuru."; } catch(e){ $("argusMsg").textContent = "⚠ " + e.message; } };
 // nome do .PIT do programa "prog" no Programas_CNC: o que acabou de ser salvo, "NNNNNN.PIT" ou "NNNNNN <sufixo>.PIT".
 // Devolve "" se não existe e null se não deu para conferir (sem servidor e sem a pasta escolhida).

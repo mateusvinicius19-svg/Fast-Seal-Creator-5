@@ -6,6 +6,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.176.0 — Senha do ARGUS digitada uma vez vale para todos os PCs (07/12/2026)
+- Usuário: "preciso colocar isso fixo no código depois de colocar a primeira vez a senha" → combinado: NÃO no código (o repositório no GitHub é público e é a senha SYSDBA do banco); fica num arquivo no W:, na pasta do Simulador (`Arruela Padronizada\_argus\conexao.dat`), cifrado com AES (a chave está no código: protege contra quem abre o arquivo por curiosidade, não contra quem tem o W: e o código).
+- 🔌 ARGUS → "Testar e salvar": só grava depois que o ARGUS aceita a senha; grava no W: e neste PC (DPAPI). Os outros PCs leem a do W: sem digitar (a do W: vem primeiro, para valer a troca de senha). "Esquecer senha" apaga as duas (pergunta antes: vale para todos os PCs). A janela diz de onde veio a senha ("do W:, vale para todos os PCs" / "só deste PC").
+- Teste: cifrar/decifrar com acento, leitura do arquivo, sem arquivo = sem conexão, senha recusada não grava nada. Teste dos perfis: os 48 perfis geraram o mesmo programa.
+
 ## 5.175.1 — Botão 🔌 ARGUS no topo (07/12/2026)
 - Usuário: "não achei o botão" (estava só na janela Desenho da peça). Agora fica no topo, ao lado de "Entrar": vermelho "🔌 ARGUS: sem senha" enquanto a conexão não está salva neste PC, "🔌 ARGUS ✔" quando está. Sem a senha, a mensagem de salvar diz "só na fila — para gravar na hora no ARGUS, clique em 🔌 ARGUS no topo e digite a senha".
 - Teste dos perfis: os 48 perfis geraram o mesmo programa.

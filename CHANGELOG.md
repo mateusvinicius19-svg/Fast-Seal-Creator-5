@@ -6,6 +6,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.167.0 — Perfil novo PSE 104: PSE 102 + O-ring da PSE 103 (06/12/2026)
+- Usuário: "com esses mesmos parâmetros faz a PSE 104, que vai ser o conjunto da PSE 103 e a PSE 102". Perfil novo `pse104` em Pistão (janela "Escolha o perfil" e lista), marcado EM TESTE. Gaxeta do PSE 102 (degrau 45° sem parede reta, externo inteiro com a T2D2, paralelo) com o canal de O-ring do PSE 103 (O-ring no Ø médio, ferramenta de perfil, secção automática ou campo), como o PSE 104 R faz com o PSE 102 R.
+- Calço (peça A) igual ao do PSE 102: 45° + paralelo, Ø externo = alojamento − 0,2, POM padrão. Bucha da gaxeta e do calço na mesma tela; um 💾 Salvar grava a gaxeta e o calço (número + A), programa + desenho, e imprime os 2. Programa `%PSE104` / `%PSE104-A`.
+- Os outros perfis não mudaram (teste de todos os perfis: 47 geram, só o pse104 novo).
+
 ## 5.166.0 — PSA 110: ângulo do chanfro grande editável, padrão 45° (06/12/2026)
 - Usuário: "deixa como padrão 45 graus mas também podendo editar o valor do ângulo". Campo novo "Ângulo do chanfro grande (° com o eixo)", já preenchido com 45. Como os outros chanfros do Simulador, o chanfro grande é medido em Z e o ângulo é com o eixo (no raio = Z × tg do ângulo). O campo não fica lembrado: o PSA 110 abre sempre com 45°.
 - Chanfro grande vazio = ocupa metade da secção no raio (em Z = metade da secção ÷ tg do ângulo), limitado pela altura e pela secção; o campo mostra a sugestão.

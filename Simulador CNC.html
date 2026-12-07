@@ -344,7 +344,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.188.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.189.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -9064,10 +9064,168 @@ window.addEventListener("drop", e => { const f = e.dataTransfer && [...(e.dataTr
 // DESENHOS\<família = descrição>\<descrição (Ø int X Ø ext X largura) programa>\….pdf + pedido ARGUS se tiver Cód. interno
 // v5.71.0 (usuário 18/11/2026): o desenho do programa também (botão e Imprimir / PDF) — "os desenhos que faço por aqui quero que
 // salve no cadastro também" = item do ARGUS (Anexo 1 + programa). fromPrint: chamado pelo Imprimir (Cód. interno já perguntado, sem alert).
+// ---- 5.189.0 (usuário 07/12/2026: "quero que tenha uma opção para gerar o programa se necessário também"): PROGRAMA A PARTIR DO
+// DESENHO DO 3D / DXF (peça especial, 1 operação). Opção na janela de dados do desenho. Segue as regras dos programas avulsos:
+// ferramentas por material como os anéis (pse138Tools: PU T2D2 / interno pelo Ø / faca T5D5; NBR e Viton faca T5D5; PTFE, POM,
+// PEAD… T7D7 / T4D4 / bedame T8D8); desbaste por níveis (máx. 4 no Ø) deixando 1 no Ø para o acabamento; atrás de parede virada
+// para trás o externo desce a 45° e o bedame faz a parede (programa-avulso-regras-usinagem); interno no máximo 30° nas costas;
+// G0 só no ar (aproxima e recua pelo Ø seguro); faca/bedame a Ø + 10; G92 = 15 + Z máximo + 0,15. Sempre CONFERIR no simulador.
+function prog3DBuild(p, o){
+  const f3 = v => fx(v, 3), r = 0.4, SOB = 1, ST = 4, BED = 1, avisos = [], T30 = Math.tan(30 * Math.PI / 180), H = Number(p.h);
+  const mk = ringMatKey({ matR: o.mat || "PU" });
+  if (mk === "CELERON") throw new Error("Celeron ainda não tem programa automático (ferramentas T2D54 / T2D64 / T6D16).");
+  // Z do programa: frente "D" = face da DIREITA do desenho é o Z0 (padrão dos desenhos); "E" = face da esquerda
+  const poly0 = p.customProfile.map(([z, rr]) => [-z, rr]);
+  let P = poly0.map(([a, rr]) => [o.frente === "E" ? -a : a - H, rr]).map(([z, rr]) => [Math.round(z * 1e4) / 1e4, rr]);
+  const eq = (u, v) => Math.abs(u - v) < 1e-6, N = P.length;
+  const naFace = z => P.map((q, i) => i).filter(i => eq(P[i][0], z));
+  const fF = naFace(0), fB = naFace(-H);
+  if (fF.length < 2 || fB.length < 2) throw new Error("a peça não tem as duas faces retas (frente e trás) — não dá para gerar o programa automático.");
+  const topo = l => l.reduce((b, i) => P[i][1] > P[b][1] ? i : b, l[0]), fundo = l => l.reduce((b, i) => P[i][1] < P[b][1] ? i : b, l[0]);
+  const anda = (i0, i1, d) => { const L = []; for (let i = i0, g = 0; g <= N; i = (i + d + N) % N, g++){ L.push(P[i]); if (i === i1) return L; } return null; };
+  const media = c => c.reduce((s, q) => s + q[1], 0) / c.length;
+  const cad = (i0, i1, maior) => { const a = anda(i0, i1, 1), b = anda(i0, i1, -1); return (media(a) >= media(b)) === maior ? a : b; };
+  const ext = cad(topo(fF), topo(fB), true), int = cad(fundo(fF), fundo(fB), false);
+  const dEx = Math.max(...P.map(q => q[1])) * 2, dIn = Math.min(...P.map(q => q[1])) * 2;
+  // faces com detalhe (canal na face): o programa de 1 operação não faz
+  const faceReta = (a, b, z) => { const c1 = anda(a, b, 1), c2 = anda(a, b, -1), c = c1.length <= c2.length ? c1 : c2; return c.every(q => eq(q[0], z)); };
+  if (!faceReta(topo(fF), fundo(fF), 0)) avisos.push("a FACE DA FRENTE tem canal/degrau — o programa não faz (precisa ferramenta de forma)");
+  if (!faceReta(topo(fB), fundo(fB), -H)) avisos.push("a FACE DE TRÁS tem canal/degrau — precisa 2ª operação (o programa faz só o corte reto)");
+  // contorno que a ferramenta alcança: externo desce no máximo 45° indo para trás; interno sobe no máximo 30° indo para trás
+  const val = (c, z, lado) => { const v = []; for (let i = 0; i + 1 < c.length; i++){ const [a, b] = [c[i], c[i + 1]], z0 = Math.min(a[0], b[0]), z1 = Math.max(a[0], b[0]);
+      if (z1 - z0 < 1e-9) continue; const zz = z + lado * 1e-7; if (zz < z0 || zz > z1) continue; v.push(a[1] + (b[1] - a[1]) * (zz - a[0]) / (b[0] - a[0])); } return v; };
+  const envolve = (c, max, inc) => {   // inc(r, dz) = limite indo dz para trás
+    const zs = new Set([0, -H]); c.forEach(q => zs.add(q[0])); for (let k = 1; k * 0.005 < H; k++) zs.add(Math.round(-k * 0.005 * 1e4) / 1e4);
+    const Z = [...zs].filter(z => z <= 1e-9 && z >= -H - 1e-9).sort((a, b) => b - a), out = [];
+    let s = null, zp = 0;
+    for (const z of Z){
+      const fr = val(c, z, 1), tr = val(c, z, -1), red = v => v.length ? (max ? Math.max(...v) : Math.min(...v)) : null;
+      const eF = red(fr) ?? red(tr), eT = red(tr) ?? red(fr);
+      let sF = s === null ? eF : (max ? Math.max(eF, inc(s, zp - z)) : Math.min(eF, inc(s, zp - z)));
+      const sT = max ? Math.max(eT, sF) : Math.min(eT, sF);
+      out.push([z, sF]); if (Math.abs(sT - sF) > 1e-9) out.push([z, sT]);
+      s = sT; zp = z;
+    }
+    const L = [out[0]];   // tira os pontos no meio de retas
+    for (let i = 1; i < out.length - 1; i++){ const a = L[L.length - 1], b = out[i], q = out[i + 1];
+      const lq = Math.hypot(q[0] - a[0], q[1] - a[1]), dd = lq < 1e-9 ? 0 : Math.abs((b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0])) / lq;
+      if (dd > 1e-4 && Math.hypot(b[0] - a[0], b[1] - a[1]) > 1e-4) L.push(b); }
+    L.push(out[out.length - 1]); return L.filter((q, i, a) => !i || Math.hypot(q[0] - a[i - 1][0], q[1] - a[i - 1][1]) > 1e-6); };
+  const E = envolve(ext, true, (s, dz) => s - dz), I = envolve(int, false, (s, dz) => s + dz * T30);
+  const at = (c, z, max) => { const v = val(c, z, -1).concat(val(c, z, 1)); return max ? Math.max(...v) : Math.min(...v); };
+  // sobra para o bedame (parede virada para trás / canal no externo) e rebaixo interno que não dá
+  const grupos = (c, env, max, tol) => { const R = []; let cur = null; for (let k = 0; k * 0.01 <= H; k++){ const z = -k * 0.01, d = max ? at(env, z, true) - at(c, z, true) : at(c, z, false) - at(env, z, false);
+      if (d > tol){ if (!cur) cur = { zf: z, zb: z }; cur.zb = z; } else if (cur){ R.push(cur); cur = null; } } if (cur) R.push(cur); return R; };
+  const vz = ext.map(q => q[0]), encaixa = g => { const zf = vz.filter(z => z >= g.zf - 1e-9 && z <= g.zf + 0.0111), zb = vz.filter(z => z <= g.zb + 1e-9 && z >= g.zb - 0.0111);
+    return { zf: zf.length ? Math.max(...zf) : g.zf, zb: zb.length ? Math.min(...zb) : g.zb }; };   // bordas no vértice do perfil (parede)
+  const canais = grupos(ext, E, true, 0.02).map(encaixa), rebI = grupos(int, I, false, 0.02);
+  if (rebI.length) avisos.push(`interno com rebaixo pelas costas (Z ${rebI.map(g => f3(g.zf) + " a " + f3(g.zb)).join(", ")}) — mais de 30°: o programa deixa o material (precisa ferramenta especial)`);
+  // bucha
+  let tI = o.bucha && o.bucha[0] >= 0 ? o.bucha[0] : null, tO = o.bucha && o.bucha[1] > 0 ? o.bucha[1] : null;
+  if (tI === null || tO === null){
+    const puB = () => { let b = null, bc = Infinity; for (const [a, c] of buchasList(null)){ if (!(a > 2 && a <= dIn - BUCHA_FOLGA + 1e-9 && c >= dEx + BUCHA_FOLGA - 1e-9)) continue; const k = buchaRank(a, c, null); if (k < bc){ bc = k; b = [a, c]; } } return b; };   // PU: só bucha com furo (tarugo ainda não)
+    const tf = !["PU", "NBR", "VITON"].includes(mk), hit = mk === "PU" ? puB() : (mk === "NBR" || mk === "VITON") ? buchaPickDe(dIn, dEx, mk) : dIn > 2 ? [+(dIn - 2).toFixed(3), +(dEx + 2).toFixed(3)] : null;
+    if (!hit){ avisos.push("nenhuma bucha da lista serve — tubo sob medida"); }
+    tI = hit ? hit[0] : Math.max(0, Math.floor(dIn - 3)); tO = hit ? hit[1] : Math.ceil(dEx + 3);
+    if (tf && hit) avisos.push(`bucha ${f3(tI)} x ${f3(tO)} (Teflon/plástico: 2 mm para cada lado)`);
+  }
+  if (!(tI > 1)) throw new Error("a bucha precisa de furo (tarugo ainda não tem programa automático) — digite a bucha (Ø int x Ø ext).");
+  if (!(tO > dEx) || !(tI < dIn)) throw new Error(`a bucha ${f3(tI)} x ${f3(tO)} não cobre a peça Ø${f3(dIn)} x Ø${f3(dEx)}.`);
+  const TL = pse138Tools(mk, dIn, { tInt: "" }), S = rpmLookup(Math.max(dEx, tO), RPM_TABLE), zE = -H - 1.25;
+  const XS = tO + 2, XI = tI - 1;   // Ø seguros para andar em G0 (fora da bucha / dentro do furo)
+  const now = new Date(), pad = n => String(n).padStart(2, "0"), date = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} @ ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+  const sec = n => [";( *********************** )", ";( " + n.padEnd(24, " ").slice(0, 24) + ")", ";( *********************** )"];
+  const desc = String(p.desc || "PECA").toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  const L = [`%${desc} ${f3(dIn)}/${f3(dEx)}/${f3(H)},MX,`, `;${desc} - PROGRAMA GERADO DO DESENHO DO 3D (${o.frente === "E" ? "FRENTE = FACE DA ESQUERDA" : "FRENTE = FACE DA DIREITA"} DO DESENHO) - CONFERIR ANTES DE RODAR`,
+    `;MATERIAL: USER DEFINED ${ringMatLabel({ matR: o.mat || "PU" })} ${f3(tI)}/${f3(tO)} - TUBE ${f3(tI)}/${f3(tO)}`, `;DATE OF FILE: ${date}`, ";INTERVALO    MM", "G90 ", "G95 ", "G54", `G97S${gen15(S)}M3`, "N10", "", ""];
+  // ---- face ----
+  L.push(...sec("FACING DOWNWARD"), "G0 Z100", TL.face, ";", ";", `G0 X${f3(tO + 3.2)} Z2.000`, `G1 X${f3(tO + 3.2)} Z0.690 F1.000`, ";( FINISH )",
+    `G1 X${f3(tO + 3.2)} Z0.000 F0.140`, `G1 X${f3(Math.max(0, tI - 4.8))} Z0.000 F0.140`, `G0 X${f3(Math.max(0, tI - 4.8))} Z0.690`, "");
+  // ---- desbaste por níveis + acabamento (od: externo, id: interno) ----
+  const lado = (env, od) => {
+    const pts = env.concat([[zE, env[env.length - 1][1]]]).filter((q, i, a) => !i || Math.hypot(q[0] - a[i - 1][0], q[1] - a[i - 1][1]) > 1e-6);
+    const ini = Math.abs(pts[1][0] - pts[0][0]) > 1e-6 ? extendStart(pts, 1.0) : [[pts[0][0] + 1, pts[0][1]], ...pts];
+    const tp = tipPath(ini, r, od ? "right" : "left", od ? [-r, -r] : [-r, r]).filter((it, i, a) => !i || Math.hypot(it.p[0] - a[i - 1].p[0], it.p[1] - a[i - 1].p[1]) > 5e-4), sg = od ? 1 : -1;
+    const C = tp.map(it => [it.p[0], 2 * it.p[1] + sg * SOB]).sort((a, b) => b[0] - a[0]);   // curva do desbaste (Ø), da frente para trás
+    const Xat = z => { for (let i = 0; i + 1 < C.length; i++){ const [a, b] = [C[i], C[i + 1]]; if (z <= a[0] + 1e-9 && z >= b[0] - 1e-9) return Math.abs(a[0] - b[0]) < 1e-9 ? (od ? Math.max(a[1], b[1]) : Math.min(a[1], b[1])) : a[1] + (b[1] - a[1]) * (z - a[0]) / (b[0] - a[0]); } return C[C.length - 1][1]; };
+    const stock = od ? tO : tI, alvo = od ? Math.min(...C.map(q => q[1])) : Math.max(...C.map(q => q[1])), out = [];
+    const tot = sg * (stock - alvo), n = tot > 2 - 1e-9 ? Math.ceil(tot / ST - 1e-9) : 0, lv = [];
+    for (let k = 1; k <= n; k++) lv.push(+(stock - sg * tot * k / n).toFixed(3));
+    const corta = (x, lvl) => od ? x < lvl - 1e-6 : x > lvl + 1e-6;
+    // cruzamentos da curva com o nível: trechos [zs, ze] (da frente para trás) onde a curva está além do nível
+    const trechos = lvl => { const T = []; let cur = null;
+      for (let i = 0; i + 1 < C.length; i++){ const [a, b] = [C[i], C[i + 1]], ca = corta(a[1], lvl), cb = corta(b[1], lvl);
+        const zx = Math.abs(b[1] - a[1]) < 1e-12 ? a[0] : a[0] + (b[0] - a[0]) * (lvl - a[1]) / (b[1] - a[1]);
+        if (!cur && (ca || cb)) cur = { zs: ca ? a[0] : zx };
+        if (cur && ca && !cb){ cur.ze = zx; T.push(cur); cur = null; } }
+      if (cur){ cur.ze = C[C.length - 1][0]; T.push(cur); } return T; };
+    let prev = stock;
+    const XG = od ? XS : XI, f = od ? "0.160" : "0.140";
+    for (const lvl of lv){
+      for (const t of trechos(lvl)){
+        if (t.ze > -1e-6) continue;   // trecho todo à frente da face: ar
+        const frente = t.zs >= -1e-6;
+        if (frente) out.push(`G0 X${f3(XG)} Z3.000`, `G0 X${f3(lvl)} Z3.000`, `G1 X${f3(lvl)} Z${f3(t.ze)} F${f}`);
+        else {   // entra por onde o nível anterior já tirou e desce pela curva até o nível
+          let zA = t.zs; for (let z = t.zs; z <= C[0][0] + 1e-9; z += 0.01){ if (!corta(Xat(z), prev)) break; zA = z; }
+          const zIn = zA - 0.3;
+          out.push(`G0 X${f3(XG)} Z3.000`, `G0 X${f3(XG)} Z${f3(zIn)}`, `G0 X${f3(prev + sg * 0.6)} Z${f3(zIn)}`, `G1 X${f3(Xat(zA))} Z${f3(zA)} F${f}`);
+          C.filter(q => q[0] < zA - 1e-6 && q[0] > t.zs + 1e-6).forEach(q => out.push(`G1 X${f3(q[1])} Z${f3(q[0])}`));
+          out.push(`G1 X${f3(lvl)} Z${f3(t.zs)}`, `G1 X${f3(lvl)} Z${f3(t.ze)}`);
+        }
+        out.push(`G0 X${f3(lvl + sg * 0.6)} Z${f3(Math.min(t.ze + 0.3, 3))}`, `G0 X${f3(XG)} Z${f3(Math.min(t.ze + 0.3, 3))}`, `G0 X${f3(XG)} Z3.000`);
+      }
+      prev = lvl;
+    }
+    {   // passe de contorno: segue a curva do desbaste (acabamento + 1 no Ø) na peça toda — acima dela os níveis deixaram no máx. 4 no Ø
+      const seq = C.filter(q => q[0] <= 1 + 1e-9).map(q => [q[0], q[1]]).filter((q, i, a) => !i || Math.hypot(q[0] - a[i - 1][0], q[1] - a[i - 1][1]) > 5e-4);
+      if (lv.length){
+        out.push(`G0 X${f3(XG)} Z3.000`, `G0 X${f3(seq[0][1])} Z3.000`, `G1 X${f3(seq[0][1])} Z${f3(seq[0][0])} F1.000`);
+        seq.slice(1).forEach((q, i) => out.push(`G1 X${f3(q[1])} Z${f3(q[0])}` + (i ? "" : ` F${f}`)));
+        const u = seq[seq.length - 1];
+        out.push(`G0 X${f3(u[1] + sg * 0.6)} Z${f3(u[0] + 0.3)}`, `G0 X${f3(XG)} Z${f3(u[0] + 0.3)}`, `G0 X${f3(XG)} Z3.000`); }
+    }
+    out.push(";( FINISH )", `G0 X${f3(XG)} Z3.000`, `G0 X${f3(2 * tp[0].p[1])} Z3.000`, `G1 X${f3(2 * tp[0].p[1])} Z${f3(tp[0].p[0])} F1.000`, ...tipLines(tp, r, od ? "0.120" : "0.120"));
+    const ul = tp[tp.length - 1].p;
+    out.push(`G0 X${f3(2 * ul[1] + sg * 1)} Z${f3(ul[0] + 0.2)}`, `G0 X${f3(XG)} Z${f3(ul[0] + 0.2)}`, `G0 X${f3(XG)} Z5.000`, "");
+    return out;
+  };
+  const blocoE = [...sec("OUTSIDE"), "G0 Z70", TL.ext, ";", ";", ...lado(E, true)], blocoI = [...sec("INSIDE"), "G0 Z70", TL.int, ";", ";", ...lado(I, false)];
+  const sI = dIn - tI, sE = tO - dEx;
+  if (sE < ORD_SOBRA - 1e-9 && sI >= ORD_SOBRA - 1e-9) L.push(`; (INTERNO ANTES DO EXTERNO - SOBREMETAL EXTERNO ${fx(sE, 2)} NO DIAMETRO)`, ...blocoI, ...blocoE);
+  else L.push(...blocoE, ...blocoI);
+  // ---- bedame: parede virada para trás / canal no externo (a T7D7/T2D2 desceu a 45°) ----
+  const xc = Math.max(tO + 1.5, dEx + FACA_MIN);
+  if (canais.length){
+    if (TL.cut === "T5D5") avisos.push("canal / parede de trás no externo feito com o bedame T8D8 — em PU/NBR confira a ferramenta");
+    L.push(...sec("OUTSIDE GROOVE"), "G0 Z70", "T8D8", ";", ";", `G0 X${f3(xc)} Z3.000`);
+    for (const g of canais){
+      const w = g.zf - g.zb + 0.01;
+      if (w < BED - 1e-6){ avisos.push(`canal de ${f3(w)} em Z ${f3(g.zf)} é mais estreito que o bedame (${BED}) — não foi feito`); continue; }
+      const zs = []; for (let z = g.zf; z - BED > g.zb - 1e-6; z -= BED - 0.2) zs.push(+z.toFixed(3)); zs.push(+(g.zb + BED).toFixed(3));
+      const fundos = [];
+      const xa = 2 * Math.max(...E.filter(q => q[0] <= g.zf + 1e-6 && q[0] >= g.zb - 1e-6).map(q => q[1]).concat(at(E, g.zf, true))) + 2;
+      for (const z of [...new Set(zs)].sort((a, b) => a - b)){
+        let fnd = 0; for (let q = 0; q <= 20; q++){ const v = val(ext, z - BED * q / 20, q === 20 ? 1 : -1); if (v.length) fnd = Math.max(fnd, ...v); }   // só o que fica debaixo da lâmina
+        fundos.push(fnd);
+        L.push(`G0 X${f3(xc)} Z${f3(z)}`, `G0 X${f3(xa)} Z${f3(z)}`, `G1 X${f3(2 * fnd)} F0.050`, `G0 X${f3(xa)}`, `G0 X${f3(xc)}`);
+      }
+      if (Math.max(...fundos) - Math.min(...fundos) > 0.05) avisos.push(`rampa de mais de 45° virada para trás (Z ${f3(g.zf)} a ${f3(g.zb)}): o bedame deixa degraus — conferir / acabar com outra ferramenta`);
+    }
+    L.push(`G0 X${f3(xc)} Z3.000`, "");
+  }
+  // ---- corte ----
+  L.push(...sec("CUTTING"), "G0 Z70", TL.cut, ";", ";", `G0 X${f3(xc)} Z3.000`, `G0 X${f3(xc)} Z${f3(-H)}`, `G1 X${f3(dIn - 1.6)} Z${f3(-H)} F${TL.fCut}`,
+    `G0 X${f3(xc)} Z${f3(-H)}`, `G0 X${f3(xc)} Z15.000`, "", "");
+  for (let i = L.length - 1; i > 0; i--) if (L[i] && L[i] === L[i - 1] && /^G0 /.test(L[i])) L.splice(i, 1);
+  const g92 = 15 + progMaxZ(L) + 0.15;
+  L.push(`G92 Z${f3(g92)}`, "N20 G00 Z100", "(RPT N10,N20)N0", "G54", "G00 X250 Z250", "M05", "M30");
+  return { text: L.join("\n"), avisos, tube: [tI, tO], ferr: TL, mk };
+}
 // 5.187.0 (usuário 07/12/2026: "antes de salvar pergunte cód., programa, material — senão preciso alterar tudo na folha antes de
 // salvar"): desenho do 3D abre UMA janela com família, nº do programa, Cód. interno, material e quem desenhou; o que for digitado
 // vai direto para o carimbo (folha) e para os campos do desenho. Devolve false se cancelar.
-function form3D(){
+function form3D(salvar){
   return new Promise(ok => {
     const p = state.genParams, di = k => document.querySelector(`#dwgFields input[data-d="${k}"], #dwgFields [data-d="${k}"]`), v = k => (di(k) || {}).value || "";
     const old = $("form3D"); if (old) old.remove();
@@ -9082,10 +9240,18 @@ function form3D(){
         ${campo("mat", "Material", v("mat") || p.mat || "", "ex.: PU 95 SHORE AZUL, PTFE + BR, NBR 70")}
         ${campo("des", "Desenhado (nome)", v("des"), "quem desenhou")}
       </div>
+      ${salvar ? `<label style="display:flex;gap:8px;align-items:center;font:600 13px Segoe UI,Arial;margin-top:4px"><input type="checkbox" data-f="gerar"${state.gerar3D && state.gerar3D.on ? " checked" : ""}> Gerar o programa também (Fagor + MCS 500)</label>
+      <div data-f="progBox" style="display:${state.gerar3D && state.gerar3D.on ? "grid" : "none"};gap:9px;padding:8px;border:1px dashed var(--line);border-radius:8px">
+        <label style="display:grid;gap:3px;font:600 12px Segoe UI,Arial">Frente da usinagem (Z0)<select data-f="frente" style="font:14px Segoe UI,Arial;padding:6px 8px;border:1px solid var(--line);border-radius:6px">
+          <option value="D">Face da DIREITA do desenho</option><option value="E"${state.gerar3D && state.gerar3D.frente === "E" ? " selected" : ""}>Face da ESQUERDA do desenho</option></select></label>
+        ${campo("bucha", "Bucha (Ø int x Ø ext)", "", "vazio = automática pelo material (ex.: 40 x 94)")}
+        <div class="note">Programa de 1 operação gerado do desenho: face, externo, interno, bedame nas paredes de trás e corte. Abre no simulador — CONFIRA antes de rodar.</div>
+      </div>` : ""}
       <div class="note" id="form3DMsg" style="color:#b2221f"></div>
       <div class="row"><button class="btn" id="form3DNo">Cancelar</button><button class="btn primary" id="form3DOk">OK</button></div></div>`;
     document.body.appendChild(m);
     const g = k => m.querySelector(`[data-f="${k}"]`), fim = r => { m.remove(); ok(r); };
+    if (g("gerar")) g("gerar").onchange = () => { g("progBox").style.display = g("gerar").checked ? "grid" : "none"; };
     setTimeout(() => { const f = g(v("prog") ? (v("cod") ? "mat" : "cod") : "prog"); f.focus(); f.select(); }, 30);
     m.querySelector("#form3DNo").onclick = () => fim(false);
     m.addEventListener("keydown", e => { if (e.key === "Escape"){ e.stopPropagation(); fim(false); } if (e.key === "Enter"){ e.preventDefault(); m.querySelector("#form3DOk").click(); } });
@@ -9098,6 +9264,12 @@ function form3D(){
       const put = (k, val) => { const a = di(k), b = document.querySelector(`#pvSide [data-dd="${k}"]`); if (a) a.value = val; if (b) b.value = val; };
       put("prog", prog); put("cod", cod); put("mat", g("mat").value.trim().toUpperCase()); put("des", g("des").value.trim().toUpperCase());
       p.desc = fam; p.mat = g("mat").value.trim().toUpperCase();
+      if (g("gerar")){   // 5.189.0: opção de gerar o programa
+        const on = g("gerar").checked, bu = g("bucha").value.trim().replace(/,/g, ".").match(/^(\d+(?:\.\d+)?)\s*[xX×*\/]\s*(\d+(?:\.\d+)?)$/);
+        if (on && g("bucha").value.trim() && !bu){ msg.textContent = "Bucha: escreva Ø int x Ø ext (ex.: 40 x 94) ou deixe vazio."; g("bucha").focus(); return; }
+        if (on && !p.mat){ msg.textContent = "Para gerar o programa, escreva o material."; g("mat").focus(); return; }
+        state.gerar3D = { on, frente: g("frente").value, bucha: bu ? [+bu[1], +bu[2]] : null };
+      } else state.gerar3D = Object.assign({}, state.gerar3D, { on: false });
       try { saveForm(); } catch(e){} try { rerenderDrawing(); } catch(e){}
       fim(true); };
   });
@@ -9106,7 +9278,7 @@ async function save3DDrawing(fromPrint){
   const p = state.genParams; if (!p || !(p.from3D || p.fromProg)) return false;
   const tit = p.fromProg ? "Desenho do programa" : "Desenho do 3D";
   const so3D = p.from3D && !p.fromProg;
-  if (so3D && !fromPrint && !(await form3D())) return false;   // 5.187.0: tudo numa janela, já na folha
+  if (so3D && !fromPrint && !(await form3D(true))) return false;   // 5.187.0: tudo numa janela, já na folha
   if (p.tipoGen === "custom" && !so3D){   // perfil padrão reconhecido (PSH 129…) já tem a família certa
     const fam = prompt("Família / pasta em DESENHOS (ex.: VEDADOR, PSE 124 E, PSO 11 E R):", p.desc || "");
     if (fam === null) return false;
@@ -9122,8 +9294,28 @@ async function save3DDrawing(fromPrint){
   if (!askDes()) return false;
   rerenderDrawing();
   try {
+    // 5.189.0: opção "Gerar o programa também" — gera, mostra no simulador, grava .PIT (Programas_CNC) + .txt (MCS 500) e histórico
+    let pitName, progMsg = "";
+    if (so3D && !fromPrint && state.gerar3D && state.gerar3D.on){
+      let r; try { r = prog3DBuild(p, { mat: p.mat, frente: state.gerar3D.frente, bucha: state.gerar3D.bucha }); }
+      catch(e){ alert("Programa NÃO gerado: " + e.message + "\n\nO desenho pode ser salvo sem programa (desmarque a opção)."); return false; }
+      const ascii = t => t.replace(/°/g, " GRAUS").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\x20-\x7e]/g, "-").toUpperCase();
+      const txt = r.text.replace(/\nG90 \n/, "\n" + r.avisos.map(a => ";ATENCAO: " + ascii(a)).join("\n") + (r.avisos.length ? "\n" : "") + "G90 \n");
+      const dir = (await progDir(false, true)) || (await progDir(false, false)); if (!dir) return false;
+      if (!num){ num = String(await nextFreeProg(dir) || "").replace(/^0+(?=\d)/, ""); const a = document.querySelector("#dwgFields input[data-d=prog]"), b2 = document.querySelector("#pvSide [data-dd=prog]"); if (a) a.value = num; if (b2) b2.value = num; rerenderDrawing(); }
+      const base = num.padStart(6, "0"); pitName = base + ".PIT"; const mcsName = num + ".txt";
+      load(txt, pitName);
+      if (r.avisos.length && !confirm(`Programa ${base} gerado (está no simulador) com avisos:\n\n• ${r.avisos.join("\n• ")}\n\nOK = salvar programa e desenho assim (CONFIRA no simulador antes de rodar)\nCancelar = não salvar nada`)) return false;
+      let mcsDir = null; try { mcsDir = await dir.getDirectoryHandle("MCS 500"); } catch(e){} if (!mcsDir) mcsDir = await mcsDirPick(false, true);
+      if (!mcsDir){ alert("Não achei a pasta MCS 500 dentro de Programas_CNC — nada foi salvo."); return false; }
+      const ex = []; if (await fileExists(dir, pitName)) ex.push(pitName + " (Programas_CNC)"); if (await fileExists(mcsDir, mcsName)) ex.push(mcsName + " (MCS 500)");
+      if (ex.length && !confirm("Já existe:\n" + ex.join("\n") + "\n\nSubstituir?")) return false;
+      await writeFile(dir, pitName, toCp1252(txt.replace(/\n/g, "\r\n") + "\r\n")); await writeFile(mcsDir, mcsName, toCp1252(fagorToMcs(txt)));
+      try { await histAppend(dir, histRecord(p, "custom", txt, pitName, mcsName, "")); } catch(e){}
+      progMsg = ` · programa ${pitName} (Programas_CNC) e ${mcsName} (MCS 500) — bucha ${fx(r.tube[0], 3)} x ${fx(r.tube[1], 3)}, ferramentas ${r.ferr.ext} / ${r.ferr.int} / ${r.ferr.cut}${r.avisos.length ? " · ATENÇÃO: " + r.avisos.join(" / ") : ""} · CONFIRA no simulador antes de rodar`;
+    }
     let dd = await desDir(false, true); if (!dd) dd = await desDir(false, false);
-    const m = await saveDrawingPdf(p, num, dd);
+    const m = progMsg + await saveDrawingPdf(p, num, dd, false, pitName);
     $("genMsg").textContent = tit + m + "."; $("genMsg").style.color = /NÃO|não salvo/.test(m) ? "#b2221f" : "";
     if (!fromPrint) alert((tit + m).replace(/ · /g, "\n"));
     return true;

@@ -4063,9 +4063,10 @@ function psa110Profile(p){
 }
 GEN.psa110 = {
   name: "PSA 110 (arruela com chanfro grande no externo da frente)",
-  main: (() => { const m = GEN.psa108.main.filter(f => f[0] !== "n").map(f =>
-      f[0] === "chE" ? ["chE", "Chanfro externo de TRÁS 45° (vazio = sugestão)", ""] : f[0] === "chI" ? ["chI", "Chanfro interno 30°, em Z, frente e trás (vazio = sugestão)", ""] : f);
-    m.splice(m.findIndex(f => f[0] === "chE"), 0, ["chG", "Chanfro GRANDE externo da FRENTE, em Z (vazio = metade da secção)", ""], ["angG", "Ângulo do chanfro grande (° com o eixo)", 45]);
+  // 5.167.0 (usuário 06/12/2026: "os outros chanfros eu não vou editar, apenas o chanfro maior"): o formulário só tem o chanfro grande
+  // (medida e ângulo); chanfro externo de trás e chanfros internos saem sempre pela sugestão do PSA 108 (interno de trás a 30°).
+  main: (() => { const m = GEN.psa108.main.filter(f => !["n", "chE", "chI", "angIT"].includes(f[0]));
+    m.splice(m.findIndex(f => f[0] === "h") + 1, 0, ["chG", "Chanfro GRANDE externo da FRENTE, em Z (vazio = metade da secção)", ""], ["angG", "Ângulo do chanfro grande (° com o eixo)", 45]);
     return m; })(),
   params: GEN.psa108.params,
   build(p){

@@ -6,6 +6,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.167.0 — PSA 110: no formulário só o chanfro grande (06/12/2026)
+- Usuário: "os outros chanfros eu não vou editar, apenas o que quero editar é o chanfro maior". O formulário do PSA 110 fica só com o chanfro grande: medida (em Z) e ângulo, logo depois da altura. Saíram os campos do chanfro externo de trás, do chanfro interno e do ângulo do interno de trás — esses saem sempre pela sugestão do PSA 108 (interno de trás a 30°), como já saíam com os campos vazios.
+- Programa e desenho iguais aos da 5.166.0 (os campos tirados já vinham vazios). Teste de todos os perfis: 46 geram, nenhum programa mudou.
+
 ## 5.166.0 — PSA 110: ângulo do chanfro grande editável, padrão 45° (06/12/2026)
 - Usuário: "deixa como padrão 45 graus mas também podendo editar o valor do ângulo". Campo novo "Ângulo do chanfro grande (° com o eixo)", já preenchido com 45. Como os outros chanfros do Simulador, o chanfro grande é medido em Z e o ângulo é com o eixo (no raio = Z × tg do ângulo). O campo não fica lembrado: o PSA 110 abre sempre com 45°.
 - Chanfro grande vazio = ocupa metade da secção no raio (em Z = metade da secção ÷ tg do ângulo), limitado pela altura e pela secção; o campo mostra a sugestão.

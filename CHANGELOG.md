@@ -6,6 +6,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.193.0 — TARUGO: chanfro sugerido no campo e no desenho (07/12/2026)
+- Usuário: "o chanfro sugerido não está aparecendo e o desenho parece o chanfro diferente".
+- Campo "Chanfro externo 45°" vazio mostra a sugestão (ex.: "sugestão: 1,00" — 10 % da altura, de 0,2 a 1, a regra do PSA 108).
+- Desenho: chamada "1 x 45°" nos dois chanfros da secção ampliada (o padrão do desenho avulso não cotava chanfro, então o desenho ficava sem o valor). Os dois chanfros são do mesmo tamanho (frente e trás), como no programa.
+- Só o TARUGO muda; teste dos perfis: os outros 48 perfis iguais.
+
 ## 5.192.0 — Perfil TARUGO (peça maciça, sem interno) no grupo Arruelas (07/12/2026)
 - Usuário: "faz um perfil chamado TARUGO onde não teremos interno, apenas externo e altura, e coloca no grupo de arruelas".
 - Campos: material, Ø externo, altura, chanfro externo 45° (vazio = sugestão do PSA 108), Ø do tarugo (vazio = automático), RPT N0, peças por ciclo, bedame e nome. Sem interno e sem "Ordem externo / interno".

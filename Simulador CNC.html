@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.192.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.193.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -2838,6 +2838,7 @@ function readParams(){
     const r = dpRec(e(p.sec) ? (p.dext - p.dint) / 2 : p.sec);
     if (r){ if (e(p.chF)) p.chF = r.ch; if (e(p.chT)) p.chT = r.ch; if (e(p.chE)) p.chE = r.chI; if (e(p.h)) p.h = r.h; }
   }
+  if ($("genType").value === "tarugo"){ const e = document.querySelector('#genBox [data-k="chE"]'); if (e) e.placeholder = p.h > 0 ? "sugestão: " + fmtN(psaChSug(p.h), 2) : ""; }   // 5.193.0
   if (isPSA($("genType").value)){
     const sug = psaFill(p);
     for (const k of ["chE", "chI"]){ const e = document.querySelector(`#genBox [data-k="${k}"]`); if (e) e.placeholder = "sugestão: " + fmtN(sug, 2); }
@@ -3923,6 +3924,23 @@ function tarugoBar(p){
   return { bo: +(Number(p.dext) + 2).toFixed(3), auto: true, tab: false };
 }
 function tarugoCh(p){ return p.chE === "" || p.chE === undefined || isNaN(p.chE) ? psaChSug(p.h) : Number(p.chE); }
+// 5.193.0 (usuário 07/12/2026: "o chanfro sugerido não está aparecendo e o desenho parece o chanfro diferente"): chamada "c x 45°"
+// nos dois chanfros da SECÇÃO ampliada (o padrão do desenho avulso não cota chanfro; no tarugo o valor tem que aparecer)
+function tarugoChCall(svg, p){
+  const c = Math.min(tarugoCh(p), p.dext / 2 * 0.9, p.h / 2); if (!(c > 0)) return svg;
+  let best = null;
+  for (const m of svg.matchAll(/<path[^>]*>/g)){ const t = m[0]; if (!/class="p"/.test(t)) continue;
+    const d = (t.match(/\sd="([^"]+)"/) || [])[1] || "", P = [...d.matchAll(/[ML]\s*(-?[\d.]+)[ ,](-?[\d.]+)/g)].map(q => [+q[1], +q[2]]);
+    if (P.length !== 6) continue; const hh = Math.max(...P.map(q => q[1])) - Math.min(...P.map(q => q[1]));
+    if (!best || hh > best.hh) best = { P, hh }; }
+  if (!best) return svg;
+  const P = best.P, txt = `${fv3(c)} x 45°`, out = [];
+  for (const [i, j] of [[1, 2], [3, 4]]){ const mx = (P[i][0] + P[j][0]) / 2, my = (P[i][1] + P[j][1]) / 2, sg = mx > (P[0][0] + P[5][0]) / 2 ? 1 : -1;
+    const ex = mx + sg * 26, ey = my - 26;
+    out.push(`<line x1="${mx.toFixed(1)}" y1="${my.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" class="e"/><line x1="${ex.toFixed(1)}" y1="${ey.toFixed(1)}" x2="${(ex + sg * 8).toFixed(1)}" y2="${ey.toFixed(1)}" class="e"/>` +
+      `<text x="${(ex + sg * 11).toFixed(1)}" y="${(ey + 4).toFixed(1)}" class="tn" text-anchor="${sg > 0 ? "start" : "end"}">${txt}</text>`); }
+  return svg + out.join("");
+}
 function tarugoProfile(p){ const re = p.dext / 2, h = p.h, c = Math.min(tarugoCh(p), re * 0.9, h / 2);
   return c > 0 ? [[0, 0], [0, re - c], [-c, re], [-h + c, re], [-h, re - c], [-h, 0]] : [[0, 0], [0, re], [-h, re], [-h, 0]]; }
 GEN.tarugo = { name: "TARUGO (peça maciça, sem interno)",
@@ -7877,7 +7895,7 @@ function drawingSVGCore(p){ // PSE 120 (usuário 16/11/2026): UM desenho só par
   const ext = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="e"/>`;
   let g = "";
 
-  if (p.tipoGen === "tarugo") g += rev3DViews({ poly: tarugoProfile(p).map(([z, r]) => [p.h + z, r]), L: p.h })(p, PT); else if (p.tipoGen === "custom") g += p.customViews(p, PT); else if (p.tipoGen === "psr212" && !p.ringA) g += psr212StdViews(p, PT); else if (p.tipoGen === "dual") g += dualViewsSVG(p, PT); else if (S15_TYPES.includes(p.tipoGen)) g += s15ViewsSVG(p, PT); else if (p.tipoGen === "psr102") g += psrViewsSVG(p, PT); else if (p.tipoGen === "psr101") g += psr101ViewsSVG(p, PT); else if (p.tipoGen === "pse120" && !p.ringA) g += pse120ViewsSVG(p, PT); else if (["pse106","psh106","psh108","psh117","psh105","psh101","pse105","pse101","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr211","psr212","pse102r","pse104r","pse102","pse104"].includes(p.tipoGen) && !p.ringA) g += pseViewsSVG(p, PT); else {
+  if (p.tipoGen === "tarugo") g += tarugoChCall(rev3DViews({ poly: tarugoProfile(p).map(([z, r]) => [p.h + z, r]), L: p.h })(p, PT), p); else if (p.tipoGen === "custom") g += p.customViews(p, PT); else if (p.tipoGen === "psr212" && !p.ringA) g += psr212StdViews(p, PT); else if (p.tipoGen === "dual") g += dualViewsSVG(p, PT); else if (S15_TYPES.includes(p.tipoGen)) g += s15ViewsSVG(p, PT); else if (p.tipoGen === "psr102") g += psrViewsSVG(p, PT); else if (p.tipoGen === "psr101") g += psr101ViewsSVG(p, PT); else if (p.tipoGen === "pse120" && !p.ringA) g += pse120ViewsSVG(p, PT); else if (["pse106","psh106","psh108","psh117","psh105","psh101","pse105","pse101","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr211","psr212","pse102r","pse104r","pse102","pse104"].includes(p.tipoGen) && !p.ringA) g += pseViewsSVG(p, PT); else {
   // ---- CORTE A-A ----
   const ox = PT ? 190 : 200, oy = PT ? 300 : 255, s = Math.min((PT ? 300 : 340) / p.dext, 130 / Math.max(h, 1));
   const X = z => ox + (-z) * s, Y = r => oy - r * s;

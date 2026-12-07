@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "status": "rascunho-para-validacao",
+  "questions": [
+    {
+      "id": "PERF-007",
+      "category": "perfis",
+      "difficulty": "intermediario",
+      "question": "Na análise dos programas CNC, como o perfil PSH117 está classificado?",
+      "options": [
+        {"id": "A", "text": "Vedação de haste em PU"},
+        {"id": "B", "text": "Guia em PTFE"},
+        {"id": "C", "text": "Raspador em PU"},
+        {"id": "D", "text": "Backup de pistão em PTFE"}
+      ],
+      "correct": ["A"],
+      "explanation": "A análise de perfis identifica PSH117 como vedação de haste em PU.",
+      "source": "Claude contexto/analise_perfis.md",
+      "validated": true
+    },
+    {
+      "id": "PERF-008",
+      "category": "perfis",
+      "difficulty": "intermediario",
+      "question": "Qual característica diferencia o perfil PSR211, conforme a análise dos programas?",
+      "options": [
+        {"id": "A", "text": "Canal hammer na vedação de haste"},
+        {"id": "B", "text": "Quatro chanfros em um anel guia"},
+        {"id": "C", "text": "Conjunto de três peças chevron"},
+        {"id": "D", "text": "Raspador com aba"}
+      ],
+      "correct": ["A"],
+      "explanation": "A análise descreve PSR211 como perfil de haste com canal hammer.",
+      "source": "Claude contexto/analise_perfis.md",
+      "validated": true
+    },
+    {
+      "id": "PERF-009",
+      "category": "perfis",
+      "difficulty": "intermediario",
+      "question": "O perfil VPA01B é associado a qual tipo de vedação?",
+      "options": [
+        {"id": "A", "text": "Vedação de pistão em várias peças (conjunto chevron)"},
+        {"id": "B", "text": "Guia retangular com chanfros"},
+        {"id": "C", "text": "Raspador simples"},
+        {"id": "D", "text": "Vedação de haste com canal hammer"}
+      ],
+      "correct": ["A"],
+      "explanation": "A análise dos perfis classifica VPA01B como vedação de pistão em várias peças, com variantes -1, -2 e -3.",
+      "source": "Claude contexto/analise_perfis.md",
+      "validated": true
+    },
+    {
+      "id": "PERF-010",
+      "category": "perfis",
+      "difficulty": "basico",
+      "question": "No conjunto VPA01B, o que representam as variantes -1, -2 e -3?",
+      "options": [
+        {"id": "A", "text": "As peças do conjunto"},
+        {"id": "B", "text": "Três materiais diferentes"},
+        {"id": "C", "text": "Três tolerâncias dimensionais"},
+        {"id": "D", "text": "Três tamanhos de ferramenta"}
+      ],
+      "correct": ["A"],
+      "explanation": "O documento de referência indica que VPA01B possui variantes -1, -2 e -3 correspondentes às peças do conjunto.",
+      "source": "Claude contexto/profile-catalog-map.md",
+      "validated": true
+    },
+    {
+      "id": "PERF-011",
+      "category": "perfis",
+      "difficulty": "basico",
+      "question": "Qual família do catálogo Parts Seals corresponde aos backup rings (anéis de apoio)?",
+      "options": [
+        {"id": "A", "text": "PSA"},
+        {"id": "B", "text": "PSH"},
+        {"id": "C", "text": "PSR"},
+        {"id": "D", "text": "PSO"}
+      ],
+      "correct": ["A"],
+      "explanation": "O catálogo identifica PSA como BACK RINGS.",
+      "source": "Claude contexto/profile-catalog-map.md",
+      "validated": true
+    }
+  ]
+}

@@ -6,11 +6,20 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
-## 5.170.0 — Perfil novo PSE 142 (DPD): PSE 108 com canal no interno para o O-ring (06/12/2026)
+## 5.171.0 — Perfil novo PSE 142 (DPD): PSE 108 com canal no interno para o O-ring (06/12/2026)
 - Usuário: "fazer o PSE 142 DPD, ele vai ser um PSE 108 só com um canal para melhor encaixe do anel O-ring". Cartão novo PSE 142 (DPD) em Pistão (EM TESTE, imagem do catálogo): é o PSE 108 (DP) inteiro (mesmo formulário, material, bucha, tolerâncias, peças por ciclo) + canal em arco no Ø INTERNO, no meio da altura.
 - Canal igual aos 17 programas PSE 142 do Fast Seal (PS18B): raio = secção do O-ring, profundidade 0,17 × secção do anel (≈ 0,2), terras de 0,2 depois dos chanfros (passou disso, a profundidade diminui). O-ring pela altura do anel (até 2,7 → 1,78 · até 3,5 → 2,62 · até 5,5 → 3,53 · até 7,5 → 5,33 · acima 6,99). Campos: O-ring secção, raio e profundidade do canal (vazio = automático).
 - Programa: no acabamento interno (G41) o trecho reto ganha `G01 Z… / G03 X(Ø int.) Z… R…` em cada peça, e a linha `; (PSE 142 DPD - CANAL INTERNO R… PROF. … LARG. … - O-RING …)`. Ex.: 35,66 x 38 x 3,6 → G03 X35.660 Z-2.971 R3.530 (de Z-0.629). Arquivo "DPD …", desenho na pasta PSE 142 com o canal no detalhe B e a nota do canal.
-- PSE 108 (DP) e Arruela ISO não mudaram (teste de todos os perfis: 48 geram, nenhum programa mudou).
+- PSE 108 (DP) e Arruela ISO não mudaram (teste de todos os perfis: 48 geram, nenhum programa mudou em relação à main).
+
+## 5.170.0 — PSA 110 / PSA 111: outros chanfros editáveis — todos de uma vez ou só um (06/12/2026)
+- Usuário: "deixa um valor podendo editar o tamanho dos outros chanfros, a sugestão, e podendo mudar em apenas 1, podendo mudar todos eles". No PSA 110 e no PSA 111, depois do chanfro grande e do ângulo: campo "Outros chanfros — TODOS" (vazio = sugestão do PSA 108, que aparece no campo) e um campo para cada chanfro pequeno (vazio = o de todos):
+  - PSA 110: só o externo de TRÁS (45°), só o interno da FRENTE e só o interno de TRÁS (30°, em Z);
+  - PSA 111: só o externo da FRENTE e só o externo de TRÁS (45°), só o interno de TRÁS (30°, em Z).
+- Programa: o chanfro da frente diferente do de trás troca o início do perfil (interno da frente no PSA 110, externo da frente no PSA 111); a linha `;PSA 110/111 - ...` lista os dois quando são diferentes. Avisos se os chanfros passarem da altura ou da secção.
+- Desenho: cada chamada e as notas com a medida de cada chanfro.
+- Os campos de chanfro do PSA 110 / 111 (grande, todos e cada um) não ficam lembrados: o perfil abre sempre na sugestão.
+- Com os campos vazios os programas saem iguais aos da 5.169.0. Teste de todos os perfis: 48 geram, nenhum programa mudou; teste do 3D ok.
 
 ## 5.169.0 — Perfil novo PSA 111: arruela com chanfro grande no interno da frente (06/12/2026)
 - Usuário: "agora quero que faça a PSA 111, onde o chanfro vai ser na parte interna; vamos usar os mesmos parâmetros". Perfil novo `psa111` em Arruelas (janela "Escolha o perfil", com a imagem do catálogo, e lista): igual ao PSA 110, mas o chanfro grande fica no INTERNO da FRENTE (face do Z0).

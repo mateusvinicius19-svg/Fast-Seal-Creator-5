@@ -2754,7 +2754,9 @@ function readParams(){
     for (const k of ["chE", "chI"]){ const e = document.querySelector(`#genBox [data-k="${k}"]`); if (e) e.placeholder = "sugestão: " + fmtN(sug, 2); }
     { const e = document.querySelector(`#genBox [data-k="chR"]`); if (e) e.placeholder = "sugestão: " + fmtN(psgChR(Object.assign({}, p, { chR: "" })), 2); }
     if ($("genType").value === "psa110"){ const e = document.querySelector(`#genBox [data-k="chG"]`); if (e) e.placeholder = "sugestão: " + fmtN(psa110Geom(Object.assign({}, p, { chG: "" })).cG, 2); }
-    if ($("genType").value === "psa111"){ const e = document.querySelector(`#genBox [data-k="chG"]`); if (e) e.placeholder = "sugestão: " + fmtN(psa111Geom(Object.assign({}, p, { chG: "" })).cG, 2); }   // 5.168.0   // 5.166.0   // v5.45.2: mostra o chanfro do degrau sugerido
+    if ($("genType").value === "psa111"){ const e = document.querySelector(`#genBox [data-k="chG"]`); if (e) e.placeholder = "sugestão: " + fmtN(psa111Geom(Object.assign({}, p, { chG: "" })).cG, 2); }   // 5.169.0
+    if (["psa110", "psa111"].includes($("genType").value)){ const S = psa11xSmall(p), ph = (k, t) => { const e = document.querySelector(`#genBox [data-k="${k}"]`); if (e) e.placeholder = t; };   // 5.170.0
+      ph("cOut", "sugestão: " + fmtN(S.sug, 2)); ["cExtF", "cExtT", "cIntF", "cIntT"].forEach(k => ph(k, "todos: " + fmtN(S.all, 2))); }   // 5.166.0   // v5.45.2: mostra o chanfro do degrau sugerido
   }
   if ($("genType").value === "iso" && "chF" in p){
     const kind = pieceKind(p);
@@ -2820,7 +2822,7 @@ function saveForm(){
 // 5.99.0 (usuário 25/11/2026): cada perfil lembra as configurações do ÚLTIMO item salvo dele (💾 Salvar) e, ao escolher o perfil
 // de novo, o formulário abre com elas (não com o padrão). Não voltam: tolerâncias do desenho (começam no padrão, como no F5) e a
 // bucha digitada (é da medida daquele item). PSE 108 (DP) e Arruela ISO são o mesmo gerador: chaves separadas.
-const PROF_MEM_SKIP = new Set(["bi", "bo", "biF", "boF", "ordIE", "angG"]);   // 5.166.0: PSA 110 abre sempre com 45°
+const PROF_MEM_SKIP = new Set(["bi", "bo", "biF", "boF", "ordIE", "angG", "chG", "cOut", "cExtF", "cExtT", "cIntF", "cIntT"]);   // 5.166.0: PSA 110 abre sempre com 45°
 // 5.121.0 (usuário 02/12/2026): campos "ESPECIAL: …" não voltam ao abrir o Simulador nem ao escolher o perfil de novo (começam vazios = regra)
 function especialKey(type, k){ const G = GEN[type]; return !!G && [...(G.main || []), ...(G.params || [])].some(f => f[0] === k && /^ESPECIAL/i.test(String(f[1]))); }
 function profMemKey(){ const t = $("genType").value, tp = document.querySelector("#genBox [data-k=tipoP]"); return t === "iso" && tp && tp.value === "dp" ? ((document.querySelector("#genBox [data-k=dpd]") || {}).value === "S" ? "pse142" : "dp") : t; }
@@ -4112,44 +4114,72 @@ GEN.psa109 = {
   }
 };
 // ---- PSA 110 (usuário 06/12/2026: "faz a PSA 110" — "ela tem um chanfro maior na parte externa frontal") ----
-// = PSA 108 de 1 peça com o chanfro do EXTERNO da FRENTE (face do Z0) grande. Os outros três chanfros são os do PSA 108.
-// 5.166.0 (usuário 06/12/2026: "deixa como padrão 45 graus mas também podendo editar o valor do ângulo"): campo "Ângulo do chanfro
-// grande" (° com o eixo, padrão 45, como os outros chanfros do Simulador: medida em Z e ângulo com o eixo → no raio = Z × tg).
+// = PSA 108 de 1 peça com o chanfro do EXTERNO da FRENTE (face do Z0) grande.
+// 5.166.0 (usuário: "deixa como padrão 45 graus mas também podendo editar o valor do ângulo"): campo "Ângulo do chanfro grande"
+// (° com o eixo, padrão 45, como os outros chanfros do Simulador: medida em Z e ângulo com o eixo → no raio = Z × tg).
 // Chanfro grande padrão = metade da secção NO RAIO (como a imagem do catálogo), limitado pela altura e pela secção; campo para digitar.
-// Programa: o do PSA 108 com o início do perfil externo trocado; chanfro grande com mais de 1 mm no raio → passes de desbaste
-// paralelos ao chanfro (máx. 4 por passe no raio = 8 no Ø, deixando 1 no raio = 2 no Ø para o acabamento), antes do acabamento.
-function psa110Ang(p){ const s = String(p.angG ?? "").replace(",", "."), a = Number(s); return s !== "" && !isNaN(a) && a > 0 && a < 90 ? a : 45; }
+// 5.170.0 (usuário: "deixa um valor podendo editar o tamanho dos outros chanfros, a sugestão, e podendo mudar em apenas 1 ou todos"):
+// campo "Outros chanfros — TODOS" (vazio = sugestão do PSA 108) e um campo para cada um (vazio = o de todos). Externos a 45°,
+// internos a 30° com o eixo (medida em Z). Os campos de chanfro do PSA 110 / 111 não ficam lembrados (abrem na sugestão).
+// Programa: o do PSA 108 com o início do perfil externo trocado (e o interno da frente, se for diferente do de trás); chanfro grande
+// com mais de 1 mm no raio → passes de desbaste paralelos ao chanfro (máx. 4 por passe no raio = 8 no Ø, deixando 1 no raio = 2 no Ø).
+function psa110Ang(p){ const s = String(p.angG ?? "").replace(",", "."), a = Number(s); return s !== "" && !isNaN(s) && a > 0 && a < 90 ? a : 45; }
 function psa110AngTxt(a){ return fmtN(a, Math.abs(a - Math.round(a)) < 1e-9 ? 0 : 1); }
+function psa11xOpt(v){ const s = String(v ?? "").replace(",", "."); return s !== "" && !isNaN(s) && Number(s) >= 0 ? Number(s) : null; }
+// outros chanfros (os pequenos): TODOS = cOut (vazio = sugestão do PSA 108); cada um: vazio = o de todos
+function psa11xSmall(p){
+  const sug = psa108ChSug(p), all = psa11xOpt(p.cOut) ?? sug, o = k => psa11xOpt(p[k]) ?? all;
+  return { sug, all, eF: o("cExtF"), eT: o("cExtT"), iF: o("cIntF"), iT: o("cIntT") };
+}
+const PSA11X_K30 = 1 / TAN(60);   // chanfro interno a 30° com o eixo: no raio = Z × tg 30
+function psa11xChTxt(a, b, ang, emZ){ const z = emZ ? " em Z" : "";   // "(frente e trás): x" ou "frente x · trás y"
+  return Math.abs(a - b) < 1e-9 ? ` (frente e trás): ${fmtN(a, 2)}${z} x ${ang}°` : `: frente ${fmtN(a, 2)}${z} x ${ang}° · trás ${fmtN(b, 2)}${z} x ${ang}°`; }
 function psa110Geom(p){
-  const opt = v => { const s = String(v ?? "").replace(",", "."); return s !== "" && !isNaN(s) && Number(s) >= 0 ? Number(s) : null; };
-  const sec = (Number(p.dext) - Number(p.dint)) / 2, h = Number(p.h) || 0, aG = psa110Ang(p), tG = TAN(aG);
-  const cE = opt(p.chE) ?? psa108ChSug(p), cI = opt(p.chI) ?? psa108ChSug(p);
-  const rMax = sec - cI / TAN(60) - 0.2, zMax = h - cE - 0.2;                     // no raio (secção) e em Z (altura)
+  const sec = (Number(p.dext) - Number(p.dint)) / 2, h = Number(p.h) || 0, aG = psa110Ang(p), tG = TAN(aG), S = psa11xSmall(p);
+  const cE = S.eT, cIF = S.iF, cIT = S.iT;                                        // externo de trás, interno da frente e de trás
+  const rMax = sec - cIF * PSA11X_K30 - 0.2, zMax = h - cE - 0.2;                 // no raio (face da frente) e em Z (lado de fora)
   const cMax = Math.max(0, Math.min(rMax / tG, zMax));
-  const cG = opt(p.chG) ?? xround(Math.max(0, Math.min(0.5 * sec / tG, cMax)), 1);   // cG = medida em Z; no raio = cG × tg
-  return { sec, cE, cI, cG, cMax, aG, tG, rG: cG * tG };
+  const cG = psa11xOpt(p.chG) ?? xround(Math.max(0, Math.min(0.5 * sec / tG, cMax)), 1);   // cG = medida em Z; no raio = cG × tg
+  return { sec, cE, cIF, cIT, cI: cIT, cG, cMax, aG, tG, rG: cG * tG, S };
 }
 // meio perfil do desenho: chanfro grande na frente (ângulo aG), espelhado como o catálogo (frente à direita, 5.163.0)
 function psa110Profile(p){
-  const G = psa110Geom(p), re = p.dext / 2, ri = p.dint / 2, h = p.h, kI = 1 / TAN(60), aB = p.angIB > 0 ? p.angIB : 30;
-  const pts = [[0, re - G.rG], [-G.cG, re], [-(h - G.cE), re], [-h, re - G.cE], [-h, ri + G.cI * TAN(aB)], [-(h - G.cI), ri], [-G.cI, ri], [0, ri + G.cI * kI], [0, re - G.rG]];
+  const G = psa110Geom(p), re = p.dext / 2, ri = p.dint / 2, h = p.h, aB = p.angIB > 0 ? p.angIB : 30;
+  const pts = [[0, re - G.rG], [-G.cG, re], [-(h - G.cE), re], [-h, re - G.cE], [-h, ri + G.cIT * TAN(aB)], [-(h - G.cIT), ri], [-G.cIF, ri], [0, ri + G.cIF * PSA11X_K30], [0, re - G.rG]];
   return pts.map(([z, r]) => [-h - z, r]);
+}
+// interno da frente diferente do de trás: o PSA 108 faz os dois iguais (chI) → troca o início do perfil interno (30° com o eixo)
+function psa11xIntFrente(L, p, cIF, c){
+  const i1 = L.findIndex(l => /^; \(INICIO DO PERFIL PE.A 1\)/.test(l));
+  if (!(i1 > 2 && /^(G0 )?X-?[\d.]+$/.test(L[i1 - 2]) && /^G1 Z[\d.]+/.test(L[i1 - 1]) && /^G41 X[\d.]+ Z-[\d.]+$/.test(L[i1 + 1]))) return;
+  const zP = Number(/^G1 Z([\d.]+)/.exec(L[i1 - 1])[1]);
+  L[i1 - 2] = L[i1 - 2].replace(/X-?[\d.]+$/, "X" + c(p.dint + 2 * PSA11X_K30 * (cIF + zP)));
+  L[i1 + 1] = "G41 X" + c(p.dint) + " Z" + c(-cIF);
+}
+// externo da frente diferente do de trás (PSA 111): troca o início do perfil externo (45°)
+function psa11xExtFrente(L, p, cEF, c){
+  const e1 = L.findIndex(l => /^;\(INICIO PERFIL PE.A 1\)/.test(l));
+  if (!(e1 > 2 && /^(G0 )?X-?[\d.]+$/.test(L[e1 - 2]) && /^G1 Z[\d.]+/.test(L[e1 - 1]) && /^G42 X[\d.]+ Z-[\d.]+$/.test(L[e1 + 1]))) return;
+  const zP = Number(/^G1 Z([\d.]+)/.exec(L[e1 - 1])[1]);
+  L[e1 - 2] = L[e1 - 2].replace(/X-?[\d.]+$/, "X" + c(p.dext - 2 * (cEF + zP)));
+  L[e1 + 1] = "G42 X" + c(p.dext) + " Z" + c(-cEF);
 }
 GEN.psa110 = {
   name: "PSA 110 (arruela com chanfro grande no externo da frente)",
-  // 5.167.0 (usuário 06/12/2026: "os outros chanfros eu não vou editar, apenas o chanfro maior"): o formulário só tem o chanfro grande
-  // (medida e ângulo); chanfro externo de trás e chanfros internos saem sempre pela sugestão do PSA 108 (interno de trás a 30°).
   main: (() => { const m = GEN.psa108.main.filter(f => !["n", "chE", "chI", "angIT"].includes(f[0]));
-    m.splice(m.findIndex(f => f[0] === "h") + 1, 0, ["chG", "Chanfro GRANDE externo da FRENTE, em Z (vazio = metade da secção)", ""], ["angG", "Ângulo do chanfro grande (° com o eixo)", 45]);
+    m.splice(m.findIndex(f => f[0] === "h") + 1, 0, ["chG", "Chanfro GRANDE externo da FRENTE, em Z (vazio = metade da secção)", ""], ["angG", "Ângulo do chanfro grande (° com o eixo)", 45],
+      ["cOut", "Outros chanfros — TODOS (vazio = sugestão)", ""], ["cExtT", "Só o externo de TRÁS 45° (vazio = o de todos)", ""],
+      ["cIntF", "Só o interno da FRENTE 30°, em Z (vazio = o de todos)", ""], ["cIntT", "Só o interno de TRÁS 30°, em Z (vazio = o de todos)", ""]);
     return m; })(),
   params: GEN.psa108.params,
   build(p){
-    const g = psa110Geom(p), q = Object.assign({}, p, { tipoGen: "psa108", zCont: false, n: 1, chE: g.cE, chI: g.cI });
+    const g = psa110Geom(p), q = Object.assign({}, p, { tipoGen: "psa108", zCont: false, n: 1, chE: g.cE, chI: g.cIT });
     const L = toAbsolute(GEN.psa108.build(q)), c = g3;   // absoluto como o PSA 108 (5.114.0)
     if (!p.nome) L[0] = `%PSA110 ${fx(p.dint, 3)}/${fx(p.dext, 3)}/${fx(p.h, 3)},MX,`;
     const re = p.dext / 2, cG = g.cG, tG = g.tG, rG = g.rG, a45 = Math.abs(g.aG - 45) < 1e-9, aTxt = String(+g.aG.toFixed(2));
-    const iB = L.findIndex(l => /^;BUCHA /.test(l));
-    L.splice(iB + 1, 0, `;PSA 110 - CHANFRO GRANDE NO EXTERNO DA FRENTE ${fx(cG, 2)}${a45 ? "" : " EM Z"} X ${aTxt} (TRAS ${fx(g.cE, 2)} X 45)`);
+    const iB = L.findIndex(l => /^;BUCHA /.test(l)), difI = Math.abs(g.cIF - g.cIT) > 1e-9;
+    L.splice(iB + 1, 0, `;PSA 110 - CHANFRO GRANDE NO EXTERNO DA FRENTE ${fx(cG, 2)}${a45 ? "" : " EM Z"} X ${aTxt} (TRAS ${fx(g.cE, 2)} X 45)` + (difI ? ` - INT. FRENTE ${fx(g.cIF, 2)} X 30 - INT. TRAS ${fx(g.cIT, 2)} X 30` : ""));
+    if (difI) psa11xIntFrente(L, p, g.cIF, c);
     // acabamento do externo: começa no chanfro grande, prolongado zP em Z (X = Ø ext − 2 × tg × (chanfro + prolongamento), Z = + zP)
     const e1 = L.findIndex(l => /^;\(INICIO PERFIL PE.A 1\)/.test(l));
     if (e1 > 2 && /^(G0 )?X-?[\d.]+$/.test(L[e1 - 2]) && /^G1 Z[\d.]+/.test(L[e1 - 1]) && /^G42 X[\d.]+ Z-[\d.]+$/.test(L[e1 + 1])){
@@ -4174,46 +4204,51 @@ GEN.psa110 = {
     return L;
   },
   check(p){
-    const g = psa110Geom(p), q = Object.assign({}, p, { tipoGen: "psa108", zCont: false, n: 1, chE: g.cE, chI: g.cI }), m = [];
+    const g = psa110Geom(p), q = Object.assign({}, p, { tipoGen: "psa108", zCont: false, n: 1, chE: g.cE, chI: g.cIT }), m = [];
     const base = GEN.psa108.check(q) || "";
     { const s = String(p.angG ?? "").replace(",", "."), a = Number(s); if (s !== "" && !(a > 0 && a < 90)) m.push("ângulo do chanfro grande tem que ficar entre 0 e 90° (usado 45°)"); }
     if (!(g.cG > 0)) m.push("chanfro grande tem que ser maior que 0");
-    if (g.cG + g.cE > p.h - 0.2 + 1e-9) m.push("chanfro grande + chanfro de trás passam da altura");
-    if (g.rG + g.cI / TAN(60) > g.sec - 0.2 + 1e-9) m.push("chanfro grande + chanfro interno passam da secção (diminua o chanfro ou o ângulo)");
+    if (g.cG + g.cE > p.h - 0.2 + 1e-9) m.push("chanfro grande + externo de trás passam da altura");
+    if (g.rG + g.cIF * PSA11X_K30 > g.sec - 0.2 + 1e-9) m.push("chanfro grande + interno da frente passam da secção (diminua o chanfro ou o ângulo)");
+    if (g.cIF + g.cIT > p.h - 0.2 + 1e-9) m.push("chanfros internos da frente + de trás passam da altura");
+    if (g.cE + g.cIT * TAN(30) > g.sec - 0.2 + 1e-9) m.push("chanfros de trás (externo + interno) passam da secção");
     return (base ? base + " " : "") + (m.length ? "ATENÇÃO: " + m.join("; ") + "." : "");
   }
 };
 // ---- PSA 111 (usuário 06/12/2026: "agora a PSA 111, onde o chanfro vai ser na parte interna; vamos usar os mesmos parâmetros") ----
 // = PSA 110 com o chanfro grande no INTERNO da FRENTE (face do Z0). Mesmos campos: medida em Z (vazio = metade da secção no raio)
-// e ângulo com o eixo (padrão 45, não fica lembrado). Chanfros externos (frente e trás, 45°) e o interno de trás (30°) saem pela
-// sugestão do PSA 108. Desenho espelhado como o PSA 110 (frente à direita, como o catálogo e a máquina).
-// Programa: o do PSA 108 com o início do perfil interno trocado; chanfro grande com mais de 1 mm no raio → passes de desbaste
-// paralelos ao chanfro (máx. 4 por passe no raio = 8 no Ø, deixando 1 no raio = 2 no Ø), antes do acabamento do interno.
+// e ângulo com o eixo (padrão 45); outros chanfros: TODOS + cada um (5.170.0), externos a 45° e interno de trás a 30°.
+// Desenho espelhado como o PSA 110 (frente à direita, como o catálogo e a máquina).
+// Programa: o do PSA 108 com o início do perfil interno trocado (e o externo da frente, se for diferente do de trás); chanfro grande
+// com mais de 1 mm no raio → passes de desbaste paralelos ao chanfro (máx. 4 por passe no raio = 8 no Ø, deixando 1 no raio = 2 no Ø).
 function psa111Geom(p){
-  const opt = v => { const s = String(v ?? "").replace(",", "."); return s !== "" && !isNaN(s) && Number(s) >= 0 ? Number(s) : null; };
-  const sec = (Number(p.dext) - Number(p.dint)) / 2, h = Number(p.h) || 0, aG = psa110Ang(p), tG = TAN(aG);
-  const cE = opt(p.chE) ?? psa108ChSug(p), cI = opt(p.chI) ?? psa108ChSug(p);
-  const rMax = sec - cE - 0.2, zMax = h - cI - 0.2;                               // no raio (externo da frente a 45°) e em Z (interno de trás)
+  const sec = (Number(p.dext) - Number(p.dint)) / 2, h = Number(p.h) || 0, aG = psa110Ang(p), tG = TAN(aG), S = psa11xSmall(p);
+  const cEF = S.eF, cET = S.eT, cIT = S.iT;                                       // externo da frente e de trás, interno de trás
+  const rMax = sec - cEF - 0.2, zMax = h - cIT - 0.2;                              // no raio (face da frente) e em Z (lado de dentro)
   const cMax = Math.max(0, Math.min(rMax / tG, zMax));
-  const cG = opt(p.chG) ?? xround(Math.max(0, Math.min(0.5 * sec / tG, cMax)), 1);   // cG = medida em Z; no raio = cG × tg
-  return { sec, cE, cI, cG, cMax, aG, tG, rG: cG * tG };
+  const cG = psa11xOpt(p.chG) ?? xround(Math.max(0, Math.min(0.5 * sec / tG, cMax)), 1);   // cG = medida em Z; no raio = cG × tg
+  return { sec, cEF, cET, cE: cET, cIT, cI: cIT, cG, cMax, aG, tG, rG: cG * tG, S };
 }
 function psa111Profile(p){
   const G = psa111Geom(p), re = p.dext / 2, ri = p.dint / 2, h = p.h, aB = p.angIB > 0 ? p.angIB : 30;
-  const pts = [[0, re - G.cE], [-G.cE, re], [-(h - G.cE), re], [-h, re - G.cE], [-h, ri + G.cI * TAN(aB)], [-(h - G.cI), ri], [-G.cG, ri], [0, ri + G.rG], [0, re - G.cE]];
+  const pts = [[0, re - G.cEF], [-G.cEF, re], [-(h - G.cET), re], [-h, re - G.cET], [-h, ri + G.cIT * TAN(aB)], [-(h - G.cIT), ri], [-G.cG, ri], [0, ri + G.rG], [0, re - G.cEF]];
   return pts.map(([z, r]) => [-h - z, r]);   // desenho: frente (chanfro grande) à direita, como o PSA 110
 }
 GEN.psa111 = {
   name: "PSA 111 (arruela com chanfro grande no interno da frente)",
-  main: GEN.psa110.main.map(f => f[0] === "chG" ? ["chG", "Chanfro GRANDE interno da FRENTE, em Z (vazio = metade da secção)", ""] : f),
+  main: (() => { const m = GEN.psa110.main.filter(f => !["cExtT", "cIntF", "cIntT"].includes(f[0])).map(f => f[0] === "chG" ? ["chG", "Chanfro GRANDE interno da FRENTE, em Z (vazio = metade da secção)", ""] : f);
+    m.splice(m.findIndex(f => f[0] === "cOut") + 1, 0, ["cExtF", "Só o externo da FRENTE 45° (vazio = o de todos)", ""], ["cExtT", "Só o externo de TRÁS 45° (vazio = o de todos)", ""],
+      ["cIntT", "Só o interno de TRÁS 30°, em Z (vazio = o de todos)", ""]);
+    return m; })(),
   params: GEN.psa108.params,
   build(p){
-    const g = psa111Geom(p), q = Object.assign({}, p, { tipoGen: "psa108", zCont: false, n: 1, chE: g.cE, chI: g.cI });
+    const g = psa111Geom(p), q = Object.assign({}, p, { tipoGen: "psa108", zCont: false, n: 1, chE: g.cET, chI: g.cIT });
     const L = toAbsolute(GEN.psa108.build(q)), c = g3;   // absoluto como o PSA 108 (5.114.0)
     if (!p.nome) L[0] = `%PSA111 ${fx(p.dint, 3)}/${fx(p.dext, 3)}/${fx(p.h, 3)},MX,`;
     const ri = p.dint / 2, cG = g.cG, tG = g.tG, rG = g.rG, a45 = Math.abs(g.aG - 45) < 1e-9, aTxt = String(+g.aG.toFixed(2));
-    const iB = L.findIndex(l => /^;BUCHA /.test(l));
-    L.splice(iB + 1, 0, `;PSA 111 - CHANFRO GRANDE NO INTERNO DA FRENTE ${fx(cG, 2)}${a45 ? "" : " EM Z"} X ${aTxt} (TRAS ${fx(g.cI, 2)} X 30)`);
+    const iB = L.findIndex(l => /^;BUCHA /.test(l)), difE = Math.abs(g.cEF - g.cET) > 1e-9;
+    L.splice(iB + 1, 0, `;PSA 111 - CHANFRO GRANDE NO INTERNO DA FRENTE ${fx(cG, 2)}${a45 ? "" : " EM Z"} X ${aTxt} (TRAS ${fx(g.cIT, 2)} X 30)` + (difE ? ` - EXT. FRENTE ${fx(g.cEF, 2)} X 45 - EXT. TRAS ${fx(g.cET, 2)} X 45` : ""));
+    if (difE) psa11xExtFrente(L, p, g.cEF, c);
     // acabamento do interno: começa no chanfro grande, prolongado zP em Z (X = Ø int + 2 × tg × (chanfro + prolongamento), Z = + zP)
     const i1 = L.findIndex(l => /^; \(INICIO DO PERFIL PE.A 1\)/.test(l));
     if (i1 > 2 && /^(G0 )?X-?[\d.]+$/.test(L[i1 - 2]) && /^G1 Z[\d.]+/.test(L[i1 - 1]) && /^G41 X[\d.]+ Z-[\d.]+$/.test(L[i1 + 1])){
@@ -4237,12 +4272,14 @@ GEN.psa111 = {
     return L;
   },
   check(p){
-    const g = psa111Geom(p), q = Object.assign({}, p, { tipoGen: "psa108", zCont: false, n: 1, chE: g.cE, chI: g.cI }), m = [];
+    const g = psa111Geom(p), q = Object.assign({}, p, { tipoGen: "psa108", zCont: false, n: 1, chE: g.cET, chI: g.cIT }), m = [];
     const base = GEN.psa108.check(q) || "";
     { const s = String(p.angG ?? "").replace(",", "."), a = Number(s); if (s !== "" && !(a > 0 && a < 90)) m.push("ângulo do chanfro grande tem que ficar entre 0 e 90° (usado 45°)"); }
     if (!(g.cG > 0)) m.push("chanfro grande tem que ser maior que 0");
-    if (g.cG + g.cI > p.h - 0.2 + 1e-9) m.push("chanfro grande + chanfro interno de trás passam da altura");
-    if (g.rG + g.cE > g.sec - 0.2 + 1e-9) m.push("chanfro grande + chanfro externo passam da secção (diminua o chanfro ou o ângulo)");
+    if (g.cG + g.cIT > p.h - 0.2 + 1e-9) m.push("chanfro grande + interno de trás passam da altura");
+    if (g.rG + g.cEF > g.sec - 0.2 + 1e-9) m.push("chanfro grande + externo da frente passam da secção (diminua o chanfro ou o ângulo)");
+    if (g.cEF + g.cET > p.h - 0.2 + 1e-9) m.push("chanfros externos da frente + de trás passam da altura");
+    if (g.cET + g.cIT * TAN(30) > g.sec - 0.2 + 1e-9) m.push("chanfros de trás (externo + interno) passam da secção");
     return (base ? base + " " : "") + (m.length ? "ATENÇÃO: " + m.join("; ") + "." : "");
   }
 };
@@ -7691,17 +7728,17 @@ function drawingSVGCore(p){ // PSE 120 (usuário 16/11/2026): UM desenho só par
     g += call(DX(-G.cI / 2), DY(ri + G.cI * TAN(aB) / 2), dzf - 28, dyI + 18, `${fmtN(G.cI, 2)} x ${fmtN(aB, 0)}°`);
     if (G.a > 0) g += call(DX(-(h - G.d)), DY(G.rc), dzb + 30, dyE - 34, `R${fmtN(G.R, 2)} · prof. ${fmtN(G.d, 2)}`);
   } else if (p.tipoGen === "psa110") {   // 5.163.0 (usuário 06/12/2026): desenho espelhado — chanfro grande à direita, como o catálogo e a máquina (Z0 à direita)
-    const kI = 1 / TAN(p.angI || 60), aB = p.angIB > 0 ? p.angIB : 30;
-    { const G = psa110Geom(p); g += call(DX(-(h - G.cG / 2)), DY(re - G.rG / 2), dzb + 16, dyE + 20, `${fmtN(G.cG, 2)} x ${psa110AngTxt(G.aG)}°`); }   // 5.166.0: ângulo do campo
-    g += call(DX(-p.chT / 2), DY(re - p.chT / 2), dzf - 28, dyE - 6, `${fmtN(p.chT, 2)} x 45°`);
-    g += call(DX(-(h - p.chI / 2)), DY(ri + p.chI * kI / 2), dzb + 16, dyI + 18, `${fmtN(p.chI, 2)} x 30°`);
-    g += call(DX(-p.chI / 2), DY(ri + p.chI * TAN(aB) / 2), dzf - 28, dyI + 18, `${fmtN(p.chI, 2)} x ${fmtN(aB, 0)}°`);
+    const G = psa110Geom(p), aB = p.angIB > 0 ? p.angIB : 30;   // 5.166.0: ângulo do campo · 5.170.0: cada chanfro com a medida dele
+    g += call(DX(-(h - G.cG / 2)), DY(re - G.rG / 2), dzb + 16, dyE + 20, `${fmtN(G.cG, 2)} x ${psa110AngTxt(G.aG)}°`);
+    g += call(DX(-G.cE / 2), DY(re - G.cE / 2), dzf - 28, dyE - 6, `${fmtN(G.cE, 2)} x 45°`);
+    g += call(DX(-(h - G.cIF / 2)), DY(ri + G.cIF * PSA11X_K30 / 2), dzb + 16, dyI + 18, `${fmtN(G.cIF, 2)} x 30°`);
+    g += call(DX(-G.cIT / 2), DY(ri + G.cIT * TAN(aB) / 2), dzf - 28, dyI + 18, `${fmtN(G.cIT, 2)} x ${fmtN(aB, 0)}°`);
   } else if (p.tipoGen === "psa111") {   // 5.168.0: PSA 111 espelhado como o PSA 110 — chanfro grande no interno, à direita
     const G = psa111Geom(p), aB = p.angIB > 0 ? p.angIB : 30;
-    g += call(DX(-(h - G.cE / 2)), DY(re - G.cE / 2), dzb + 16, dyE + 20, `${fmtN(G.cE, 2)} x 45°`);
-    g += call(DX(-G.cE / 2), DY(re - G.cE / 2), dzf - 28, dyE - 6, `${fmtN(G.cE, 2)} x 45°`);
+    g += call(DX(-(h - G.cEF / 2)), DY(re - G.cEF / 2), dzb + 16, dyE + 20, `${fmtN(G.cEF, 2)} x 45°`);
+    g += call(DX(-G.cET / 2), DY(re - G.cET / 2), dzf - 28, dyE - 6, `${fmtN(G.cET, 2)} x 45°`);
     g += call(DX(-(h - G.cG / 2)), DY(ri + G.rG / 2), dzb + 16, dyI + 18, `${fmtN(G.cG, 2)} x ${psa110AngTxt(G.aG)}°`);
-    g += call(DX(-G.cI / 2), DY(ri + G.cI * TAN(aB) / 2), dzf - 28, dyI + 18, `${fmtN(G.cI, 2)} x ${fmtN(aB, 0)}°`);
+    g += call(DX(-G.cIT / 2), DY(ri + G.cIT * TAN(aB) / 2), dzf - 28, dyI + 18, `${fmtN(G.cIT, 2)} x ${fmtN(aB, 0)}°`);
   } else if (p.tipoGen === "semch") {   // v5.21.17: sem chanfro — cantos vivos, sem chamadas
   } else if (p.tipoGen === "dpr") {   // PSE 125 (DPR): espelho do DH — degrau e lábio por fora, chanfros internos a 30° com o eixo
     const G = dprGeom(p), M = z => DX(-h - z), yS = DY(G.Dstep / 2), c = p.ch;
@@ -7822,10 +7859,10 @@ function drawingSVGCore(p){ // PSE 120 (usuário 16/11/2026): UM desenho só par
   const notes = p.ringA && is138(p.tipoGen) ? [`${(R => pse102rPiece(p) === "A" ? `Anel de borracha (peça A, ${R}-2)` : `Anel de teflon (${R}-1)`)(p.tipoGen === "psh138" ? "RS20A" : "PS20A")} do ${pieceName(p)} · ${p.tipoGen === "psh138" ? "haste" : "alojamento"} Ø${fv3(p.dAl)} x Ø${fv3(p.DAl)} x ${fv3(p.hAl)} · Ø int. ${fv3(p.dint)} · Ø ext. ${fv3(p.dext)} · altura ${fv3(p.h)} · material ${p.mat} · cotas em mm`] : p.ringA ? [`Anel de apoio (peça A) do ${pieceName(p)} ${fv3(p.dAl)} x ${fv3(p.DAl)} x ${fv3(p.hAl)} · Ø int. ${fv3(p.dint)} · Ø ext. ${fv3(p.dext)} · largura ${fv3(p.h)}${p.tipoGen === "pse120" ? " · 2 por conjunto" : ""} · material ${p.mat} · cotas em mm`] : p.tipoGen === "custom" ? [p.customNotes || "cotas em mm"] : S15_TYPES.includes(p.tipoGen) ? (() => { const G = s15Geom(p); return [`${G.LIP_OUT ? "Lábio externo" : "Lábio interno"} Ø${fv3(G.lipD)} no meio da altura, ponta R${fv3(G.Rt)} · face Ø${fv3(G.faceD)} · ${G.LIP_OUT ? "interno" : "externo"} Ø${fv3(G.grvD)}, chanfros ${fv3(G.c)} x 45° · canal ${fv3(G.w)} x ${fv3(G.g)} (R${fv3(G.Rg)}) · secção ±${fv3(G.tol.sec)} · cotas em mm`]; })() : p.tipoGen === "dual" ? (() => { const G = dualGeom(p); return [`Dual Seal · lábios a ${fmtN(G.H / 4, 2)} e ${fmtN(3 * G.H / 4, 2)} da face · ${String(p.med || "A").toUpperCase() === "P" ? "medidas da peça (ponta dos lábios na medida)" : `${p.alojDone ? `alojamento (altura ${fv3(p.alojH0)} → ${fv3(p.h)}) · ` : ""}lábio ext. Ø${fv3(G.lipO)} (+${fv3(G.d)}) · lábio int. Ø${fv3(G.lipI)} (−${fv3(G.dI)})`} · vales Ø${fv3(G.valO)} / Ø${fv3(G.valI)} · secção ±${fv3(G.tol.sec, 1)} · cotas em mm`]; })() : p.tipoGen === "psr118" ? (() => { const G = psr118Geom(p); return [`Raspador PSR 118 com O-ring por fora · B ${fmtN(G.B, 2)} · C ${fmtN(G.C, 2)} · D ${fmtN(G.Dl, 2)} · R${fmtN(G.R, 2)} · paralelo na ponta ${fmtN(G.P, 2)} · convite ${fmtN(G.cv, 2)} em ${fmtN(G.Lc, 2)} · chanfros do corpo ${fmtN(G.cE, 2)} x 45°${G.cX > 0.01 ? ` · raio R no Ø ext. ${fmtN(G.cX, 2)} x 45°` : ""} · furo: chanfro ${fmtN(G.cIf, 2)} x 45°, alívio ${fmtN(G.n, 2)}, atrás ${fmtN(G.Lb, 2)} x 30° · Cotas em mm`]; })() : 
 p.tipoGen === "psr101" ? (() => { const G = psr101Geom(p); return [`Raspador PSR 101 · alturas h1 ${fmtN(G.h1, 2)} (corpo) / h2 ${fmtN(G.h2, 2)} (até o lábio) / H ${fmtN(G.H, 2)} · ponta Ø${fmtN(G.d - G.ap, 2)} a ${fmtN(G.zT, 2)} da face · degrau Ø${fmtN(G.Ds, 2)} · furo Ø${fmtN(G.d + G.bB, 2)} · Cotas em mm`]; })() : p.tipoGen === "pso" ? [`O-ring usinado · secção Ø${fv3(p.sec)} · Ø interno ${fv3(p.dint)} · Ø externo ${fv3(p.dint + 2 * p.sec)} · cotas em mm`] : p.tipoGen === "pse120" ? pse120Notes(p) : p.tipoGen === "psr102" ? (() => { const G = psr102Geom(p); return [`Ponta Ø${fv3(G.tip)} (−${fv3(G.ap)}) · calcanhar int. Ø${fv3(G.calc)} (+${fv3(G.fi)}) · lábio na face Ø${fv3(G.lipf)} · ponta ${fv3(G.tth)} · rampa ${fv3(G.ramp)} · externo sem folga · secção ±${fv3(G.tol.sec, 1)} · cotas em mm`]; })() : ["pse106","psh106","psh108","psh117","psh105","psh101","pse105","pse101","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr211","psr212","pse102r","pse104r","pse102","pse104"].includes(p.tipoGen) ? (() => { const G = pseG(p); return [`Lábio ext. Ø${fv3(G.extAp)} (+${fv3(G.extAp - p.dext)} ±${fv3(G.tol.D)}) · ${G.PSH ? `calcanhar int. Ø${fv3(G.intCalc)} (+${fv3(G.intCalc - p.dint)} ±${fv3(G.tol.B)})` : `calcanhar ext. Ø${fv3(G.extCalc)} (−${fv3(p.dext - G.extCalc)} ±${fv3(G.tol.C)})`} · lábio int. Ø${fv3(G.intAp)} (−${fv3(p.dint - G.intAp)} ±${fv3(G.tol.A)}) · ${G.PSH ? "externo" : "interno"} sem folga ·${G.O107 ? ` O-ring ${fv3(G.OC)} x Ø int. ${fv3(G.Dm - G.OC)} ·` : ""}${G.P117 ? ` V Ø${fv3(G.Vd)} ·` : ""} canal ${G.hb > 0 ? "fundo reto, 2x " : ""}R${fv3(G.Rg)} ±${fv3(G.tol.F)} · secção ±${fv3(G.tol.sec, 1)} · cotas em mm`]; })() : p.tipoGen === "lip" ? [`Chanfro externo: ${fmtN(p.ch,2)} x 45° (2 cantos)   ·   Lábio interno: flanco ${fmtN(p.af,0)}° com o degrau, base ${fmtN(p.ab,0)}°   ·   Degrau ${fmtN(p.h2,3)} x ${fmtN(p.b,3)}   ·   Cotas em mm`] : p.tipoGen === "psh110t" ? (() => { const G = psh110tGeom(p), k = psh110Piece(p); return [`Chevron PSH 110 30° · ${PSH110_PECAS[k]} · conjunto Ø${fmtN(G.d, 2)} x Ø${fmtN(G.D, 2)} x ${fmtN(G.H, 2)} com ${G.n} intermediárias · altura de cada peça ${fmtN(G.L, 2)} · V 30° (entalhe da intermediária ${fmtN(G.dM, 2)} · tampa ${fmtN(G.dF, 2)} · fundo R${fmtN(G.R, 2)}) · material ${psh110MatLabel(psh110Mat(p))} · Cotas em mm`]; })() : p.tipoGen === "psh110" ? (() => { const G = psh110Geom(p), k = psh110Piece(p); return [`Chevron PSH 110 · ${PSH110_PECAS[k]} · conjunto Ø${fmtN(G.d, 2)} x Ø${fmtN(G.D, 2)} x ${fmtN(G.H, 2)} com ${G.n} intermediárias · altura de cada peça ${fmtN(G.L, 2)} · V 45° (entalhe da intermediária ${fmtN(G.dM, 2)}) · material ${psh110MatLabel(psh110Mat(p))} · Cotas em mm`]; })() : p.tipoGen === "psa109" ? (() => { const G = psa109Geom(p); return [`Raio na face R${fmtN(G.R, 2)} · prof. ${fmtN(G.d, 2)} · paralelo ${fmtN(G.pL, 2)} no ext. e no int.   ·   Chanfro externo: frente ${fmtN(G.cEf, 2)} x 45° · trás ${fmtN(G.cE, 2)} x 45°   ·   Chanfro interno: frente ${fmtN(G.cIf, 2)} em Z x 30° · trás ${fmtN(G.cI, 2)} em Z x ${fmtN(p.angIB > 0 ? p.angIB : 30, 0)}°   ·   Cotas em mm`]; })() : p.tipoGen === "semch" ? [`Sem chanfro (cantos vivos)   ·   Ciclo ${xround(p.n, 0)} pç   ·   Cotas em mm`] : p.tipoGen === "dpr" ? (() => { const G = dprGeom(p); return [`PTFE para pistão (DPR) · Chanfro interno: ${fmtN(p.ch,2)} no raio x 30° com o eixo (${fmtN(G.cz,2)} em Z, 2 cantos) · Lábio externo: flanco ${fmtN(p.af,0)}° com o degrau, base ${fmtN(p.ab,0)}° · Degrau ${fmtN(p.h2,3)} x ${fmtN(p.b,3)} · O-ring ativador por dentro · Cotas em mm`]; })() : p.tipoGen === "dhr" ? (() => { const G = dhrGeom(p); return [`PTFE para haste (DHR) · Chanfros internos a ${fmtN(DHR_BACK,0)}° com o eixo: frente ${fmtN(G.rF,2)} no raio (${fmtN(G.zF,2)} em Z) · trás ${fmtN(G.rB,2)} no raio (${fmtN(G.zB,2)} em Z) · Chanfro externo (frente e trás): ${fmtN(p.chE,2)} em Z x ${fmtN(p.angE || 60,0)}° · O-ring ativador por fora (alojamento ISO 7425/2) · Cotas em mm`]; })() : p.chIT !== undefined ? [(() => { const s = (v, t) => v > 0 ? `${fmtN(v, 2)}${t}` : "sem chanfro";   // 5.99.3: PSE 108 tirado de um programa
       return `Chanfro externo frente: ${s(p.chF, " x 45°")}   ·   trás: ${s(p.chT, " x 45°")}   ·   Chanfro interno frente: ${s(p.chI, " em Z")}   ·   trás: ${s(p.chIT, " em Z")}   ·   Cotas em mm`; })()] : [`Chanfro externo frente: ${fmtN(p.chF,2)}${(p.angE || 45) !== 45 ? " em Z" : ""} x ${fmtN(p.angE || 45,0)}°   ·   Chanfro externo trás: ${fmtN(p.chT,2)}${(p.angE || 45) !== 45 ? " em Z" : ""} x ${fmtN(p.angE || 45,0)}°   ·   ${p.angIB && p.angIB !== (p.angLbl ?? p.angI) ? `Chanfro interno: frente ${fmtN(p.chI,2)} em Z x ${fmtN(p.angLbl ?? p.angI,0)}° · trás ${fmtN(p.chI,2)} em Z x ${fmtN(p.angIB,0)}°` : `Chanfro interno (frente e trás): ${fmtN(p.chI,2)} em Z x ${fmtN(p.angLbl ?? p.angI,0)}°`}   ·   Cotas em mm`];
-  if (p.tipoGen === "psa110"){ const G = psa110Geom(p), a45 = Math.abs(G.aG - 45) < 1e-9;   // 5.166.0: chanfro grande com o ângulo do campo
-    notes[0] = notes[0].replace(/^Chanfro externo frente: .*?   ·   Chanfro externo trás: /, `Chanfro externo frente (grande): ${fmtN(G.cG, 2)}${a45 ? "" : " em Z"} x ${psa110AngTxt(G.aG)}°   ·   Chanfro externo trás: `); }
-  if (p.tipoGen === "psa111"){ const G = psa111Geom(p), a45 = Math.abs(G.aG - 45) < 1e-9, aB = p.angIB > 0 ? p.angIB : 30;   // 5.168.0
-    notes[0] = notes[0].replace(/   ·   Chanfro interno.*?   ·   Cotas em mm/, `   ·   Chanfro interno frente (grande): ${fmtN(G.cG, 2)}${a45 ? "" : " em Z"} x ${psa110AngTxt(G.aG)}°   ·   Chanfro interno trás: ${fmtN(G.cI, 2)} em Z x ${fmtN(aB, 0)}°   ·   Cotas em mm`); }
+  if (p.tipoGen === "psa110"){ const G = psa110Geom(p), a45 = Math.abs(G.aG - 45) < 1e-9;   // 5.166.0: chanfro grande com o ângulo do campo · 5.170.0: cada chanfro
+    notes[0] = `Chanfro externo frente (grande): ${fmtN(G.cG, 2)}${a45 ? "" : " em Z"} x ${psa110AngTxt(G.aG)}°   ·   Chanfro externo trás: ${fmtN(G.cE, 2)} x 45°   ·   Chanfro interno${psa11xChTxt(G.cIF, G.cIT, 30, true)}   ·   Cotas em mm`; }
+  if (p.tipoGen === "psa111"){ const G = psa111Geom(p), a45 = Math.abs(G.aG - 45) < 1e-9, aB = p.angIB > 0 ? p.angIB : 30;   // 5.169.0 · 5.170.0: cada chanfro
+    notes[0] = `Chanfro externo${psa11xChTxt(G.cEF, G.cET, 45, false)}   ·   Chanfro interno frente (grande): ${fmtN(G.cG, 2)}${a45 ? "" : " em Z"} x ${psa110AngTxt(G.aG)}°   ·   Chanfro interno trás: ${fmtN(G.cIT, 2)} em Z x ${fmtN(aB, 0)}°   ·   Cotas em mm`; }
   if (p.tipoGen === "psg104") notes[0] = notes[0].replace(/\s*·\s*Cotas em mm/i, "") + `   ·   Rebaixo externo Ø${fmtN(p.dReb, 2)} x ${fmtN(p.hReb, 2)}   ·   ${p.corte === "N" ? "Sem corte" : `Corte ${fmtN(psgAng(p), 0)}°${psgAcr(p) > 0 ? ` (serra ${fmtN(PSG_SERRA, 1)})` : " sem perda"}`}   ·   Cotas em mm`;
   if (p.tipoGen === "psg103") notes[0] = notes[0].replace(/\s*·\s*Cotas em mm/i, "") + `   ·   Rebaixo interno Ø${fmtN(p.dReb, 2)} x ${fmtN(p.hReb, 2)}   ·   ${p.corte === "N" ? "Sem corte" : `Corte ${fmtN(psgAng(p), 0)}°${psgAcr(p) > 0 ? ` (serra ${fmtN(PSG_SERRA, 1)})` : " sem perda"}`}   ·   Cotas em mm`;
   if ((p.tipoGen === "psg101" || p.tipoGen === "psa108c")) notes[0] = notes[0].replace(/\s*·\s*Cotas em mm/i, "") + `   ·   ${p.corte === "N" ? "Sem corte" : `Corte ${fmtN(psgAng(p), 0)}°${psgAcr(p) > 0 ? ` (serra ${fmtN(PSG_SERRA, 1)})` : " sem perda"}`}   ·   Cotas em mm`;

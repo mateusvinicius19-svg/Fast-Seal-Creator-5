@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.193.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.194.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -1176,7 +1176,7 @@ const GEN = {
       const S = (p.S === "" || isNaN(p.S)) ? rpmLookup(Math.max(p.dext, buchaOf(p).bo), RPM_TABLE) : p.S;
       const C = { 16: B7 - p.dext, 17: -p.zAp, 18: -B9, 19: p.zAp, 20: B10 - B8, 21: -p.zAp, 26: -p.h, 27: -p.folga, 28: p.recE,
                   29: p.dext, 30: p.dint, 31: -p.recI, 32: -(p.zAp + p.h), 33: -B6, 35: posC2, 36: -B34, 37: B34,
-                  38: p.g92, 39: p.z0, 40: p.zExt, 41: p.zInt, 42: p.zN20, 43: p.zFim, 44: S };
+                  38: (N === 1 && Math.abs(p.g92 - 0.4) < 1e-9) ? 1.1 : p.g92, 39: p.z0, 40: p.zExt, 41: p.zInt, 42: p.zN20, 43: p.zFim, 44: S };   // 5.194.0 (usuário 07/12/2026): 1 peça só = intervalo G92 Z1.1 (o 0,4 padrão é para 2+ peças; valor digitado diferente de 0,4 fica)
       const c = n => g3(C[n]);
       // v5.77.1 (usuário 19/11/2026, "o mesmo problema que estava na PSA 108"): depois do desbaste externo voltava em rápido até
       // X(Ø int − xAb), abaixo da bucha, só para subir de novo em G91. Agora o desbaste termina direto no Ø ext. Sem desbaste: como antes.

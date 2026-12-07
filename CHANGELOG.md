@@ -6,6 +6,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.182.0 — Vista isométrica com a peça em pé e o corte em cima (07/12/2026)
+- Usuário: "virar a vista isométrica... virar o perfil para cima para que consigamos ver os detalhes". Mostradas 4 opções (A como estava, B mais de frente, C peça em pé com o corte em cima, D face da frente para nós); escolhida a **C**.
+- `isoCutSVG`: a peça agora fica EM PÉ (eixo deitado) com o 1/4 retirado EM CIMA, na frente, vista a 30° de cima (antes: deitada, frente embaixo, 50°). O perfil do corte aparece grande e de pé, com a hachura. Vale para todos os desenhos com isométrica (Ø externo até 100), perfis e avulsos; lugar na folha não mudou (canto de baixo à direita; PSH 110 à esquerda).
+- Teste: desenho do PSH 106 30 × 45 × 10 conferido; a isométrica sai sem erro nos 46 perfis que têm perfil (ciclo/semch já não montavam com os valores de teste, igual à versão anterior). Teste dos perfis: os 48 perfis geraram o mesmo programa.
+
 ## 5.181.0 — Material novo: PTFE+CB (Teflon + carbono) (07/12/2026)
 - Usuário: "acrescenta o material Teflon + carbono ao Simulador".
 - Nas listas de material de todos os perfis (gaxetas, raspadores, arruelas, guias, DP, DH, PSE 120/102 R/104 R/138, PSH 110, DUAL...), logo depois do PTFE+FV: "PTFE+CB (Teflon + carbono · mesmas ferram. do PTFE puro)".

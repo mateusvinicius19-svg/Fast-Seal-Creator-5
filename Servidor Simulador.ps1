@@ -134,6 +134,16 @@ function Atender($ctx) {
       if (-not $g -or $g[0] -ne $chave) { $g = @($chave, [IO.File]::ReadAllBytes($sf.FullName)); $S['sim'] = $g }
       Send $ctx 200 $g[1] 'text/html; charset=utf-8'; return
     }
+    # v5.175.0: gravacao direta no ARGUS (argus\Argus.ps1). So neste PC (nunca pelo celular), so o proprio Simulador
+    # (same-origin + cabecalho X-Simulador, que um site de fora nao consegue mandar sem a permissao CORS que nao damos).
+    if ($path.StartsWith('/argus/')) {
+      if (-not $q.IsLocal) { SendText $ctx 403 'ARGUS so no PC'; return }
+      if (($site -and $site -ne 'same-origin') -or $q.Headers['X-Simulador'] -ne '1') { SendText $ctx 403 'origem recusada'; return }
+      if ($q.HttpMethod -ne 'POST') { SendText $ctx 405 'use POST'; return }
+      $corpo = (New-Object IO.StreamReader($q.InputStream, $enc)).ReadToEnd()
+      . $ARGUS
+      SendText $ctx 200 (ArgusAtender $path.Substring(7) $corpo) 'application/json; charset=utf-8'; return
+    }
     if (-not $path.StartsWith('/fs/')) { SendText $ctx 404 'nao existe'; return }
     # so o proprio Simulador (mesmo endereco); pedido de outro site -> recusa
     if ($site -and $site -ne 'same-origin') { SendText $ctx 403 'origem recusada'; return }
@@ -198,7 +208,8 @@ $iss = [Management.Automation.Runspaces.InitialSessionState]::CreateDefault()
 foreach ($n in 'Send', 'SendText', 'JStr', 'Arg', 'Full', 'SimArquivo', 'Atender') {
   $iss.Commands.Add((New-Object Management.Automation.Runspaces.SessionStateFunctionEntry $n, (Get-Content "function:$n")))
 }
-foreach ($v in 'ROOT', 'SIM', 'LOCAL', 'KEY', 'enc', 'S') {
+$ARGUS = Join-Path $PSScriptRoot 'argus\Argus.ps1'
+foreach ($v in 'ROOT', 'SIM', 'LOCAL', 'KEY', 'enc', 'S', 'ARGUS') {
   $iss.Variables.Add((New-Object Management.Automation.Runspaces.SessionStateVariableEntry $v, (Get-Variable $v -ValueOnly), ''))
 }
 $pool = [RunspaceFactory]::CreateRunspacePool(1, 16, $iss, $Host); $pool.Open()

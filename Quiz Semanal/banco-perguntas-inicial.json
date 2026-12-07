@@ -1,0 +1,198 @@
+{
+  "schemaVersion": 1,
+  "status": "rascunho-para-validacao",
+  "title": "Quiz Semanal - Conhecimento Industrial",
+  "audience": "geral",
+  "departments": [
+    "USINAGEM CNC",
+    "USINAGEM PRIMARIA",
+    "MOLDAGEM",
+    "PCP"
+  ],
+  "weeklyQuestionCount": 5,
+  "difficultyLevels": ["basico", "intermediario", "avancado"],
+  "answerMode": "multiple-correct",
+  "notes": [
+    "Banco inicial de conteúdo; ainda não integrado à interface nem ao armazenamento central do servidor.",
+    "Perguntas sobre perfis usam a nomenclatura registrada no catálogo e nos documentos do projeto.",
+    "Regras específicas da fábrica devem ser validadas pelo responsável antes de publicação."
+  ],
+  "questions": [
+    {
+      "id": "MAT-001",
+      "category": "materiais",
+      "difficulty": "intermediario",
+      "question": "Segundo a orientação validada pelo responsável da fábrica, quais materiais utilizam as mesmas ferramentas mencionadas nesta pergunta?",
+      "options": [
+        {"id": "A", "text": "PU e POM"},
+        {"id": "B", "text": "Nylon"},
+        {"id": "C", "text": "PTFE puro"},
+        {"id": "D", "text": "Celeron"}
+      ],
+      "correct": ["B", "C"],
+      "explanation": "O responsável confirmou que as alternativas B e C utilizam as mesmas ferramentas. A regra detalhada de ferramentas por operação/material deverá continuar sendo consultada na documentação técnica.",
+      "source": "Validação direta do responsável da fábrica nesta conversa",
+      "validated": true
+    },
+    {
+      "id": "FERR-001",
+      "category": "ferramentas",
+      "difficulty": "basico",
+      "question": "Quais ferramentas foram aceitas pelo responsável como opções para o faceamento?",
+      "options": [
+        {"id": "A", "text": "T3D3"},
+        {"id": "B", "text": "T7D7"},
+        {"id": "C", "text": "T8D8"},
+        {"id": "D", "text": "T4D4"}
+      ],
+      "correct": ["A", "B"],
+      "explanation": "O responsável confirmou que o faceamento pode ser feito com T3D3 ou T7D7.",
+      "source": "Validação direta do responsável da fábrica nesta conversa",
+      "validated": true
+    },
+    {
+      "id": "PERF-001",
+      "category": "perfis",
+      "difficulty": "basico",
+      "question": "Na nomenclatura oficial do catálogo Parts Seals, qual família identifica os raspadores (wipers)?",
+      "options": [
+        {"id": "A", "text": "PSR"},
+        {"id": "B", "text": "PSH"},
+        {"id": "C", "text": "PSE"},
+        {"id": "D", "text": "PSG"}
+      ],
+      "correct": ["A"],
+      "explanation": "O catálogo identifica PSR como WIPERS (raspadores).",
+      "source": "Claude contexto/profile-catalog-map.md",
+      "validated": true
+    },
+    {
+      "id": "PERF-002",
+      "category": "perfis",
+      "difficulty": "basico",
+      "question": "Qual família de perfis é identificada no catálogo como vedação de haste (rod seals)?",
+      "options": [
+        {"id": "A", "text": "PSO"},
+        {"id": "B", "text": "PSH"},
+        {"id": "C", "text": "PSA"},
+        {"id": "D", "text": "PSG"}
+      ],
+      "correct": ["B"],
+      "explanation": "PSH corresponde a ROD SEALS, ou vedações de haste.",
+      "source": "Claude contexto/profile-catalog-map.md",
+      "validated": true
+    },
+    {
+      "id": "PERF-003",
+      "category": "perfis",
+      "difficulty": "basico",
+      "question": "No catálogo Parts Seals, qual família identifica as vedações de pistão (piston seals)?",
+      "options": [
+        {"id": "A", "text": "PSE"},
+        {"id": "B", "text": "PSR"},
+        {"id": "C", "text": "PSH"},
+        {"id": "D", "text": "PSG"}
+      ],
+      "correct": ["A"],
+      "explanation": "PSE corresponde a PISTON SEALS, ou vedações de pistão.",
+      "source": "Claude contexto/profile-catalog-map.md",
+      "validated": true
+    },
+    {
+      "id": "PERF-004",
+      "category": "perfis",
+      "difficulty": "basico",
+      "question": "Qual família está associada às guias (guides) no catálogo Parts Seals?",
+      "options": [
+        {"id": "A", "text": "PSA"},
+        {"id": "B", "text": "PSO"},
+        {"id": "C", "text": "PSG"},
+        {"id": "D", "text": "PSH"}
+      ],
+      "correct": ["C"],
+      "explanation": "PSG corresponde a GUIDES, ou guias.",
+      "source": "Claude contexto/profile-catalog-map.md",
+      "validated": true
+    },
+    {
+      "id": "PERF-005",
+      "category": "perfis",
+      "difficulty": "intermediario",
+      "question": "De acordo com a análise dos programas CNC, qual é a descrição registrada para o perfil PSA108?",
+      "options": [
+        {"id": "A", "text": "Anel guia retangular com 4 chanfros (PTFE)"},
+        {"id": "B", "text": "Vedação de haste em PU"},
+        {"id": "C", "text": "Raspador em PU"},
+        {"id": "D", "text": "Vedação de pistão em várias peças"}
+      ],
+      "correct": ["A"],
+      "explanation": "A análise de perfis descreve PSA108 como anel guia retangular com quatro chanfros, normalmente em PTFE.",
+      "source": "Claude contexto/analise_perfis.md",
+      "validated": true
+    },
+    {
+      "id": "PERF-006",
+      "category": "perfis",
+      "difficulty": "intermediario",
+      "question": "Qual perfil é descrito na análise como raspador (wiper) em PU?",
+      "options": [
+        {"id": "A", "text": "PSH117"},
+        {"id": "B", "text": "WH07A"},
+        {"id": "C", "text": "PSG101"},
+        {"id": "D", "text": "BUP01"}
+      ],
+      "correct": ["B"],
+      "explanation": "Na análise dos perfis mais utilizados, WH07A está identificado como raspador em PU.",
+      "source": "Claude contexto/analise_perfis.md",
+      "validated": true
+    },
+    {
+      "id": "MAT-002",
+      "category": "materiais",
+      "difficulty": "intermediario",
+      "question": "Para a guia PSG101 em POM ou Celeron, qual acréscimo de diâmetro está documentado antes do corte?",
+      "options": [
+        {"id": "A", "text": "0,2 mm nos dois diâmetros"},
+        {"id": "B", "text": "0,9 mm nos dois diâmetros"},
+        {"id": "C", "text": "1,8 mm somente no diâmetro externo"},
+        {"id": "D", "text": "Não há acréscimo"}
+      ],
+      "correct": ["B"],
+      "explanation": "A regra documentada determina usinar 0,9 mm maior nos dois diâmetros para POM e Celeron, compensando a perda do corte de serra.",
+      "source": "Claude contexto/machining-rules-tools.md",
+      "validated": true
+    },
+    {
+      "id": "CNC-001",
+      "category": "usinagem",
+      "difficulty": "intermediario",
+      "question": "Segundo a regra de segurança de programação registrada, quando o G0 pode ser utilizado?",
+      "options": [
+        {"id": "A", "text": "Para entrar no material se o avanço estiver baixo"},
+        {"id": "B", "text": "Somente no ar (Z positivo) ou em recuos por caminhos já livres"},
+        {"id": "C", "text": "Em qualquer movimento abaixo de Z0"},
+        {"id": "D", "text": "Para fazer o acabamento"}
+      ],
+      "correct": ["B"],
+      "explanation": "A regra determina que não se deve entrar na peça ou no estoque em G0. Movimentos em regiões que ainda possam conter material devem ser feitos em G1 com avanço.",
+      "source": "Claude contexto/machining-rules-tools.md",
+      "validated": true
+    },
+    {
+      "id": "CNC-002",
+      "category": "usinagem",
+      "difficulty": "intermediario",
+      "question": "Em qual sentido a regra geral determina que a peça seja usinada?",
+      "options": [
+        {"id": "A", "text": "Da frente para trás, cortando em −Z"},
+        {"id": "B", "text": "De trás para frente, cortando em +Z"},
+        {"id": "C", "text": "Alternando +Z e −Z"},
+        {"id": "D", "text": "Somente no sentido radial"}
+      ],
+      "correct": ["A"],
+      "explanation": "A regra registrada é sempre usinar da frente para trás, com o corte se movendo em −Z; não cortar em +Z.",
+      "source": "Claude contexto/machining-rules-tools.md",
+      "validated": true
+    }
+  ]
+}

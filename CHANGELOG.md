@@ -6,6 +6,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.198.1 — PSA 108: intervalo (G92) acompanha o bedame (07/12/2026)
+- Usuário: "aumentando o bedame precisa aumentar o intervalo".
+- PSA 108 com bedame diferente de 1 mm: o G92 Z passa a ser bedame + 0,1 (bedame 1,5 → G92 Z1.6; antes ficava Z1.1). Se o "Valor do G92 Z" foi mudado à mão (diferente de 1,1), vale o digitado.
+- Com bedame 1 mm sai igual a antes; os outros perfis não mudam.
+
 ## 5.198.0 — PSA 108 com bedame de 1,5 mm (07/12/2026)
 - Usuário: "preciso fazer um programa para várias peças na PSA 108 com um bedame de 1.5". Bedame de 1,5 fica na mesma T8D8.
 - O campo "Espessura do bedame" do PSA 108 aceita de 0,8 a 1,5 mm (antes 0,8 a 1; acima de 1 dava "AVISE O RESPONSÁVEL"). O passo entre as peças e o corte usam a espessura digitada; a linha da ferramenta mostra NOSEW 1.5.

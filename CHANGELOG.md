@@ -6,6 +6,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.161.0 — PSA 110: cartão com a imagem do catálogo (06/12/2026)
+- Usuário: "mantém a imagem que estava antes". O cartão do PSA 110 (janela "Escolha o perfil" e tela inicial) volta a mostrar a imagem do catálogo (chanfro grande em cima à direita), em vez do desenho feito pelo perfil. Programa e desenho não mudaram.
+- Teste de todos os perfis: 46 geram, nenhum programa mudou.
+
 ## 5.160.0 — Perfil novo PSA 110: arruela com chanfro grande no externo da frente (06/12/2026)
 - Usuário: "faz para mim a PSA 110" / "ela tem um chanfro maior na parte externa frontal" (imagem do catálogo no Simulador). Perfil novo `psa110` em Arruelas (janela "Escolha o perfil" e lista): PSA 108 de 1 peça com o chanfro do EXTERNO da FRENTE (face do Z0) grande, a 45°. Os outros três chanfros e todas as regras (ferramentas por material, bucha automática, desbaste, absoluto, corte) são as do PSA 108.
 - Campo novo "Chanfro GRANDE externo da FRENTE 45°": vazio = metade da secção (como a imagem do catálogo), limitado pela altura e pela secção. O "Chanfro externo" vira o de TRÁS.

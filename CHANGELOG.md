@@ -6,6 +6,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.197.0 — Programa pelo 3D / DXF: desbaste até 8 no Ø por passe (07/12/2026)
+- Usuário (PSR E 56,8 x 71 x 9, DXF): "achei que está com muito passe o programa" → "Sim, 8 no Ø".
+- `prog3DBuild`: desbaste por níveis até **8 no Ø** por passe (era 4); POM e Ø int < 20 continuam com 4. Pedaço de nível que o contorno já tira sozinho (no máx. 8 no Ø do passe anterior, contado só na peça, Z ≤ 0) não vira passe. Passes e acabamento terminam em **Z −(altura + bedame)** (era −altura − 1,65).
+- PSR E em PU (bucha 50 x 72): interno de 5 para 2 passadas (contorno + acabamento) e externo de 5 para 2; fim em Z−10. Com bucha 40 x 94 (PTFE) os níveis continuam (94 → 87,1 → 80,2 → 73,4).
+- Só o programa feito pelo 3D/DXF muda; teste dos perfis: os 49 perfis iguais.
+
 ## 5.196.1 — TARUGO: corte A-A com o chanfro a 45° (07/12/2026)
 - Usuário: no CORTE A-A do desenho do tarugo o chanfro não aparecia a 45°.
 - O corte usava uma escala no comprimento e outra no diâmetro (a peça ficava esticada). No TARUGO agora é a mesma escala nos dois sentidos, e o corte mostra a peça inteira (as duas metades, como a cota de Ø).

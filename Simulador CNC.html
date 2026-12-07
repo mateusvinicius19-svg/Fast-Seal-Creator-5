@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.196.1</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.197.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -9179,7 +9179,7 @@ window.addEventListener("drop", e => { const f = e.dataTransfer && [...(e.dataTr
 // para trás o externo desce a 45° e o bedame faz a parede (programa-avulso-regras-usinagem); interno no máximo 30° nas costas;
 // G0 só no ar (aproxima e recua pelo Ø seguro); faca/bedame a Ø + 10; G92 = 15 + Z máximo + 0,15. Sempre CONFERIR no simulador.
 function prog3DBuild(p, o){
-  const f3 = v => fx(v, 3), r = 0.4, SOB = 1, ST = 4, BED = 1, avisos = [], T30 = Math.tan(30 * Math.PI / 180), H = Number(p.h);
+  const f3 = v => fx(v, 3), r = 0.4, SOB = 1, BED = 1, avisos = [], T30 = Math.tan(30 * Math.PI / 180), H = Number(p.h);
   const mk = ringMatKey({ matR: o.mat || "PU" });
   if (mk === "CELERON") throw new Error("Celeron ainda não tem programa automático (ferramentas T2D54 / T2D64 / T6D16).");
   // Z do programa: frente "D" = face da DIREITA do desenho é o Z0 (padrão dos desenhos); "E" = face da esquerda
@@ -9195,6 +9195,9 @@ function prog3DBuild(p, o){
   const cad = (i0, i1, maior) => { const a = anda(i0, i1, 1), b = anda(i0, i1, -1); return (media(a) >= media(b)) === maior ? a : b; };
   const ext = cad(topo(fF), topo(fB), true), int = cad(fundo(fF), fundo(fB), false);
   const dEx = Math.max(...P.map(q => q[1])) * 2, dIn = Math.min(...P.map(q => q[1])) * 2;
+  // 5.197.0 (usuário 07/12/2026, PSR E 56,8 x 71 x 9: "muito passe"): desbaste até 8 no Ø por passe (era 4); POM e Ø int < 20
+  // continuam com 4 (pedido do usuário na revisão do desbaste, 25/11)
+  const ST = (mk === "POM" || dIn < 20) ? 4 : 8;
   // faces com detalhe (canal na face): o programa de 1 operação não faz
   const faceReta = (a, b, z) => { const c1 = anda(a, b, 1), c2 = anda(a, b, -1), c = c1.length <= c2.length ? c1 : c2; return c.every(q => eq(q[0], z)); };
   if (!faceReta(topo(fF), fundo(fF), 0)) avisos.push("a FACE DA FRENTE tem canal/degrau — o programa não faz (precisa ferramenta de forma)");
@@ -9239,7 +9242,7 @@ function prog3DBuild(p, o){
   }
   if (!(tI > 1)) throw new Error("a bucha precisa de furo (tarugo ainda não tem programa automático) — digite a bucha (Ø int x Ø ext).");
   if (!(tO > dEx) || !(tI < dIn)) throw new Error(`a bucha ${f3(tI)} x ${f3(tO)} não cobre a peça Ø${f3(dIn)} x Ø${f3(dEx)}.`);
-  const TL = pse138Tools(mk, dIn, { tInt: "" }), S = rpmLookup(Math.max(dEx, tO), RPM_TABLE), zE = -H - 1.25;
+  const TL = pse138Tools(mk, dIn, { tInt: "" }), S = rpmLookup(Math.max(dEx, tO), RPM_TABLE), zE = -H - BED + r;   // 5.197.0: passes até Z −(H + bedame) — a ponta R0,4 desce mais 0,4 (era −H − 1,25 → −H − 1,65)
   const XS = tO + 2, XI = tI - 1;   // Ø seguros para andar em G0 (fora da bucha / dentro do furo)
   const now = new Date(), pad = n => String(n).padStart(2, "0"), date = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} @ ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
   const sec = n => [";( *********************** )", ";( " + n.padEnd(24, " ").slice(0, 24) + ")", ";( *********************** )"];
@@ -9272,6 +9275,9 @@ function prog3DBuild(p, o){
     for (const lvl of lv){
       for (const t of trechos(lvl)){
         if (t.ze > -1e-6) continue;   // trecho todo à frente da face: ar
+        { // 5.197.0: trecho que o contorno já tira sozinho (no máx. ST no Ø a partir do nível anterior, só na peça: Z ≤ 0) não vira passe
+          let need = 0; for (let z = Math.min(t.zs, 0); z >= t.ze - 1e-9; z -= 0.01) need = Math.max(need, sg * (prev - Xat(z)));
+          if (need <= ST + 1e-6) continue; }
         const frente = t.zs >= -1e-6;
         if (frente) out.push(`G0 X${f3(XG)} Z3.000`, `G0 X${f3(lvl)} Z3.000`, `G1 X${f3(lvl)} Z${f3(t.ze)} F${f}`);
         else {   // entra por onde o nível anterior já tirou e desce pela curva até o nível
@@ -9285,7 +9291,7 @@ function prog3DBuild(p, o){
       }
       prev = lvl;
     }
-    {   // passe de contorno: segue a curva do desbaste (acabamento + 1 no Ø) na peça toda — acima dela os níveis deixaram no máx. 4 no Ø
+    {   // passe de contorno: segue a curva do desbaste (acabamento + 1 no Ø) na peça toda — acima dela os níveis deixaram no máx. ST no Ø (8; POM / Ø int < 20: 4)
       const seq = C.filter(q => q[0] <= 1 + 1e-9).map(q => [q[0], q[1]]).filter((q, i, a) => !i || Math.hypot(q[0] - a[i - 1][0], q[1] - a[i - 1][1]) > 5e-4);
       if (lv.length){
         out.push(`G0 X${f3(XG)} Z3.000`, `G0 X${f3(seq[0][1])} Z3.000`, `G1 X${f3(seq[0][1])} Z${f3(seq[0][0])} F1.000`);

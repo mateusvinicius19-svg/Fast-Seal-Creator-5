@@ -281,12 +281,13 @@ header .logo{background:linear-gradient(135deg,#c8102e,#8f1a17);box-shadow:0 2px
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.175.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.175.1</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
   <button class="btn" id="btnHome" title="Tela inicial">&#x1F3E0; Início</button>
   <button class="btn" id="btnTheme" title="Tema claro / escuro">&#x1F319;</button>
+  <button class="btn" id="argusCfg" title="Conexão com o banco do ARGUS: com ela, salvar/imprimir o desenho grava o Anexo e o programa no item na hora">&#x1F50C; ARGUS</button>   <!-- 5.175.1: no topo (na janela do desenho o usuário não achou) -->
   <button class="btn" id="btnUser" title="Usuário (vai no DESENHADO do carimbo) · trocar senha · cadastrar usuários">&#x1F464; Entrar</button>
   <label class="btn primary" title="Abrir arquivo do programa">
     <input type="file" id="file" accept=".pit,.PIT,.txt,.nc,.cnc,.mpf,.tap" hidden>
@@ -420,7 +421,6 @@ header .logo{background:linear-gradient(135deg,#c8102e,#8f1a17);box-shadow:0 2px
       <button class="btn" id="dwgClose">Fechar</button>
       <button class="btn" id="dwgDxf">Baixar DXF</button>
       <button class="btn" id="dwgSvg">Baixar SVG</button>
-      <button class="btn" id="argusCfg" title="Conexão com o banco do ARGUS: com ela, salvar/imprimir o desenho grava o Anexo e o programa no item na hora">&#x1F50C; ARGUS</button>
       <button class="btn primary" id="dwgPrint">&#x1F441; Visualizar e imprimir</button>
     </div>
   </div>
@@ -5296,7 +5296,7 @@ async function argusDireto(rec){
   const ped = { item: rec.item, programa: rec.programa, anexo1: rec.anexo1, perfil: rec.perfil };
   let r;
   try { r = await argusPost("vincular", ped); } catch(e){ return { msg: ` · ⚠ ARGUS não gravou agora (${e.message}): pedido na fila do Kuru` }; }
-  if (r.semConexao) return {};
+  if (r.semConexao) return { msg: ` · pedido ARGUS: item ${rec.item} (Anexo + programa ${rec.programa || "—"}) só na fila — para gravar na hora no ARGUS, clique em 🔌 ARGUS no topo e digite a senha` };
   if (r.conflito && r.podeConfirmar){
     const a = r.atual || {}, L = [`O item ${rec.item} no ARGUS (${a.descricao || ""}) já tem:`];
     if ((r.conflitos || []).includes("Código do programa")) L.push(`• programa ${a.programa} → trocar para ${rec.programa}`);
@@ -5321,16 +5321,23 @@ async function argusAbrir(){
   } catch(e){ msg.textContent = "⚠ " + e.message; }
 }
 $("argusCfg").onclick = argusAbrir;
+// 5.175.1: o botão do topo mostra se a gravação direta está ligada neste PC
+async function argusBotao(){
+  const b = $("argusCfg"); if (!SRV){ b.style.display = "none"; return; }
+  try { const e = await argusPost("estado"); b.innerHTML = e.configurado ? "&#x1F50C; ARGUS &#x2714;" : "&#x1F50C; ARGUS: sem senha";
+    b.classList.toggle("primary", !e.configurado); } catch(e){}
+}
+argusBotao();
 $("argusFechar").onclick = () => $("argusModal").classList.remove("show");
 $("argusSalvar").onclick = async () => {
   const b = {}; document.querySelectorAll("#argusCampos [data-a]").forEach(el => b[el.dataset.a] = el.value);
   const msg = $("argusMsg"); msg.textContent = "Testando a conexão…";
   try { const r = await argusPost("conexao", b); $("argusCampos").querySelector("[data-a=senha]").value = "";
-    msg.textContent = r.ok ? "✔ Conectado e salvo. Salvar/imprimir o desenho agora grava no ARGUS na hora." : "⚠ " + r.erro; }
+    argusBotao(); msg.textContent = r.ok ? "✔ Conectado e salvo. Salvar/imprimir o desenho agora grava no ARGUS na hora." : "⚠ " + r.erro; }
   catch(e){ msg.textContent = "⚠ " + e.message; }
 };
 $("argusEsquecer").onclick = async () => { if (!confirm("Apagar a senha do ARGUS deste PC? Os pedidos voltam a ir só para a fila do Kuru.")) return;
-  try { await argusPost("esquecer"); $("argusMsg").textContent = "Senha apagada: os pedidos vão só para a fila do Kuru."; } catch(e){ $("argusMsg").textContent = "⚠ " + e.message; } };
+  try { await argusPost("esquecer"); argusBotao(); $("argusMsg").textContent = "Senha apagada: os pedidos vão só para a fila do Kuru."; } catch(e){ $("argusMsg").textContent = "⚠ " + e.message; } };
 // nome do .PIT do programa "prog" no Programas_CNC: o que acabou de ser salvo, "NNNNNN.PIT" ou "NNNNNN <sufixo>.PIT".
 // Devolve "" se não existe e null se não deu para conferir (sem servidor e sem a pasta escolhida).
 async function progArquivo(prog, pitName){

@@ -6,6 +6,16 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.180.0 — Tema de Natal mais caprichado (07/12/2026)
+- Usuário: "acrescenta mais coisa, está bem fraquinho".
+- Topo com degradê vermelho → verde e estrelinhas, logo "PS" branco com gorro maior, botões claros sobre o topo.
+- Fio de luzes grandes (vermelho, amarelo, verde, azul) piscando, bolas de Natal balançando penduradas dentro do topo (sem cobrir os quadros).
+- Selo com contagem: "🎄 Faltam N dias para o Natal!" até 23/12, "🎅 Feliz Natal!" em 24 e 25, "🎄 Boas Festas!" de 26 a 30, "🎆 Feliz Ano Novo!" de 31/12 a 6/1.
+- Neve bem mais forte (75 flocos, maiores, ❄ e ❅), agora também com "reduzir animações" do Windows (o botão 🎄 desliga tudo).
+- Papai Noel de trenó com as renas cruzando o topo a cada ~45 s ("✨ Ho Ho Ho!").
+- Chão de neve no rodapé com boneco de neve, presente e árvore no canto direito (em cima da área do desenho, sem cobrir campos).
+- Continua só na tela: nada pega clique, tudo some na impressão; desenhos, PDF e programas não mudam. Teste dos perfis: os 48 perfis geraram o mesmo programa.
+
 ## 5.179.0 — Tema de Natal (07/12/2026)
 - Usuário: "coloca um tema especial por conta do Natal no Simulador".
 - Liga sozinho de 1º/12 a 6/1 (Dia de Reis); fora disso o Simulador fica como sempre. No topo: listra vermelha/branca/verde, luzinhas piscando, gorro de Papai Noel no logo "PS" e o selo "🎄 Boas Festas!"; neve leve caindo (azul-clara no tema claro, branca no escuro), que não pega clique.

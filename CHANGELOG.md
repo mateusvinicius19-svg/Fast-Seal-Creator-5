@@ -6,6 +6,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.190.0 — Tela própria da peça do 3D / DXF, com o programa no simulador antes de salvar (07/12/2026)
+- Usuário: "a tela que aparece no programa é de um outro perfil, precisamos criar uma tela para esses casos" e "preciso visualizar o programa antes de salvar igual o resto dos outros perfis".
+- Abriu um DXF/STL no 🧊 → o painel "Gerar programa" troca o formulário do perfil pela **tela da peça do 3D**: perfil da peça (com a face Z0 marcada), Ø int x Ø ext x altura, **Material**, **Frente da usinagem (Z0)** e **Bucha** (vazio = automática). O programa é gerado na hora e aparece no simulador (mudou um campo = gera de novo), com a bucha, as ferramentas e os avisos na tela. Sem material (ou erro) o simulador fica vazio — não mostra mais o programa de outro perfil.
+- Botões: **💾 Salvar programa + desenho** (a janela de dados já vem com "Gerar o programa também" marcado, a frente e a bucha da tela → .PIT, MCS 500, histórico, PDF e ARGUS), **👁 Ver desenho** e **⬅ Voltar aos perfis**. Os passos Medidas / Desenho / Salvar do topo usam a peça do 3D. Na tela do 3D somem os botões que salvavam / desenhavam o perfil antigo. Escolher um perfil ou abrir um programa sai da tela do 3D.
+- Teste: VEDADOR (DXF) em PU (T2D2 / T2D12 / T5D5, aviso do rebaixo interno) e PTFE+BR frente da esquerda com bucha 50 x 95 (T7D7 / T4D4 / T8D8); janela de salvar com bucha e frente da tela; teste dos perfis: os 48 perfis geraram o mesmo programa.
+
 ## 5.189.0 — Opção de gerar o programa a partir do desenho do 3D / DXF (07/12/2026)
 - Usuário: "agora quero que tenha uma opção para gerar o programa se necessário também".
 - Janela de dados do desenho (💾 Salvar no W:): **"Gerar o programa também (Fagor + MCS 500)"**, com a **frente da usinagem (Z0)** (face da direita ou da esquerda do desenho) e a **bucha** (vazio = automática pelo material). Marcado: gera o programa, abre no simulador, mostra os avisos e pede OK; grava `NNNNNN.PIT` (Programas_CNC), `NNNNN.txt` (MCS 500) e o histórico; o desenho e o ARGUS vão com o programa. Nº do programa vazio = próximo livre.

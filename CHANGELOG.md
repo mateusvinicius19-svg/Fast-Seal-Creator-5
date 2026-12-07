@@ -6,6 +6,14 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.188.0 — Desenho a partir do DXF do esboço do perfil (07/12/2026)
+- Usuário: tentou abrir "VEDADOR (55.95 X 87.12 X 9.39).dxf" no 🧊 e deu "não é STL". Agora o 🧊 Desenho do 3D (botão, cartão da tela inicial e arrastar) aceita **.dxf** além de .stl.
+- No Inventor: botão direito no esboço do Revolve → Exportar esboço como → DXF. Vêm as medidas EXATAS do esboço (sem facetas), com raios e arcos verdadeiros.
+- `dxfProfile`: lê LINE, ARC, LWPOLYLINE e POLYLINE/VERTEX (bulge = arco); ignora linhas tracejadas (construção, DASHED/HIDDEN…); a linha de centro (CHAIN/CENTER) é o eixo (sem ela, o X do esboço). Linhas que se cruzam ou se sobrepõem (ex.: chanfro desenhado por cima do canto, como no DXF do VEDADOR) viram um mapa de regiões e o perfil é a maior região fechada. Depois segue o mesmo desenho do 3D (padrão de cotas, alturas da face, secção de trás, isométrica, janela de dados antes de salvar, ARGUS).
+- Secção da face de trás: canto com chanfro mede até o Ø (a outra ponta do chanfro), não até a ponta do chanfro na face — no VEDADOR, 13,395 como no Inventor (e não 13,106). Nos STLs avulsos ela passou a dar valores redondos (46310 2,7; PSH 107 E 4,9; 46498 7; 46399 3,5).
+- Canal aberto na face: o contorno do canal é o caminho que fica entre as duas bordas (antes, o com menos pontos — errava quando o resto do perfil tinha arcos).
+- Teste: DXF do VEDADOR 55,95 x 87,12 x 9,39 → Ø 60,33 · 83,57 · 87,12 · 55,96 · 69,85 · 72,122, alturas 3,38 · 5,16 · 9,4, 6,83, secção de trás 13,395, Secção 15,58 (igual ao STL e ao Inventor, agora com o chanfro 0,5 x 30° de trás); DXF de teste com ARC + LWPOLYLINE com bulge (canal R0,5 na face) → Ø20 x Ø30 x 6, canal 0,5 com bordas Ø24 / Ø26. STLs avulsos sem erro. Teste dos perfis: os 48 perfis geraram o mesmo programa.
+
 ## 5.187.0 — Desenho do 3D: uma janela com os dados antes de salvar (07/12/2026)
 - Usuário: "preciso que antes de salvar pergunte cód., programa, material — senão preciso alterar tudo na folha antes de salvar" (e "não vou fazer o programa, quero apenas o desenho" + "preciso salvar o PDF no cadastro").
 - Desenho do 3D: 💾 Salvar no W: e 🖨 Imprimir abrem uma janela só com **Família / pasta**, **Nº do programa** (vazio = sem programa), **Cód. interno** (vazio = não grava no ARGUS), **Material** e **Desenhado**, já preenchida com o que estiver na folha. OK põe tudo no carimbo (e nos campos do desenho) e segue: salva o PDF no W: e, com Cód. interno, grava o PDF no cadastro do item no ARGUS na hora. Cancelar não salva nada. As perguntas soltas (família, programa, cód.) saíram do desenho do 3D; o Desenho do programa continua como estava.

@@ -344,7 +344,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.187.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.188.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -391,7 +391,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
         <button class="btn primary" id="btnCopy" style="display:none">&#x29C9; Copiar</button>
         <button class="btn" id="btnSave" title="Salva o Fagor (.PIT) no Programas_CNC e a versão convertida (.txt) no MCS 500">&#x1F4BE; Salvar Fagor + MCS 500</button><button class="btn" id="btnPrint110" style="display:none" title="PSH 110: imprime os 3 desenhos do conjunto (intermediária, base A e tampa B) com as medidas da tela">&#x1F5A8; Imprimir os 3</button><button class="btn" id="btnSaveDes" style="display:none" title="Grava SÓ o desenho (PDF) na pasta DESENHOS para um programa que já existe — não mexe no .PIT nem no MCS 500">&#x1F4D0; Salvar só o desenho</button><button class="btn" id="btnPreview" style="display:none" title="Ver o desenho desta peça antes de salvar (não salva nada e não pede o código)">&#x1F441; Ver desenho</button><button class="btn" id="btnCopyMcs" style="display:none" title="Copia a versão convertida para o MCS 500">&#x29C9; Copiar MCS</button><button class="btn" id="btnDirRoot" style="display:none" title="Pasta única W:\Parts\PartsSeals\PROJETOS (tem Programas_CNC, MCS 500 e DESENHOS): escolha uma vez; nos outros dias é só clicar e Permitir">&#x1F513; PROJETOS</button><button class="btn" id="btnDirProg" style="display:none" title="Escolher a pasta W:\Parts\PartsSeals\PROJETOS\Programas_CNC">&#x1F4C1; Programas_CNC</button><button class="btn" id="btnDirMcs" style="display:none" title="Escolher a pasta W:\Parts\PartsSeals\PROJETOS\Programas_CNC\MCS 500">&#x1F4C1; MCS 500</button><button class="btn" id="btnAlt" title="Abrir um programa do Programas_CNC pelo número e refazer com outra bucha (salva como NNNNNN BIxBO — o original não muda)">&#x270F;&#xFE0F; Alterar programa</button><button class="btn" id="btnVer" title="Digitar o número e ver o programa e as variantes (NNNNNN BIxBO...)">&#x1F50E; Ver programa</button><button class="btn" id="btnPast" title="Estoque de pastilhas: entrada, baixa e histórico">&#x1F9F0; Pastilhas</button><button class="btn" id="btnHist" title="Programas salvos pelo Simulador (Programas_CNC\Historico Simulador CNC.csv)">&#x1F4CB; Histórico</button><button class="btn" id="btnDirDes" title="Escolher a pasta W:\Parts\PartsSeals\PROJETOS\DESENHOS">&#x1F4C1; DESENHOS</button>
         <button class="btn" id="btnDraw" style="display:none">&#x1F4D0; Desenho</button>
-        <button class="btn" id="btnProgDes" title="Desenho a partir do programa aberto/gerado: simula a usinagem e cota a peça que sobra (como o desenho do 3D).">&#x1F4D0; Desenho do programa</button><button class="btn" id="btn3D" title="Desenho a partir do 3D do Inventor: no Inventor, Arquivo → Exportar → Formato CAD → STL (mm). Também dá para arrastar o .stl para a tela.">&#x1F9CA; Desenho do 3D (Inventor)</button><input type="file" id="file3D" accept=".stl" style="display:none">
+        <button class="btn" id="btnProgDes" title="Desenho a partir do programa aberto/gerado: simula a usinagem e cota a peça que sobra (como o desenho do 3D).">&#x1F4D0; Desenho do programa</button><button class="btn" id="btn3D" title="Desenho a partir do Inventor: DXF do esboço do perfil (botão direito no esboço do Revolve → Exportar esboço como → DXF, medidas exatas) ou STL (Arquivo → Exportar → Formato CAD → STL, mm). Também dá para arrastar o arquivo para a tela.">&#x1F9CA; Desenho do 3D (Inventor)</button><input type="file" id="file3D" accept=".stl,.dxf" style="display:none">
         <span class="note" id="genMsg"></span>
       </div>
     </details>
@@ -4999,7 +4999,7 @@ function homeShow(){
       ${card("alt", "&#x270F;&#xFE0F;", "Alterar programa", "Refazer um programa com outra bucha")}
       ${card("past", "&#x1F9F0;", "Pastilhas", "Estoque, entrada e baixa")}
       ${card("abrir", "&#x1F4C2;", "Abrir arquivo", "Simular um .PIT / .txt do computador")}
-      ${card("des3d", "&#x1F9CA;", "Desenho do 3D (Inventor)", "STL do Inventor → desenho em PDF (ou arraste o .stl para a tela)")}
+      ${card("des3d", "&#x1F9CA;", "Desenho do 3D (Inventor)", "DXF do esboço ou STL do Inventor → desenho em PDF (ou arraste o arquivo para a tela)")}
       ${card("progdes", "&#x1F4D0;", "Desenho do programa", "Desenho a partir de um programa aberto ou colado")}
       ${card("hist", "&#x1F5C2;&#xFE0F;", "Histórico", "Programas salvos pelo Simulador")}
       ${card("ferr", "&#x1F527;", "Ferramentas", "Cadastro das ferramentas e pastilhas de cada T")}
@@ -8545,7 +8545,8 @@ function rev3DViews(M){
           if (r1 - r0 < 1e-3 || dentroMat((r0 + r1) / 2)) continue;
           // contorno do canal = o caminho mais curto entre as duas bordas
           const passo = d => { const L1 = []; for (let i = i0; i !== i1; i = (i + d + nP) % nP) L1.push(poly[i]); L1.push(poly[i1]); return L1; };
-          const c1 = passo(1), c2 = passo(-1), cam = c1.length <= c2.length ? c1 : c2;
+          const c1 = passo(1), c2 = passo(-1), entre = c => c.every(q => q[1] > r0 - 1e-6 && q[1] < r1 + 1e-6);   // 5.188.0: o caminho do canal fica entre as bordas
+          const cam = entre(c1) && !entre(c2) ? c1 : entre(c2) && !entre(c1) ? c2 : c1.length <= c2.length ? c1 : c2;
           const fundo = sg > 0 ? Math.max(...cam.map(q => q[0])) : L - Math.min(...cam.map(q => q[0]));
           if (fundo > 1e-3 && fundo < L - 1e-3) faceGr.push({ zf, sg, r0, r1, fundo }); } }
       faceGr.forEach(c => { const y = Y((c.r0 + c.r1) / 2), xf = X(c.zf), xd = X(c.zf + c.sg * c.fundo);
@@ -8570,7 +8571,10 @@ function rev3DViews(M){
       if (zb.length){ const yBot = z => Y(Math.min(...rFace(z).concat(poly.filter(q => Math.abs(q[0] - z) < 0.02).map(q => q[1])), rmax));
         zb.forEach((z, k) => { const yd = yB + 30 + 16 * k; g += ext(X(z), yBot(z) + 4, X(z), yd + 6) + dimH(X(0), X(z), yd, f(z), yd + 12); });
         g += ext(X(0), Y(Math.min(...rFace(0))) + 4, X(0), yB + 30 + 16 * (zb.length - 1) + 6); }
-      const r0 = rFace(0);   // secção da face de trás (espessura radial na face), se for diferente da secção total
+      // secção da face de trás (espessura radial na face), se for diferente da secção total. 5.188.0: canto com chanfro mede até o Ø
+      // (a outra ponta do chanfro), não até a ponta do chanfro na face (DXF do VEDADOR 55,95 x 87,12: 13,395 e não 13,106)
+      const r0 = rFace(0).map(r => { const c = F.cham.find(c => [c.e.p, c.e.q].some(w => Math.abs(w[0]) < 1e-6 && Math.abs(w[1] - r) < 1e-6));
+        if (!c) return r; const o = [c.e.p, c.e.q].find(w => !(Math.abs(w[0]) < 1e-6 && Math.abs(w[1] - r) < 1e-6)); return o ? o[1] : r; });
       if (r0.length >= 2){ const a = Math.max(...r0), b = Math.min(...r0), e0 = a - b;
         if (Math.abs(e0 - (rmax - rmin)) > 1e-3 && e0 > 1e-3){ const xs = X(0) - 54, tx = xs - 5, ty = (Y(a) + Y(b)) / 2;
           g += ext(X(0) - 4, Y(a), xs - 6, Y(a)) + ext(X(0) - 4, Y(b), xs - 6, Y(b)) + arr(xs, Y(a), xs, Y(b)) + `<text x="${tx}" y="${ty}" class="t" text-anchor="middle" transform="rotate(-90 ${tx} ${ty})">${f(e0)}</text>`; } }
@@ -8657,11 +8661,92 @@ function rev3DParams(name, poly, L, fonte){
   return p;
 }
 function rev3DFlip(p){ const L = p.h, poly = p.customProfile.map(([z, r]) => [L + z, r]).reverse(); const q = rev3DParams(p.from3D, poly, L); q.desc = p.desc; q.mat = p.mat; return q; }
+// ---- 5.188.0 (usuário 07/12/2026: tentou abrir "VEDADOR (55.95 X 87.12 X 9.39).dxf" no 🧊): DESENHO A PARTIR DO DXF DO PERFIL ----
+// No Inventor: botão direito no esboço do Revolve → Exportar esboço como → DXF. Vem o perfil com as medidas EXATAS (sem as facetas
+// do STL). Lê LINE, ARC, LWPOLYLINE e POLYLINE/VERTEX (com bulge = arco); ignora linhas tracejadas (construção) e usa a linha de
+// centro (CHAIN / CENTER, traço-ponto) como eixo — sem ela, o eixo é o X do esboço (Y = 0). Linhas que se cruzam ou se sobrepõem
+// (ex.: chanfro desenhado por cima do canto) viram um mapa de regiões; o perfil é a MAIOR região fechada.
+function dxfProfile(text){
+  const lin = String(text).replace(/\r/g, "").split("\n"), pares = [];
+  for (let i = 0; i + 1 < lin.length; i += 2) pares.push([lin[i].trim(), lin[i + 1]]);
+  let on = false, cur = null; const ents = [];
+  for (const [c, v] of pares){
+    if (c === "2" && v.trim() === "ENTITIES"){ on = true; continue; }
+    if (!on) continue;
+    if (c === "0"){ if (cur) ents.push(cur); if (v.trim() === "ENDSEC") break; cur = { t: v.trim(), g: [] }; }
+    else if (cur) cur.g.push([+c, v.trim()]);
+  }
+  const um = (e, c) => { const p = e.g.find(q => q[0] === c); return p ? p[1] : undefined; }, num = (e, c, d = 0) => { const v = um(e, c); return v === undefined ? d : +v; };
+  const tipoLinha = e => String(um(e, 6) || "").toUpperCase();
+  const constr = e => /DASH|HIDDEN|PHANTOM|DOT|DIVIDE|BORDER/.test(tipoLinha(e));
+  const centro = e => /CHAIN|CENTER|CENTRO/.test(tipoLinha(e));
+  const segs = [], eixos = [];
+  const arcoPts = (cx, cy, R, a0, a1) => { if (a1 < a0) a1 += 2 * Math.PI; const n = Math.max(2, Math.ceil((a1 - a0) / (Math.PI / 60))), P = [];
+    for (let k = 0; k <= n; k++){ const t = a0 + (a1 - a0) * k / n; P.push([cx + R * Math.cos(t), cy + R * Math.sin(t)]); } return P; };
+  const bulge = (p, q, b) => { if (Math.abs(b) < 1e-9) return [p, q];   // arco entre dois vértices (DXF: b = tan(θ/4))
+    const th = 4 * Math.atan(b), d = Math.hypot(q[0] - p[0], q[1] - p[1]), R = d / (2 * Math.sin(Math.abs(th) / 2)), m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+    const h = Math.sqrt(Math.max(0, R * R - d * d / 4)) * (b > 0 ? 1 : -1) * (Math.abs(th) > Math.PI ? -1 : 1), ux = (q[0] - p[0]) / d, uy = (q[1] - p[1]) / d;
+    const c = [m[0] - uy * h, m[1] + ux * h], a0 = Math.atan2(p[1] - c[1], p[0] - c[0]), a1 = Math.atan2(q[1] - c[1], q[0] - c[0]);
+    let P = b > 0 ? arcoPts(c[0], c[1], R, a0, a1) : arcoPts(c[0], c[1], R, a1, a0).reverse(); P[0] = p; P[P.length - 1] = q; return P; };
+  const poliSeg = (V, fechada) => { for (let i = 0; i + 1 < V.length + (fechada ? 1 : 0); i++){ const a = V[i], b = V[(i + 1) % V.length], P = bulge(a.p, b.p, a.b);
+    for (let k = 0; k + 1 < P.length; k++) segs.push([P[k], P[k + 1]]); } };
+  for (let i = 0; i < ents.length; i++){ const e = ents[i];
+    if (e.t === "POLYLINE"){ const V = []; let j = i + 1; for (; j < ents.length && ents[j].t === "VERTEX"; j++) V.push({ p: [num(ents[j], 10), num(ents[j], 20)], b: num(ents[j], 42) });
+      if (!constr(e) && !centro(e) && V.length > 1) poliSeg(V, (num(e, 70) & 1) === 1); i = j; continue; }
+    if (constr(e)) continue;
+    if (e.t === "LINE"){ const s = [[num(e, 10), num(e, 20)], [num(e, 11), num(e, 21)]]; (centro(e) ? eixos : segs).push(s); }
+    else if (e.t === "ARC"){ const P = arcoPts(num(e, 10), num(e, 20), num(e, 40), num(e, 50) * Math.PI / 180, num(e, 51) * Math.PI / 180); for (let k = 0; k + 1 < P.length; k++) segs.push([P[k], P[k + 1]]); }
+    else if (e.t === "LWPOLYLINE"){ const V = []; e.g.forEach(([c, v]) => { if (c === 10) V.push({ p: [+v, 0], b: 0 }); else if (c === 20 && V.length) V[V.length - 1].p[1] = +v; else if (c === 42 && V.length) V[V.length - 1].b = +v; });
+      if (!centro(e) && V.length > 1) poliSeg(V, (num(e, 70) & 1) === 1); }
+  }
+  if (segs.length < 3) throw new Error("o DXF não tem o contorno do perfil (linhas contínuas). Exporte o esboço do Revolve: botão direito no esboço → Exportar esboço como → DXF.");
+  // mapa de regiões: quebra as linhas nos cruzamentos e nas pontas de outras linhas, tira as repetidas
+  const T = 1e-6, cmp = (a, b) => Math.abs(a[0] - b[0]) < T && Math.abs(a[1] - b[1]) < T;
+  const nos = []; const no = p => { for (let k = 0; k < nos.length; k++) if (cmp(nos[k], p)) return k; nos.push(p); return nos.length - 1; };
+  const cruz = (p, q, r, s) => { const d = (q[0] - p[0]) * (s[1] - r[1]) - (q[1] - p[1]) * (s[0] - r[0]); if (Math.abs(d) < 1e-12) return null;
+    const t = ((r[0] - p[0]) * (s[1] - r[1]) - (r[1] - p[1]) * (s[0] - r[0])) / d, u = ((r[0] - p[0]) * (q[1] - p[1]) - (r[1] - p[1]) * (q[0] - p[0])) / d;
+    return t > -1e-9 && t < 1 + 1e-9 && u > -1e-9 && u < 1 + 1e-9 ? [p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])] : null; };
+  const corte = segs.map(() => []);
+  segs.forEach(([p, q], i) => { const L2 = (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2; if (L2 < 1e-16) return;
+    const em = w => { const t = ((w[0] - p[0]) * (q[0] - p[0]) + (w[1] - p[1]) * (q[1] - p[1])) / L2; if (t <= 1e-9 || t >= 1 - 1e-9) return;
+      const x = p[0] + t * (q[0] - p[0]), y = p[1] + t * (q[1] - p[1]); if (Math.hypot(x - w[0], y - w[1]) < 1e-6) corte[i].push(t); };
+    segs.forEach(([r, s], j) => { if (j === i) return; em(r); em(s); const c = cruz(p, q, r, s); if (c) em(c); }); });
+  const arestas = new Map();
+  segs.forEach(([p, q], i) => { const ts = [0, ...corte[i].sort((a, b) => a - b), 1];
+    for (let k = 0; k + 1 < ts.length; k++){ if (ts[k + 1] - ts[k] < 1e-9) continue;
+      const a = no([p[0] + ts[k] * (q[0] - p[0]), p[1] + ts[k] * (q[1] - p[1])]), b = no([p[0] + ts[k + 1] * (q[0] - p[0]), p[1] + ts[k + 1] * (q[1] - p[1])]);
+      if (a !== b) arestas.set(Math.min(a, b) + "|" + Math.max(a, b), [a, b]); } });
+  // faces: em cada nó, a próxima aresta é a primeira girando no sentido horário a partir da que chegou (faces internas no anti-horário)
+  const viz = nos.map(() => []); for (const [a, b] of arestas.values()){ viz[a].push(b); viz[b].push(a); }
+  const ang = (a, b) => Math.atan2(nos[b][1] - nos[a][1], nos[b][0] - nos[a][0]);
+  viz.forEach((l, a) => l.sort((x, y) => ang(a, x) - ang(a, y)));
+  const usado = new Set(); let melhor = null, mA = 0;
+  for (const [a0, b0] of arestas.values()) for (const [s, t] of [[a0, b0], [b0, a0]]){
+    if (usado.has(s + ">" + t)) continue;
+    const F = []; let a = s, b = t, g = 0;
+    while (!usado.has(a + ">" + b) && g++ < 100000){ usado.add(a + ">" + b); F.push(a);
+      const l = viz[b], k = l.indexOf(a), c = l[(k - 1 + l.length) % l.length]; a = b; b = c; }
+    let A = 0; for (let k = 0; k < F.length; k++){ const p = nos[F[k]], q = nos[F[(k + 1) % F.length]]; A += p[0] * q[1] - q[0] * p[1]; }
+    if (A / 2 > mA){ mA = A / 2; melhor = F; } }
+  if (!melhor) throw new Error("não consegui fechar o contorno do perfil no DXF (alguma linha não encosta na outra?)");
+  // eixo: linha de centro (sem ela, o X do esboço); a = ao longo do eixo (esquerda → direita do esboço), r = distância ao eixo
+  let o = [0, 0], d = [1, 0];
+  if (eixos.length){ const [p, q] = eixos.sort((x, y) => Math.hypot(y[1][0] - y[0][0], y[1][1] - y[0][1]) - Math.hypot(x[1][0] - x[0][0], x[1][1] - x[0][1]))[0];
+    const n = Math.hypot(q[0] - p[0], q[1] - p[1]); o = p; d = [(q[0] - p[0]) / n, (q[1] - p[1]) / n]; if (d[0] < -1e-9 || (Math.abs(d[0]) < 1e-9 && d[1] < 0)) d = [-d[0], -d[1]]; }
+  const P = melhor.map(k => nos[k]).map(([x, y]) => [(x - o[0]) * d[0] + (y - o[1]) * d[1], (x - o[0]) * -d[1] + (y - o[1]) * d[0]]);
+  const lado = Math.sign(P.reduce((s, q) => s + q[1], 0)) || 1;
+  if (P.some(q => q[1] * lado < -1e-6)) throw new Error("o perfil do DXF atravessa a linha de centro — confira qual é o eixo no esboço.");
+  const a0 = Math.min(...P.map(q => q[0]));
+  let poly = P.map(([a, r]) => [Math.round((a - a0) * 1e4) / 1e4, Math.round(Math.abs(r) * 1e4) / 1e4]);
+  poly = rev3DSimplify(poly, 1e-5);
+  const A2 = poly.reduce((s, q, k) => { const n = poly[(k + 1) % poly.length]; return s + q[0] * n[1] - n[0] * q[1]; }, 0); if (A2 < 0) poly.reverse();
+  return { poly, L: Math.round(Math.max(...poly.map(q => q[0])) * 1e4) / 1e4, eixo: eixos.length > 0 };
+}
 async function rev3DOpen(file){
   try {
     const name = file.name || "peça.stl";
-    if (!/\.stl$/i.test(name)) throw new Error(`"${name}" não é STL. No Inventor: Arquivo → Exportar → Formato CAD → tipo STL (unidade mm, resolução Alta). O .ipt não abre fora do Inventor.`);
-    const { poly, L } = rev3DSection(stlParse(await file.arrayBuffer()));
+    if (!/\.(stl|dxf)$/i.test(name)) throw new Error(`"${name}" não é STL nem DXF. No Inventor: botão direito no esboço do Revolve → Exportar esboço como → DXF (medidas exatas), ou Arquivo → Exportar → Formato CAD → STL (mm, resolução Alta). O .ipt não abre fora do Inventor.`);
+    const { poly, L } = /\.dxf$/i.test(name) ? dxfProfile(await file.text()) : rev3DSection(stlParse(await file.arrayBuffer()));
     state.genParams = rev3DParams(name, poly, L);
     errHide(); openPreview();
     $("genMsg").textContent = `Desenho do 3D: ${name} · ${state.genParams.customNotes}. Confira as cotas; "Imprimir / PDF" salva o PDF.`; $("genMsg").style.color = "";
@@ -8974,7 +9059,7 @@ $("btn3D").onclick = () => $("file3D").click();
 $("file3D").onchange = e => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f){ homeHide(); rev3DOpen(f); } };
 // arrastar o .stl para qualquer lugar da tela
 window.addEventListener("dragover", e => { if (e.dataTransfer && [...(e.dataTransfer.items || [])].some(i => i.kind === "file")) e.preventDefault(); });
-window.addEventListener("drop", e => { const f = e.dataTransfer && [...(e.dataTransfer.files || [])].find(x => /\.stl$/i.test(x.name)); if (f){ e.preventDefault(); homeHide(); rev3DOpen(f); } });
+window.addEventListener("drop", e => { const f = e.dataTransfer && [...(e.dataTransfer.files || [])].find(x => /\.(stl|dxf)$/i.test(x.name)); if (f){ e.preventDefault(); homeHide(); rev3DOpen(f); } });
 // v5.54.0 (usuário 16/11/2026): desenho do 3D (itens fora de padrão) salva no W: como os perfis padrão:
 // DESENHOS\<família = descrição>\<descrição (Ø int X Ø ext X largura) programa>\….pdf + pedido ARGUS se tiver Cód. interno
 // v5.71.0 (usuário 18/11/2026): o desenho do programa também (botão e Imprimir / PDF) — "os desenhos que faço por aqui quero que

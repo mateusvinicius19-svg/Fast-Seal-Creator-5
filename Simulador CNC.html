@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.198.1</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.199.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -8680,10 +8680,21 @@ function rev3DViews(M){
       const yTop = z => Y(Math.max(...rFace(z).concat(poly.filter(q => Math.abs(q[0] - z) < 0.02).map(q => q[1])), rmin));
       zt.forEach((z, k) => { const yd = yT - 20 - 16 * k; g += ext(X(z), yTop(z) - 4, X(z), yd - 6) + dimH(X(0), X(z), yd, z === L ? tL() : f(z)); topTxt.push([(X(0) + X(z)) / 2, yd - 9]); });
       g += ext(X(0), Y(Math.max(...rFace(0))) - 4, X(0), yT - 20 - 16 * (zt.length - 1) - 6);
-      const zb = [...az].map(Number).filter(z => z > 1e-3 && z < L - 1e-3).sort((x, y) => x - y);
+      // 5.199.0 (usuário 07/12/2026, DXF do Inventor: "2 · 6 · 5,5"): CANAL no lado de dentro (fundo reto entre duas paredes que
+      // descem até o Ø interno) = posição da 1ª parede a partir da face, a LARGURA do canal na mesma linha e a PROFUNDIDADE dentro dele
+      const inG = []; { const nE = F.E.length, chq = Math.max(0.6, 0.05 * (rmax - rmin));
+        F.E.forEach((e, i) => { if (!e.hor || e.len < 1e-3) return; const a = F.E[(i + nE - 1) % nE], b = F.E[(i + 1) % nE]; if (!a.ver || !b.ver) return;
+          const r = e.p[1], a0 = Math.min(e.p[0], e.q[0]), a1 = Math.max(e.p[0], e.q[0]);
+          if (r > rmin + 1e-3 && Math.abs(Math.max(a.p[1], a.q[1]) - r) < 1e-6 && Math.abs(Math.max(b.p[1], b.q[1]) - r) < 1e-6
+            && Math.min(a.p[1], a.q[1]) <= rmin + chq && Math.min(b.p[1], b.q[1]) <= rmin + chq && a0 > 1e-3 && a1 < L - 1e-3
+            && az.has(a0.toFixed(3)) && az.has(a1.toFixed(3))) inG.push({ r, a0, a1 }); }); }
+      const zb = [...az].map(Number).filter(z => z > 1e-3 && z < L - 1e-3 && !inG.some(c => Math.abs(c.a1 - z) < 1e-6)).sort((x, y) => x - y);
       if (zb.length){ const yBot = z => Y(Math.min(...rFace(z).concat(poly.filter(q => Math.abs(q[0] - z) < 0.02).map(q => q[1])), rmax));
-        zb.forEach((z, k) => { const yd = yB + 30 + 16 * k; g += ext(X(z), yBot(z) + 4, X(z), yd + 6) + dimH(X(0), X(z), yd, f(z), yd + 12); });
+        zb.forEach((z, k) => { const yd = yB + 30 + 16 * k; g += ext(X(z), yBot(z) + 4, X(z), yd + 6) + dimH(X(0), X(z), yd, f(z), yd + 12);
+          inG.filter(c => Math.abs(c.a0 - z) < 1e-6).forEach(c => { g += ext(X(c.a1), yBot(c.a1) + 4, X(c.a1), yd + 6) + dimH(X(c.a0), X(c.a1), yd, f(c.a1 - c.a0), yd + 12); }); });
         g += ext(X(0), Y(Math.min(...rFace(0))) + 4, X(0), yB + 30 + 16 * (zb.length - 1) + 6); }
+      inG.forEach(c => { const xa = X(c.a0), xb = X(c.a1), xm = xb - Math.min(6, (xb - xa) / 4), y1 = Y(rmin), y2 = Y(c.r), tx = xm - 6, ty = (y1 + y2) / 2;
+        g += arr(xm, y1, xm, y2) + `<text x="${tx}" y="${ty}" class="t" text-anchor="middle" transform="rotate(-90 ${tx} ${ty})">${f(c.r - rmin)}</text>`; });
       // secção da face de trás (espessura radial na face), se for diferente da secção total. 5.188.0: canto com chanfro mede até o Ø
       // (a outra ponta do chanfro), não até a ponta do chanfro na face (DXF do VEDADOR 55,95 x 87,12: 13,395 e não 13,106)
       const r0 = rFace(0).map(r => { const c = F.cham.find(c => [c.e.p, c.e.q].some(w => Math.abs(w[0]) < 1e-6 && Math.abs(w[1] - r) < 1e-6));

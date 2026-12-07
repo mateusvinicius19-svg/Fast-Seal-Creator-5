@@ -281,13 +281,14 @@ header .logo{background:linear-gradient(135deg,#c8102e,#8f1a17);box-shadow:0 2px
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.177.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.178.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
   <button class="btn" id="btnHome" title="Tela inicial">&#x1F3E0; Início</button>
   <button class="btn" id="btnTheme" title="Tema claro / escuro">&#x1F319;</button>
   <button class="btn" id="argusCfg" title="Conexão com o banco do ARGUS: com ela, salvar/imprimir o desenho grava o Anexo e o programa no item na hora">&#x1F50C; ARGUS</button>   <!-- 5.175.1: no topo (na janela do desenho o usuário não achou) -->
+  <button class="btn" id="argusDesf" style="display:none" title="Volta o item do ARGUS para como estava antes desta gravação (Cód. interno digitado errado)">&#x21A9; Desfazer ARGUS</button>
   <button class="btn" id="btnUser" title="Usuário (vai no DESENHADO do carimbo) · trocar senha · cadastrar usuários">&#x1F464; Entrar</button>
   <label class="btn primary" title="Abrir arquivo do programa">
     <input type="file" id="file" accept=".pit,.PIT,.txt,.nc,.cnc,.mpf,.tap" hidden>
@@ -457,6 +458,8 @@ header .logo{background:linear-gradient(135deg,#c8102e,#8f1a17);box-shadow:0 2px
       <label>Senha<input data-a="senha" type="password" autocomplete="off"></label>
     </div>
     <div class="note" id="argusMsg"></div>
+    <div class="note"><b>Últimas gravações deste PC</b> (Cód. interno errado? &#x21A9; Desfazer volta o item como estava)</div>
+    <div id="argusLista" style="max-height:220px;overflow:auto;font-size:12px"></div>
     <div class="row"><button class="btn" id="argusEsquecer">Esquecer senha</button><button class="btn" id="argusFechar">Fechar</button><button class="btn primary" id="argusSalvar">Testar e salvar</button></div>
   </div>
 </div>
@@ -5319,6 +5322,7 @@ async function argusDireto(rec){
   }
   if (!r.ok) return { msg: ` · ⚠ ARGUS não gravou (${r.erro}): pedido na fila do Kuru` };
   if (!r.gravado) return { msg: ` · ⚠ ARGUS: ${r.erro || "item " + rec.item + " já tem " + (r.conflitos || []).join(" e ")} — nada gravado (pedido na fila para revisar)` };
+  if (r.id) argusUltima(r.id, rec.item);
   const gravado = { quando: new Date().toISOString(), anexo: r.parcial ? 0 : r.anexo, parcial: !!r.parcial, ...(r.anexoForcado ? { anexoForcado: true } : {}) };
   const prog = rec.programa ? ` programa ${Number(rec.programa)}${r.programaCriado ? " (novo no ARGUS)" : ""}` : "";
   if (r.parcial) return { gravado, msg: ` · ARGUS: item ${rec.item} —${prog} gravado; ⚠ Anexo NÃO: ${r.pendencia}` };
@@ -5330,10 +5334,39 @@ async function argusAbrir(){
   if (!SRV){ msg.textContent = "Abra o Simulador pelo atalho (servidor em localhost:8765) para conectar ao ARGUS."; return; }
   try { const e = await argusPost("estado");
     document.querySelectorAll("#argusCampos [data-a]").forEach(el => { el.value = el.dataset.a === "senha" ? "" : (e[el.dataset.a] ?? ""); });
+    argusListar();
     msg.textContent = e.configurado ? `✔ Conectado (senha ${e.onde === "rede" ? "do W:, vale para todos os PCs" : "só deste PC"}): salvar/imprimir o desenho grava no ARGUS na hora. Para trocar, digite a nova senha.` : "Sem conexão: os pedidos só vão para a fila do Kuru. Digite a senha do banco do ARGUS.";
   } catch(e){ msg.textContent = "⚠ " + e.message; }
 }
 $("argusCfg").onclick = argusAbrir;
+// 5.178.0 (usuário: "botão para desfazer no caso de digitar algum número errado na hora de salvar")
+let argusUlt = null;
+function argusUltima(id, item){ argusUlt = { id, item }; const b = $("argusDesf"); b.innerHTML = `&#x21A9; Desfazer ARGUS (item ${item})`; b.style.display = ""; }
+async function argusDesfazer(id, item){
+  if (!confirm(`Desfazer a gravação no ARGUS do item ${item}?\n\nO Anexo 1, o Anexo 2 e o Código do programa do item voltam a ser como estavam antes, e o pedido sai da fila do Kuru.`)) return false;
+  let r; try { r = await argusPost("desfazer", { id }); } catch(e){ alert("⚠ Não desfez: " + e.message); return false; }
+  if (!r.ok){ alert("⚠ Não desfez: " + r.erro); return false; }
+  alert(`✔ Item ${item} voltou a ser como estava no ARGUS.` + (r.fila === "apagado" ? " O pedido saiu da fila do Kuru." : "")
+    + (r.kuruJaConcluiu ? "\n\n⚠ O Kuru já tinha concluído este pedido: confira se ele preencheu o programa nas OPs desse item." : "")
+    + "\n\nAgora corrija o Cód. interno e salve de novo.");
+  if (argusUlt && argusUlt.id === id){ argusUlt = null; $("argusDesf").style.display = "none"; }
+  return true;
+}
+$("argusDesf").onclick = () => argusUlt && argusDesfazer(argusUlt.id, argusUlt.item);
+async function argusListar(){
+  const box = $("argusLista"); box.textContent = "";
+  let r; try { r = await argusPost("ultimas"); } catch(e){ return; }
+  if (!r.ok || !r.lista || !r.lista.length){ box.textContent = "Nenhuma gravação ainda."; return; }
+  for (const g of r.lista){
+    const linha = document.createElement("div"); linha.style.cssText = "display:flex;gap:8px;align-items:center;padding:3px 0;border-bottom:1px solid var(--line)";
+    const t = document.createElement("span"); t.style.flex = "1";
+    t.textContent = `${String(g.quando || "").replace("T", " ").slice(0, 16)} · item ${g.item}${g.programa ? " · prog. " + g.programa : ""}${g.parcial ? " (só programa)" : ""} · ${String(g.pdf || "").split("\\").pop()}`;
+    linha.appendChild(t);
+    if (g.desfeito){ const d = document.createElement("i"); d.textContent = "desfeito"; linha.appendChild(d); }
+    else { const b = document.createElement("button"); b.className = "btn"; b.innerHTML = "&#x21A9; Desfazer"; b.onclick = async () => { if (await argusDesfazer(g.id, g.item)) argusListar(); }; linha.appendChild(b); }
+    box.appendChild(linha);
+  }
+}
 // 5.175.1: o botão do topo mostra se a gravação direta está ligada neste PC
 async function argusBotao(){
   const b = $("argusCfg"); if (!SRV){ b.style.display = "none"; return; }

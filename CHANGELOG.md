@@ -6,6 +6,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.159.0 — PSE 102: calço um pouco acima da gaxeta no Ø externo (06/12/2026)
+- Usuário: "deixa ele um pouco acima da gaxeta na parte externa". O calço (peça A) sai com o Ø externo 0,2 maior que o corpo da gaxeta (ex.: 121,2 x 133,8 x 9 → calço Ø133,37, gaxeta Ø133,17). Campo novo em Parâmetros fixos: "Calço (peça A): Ø externo acima do corpo da gaxeta" (vazio = 0,2).
+- A gaxeta (peça U) não mudou. Teste de todos os perfis: 45 geram, nenhum programa mudou (o teste gera a gaxeta); calço conferido à parte.
+
 ## 5.158.0 — PSE 102: encaixe do PU sem parede reta, externo inteiro com a T2D2 (06/12/2026)
 - Usuário: "o encaixe no PU não pode ter parede reta, precisa fazer o externo inteiro com a T2D2". O degrau da gaxeta não tem mais a face reta: do Ø externo desce em 45° direto até o Ø do degrau e segue o paralelo até o fim — o externo inteiro é a T2D2 (a face reta a T2D2 não alcança, porque fica para trás).
 - Calço: 0,2 de face na frente, 45° de (largura do degrau − 0,2) e o paralelo (vazio = metade do 45°, o mesmo de antes). Altura do calço = 45° + paralelo, por isso ficou mais alto. Campo "lr" (altura) dá o paralelo pela diferença.

@@ -6,13 +6,17 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
-## 5.191.0 — Perfil TARUGO (peça maciça, sem interno) no grupo Arruelas (07/12/2026)
+## 5.192.0 — Perfil TARUGO (peça maciça, sem interno) no grupo Arruelas (07/12/2026)
 - Usuário: "faz um perfil chamado TARUGO onde não teremos interno, apenas externo e altura, e coloca no grupo de arruelas".
 - Campos: material, Ø externo, altura, chanfro externo 45° (vazio = sugestão do PSA 108), Ø do tarugo (vazio = automático), RPT N0, peças por ciclo, bedame e nome. Sem interno e sem "Ordem externo / interno".
 - Programa (absoluto, regras do PSA 108 sem o interno): faceamento até passar do centro (X−1), desbaste externo (máx. 8 no Ø, acabamento 2), acabamento com chanfro 45° na frente e atrás (G42; os chanfros de peças seguidas se encontram no meio do corte), corte até o centro, G92 / RPT como o PSA 108. Ferramentas pelo material como as arruelas (PU T2D2; Celeron T2D54 / T6D16 com metade da rotação no corte). PU / NBR / Viton com 1 peça cortam com a faca T5D5; com várias peças, bedame + o aviso de sempre. A secção do corte é o raio: acima de Ø29,6 corta com a T6D16 (bedame 2, G92 +1), menos PU / NBR / Viton com faca.
 - Tarugo automático: PU pela tabela (só tarugos, sem furo), NBR / Viton pela ROT, outros Ø + 2.
 - Desenho no padrão do desenho avulso (Ø no corte A-A, secção ampliada, isométrica); carimbo "TARUGO Ø30 x 10", sem Ø interno.
 - Teste: PU Ø30 x 10 (tarugo Ø35, T2D2 / T5D5), PTFE+BR Ø50 (T6D16, G92 2,1), Celeron Ø40, NBR Ø60 (faca), POM Ø20 (T8D8), PU 3 peças (bedame + aviso); desenho sem erro. Teste dos perfis: os outros perfis geraram o mesmo programa.
+
+## 5.191.0 — Vista isométrica das peças com corte mostra só o corte (07/12/2026)
+- Usuário: "veja para os itens que temos corte mudar a vista isométrica para ficar apenas o corte".
+- PSG 101, PSG 103, PSG 104 e PSA 108 C/ CORTE (com corte): a isométrica mostra a peça **inteira**, sem o recorte de 1/4, só com a **fenda do corte** na frente, inclinada no ângulo do corte (90° = reto). Fenda = serra 1,8 mm (corte sem perda: 0,5 mm), no mínimo 3% do Ø externo para aparecer no desenho. Sem corte e os outros perfis: igual a antes.
 
 ## 5.190.0 — Tela própria da peça do 3D / DXF, com o programa no simulador antes de salvar (07/12/2026)
 - Usuário: "a tela que aparece no programa é de um outro perfil, precisamos criar uma tela para esses casos" e "preciso visualizar o programa antes de salvar igual o resto dos outros perfis".

@@ -6,6 +6,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.174.0 — Agente de desenhos pelo 3D do Inventor (06/12/2026)
+- Usuário: "quero que crie um agente para poder fazer os desenhos: gero o arquivo no Inventor, o 3D, e envio em STL, pode ser para colocar direto no simulador o desenho e já gerar o PDF". Arquivo novo `.claude/agents/desenhos-stl.md` (agente "desenhos-stl" do Claude Code): o que pedir antes (família/pasta, número do programa, material, observação/bucha, quem desenhou, Cód. interno), como levar o STL para o Simulador do usuário (http://localhost:8765, que grava no W:) sem as janelas que travam o navegador do app (`rev3DOpen` com o arquivo, leitura pelo servidor quando o STL está no W:), conferir Ø int × Ø ext × largura e a face da frente, preencher o carimbo, mostrar o desenho e salvar com `saveDrawingPdf` (PDF em DESENHOS<família><família (medidas) programa> + pedido ARGUS), sem substituir PDF existente sem perguntar. Peças que precisam de cotas próprias seguem o modelo de `Desenhos avulsos/` / `Programas avulsos/`.
+- Teste no navegador do app (sem gravar no W:): STL de um anel 20 × 30 × 5 gerado na página → `rev3DOpen` leu Ø20 × Ø30 × 5, família "VEDADOR TESTE", pasta "VEDADOR TESTE (20 X 30 X 5) 36435", desenho com vista frontal, corte A-A, secção e isométrica, PDF de 425 KB. Teste dos perfis: os 48 perfis geraram o mesmo programa.
+- Nenhum programa nem desenho mudou (só o número do topo do Simulador).
+
 ## 5.173.0 — Agente de perfis do Simulador (06/12/2026)
 - Usuário: "gostaria que fizesse um agente para poder fazer alterações nos perfis do simulador e criar novos perfis também". Arquivo novo `.claude/agents/perfis-simulador.md` (agente "perfis-simulador" do Claude Code): de onde tirar as regras (programas .PIT, desenhos do W:, perfil parecido), onde fica cada coisa no Simulador (GEN, geometria, PROF_GROUPS, listas, conjunto U + A, PSE 108/PSE 142), regras de usinagem que já deram retrabalho, a regra do perfil pedido, como testar no navegador do app e como entregar na main (VERSION + topo, CHANGELOG, PR e merge).
 - Nenhum programa nem desenho mudou (só o número do topo do Simulador).

@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.197.1</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.197.2</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -5675,7 +5675,9 @@ async function saveProgram0(auto){
     else { dd = await desDir(false, true); if (!dd && state.genParams && DESENHO_TYPES.includes(state.genParams.tipoGen)) dd = await desDir(false, false); }
   }
   // sufixo da bucha quando ela foi digitada à mão (exceção: não sobrescreve o programa padrão)
-  const suf = (state.fileName || "").match(/ (\d+(?:\.\d+)?X\d+(?:\.\d+)?)$/i);
+  // 5.197.2 (usuário 07/12/2026, "a bucha aqui não é especial"): no TARUGO o nome já é "TARUGO 7x10" (Ø x altura) — isso não é bucha
+  const suf = (state.genParams && state.genParams.tipoGen === "tarugo" && state.fileName === pieceFile(state.genParams)) ? null
+    : (state.fileName || "").match(/ (\d+(?:\.\d+)?X\d+(?:\.\d+)?)$/i);
   let sug = "", forcedNum = null; state.dupRename = null;
   // 5.99.16 (usuário 25/11/2026): PSH 110 salva as 3 peças num clique (save110Conjunto) — base e tampa com o número da intermediária, sem perguntar
   const s110 = !auto && state.save110 ? state.save110 : null; if (s110 && s110.num) forcedNum = s110.num;

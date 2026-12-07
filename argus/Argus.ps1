@@ -1,0 +1,285 @@
+﻿# Argus.ps1 — v5.175.0 (usuário 07/12/2026: "salvar os anexos no ARGUS junto com o resto, ao mesmo tempo")
+# Grava direto no banco Firebird do ARGUS, na hora em que o Simulador salva/imprime o desenho:
+#   PRODUTOS.ANEXO1 (ou ANEXO2) = caminho do PDF   e   PRODUTOS.PS_ID_CODPROGRAMA = programa (PS_INF_PROD tipo 'PR').
+# As regras são as MESMAS do Kuru (argusSimuladorBanco.js + shared/argus-simulador.cjs), para o Kuru, quando ler o pedido
+# da fila depois, achar o cadastro já certo e só concluir (e preencher o programa nas OPs):
+#   - item inativo, ausente ou duplicado -> não grava;
+#   - perfil ou medidas do PDF diferentes do item -> grava só o programa (o Anexo fica para revisar);
+#   - Anexo 1 com outro PDF e Anexo 2 livre -> PDF no Anexo 2 (5.124.0); os dois ocupados -> só o programa;
+#   - item com OUTRO programa (ou trocar o Anexo 1) -> só com "confirmar" = assinatura do cadastro mostrado ao usuário.
+# A senha fica em %LOCALAPPDATA%\FastSealCreator\argus-conexao.json, criptografada pelo Windows (DPAPI, só este usuário).
+# Carregado pelo "Servidor Simulador.ps1" (. $ARGUS) a cada pedido /argus/...; biblioteca FirebirdClient 10.3.4 em lib\.
+
+$ArgusLib = Join-Path $PSScriptRoot 'lib'
+$ArgusPasta = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'FastSealCreator'
+$ArgusCfg = Join-Path $ArgusPasta 'argus-conexao.json'
+$ArgusLog = Join-Path $ArgusPasta 'argus-gravacoes.log'
+$ArgusDesenhos = 'W:\Parts\PartsSeals\PROJETOS\DESENHOS'
+$ArgusPadrao = @{ host = '172.16.99.40'; port = 3050; database = 'C:\dados\Tabelas\ARGUS_DADOS.FDB'; user = 'SYSDBA' }
+
+# conflito = problema de cadastro/arquivo para o usuário revisar (não é falha de conexão)
+function ArgusErro([string]$m) { $e = New-Object InvalidOperationException $m; $e.Data['argusConflito'] = $true; return $e }
+function ArgusJunta($a, $b) { foreach ($k in $b.Keys) { $a[$k] = $b[$k] }; return $a }
+
+function ArgusCarregar {
+  if (-not ('FirebirdSql.Data.FirebirdClient.FbConnection' -as [type])) {
+    foreach ($n in 'System.Runtime.CompilerServices.Unsafe', 'System.Threading.Tasks.Extensions', 'FirebirdSql.Data.FirebirdClient') {
+      [void][Reflection.Assembly]::LoadFrom((Join-Path $ArgusLib "$n.dll"))
+    }
+  }
+}
+
+function ArgusConfig {
+  if (-not [IO.File]::Exists($ArgusCfg)) { return $null }
+  try { return [IO.File]::ReadAllText($ArgusCfg) | ConvertFrom-Json } catch { return $null }
+}
+
+function ArgusSenhaAberta([string]$cifrada) {
+  $s = ConvertTo-SecureString $cifrada
+  $p = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($s)
+  try { return [Runtime.InteropServices.Marshal]::PtrToStringBSTR($p) } finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($p) }
+}
+
+function ArgusAbrir($c, [string]$senha) {
+  ArgusCarregar
+  $b = New-Object FirebirdSql.Data.FirebirdClient.FbConnectionStringBuilder
+  $b.DataSource = [string]$c.host; $b.Port = [int]$c.port; $b.Database = [string]$c.database; $b.UserID = [string]$c.user
+  $b.Password = $senha; $b.Charset = 'UTF8'; $b.ConnectionTimeout = 15; $b.Pooling = $false
+  $cn = New-Object FirebirdSql.Data.FirebirdClient.FbConnection $b.ConnectionString
+  $cn.Open()
+  return $cn
+}
+
+function ArgusTx($cn, [bool]$escrever) {
+  $o = New-Object FirebirdSql.Data.FirebirdClient.FbTransactionOptions
+  $o.TransactionBehavior = if ($escrever) { [FirebirdSql.Data.FirebirdClient.FbTransactionBehavior]'Concurrency, NoWait, Write' }
+                           else { [FirebirdSql.Data.FirebirdClient.FbTransactionBehavior]'ReadCommitted, RecVersion, NoWait, Read' }
+  return $cn.BeginTransaction($o)
+}
+
+function ArgusCmd($cn, $tx, [string]$sql, [object[]]$par) {
+  $cmd = $cn.CreateCommand(); $cmd.Transaction = $tx; $cmd.CommandText = $sql; $cmd.CommandTimeout = 30
+  for ($i = 0; $i -lt @($par).Count; $i++) { [void]$cmd.Parameters.AddWithValue("@p$i", $par[$i]) }
+  return $cmd
+}
+
+function ArgusLer($cn, $tx, [string]$sql, [object[]]$par = @()) {
+  $cmd = ArgusCmd $cn $tx $sql $par; $L = New-Object Collections.ArrayList
+  try {
+    $r = $cmd.ExecuteReader()
+    try {
+      while ($r.Read()) {
+        $h = @{}
+        for ($i = 0; $i -lt $r.FieldCount; $i++) { $v = $r.GetValue($i); if ($v -is [DBNull]) { $v = $null } elseif ($v -is [string]) { $v = $v.TrimEnd() }; $h[$r.GetName($i)] = $v }
+        [void]$L.Add($h)
+      }
+    } finally { $r.Dispose() }
+  } finally { $cmd.Dispose() }
+  return , $L.ToArray()
+}
+
+function ArgusExec($cn, $tx, [string]$sql, [object[]]$par = @()) {
+  $cmd = ArgusCmd $cn $tx $sql $par
+  try { return $cmd.ExecuteNonQuery() } finally { $cmd.Dispose() }
+}
+
+# --- regras (iguais às do Kuru) ---
+function ArgusNumero([string]$v) {
+  $v = $v.Trim()
+  if ($v -notmatch '^\d{1,9}$' -or [long]$v -lt 1) { throw 'Informe um número válido, com até nove dígitos.' }
+  return ($v -replace '^0+(?=\d)', '')
+}
+function ArgusPerfil([string]$s) {
+  $v = ($s.ToUpperInvariant() -replace '[^A-Z0-9]', '')
+  $m = @{ PSE108DP = 'PSE108'; DP = 'PSE108'; PSH129DH = 'PSH129'; DHPSH129 = 'PSH129'; DH = 'PSH129' }
+  if ($m.ContainsKey($v)) { return $m[$v] }; return $v
+}
+function ArgusMesmoCaminho($a, $b) {
+  $a = ([string]$a).Trim(); $b = ([string]$b).Trim()
+  if (-not $a -or -not $b) { return $a -eq $b }
+  try { return [IO.Path]::GetFullPath($a).Equals([IO.Path]::GetFullPath($b), [StringComparison]::OrdinalIgnoreCase) } catch { return $a -ieq $b }
+}
+function ArgusAtivo($v) { return ([string]$v).Trim() -match '^(T|TRUE|S)$' }
+
+# pedido do Simulador -> dados conferidos (como o normalizar do Kuru)
+function ArgusNormalizar($ped) {
+  $item = ArgusNumero ([string]$ped.item)
+  $bruto = ([string]$ped.programa).Trim(); $programa = if ($bruto) { ArgusNumero $bruto } else { '' }
+  $anexo = ([string]$ped.anexo1).Trim()
+  $full = $null; try { $full = [IO.Path]::GetFullPath($anexo) } catch {}
+  if (-not $anexo -or $anexo.Length -gt 500 -or -not $full -or $anexo -notmatch '\.pdf$' -or -not $full.StartsWith($ArgusDesenhos + '\', [StringComparison]::OrdinalIgnoreCase)) {
+    throw (ArgusErro 'O PDF precisa estar dentro da pasta DESENHOS da empresa.') }
+  if (-not [IO.File]::Exists($full)) { throw (ArgusErro "O PDF não foi encontrado: $anexo") }
+  $nome = [IO.Path]::GetFileNameWithoutExtension($anexo)
+  $medidas = $null; $perfil = ([string]$ped.perfil).Trim()
+  if ($nome -match '^(.+)\s+\(([\d.,\sxX×]+)\)\s*(\d+)$') {
+    $dPerfil = $Matches[1].Trim(); $dNum = $Matches[3]
+    $medidas = @($Matches[2] -split '\s*[xX×]\s*' | ForEach-Object { $t = $_.Trim().Replace(',', '.'); $n = 0.0; if ([double]::TryParse($t, [Globalization.NumberStyles]::Float, [Globalization.CultureInfo]::InvariantCulture, [ref]$n)) { $n } else { [double]::NaN } })
+    if ($programa -and ((ArgusNumero $dNum) -ne $programa -or $medidas.Count -lt 3 -or $medidas.Count -gt 4 -or @($medidas | Where-Object { [double]::IsNaN($_) -or $_ -le 0 }).Count)) {
+      throw (ArgusErro 'O nome do PDF não confirma as medidas e o número do programa. Confira o desenho.') }
+    if ($perfil -and (ArgusPerfil $perfil) -ne (ArgusPerfil $dPerfil)) { throw (ArgusErro 'O perfil do pedido difere do nome do PDF.') }
+    $perfil = $dPerfil
+  } elseif ($programa) { throw (ArgusErro 'O nome do PDF não confirma as medidas e o número do programa. Confira o desenho.') }
+  return @{ item = [int]$item; programa = $programa; anexo1 = $anexo; perfil = $perfil; medidas = $medidas }
+}
+
+$ArgusSelect = @'
+SELECT FIRST 2 p.ORDEM,p.DESCRICAO,p.ATIVO,p.ANEXO1,p.ANEXO2,p.PS_ID_CODPROGRAMA,
+  p.PS_INTERNO_USIN,p.PS_EXTERNO_USIN,p.PS_ALTURA_USIN,mo.DESCRICAO MODELO,pr.DESCRICAO PROGRAMA
+  FROM PRODUTOS p LEFT JOIN PS_INF_PROD mo ON mo.CODIGO=p.PS_ID_MODELO AND mo.TIPO='MO'
+  LEFT JOIN PS_INF_PROD pr ON pr.CODIGO=p.PS_ID_CODPROGRAMA AND pr.TIPO='PR' WHERE p.ORDEM=@p0
+'@
+
+function ArgusProduto($cn, $tx, [int]$item) {
+  $L = ArgusLer $cn $tx $ArgusSelect @($item)
+  if ($L.Count -ne 1) { throw (ArgusErro 'Item ausente ou duplicado no ARGUS. Confira o Cód. interno.') }
+  return $L[0]
+}
+
+function ArgusEstado($p) {
+  [ordered]@{ anexo1 = ([string]$p.ANEXO1).Trim(); anexo2 = ([string]$p.ANEXO2).Trim(); programaId = $p.PS_ID_CODPROGRAMA
+    programa = ([string]$p.PROGRAMA).Trim(); modelo = ([string]$p.MODELO).Trim(); descricao = ([string]$p.DESCRICAO).Trim()
+    medidas = @($p.PS_INTERNO_USIN, $p.PS_EXTERNO_USIN, $p.PS_ALTURA_USIN) }
+}
+
+function ArgusConferir($p, $d) {
+  if (-not (ArgusAtivo $p.ATIVO)) { throw (ArgusErro 'O item está inativo no ARGUS. Confira o cadastro.') }
+  $a = ArgusEstado $p
+  $pend = $null
+  if ($d.perfil -and (ArgusPerfil $a.modelo) -ne (ArgusPerfil $d.perfil)) { $pend = "O perfil do PDF ($($d.perfil)) não corresponde ao modelo do item no ARGUS ($($a.modelo)). Confira o Cód. interno." }
+  if (-not $pend -and $d.medidas) {
+    $mp = @($d.medidas[0], $d.medidas[1], $d.medidas[-1]); $ok = $true
+    for ($i = 0; $i -lt 3; $i++) { $v = $a.medidas[$i]; if ($null -eq $v -or [Math]::Abs([double]$v - $mp[$i]) -gt 0.0001) { $ok = $false } }
+    if (-not $ok) { $pend = "As medidas do PDF ($($mp -join ' x ')) não correspondem às do item no ARGUS ($(($a.medidas | ForEach-Object { if ($null -eq $_) { '?' } else { [double]$_ } }) -join ' x ')). Confira o Cód. interno." }
+  }
+  if ($pend -and -not $d.programa) { throw (ArgusErro $pend) }
+  if ($d.programa -and $null -ne $a.programaId -and $a.programa -notmatch '^\d+$') { throw (ArgusErro 'O vínculo atual do programa está incompleto no ARGUS. Corrija a referência no cadastro.') }
+  $conflitos = @()
+  $outro1 = $a.anexo1 -and -not (ArgusMesmoCaminho $a.anexo1 $d.anexo1)
+  $campo = if ($outro1 -and (-not $a.anexo2 -or (ArgusMesmoCaminho $a.anexo2 $d.anexo1))) { 'ANEXO2' } else { 'ANEXO1' }
+  if ($outro1 -and $campo -eq 'ANEXO1') { $conflitos += 'Anexo 1' }
+  if ($d.programa -and $null -ne $a.programaId -and (ArgusNumero $a.programa) -ne $d.programa) { $conflitos += 'Código do programa' }
+  $sha = [Security.Cryptography.SHA256]::Create()
+  $ass = -join ($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes(($a | ConvertTo-Json -Compress))) | ForEach-Object { $_.ToString('x2') })
+  return @{ atual = $a; assinatura = $ass; conflitos = $conflitos; pendencia = $pend; campo = $campo }
+}
+
+function ArgusPrograma($cn, $tx, [string]$numero, $codigoAtual) {
+  if ($null -ne $codigoAtual) {
+    $L = ArgusLer $cn $tx "SELECT FIRST 2 CODIGO,DESCRICAO,ATIVO FROM PS_INF_PROD WHERE CODIGO=@p0 AND TIPO='PR' AND TRIM(LEADING '0' FROM TRIM(DESCRICAO))=@p1" @($codigoAtual, $numero)
+    if ($L.Count -eq 1) {
+      if (-not (ArgusAtivo $L[0].ATIVO)) { throw (ArgusErro 'Esse programa está inativo no ARGUS. Confira o cadastro na aba Part Seals.') }
+      return @{ codigo = $L[0].CODIGO; criado = $false }
+    }
+  }
+  $L = ArgusLer $cn $tx "SELECT FIRST 2 CODIGO,DESCRICAO,ATIVO FROM PS_INF_PROD WHERE TIPO='PR' AND TRIM(LEADING '0' FROM TRIM(DESCRICAO))=@p0 ORDER BY CODIGO" @($numero)
+  if ($L.Count -gt 1) { throw (ArgusErro 'Há mais de um programa com esse número no ARGUS. Selecione o cadastro na aba Part Seals.') }
+  if ($L.Count -eq 1) {
+    if (-not (ArgusAtivo $L[0].ATIVO)) { throw (ArgusErro 'Esse programa está inativo no ARGUS. Confira o cadastro na aba Part Seals.') }
+    return @{ codigo = $L[0].CODIGO; criado = $false }
+  }
+  # o trigger do próprio ARGUS dá o CODIGO (GEN_PS_INF_PROD_CODIGO); nunca MAX+1
+  $cmd = ArgusCmd $cn $tx "INSERT INTO PS_INF_PROD (DESCRICAO,TIPO,ATIVO) VALUES (@p0,'PR','T') RETURNING CODIGO" @($numero)
+  try { $cod = $cmd.ExecuteScalar() } finally { $cmd.Dispose() }
+  if ($null -eq $cod -or $cod -is [DBNull] -or [long]$cod -lt 1) { throw 'O ARGUS não devolveu o código do programa. Nada foi gravado.' }
+  return @{ codigo = [int]$cod; criado = $true }
+}
+
+function ArgusRegistrar($h) {
+  try {
+    [IO.Directory]::CreateDirectory($ArgusPasta) | Out-Null
+    $h['quando'] = (Get-Date).ToString('s'); $h['usuario'] = $env:USERNAME; $h['pc'] = $env:COMPUTERNAME
+    [IO.File]::AppendAllText($ArgusLog, ($h | ConvertTo-Json -Compress -Depth 5) + "`r`n", (New-Object Text.UTF8Encoding $false))
+  } catch {}
+}
+
+# acao 'conferir' = só lê; 'vincular' = grava (com 'confirmar' = assinatura para trocar programa / Anexo 1)
+function ArgusVincular($ped, [bool]$escrever) {
+  $c = ArgusConfig
+  if (-not $c -or -not $c.senha) { return @{ ok = $false; semConexao = $true; erro = 'Conexão com o ARGUS não configurada (botão 🔌 ARGUS).' } }
+  try { $d = ArgusNormalizar $ped } catch { if (-not $_.Exception.Data['argusConflito']) { return @{ ok = $false; erro = $_.Exception.Message } }; return @{ ok = $true; gravado = $false; conflito = $true; erro = $_.Exception.Message } }
+  $cn = $null; $tx = $null; $commit = $false
+  try {
+    $cn = ArgusAbrir $c (ArgusSenhaAberta $c.senha)
+    $tx = ArgusTx $cn $escrever
+    if ($escrever) { [void](ArgusExec $cn $tx 'UPDATE PRODUTOS SET PS_ID_CODPROGRAMA=PS_ID_CODPROGRAMA WHERE ORDEM=@p0' @($d.item)) }   # trava o item
+    $p = ArgusProduto $cn $tx $d.item
+    $cf = ArgusConferir $p $d
+    $base = @{ ok = $true; item = $d.item; atual = $cf.atual; assinatura = $cf.assinatura; conflitos = $cf.conflitos; pendencia = $cf.pendencia; campo = $cf.campo }
+    if (-not $escrever) { return (ArgusJunta $base @{ gravado = $false }) }
+    $conf = [string]$ped.confirmar
+    if ($conf -and $conf -ne $cf.assinatura) { throw (ArgusErro 'O cadastro mudou no ARGUS depois da pergunta. Salve de novo para conferir.') }
+    $aut = [bool]$conf
+    if (($cf.conflitos -contains 'Código do programa' -or (-not $d.programa -and $cf.conflitos.Count)) -and -not $aut) {
+      return (ArgusJunta $base @{ gravado = $false; conflito = $true; podeConfirmar = $true }) }
+    $pend = $cf.pendencia
+    if (-not $pend -and -not $aut -and $cf.conflitos -contains 'Anexo 1') { $pend = 'O item já tem outro PDF no Anexo 1 e no Anexo 2.' }
+    $parcial = [bool]$pend
+    if ($parcial -and -not $d.programa) { throw (ArgusErro $pend) }
+    $campoF = if ($parcial) { 'ANEXO1' } else { $cf.campo }
+    $anexoF = if ($parcial) { $cf.atual.anexo1 } else { $d.anexo1 }
+    $prog = if ($d.programa) { ArgusPrograma $cn $tx $d.programa $p.PS_ID_CODPROGRAMA } else { @{ codigo = $p.PS_ID_CODPROGRAMA; criado = $false } }
+    if ($parcial) {
+      if ($p.PS_ID_CODPROGRAMA -ne $prog.codigo) { [void](ArgusExec $cn $tx 'UPDATE PRODUTOS SET PS_ID_CODPROGRAMA=@p0 WHERE ORDEM=@p1' @($prog.codigo, $d.item)) }
+    } elseif (-not (ArgusMesmoCaminho $p[$campoF] $anexoF) -or $p.PS_ID_CODPROGRAMA -ne $prog.codigo) {
+      if ($d.programa) { [void](ArgusExec $cn $tx "UPDATE PRODUTOS SET $campoF=@p0,PS_ID_CODPROGRAMA=@p1 WHERE ORDEM=@p2" @($anexoF, $prog.codigo, $d.item)) }
+      else { [void](ArgusExec $cn $tx "UPDATE PRODUTOS SET $campoF=@p0 WHERE ORDEM=@p1" @($anexoF, $d.item)) }
+    }
+    $commit = $true; $tx.Commit(); $tx.Dispose(); $tx = $null
+    # relê e confere o que ficou gravado
+    $tx = ArgusTx $cn $false
+    $n = ArgusProduto $cn $tx $d.item
+    $okProg = -not $d.programa -or (([string]$n.PROGRAMA).Trim() -replace '^0+(?=\d)', '') -eq $d.programa
+    if (-not (ArgusMesmoCaminho $n[$campoF] $anexoF) -or $n.PS_ID_CODPROGRAMA -ne $prog.codigo -or -not $okProg) {
+      throw "A releitura do ARGUS não confirmou o programa e o $(if ($campoF -eq 'ANEXO2') { 'Anexo 2' } else { 'Anexo 1' }). Confira o cadastro." }
+    $depois = ArgusEstado $n
+    ArgusRegistrar @{ item = $d.item; programa = $d.programa; pdf = $d.anexo1; campo = $campoF; parcial = $parcial; pendencia = $pend; confirmado = $aut; programaCriado = $prog.criado; antes = $cf.atual; depois = $depois }
+    return (ArgusJunta $base @{ gravado = $true; parcial = $parcial; pendencia = $pend; anexo = $(if ($campoF -eq 'ANEXO2') { 2 } else { 1 }); programaCriado = $prog.criado; depois = $depois })
+  } catch {
+    if ($_.Exception.Data['argusConflito'] -and -not $commit) { return @{ ok = $true; gravado = $false; conflito = $true; erro = $_.Exception.Message } }
+    $m = $_.Exception.GetBaseException().Message
+    if ($commit) { $m = "A gravação foi enviada, mas a confirmação falhou: $m" }
+    elseif ($m -match 'deadlock|lock conflict|concurrent transaction|update conflict') { $m = 'O item está aberto/sendo editado no ARGUS. Feche o cadastro e salve de novo.' }
+    elseif ($m -match 'user name and password') { $m = 'Usuário ou senha do ARGUS recusados. Confira no botão 🔌 ARGUS.' }
+    return @{ ok = $false; erro = $m }
+  } finally {
+    if ($tx) { try { $tx.Rollback() } catch {}; try { $tx.Dispose() } catch {} }
+    if ($cn) { try { $cn.Dispose() } catch {} }
+  }
+}
+
+function ArgusSalvarConexao($b) {
+  $velho = ArgusConfig
+  $c = [ordered]@{ host = ([string]$b.host).Trim(); port = [int]$b.port; database = ([string]$b.database).Trim(); user = ([string]$b.user).Trim(); senha = '' }
+  if (-not $c.host -or -not $c.database -or -not $c.user -or $c.port -lt 1 -or $c.port -gt 65535) { return @{ ok = $false; erro = 'Preencha servidor, porta, banco e usuário.' } }
+  $senha = [string]$b.senha
+  if (-not $senha) { if ($velho -and $velho.senha) { $senha = ArgusSenhaAberta $velho.senha } else { return @{ ok = $false; erro = 'Digite a senha do banco do ARGUS.' } } }
+  $cn = $null
+  try {
+    $cn = ArgusAbrir $c $senha
+    $tx = ArgusTx $cn $false; [void](ArgusLer $cn $tx 'SELECT FIRST 1 ORDEM FROM PRODUTOS'); $tx.Rollback()
+  } catch {
+    $m = $_.Exception.GetBaseException().Message
+    if ($m -match 'user name and password') { $m = 'Usuário ou senha recusados pelo ARGUS.' }
+    return @{ ok = $false; erro = "Não conectou no ARGUS: $m" }
+  } finally { if ($cn) { $cn.Dispose() } }
+  $c.senha = ConvertFrom-SecureString (ConvertTo-SecureString $senha -AsPlainText -Force)
+  [IO.Directory]::CreateDirectory($ArgusPasta) | Out-Null
+  [IO.File]::WriteAllText($ArgusCfg, ($c | ConvertTo-Json), (New-Object Text.UTF8Encoding $false))
+  return @{ ok = $true }
+}
+
+# ponto de entrada do servidor: devolve o JSON da resposta
+function ArgusAtender([string]$acao, [string]$corpo) {
+  $b = if ($corpo.Trim()) { $corpo | ConvertFrom-Json } else { $null }
+  $r = switch ($acao) {
+    'estado' { $c = ArgusConfig; $v = if ($c) { $c } else { $ArgusPadrao }
+               @{ ok = $true; configurado = [bool]($c -and $c.senha); host = $v.host; port = $v.port; database = $v.database; user = $v.user } }
+    'conexao' { ArgusSalvarConexao $b }
+    'esquecer' { if ([IO.File]::Exists($ArgusCfg)) { [IO.File]::Delete($ArgusCfg) }; @{ ok = $true } }
+    'conferir' { ArgusVincular $b $false }
+    'vincular' { ArgusVincular $b $true }
+    default { @{ ok = $false; erro = "ação desconhecida: $acao" } }
+  }
+  return ($r | ConvertTo-Json -Compress -Depth 6)
+}

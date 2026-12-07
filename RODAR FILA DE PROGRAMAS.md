@@ -13,6 +13,16 @@ Hoje o Simulador grava o pedido na fila, mas ninguém aplica no ARGUS. A mensage
 
 ---
 
+## 0. MUDANÇA v5.175.0 (07/12/2026) — o Simulador grava direto no ARGUS
+
+Com a conexão configurada (botão 🔌 ARGUS do Simulador), salvar/imprimir o desenho já grava no ARGUS **na hora**
+`PRODUTOS.ANEXO1`/`ANEXO2` e `PS_ID_CODPROGRAMA`, com as mesmas regras do `argusSimuladorBanco.js` (ver `argus/Argus.ps1`).
+O pedido continua indo para a fila com o campo `gravadoPeloSimulador` ({ quando, anexo, parcial }). **Nada muda no Kuru**: ao ler
+o pedido ele acha o cadastro já igual, conclui (sem gravar de novo) e preenche o programa nas OPs. Conflitos que o usuário
+recusou no Simulador continuam chegando como antes (conflito para revisar).
+
+---
+
 ## 0. MUDANÇA v5.124.0 (02/12/2026) — Anexo 1 ocupado → usar o Anexo 2
 
 **Pedido do usuário:** "para os que tiverem ocupado no Anexo 1, utilizar Anexo 2 do ARGUS".

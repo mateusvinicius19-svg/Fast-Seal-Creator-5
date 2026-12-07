@@ -344,7 +344,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.184.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.185.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -8341,7 +8341,26 @@ function rev3DSection(tris){
     if (!best || pairs.size < best.pairs.size) best = { ax, u, w, cu, cw, pairs, L: ext[ax] };
   }
   if (!best) throw new Error("a peça não parece ser de revolução (anel, vedação, bucha): os dois lados perpendiculares ao eixo não têm a mesma medida");
-  const { ax, u, w, cu, cw, L } = best, P = [...best.pairs.values()];
+  const { ax, u, w, L } = best;
+  // 5.185.0 (usuário 07/12/2026, VEDADOR 55,95 x 87,12 x 9,39: "valores de décimos errados no diâmetro"): o centro era o meio da
+  // caixa do STL — em STL de resolução baixa (polígono de ~50 lados) ele sai ~0,03 deslocado e os Ø erravam ±0,06. Agora o centro
+  // vem do ajuste de círculo dos anéis de vértices (cada canto do perfil é um anel com os vértices exatamente no círculo).
+  let cu = best.cu, cw = best.cw;
+  { const vs = new Map(); for (const t of tris) for (const v of t) vs.set(v[0].toFixed(5) + "," + v[1].toFixed(5) + "," + v[2].toFixed(5), v);
+    const rings = new Map(); for (const v of vs.values()){ const k = Math.round((v[ax] - lo[ax]) * 1000) + "|" + Math.round(Math.hypot(v[u] - cu, v[w] - cw) * 4); if (!rings.has(k)) rings.set(k, []); rings.get(k).push(v); }
+    const det3 = m => m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]);
+    let sx = 0, sy = 0, sn = 0;
+    for (const pts of rings.values()){ if (pts.length < 6) continue;
+      let a = 0, b = 0, c = 0, d = 0, e = 0, f = 0, g = 0, h = 0; const n = pts.length;
+      for (const q of pts){ const x = q[u], y = q[w], z = x * x + y * y; a += x * x; b += x * y; c += x; d += y * y; e += y; f += x * z; g += y * z; h += z; }
+      const A = [[a, b, c], [b, d, e], [c, e, n]], B = [f, g, h], D = det3(A); if (Math.abs(D) < 1e-12) continue;
+      const col = i => A.map((row, j) => row.map((x, k) => k === i ? B[j] : x)), xc = det3(col(0)) / D / 2, yc = det3(col(1)) / D / 2;
+      if (Math.hypot(xc - cu, yc - cw) > 0.02 * Math.max(ext[u], ext[w])) continue;   // anel torto: ignora
+      sx += xc * n; sy += yc * n; sn += n; }
+    if (sn) { cu = sx / sn; cw = sy / sn; } }
+  const pairs = new Map();
+  for (const t of tris) for (const v of t){ const a = v[ax] - lo[ax], r = Math.hypot(v[u] - cu, v[w] - cw), key = Math.round(a * 200) + "|" + Math.round(r * 200); if (!pairs.has(key)) pairs.set(key, [a, r]); }
+  const P = [...pairs.values()];
   // plano que passa pelo eixo, no ângulo do vértice de maior raio (+ um pouco, para não cair em cima das arestas)
   let vm = null, rm = -1;
   for (const t of tris) for (const v of t){ const r = Math.hypot(v[u] - cu, v[w] - cw); if (r > rm){ rm = r; vm = v; } }
@@ -8384,7 +8403,10 @@ function rev3DSection(tris){
   // encaixa cada canto no par (posição, raio) real do 3D mais perto (tira o erro das facetas do STL)
   const size = Math.max(L, rm), tol = Math.max(0.05, size * 0.004);
   poly = rev3DSimplify(poly, size * 2e-5);
-  poly = poly.map(p => { let b = null, bd = tol; for (const q of P){ const d = Math.hypot(q[0] - p[0], q[1] - p[1]); if (d < bd){ bd = d; b = q; } } return b ? [b[0], b[1]] : p; });
+  // 5.185.0: canto do perfil = anel de vértices; ponto do corte que não cai em anel nenhum é falso (o plano cruzando a diagonal das
+  // facetas no meio de uma face inclinada) e sai — era o que criava cotas a mais (ex.: 1,529 / 1,041 / Ø57,68 no VEDADOR 55,95 x 87,12)
+  const snap = poly.map(p => { let b = null, bd = tol; for (const q of P){ const d = Math.hypot(q[0] - p[0], q[1] - p[1]); if (d < bd){ bd = d; b = q; } } return b ? [b[0], b[1]] : p[1] < tol ? p : null; });
+  poly = snap.filter(Boolean).length >= 3 ? snap.filter(Boolean) : snap.map((q, i) => q || poly[i]);
   poly = poly.map(([a, r]) => [Math.round(a * 1000) / 1000, Math.round(r * 1000) / 1000]);
   poly = rev3DSimplify(poly, 1e-4);
   if (area(poly) < 0) poly.reverse();
@@ -8462,7 +8484,7 @@ function rev3DViews(M){
     g += `<path d="${poly.map(([a, r], i) => `${i ? "L" : "M"}${X(a).toFixed(2)},${Y(r).toFixed(2)}`).join("")}Z" class="p"/>`;
     // largura total em cima
     const aTopL = Math.min(...poly.filter(q => Math.abs(q[1] - rmax) < 1e-6).map(q => q[0]));
-    g += ext(X(0), Math.min(Y(poly.find(q => Math.abs(q[0]) < 1e-6)?.[1] ?? rmax), yT) - 4, X(0), yT - (p.tolFrom !== undefined ? 52 : 46)) + ext(X(L), yT - 4, X(L), yT - (p.tolFrom !== undefined ? 52 : 46)) + dimH(X(0), X(L), yT - (p.tolFrom !== undefined ? 46 : 40), tL());   // desenho do programa: mais alta (cota corrida do externo embaixo dela)
+    g += ext(X(0), Math.min(Y(poly.find(q => Math.abs(q[0]) < 1e-6)?.[1] ?? rmax), yT) - 4, X(0), yT - (D3 ? 62 : p.tolFrom !== undefined ? 52 : 46)) + ext(X(L), yT - 4, X(L), yT - (D3 ? 62 : p.tolFrom !== undefined ? 52 : 46)) + dimH(X(0), X(L), yT - (D3 ? 56 : p.tolFrom !== undefined ? 46 : 40), tL());   // 5.185.0: no 3D mais alta (a cota corrida usa 2 alturas de texto)   // desenho do programa: mais alta (cota corrida do externo embaixo dela)
     // diâmetros: níveis das retas paralelas ao eixo (+ maior e menor), à esquerda ou à direita conforme o lado da reta
     const lv = new Map();
     F.E.filter(e => e.hor && e.len > 1e-3).forEach(e => { const r = e.p[1], k = r.toFixed(3), a = Math.min(e.p[0], e.q[0]), b = Math.max(e.p[0], e.q[0]);
@@ -8505,11 +8527,14 @@ function rev3DViews(M){
       const nP = poly.length, cruz = z => { const v = []; for (let i = 0; i < nP; i++){ const A = poly[i], B = poly[(i + 1) % nP], a0 = Math.min(A[0], B[0]), a1 = Math.max(A[0], B[0]);
           if (z < a0 - 1e-6 || z > a1 + 1e-6) continue; if (Math.abs(B[0] - A[0]) < 1e-9) v.push(A[1], B[1]); else v.push(A[1] + (B[1] - A[1]) * (z - A[0]) / (B[0] - A[0])); } return v; };
       const rTop = z => Math.max(...cruz(z)), rBot = z => Math.min(...cruz(z)), eps = 1e-3;
-      const naCham = q => F.cham.some(c => [c.e.p, c.e.q].some(w => Math.abs(w[0] - q[0]) < eps && Math.abs(w[1] - q[1]) < eps));
+      const naCham = q => F.cham.some(c => [c.e.p, c.e.q].some(w => Math.abs(w[0] - q[0]) < eps && Math.abs(w[1] - q[1]) < eps))
+        || F.arcs.some(c => Math.abs(Math.hypot(q[0] - c.c[0], q[1] - c.c[1]) - c.R) < 0.01);   // 5.185.0: encosta em raio também
+      const quebra = Math.min(0.3, 0.06 * L);   // 5.185.0: degrau a menos disso da face = quebra-canto (46310: 0,2) — não entra na cota corrida
       F.E.filter(e => e.ver && e.len > 1e-3).forEach(e => { const z = e.p[0], hi = Math.max(e.p[1], e.q[1]), lo = Math.min(e.p[1], e.q[1]);
+        if (z > eps && z < L - eps && (z <= quebra || z >= L - quebra)) return;
         if (Math.abs(hi - rTop(z)) < eps) azT.add(z.toFixed(3)); else if (Math.abs(lo - rBot(z)) < eps) az.add(z.toFixed(3)); });
       F.ramps.forEach(({ e }) => { const zm = (e.p[0] + e.q[0]) / 2, rm = (e.p[1] + e.q[1]) / 2, alvo = Math.abs(rm - rTop(zm)) < eps ? azT : Math.abs(rm - rBot(zm)) < eps ? az : null;
-        if (alvo) [e.p, e.q].forEach(q => { if (!naCham(q)) alvo.add(q[0].toFixed(3)); }); });
+        if (alvo) [e.p, e.q].forEach(q => { if (!naCham(q) && (q[0] < eps || q[0] > L - eps || (q[0] > quebra && q[0] < L - quebra))) alvo.add(q[0].toFixed(3)); }); });
       // canal aberto na face (46310: 0,9 na de trás, 1,4 na da frente): a linha logo dentro da face corta a peça 4 vezes; o fundo é
       // o ponto mais fundo do contorno entre as duas bordas
       for (const [zf, sg] of [[0, 1], [L, -1]]){
@@ -8578,7 +8603,8 @@ function rev3DViews(M){
       const dl = [...(rmin > 1e-6 ? [rmin] : []), ...(p.corteD || []).filter(r => r > rmin + 1e-6 && r < rmax - 1e-6).sort((a, b) => a - b), rmax];
       if (D3){   // 5.184.0: todos os Ø no corte; lado = onde fica a reta daquele Ø (trás = esquerda, frente = direita); menor perto da peça
         // Ø das retas paralelas ao eixo + pontas de rampa; ponta de rampa que encosta num chanfro não leva Ø (como no 46310 aprovado)
-        const pontaCham = r => F.ramps.some(({ e }) => [e.p, e.q].some(q => Math.abs(q[1] - r) < 1e-3 && F.cham.some(c => [c.e.p, c.e.q].some(w => Math.abs(w[0] - q[0]) < 1e-3 && Math.abs(w[1] - q[1]) < 1e-3))));
+        const pontaCham = r => F.ramps.some(({ e }) => [e.p, e.q].some(q => Math.abs(q[1] - r) < 1e-3 && (F.cham.some(c => [c.e.p, c.e.q].some(w => Math.abs(w[0] - q[0]) < 1e-3 && Math.abs(w[1] - q[1]) < 1e-3))
+          || F.arcs.some(c => Math.abs(Math.hypot(q[0] - c.c[0], q[1] - c.c[1]) - c.R) < 0.01))));   // 5.185.0: ponta em raio também
         const todos = []; levels.forEach(o => { if (o.r > 1e-6 && !(o.len < 1e-3 && o.r > rmin + 1e-6 && o.r < rmax - 1e-6 && pontaCham(o.r)) && !todos.some(q => Math.abs(q.r - o.r) < 1e-3)) todos.push(o); });
         faceGr.forEach(c => [c.r0, c.r1].forEach(r => { if (!todos.some(q => Math.abs(q.r - r) < 1e-3)) todos.push({ r, a: c.zf, b: c.zf }); }));   // bordas do canal da face
         const ladoE = o => (o.a + o.b) / 2 < L / 2 - 1e-6;

@@ -6,6 +6,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.172.0 — Versão no topo do Simulador (06/12/2026)
+- Usuário: "sim" (coloco o número da versão no topo da tela, ao lado de "Simulador CNC · Torno"?). O topo mostra agora "Simulador CNC · Torno v5.172.0" — dá para conferir na hora se o Simulador aberto é o mais novo (versão velha: feche e abra de novo pelo atalho Abrir Simulador).
+- Regra nova no CLAUDE.md: toda versão nova sobe o `VERSION` e o número do topo juntos; o `testes/testar-perfis.js` falha se forem diferentes.
+- Nenhum programa nem desenho mudou (teste de todos os perfis: nenhum programa mudou).
+
 ## 5.171.0 — Perfil novo PSE 142 (DPD): PSE 108 com canal no interno para o O-ring (06/12/2026)
 - Usuário: "fazer o PSE 142 DPD, ele vai ser um PSE 108 só com um canal para melhor encaixe do anel O-ring". Cartão novo PSE 142 (DPD) em Pistão (EM TESTE, imagem do catálogo): é o PSE 108 (DP) inteiro (mesmo formulário, material, bucha, tolerâncias, peças por ciclo) + canal em arco no Ø INTERNO, no meio da altura.
 - Canal igual aos 17 programas PSE 142 do Fast Seal (PS18B): raio = secção do O-ring, profundidade 0,17 × secção do anel (≈ 0,2), terras de 0,2 depois dos chanfros (passou disso, a profundidade diminui). O-ring pela altura do anel (até 2,7 → 1,78 · até 3,5 → 2,62 · até 5,5 → 3,53 · até 7,5 → 5,33 · acima 6,99). Campos: O-ring secção, raio e profundidade do canal (vazio = automático).

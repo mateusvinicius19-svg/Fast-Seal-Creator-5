@@ -15,6 +15,13 @@ const arg = (n) => { const i = process.argv.indexOf(n); return i > 0 ? process.a
   await pg.goto("file://" + html);
   const tipos = await pg.evaluate(() => [...document.querySelectorAll("#genType option")].map(o => o.value));
   const res = {}, falhas = [];
+  // 5.172.0: a versão do topo do Simulador (<small id="appVer">) tem que ser a do arquivo VERSION — suba os dois juntos
+  if (!arg("--html")) {
+    const vArq = fs.readFileSync(path.join(__dirname, "..", "VERSION"), "utf8").trim();
+    const vTela = await pg.evaluate(() => { const e = document.getElementById("appVer"); return e ? e.textContent.trim().replace(/^v/i, "") : ""; });
+    if (vTela !== vArq) { console.log(`FALHOU  versão do topo do Simulador (v${vTela || "?"}) diferente do VERSION (${vArq}): suba os dois juntos`); falhas.push("versao"); }
+    else console.log(`ok       versão do topo = VERSION (${vArq})`);
+  }
   // todo perfil do menu tem que estar na janela "Escolha o perfil" (o menu de lista fica escondido)
   const semImagem = await pg.evaluate(() => { const g = new Set(PROF_GROUPS.flatMap(x => x[1])); return [...document.querySelectorAll("#genType option")].map(o => o.value).filter(v => !g.has(v)); });
   for (const t of semImagem) { console.log(`FALHOU  ${t.padEnd(8)} não aparece na janela "Escolha o perfil" (falta em PROF_GROUPS)`); falhas.push(t); }

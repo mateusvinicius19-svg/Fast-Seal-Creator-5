@@ -6,6 +6,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.184.0 — Desenho do 3D com as cotas no padrão aprovado (NBR 10126) (07/12/2026)
+- Usuário: "precisamos melhorar as cotas em relação à norma, algo que já tínhamos falado, e replicar no desenho que foi puxado [do 3D]". O botão 🧊 Desenho do 3D ainda saía no modelo antigo (Ø com chamada na secção, chanfros "0,5 x 45°", raios, "… com o eixo"); o padrão aprovado em 19/11 (VEDADOR 46310 / 46707) era feito à mão em cada avulso.
+- Agora o desenho do 3D sai sozinho no padrão: **todos os Ø só no CORTE A-A** (os do lado de trás à esquerda, os da frente à direita, o menor perto da peça, espaço 20 entre cotas; se um lado não cabe, o maior passa para o outro); **SECÇÃO ampliada** só com o contorno, a largura total, a **cota corrida do contorno de fora em cima e do de dentro embaixo** (só degraus e rampas do contorno; chanfro e canal de face ficam fora), a **profundidade dos canais abertos nas faces** e a **"Secção"** — sem Ø, chanfros, raios nem ângulos. Ponta de rampa que encosta em chanfro não leva Ø; as bordas dos canais das faces levam.
+- Conferido com o STL do 46310: cotas corridas 0,8 · 1,5 · 2,2 · 1,5 e 1,5 · 3 · 1,5, canais 0,9 e 1,4, Secção 3,55 e 10 Ø no corte (iguais ao aprovado). Outros 5 STLs avulsos (ANEL TC 29915, PSH 107 E 46356, VEDADOR 46498 / 46399 / 46569): sem erro e nada fora da folha.
+- O "Desenho do programa" não mudou (mesmo SVG da versão anterior em PSH 106, PSR 212, PSA 108 e PSE 127). Teste dos perfis: os 48 perfis geraram o mesmo programa.
+
 ## 5.183.0 — "Desenho do 3D (Inventor)" na tela inicial (07/12/2026)
 - Usuário: "onde ficou o desenho que mando em 3D para fazer o PDF? ... precisa ser na tela inicial, não pode ser dentro de um perfil específico". O botão 🧊 só existia na barra do Gerar programa.
 - Cartão novo na tela inicial: **🧊 Desenho do 3D (Inventor)** — "STL do Inventor → desenho em PDF (ou arraste o .stl para a tela)", ao lado de "Desenho do programa"; também aparece na pesquisa da tela inicial ("3d", "stl", "inventor").

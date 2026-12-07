@@ -1456,7 +1456,7 @@ GEN.pse102r = Object.assign({}, GEN.pse106, { name: "PSE 102 R",
 // mesma gaxeta U do PSE 102 R, mas a parede do degrau é a 45° (em vez de reta) e o calço (peça A) tem a face a 45° que encaixa nela.
 GEN.pse102 = Object.assign({}, GEN.pse102r, { name: "PSE 102",
   main: GEN.pse102r.main.flatMap(f => f[0] === "lr" ? [["lr","Altura do calço = 45° + paralelo (vazio = 45° + paralelo)",""], ["parE","Paralelo do encaixe: reto no Ø do degrau e no interno do calço, comprimento em Z (vazio = metade do 45°)",""]] : [f[0] === "ds" ? ["ds","Ø do degrau do calço (vazio = Ø int. + 1,1 × secção)",""] : f[0] === "matR" ? ["matR","Material do calço (peça A)","POM"] : f]),
-  params: GEN.pse102r.params.filter(f => f[0] !== "cAF" && f[0] !== "cAI").flatMap(f => f[0] === "cA" ? [["cA","Calço (peça A): chanfros 45° do externo (vazio = 0,042 × espessura)",""], ["cAE","Calço (peça A): Ø externo acima do corpo da gaxeta, no Ø (vazio = 0,2)",""]] : [f]),
+  params: GEN.pse102r.params.filter(f => f[0] !== "cAF" && f[0] !== "cAI").flatMap(f => f[0] === "cA" ? [["cA","Calço (peça A): chanfros 45° do externo (vazio = 0,042 × espessura)",""], ["cAE","Calço (peça A): folga para o alojamento no Ø, montado (vazio = 0,2 → Ø ext. do calço = Ø do alojamento − 0,2)",""]] : [f]),
   build(p){ return pse102rPiece(p) === "A" ? fscRingBuild(p, pse102Geom(p), pse102Opts(p).o) : pseFscBuild(p, pse102Geom(p)); },
   check(p){
     if (!(p.dext > p.dint) || !(p.h > 0)) return "ATENÇÃO: diâmetro externo tem que ser maior que o interno e a altura maior que zero.";
@@ -2136,8 +2136,9 @@ function pse102Geom(p){
   const LsI = Math.max(0, opt(p.parE) ?? (opt(p.lr) !== null ? opt(p.lr) - k : xround(k / 2, 2))), Ls = xround(k + LsI, 3), zS = -H + Ls;
   const outer = [...g.outer.slice(0, 3), [zS + f, R(g.extCalc)], [zS - k, R(g.dS)], [-H - 2, R(g.dS)]];
   const f2 = k;
-  // 5.159.0 (usuário 06/12/2026: "deixa ele um pouco acima da gaxeta na parte externa"): Ø externo do calço = corpo da gaxeta + 0,2 (campo cAE)
-  const ringO = xround(g.extCalc + Math.max(0, opt(p.cAE) ?? 0.2), 2);
+  // 5.159.0 (usuário 06/12/2026: "deixa ele um pouco acima da gaxeta na parte externa"). 5.161.0 ("calcular em relação ao alojamento, deixar
+  // 0,2 de folga para o alojamento com a arruela montada"): Ø externo do calço = Ø do alojamento (Ø ext. da peça) − folga (campo cAE, vazio = 0,2)
+  const ringO = xround(Number(p.dext) - Math.max(0, opt(p.cAE) ?? 0.2), 2);
   return Object.assign({}, g, { Ls, LsI, zS, outer, ringO, cone: { f, k, f2 } });
 }
 function pse102Opts(p){ const g = pse102Geom(p); return { g, o: { hdr: "PSE102-A", desc: "PSE 102 - CALCO 45 GRAUS (A)", cF: g.cone.f2, zBI: 0 } }; }

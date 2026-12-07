@@ -6,6 +6,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.158.0 — PSE 102: encaixe do PU sem parede reta, externo inteiro com a T2D2 (06/12/2026)
+- Usuário: "o encaixe no PU não pode ter parede reta, precisa fazer o externo inteiro com a T2D2". O degrau da gaxeta não tem mais a face reta: do Ø externo desce em 45° direto até o Ø do degrau e segue o paralelo até o fim — o externo inteiro é a T2D2 (a face reta a T2D2 não alcança, porque fica para trás).
+- Calço: 0,2 de face na frente, 45° de (largura do degrau − 0,2) e o paralelo (vazio = metade do 45°, o mesmo de antes). Altura do calço = 45° + paralelo, por isso ficou mais alto. Campo "lr" (altura) dá o paralelo pela diferença.
+- Só o PSE 102 mudou (teste de todos os perfis: 45 geram, só o pse102 diferente da main).
+
 ## 5.157.0 — PSH 110 em Viton / NBR corta com a faca T5D5 (04/12/2026)
 - Usuário: "programa 46652, material é Viton, por que o corte foi com T8D8?". No PSH 110 só o PU cortava com a T5D5; NBR e Viton pegavam a T8D8 (lista das arruelas). Agora NBR / Viton cortam com a faca T5D5 (F0,220), como o PU e as gaxetas. Teflon / PEAD / POM seguem com a T8D8. Só o PSH 110 mudou (o PSH 110 30° não).
 - Teste de todos os perfis: 45 geram, nenhum programa mudou (o exemplo do PSH 110 é PU).

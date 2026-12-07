@@ -6,6 +6,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.198.0 — PSA 108 com bedame de 1,5 mm (07/12/2026)
+- Usuário: "preciso fazer um programa para várias peças na PSA 108 com um bedame de 1.5". Bedame de 1,5 fica na mesma T8D8.
+- O campo "Espessura do bedame" do PSA 108 aceita de 0,8 a 1,5 mm (antes 0,8 a 1; acima de 1 dava "AVISE O RESPONSÁVEL"). O passo entre as peças e o corte usam a espessura digitada; a linha da ferramenta mostra NOSEW 1.5.
+- Com o padrão (1 mm) o programa sai igual a antes. Os outros perfis que usam a mesma rotina (PSA 108 SEM PERDA, PSA 108 C, PSA 109/110/111, PSG, Programa Arruela) não mudam.
+
 ## 5.197.2 — TARUGO: não é mais "bucha especial" ao salvar (07/12/2026)
 - Usuário: ao salvar o tarugo aparecia "bucha especial: vai salvar como número 7x10", mas a bucha não era especial.
 - O nome do tarugo já é "TARUGO 7x10" (Ø x altura) e o Simulador lia esse "7x10" como sufixo de bucha digitada à mão. No TARUGO isso não acontece mais: salva como "046863.PIT" (só o número), como os outros perfis com bucha da tabela.

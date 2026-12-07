@@ -6,6 +6,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.168.0 — Perfil novo PSE 104: PSE 102 + O-ring da PSE 103 (06/12/2026)
+- Usuário: "com esses mesmos parâmetros faz a PSE 104, que vai ser o conjunto da PSE 103 e a PSE 102". Perfil novo `pse104` em Pistão (janela "Escolha o perfil" e lista), marcado EM TESTE. Gaxeta do PSE 102 (degrau 45° sem parede reta, externo inteiro com a T2D2, paralelo) com o canal de O-ring do PSE 103 (O-ring no Ø médio, ferramenta de perfil, secção automática ou campo), como o PSE 104 R faz com o PSE 102 R.
+- Calço (peça A) igual ao do PSE 102: 45° + paralelo, Ø externo = alojamento − 0,2, POM padrão. Bucha da gaxeta e do calço na mesma tela; um 💾 Salvar grava a gaxeta e o calço (número + A), programa + desenho, e imprime os 2. Programa `%PSE104` / `%PSE104-A`.
+- Os outros perfis não mudaram (teste de todos os perfis: 47 geram, só o pse104 novo).
+
 ## 5.167.0 — PSA 110: no formulário só o chanfro grande (06/12/2026)
 - Usuário: "os outros chanfros eu não vou editar, apenas o que quero editar é o chanfro maior". O formulário do PSA 110 fica só com o chanfro grande: medida (em Z) e ângulo, logo depois da altura. Saíram os campos do chanfro externo de trás, do chanfro interno e do ângulo do interno de trás — esses saem sempre pela sugestão do PSA 108 (interno de trás a 30°), como já saíam com os campos vazios.
 - Programa e desenho iguais aos da 5.166.0 (os campos tirados já vinham vazios). Teste de todos os perfis: 46 geram, nenhum programa mudou.

@@ -6,6 +6,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.199.0 — Desenho do 3D: canal do lado de dentro cotado como no DXF (07/12/2026)
+- Usuário mandou o DXF do Inventor com o canal cotado "2 · 6 · 5,5" e o Simulador mostrava "2" e "8" (as duas paredes medidas da face), sem a profundidade.
+- Na SECÇÃO do desenho puxado do 3D, canal no lado de dentro (fundo reto entre duas paredes que descem até o Ø interno): posição da 1ª parede a partir da face (2), a LARGURA do canal na mesma linha (6) e a PROFUNDIDADE dentro do canal (5,5).
+- Peças sem esse canal saem iguais; programas e perfis não mudam.
+
 ## 5.198.1 — PSA 108: intervalo (G92) acompanha o bedame (07/12/2026)
 - Usuário: "aumentando o bedame precisa aumentar o intervalo".
 - PSA 108 com bedame diferente de 1 mm: o G92 Z passa a ser bedame + 0,1 (bedame 1,5 → G92 Z1.6; antes ficava Z1.1). Se o "Valor do G92 Z" foi mudado à mão (diferente de 1,1), vale o digitado.

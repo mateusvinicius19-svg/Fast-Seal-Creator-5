@@ -91,6 +91,7 @@ canvas.drag{cursor:grabbing}
 @media (max-width:1000px){.inputs{grid-template-columns:1fr 1fr}.tgrid{grid-template-columns:1fr 1fr}}
 .gen{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:10px;background:#fcfcfd}
 .gen>summary{font-weight:700;cursor:pointer;text-transform:uppercase;font-size:13px;letter-spacing:.3px}
+#genBox.modo3d .genhead,#genBox.modo3d #genMain,#genBox.modo3d details.params,#genBox.modo3d #btnSave,#genBox.modo3d #btnPreview,#genBox.modo3d #btnSaveDes,#genBox.modo3d #btnPrint110,#genBox.modo3d #btnDraw,#genBox.modo3d #btnCopy,#genBox.modo3d #btnCopyMcs,#genBox.modo3d #btnAlt{display:none!important}   /* 5.190.0: tela da peça do 3D */
 .gen>summary .note{text-transform:none;font-weight:400;letter-spacing:0}
 .genhead{margin:8px 0}
 .genhead select{width:100%;border:1px solid var(--line);border-radius:8px;padding:7px 8px;font:600 13px "Segoe UI",Arial;background:#fff}
@@ -344,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.189.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.190.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -973,7 +974,7 @@ document.addEventListener("keydown", e => {
 
 function readFile(f){
   const fr = new FileReader();
-  fr.onload = () => { load(fr.result, f.name); state.progExt = true; };
+  fr.onload = () => { peca3DSair(); load(fr.result, f.name); state.progExt = true; };
   fr.readAsText(f, "windows-1252");
 }
 $("file").onchange = e => { if (e.target.files[0]) readFile(e.target.files[0]); e.target.value = ""; };
@@ -2702,6 +2703,7 @@ function dwgMatClear(){
   try { saveForm(); } catch(e){}
 }
 function buildForm(){
+  peca3DSair();   // 5.190.0
   dwgMatClear();   // v5.61.1: perfil novo → material do desenho volta a seguir o perfil
   state.alterNum = "";   // trocou de perfil: sai do modo "Alterar programa"
   state.tolVals = null;  // v5.20.0 (usuário): item novo → tolerâncias do desenho voltam ao padrão
@@ -3064,6 +3066,7 @@ function toAbsolute(lines){
   return out;
 }
 function generate(fromInput){
+  if (state.peca3D) return;   // 5.190.0: tela da peça do 3D — quem gera é peca3DGerar
   try { state.lastWarn = ""; const r = generateCore(fromInput); if (state.lastWarn) warnShow(state.lastWarn); else errHide(); return r; } catch(e){ errShow("Erro ao gerar o programa", e); }
 }
 function generateCore(fromInput){
@@ -5070,6 +5073,8 @@ function stepsRender(){
   b.innerHTML = STEPS.map(([k, t], i) => `<button type="button" class="step${ok[k] ? " done" : ""}${cur && cur[0] === k ? " cur" : ""}" data-step="${k}"><i>${ok[k] ? "&#x2713;" : i + 1}</i>${t}</button>`).join('<span class="stepline"></span>');
   b.querySelectorAll("[data-step]").forEach(x => x.onclick = () => {
     const k = x.dataset.step;
+    if (state.peca3D && ["medidas", "desenho", "salvar"].includes(k)){   // 5.190.0: tela da peça do 3D
+      const e = k === "medidas" ? document.querySelector("[data-g3=mat]") : $(k === "desenho" ? "peca3DVer" : "peca3DSalvar"); if (e){ if (k === "medidas"){ e.scrollIntoView({ block: "center" }); e.focus(); } else e.click(); } return; }
     if (k === "perfil") openProfPicker();
     else if (k === "medidas"){ const i = document.querySelector("#genMain input"); if (i){ i.scrollIntoView({ block: "center" }); i.focus(); } }
     else if (k === "sim"){ const s = document.querySelector(".stage"); if (s) s.scrollIntoView({ block: "center" }); state.stepDone.sim = true; stepsRender(); }
@@ -8748,7 +8753,7 @@ async function rev3DOpen(file){
     if (!/\.(stl|dxf)$/i.test(name)) throw new Error(`"${name}" não é STL nem DXF. No Inventor: botão direito no esboço do Revolve → Exportar esboço como → DXF (medidas exatas), ou Arquivo → Exportar → Formato CAD → STL (mm, resolução Alta). O .ipt não abre fora do Inventor.`);
     const { poly, L } = /\.dxf$/i.test(name) ? dxfProfile(await file.text()) : rev3DSection(stlParse(await file.arrayBuffer()));
     state.genParams = rev3DParams(name, poly, L);
-    errHide(); openPreview();
+    errHide(); state.gerar3D = null; peca3DEntrar(); openPreview();
     $("genMsg").textContent = `Desenho do 3D: ${name} · ${state.genParams.customNotes}. Confira as cotas; "Imprimir / PDF" salva o PDF.`; $("genMsg").style.color = "";
   } catch(e){ errShow("Erro ao ler o 3D", e); }
 }
@@ -9244,7 +9249,7 @@ function form3D(salvar){
       <div data-f="progBox" style="display:${state.gerar3D && state.gerar3D.on ? "grid" : "none"};gap:9px;padding:8px;border:1px dashed var(--line);border-radius:8px">
         <label style="display:grid;gap:3px;font:600 12px Segoe UI,Arial">Frente da usinagem (Z0)<select data-f="frente" style="font:14px Segoe UI,Arial;padding:6px 8px;border:1px solid var(--line);border-radius:6px">
           <option value="D">Face da DIREITA do desenho</option><option value="E"${state.gerar3D && state.gerar3D.frente === "E" ? " selected" : ""}>Face da ESQUERDA do desenho</option></select></label>
-        ${campo("bucha", "Bucha (Ø int x Ø ext)", "", "vazio = automática pelo material (ex.: 40 x 94)")}
+        ${campo("bucha", "Bucha (Ø int x Ø ext)", (state.gerar3D && state.gerar3D.buchaTxt) || "", "vazio = automática pelo material (ex.: 40 x 94)")}
         <div class="note">Programa de 1 operação gerado do desenho: face, externo, interno, bedame nas paredes de trás e corte. Abre no simulador — CONFIRA antes de rodar.</div>
       </div>` : ""}
       <div class="note" id="form3DMsg" style="color:#b2221f"></div>
@@ -9268,11 +9273,94 @@ function form3D(salvar){
         const on = g("gerar").checked, bu = g("bucha").value.trim().replace(/,/g, ".").match(/^(\d+(?:\.\d+)?)\s*[xX×*\/]\s*(\d+(?:\.\d+)?)$/);
         if (on && g("bucha").value.trim() && !bu){ msg.textContent = "Bucha: escreva Ø int x Ø ext (ex.: 40 x 94) ou deixe vazio."; g("bucha").focus(); return; }
         if (on && !p.mat){ msg.textContent = "Para gerar o programa, escreva o material."; g("mat").focus(); return; }
-        state.gerar3D = { on, frente: g("frente").value, bucha: bu ? [+bu[1], +bu[2]] : null };
+        state.gerar3D = { on, frente: g("frente").value, bucha: bu ? [+bu[1], +bu[2]] : null, buchaTxt: g("bucha").value.trim() };
       } else state.gerar3D = Object.assign({}, state.gerar3D, { on: false });
       try { saveForm(); } catch(e){} try { rerenderDrawing(); } catch(e){}
       fim(true); };
   });
+}
+// 5.190.0 (usuário 07/12/2026: "a tela que aparece no programa é de um outro perfil, precisamos criar uma tela para esses casos" +
+// "preciso visualizar o programa antes de salvar igual o resto dos outros perfis"): TELA DA PEÇA DO 3D / DXF no painel "Gerar
+// programa". Abriu um STL/DXF no 🧊 → o painel troca o formulário do perfil por esta tela (perfil da peça, medidas, material,
+// frente Z0, bucha) e o programa é gerado na hora e aparece no simulador (mudou um campo = gera de novo), como nos perfis. Salvar =
+// a janela de dados do desenho com "Gerar o programa também" marcado (programa + MCS 500 + PDF + ARGUS). Escolher um perfil sai.
+function peca3DThumb(p, frente){
+  const pts = p.customProfile.map(([z, r]) => [-z, r]), a0 = Math.min(...pts.map(q => q[0])), a1 = Math.max(...pts.map(q => q[0]));
+  const r0 = Math.min(...pts.map(q => q[1])), r1 = Math.max(...pts.map(q => q[1])), W = 150, Hh = 96, m = 12;
+  const s = Math.min((W - 2 * m) / Math.max(1e-6, a1 - a0), (Hh - 2 * m) / Math.max(1e-6, r1 - r0));
+  const ox = (W - s * (a1 - a0)) / 2, oy = (Hh - s * (r1 - r0)) / 2, X = a => (ox + (a - a0) * s).toFixed(1), Y = r => (Hh - oy - (r - r0) * s).toFixed(1);
+  const xf = frente === "E" ? X(a0) : X(a1);
+  return `<svg data-peca3d width="${W}" height="${Hh}" viewBox="0 0 ${W} ${Hh}" style="background:#f7f8fa;border:1px solid var(--line);border-radius:6px;flex:none">
+    <polygon points="${pts.map(([a, r]) => X(a) + "," + Y(r)).join(" ")}" fill="#c9d6e6" stroke="#1f3b5c" stroke-width="1.2"/>
+    <line x1="${xf}" y1="3" x2="${xf}" y2="${Hh - 3}" stroke="#b2221f" stroke-width="1.5" stroke-dasharray="4 2"/>
+    <text x="${+xf + (frente === "E" ? 3 : -3)}" y="11" font-size="10" font-weight="700" fill="#b2221f" text-anchor="${frente === "E" ? "start" : "end"}" font-family="Segoe UI,Arial">Z0</text></svg>`;
+}
+function peca3DEntrar(){
+  const p = state.genParams; if (!p || !p.from3D || p.fromProg) return;
+  state.peca3D = { p, frente: (state.gerar3D || {}).frente || "D", bucha: "" };
+  let box = $("peca3DBox");
+  if (!box){ box = document.createElement("div"); box.id = "peca3DBox"; $("genBox").querySelector(".genbar").before(box); }
+  $("genBox").classList.add("modo3d"); $("genBox").open = true; try { homeHide(); } catch(e){}
+  peca3DTela(); peca3DGerar();
+}
+function peca3DSair(){
+  if (!state.peca3D) return;
+  state.peca3D = null; $("genBox").classList.remove("modo3d");
+  const b = $("peca3DBox"); if (b) b.remove();
+}
+function peca3DTela(){
+  const s = state.peca3D, p = s.p, box = $("peca3DBox"), f = v => fv3(v);
+  const matDes = (document.querySelector("#dwgFields [data-d=mat]") || {}).value || "";
+  box.innerHTML = `<div style="display:flex;gap:10px;align-items:center;margin:6px 0 8px">${peca3DThumb(p, s.frente)}
+      <div style="min-width:0"><b style="font:700 14px Segoe UI,Arial">&#x1F9CA; Peça do 3D / DXF</b><br>
+      <span class="note" style="word-break:break-all">${esc(p.from3D)}</span><br>
+      <span style="font:600 13px Segoe UI,Arial">Ø${f(p.dint)} x Ø${f(p.dext)} x ${f(p.h)}</span></div></div>
+    <div class="fields" style="grid-template-columns:1fr">
+      <label>Material<input data-g3="mat" type="text" value="${esc(p.mat || matDes)}" placeholder="ex.: PU 95 SHORE, NBR 70, PTFE + BR"></label>
+      <label>Frente da usinagem (Z0)<select data-g3="frente"><option value="D">Face da DIREITA do desenho</option><option value="E"${s.frente === "E" ? " selected" : ""}>Face da ESQUERDA do desenho</option></select></label>
+      <label>Bucha (Ø int x Ø ext, vazio = automática)<input data-g3="bucha" type="text" value="${esc(s.bucha)}" placeholder="ex.: 40 x 94"></label>
+    </div>
+    <div id="peca3DInfo" class="note" style="margin-top:6px"></div>
+    <div class="genbar">
+      <button class="btn primary" type="button" id="peca3DSalvar" title="Abre a janela de dados (família, programa, cód. interno, material, desenhado) e salva o programa (.PIT + MCS 500), o desenho em PDF e o ARGUS">&#x1F4BE; Salvar programa + desenho</button>
+      <button class="btn" type="button" id="peca3DVer" title="Ver o desenho da peça (cotas) antes de salvar — não salva nada">&#x1F441; Ver desenho</button>
+      <button class="btn" type="button" id="peca3DSai" title="Voltar ao formulário dos perfis">&#x2B05; Voltar aos perfis</button>
+    </div>`;
+  let tm; box.querySelectorAll("[data-g3]").forEach(el => el.addEventListener(el.tagName === "SELECT" ? "change" : "input", () => { clearTimeout(tm); tm = setTimeout(peca3DGerar, 300); }));
+  $("peca3DSalvar").onclick = async () => {
+    if (!peca3DGerar()) return;
+    state.genParams = s.p; state.gerar3D = { on: true, frente: s.frente, bucha: s.buchaV, buchaTxt: s.bucha };
+    await save3DDrawing(false);
+  };
+  $("peca3DVer").onclick = () => { state.genParams = s.p; openPreview(); };
+  $("peca3DSai").onclick = () => { peca3DSair(); buildForm(); };
+}
+// gera o programa com o que está na tela e mostra no simulador (não salva nada)
+function peca3DGerar(){
+  const s = state.peca3D; if (!s) return false;
+  const box = $("peca3DBox"), g = k => box.querySelector(`[data-g3="${k}"]`), info = $("peca3DInfo"), p = s.p;
+  const mat = g("mat").value.trim().toUpperCase(); s.frente = g("frente").value; s.bucha = g("bucha").value.trim();
+  { const t = box.querySelector("svg[data-peca3d]"); if (t) t.outerHTML = peca3DThumb(p, s.frente); }
+  p.mat = mat; for (const el of [document.querySelector("#dwgFields [data-d=mat]"), document.querySelector("#pvSide [data-dd=mat]")]) if (el) el.value = mat;
+  const bu = s.bucha.replace(/,/g, ".").match(/^(\d+(?:\.\d+)?)\s*[xX×*\/]\s*(\d+(?:\.\d+)?)$/);
+  const erro = t => { info.innerHTML = `<span style="color:#b2221f;font-weight:600">${esc(t)}</span>`; $("genMsg").textContent = t; $("genMsg").style.color = "#b2221f";
+    s.r = null; load("", "Peça do 3D — programa não gerado"); return false; };   // o simulador não fica com o programa de outro perfil
+  if (!mat) return erro("Escreva o material para gerar o programa.");
+  if (s.bucha && !bu) return erro("Bucha: escreva Ø int x Ø ext (ex.: 40 x 94) ou deixe vazio.");
+  s.buchaV = bu ? [+bu[1], +bu[2]] : null;
+  let r; try { r = prog3DBuild(p, { mat, frente: s.frente, bucha: s.buchaV }); } catch(e){ return erro("Programa NÃO gerado: " + e.message); }
+  s.r = r;
+  load(prog3DTexto(r), "Peça do 3D — " + p.from3D);
+  info.innerHTML = `Bucha <b>${fv3(r.tube[0])} x ${fv3(r.tube[1])}</b>${s.buchaV ? "" : " (automática)"} · ferramentas <b>${esc([r.ferr.ext, r.ferr.int, r.ferr.cut].filter(Boolean).join(" / "))}</b>` +
+    (r.avisos.length ? `<div style="margin-top:4px;color:#b2221f;font-weight:600">ATENÇÃO:<br>• ${r.avisos.map(esc).join("<br>• ")}</div>` : "") +
+    `<div style="margin-top:4px">O programa está no simulador (ainda não salvo): confira antes de salvar.</div>`;
+  $("genMsg").textContent = "Peça do 3D: programa gerado (ainda não salvo)."; $("genMsg").style.color = "";
+  return true;
+}
+// texto do programa com os avisos como ";ATENCAO:" (o mesmo no simulador e no arquivo salvo)
+function prog3DTexto(r){
+  const ascii = t => t.replace(/°/g, " GRAUS").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\x20-\x7e]/g, "-").toUpperCase();
+  return r.text.replace(/\nG90 \n/, "\n" + r.avisos.map(a => ";ATENCAO: " + ascii(a)).join("\n") + (r.avisos.length ? "\n" : "") + "G90 \n");
 }
 async function save3DDrawing(fromPrint){
   const p = state.genParams; if (!p || !(p.from3D || p.fromProg)) return false;
@@ -9299,8 +9387,7 @@ async function save3DDrawing(fromPrint){
     if (so3D && !fromPrint && state.gerar3D && state.gerar3D.on){
       let r; try { r = prog3DBuild(p, { mat: p.mat, frente: state.gerar3D.frente, bucha: state.gerar3D.bucha }); }
       catch(e){ alert("Programa NÃO gerado: " + e.message + "\n\nO desenho pode ser salvo sem programa (desmarque a opção)."); return false; }
-      const ascii = t => t.replace(/°/g, " GRAUS").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\x20-\x7e]/g, "-").toUpperCase();
-      const txt = r.text.replace(/\nG90 \n/, "\n" + r.avisos.map(a => ";ATENCAO: " + ascii(a)).join("\n") + (r.avisos.length ? "\n" : "") + "G90 \n");
+      const txt = prog3DTexto(r);
       const dir = (await progDir(false, true)) || (await progDir(false, false)); if (!dir) return false;
       if (!num){ num = String(await nextFreeProg(dir) || "").replace(/^0+(?=\d)/, ""); const a = document.querySelector("#dwgFields input[data-d=prog]"), b2 = document.querySelector("#pvSide [data-dd=prog]"); if (a) a.value = num; if (b2) b2.value = num; rerenderDrawing(); }
       const base = num.padStart(6, "0"); pitName = base + ".PIT"; const mcsName = num + ".txt";

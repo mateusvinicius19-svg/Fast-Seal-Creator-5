@@ -2618,7 +2618,7 @@ function dpFormSync(){
   const box = $("genMain"); if (!box) return;
   const tp = document.querySelector("#genBox [data-k=tipoP]"), dhr = $("genType").value === "dhr", on = dhr || ($("genType").value === "iso" && tp && tp.value === "dp");
   { const b = $("btnSaveDes"); if (b) b.style.display = on || DESENHO_TYPES.includes($("genType").value) ? "" : "none"; }   // 5.104.0 (usuário 27/11/2026): em todos os perfis com desenho
-  { const b = $("btnPrint110"), t = $("genType").value; if (b){ b.style.display = t === "psh110" || is138(t) ? "" : "none"; b.innerHTML = is138(t) ? "&#x1F5A8; Imprimir os 2" : "&#x1F5A8; Imprimir os 3"; b.title = is138(t) ? "PSE / PSH 138: imprime os 2 desenhos (anel de teflon e anel de borracha A) com as medidas da tela" : "PSH 110: imprime os 3 desenhos do conjunto (intermediária, base A e tampa B) com as medidas da tela"; } }   // 5.128.4: PSE 138 também   // 5.99.16   // 5.99.8: "Salvar só o desenho" no PSE 108 (5.99.9: e no PSG 101; 5.99.13: e no PSA 108)
+  { const b = $("btnPrint110"), t = $("genType").value; if (b){ b.style.display = t === "psh110" || is138(t) || t === "pse102" ? "" : "none"; b.innerHTML = is138(t) || t === "pse102" ? "&#x1F5A8; Imprimir os 2" : "&#x1F5A8; Imprimir os 3"; b.title = t === "pse102" ? "PSE 102: imprime os 2 desenhos (gaxeta e calço A) com as medidas da tela" : is138(t) ? "PSE / PSH 138: imprime os 2 desenhos (anel de teflon e anel de borracha A) com as medidas da tela" : "PSH 110: imprime os 3 desenhos do conjunto (intermediária, base A e tampa B) com as medidas da tela"; } }   // 5.128.4: PSE 138 também   // 5.99.16   // 5.99.8: "Salvar só o desenho" no PSE 108 (5.99.9: e no PSG 101; 5.99.13: e no PSA 108)
   const lab = k => { const e = box.querySelector(`[data-k="${k}"]`); return e ? e.closest("label") : null; };
   let sec = box.querySelector("[data-k=sec][data-dpsec]");   // só o campo criado aqui (lip, dpr, pso têm secção própria)
   const di = box.querySelector("[data-k=dint]"), de = box.querySelector("[data-k=dext]"), hh = box.querySelector("[data-k=h]");
@@ -5306,7 +5306,9 @@ async function saveProgram0(auto){
 }
 // 5.112.7 (usuário 30/11/2026, 046587: "por que não salvou o B?"): com BASE (A) ou TAMPA (B) escolhida, o 💾 Salvar grava SÓ essa peça
 // (sugere o número da intermediária salva + A/B) — para refazer a peça que faltou sem regravar o conjunto
-$("btnSave").onclick = () => is138($("genType").value) && state.genParams && is138(state.genParams.tipoGen) && pse102rPiece(state.genParams) === "U" ? save138Conjunto() : $("genType").value === "psh110" && state.genParams && state.genParams.tipoGen === "psh110" && psh110Piece(state.genParams) === "M" ? save110Conjunto() : saveProgram(false);
+// 5.164.0 (usuário 06/12/2026: "não é melhor colocar igual a PSH 110"): PSE 102 também salva gaxeta + calço (número + A) num clique
+const conj2 = t => is138(t) || t === "pse102";
+$("btnSave").onclick = () => conj2($("genType").value) && state.genParams && conj2(state.genParams.tipoGen) && pse102rPiece(state.genParams) === "U" ? save138Conjunto() : $("genType").value === "psh110" && state.genParams && state.genParams.tipoGen === "psh110" && psh110Piece(state.genParams) === "M" ? save110Conjunto() : saveProgram(false);
 // 5.99.16 (usuário 25/11/2026): PSH 110 = sempre as 3 peças. Um 💾 Salvar grava a intermediária (número normal, pergunta número,
 // Cód. interno e "Quem desenhou?"), a base (número + A) e a tampa (número + B), programa + desenho de cada uma na mesma pasta;
 // pedido ARGUS só da intermediária (o item do conjunto). No fim imprime os 3 desenhos. 🖨 Imprimir os 3 reimprime depois.
@@ -5358,7 +5360,8 @@ async function save138Conjunto(){
     gps.A = gen110("A");
     let ok = await saveProgram(false);
     if (!ok && !/já existe/.test($("genMsg").textContent)) ok = await saveProgram(false);   // W: lento — tenta mais uma vez
-    res.push(ok ? $("genMsg").textContent : `anel de borracha ${num}A ${$("genMsg").textContent} → escolha "${PSE138_PECAS.A}" em Peça do conjunto e clique em 💾 Salvar para gravar só ele`);
+    const c102 = gps.U && gps.U.tipoGen === "pse102";
+    res.push(ok ? $("genMsg").textContent : `${c102 ? "calço" : "anel de borracha"} ${num}A ${$("genMsg").textContent} → escolha "${(c102 ? PSE102R_PECAS : PSE138_PECAS).A}" em Peça do conjunto e clique em 💾 Salvar para gravar só ele`);
     if (!ok) num = null;
   } finally {
     state.save110 = null;
@@ -5380,8 +5383,8 @@ function printDrawings(svgs){
   pvLayout(); setTimeout(() => { updatePrintCss(); window.print(); }, 400);
 }
 $("btnPrint110").onclick = () => {
-  if (is138($("genType").value)){   // 5.128.4: PSE 138 — anel de teflon (número) e anel de borracha (número + A)
-    const fp = document.querySelector("#dwgFields input[data-d=prog]"), v = prompt("Número do programa do anel de teflon (anel de borracha = número + A):", String(fp && fp.value || "").replace(/A$/i, ""));
+  if (conj2($("genType").value)){   // 5.128.4: PSE 138 — anel de teflon (número) e anel de borracha (número + A) · 5.164.0: PSE 102 — gaxeta e calço (A)
+    const fp = document.querySelector("#dwgFields input[data-d=prog]"), v = prompt($("genType").value === "pse102" ? "Número do programa da gaxeta (calço = número + A):" : "Número do programa do anel de teflon (anel de borracha = número + A):", String(fp && fp.value || "").replace(/A$/i, ""));
     if (v === null) return; const num = v.trim().replace(/^(d+)/, d => d.padStart(6, "0")), k0 = (document.querySelector("#genBox [data-k=peca]") || {}).value || "U";
     const gps = { U: gen110("U"), A: gen110("A") }; gen110(k0); return print138(gps, num); }
   const fp = document.querySelector("#dwgFields input[data-d=prog]"), cur = String(fp && fp.value || "").replace(/[AB]$/i, "");

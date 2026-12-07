@@ -344,7 +344,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.183.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.184.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -8441,6 +8441,13 @@ function rev3DViews(M){
     const tL = () => p.tolFrom ? tolMk(f(L), p.thS, p.thI) : f(L);
     const tS = () => tolMk("Secção " + f(rmax - rmin), p.tolSec ? p.tolSec[0] : "", p.tolSec ? p.tolSec[1] : "");
     const F = rev3DFeatures(poly), Hh = rmax - rmin;
+    // 5.184.0 (usuário 07/12/2026: "melhorar as cotas em relação à norma, algo que já tínhamos falado, e replicar no desenho puxado
+    // do 3D"): o desenho do 3D segue o padrão aprovado em 19/11 (VEDADOR 46310 / 46707, NBR 10126): TODOS os Ø só no CORTE A-A
+    // (os do lado de trás à esquerda, os da frente à direita, o menor perto da peça); SECÇÃO ampliada só com o contorno, a largura,
+    // as alturas em cota corrida (detalhes de fora em cima, de dentro embaixo) e a "Secção" — sem Ø, chanfros, raios nem ângulos.
+    // O desenho do programa (p.tolFrom) não muda.
+    const D3 = !!p.from3D && p.tolFrom === undefined && !p.fromProg;
+    const faceGr = [];   // 5.184.0: canais abertos nas faces (Ø das bordas vão para o corte; profundidade na secção)
     let g = "";
     const arr = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="d" marker-start="url(#a)" marker-end="url(#a)"/>`;
     const ext = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="e"/>`;
@@ -8474,6 +8481,7 @@ function rev3DViews(M){
         else if (Math.abs(ra - r) < 1e-6 && Math.abs(rb - r) < 1e-6 && sa <= rmin + ch && sb <= rmin + ch && r > rmin + 1e-3) grooves.push({ r, ref: rmin, a0: Math.min(e.p[0], e.q[0]), a1: Math.max(e.p[0], e.q[0]) }); }); }
     const placed = { L: [], R: [] }, skipped = [];
     for (const o of levels){
+      if (D3) break;   // 5.184.0: desenho do 3D — os Ø vão todos para o corte A-A
       if (p.tolFrom !== undefined && (Math.abs(o.r - rmax) < 1e-6 || Math.abs(o.r - rmin) < 1e-6)) continue;
       if (grooves.some(gv => Math.abs(gv.r - o.r) < 1e-6)) continue;   // fundo do canal: vai a profundidade
       if ((p.corteD || []).some(r => Math.abs(r - o.r) < 1e-6)) continue;   // este Ø vai no corte A-A   // desenho do programa: Ø ext. e int. só no corte A-A (com tolerância)
@@ -8483,7 +8491,7 @@ function rev3DViews(M){
       const xEdge = side === "L" ? X(o.a) : X(o.b), xTxt = side === "L" ? (PT ? 40 : bx0 - 110) : (PT ? 760 : bx1 + 110);
       g += `<line x1="${xEdge}" y1="${y}" x2="${xTxt}" y2="${y}" class="e" marker-start="url(#a)"/><text x="${xTxt}" y="${y - 4}" class="t" text-anchor="${side === "L" ? "start" : "end"}">${tD(o.r)}</text>`;
     }
-    if (p.tolFrom !== undefined){ const xs = X(L) + 34;   // desenho do programa: cota da secção (Ø ext − Ø int)/2, como nos perfis padrão
+    if (p.tolFrom !== undefined || D3){ const xs = X(L) + 34;   // desenho do programa: cota da secção (Ø ext − Ø int)/2, como nos perfis padrão
       g += ext(X(Math.max(...poly.filter(q => Math.abs(q[1] - rmax) < 1e-6).map(q => q[0]))) + 4, yT, xs + 6, yT) + ext(X(Math.max(...poly.filter(q => Math.abs(q[1] - rmin) < 1e-6).map(q => q[0]))) + 4, yB, xs + 6, yB) + dimV(xs, yT, yB, tS()); }
     grooves.forEach(gv => { const xa = X(gv.a0), xb = X(gv.a1), xm = xb - Math.min(5, (xb - xa) / 4), y1 = Y(gv.ref), y2 = Y(gv.r), d = Math.abs(gv.ref - gv.r);
       g += `<line x1="${xa - 4}" y1="${y1}" x2="${xb + 4}" y2="${y1}" class="e"/>` + arr(xm, y1, xm, y2);
@@ -8492,10 +8500,37 @@ function rev3DViews(M){
     const az = new Set([0, L].map(v => v.toFixed(3))), azT = new Set([0, L].map(v => v.toFixed(3)));
     // desenho do programa (usuário 16/11/2026): detalhe da metade de FORA da secção (canal no externo…) cotado EM CIMA, a partir
     // do Ø externo; da metade de dentro (rebaixo…) embaixo. Desenho do 3D: tudo embaixo, como antes.
-    const top = rr => p.tolFrom !== undefined && rr >= (rmin + rmax) / 2, put = (a, rr) => (top(rr) ? azT : az).add(a.toFixed(3));
+    const top = rr => (p.tolFrom !== undefined || D3) && rr >= (rmin + rmax) / 2, put = (a, rr) => (top(rr) ? azT : az).add(a.toFixed(3));
+    if (D3){   // 5.184.0: contorno de fora (maior raio em cada Z) em cima, contorno de dentro (menor raio) embaixo, como no 46310 aprovado
+      const nP = poly.length, cruz = z => { const v = []; for (let i = 0; i < nP; i++){ const A = poly[i], B = poly[(i + 1) % nP], a0 = Math.min(A[0], B[0]), a1 = Math.max(A[0], B[0]);
+          if (z < a0 - 1e-6 || z > a1 + 1e-6) continue; if (Math.abs(B[0] - A[0]) < 1e-9) v.push(A[1], B[1]); else v.push(A[1] + (B[1] - A[1]) * (z - A[0]) / (B[0] - A[0])); } return v; };
+      const rTop = z => Math.max(...cruz(z)), rBot = z => Math.min(...cruz(z)), eps = 1e-3;
+      const naCham = q => F.cham.some(c => [c.e.p, c.e.q].some(w => Math.abs(w[0] - q[0]) < eps && Math.abs(w[1] - q[1]) < eps));
+      F.E.filter(e => e.ver && e.len > 1e-3).forEach(e => { const z = e.p[0], hi = Math.max(e.p[1], e.q[1]), lo = Math.min(e.p[1], e.q[1]);
+        if (Math.abs(hi - rTop(z)) < eps) azT.add(z.toFixed(3)); else if (Math.abs(lo - rBot(z)) < eps) az.add(z.toFixed(3)); });
+      F.ramps.forEach(({ e }) => { const zm = (e.p[0] + e.q[0]) / 2, rm = (e.p[1] + e.q[1]) / 2, alvo = Math.abs(rm - rTop(zm)) < eps ? azT : Math.abs(rm - rBot(zm)) < eps ? az : null;
+        if (alvo) [e.p, e.q].forEach(q => { if (!naCham(q)) alvo.add(q[0].toFixed(3)); }); });
+      // canal aberto na face (46310: 0,9 na de trás, 1,4 na da frente): a linha logo dentro da face corta a peça 4 vezes; o fundo é
+      // o ponto mais fundo do contorno entre as duas bordas
+      for (const [zf, sg] of [[0, 1], [L, -1]]){
+        // vértices da face (na ordem do raio); entre dois vizinhos sem material logo dentro da face = boca de um canal
+        const fi = poly.map((q, i) => i).filter(i => Math.abs(poly[i][0] - zf) < 1e-6).sort((i, j) => poly[i][1] - poly[j][1]);
+        const dz = sg * Math.min(0.02, L / 50), dentroMat = r => cruz(zf + dz).filter(x => x < r).length % 2 === 1;
+        for (let k = 0; k + 1 < fi.length; k++){ const i0 = fi[k], i1 = fi[k + 1], r0 = poly[i0][1], r1 = poly[i1][1];
+          if (r1 - r0 < 1e-3 || dentroMat((r0 + r1) / 2)) continue;
+          // contorno do canal = o caminho mais curto entre as duas bordas
+          const passo = d => { const L1 = []; for (let i = i0; i !== i1; i = (i + d + nP) % nP) L1.push(poly[i]); L1.push(poly[i1]); return L1; };
+          const c1 = passo(1), c2 = passo(-1), cam = c1.length <= c2.length ? c1 : c2;
+          const fundo = sg > 0 ? Math.max(...cam.map(q => q[0])) : L - Math.min(...cam.map(q => q[0]));
+          if (fundo > 1e-3 && fundo < L - 1e-3) faceGr.push({ zf, sg, r0, r1, fundo }); } }
+      faceGr.forEach(c => { const y = Y((c.r0 + c.r1) / 2), xf = X(c.zf), xd = X(c.zf + c.sg * c.fundo);
+        g += arr(Math.min(xf, xd), y, Math.max(xf, xd), y) + ext(xf - c.sg * 40, y, xf, y)
+          + `<text x="${xf - c.sg * 8}" y="${y - 4}" class="t" text-anchor="${c.sg > 0 ? "end" : "start"}">${f(c.fundo)}</text>`; });
+    } else {
     F.E.filter(e => e.ver && e.len > 1e-3).forEach(e => put(e.p[0], (e.p[1] + e.q[1]) / 2));
     F.ramps.forEach(({ e }) => { const rr = (e.p[1] + e.q[1]) / 2; put(e.p[0], rr); put(e.q[0], rr); });
     F.arcs.forEach(c => { if (c.R > 2.5){ put(c.c[0], c.c[1]); } });
+    }
     const topTxt = [];   // textos da cota de cima: as chamadas desviam deles
     { const zt = [...azT].map(Number).sort((x, y) => x - y).filter((v, i, a) => !i || v - a[i - 1] > 1e-3);
       if (zt.length > 2){ const yd = yT - 20;
@@ -8515,13 +8550,14 @@ function rev3DViews(M){
     let ci = 0;
     const cxS = X(L / 2), cyS = (yT + yB) / 2, used = [];
     if (p.tolFrom !== undefined) for (let y = yT - 6; y <= yB + 6; y += 6) used.push([X(L) + 34, y]);   // chamadas desviam da cota da secção
+    if (D3) chG.clear();   // 5.184.0: sem chanfros, ângulos e raios (padrão aprovado)
     topTxt.forEach(t => used.push(t));
     const spot = (mx, my, dx, dy) => { let tx = mx + dx, ty = my + dy; for (let k = 0; k < 12 && used.some(([ux, uy]) => Math.abs(ux - tx) < 90 && Math.abs(uy - ty) < 13); k++) ty += dy < 0 ? -13 : 13; used.push([tx, ty]); return [tx, ty]; };
     chG.forEach((list, k) => { const c = list[0].e, mx = X((c.p[0] + c.q[0]) / 2), my = Y((c.p[1] + c.q[1]) / 2);
       const [tx, ty] = spot(mx, my, mx >= cxS ? 34 : -34, my <= cyS ? -22 : 22);
       g += call(mx, my, tx, ty, k + (list.length > 1 ? ` (${list.length}x)` : "")); ci++; });
-    F.ramps.forEach(({ e, deg }) => { const mx = X((e.p[0] + e.q[0]) / 2), my = Y((e.p[1] + e.q[1]) / 2), [tx, ty] = spot(mx, my, mx >= cxS ? 30 : -30, my <= cyS ? -18 : 18); g += call(mx, my, tx, ty, `${fmtN(deg, Math.abs(deg - Math.round(deg)) < 0.05 ? 0 : 1)}° com o eixo`); });
-    F.arcs.forEach(c => { const mx = X(c.mid[0]), my = Y(c.mid[1]), [tx, ty] = spot(mx, my, mx >= cxS ? 30 : -30, my <= cyS ? -18 : 18); g += call(mx, my, tx, ty, `R${f(Math.round(c.R * 100) / 100)}`); });
+    if (!D3) F.ramps.forEach(({ e, deg }) => { const mx = X((e.p[0] + e.q[0]) / 2), my = Y((e.p[1] + e.q[1]) / 2), [tx, ty] = spot(mx, my, mx >= cxS ? 30 : -30, my <= cyS ? -18 : 18); g += call(mx, my, tx, ty, `${fmtN(deg, Math.abs(deg - Math.round(deg)) < 0.05 ? 0 : 1)}° com o eixo`); });
+    if (!D3) F.arcs.forEach(c => { const mx = X(c.mid[0]), my = Y(c.mid[1]), [tx, ty] = spot(mx, my, mx >= cxS ? 30 : -30, my <= cyS ? -18 : 18); g += call(mx, my, tx, ty, `R${f(Math.round(c.R * 100) / 100)}`); });
     g += `<text x="${X(L / 2)}" y="${yB + 74}" class="vt" text-anchor="middle">SECÇÃO (ampliada)</text>`;
     // ---------- VISTA FRONTAL + CORTE A-A (mesma escala) ----------
     { const sc = (PT ? 300 : 250) / (2 * rmax), cx = PT ? 210 : 175, cy = PT ? 238 : 270, ox2 = PT ? 540 : 410;
@@ -8540,6 +8576,24 @@ function rev3DViews(M){
       g += half(1) + (rmin > 1e-6 ? half(-1) : "") + `<line x1="${X2(-10 / sc2)}" y1="${cy}" x2="${X2(L + 10 / sc2)}" y2="${cy}" class="ax"/>`;
       // Ø no corte: interno, os pedidos em p.corteD (desenho do programa) e externo, do menor para o maior (sem p.corteD = igual a antes)
       const dl = [...(rmin > 1e-6 ? [rmin] : []), ...(p.corteD || []).filter(r => r > rmin + 1e-6 && r < rmax - 1e-6).sort((a, b) => a - b), rmax];
+      if (D3){   // 5.184.0: todos os Ø no corte; lado = onde fica a reta daquele Ø (trás = esquerda, frente = direita); menor perto da peça
+        // Ø das retas paralelas ao eixo + pontas de rampa; ponta de rampa que encosta num chanfro não leva Ø (como no 46310 aprovado)
+        const pontaCham = r => F.ramps.some(({ e }) => [e.p, e.q].some(q => Math.abs(q[1] - r) < 1e-3 && F.cham.some(c => [c.e.p, c.e.q].some(w => Math.abs(w[0] - q[0]) < 1e-3 && Math.abs(w[1] - q[1]) < 1e-3))));
+        const todos = []; levels.forEach(o => { if (o.r > 1e-6 && !(o.len < 1e-3 && o.r > rmin + 1e-6 && o.r < rmax - 1e-6 && pontaCham(o.r)) && !todos.some(q => Math.abs(q.r - o.r) < 1e-3)) todos.push(o); });
+        faceGr.forEach(c => [c.r0, c.r1].forEach(r => { if (!todos.some(q => Math.abs(q.r - r) < 1e-3)) todos.push({ r, a: c.zf, b: c.zf }); }));   // bordas do canal da face
+        const ladoE = o => (o.a + o.b) / 2 < L / 2 - 1e-6;
+        let E = todos.filter(ladoE).sort((a, b) => a.r - b.r), Dd = todos.filter(o => !ladoE(o)).sort((a, b) => a.r - b.r);
+        const Wf = PT ? 794 : 1123, livreE = X2(0) - (cx + Rr(rmax) + 34), livreD = Wf - 46 - X2(L);   // até a vista frontal / até a margem
+        let pE = 20, pD = 20;
+        const capE = () => Math.max(0, Math.floor(livreE / pE)), capD = () => Math.max(0, Math.floor(livreD / pD));
+        while (E.length > capE() && Dd.length < capD()){ Dd.push(E.pop()); }   // o maior da esquerda passa para a direita
+        while (Dd.length > capD() && E.length < capE()){ E.push(Dd.pop()); }
+        E.sort((a, b) => a.r - b.r); Dd.sort((a, b) => a.r - b.r);
+        if (E.length > capE()) pE = Math.max(13, livreE / E.length); if (Dd.length > capD()) pD = Math.max(13, livreD / Dd.length);   // aperta só se não couber
+        const dimVE = (x, y1, y2, txt) => { const tx = x - 5, ty = (y1 + y2) / 2; return arr(x, y1, x, y2) + `<text x="${tx}" y="${ty}" class="t" text-anchor="middle" transform="rotate(-90 ${tx} ${ty})">${txt}</text>`; };
+        E.forEach((o, k) => { const xx = X2(0) - 6 - pE * (k + 1), xe = X2(o.a); g += ext(xe - 3, Y2(o.r), xx - 6, Y2(o.r)) + ext(xe - 3, Y2(-o.r), xx - 6, Y2(-o.r)) + dimVE(xx, Y2(o.r), Y2(-o.r), tD(o.r)); });
+        Dd.forEach((o, k) => { const xx = X2(L) + 6 + pD * (k + 1), xe = X2(o.b); g += ext(xe + 3, Y2(o.r), xx + 6, Y2(o.r)) + ext(xe + 3, Y2(-o.r), xx + 6, Y2(-o.r)) + dimV(xx, Y2(o.r), Y2(-o.r), tD(o.r)); });
+        dl.length = 0; }
       dl.forEach((r, k) => { const xx = X2(L) + 30 * (rmin > 1e-6 ? k + 1 : k + 2); g += ext(X2(L), Y2(r), xx + 6, Y2(r)) + ext(X2(L), Y2(-r), xx + 6, Y2(-r)) + dimV(xx, Y2(r), Y2(-r), tD(r)); });
       g += ext(X2(0), Y2(rmax) - 4, X2(0), Y2(rmax) - 26) + ext(X2(L), Y2(rmax) - 4, X2(L), Y2(rmax) - 26) + dimH(X2(0), X2(L), Y2(rmax) - 20, tL());
       g += `<text x="${ox2}" y="${yA2 + 26}" class="vt" text-anchor="middle">CORTE A-A</text>`; }

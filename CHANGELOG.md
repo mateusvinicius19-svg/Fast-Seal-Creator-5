@@ -6,6 +6,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.196.1 — TARUGO: corte A-A com o chanfro a 45° (07/12/2026)
+- Usuário: no CORTE A-A do desenho do tarugo o chanfro não aparecia a 45°.
+- O corte usava uma escala no comprimento e outra no diâmetro (a peça ficava esticada). No TARUGO agora é a mesma escala nos dois sentidos, e o corte mostra a peça inteira (as duas metades, como a cota de Ø).
+- Só o desenho do TARUGO muda; programas e os outros desenhos não mudam.
+
 ## 5.196.0 — Chrome não pergunta mais "Salvar senha?" no Simulador (07/12/2026)
 - Usuário: aparecia a janela "Salvar senha?" do Chrome, com um número do formulário (ex.: 190,5) no lugar do usuário.
 - Os campos de senha do login (entrar / primeiro acesso) e da 🔌 Conexão com o ARGUS viraram campo de texto mascarado (continua mostrando •••); o Chrome não os trata mais como senha de site. A senha continua sendo conferida e guardada como antes.

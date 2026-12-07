@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.196.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.196.1</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -8713,6 +8713,9 @@ function rev3DViews(M){
     // ---------- VISTA FRONTAL + CORTE A-A (mesma escala) ----------
     { const sc = (PT ? 300 : 250) / (2 * rmax), cx = PT ? 210 : 175, cy = PT ? 238 : 270, ox2 = PT ? 540 : 410;
       const sc2 = Math.min(sc, (PT ? 180 : 140) / Math.max(L, 1e-6));
+      // 5.196.1 (usuário 07/12/2026, "no corte A-A no tarugo o chanfro está diferente, não tem 45°"): no TARUGO o corte usa a
+      // mesma escala no comprimento e na altura (chanfro a 45° de verdade) e desenha as duas metades (peça maciça).
+      const tarC = p.tipoGen === "tarugo", scR = tarC ? sc2 : sc;
       const Rr = r => r * sc;
       const ring = r => `M${cx - r},${cy}A${r},${r} 0 1 0 ${cx + r},${cy}A${r},${r} 0 1 0 ${cx - r},${cy}Z`;
       g += `<path d="${ring(Rr(rmax))}${rmin > 1e-6 ? ring(Rr(rmin)) : ""}" class="p" fill-rule="evenodd"/>`;
@@ -8722,9 +8725,10 @@ function rev3DViews(M){
       g += `<line x1="${cx}" y1="${yA}" x2="${cx}" y2="${yA + 10}" class="p"/><line x1="${cx}" y1="${yA2 - 10}" x2="${cx}" y2="${yA2}" class="p"/>`;
       g += `<line x1="${cx}" y1="${yA}" x2="${cx + 16}" y2="${yA}" class="p" marker-end="url(#a)"/><line x1="${cx}" y1="${yA2}" x2="${cx + 16}" y2="${yA2}" class="p" marker-end="url(#a)"/>`;
       g += `<text x="${cx + 22}" y="${yA + 4}" class="t">A</text><text x="${cx + 22}" y="${yA2 + 4}" class="t">A</text><text x="${cx}" y="${yA2 + 26}" class="vt" text-anchor="middle">VISTA FRONTAL</text>`;
-      const X2 = a => ox2 + (a - L / 2) * sc2, Y2 = r => cy - r * sc;
+      const X2 = a => ox2 + (a - L / 2) * sc2, Y2 = r => cy - r * scR;
       const half = sg => `<path d="${poly.map(([a, r], i) => `${i ? "L" : "M"}${X2(a).toFixed(2)},${Y2(sg * r).toFixed(2)}`).join("")}Z" class="p"/>`;
-      g += half(1) + (rmin > 1e-6 ? half(-1) : "") + `<line x1="${X2(-10 / sc2)}" y1="${cy}" x2="${X2(L + 10 / sc2)}" y2="${cy}" class="ax"/>`;
+      g += (tarC ? `<path d="${poly.concat(poly.slice().reverse().map(([a, r]) => [a, -r])).map(([a, r], i) => `${i ? "L" : "M"}${X2(a).toFixed(2)},${Y2(r).toFixed(2)}`).join("")}Z" class="p"/>`
+        : half(1) + (rmin > 1e-6 ? half(-1) : "")) + `<line x1="${X2(-10 / sc2)}" y1="${cy}" x2="${X2(L + 10 / sc2)}" y2="${cy}" class="ax"/>`;
       // Ø no corte: interno, os pedidos em p.corteD (desenho do programa) e externo, do menor para o maior (sem p.corteD = igual a antes)
       const dl = [...(rmin > 1e-6 ? [rmin] : []), ...(p.corteD || []).filter(r => r > rmin + 1e-6 && r < rmax - 1e-6).sort((a, b) => a - b), rmax];
       if (D3){   // 5.184.0: todos os Ø no corte; lado = onde fica a reta daquele Ø (trás = esquerda, frente = direita); menor perto da peça

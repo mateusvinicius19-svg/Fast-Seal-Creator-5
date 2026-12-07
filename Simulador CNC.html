@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.195.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.196.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -520,7 +520,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
       <label>Porta<input data-a="port" inputmode="numeric"></label>
       <label>Banco<input data-a="database"></label>
       <label>Usuário<input data-a="user"></label>
-      <label>Senha<input data-a="senha" type="password" autocomplete="off"></label>
+      <label>Senha<input data-a="senha" data-pw type="text" autocomplete="off" spellcheck="false" style="-webkit-text-security:disc"></label>
     </div>
     <div class="note" id="argusMsg"></div>
     <div class="note"><b>Últimas gravações deste PC</b> (Cód. interno errado? &#x21A9; Desfazer volta o item como estava)</div>
@@ -9853,7 +9853,7 @@ function loginCard(html){
   if (!ov){ ov = document.createElement("div"); ov.id = "loginOv"; ov.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(20,20,24,.72);display:flex;align-items:center;justify-content:center;padding:16px"; document.body.appendChild(ov); }
   ov.innerHTML = `<div style="background:#fff;border-radius:14px;padding:22px 24px;width:min(380px,100%);font:14px 'Segoe UI',Arial,sans-serif;box-shadow:0 12px 40px rgba(0,0,0,.35)">
     <img src="${LOGO}" alt="Parts Seals" style="width:200px;display:block;margin:0 auto 12px">${html}<div id="loginMsg" style="color:#a2231d;font-weight:600;min-height:18px;margin-top:8px"></div></div>`;
-  const inp = ov.querySelectorAll("input,select"); if (inp.length) setTimeout(() => (ov.querySelector("input[type=password]") || inp[0]).focus(), 30);
+  const inp = ov.querySelectorAll("input,select"); if (inp.length) setTimeout(() => (ov.querySelector("input[data-pw]") || inp[0]).focus(), 30);
   ov.querySelectorAll("input").forEach(i => i.addEventListener("keydown", e => { if (e.key === "Enter"){ const b = ov.querySelector("button[data-main]"); if (b) b.click(); } }));
   return ov;
 }
@@ -9888,8 +9888,8 @@ async function loginShow(){
     const ov = loginCard(`<div style="font:700 17px 'Segoe UI',Arial;text-align:center">Primeiro acesso</div>
       <div style="color:#555;margin-top:6px;text-align:center">Crie o administrador (ele cadastra os outros usuários).<br>Os usuários ficam no W: e valem em todos os computadores.</div>
       <label style="${LBL}">Nome<input id="lgName" value="MATEUS C." style="${INP}"></label>
-      <label style="${LBL}">Senha<input id="lgPw" type="password" style="${INP}"></label>
-      <label style="${LBL}">Repetir a senha<input id="lgPw2" type="password" style="${INP}"></label>
+      <label style="${LBL}">Senha<input id="lgPw" data-pw type="text" autocomplete="off" spellcheck="false" style="${INP};-webkit-text-security:disc"></label>
+      <label style="${LBL}">Repetir a senha<input id="lgPw2" data-pw type="text" autocomplete="off" spellcheck="false" style="${INP};-webkit-text-security:disc"></label>
       <button data-main style="${BTN}">Criar e entrar</button>`);
     ov.querySelector("button[data-main]").onclick = async () => {
       const name = nomeUser($("lgName").value), pw = $("lgPw").value;
@@ -9905,7 +9905,7 @@ async function loginShow(){
   let last = ""; try { last = localStorage.getItem("ps_lastUser") || ""; } catch(e){}
   const ov = loginCard(`<div style="font:700 17px 'Segoe UI',Arial;text-align:center">Entrar no Simulador</div>
     <label style="${LBL}">Usuário<select id="lgName" style="${INP}">${U.users.map(u => `<option ${u.nome === last ? "selected" : ""}>${esc(u.nome)}</option>`).join("")}</select></label>
-    <label style="${LBL}">Senha<input id="lgPw" type="password" style="${INP}"></label>
+    <label style="${LBL}">Senha<input id="lgPw" data-pw type="text" autocomplete="off" spellcheck="false" style="${INP};-webkit-text-security:disc"></label>
     <button data-main style="${BTN}">Entrar</button>
     <div style="color:#777;font-size:12px;margin-top:10px;text-align:center">Esqueceu a senha? Peça ao administrador para trocar.</div>`);
   ov.querySelector("button[data-main]").onclick = async () => {

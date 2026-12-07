@@ -6,6 +6,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.196.0 — Chrome não pergunta mais "Salvar senha?" no Simulador (07/12/2026)
+- Usuário: aparecia a janela "Salvar senha?" do Chrome, com um número do formulário (ex.: 190,5) no lugar do usuário.
+- Os campos de senha do login (entrar / primeiro acesso) e da 🔌 Conexão com o ARGUS viraram campo de texto mascarado (continua mostrando •••); o Chrome não os trata mais como senha de site. A senha continua sendo conferida e guardada como antes.
+- Programas e perfis não mudam.
+
 ## 5.195.0 — POM e PEAD com secção acima de 7 mm: corte com metade da rotação (07/12/2026)
 - Usuário: "alterar o corte para POM e PEAD secção acima de 7 mm diminuir o RPM igual fazemos no Celeron".
 - POM e PEAD (Nylon / PEAD) com secção > 7 mm: depois de chamar a ferramenta de corte entra `G97 S` com metade da rotação (`;(POM: METADE DA ROTACAO NO CORTE)` / `;(PEAD: ...)`) e antes do G92 volta à rotação normal — a mesma regra do Celeron. Secção até 7 mm: como antes.

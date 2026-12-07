@@ -6,6 +6,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.166.0 — PSA 110: ângulo do chanfro grande editável, padrão 45° (06/12/2026)
+- Usuário: "deixa como padrão 45 graus mas também podendo editar o valor do ângulo". Campo novo "Ângulo do chanfro grande (° com o eixo)", já preenchido com 45. Como os outros chanfros do Simulador, o chanfro grande é medido em Z e o ângulo é com o eixo (no raio = Z × tg do ângulo). O campo não fica lembrado: o PSA 110 abre sempre com 45°.
+- Chanfro grande vazio = ocupa metade da secção no raio (em Z = metade da secção ÷ tg do ângulo), limitado pela altura e pela secção; o campo mostra a sugestão.
+- Programa: acabamento e passes de desbaste do chanfro seguem o ângulo (passes paralelos ao chanfro, máx. 8 no Ø, 2 no Ø para o acabamento); linha `;PSA 110 - CHANFRO GRANDE ... EM Z X 30` quando não é 45. Ângulo fora de 0 a 90 → usa 45 e avisa.
+- Desenho: chanfro grande com o ângulo digitado no detalhe B, no corte A-A e nas notas ("Chanfro externo frente (grande): 8,70 em Z x 30°").
+- Com 45° o programa sai igual ao da 5.165.0. Teste de todos os perfis: 46 geram, nenhum programa mudou; teste do 3D ok.
+
 ## 5.165.0 — PSE 102: medida do material da gaxeta e do calço na mesma tela (06/12/2026)
 - Usuário: "tem a opção para colocar a medida do material para já salvar os dois programas também". Campos novos "Calço: bucha / tubo Ø interno / Ø externo" (vazio = automático), além de "Gaxeta: bucha Ø interno / Ø externo". O 💾 Salvar do conjunto grava cada programa com a medida dele (ex.: gaxeta 112x140, calço 124x136). Antes o calço pegava a bucha digitada da gaxeta.
 - Nenhum programa mudou (teste de todos os perfis: 46 geram, todos iguais à main); conferido o salvar do conjunto com as duas medidas.

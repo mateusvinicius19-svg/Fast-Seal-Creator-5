@@ -344,7 +344,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.186.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.187.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -8979,10 +8979,50 @@ window.addEventListener("drop", e => { const f = e.dataTransfer && [...(e.dataTr
 // DESENHOS\<família = descrição>\<descrição (Ø int X Ø ext X largura) programa>\….pdf + pedido ARGUS se tiver Cód. interno
 // v5.71.0 (usuário 18/11/2026): o desenho do programa também (botão e Imprimir / PDF) — "os desenhos que faço por aqui quero que
 // salve no cadastro também" = item do ARGUS (Anexo 1 + programa). fromPrint: chamado pelo Imprimir (Cód. interno já perguntado, sem alert).
+// 5.187.0 (usuário 07/12/2026: "antes de salvar pergunte cód., programa, material — senão preciso alterar tudo na folha antes de
+// salvar"): desenho do 3D abre UMA janela com família, nº do programa, Cód. interno, material e quem desenhou; o que for digitado
+// vai direto para o carimbo (folha) e para os campos do desenho. Devolve false se cancelar.
+function form3D(){
+  return new Promise(ok => {
+    const p = state.genParams, di = k => document.querySelector(`#dwgFields input[data-d="${k}"], #dwgFields [data-d="${k}"]`), v = k => (di(k) || {}).value || "";
+    const old = $("form3D"); if (old) old.remove();
+    const m = document.createElement("div"); m.id = "form3D"; m.className = "modal show"; m.style.zIndex = 30;
+    const campo = (k, t, val, ph, extra) => `<label style="display:grid;gap:3px;font:600 12px Segoe UI,Arial">${t}<input data-f="${k}" value="${esc(val)}" placeholder="${esc(ph || "")}" ${extra || ""} style="font:14px Segoe UI,Arial;padding:6px 8px;border:1px solid var(--line);border-radius:6px"></label>`;
+    m.innerHTML = `<div class="box" style="height:auto;width:min(460px,92vw)"><b>Dados do desenho antes de salvar</b>
+      <div class="note">Vão direto para o carimbo da folha. Vazio no programa = desenho sem programa; vazio no Cód. interno = não grava no ARGUS.</div>
+      <div style="display:grid;gap:9px">
+        ${campo("fam", "Família / pasta em DESENHOS", p.desc || "", "ex.: VEDADOR, PSE 124 E")}
+        ${campo("prog", "Nº do programa", v("prog"), "ex.: 46860 (vazio = sem programa)", 'inputmode="numeric"')}
+        ${campo("cod", "Cód. interno (item do ARGUS)", v("cod"), "ex.: 45996 (vazio = sem ARGUS)", 'inputmode="numeric"')}
+        ${campo("mat", "Material", v("mat") || p.mat || "", "ex.: PU 95 SHORE AZUL, PTFE + BR, NBR 70")}
+        ${campo("des", "Desenhado (nome)", v("des"), "quem desenhou")}
+      </div>
+      <div class="note" id="form3DMsg" style="color:#b2221f"></div>
+      <div class="row"><button class="btn" id="form3DNo">Cancelar</button><button class="btn primary" id="form3DOk">OK</button></div></div>`;
+    document.body.appendChild(m);
+    const g = k => m.querySelector(`[data-f="${k}"]`), fim = r => { m.remove(); ok(r); };
+    setTimeout(() => { const f = g(v("prog") ? (v("cod") ? "mat" : "cod") : "prog"); f.focus(); f.select(); }, 30);
+    m.querySelector("#form3DNo").onclick = () => fim(false);
+    m.addEventListener("keydown", e => { if (e.key === "Escape"){ e.stopPropagation(); fim(false); } if (e.key === "Enter"){ e.preventDefault(); m.querySelector("#form3DOk").click(); } });
+    m.querySelector("#form3DOk").onclick = () => {
+      const fam = g("fam").value.trim().toUpperCase().replace(/[\\/:*?"<>|]/g, "-"), prog = g("prog").value.trim().replace(/\D/g, ""), cod = g("cod").value.trim();
+      const msg = m.querySelector("#form3DMsg");
+      if (!fam){ msg.textContent = "Escreva a família (nome da pasta em DESENHOS)."; g("fam").focus(); return; }
+      if (cod && !/^\d+$/.test(cod)){ msg.textContent = `"${cod}" não é número de item.`; g("cod").focus(); return; }
+      if (!g("des").value.trim()){ msg.textContent = "Escreva quem desenhou."; g("des").focus(); return; }
+      const put = (k, val) => { const a = di(k), b = document.querySelector(`#pvSide [data-dd="${k}"]`); if (a) a.value = val; if (b) b.value = val; };
+      put("prog", prog); put("cod", cod); put("mat", g("mat").value.trim().toUpperCase()); put("des", g("des").value.trim().toUpperCase());
+      p.desc = fam; p.mat = g("mat").value.trim().toUpperCase();
+      try { saveForm(); } catch(e){} try { rerenderDrawing(); } catch(e){}
+      fim(true); };
+  });
+}
 async function save3DDrawing(fromPrint){
   const p = state.genParams; if (!p || !(p.from3D || p.fromProg)) return false;
   const tit = p.fromProg ? "Desenho do programa" : "Desenho do 3D";
-  if (p.tipoGen === "custom"){   // perfil padrão reconhecido (PSH 129…) já tem a família certa
+  const so3D = p.from3D && !p.fromProg;
+  if (so3D && !fromPrint && !(await form3D())) return false;   // 5.187.0: tudo numa janela, já na folha
+  if (p.tipoGen === "custom" && !so3D){   // perfil padrão reconhecido (PSH 129…) já tem a família certa
     const fam = prompt("Família / pasta em DESENHOS (ex.: VEDADOR, PSE 124 E, PSO 11 E R):", p.desc || "");
     if (fam === null) return false;
     const famT = fam.trim().toUpperCase().replace(/[\\/:*?"<>|]/g, "-"); if (!famT){ alert("Escreva a família (nome da pasta)."); return false; }
@@ -8990,10 +9030,10 @@ async function save3DDrawing(fromPrint){
   }
   const progEl = document.querySelector("#dwgFields input[data-d=prog]"), pvProg = document.querySelector("#pvSide [data-dd=prog]");
   let num = String((progEl && progEl.value) || (pvProg && pvProg.value) || "").trim();
-  if (!num){ const v = prompt("Número do programa (vazio = desenho sem programa):", ""); if (v === null) return false; num = v.trim(); }
+  if (!num && !so3D){ const v = prompt("Número do programa (vazio = desenho sem programa):", ""); if (v === null) return false; num = v.trim(); }
   if (num && !/^\d+$/.test(num)){ alert(`"${num}" não é número de programa.`); return false; }
   const codEl = document.querySelector("#dwgFields [data-d=cod]");
-  if (!fromPrint && codEl && !codEl.value.trim()){ const v = prompt("Cód. interno do item (vai no desenho e no Anexo 1 do ARGUS; vazio = sem):", ""); if (v === null) return false; codEl.value = v.trim(); const pc = document.querySelector("#pvSide [data-dd=cod]"); if (pc) pc.value = codEl.value; }
+  if (!fromPrint && !so3D && codEl && !codEl.value.trim()){ const v = prompt("Cód. interno do item (vai no desenho e no Anexo 1 do ARGUS; vazio = sem):", ""); if (v === null) return false; codEl.value = v.trim(); const pc = document.querySelector("#pvSide [data-dd=cod]"); if (pc) pc.value = codEl.value; }
   if (!askDes()) return false;
   rerenderDrawing();
   try {
@@ -9115,6 +9155,7 @@ $("pvPrint").onclick = async () => { if (!state.genParams) return;
   // v5.71.0 (usuário 18/11/2026): desenho do programa — pergunta o Cód. interno (o askCod não pergunta no desenho custom) e, se ainda
   // não foi salvo, salva no W: (DESENHOS) e grava o pedido ARGUS (Anexo 1 + programa) antes de imprimir
   const gp = state.genParams;
+  if (gp.from3D && !gp.fromProg && !(await form3D())) return;   // 5.187.0: desenho do 3D — família, programa, cód., material, desenhado
   if (gp.fromProg && gp.tipoGen === "custom" && codEl){ const v = prompt("Cód. interno do item (vai no desenho e no Anexo 1 do ARGUS; vazio = sem):", codEl.value.trim()); if (v === null) return; codEl.value = v.trim(); try { saveForm(); } catch(e){} }
   if (!askDes()) return;
   const pvCod = document.querySelector("#pvSide [data-dd=cod]"); if (pvCod && codEl) pvCod.value = codEl.value;

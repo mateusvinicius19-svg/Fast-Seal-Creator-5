@@ -6,6 +6,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.187.0 — Desenho do 3D: uma janela com os dados antes de salvar (07/12/2026)
+- Usuário: "preciso que antes de salvar pergunte cód., programa, material — senão preciso alterar tudo na folha antes de salvar" (e "não vou fazer o programa, quero apenas o desenho" + "preciso salvar o PDF no cadastro").
+- Desenho do 3D: 💾 Salvar no W: e 🖨 Imprimir abrem uma janela só com **Família / pasta**, **Nº do programa** (vazio = sem programa), **Cód. interno** (vazio = não grava no ARGUS), **Material** e **Desenhado**, já preenchida com o que estiver na folha. OK põe tudo no carimbo (e nos campos do desenho) e segue: salva o PDF no W: e, com Cód. interno, grava o PDF no cadastro do item no ARGUS na hora. Cancelar não salva nada. As perguntas soltas (família, programa, cód.) saíram do desenho do 3D; o Desenho do programa continua como estava.
+- Teste: janela abre no Salvar; Cancelar devolve sem salvar; OK com 46861 / 45999 / "pu 95 shore azul" / "mateus c." leva PROGRAMA, CÓD., MATERIAL (maiúsculo) e DESENHADO para o carimbo. Teste dos perfis: os 48 perfis geraram o mesmo programa.
+
 ## 5.186.0 — Desenho do 3D: alturas medidas da face e secção de trás (07/12/2026)
 - Usuário (VEDADOR 55,95 x 87,12 x 9,39): "faltou a cota da secção de trás e a altura do meio da peça". No desenho do Inventor dele: 3,38 · 5,16 · 9,4 medidas da face de trás e 13,395 na face de trás; o Simulador dava a cota corrida 3,38 · 1,78 · 4,24 (o 5,16 só somando) e só a secção total.
 - Desenho do 3D: as alturas agora saem **medidas da face de trás** (cotas empilhadas, a de cima de todas é a largura total), em cima para o contorno de fora e embaixo para o de dentro — como a regra das alturas "medidas da face" do PSR 212 (5.83.0). E a **secção da face de trás** (espessura radial na face) à esquerda da peça, quando é diferente da secção total.

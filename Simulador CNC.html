@@ -1455,7 +1455,7 @@ GEN.pse102r = Object.assign({}, GEN.pse106, { name: "PSE 102 R",
 // PSE 102 (usuário 03/12/2026: "faz a PSE 102 tomando como base a PSE 102 R ... vai um calço em 45 graus encaixando"):
 // mesma gaxeta U do PSE 102 R, mas a parede do degrau é a 45° (em vez de reta) e o calço (peça A) tem a face a 45° que encaixa nela.
 GEN.pse102 = Object.assign({}, GEN.pse102r, { name: "PSE 102",
-  main: GEN.pse102r.main.flatMap(f => f[0] === "lr" ? [["lr","Altura do calço = 45° + paralelo (vazio = largura do degrau − 0,2)",""], ["parE","Paralelo do encaixe: reto no Ø do degrau e no interno do calço, comprimento em Z (vazio = metade da altura do calço)",""]] : [f[0] === "ds" ? ["ds","Ø do degrau do calço (vazio = Ø int. + 1,1 × secção)",""] : f[0] === "matR" ? ["matR","Material do calço (peça A)","POM"] : f]),
+  main: GEN.pse102r.main.flatMap(f => f[0] === "lr" ? [["lr","Altura do calço = 45° + paralelo (vazio = 45° + paralelo)",""], ["parE","Paralelo do encaixe: reto no Ø do degrau e no interno do calço, comprimento em Z (vazio = metade do 45°)",""]] : [f[0] === "ds" ? ["ds","Ø do degrau do calço (vazio = Ø int. + 1,1 × secção)",""] : f[0] === "matR" ? ["matR","Material do calço (peça A)","POM"] : f]),
   params: GEN.pse102r.params.filter(f => f[0] !== "cAF" && f[0] !== "cAI").map(f => f[0] === "cA" ? ["cA","Calço (peça A): chanfros 45° do externo (vazio = 0,042 × espessura)",""] : f),
   build(p){ return pse102rPiece(p) === "A" ? fscRingBuild(p, pse102Geom(p), pse102Opts(p).o) : pseFscBuild(p, pse102Geom(p)); },
   check(p){
@@ -1466,7 +1466,7 @@ GEN.pse102 = Object.assign({}, GEN.pse102r, { name: "PSE 102",
     if (!(g.Rg > Number(p.rn || 0.4))) m.push("raio do fundo do canal menor que o raio da ferramenta");
     if (!(g.xgOut < g.xo1 && g.xgIn > g.xi1)) m.push("canal largo demais: invade os lábios");
     if (!(g.prof < p.h - g.Ls - 0.5)) m.push("canal fundo demais: chega no degrau do calço");
-    if (!(g.cone.f >= 0.1)) m.push(`altura do calço (${fmtN(g.Ls, 2)}) maior que a largura do degrau − 0,1`);
+    if (p.lr !== "" && p.lr !== undefined && !isNaN(p.lr) && (p.parE === "" || p.parE === undefined || isNaN(p.parE)) && Number(p.lr) < g.cone.k - 1e-6) m.push(`altura do calço (${fmtN(Number(p.lr), 2)}) menor que o 45° (${fmtN(g.cone.k, 2)})`);
     if (!(g.zS - 0.4 < g.zO - g.lipLen - 0.2)) m.push("altura pequena: o degrau do calço invade o lábio externo");
     if (!(g.dS > g.intCalc + 2 * g.chc + 1 && g.dS < g.extCalc - 1)) m.push(`Ø do degrau (${fmtN(g.dS, 2)}) fora do corpo`);
     if (!(g.ang >= 30 && g.ang <= 60)) m.push(`abertura do canal ${fmtN(g.ang, 1)}° (normal 40 a 50°)`);
@@ -2129,8 +2129,12 @@ function pse102Geom(p){
   // encaixe"): mesma altura; o 45° vai até o Ø do degrau e o resto (par, vazio = metade da altura) é reto no Ø do degrau (PU) e no
   // interno do calço (0,1 % acima). A face reta no Ø externo fica com o que sobra da largura do degrau. Sem o chanfro de trás no calço.
   const g = pse102rGeom(Object.assign({}, p, { tipoGen: "pse102r" })), H = Number(p.h), R = x => x / 2, opt = v => (v === "" || v === null || v === undefined || isNaN(v)) ? null : Number(v);
-  const w = R(g.extCalc) - R(g.dS), Ls = Math.max(0.3, xround(opt(p.lr) ?? (w - 0.2), 2)), LsI = Math.min(Math.max(0, opt(p.parE) ?? xround(Ls / 2, 2)), Ls - 0.1), k = xround(Ls - LsI, 3), f = xround(w - k, 3), zS = -H + Ls;
-  const outer = [...g.outer.slice(0, 3), [zS, R(g.extCalc)], [zS, R(g.extCalc) - f], [zS - k, R(g.dS)], [-H - 2, R(g.dS)]];
+  // 5.158.0 (usuário 06/12/2026: "o encaixe no PU não pode ter parede reta, precisa fazer o externo inteiro com a T2D2"): sem a face reta
+  // no degrau do PU. O 45° vai do Ø externo (0,2 acima da frente do calço) até o Ø do degrau e segue o paralelo; o calço fica com
+  // 0,2 de face na frente, 45° de (largura do degrau − 0,2) e o paralelo (vazio = metade do 45°, o mesmo de antes); altura = 45° + paralelo.
+  const w = R(g.extCalc) - R(g.dS), f = 0.2, k = xround(Math.max(0.1, w - f), 3);
+  const LsI = Math.max(0, opt(p.parE) ?? (opt(p.lr) !== null ? opt(p.lr) - k : xround(k / 2, 2))), Ls = xround(k + LsI, 3), zS = -H + Ls;
+  const outer = [...g.outer.slice(0, 3), [zS + f, R(g.extCalc)], [zS - k, R(g.dS)], [-H - 2, R(g.dS)]];
   const f2 = k;
   return Object.assign({}, g, { Ls, LsI, zS, outer, cone: { f, k, f2 } });
 }
@@ -2140,7 +2144,7 @@ function pse102rProfile(p, G){
   const arc = []; const a0 = Math.atan2(g.Tout[1] - g.Cg[1], g.Tout[0] - cz), a1 = Math.atan2(g.Tin[1] - g.Cg[1], g.Tin[0] - cz);
   const span = ((a1 - a0) < 0 ? a1 - a0 + 2 * Math.PI : a1 - a0);
   for (let k = 0; k <= 16; k++){ const a = a0 + span * k / 16; arc.push([cz + c * Math.cos(a), g.Cg[1] + c * Math.sin(a)]); }
-  return [[g.zO, R(g.xo1)], [g.zO - g.chOz, R(g.extAp)], [g.zO - g.lipLen, R(g.extCalc)], [g.zS, R(g.extCalc)], ...(g.cone ? [[g.zS, R(g.extCalc) - g.cone.f], [g.zS - g.cone.k, R(g.dS)]] : [[g.zS, R(g.dS)]]), [-H, R(g.dS)],
+  return [[g.zO, R(g.xo1)], [g.zO - g.chOz, R(g.extAp)], [g.zO - g.lipLen, R(g.extCalc)], ...(g.cone ? [[g.zS + g.cone.f, R(g.extCalc)], [g.zS - g.cone.k, R(g.dS)]] : [[g.zS, R(g.extCalc)], [g.zS, R(g.dS)]]), [-H, R(g.dS)],
           [-H, R(g.intCalc) + g.chc * g.kIB], [-H + g.chc, R(g.intCalc)], [-g.lipLen, R(g.intCalc)], [-g.chI, R(g.intAp)], [0, R(g.xi1)], [0, R(g.xgIn)],
           ...arc.reverse(), [g.zO, R(g.xgOut)], [g.zO, R(g.xo1)]].map(([z, r]) => [-H - z, r]);
 }

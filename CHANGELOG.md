@@ -6,6 +6,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.197.2 — TARUGO: não é mais "bucha especial" ao salvar (07/12/2026)
+- Usuário: ao salvar o tarugo aparecia "bucha especial: vai salvar como número 7x10", mas a bucha não era especial.
+- O nome do tarugo já é "TARUGO 7x10" (Ø x altura) e o Simulador lia esse "7x10" como sufixo de bucha digitada à mão. No TARUGO isso não acontece mais: salva como "046863.PIT" (só o número), como os outros perfis com bucha da tabela.
+- Programas e desenhos não mudam; os outros perfis salvam igual.
+
 ## 5.197.1 — TARUGO grava no ARGUS (Ø interno 0 no nome do PDF) (07/12/2026)
 - Usuário: ao salvar o tarugo 46862 10x10 aparecia "⚠ ARGUS: O nome do PDF não confirma as medidas e o número do programa" e nada era gravado.
 - O PDF do tarugo se chama "TARUGO (0 X 10 X 10) 46862" (peça maciça, sem interno) e a conferência do ARGUS recusava qualquer medida 0. Agora o 1º número (Ø interno) pode ser 0; Ø externo e altura continuam tendo que ser maiores que 0. Item do ARGUS com o interno vazio também confere com o 0 do tarugo.

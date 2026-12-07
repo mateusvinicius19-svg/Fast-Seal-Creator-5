@@ -132,7 +132,8 @@ function ArgusNormalizar($ped) {
   if ($nome -match '^(.+)\s+\(([\d.,\sxX×]+)\)\s*(\d+)$') {
     $dPerfil = $Matches[1].Trim(); $dNum = $Matches[3]
     $medidas = @($Matches[2] -split '\s*[xX×]\s*' | ForEach-Object { $t = $_.Trim().Replace(',', '.'); $n = 0.0; if ([double]::TryParse($t, [Globalization.NumberStyles]::Float, [Globalization.CultureInfo]::InvariantCulture, [ref]$n)) { $n } else { [double]::NaN } })
-    if ($programa -and ((ArgusNumero $dNum) -ne $programa -or $medidas.Count -lt 3 -or $medidas.Count -gt 4 -or @($medidas | Where-Object { [double]::IsNaN($_) -or $_ -le 0 }).Count)) {
+    if ($programa -and ((ArgusNumero $dNum) -ne $programa -or $medidas.Count -lt 3 -or $medidas.Count -gt 4 -or [double]::IsNaN($medidas[0]) -or $medidas[0] -lt 0 -or @($medidas | Select-Object -Skip 1 | Where-Object { [double]::IsNaN($_) -or $_ -le 0 }).Count)) {
+      # 5.197.1: o 1o numero (O interno) pode ser 0 -- TARUGO (peca macica) sai "TARUGO (0 X 10 X 10) 46862"
       throw (ArgusErro 'O nome do PDF não confirma as medidas e o número do programa. Confira o desenho.') }
     if ($perfil -and (ArgusPerfil $perfil) -ne (ArgusPerfil $dPerfil)) { throw (ArgusErro 'O perfil do pedido difere do nome do PDF.') }
     $perfil = $dPerfil
@@ -166,7 +167,9 @@ function ArgusConferir($p, $d) {
   if ($d.perfil -and (ArgusPerfil $a.modelo) -ne (ArgusPerfil $d.perfil)) { $pend = "O perfil do PDF ($($d.perfil)) não corresponde ao modelo do item no ARGUS ($($a.modelo)). Confira o Cód. interno." }
   if (-not $pend -and $d.medidas) {
     $mp = @($d.medidas[0], $d.medidas[1], $d.medidas[-1]); $ok = $true
-    for ($i = 0; $i -lt 3; $i++) { $v = $a.medidas[$i]; if ($null -eq $v -or [Math]::Abs([double]$v - $mp[$i]) -gt 0.0001) { $ok = $false } }
+    for ($i = 0; $i -lt 3; $i++) { $v = $a.medidas[$i]
+      if ($i -eq 0 -and $mp[0] -eq 0 -and ($null -eq $v -or $v -is [DBNull])) { continue }   # 5.197.1: tarugo sem interno = item com interno vazio
+      if ($null -eq $v -or $v -is [DBNull] -or [Math]::Abs([double]$v - $mp[$i]) -gt 0.0001) { $ok = $false } }
     if (-not $ok) { $pend = "As medidas do PDF ($($mp -join ' x ')) não correspondem às do item no ARGUS ($(($a.medidas | ForEach-Object { if ($null -eq $_) { '?' } else { [double]$_ } }) -join ' x ')). Confira o Cód. interno." }
   }
   if ($d.programa -and $null -ne $a.programaId -and $a.programa -notmatch '^\d+$') { throw (ArgusErro 'O vínculo atual do programa está incompleto no ARGUS. Corrija a referência no cadastro.') }

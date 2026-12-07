@@ -6,6 +6,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.197.1 — TARUGO grava no ARGUS (Ø interno 0 no nome do PDF) (07/12/2026)
+- Usuário: ao salvar o tarugo 46862 10x10 aparecia "⚠ ARGUS: O nome do PDF não confirma as medidas e o número do programa" e nada era gravado.
+- O PDF do tarugo se chama "TARUGO (0 X 10 X 10) 46862" (peça maciça, sem interno) e a conferência do ARGUS recusava qualquer medida 0. Agora o 1º número (Ø interno) pode ser 0; Ø externo e altura continuam tendo que ser maiores que 0. Item do ARGUS com o interno vazio também confere com o 0 do tarugo.
+- Programas e desenhos não mudam.
+
 ## 5.197.0 — Programa pelo 3D / DXF: desbaste até 8 no Ø por passe (07/12/2026)
 - Usuário (PSR E 56,8 x 71 x 9, DXF): "achei que está com muito passe o programa" → "Sim, 8 no Ø".
 - `prog3DBuild`: desbaste por níveis até **8 no Ø** por passe (era 4); POM e Ø int < 20 continuam com 4. Pedaço de nível que o contorno já tira sozinho (no máx. 8 no Ø do passe anterior, contado só na peça, Z ≤ 0) não vira passe. Passes e acabamento terminam em **Z −(altura + bedame)** (era −altura − 1,65).

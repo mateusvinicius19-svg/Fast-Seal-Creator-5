@@ -6,6 +6,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.186.0 — Desenho do 3D: alturas medidas da face e secção de trás (07/12/2026)
+- Usuário (VEDADOR 55,95 x 87,12 x 9,39): "faltou a cota da secção de trás e a altura do meio da peça". No desenho do Inventor dele: 3,38 · 5,16 · 9,4 medidas da face de trás e 13,395 na face de trás; o Simulador dava a cota corrida 3,38 · 1,78 · 4,24 (o 5,16 só somando) e só a secção total.
+- Desenho do 3D: as alturas agora saem **medidas da face de trás** (cotas empilhadas, a de cima de todas é a largura total), em cima para o contorno de fora e embaixo para o de dentro — como a regra das alturas "medidas da face" do PSR 212 (5.83.0). E a **secção da face de trás** (espessura radial na face) à esquerda da peça, quando é diferente da secção total.
+- VEDADOR 55,95 x 87,12: 3,38 · 5,16 · 9,4 em cima, 6,83 embaixo, 13,395 à esquerda e Secção 15,58 à direita. 46310, ANEL TC 29915, PSH 107 E, VEDADOR 46498 / 46399 / 46569 sem erro e nada fora da folha. Desenho do programa não muda. Teste dos perfis: os 48 perfis geraram o mesmo programa.
+
 ## 5.185.0 — Desenho do 3D: Ø exatos e sem cotas a mais (07/12/2026)
 - Usuário (VEDADOR 55,95 x 87,12 x 9,39, STL "CONF AMOSTRA"): "tem algumas cotas que não têm necessidade e alguns valores estão com décimos errados no diâmetro". Inventor: Ø87,12 · 83,57 · 69,85 · 60,33 · 55,96; o Simulador dava 87,178 · 83,508 · 60,276 · 55,906 (±0,06), mais Ø57,68 e cotas 1,529 / 1,041 que não existem.
 - Causa dos décimos: o centro da peça era o meio da caixa do STL; em STL de resolução baixa (~50 lados no círculo) ele sai ~0,03 deslocado. Agora o centro vem do ajuste de círculo dos anéis de vértices — Ø saem iguais ao modelo (o VEDADOR acima dá exatamente 87,12 · 83,57 · 69,85 · 60,33 · 55,96; ANEL TC 22,8 x 50,5 em vez de 22,778 x 50,536; VEDADOR 46498 Ø28 · 42 · 46 em vez de 28,008 · 42,026 · 46,026; o 46310 dá 9,6 x 16,7 — os ",006" do desenho de 17/11 eram esse erro).

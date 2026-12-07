@@ -6,6 +6,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.163.0 — PSA 110: desenho espelhado, chanfro grande à direita (06/12/2026)
+- Usuário: "inverte o desenho na folha — todo desenho precisa sair igual e no programa, para ficar de fácil entendimento para o processo". O desenho do PSA 110 (corte A-A, detalhe B e isométrica) sai espelhado: a frente com o chanfro grande fica à DIREITA, igual à imagem do catálogo e ao lado do Z0 na máquina (face que o programa usina primeiro). Cotas dos chanfros trocadas de lado junto.
+- O programa não mudou (o chanfro grande já é feito na face do Z0). Só o PSA 110; teste de todos os perfis: 46 geram, nenhum programa mudou; teste do 3D ok.
+
 ## 5.162.0 — PSE 102: Ø externo do calço pelo alojamento, folga 0,2 (06/12/2026)
 - Usuário: "altera para calcular em relação ao alojamento, deixar 0,2 de folga para o alojamento com a arruela montada". O Ø externo do calço (peça A) agora é o Ø do alojamento (Ø externo da peça) − 0,2 (antes era o corpo da gaxeta + 0,2). Ex.: 121,2 x 133,8 x 9 → calço Ø133,60 (antes Ø133,37). O campo em Parâmetros fixos virou "Calço (peça A): folga para o alojamento no Ø" (vazio = 0,2).
 - A gaxeta (peça U) não mudou. Teste de todos os perfis: 46 geram, nenhum programa mudou; calço conferido à parte.

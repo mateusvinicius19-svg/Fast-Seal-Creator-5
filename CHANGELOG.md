@@ -6,6 +6,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.191.0 — Vista isométrica das peças com corte mostra só o corte (07/12/2026)
+- Usuário: "veja para os itens que temos corte mudar a vista isométrica para ficar apenas o corte".
+- PSG 101, PSG 103, PSG 104 e PSA 108 C/ CORTE (com corte): a isométrica mostra a peça **inteira**, sem o recorte de 1/4, só com a **fenda do corte** na frente, inclinada no ângulo do corte (90° = reto). Fenda = serra 1,8 mm (corte sem perda: 0,5 mm), no mínimo 3% do Ø externo para aparecer no desenho. Sem corte e os outros perfis: igual a antes.
+
 ## 5.190.0 — Tela própria da peça do 3D / DXF, com o programa no simulador antes de salvar (07/12/2026)
 - Usuário: "a tela que aparece no programa é de um outro perfil, precisamos criar uma tela para esses casos" e "preciso visualizar o programa antes de salvar igual o resto dos outros perfis".
 - Abriu um DXF/STL no 🧊 → o painel "Gerar programa" troca o formulário do perfil pela **tela da peça do 3D**: perfil da peça (com a face Z0 marcada), Ø int x Ø ext x altura, **Material**, **Frente da usinagem (Z0)** e **Bucha** (vazio = automática). O programa é gerado na hora e aparece no simulador (mudou um campo = gera de novo), com a bucha, as ferramentas e os avisos na tela. Sem material (ou erro) o simulador fica vazio — não mostra mais o programa de outro perfil.

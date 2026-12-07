@@ -6,6 +6,15 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.170.0 — PSA 110 / PSA 111: outros chanfros editáveis — todos de uma vez ou só um (06/12/2026)
+- Usuário: "deixa um valor podendo editar o tamanho dos outros chanfros, a sugestão, e podendo mudar em apenas 1, podendo mudar todos eles". No PSA 110 e no PSA 111, depois do chanfro grande e do ângulo: campo "Outros chanfros — TODOS" (vazio = sugestão do PSA 108, que aparece no campo) e um campo para cada chanfro pequeno (vazio = o de todos):
+  - PSA 110: só o externo de TRÁS (45°), só o interno da FRENTE e só o interno de TRÁS (30°, em Z);
+  - PSA 111: só o externo da FRENTE e só o externo de TRÁS (45°), só o interno de TRÁS (30°, em Z).
+- Programa: o chanfro da frente diferente do de trás troca o início do perfil (interno da frente no PSA 110, externo da frente no PSA 111); a linha `;PSA 110/111 - ...` lista os dois quando são diferentes. Avisos se os chanfros passarem da altura ou da secção.
+- Desenho: cada chamada e as notas com a medida de cada chanfro.
+- Os campos de chanfro do PSA 110 / 111 (grande, todos e cada um) não ficam lembrados: o perfil abre sempre na sugestão.
+- Com os campos vazios os programas saem iguais aos da 5.169.0. Teste de todos os perfis: 48 geram, nenhum programa mudou; teste do 3D ok.
+
 ## 5.169.0 — Perfil novo PSA 111: arruela com chanfro grande no interno da frente (06/12/2026)
 - Usuário: "agora quero que faça a PSA 111, onde o chanfro vai ser na parte interna; vamos usar os mesmos parâmetros". Perfil novo `psa111` em Arruelas (janela "Escolha o perfil", com a imagem do catálogo, e lista): igual ao PSA 110, mas o chanfro grande fica no INTERNO da FRENTE (face do Z0).
 - Mesmos campos do PSA 110: "Chanfro GRANDE interno da FRENTE, em Z" (vazio = metade da secção no raio, limitado pela altura e pela secção; o campo mostra a sugestão) e "Ângulo do chanfro grande (° com o eixo)", já com 45 e sem ficar lembrado. Chanfros externos (frente e trás, 45°) e o interno de trás (30°) saem pela sugestão do PSA 108, sem campos.

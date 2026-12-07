@@ -14,6 +14,11 @@ $ArgusLib = Join-Path $PSScriptRoot 'lib'
 $ArgusPasta = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'FastSealCreator'
 $ArgusCfg = Join-Path $ArgusPasta 'argus-conexao.json'
 $ArgusLog = Join-Path $ArgusPasta 'argus-gravacoes.log'
+# 5.176.0 (usuário: "fixo depois de colocar a primeira vez a senha"): a conexão também fica no W:, na pasta do Simulador, para
+# os outros PCs usarem sem digitar. NUNCA no GitHub (repositório público). Cifrada com AES; a chave está aqui no código, então
+# protege só contra quem abre o arquivo por curiosidade — quem tem o W: e este código consegue abrir. O PC usa nesta ordem:
+# a do W: (a mais nova, se alguém trocou a senha) e, se o W: não tiver, a deste usuário (DPAPI).
+$ArgusRede = Join-Path $(if ($SIM) { Split-Path $SIM } else { 'W:\Parts\PartsSeals\PROJETOS\PROGRAMAÇÃO\PADRONIZAÇÃO\Arruela Padronizada' }) '_argus\conexao.dat'
 $ArgusDesenhos = 'W:\Parts\PartsSeals\PROJETOS\DESENHOS'
 $ArgusPadrao = @{ host = '172.16.99.40'; port = 3050; database = 'C:\dados\Tabelas\ARGUS_DADOS.FDB'; user = 'SYSDBA' }
 
@@ -29,9 +34,21 @@ function ArgusCarregar {
   }
 }
 
+function ArgusChave { return [Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes('FastSealCreator|ARGUS|conexao|v1')) }
+function ArgusCifrar([string]$t) {
+  $a = [Security.Cryptography.Aes]::Create(); $a.Key = ArgusChave; $a.GenerateIV()
+  $b = [Text.Encoding]::UTF8.GetBytes($t); $c = $a.CreateEncryptor().TransformFinalBlock($b, 0, $b.Length)
+  return [Convert]::ToBase64String([byte[]]($a.IV + $c))
+}
+function ArgusDecifrar([string]$t) {
+  $x = [Convert]::FromBase64String($t.Trim()); $a = [Security.Cryptography.Aes]::Create(); $a.Key = ArgusChave; $a.IV = [byte[]]$x[0..15]
+  return [Text.Encoding]::UTF8.GetString($a.CreateDecryptor().TransformFinalBlock($x, 16, $x.Length - 16))
+}
+# conexão com a senha já aberta (só na memória) + onde estava: 'rede' (W:) ou 'pc'
 function ArgusConfig {
-  if (-not [IO.File]::Exists($ArgusCfg)) { return $null }
-  try { return [IO.File]::ReadAllText($ArgusCfg) | ConvertFrom-Json } catch { return $null }
+  try { if ([IO.File]::Exists($ArgusRede)) { $c = ArgusDecifrar ([IO.File]::ReadAllText($ArgusRede)) | ConvertFrom-Json; if ($c.senha) { $c | Add-Member onde 'rede' -Force; return $c } } } catch {}
+  try { if ([IO.File]::Exists($ArgusCfg)) { $c = [IO.File]::ReadAllText($ArgusCfg) | ConvertFrom-Json; if ($c.senha) { $c.senha = ArgusSenhaAberta $c.senha; $c | Add-Member onde 'pc' -Force; return $c } } } catch {}
+  return $null
 }
 
 function ArgusSenhaAberta([string]$cifrada) {
@@ -200,7 +217,7 @@ function ArgusVincular($ped, [bool]$escrever) {
   try { $d = ArgusNormalizar $ped } catch { if (-not $_.Exception.Data['argusConflito']) { return @{ ok = $false; erro = $_.Exception.Message } }; return @{ ok = $true; gravado = $false; conflito = $true; erro = $_.Exception.Message } }
   $cn = $null; $tx = $null; $commit = $false
   try {
-    $cn = ArgusAbrir $c (ArgusSenhaAberta $c.senha)
+    $cn = ArgusAbrir $c $c.senha
     $tx = ArgusTx $cn $escrever
     if ($escrever) { [void](ArgusExec $cn $tx 'UPDATE PRODUTOS SET PS_ID_CODPROGRAMA=PS_ID_CODPROGRAMA WHERE ORDEM=@p0' @($d.item)) }   # trava o item
     $p = ArgusProduto $cn $tx $d.item
@@ -253,7 +270,7 @@ function ArgusSalvarConexao($b) {
   $c = [ordered]@{ host = ([string]$b.host).Trim(); port = [int]$b.port; database = ([string]$b.database).Trim(); user = ([string]$b.user).Trim(); senha = '' }
   if (-not $c.host -or -not $c.database -or -not $c.user -or $c.port -lt 1 -or $c.port -gt 65535) { return @{ ok = $false; erro = 'Preencha servidor, porta, banco e usuário.' } }
   $senha = [string]$b.senha
-  if (-not $senha) { if ($velho -and $velho.senha) { $senha = ArgusSenhaAberta $velho.senha } else { return @{ ok = $false; erro = 'Digite a senha do banco do ARGUS.' } } }
+  if (-not $senha) { if ($velho -and $velho.senha) { $senha = $velho.senha } else { return @{ ok = $false; erro = 'Digite a senha do banco do ARGUS.' } } }
   $cn = $null
   try {
     $cn = ArgusAbrir $c $senha
@@ -263,10 +280,14 @@ function ArgusSalvarConexao($b) {
     if ($m -match 'user name and password') { $m = 'Usuário ou senha recusados pelo ARGUS.' }
     return @{ ok = $false; erro = "Não conectou no ARGUS: $m" }
   } finally { if ($cn) { $cn.Dispose() } }
+  $c.senha = $senha
+  $rede = ''
+  try { [IO.Directory]::CreateDirectory((Split-Path $ArgusRede)) | Out-Null; [IO.File]::WriteAllText($ArgusRede, (ArgusCifrar ($c | ConvertTo-Json -Compress)))
+        $rede = 'rede' } catch { $rede = "não gravou no W: ($($_.Exception.Message))" }
   $c.senha = ConvertFrom-SecureString (ConvertTo-SecureString $senha -AsPlainText -Force)
   [IO.Directory]::CreateDirectory($ArgusPasta) | Out-Null
   [IO.File]::WriteAllText($ArgusCfg, ($c | ConvertTo-Json), (New-Object Text.UTF8Encoding $false))
-  return @{ ok = $true }
+  return @{ ok = $true; rede = $rede }
 }
 
 # ponto de entrada do servidor: devolve o JSON da resposta
@@ -274,9 +295,9 @@ function ArgusAtender([string]$acao, [string]$corpo) {
   $b = if ($corpo.Trim()) { $corpo | ConvertFrom-Json } else { $null }
   $r = switch ($acao) {
     'estado' { $c = ArgusConfig; $v = if ($c) { $c } else { $ArgusPadrao }
-               @{ ok = $true; configurado = [bool]($c -and $c.senha); host = $v.host; port = $v.port; database = $v.database; user = $v.user } }
+               @{ ok = $true; configurado = [bool]($c -and $c.senha); onde = $(if ($c) { $c.onde } else { '' }); host = $v.host; port = $v.port; database = $v.database; user = $v.user } }
     'conexao' { ArgusSalvarConexao $b }
-    'esquecer' { if ([IO.File]::Exists($ArgusCfg)) { [IO.File]::Delete($ArgusCfg) }; @{ ok = $true } }
+    'esquecer' { foreach ($f in $ArgusCfg, $ArgusRede) { if ([IO.File]::Exists($f)) { [IO.File]::Delete($f) } }; @{ ok = $true } }
     'conferir' { ArgusVincular $b $false }
     'vincular' { ArgusVincular $b $true }
     default { @{ ok = $false; erro = "ação desconhecida: $acao" } }

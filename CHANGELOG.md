@@ -6,6 +6,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.183.0 — "Desenho do 3D (Inventor)" na tela inicial (07/12/2026)
+- Usuário: "onde ficou o desenho que mando em 3D para fazer o PDF? ... precisa ser na tela inicial, não pode ser dentro de um perfil específico". O botão 🧊 só existia na barra do Gerar programa.
+- Cartão novo na tela inicial: **🧊 Desenho do 3D (Inventor)** — "STL do Inventor → desenho em PDF (ou arraste o .stl para a tela)", ao lado de "Desenho do programa"; também aparece na pesquisa da tela inicial ("3d", "stl", "inventor").
+- Escolher o arquivo ou arrastar o .stl com a tela inicial aberta fecha a tela inicial e abre direto a visualização do desenho (antes o desenho abria por baixo da tela inicial).
+- Teste: STL de um anel 20 × 30 × 5 arrastado na tela inicial → desenho Ø20 × Ø30 × 5 na visualização (com Salvar no W: / Imprimir). Teste dos perfis: os 48 perfis geraram o mesmo programa.
+
 ## 5.182.0 — Vista isométrica com a peça em pé e o corte em cima (07/12/2026)
 - Usuário: "virar a vista isométrica... virar o perfil para cima para que consigamos ver os detalhes". Mostradas 4 opções (A como estava, B mais de frente, C peça em pé com o corte em cima, D face da frente para nós); escolhida a **C**.
 - `isoCutSVG`: a peça agora fica EM PÉ (eixo deitado) com o 1/4 retirado EM CIMA, na frente, vista a 30° de cima (antes: deitada, frente embaixo, 50°). O perfil do corte aparece grande e de pé, com a hachura. Vale para todos os desenhos com isométrica (Ø externo até 100), perfis e avulsos; lugar na folha não mudou (canto de baixo à direita; PSH 110 à esquerda).

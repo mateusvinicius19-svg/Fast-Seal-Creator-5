@@ -344,7 +344,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.182.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.183.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -4999,6 +4999,7 @@ function homeShow(){
       ${card("alt", "&#x270F;&#xFE0F;", "Alterar programa", "Refazer um programa com outra bucha")}
       ${card("past", "&#x1F9F0;", "Pastilhas", "Estoque, entrada e baixa")}
       ${card("abrir", "&#x1F4C2;", "Abrir arquivo", "Simular um .PIT / .txt do computador")}
+      ${card("des3d", "&#x1F9CA;", "Desenho do 3D (Inventor)", "STL do Inventor → desenho em PDF (ou arraste o .stl para a tela)")}
       ${card("progdes", "&#x1F4D0;", "Desenho do programa", "Desenho a partir de um programa aberto ou colado")}
       ${card("hist", "&#x1F5C2;&#xFE0F;", "Histórico", "Programas salvos pelo Simulador")}
       ${card("ferr", "&#x1F527;", "Ferramentas", "Cadastro das ferramentas e pastilhas de cada T")}
@@ -5034,6 +5035,7 @@ function homeShow(){
     const k = b.dataset.h; homeHide();
     if (k === "novo") openProfPicker(); else if (k === "ver") $("btnVer").click(); else if (k === "alt") $("btnAlt").click();
     else if (k === "past") pastOpen(); else if (k === "abrir") $("file").click(); else if (k === "colar") $("btnPaste").click();
+    else if (k === "des3d") $("file3D").click();   // 5.183.0 (usuário: "precisa ser na tela inicial, não dentro de um perfil")
     else if (k === "progdes") $("btnProgDes").click(); else if (k === "hist") $("btnHist").click(); else if (k === "ferr" && $("btnFerr")) $("btnFerr").click(); else if (k === "docs") docsOpen(); else if (k === "rpm") rpmOpen();
   });
 }
@@ -8871,10 +8873,10 @@ $("btnProgDes").onclick = () => {
   };
 };
 $("btn3D").onclick = () => $("file3D").click();
-$("file3D").onchange = e => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f) rev3DOpen(f); };
+$("file3D").onchange = e => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f){ homeHide(); rev3DOpen(f); } };
 // arrastar o .stl para qualquer lugar da tela
 window.addEventListener("dragover", e => { if (e.dataTransfer && [...(e.dataTransfer.items || [])].some(i => i.kind === "file")) e.preventDefault(); });
-window.addEventListener("drop", e => { const f = e.dataTransfer && [...(e.dataTransfer.files || [])].find(x => /\.stl$/i.test(x.name)); if (f){ e.preventDefault(); rev3DOpen(f); } });
+window.addEventListener("drop", e => { const f = e.dataTransfer && [...(e.dataTransfer.files || [])].find(x => /\.stl$/i.test(x.name)); if (f){ e.preventDefault(); homeHide(); rev3DOpen(f); } });
 // v5.54.0 (usuário 16/11/2026): desenho do 3D (itens fora de padrão) salva no W: como os perfis padrão:
 // DESENHOS\<família = descrição>\<descrição (Ø int X Ø ext X largura) programa>\….pdf + pedido ARGUS se tiver Cód. interno
 // v5.71.0 (usuário 18/11/2026): o desenho do programa também (botão e Imprimir / PDF) — "os desenhos que faço por aqui quero que

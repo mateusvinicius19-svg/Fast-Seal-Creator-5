@@ -169,7 +169,6 @@ function ArgusConferir($p, $d) {
     for ($i = 0; $i -lt 3; $i++) { $v = $a.medidas[$i]; if ($null -eq $v -or [Math]::Abs([double]$v - $mp[$i]) -gt 0.0001) { $ok = $false } }
     if (-not $ok) { $pend = "As medidas do PDF ($($mp -join ' x ')) não correspondem às do item no ARGUS ($(($a.medidas | ForEach-Object { if ($null -eq $_) { '?' } else { [double]$_ } }) -join ' x ')). Confira o Cód. interno." }
   }
-  if ($pend -and -not $d.programa) { throw (ArgusErro $pend) }
   if ($d.programa -and $null -ne $a.programaId -and $a.programa -notmatch '^\d+$') { throw (ArgusErro 'O vínculo atual do programa está incompleto no ARGUS. Corrija a referência no cadastro.') }
   $conflitos = @()
   $outro1 = $a.anexo1 -and -not (ArgusMesmoCaminho $a.anexo1 $d.anexo1)
@@ -229,7 +228,13 @@ function ArgusVincular($ped, [bool]$escrever) {
     $aut = [bool]$conf
     if (($cf.conflitos -contains 'Código do programa' -or (-not $d.programa -and $cf.conflitos.Count)) -and -not $aut) {
       return (ArgusJunta $base @{ gravado = $false; conflito = $true; podeConfirmar = $true }) }
-    $pend = $cf.pendencia
+    # 5.177.0 (usuário: "quando acontecer isso me perguntar, pois foi cadastrado como VEDADOR mas o perfil é PSG 104"): perfil ou
+    # medidas do PDF diferentes do item -> PERGUNTA antes de gravar. Sim = forcarAnexo (assinatura do cadastro mostrado) grava o PDF
+    # mesmo assim; Não = soPrograma grava só o programa (como o Kuru). O Kuru nunca grava o Anexo nesse caso.
+    $forcar = [string]$ped.forcarAnexo
+    if ($forcar -and $forcar -ne $cf.assinatura) { throw (ArgusErro 'O cadastro mudou no ARGUS depois da pergunta. Salve de novo para conferir.') }
+    if ($cf.pendencia -and -not $forcar -and -not $ped.soPrograma) { return (ArgusJunta $base @{ gravado = $false; perguntarAnexo = $true }) }
+    $pend = if ($forcar) { $null } else { $cf.pendencia }
     if (-not $pend -and -not $aut -and $cf.conflitos -contains 'Anexo 1') { $pend = 'O item já tem outro PDF no Anexo 1 e no Anexo 2.' }
     $parcial = [bool]$pend
     if ($parcial -and -not $d.programa) { throw (ArgusErro $pend) }
@@ -250,8 +255,8 @@ function ArgusVincular($ped, [bool]$escrever) {
     if (-not (ArgusMesmoCaminho $n[$campoF] $anexoF) -or $n.PS_ID_CODPROGRAMA -ne $prog.codigo -or -not $okProg) {
       throw "A releitura do ARGUS não confirmou o programa e o $(if ($campoF -eq 'ANEXO2') { 'Anexo 2' } else { 'Anexo 1' }). Confira o cadastro." }
     $depois = ArgusEstado $n
-    ArgusRegistrar @{ item = $d.item; programa = $d.programa; pdf = $d.anexo1; campo = $campoF; parcial = $parcial; pendencia = $pend; confirmado = $aut; programaCriado = $prog.criado; antes = $cf.atual; depois = $depois }
-    return (ArgusJunta $base @{ gravado = $true; parcial = $parcial; pendencia = $pend; anexo = $(if ($campoF -eq 'ANEXO2') { 2 } else { 1 }); programaCriado = $prog.criado; depois = $depois })
+    ArgusRegistrar @{ item = $d.item; programa = $d.programa; pdf = $d.anexo1; campo = $campoF; parcial = $parcial; pendencia = $pend; confirmado = $aut; anexoForcado = [bool]$forcar; programaCriado = $prog.criado; antes = $cf.atual; depois = $depois }
+    return (ArgusJunta $base @{ gravado = $true; parcial = $parcial; pendencia = $pend; anexo = $(if ($campoF -eq 'ANEXO2') { 2 } else { 1 }); anexoForcado = [bool]$forcar; programaCriado = $prog.criado; depois = $depois })
   } catch {
     if ($_.Exception.Data['argusConflito'] -and -not $commit) { return @{ ok = $true; gravado = $false; conflito = $true; erro = $_.Exception.Message } }
     $m = $_.Exception.GetBaseException().Message

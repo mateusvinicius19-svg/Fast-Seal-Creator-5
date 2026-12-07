@@ -6,6 +6,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.177.0 — ARGUS pergunta quando o perfil do desenho não bate com o item (07/12/2026)
+- Usuário (item 46848 cadastrado como VEDADOR no ARGUS, desenho PSG 104; o Simulador gravou só o programa e avisou "Anexo NÃO"): "quando acontecer isso me perguntar".
+- Perfil ou medidas do PDF diferentes do item no ARGUS → o Simulador PERGUNTA antes de gravar: OK = grava o PDF no Anexo (e o programa) mesmo assim; Cancelar = grava só o programa (como antes / como o Kuru). A confirmação leva a assinatura do cadastro mostrado (se o item mudou no ARGUS entre a pergunta e a gravação, não grava).
+- Anexo gravado assim não vai para a fila do Kuru (ele marcaria conflito de perfil): o registro vai direto para `_PEDIDOS ARGUSeitos\<item>_<programa>_simulador.json` com `anexoForcado`. Nesse caso o Kuru não preenche o programa nas OPs.
+- Teste com banco simulado (VEDADOR × PSG 104): 1ª chamada pergunta e não grava; Cancelar grava só o programa; OK grava PDF + programa; assinatura velha recusa. Teste dos perfis: os 48 perfis geraram o mesmo programa.
+
 ## 5.176.0 — Senha do ARGUS digitada uma vez vale para todos os PCs (07/12/2026)
 - Usuário: "preciso colocar isso fixo no código depois de colocar a primeira vez a senha" → combinado: NÃO no código (o repositório no GitHub é público e é a senha SYSDBA do banco); fica num arquivo no W:, na pasta do Simulador (`Arruela Padronizada\_argus\conexao.dat`), cifrado com AES (a chave está no código: protege contra quem abre o arquivo por curiosidade, não contra quem tem o W: e o código).
 - 🔌 ARGUS → "Testar e salvar": só grava depois que o ARGUS aceita a senha; grava no W: e neste PC (DPAPI). Os outros PCs leem a do W: sem digitar (a do W: vem primeiro, para valer a troca de senha). "Esquecer senha" apaga as duas (pergunta antes: vale para todos os PCs). A janela diz de onde veio a senha ("do W:, vale para todos os PCs" / "só deste PC").

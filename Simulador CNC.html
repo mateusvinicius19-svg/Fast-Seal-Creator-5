@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.198.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.198.1</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -3763,7 +3763,10 @@ GEN.psa108 = {
       L.push("; (INICIO DO PERFIL PEÇA " + i + ")", "G41 X" + c(-I3) + " Z" + c(-I4), "Z" + c(-(p.h - 2 * cI)) + " ;(VALOR PARA ALTERAR NA ALTURA)", "X" + c(IB) + " Z" + c(-I4), "; (FIM DO PERFIL PEÇA " + i + ")"); }
     L.push(...endI, "G90", "G0 G40 Z" + c(p.zAp), "Z" + c(p.zInt), "T8D8", "G0 X" + c(p.dext) + " Z" + c(p.zAp), "G91", "X" + c(kF));
     for (let i = 1; i <= N; i++) L.push("; (CORTE PEÇA " + i + ")", "Z" + c(i === 1 ? -(p.zAp + p.h) : -B6) + " ;(VALOR PARA ALTERAR NA ALTURA)", "G1 X" + g3(-(p.dext + kF - (p.dint - p.xAb))) + " F" + gF(p.fCor), "G0 X" + g3(p.dext + kF - (p.dint - p.xAb)));
-    L.push("G90", "G92 Z" + c(p.g92), "N20 G00 Z" + c(p.zN20), "(RPT N10,N20)N" + gen15(p.n0), "G54",
+    // 5.198.1 (usuário 07/12/2026, "aumentando o bedame precisa aumentar o intervalo"): PSA 108 com bedame ≠ 1 e o G92 no padrão
+    // (1,1 = bedame 1 + 0,1) → G92 = bedame + 0,1 (bedame 1,5 → G92 Z1.6). G92 digitado diferente do padrão fica como está.
+    const g92v = p.tipoGen === "psa108" && !p.semPerda108 && !p.bedD16 && Math.abs(p.bed - 1) > 1e-9 && Math.abs(p.g92 - 1.1) < 1e-9 ? +(p.bed + 0.1).toFixed(3) : p.g92;
+    L.push("G90", "G92 Z" + c(g92v), "N20 G00 Z" + c(p.zN20), "(RPT N10,N20)N" + gen15(p.n0), "G54",
       p.n0 === 0 ? "G00 X" + gen15(p.dext + p.afX) + " Z" + c(p.zFim) : "G00 Z" + c(p.zFim), "M05", "M30");
     return L;
   },

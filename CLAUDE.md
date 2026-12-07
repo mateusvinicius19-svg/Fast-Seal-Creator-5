@@ -8,7 +8,9 @@ Ao terminar qualquer alteração (mesmo pequena):
 1. Antes de começar, traga a `main` mais nova para a sua branch (`git fetch origin main && git merge origin/main`):
    outras sessões trabalham em paralelo e mexem no mesmo `Simulador CNC.html`.
 2. Suba a versão em `VERSION` a partir do número da **main** (nunca repita um número que já existe na main) e escreva a
-   entrada no `CHANGELOG.md`.
+   entrada no `CHANGELOG.md`. **Suba junto a versão do topo do Simulador** (`<small id="appVer">v…</small>` no `<h1>` do
+   `Simulador CNC.html`, usuário 06/12/2026: é como ele confere qual versão está aberta) — mesmo número do `VERSION`, mesmo
+   quando o Simulador não mudou. O `testes/testar-perfis.js` falha se os dois forem diferentes: rode o teste depois de subir.
 3. Commit + push na branch da sessão, **abra o pull request para a `main` e faça o merge** (sem esperar pedido).
    Se a main andou enquanto você trabalhava: merge da main na sua branch, resolva conflitos, teste e só então o merge do PR.
 4. Confira que a `main` no GitHub ficou com o `VERSION` novo.

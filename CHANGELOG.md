@@ -6,6 +6,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.195.0 — POM e PEAD com secção acima de 7 mm: corte com metade da rotação (07/12/2026)
+- Usuário: "alterar o corte para POM e PEAD secção acima de 7 mm diminuir o RPM igual fazemos no Celeron".
+- POM e PEAD (Nylon / PEAD) com secção > 7 mm: depois de chamar a ferramenta de corte entra `G97 S` com metade da rotação (`;(POM: METADE DA ROTACAO NO CORTE)` / `;(PEAD: ...)`) e antes do G92 volta à rotação normal — a mesma regra do Celeron. Secção até 7 mm: como antes.
+- Tabela de RPM (⚙️) cita POM / PEAD. Os outros materiais não mudam.
+
 ## 5.194.0 — Ciclo SEM CHANFRO com 1 peça: intervalo G92 Z1.1 (07/12/2026)
 - Usuário: "quando for selecionado para fazer apenas 1 pç manter o intervalo em 1.1".
 - Ciclo arruelas várias peças SEM CHANFRO com 1 peça por ciclo sai com `G92 Z1.1` (o 0,4 padrão continua para 2 ou mais peças). Se o campo do G92 for digitado com outro valor (diferente de 0,4), vale o digitado.

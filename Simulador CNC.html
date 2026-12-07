@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.194.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.195.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -3119,15 +3119,19 @@ function generateCore(fromInput){
   }
   // v5.59.0 (usuário 16/11/2026): Celeron corta com METADE da rotação → G97 S/2 logo depois de chamar a ferramenta de corte e
   // volta à rotação do início antes do G92 (o RPT volta para o N10, que fica depois do G97 do começo).
+  // 5.195.0 (usuário 07/12/2026): POM e PEAD com secção acima de 7 mm também cortam com metade da rotação (igual ao Celeron)
   let celRpm = null;
-  if (type !== "pso" && (p.matA === "CELERON" || /CELERON/i.test(String(p.mat || "")))){
+  const celMat = p.matA === "CELERON" || /CELERON/i.test(String(p.mat || "")), secRpm = isFinite(secCorte) ? secCorte : Number(p.sec);
+  const pomPead = !celMat && (["POM", "NYLON"].includes(p.matA) || /\b(POM|PEAD|NYLON)\b/i.test(String(p.mat || ""))) && secRpm > 7 + 1e-9;
+  const rpmMat = celMat ? "CELERON" : /NYLON|PEAD/i.test(String(p.matA || p.mat)) ? "PEAD" : "POM";
+  if (type !== "pso" && (celMat || pomPead)){
     const iS = lines.findIndex(l => /^\s*G97\s*S\s*\d/i.test(String(l))), iT = lines.findIndex(l => /^\s*T(6D16|8D8|5D5)\b/.test(String(l)));
     const S = iS >= 0 ? Number(String(lines[iS]).match(/S\s*([\d.]+)/i)[1]) : 0;
     if (S > 0 && iT > iS){
       const half = Math.round(S / 2), sHalf = String(lines[iS]).replace(/S\s*[\d.]+/i, m => m.replace(/[\d.]+/, String(half)));
       const iE = lines.findIndex((l, i) => i > iT && /^\s*G92\s*Z/i.test(String(l)));
       if (iE > 0) lines.splice(iE, 0, String(lines[iS]).trim() + " ;(ROTACAO NORMAL)");
-      lines.splice(iT + 1, 0, sHalf.trim() + " ;(CELERON: METADE DA ROTACAO NO CORTE)");
+      lines.splice(iT + 1, 0, sHalf.trim() + " ;(" + rpmMat + ": METADE DA ROTACAO NO CORTE)");
       celRpm = [S, half];
     }
   }
@@ -3168,7 +3172,7 @@ function generateCore(fromInput){
   // 🧰 T8D8 → T6D16 quando a secção passa de 14,8 (feito acima, antes de montar o programa)
   if ((isPSG(type) || type === "psa108c") && p.corte !== "N") $("genMsg").textContent += (psgAcr(p) > 0 ? ` · ${(ARR_MAT[p.matA] || [p.matA])[0].split(" ")[0]}: usinado ${fmtN(psgAcr(p), 2)} mm maior nos diâmetros (Ø${fmtN(p.dint + psgAcr(p), 3)} / Ø${fmtN(p.dext + psgAcr(p), 3)}) por causa da serra de ${fmtN(PSG_SERRA, 1)}; desenho com a medida nominal` : "") + ` · corte da ${type === "psa108c" ? "arruela" : "guia"} a ${fmtN(psgAng(p), 0)}° no acabamento${psgAcr(p) > 0 ? "" : " (sem perda)"}.`;
   if (d16 && celD16 && secCorte <= 14.8 + 1e-9){ $("genMsg").textContent += ` · Celeron: corte com a T6D16 — bedame 2 nas peças, G92 +1 mm, desbaste e acabamento terminam no mesmo Z (sem passar para a peça seguinte).`; }
-  if (celRpm) $("genMsg").textContent += ` · Celeron: corte com metade da rotação (S${celRpm[1]}; o resto em S${celRpm[0]}).`;
+  if (celRpm) $("genMsg").textContent += ` · ${celMat ? "Celeron" : rpmMat + " com secção > 7"}: corte com metade da rotação (S${celRpm[1]}; o resto em S${celRpm[0]}).`;
   if (d16 && !(celD16 && secCorte <= 14.8 + 1e-9)){ $("genMsg").textContent += ` · Secção ${fmtN(secCorte, 2)} > 14,8: corte com a T6D16 (bedame 2 mm) no lugar da T8D8 — G92 +1 mm${p.bedD16 ? ", bedame 2 nas peças" : ""}.`; }
 }
 // v5.81.0 (usuário 19/11/2026: "nos itens em PU pode alterar para esse padrão externo e interno" = o do PSR 102, 5.80.4):
@@ -5057,7 +5061,7 @@ function rpmOpen(){
   m.innerHTML = `<div style="background:#fff;border-radius:12px;max-width:460px;width:100%;padding:16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.35);color:#222;font:13px Segoe UI,Arial;display:grid;gap:10px">
     <b style="font:700 16px Segoe UI,Arial">⚙️ Tabela de RPM</b>
     <table style="border-collapse:collapse;width:100%;font:14px Segoe UI,Arial"><thead><tr style="background:var(--bg)"><th style="${td};text-align:left">Maior Ø (mm)</th><th style="${td};text-align:right">G97 S</th><th style="${td};text-align:right">Celeron (corte)</th></tr></thead><tbody>${rows}</tbody></table>
-    <div style="color:var(--muted);line-height:1.45">• Vale quando o campo <b>Rotação S</b> fica vazio; valor digitado no campo tem prioridade.<br>• O Ø é o <b>maior</b> entre o Ø externo da peça e o Ø externo da bucha (tubo).<br>• No limite vale a faixa de baixo (Ø 100 → S1500).<br>• Celeron: a ferramenta de corte (T6D16 / T8D8 / T5D5) roda com a metade; antes do G92 volta à rotação normal.</div>
+    <div style="color:var(--muted);line-height:1.45">• Vale quando o campo <b>Rotação S</b> fica vazio; valor digitado no campo tem prioridade.<br>• O Ø é o <b>maior</b> entre o Ø externo da peça e o Ø externo da bucha (tubo).<br>• No limite vale a faixa de baixo (Ø 100 → S1500).<br>• Celeron (e POM / PEAD com secção acima de 7 mm): a ferramenta de corte (T6D16 / T8D8 / T5D5) roda com a metade; antes do G92 volta à rotação normal.</div>
     <div style="text-align:right"><button class="btn" type="button" id="rpmClose">Fechar</button></div></div>`;
   document.body.appendChild(m);
   m.onclick = e => { if (e.target === m) m.remove(); };

@@ -6,6 +6,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.165.0 — PSE 102: medida do material da gaxeta e do calço na mesma tela (06/12/2026)
+- Usuário: "tem a opção para colocar a medida do material para já salvar os dois programas também". Campos novos "Calço: bucha / tubo Ø interno / Ø externo" (vazio = automático), além de "Gaxeta: bucha Ø interno / Ø externo". O 💾 Salvar do conjunto grava cada programa com a medida dele (ex.: gaxeta 112x140, calço 124x136). Antes o calço pegava a bucha digitada da gaxeta.
+- Nenhum programa mudou (teste de todos os perfis: 46 geram, todos iguais à main); conferido o salvar do conjunto com as duas medidas.
+
 ## 5.164.0 — PSE 102: salva gaxeta e calço num clique, como o PSH 110 (06/12/2026)
 - Usuário: "na hora de salvar irei salvar os dois desenhos e programas, o da arruela com a letra A no final" / "não é melhor colocar igual a PSH 110". PSE 102 com a GAXETA (U) escolhida: um 💾 Salvar grava a gaxeta (pergunta número, Cód. interno e "Quem desenhou?") e o calço com o mesmo número + A, programa + desenho de cada um, e imprime os 2 desenhos (como o PSE 138). Com o calço (A) escolhido, salva só ele. Botão 🖨 Imprimir os 2 no PSE 102. Pedido ARGUS só da gaxeta.
 - Nenhum programa mudou (teste de todos os perfis: 46 geram, todos iguais à main); fluxo do salvar conferido (046123 + 046123A, 2 desenhos).

@@ -6,6 +6,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.178.0 — Desfazer a gravação no ARGUS (07/12/2026)
+- Usuário: "preciso que acrescente um botão para desfazer no caso de digitar algum número errado na hora de salvar".
+- Depois de cada gravação direta aparece no topo **↩ Desfazer ARGUS (item N)**; a janela 🔌 ARGUS lista as últimas 15 gravações deste PC, cada uma com ↩ Desfazer (as já desfeitas aparecem como "desfeito").
+- Desfazer: volta ANEXO1, ANEXO2 e PS_ID_CODPROGRAMA do item para os valores de ANTES (guardados brutos no `argus-gravacoes.log`, com `id`), só se o item ainda está como o Simulador deixou (se alguém mexeu depois, não desfaz e avisa); relê e confere. Apaga o pedido da fila do Kuru (`<item>_<programa>.json` ou o `feitos\..._simulador.json`, só se é o mesmo PDF) para ele não gravar de novo o item errado; se o Kuru já tinha concluído, avisa para conferir o programa nas OPs. O programa criado no ARGUS (PS_INF_PROD) fica.
+- Gravações feitas antes da 5.178.0 não têm os valores de antes guardados e não aparecem na lista.
+- Teste com banco simulado: grava → desfaz (volta Anexo 1 vazio, Anexo 2 antigo, sem programa; pedido sai da fila) → desfazer de novo recusa → item alterado depois recusa. Teste dos perfis: os 48 perfis geraram o mesmo programa.
+
 ## 5.177.0 — ARGUS pergunta quando o perfil do desenho não bate com o item (07/12/2026)
 - Usuário (item 46848 cadastrado como VEDADOR no ARGUS, desenho PSG 104; o Simulador gravou só o programa e avisou "Anexo NÃO"): "quando acontecer isso me perguntar".
 - Perfil ou medidas do PDF diferentes do item no ARGUS → o Simulador PERGUNTA antes de gravar: OK = grava o PDF no Anexo (e o programa) mesmo assim; Cancelar = grava só o programa (como antes / como o Kuru). A confirmação leva a assinatura do cadastro mostrado (se o item mudou no ARGUS entre a pergunta e a gravação, não grava).

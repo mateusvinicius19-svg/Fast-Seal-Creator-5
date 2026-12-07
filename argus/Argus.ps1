@@ -76,7 +76,7 @@ function ArgusTx($cn, [bool]$escrever) {
 
 function ArgusCmd($cn, $tx, [string]$sql, [object[]]$par) {
   $cmd = $cn.CreateCommand(); $cmd.Transaction = $tx; $cmd.CommandText = $sql; $cmd.CommandTimeout = 30
-  for ($i = 0; $i -lt @($par).Count; $i++) { [void]$cmd.Parameters.AddWithValue("@p$i", $par[$i]) }
+  for ($i = 0; $i -lt @($par).Count; $i++) { $v = $par[$i]; if ($null -eq $v) { $v = [DBNull]::Value }; [void]$cmd.Parameters.AddWithValue("@p$i", $v) }
   return $cmd
 }
 
@@ -208,6 +208,67 @@ function ArgusRegistrar($h) {
     [IO.File]::AppendAllText($ArgusLog, ($h | ConvertTo-Json -Compress -Depth 5) + "`r`n", (New-Object Text.UTF8Encoding $false))
   } catch {}
 }
+function ArgusRegistros {
+  if (-not [IO.File]::Exists($ArgusLog)) { return @() }
+  return @([IO.File]::ReadAllLines($ArgusLog, [Text.Encoding]::UTF8) | Where-Object { $_.Trim() } | ForEach-Object { try { $_ | ConvertFrom-Json } catch {} })
+}
+
+# 5.178.0 (usuário: "botão para desfazer no caso de digitar algum número errado na hora de salvar"): volta o item do ARGUS para
+# como estava ANTES da gravação (ANEXO1, ANEXO2 e PS_ID_CODPROGRAMA, valores brutos do registro), só se o item ainda está como
+# o Simulador deixou (ninguém mexeu depois). Tira o pedido da fila do Kuru (senão ele grava de novo o item errado). O programa
+# criado no ARGUS (PS_INF_PROD) fica: não atrapalha e outro item pode usar.
+function ArgusUltimas {
+  $L = ArgusRegistros; $desf = @{}
+  foreach ($e in $L) { if ($e.desfazer) { $desf[[string]$e.desfazer] = $true } }
+  $g = @($L | Where-Object { $_.id -and -not $_.desfazer -and $_.antesBruto }) ; [array]::Reverse($g)
+  return @{ ok = $true; lista = @($g | Select-Object -First 15 | ForEach-Object { @{ id = $_.id; quando = $_.quando; item = $_.item; programa = $_.programa; pdf = $_.pdf
+    campo = $_.campo; parcial = $_.parcial; descricao = $_.antes.descricao; desfeito = [bool]$desf[[string]$_.id] } }) }
+}
+function ArgusDesfazer($b) {
+  $id = [string]$b.id
+  $L = ArgusRegistros
+  $e = $L | Where-Object { $_.id -eq $id -and $_.antesBruto } | Select-Object -Last 1
+  if (-not $e) { return @{ ok = $false; erro = 'Gravação não encontrada neste PC.' } }
+  if ($L | Where-Object { $_.desfazer -eq $id }) { return @{ ok = $false; erro = "A gravação do item $($e.item) já foi desfeita." } }
+  $c = ArgusConfig
+  if (-not $c -or -not $c.senha) { return @{ ok = $false; erro = 'Conexão com o ARGUS não configurada (botão 🔌 ARGUS).' } }
+  $cn = $null; $tx = $null; $commit = $false
+  try {
+    $cn = ArgusAbrir $c $c.senha
+    $tx = ArgusTx $cn $true
+    [void](ArgusExec $cn $tx 'UPDATE PRODUTOS SET PS_ID_CODPROGRAMA=PS_ID_CODPROGRAMA WHERE ORDEM=@p0' @([int]$e.item))
+    $p = ArgusProduto $cn $tx ([int]$e.item); $a = ArgusEstado $p
+    if (-not (ArgusMesmoCaminho $a.anexo1 $e.depois.anexo1) -or -not (ArgusMesmoCaminho $a.anexo2 $e.depois.anexo2) -or [string]$a.programaId -ne [string]$e.depois.programaId) {
+      return @{ ok = $false; erro = "O item $($e.item) foi alterado no ARGUS depois da gravação (Anexo/programa diferentes do que o Simulador deixou). Nada foi desfeito: confira no ARGUS." } }
+    $v = $e.antesBruto
+    $pid0 = if ($null -eq $v.PS_ID_CODPROGRAMA) { $null } else { [int]$v.PS_ID_CODPROGRAMA }
+    [void](ArgusExec $cn $tx 'UPDATE PRODUTOS SET ANEXO1=@p0,ANEXO2=@p1,PS_ID_CODPROGRAMA=@p2 WHERE ORDEM=@p3' @($v.ANEXO1, $v.ANEXO2, $pid0, [int]$e.item))
+    $commit = $true; $tx.Commit(); $tx.Dispose(); $tx = $null
+    $tx = ArgusTx $cn $false
+    $n = ArgusEstado (ArgusProduto $cn $tx ([int]$e.item))
+    if (-not (ArgusMesmoCaminho $n.anexo1 ([string]$v.ANEXO1).Trim()) -or -not (ArgusMesmoCaminho $n.anexo2 ([string]$v.ANEXO2).Trim()) -or [string]$n.programaId -ne [string]$pid0) {
+      throw 'A releitura do ARGUS não confirmou a volta. Confira o cadastro.' }
+  } catch {
+    $m = $_.Exception.GetBaseException().Message
+    if ($commit) { $m = "A volta foi enviada, mas a confirmação falhou: $m" }
+    elseif ($m -match 'deadlock|lock conflict|concurrent transaction|update conflict') { $m = 'O item está aberto/sendo editado no ARGUS. Feche o cadastro e tente de novo.' }
+    return @{ ok = $false; erro = $m }
+  } finally {
+    if ($tx) { try { $tx.Rollback() } catch {}; try { $tx.Dispose() } catch {} }
+    if ($cn) { try { $cn.Dispose() } catch {} }
+  }
+  # fila do Kuru: apaga o pedido desta gravação (só se é o mesmo PDF); se o Kuru já concluiu, avisa das OPs
+  $fila = Join-Path $ArgusDesenhos '_PEDIDOS ARGUS'; $nome = [string]$e.pedido; $fila1 = ''; $kuru = $false
+  if ($nome) {
+    foreach ($f in (Join-Path $fila $nome), (Join-Path $fila ('feitos\' + [IO.Path]::GetFileNameWithoutExtension($nome) + '_simulador.json'))) {
+      try { if ([IO.File]::Exists($f) -and (ArgusMesmoCaminho (([IO.File]::ReadAllText($f) | ConvertFrom-Json).anexo1) $e.pdf)) { [IO.File]::Delete($f); $fila1 = 'apagado' } } catch {}
+    }
+    try { $kuru = [bool](Get-ChildItem -LiteralPath (Join-Path $fila 'feitos') -Filter ([IO.Path]::GetFileNameWithoutExtension($nome) + '_*.json') -ErrorAction Stop |
+            Where-Object { $_.Name -notlike '*_simulador.json' -and $_.LastWriteTime -ge [datetime]$e.quando } | Select-Object -First 1) } catch {}
+  }
+  ArgusRegistrar @{ id = [guid]::NewGuid().ToString('N'); desfazer = $id; item = $e.item; programa = $e.programa; pdf = $e.pdf; voltouPara = $e.antes }
+  return @{ ok = $true; item = $e.item; fila = $fila1; kuruJaConcluiu = $kuru; antes = $e.antes }
+}
 
 # acao 'conferir' = só lê; 'vincular' = grava (com 'confirmar' = assinatura para trocar programa / Anexo 1)
 function ArgusVincular($ped, [bool]$escrever) {
@@ -220,6 +281,7 @@ function ArgusVincular($ped, [bool]$escrever) {
     $tx = ArgusTx $cn $escrever
     if ($escrever) { [void](ArgusExec $cn $tx 'UPDATE PRODUTOS SET PS_ID_CODPROGRAMA=PS_ID_CODPROGRAMA WHERE ORDEM=@p0' @($d.item)) }   # trava o item
     $p = ArgusProduto $cn $tx $d.item
+    $antesBruto = @{ ANEXO1 = $p.ANEXO1; ANEXO2 = $p.ANEXO2; PS_ID_CODPROGRAMA = $p.PS_ID_CODPROGRAMA }
     $cf = ArgusConferir $p $d
     $base = @{ ok = $true; item = $d.item; atual = $cf.atual; assinatura = $cf.assinatura; conflitos = $cf.conflitos; pendencia = $cf.pendencia; campo = $cf.campo }
     if (-not $escrever) { return (ArgusJunta $base @{ gravado = $false }) }
@@ -255,8 +317,9 @@ function ArgusVincular($ped, [bool]$escrever) {
     if (-not (ArgusMesmoCaminho $n[$campoF] $anexoF) -or $n.PS_ID_CODPROGRAMA -ne $prog.codigo -or -not $okProg) {
       throw "A releitura do ARGUS não confirmou o programa e o $(if ($campoF -eq 'ANEXO2') { 'Anexo 2' } else { 'Anexo 1' }). Confira o cadastro." }
     $depois = ArgusEstado $n
-    ArgusRegistrar @{ item = $d.item; programa = $d.programa; pdf = $d.anexo1; campo = $campoF; parcial = $parcial; pendencia = $pend; confirmado = $aut; anexoForcado = [bool]$forcar; programaCriado = $prog.criado; antes = $cf.atual; depois = $depois }
-    return (ArgusJunta $base @{ gravado = $true; parcial = $parcial; pendencia = $pend; anexo = $(if ($campoF -eq 'ANEXO2') { 2 } else { 1 }); anexoForcado = [bool]$forcar; programaCriado = $prog.criado; depois = $depois })
+    $gid = [guid]::NewGuid().ToString('N')
+    ArgusRegistrar @{ id = $gid; antesBruto = $antesBruto; pedido = "$(([string]$ped.item).Trim())_$(if ($ped.programa) { ([string]$ped.programa).Trim() } else { 'sem-programa' }).json"; item = $d.item; programa = $d.programa; pdf = $d.anexo1; campo = $campoF; parcial = $parcial; pendencia = $pend; confirmado = $aut; anexoForcado = [bool]$forcar; programaCriado = $prog.criado; antes = $cf.atual; depois = $depois }
+    return (ArgusJunta $base @{ id = $gid; gravado = $true; parcial = $parcial; pendencia = $pend; anexo = $(if ($campoF -eq 'ANEXO2') { 2 } else { 1 }); anexoForcado = [bool]$forcar; programaCriado = $prog.criado; depois = $depois })
   } catch {
     if ($_.Exception.Data['argusConflito'] -and -not $commit) { return @{ ok = $true; gravado = $false; conflito = $true; erro = $_.Exception.Message } }
     $m = $_.Exception.GetBaseException().Message
@@ -305,6 +368,8 @@ function ArgusAtender([string]$acao, [string]$corpo) {
     'esquecer' { foreach ($f in $ArgusCfg, $ArgusRede) { if ([IO.File]::Exists($f)) { [IO.File]::Delete($f) } }; @{ ok = $true } }
     'conferir' { ArgusVincular $b $false }
     'vincular' { ArgusVincular $b $true }
+    'ultimas' { ArgusUltimas }
+    'desfazer' { ArgusDesfazer $b }
     default { @{ ok = $false; erro = "ação desconhecida: $acao" } }
   }
   return ($r | ConvertTo-Json -Compress -Depth 6)

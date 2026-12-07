@@ -6,6 +6,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.160.0 — Perfil novo PSA 110: arruela com chanfro grande no externo da frente (06/12/2026)
+- Usuário: "faz para mim a PSA 110" / "ela tem um chanfro maior na parte externa frontal" (imagem do catálogo no Simulador). Perfil novo `psa110` em Arruelas (janela "Escolha o perfil" e lista): PSA 108 de 1 peça com o chanfro do EXTERNO da FRENTE (face do Z0) grande, a 45°. Os outros três chanfros e todas as regras (ferramentas por material, bucha automática, desbaste, absoluto, corte) são as do PSA 108.
+- Campo novo "Chanfro GRANDE externo da FRENTE 45°": vazio = metade da secção (como a imagem do catálogo), limitado pela altura e pela secção. O "Chanfro externo" vira o de TRÁS.
+- Programa: linha `;PSA 110 - CHANFRO GRANDE ...`; o acabamento do externo começa no chanfro grande. Chanfro maior que 1 mm ganha passes de desbaste a 45° antes do acabamento (máx. 8 no Ø por passe, deixa 2 no Ø para o acabamento).
+- Desenho: chanfro grande cotado (ex.: 5,00 x 45°) no detalhe B, frente à esquerda como nos outros desenhos.
+- Teste de todos os perfis: 46 geram; só o psa110 (novo) mudou.
+
 ## 5.159.0 — PSE 102: calço um pouco acima da gaxeta no Ø externo (06/12/2026)
 - Usuário: "deixa ele um pouco acima da gaxeta na parte externa". O calço (peça A) sai com o Ø externo 0,2 maior que o corpo da gaxeta (ex.: 121,2 x 133,8 x 9 → calço Ø133,37, gaxeta Ø133,17). Campo novo em Parâmetros fixos: "Calço (peça A): Ø externo acima do corpo da gaxeta" (vazio = 0,2).
 - A gaxeta (peça U) não mudou. Teste de todos os perfis: 45 geram, nenhum programa mudou (o teste gera a gaxeta); calço conferido à parte.

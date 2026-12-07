@@ -304,7 +304,7 @@ header .logo{background:linear-gradient(135deg,#c8102e,#8f1a17);box-shadow:0 2px
         <select id="genType" style="display:none">
           <option value="ciclo">Ciclo arruelas várias peças (com chanfro)</option>
           <option value="semch">Ciclo arruelas várias peças SEM CHANFRO</option>
-          <option value="iso">Programa Arruela ISO</option><option value="psa108">PSA 108 (arruela)</option><option value="psa108c">PSA 108 C/ CORTE (arruela com corte)</option><option value="psa108f">PSA 108 SEM PERDA (corte com a faca T5D5)</option><option value="psa109">PSA 109 (arruela com raio na face)</option><option value="psg101">PSG 101 (guia)</option><option value="psg103">PSG 103 (guia com rebaixo interno)</option><option value="psg104">PSG 104 (guia com rebaixo externo)</option>
+          <option value="iso">Programa Arruela ISO</option><option value="psa108">PSA 108 (arruela)</option><option value="psa108c">PSA 108 C/ CORTE (arruela com corte)</option><option value="psa108f">PSA 108 SEM PERDA (corte com a faca T5D5)</option><option value="psa109">PSA 109 (arruela com raio na face)</option><option value="psa110">PSA 110 (arruela com chanfro grande no externo da frente)</option><option value="psg101">PSG 101 (guia)</option><option value="psg103">PSG 103 (guia com rebaixo interno)</option><option value="psg104">PSG 104 (guia com rebaixo externo)</option>
           <option value="lip">DH PSH 129 (lábio interno)</option><option value="dpr">PSE 125 (DPR) (PSH 129 invertido: lábio no Ø externo)</option><option value="pso">PSO 109 (O-ring)</option><option value="dhr">PSH 124 (DHR) (PSE 108 invertido: PTFE na haste)</option><option value="psh138">PSH 138 (anel de teflon na haste + anel de borracha)</option>
           <option value="pse106">PSE 106 (interno sem folga)</option>
           <option value="psh106">PSH 106 (externo sem folga)</option><option value="psh108">PSH 108 (106 com canal raso de fundo reto)</option>
@@ -2474,8 +2474,8 @@ function psr211Profile(p){
           [-g.Hb, R(g.rootOut)], [-H, R(g.tipOut)], ...(g.cT > 0 ? [[-H, R(g.tipIn) + g.cT], [-H + g.cTz, R(g.tipIn)]] : [[-H, R(g.tipIn)]]), [-H + g.rampL, R(g.intCalc)],
           [g.zI - g.lipLen, R(g.intCalc)], [g.zI - g.chI, R(g.intAp)], [g.zI, R(g.xi1)], [g.zI, R(g.xgIn)], ...arc.reverse(), [g.zO, R(g.xgOut)], [g.zO, R(g.xo1)]].map(([z, r]) => [-H - z, r]);
 }
-function pieceName(p){ if (p.tipoGen === "psa108c") return "PSA 108 C/ CORTE"; if (p.tipoGen === "dual") return "DUAL SEAL"; if (p.tipoGen === "pse127") return "PSE 127"; if (p.tipoGen === "psh131") return "PSH 131"; if (p.tipoGen === "pse120") return "PSE 120"; if (p.tipoGen === "pse138") return "PSE 138"; if (p.tipoGen === "psh138") return "PSH 138"; if (p.tipoGen === "psr101") return "PSR 101"; if (p.tipoGen === "psh110") return "PSH 110"; if (p.tipoGen === "psh110t") return "PSH 110 30°"; if (p.tipoGen === "dhr") return "PSH 124 (DHR)"; if (p.tipoGen === "dpr") return (p.desc || "PSE 125 (DPR)").toUpperCase(); if (p.tipoGen === "custom") return p.desc || "PERFIL ESPECIAL"; if (p.tipoGen === "psa109") return "PSA 109"; if (p.tipoGen === "psa108" || p.tipoGen === "semch") return "PSA 108"; if (p.tipoGen === "psg101") return "PSG 101"; if (p.tipoGen === "psg103") return "PSG 103"; if (p.tipoGen === "psg104") return "PSG 104"; if (p.tipoGen === "pso") return "PSO 109"; if (p.tipoGen === "psr102") return "PSR 102"; if (p.tipoGen === "pse102r") return "PSE 102 R"; if (p.tipoGen === "pse104r") return "PSE 104 R"; if (p.tipoGen === "pse102") return "PSE 102"; if (p.tipoGen === "psr118") return "PSR 118"; if (p.tipoGen === "psr212") return "PSR 212"; if (p.tipoGen === "psr211") return "PSR 211"; if (p.tipoGen === "psh117") return "PSH 117"; if (p.tipoGen === "psh125") return "PSH 125"; if (p.tipoGen === "psh105") return "PSH 105"; if (p.tipoGen === "psh101") return "PSH 101"; if (p.tipoGen === "pse101") return "PSE 101"; if (p.tipoGen === "pse105") return "PSE 105"; if (p.tipoGen === "pse103") return "PSE 103"; if (p.tipoGen === "pse107") return "PSE 107"; if (p.tipoGen === "pse118") return "PSE 118"; if (p.tipoGen === "psh107") return "PSH 107"; if (p.tipoGen === "psh121") return "PSH 121"; if (p.tipoGen === "psh103") return "PSH 103"; if (p.tipoGen === "psh108") return "PSH 108"; if (["pse106","psh106","psh108","psh117","psh105","psh101","pse105","pse101","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr211","psr212","pse102r","pse104r","pse102"].includes(p.tipoGen)) return isPSH(p) ? "PSH 106" : "PSE 106"; if (p.tipoGen === "lip") return (p.desc || "DH PSH 129").toUpperCase(); return pieceKind(p) === "dp" ? "PSE 108 (DP)" : "ARRUELA ISO"; }
-function pieceFile(p){ if (p.tipoGen === "psa108c") return `PSA 108 C CORTE ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}`; if (p.tipoGen === "dual") return `DUAL SEAL ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}`; if (S15_TYPES.includes(p.tipoGen)) return `${pieceName(p)} ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}`; if (is138(p.tipoGen)) return `${pieceName(p)} ${gen15(p.ringA ? p.dAl : p.dint)}x${gen15(p.ringA ? p.DAl : p.dext)}x${gen15(p.ringA ? p.hAl : p.h)}` + (pse102rPiece(p) === "A" ? " A (BORRACHA)" : " (TEFLON)"); if (p.tipoGen === "pse120") return `PSE 120 ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}` + (pse102rPiece(p) === "A" ? " A (ANEL)" : ""); if (p.tipoGen === "psr118") return `PSR 118 ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}`; if (p.tipoGen === "pse104r") return `PSE 104 R ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}` + (pse102rPiece(p) === "A" ? " A (ANEL)" : ""); if (p.tipoGen === "pse102") return `PSE 102 ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}` + (pse102rPiece(p) === "A" ? " A (CALÇO)" : ""); if (p.tipoGen === "pse102r") return `PSE 102 R ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}` + (pse102rPiece(p) === "A" ? " A (ANEL)" : ""); if (p.tipoGen === "psr101") return `PSR 101 ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h1)}x${gen15(p.h2)}x${gen15(p.h)}`; if (p.tipoGen === "psh110") return `PSH 110 ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}` + ({ M: " INTERMEDIARIA", A: " A (BASE)", B: " B (TAMPA)" })[psh110Piece(p)]; if (p.tipoGen === "psh110t") return `PSH 110 30° ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}` + ({ M: " INTERMEDIARIA", A: " A (BASE)", B: " B (TAMPA)" })[psh110Piece(p)]; if (p.tipoGen === "dpr") return `${safeName(p.desc || "PSE 125 (DPR)")} ${gen15(p.dext - 2 * p.sec)}x${gen15(p.dext)}x${gen15(p.h)}`; if (p.tipoGen === "dhr") return `PSH 124 ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}`; if (p.tipoGen === "psa108" || p.tipoGen === "psa109" || p.tipoGen === "psg101" || p.tipoGen === "psg103" || p.tipoGen === "psg104" || p.tipoGen === "semch") return `${pieceName(p)} ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}`; if (p.tipoGen === "pso") return `PSO 109 ${gen15(p.sec)}x${gen15(p.dint)}`; if (p.tipoGen === "psr211" || p.tipoGen === "psr212") return `PSR ${p.tipoGen === "psr212" ? "212" : "211"} ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.hb)}x${gen15(p.h)}`; if (p.tipoGen === "psr102") return `PSR 102 ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.hh)}x${gen15(p.h)}`; if (["pse106","psh106","psh108","psh117","psh105","psh101","pse105","pse101","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr211","psr212","pse102r","pse104r","pse102"].includes(p.tipoGen)) return `${pieceName(p)} ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}`; if (p.tipoGen === "lip") return `${safeName(p.desc || "DH PSH 129")} ${gen15(p.dint)}x${gen15(p.dint + 2 * p.sec)}x${gen15(p.h)}`; return (pieceKind(p) === "dp" ? "DP " : "Arruela ISO ") + `${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}`; }
+function pieceName(p){ if (p.tipoGen === "psa108c") return "PSA 108 C/ CORTE"; if (p.tipoGen === "dual") return "DUAL SEAL"; if (p.tipoGen === "pse127") return "PSE 127"; if (p.tipoGen === "psh131") return "PSH 131"; if (p.tipoGen === "pse120") return "PSE 120"; if (p.tipoGen === "pse138") return "PSE 138"; if (p.tipoGen === "psh138") return "PSH 138"; if (p.tipoGen === "psr101") return "PSR 101"; if (p.tipoGen === "psh110") return "PSH 110"; if (p.tipoGen === "psh110t") return "PSH 110 30°"; if (p.tipoGen === "dhr") return "PSH 124 (DHR)"; if (p.tipoGen === "dpr") return (p.desc || "PSE 125 (DPR)").toUpperCase(); if (p.tipoGen === "custom") return p.desc || "PERFIL ESPECIAL"; if (p.tipoGen === "psa109") return "PSA 109"; if (p.tipoGen === "psa110") return "PSA 110"; if (p.tipoGen === "psa108" || p.tipoGen === "semch") return "PSA 108"; if (p.tipoGen === "psg101") return "PSG 101"; if (p.tipoGen === "psg103") return "PSG 103"; if (p.tipoGen === "psg104") return "PSG 104"; if (p.tipoGen === "pso") return "PSO 109"; if (p.tipoGen === "psr102") return "PSR 102"; if (p.tipoGen === "pse102r") return "PSE 102 R"; if (p.tipoGen === "pse104r") return "PSE 104 R"; if (p.tipoGen === "pse102") return "PSE 102"; if (p.tipoGen === "psr118") return "PSR 118"; if (p.tipoGen === "psr212") return "PSR 212"; if (p.tipoGen === "psr211") return "PSR 211"; if (p.tipoGen === "psh117") return "PSH 117"; if (p.tipoGen === "psh125") return "PSH 125"; if (p.tipoGen === "psh105") return "PSH 105"; if (p.tipoGen === "psh101") return "PSH 101"; if (p.tipoGen === "pse101") return "PSE 101"; if (p.tipoGen === "pse105") return "PSE 105"; if (p.tipoGen === "pse103") return "PSE 103"; if (p.tipoGen === "pse107") return "PSE 107"; if (p.tipoGen === "pse118") return "PSE 118"; if (p.tipoGen === "psh107") return "PSH 107"; if (p.tipoGen === "psh121") return "PSH 121"; if (p.tipoGen === "psh103") return "PSH 103"; if (p.tipoGen === "psh108") return "PSH 108"; if (["pse106","psh106","psh108","psh117","psh105","psh101","pse105","pse101","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr211","psr212","pse102r","pse104r","pse102"].includes(p.tipoGen)) return isPSH(p) ? "PSH 106" : "PSE 106"; if (p.tipoGen === "lip") return (p.desc || "DH PSH 129").toUpperCase(); return pieceKind(p) === "dp" ? "PSE 108 (DP)" : "ARRUELA ISO"; }
+function pieceFile(p){ if (p.tipoGen === "psa108c") return `PSA 108 C CORTE ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}`; if (p.tipoGen === "dual") return `DUAL SEAL ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}`; if (S15_TYPES.includes(p.tipoGen)) return `${pieceName(p)} ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}`; if (is138(p.tipoGen)) return `${pieceName(p)} ${gen15(p.ringA ? p.dAl : p.dint)}x${gen15(p.ringA ? p.DAl : p.dext)}x${gen15(p.ringA ? p.hAl : p.h)}` + (pse102rPiece(p) === "A" ? " A (BORRACHA)" : " (TEFLON)"); if (p.tipoGen === "pse120") return `PSE 120 ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}` + (pse102rPiece(p) === "A" ? " A (ANEL)" : ""); if (p.tipoGen === "psr118") return `PSR 118 ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}`; if (p.tipoGen === "pse104r") return `PSE 104 R ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}` + (pse102rPiece(p) === "A" ? " A (ANEL)" : ""); if (p.tipoGen === "pse102") return `PSE 102 ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}` + (pse102rPiece(p) === "A" ? " A (CALÇO)" : ""); if (p.tipoGen === "pse102r") return `PSE 102 R ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}` + (pse102rPiece(p) === "A" ? " A (ANEL)" : ""); if (p.tipoGen === "psr101") return `PSR 101 ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h1)}x${gen15(p.h2)}x${gen15(p.h)}`; if (p.tipoGen === "psh110") return `PSH 110 ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}` + ({ M: " INTERMEDIARIA", A: " A (BASE)", B: " B (TAMPA)" })[psh110Piece(p)]; if (p.tipoGen === "psh110t") return `PSH 110 30° ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}` + ({ M: " INTERMEDIARIA", A: " A (BASE)", B: " B (TAMPA)" })[psh110Piece(p)]; if (p.tipoGen === "dpr") return `${safeName(p.desc || "PSE 125 (DPR)")} ${gen15(p.dext - 2 * p.sec)}x${gen15(p.dext)}x${gen15(p.h)}`; if (p.tipoGen === "dhr") return `PSH 124 ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}`; if (p.tipoGen === "psa108" || p.tipoGen === "psa109" || p.tipoGen === "psa110" || p.tipoGen === "psg101" || p.tipoGen === "psg103" || p.tipoGen === "psg104" || p.tipoGen === "semch") return `${pieceName(p)} ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}`; if (p.tipoGen === "pso") return `PSO 109 ${gen15(p.sec)}x${gen15(p.dint)}`; if (p.tipoGen === "psr211" || p.tipoGen === "psr212") return `PSR ${p.tipoGen === "psr212" ? "212" : "211"} ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.hb)}x${gen15(p.h)}`; if (p.tipoGen === "psr102") return `PSR 102 ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.hh)}x${gen15(p.h)}`; if (["pse106","psh106","psh108","psh117","psh105","psh101","pse105","pse101","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr211","psr212","pse102r","pse104r","pse102"].includes(p.tipoGen)) return `${pieceName(p)} ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}`; if (p.tipoGen === "lip") return `${safeName(p.desc || "DH PSH 129")} ${gen15(p.dint)}x${gen15(p.dint + 2 * p.sec)}x${gen15(p.h)}`; return (pieceKind(p) === "dp" ? "DP " : "Arruela ISO ") + `${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}`; }
 // bloco de tolerâncias: tipo (sem, ±, +, −, + e −) + valor(es); attr = "data-k" (formulário) ou "data-src" (visualização)
 function tolBlockHTML(attr, get, withKind = true){
   const tp = get("tipoP") || "";
@@ -2590,13 +2590,13 @@ function buildForm(){
   if (ALOJ_GAX.includes($("genType").value) || ALOJ_RASP[$("genType").value]) $("genMain").insertAdjacentHTML("beforeend", fieldHTML(["aloj", ALOJ_RASP[$("genType").value] ? "Medidas do alojamento? (só a altura menor)" : "Medidas do alojamento?", "N"]));
   if ($("genType").value === "lip"){ $("genMain").insertAdjacentHTML("afterbegin", LIP_REF_SVG); }   // alojamento só no PSE 108 (DP)
   $("genMain").insertAdjacentHTML("beforeend", fieldHTML(["ordIE", "Ordem externo / interno", ""]));   // 5.113.0: todos os perfis (ver ordIE)
-  if (["dual","pse127","psh131","iso","dhr","dpr","psh110","psh110t","psr101","psr118","psa108","psa108f","psa108c","psa109","psg101","psg103","psg104","semch","lip","pso","pse106","psh106","psh108","psh117","psh105","psh101","pse105","pse101","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr211","psr212","pse102r","pse104r","pse102","pse120","psr102"].includes($("genType").value)) $("genMain").insertAdjacentHTML("beforeend", tolBlockHTML("data-k", k => (state.tolVals || {})[k], $("genType").value === "iso"));
+  if (["dual","pse127","psh131","iso","dhr","dpr","psh110","psh110t","psr101","psr118","psa108","psa108f","psa108c","psa109","psa110","psg101","psg103","psg104","semch","lip","pso","pse106","psh106","psh108","psh117","psh105","psh101","pse105","pse101","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr211","psr212","pse102r","pse104r","pse102","pse120","psr102"].includes($("genType").value)) $("genMain").insertAdjacentHTML("beforeend", tolBlockHTML("data-k", k => (state.tolVals || {})[k], $("genType").value === "iso"));
   syncTolRows();
   $("genParams").innerHTML = g.params.map(f => fieldHTML(f)).join("");
   { // 5.125.1 (usuário: "onde fica?"): O-ring (medida do anel, secção, Ø interno) à vista, junto das medidas, antes da ordem ext./int.; 5.125.3: Ø interno fica em Parâmetros fixos
     const ord = $("genMain").querySelector('[data-k="ordIE"]');
     for (const k of ["oSug", "oc"]){ const e = $("genParams").querySelector(`[data-k="${k}"]`); if (e && ord) ord.closest("label").before(e.closest("label")); } }
-  $("btnPreview").style.display = $("btnDraw").style.display = ["dual","pse127","psh131","iso","dhr","dpr","psh110","psh110t","psr101","psr118","psa108","psa108f","psa108c","psa109","psg101","psg103","psg104","semch","lip","pso","pse106","psh106","psh108","psh117","psh105","psh101","pse105","pse101","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr211","psr212","pse102r","pse104r","pse102","pse120","pse138","psh138","psr102"].includes($("genType").value) ? "" : "none";
+  $("btnPreview").style.display = $("btnDraw").style.display = ["dual","pse127","psh131","iso","dhr","dpr","psh110","psh110t","psr101","psr118","psa108","psa108f","psa108c","psa109","psa110","psg101","psg103","psg104","semch","lip","pso","pse106","psh106","psh108","psh117","psh105","psh101","pse105","pse101","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr211","psr212","pse102r","pse104r","pse102","pse120","pse138","psh138","psr102"].includes($("genType").value) ? "" : "none";
   state.orient = "portrait"; $("pvOrient").value = $("dwgOrient").value = "portrait";   // padrão: folha em pé (retrato) em todos os perfis
   generate();
   try { updateProfBtn(); } catch(e){}
@@ -2988,7 +2988,7 @@ function generateCore(fromInput){
   // e os afastamentos em Z (G0 Z50 do início, Z70 / Z50 antes de trocar a ferramenta) vão para Z100. Só no Celeron.
   if (type !== "pso" && (p.matA === "CELERON" || /CELERON/i.test(String(p.mat || ""))))
     lines = lines.map(l => { l = String(l).replace(/:/g, ""); return /^\s*(G0+\s+)?Z(50|70)(\.0+)?\s*$/.test(l) ? l.replace(/Z(50|70)(\.0+)?/, "Z100") : l; });
-  const fname = (type === "dual" || type === "pse127" || type === "psh131" || type === "iso" || type === "dhr" || type === "dpr" || type === "psh110" || type === "psh110t" || type === "psr101" || type === "psr118" || type === "psa108" || type === "psa108f" || type === "psa108c" || type === "psa109" || type === "psg101" || type === "psg103" || type === "psg104" || type === "lip" || type === "pso" || type === "pse106" || type === "psh106" || type === "psh108" || type === "psh117" || type === "psh125" || type === "psh105" || type === "psh101" || type === "pse105" || type === "pse101" || type === "pse103" || type === "pse107" || type === "pse118" || type === "psh107" || type === "psh121" || type === "psh103" || type === "psr102" || type === "psr211" || type === "psr212" || type === "pse102r" || type === "pse104r" || type === "pse102" || type === "pse120" || is138(type)) ? pieceFile(p) + ((pb => buchaIsException(pb) || (state.alterNum && pb.bi !== "" && pb.bo !== "") ? ` ${gen15(pb.bi)}X${gen15(pb.bo)}` : "")(is138(type) ? pse138Q(p) : p)) : `PSA108 ${gen15(p.dint)}X${gen15(p.dext)}X${gen15(p.h)} - ${xround(p.n,0)} pcs`;
+  const fname = (type === "dual" || type === "pse127" || type === "psh131" || type === "iso" || type === "dhr" || type === "dpr" || type === "psh110" || type === "psh110t" || type === "psr101" || type === "psr118" || type === "psa108" || type === "psa108f" || type === "psa108c" || type === "psa109" || type === "psa110" || type === "psg101" || type === "psg103" || type === "psg104" || type === "lip" || type === "pso" || type === "pse106" || type === "psh106" || type === "psh108" || type === "psh117" || type === "psh125" || type === "psh105" || type === "psh101" || type === "pse105" || type === "pse101" || type === "pse103" || type === "pse107" || type === "pse118" || type === "psh107" || type === "psh121" || type === "psh103" || type === "psr102" || type === "psr211" || type === "psr212" || type === "pse102r" || type === "pse104r" || type === "pse102" || type === "pse120" || is138(type)) ? pieceFile(p) + ((pb => buchaIsException(pb) || (state.alterNum && pb.bi !== "" && pb.bo !== "") ? ` ${gen15(pb.bi)}X${gen15(pb.bo)}` : "")(is138(type) ? pse138Q(p) : p)) : `PSA108 ${gen15(p.dint)}X${gen15(p.dext)}X${gen15(p.h)} - ${xround(p.n,0)} pcs`;
   load(lines.join("\n"), fname); state.progExt = false;   // 5.99.2: programa do formulário → desenho do formulário
   if (!g.check(p)) try { $("genMsg").textContent += costTxt(pieceCost(lines.join("\n"), ["ciclo", "semch"].includes(type) ? xround(p.n, 0) : (isPSA(type) || type === "iso" || type === "dhr") ? cicloPcs(p) : 1)); } catch(e){}
   // 🧰 T8D8 → T6D16 quando a secção passa de 14,8 (feito acima, antes de montar o programa)
@@ -3225,7 +3225,7 @@ function autoBucha(p){
     if (S15_TYPES.includes(p.tipoGen)){ const g = s15Geom(q); return [g.bi, g.bo]; }
     if (p.tipoGen === "lip"){ const b = lipBucha(q, lipGeom(q)); return [b.bi, b.bo]; } if (p.tipoGen === "dpr"){ const g = dprGeom(q), b = lipBucha(Object.assign({}, q, { dint: g.Dint }), { Dext: q.dext }); return [b.bi, b.bo]; }
     if (p.tipoGen === "pso"){ const b = psoBucha(q); return [b.bi, b.bo]; }
-    if (["psa108", "psa108c", "psa109", "psg101", "psg103", "psg104", "ciclo", "semch"].includes(p.tipoGen) && arrTeflon(p)) return arrBuchaAuto(q);   // v5.9.4: Teflon digitado = sugerido não é exceção
+    if (["psa108", "psa108c", "psa109", "psa110", "psg101", "psg103", "psg104", "ciclo", "semch"].includes(p.tipoGen) && arrTeflon(p)) return arrBuchaAuto(q);   // v5.9.4: Teflon digitado = sugerido não é exceção
   } catch(e){}
   return null;
 }
@@ -3512,9 +3512,10 @@ function psg101ChSug(p){ const sec = (Number(p.dext) - Number(p.dint)) / 2, h = 
 function psa108ChSug(p){ const sec = (Number(p.dext) - Number(p.dint)) / 2, h = Number(p.h) || 0, v = Math.min(0.10 * h, sec > 0 ? 0.15 * sec : 1, 1);
   return Math.min(psaChSug(h), xround(Math.max(0.2, Math.round(v * 10 + 1e-9) / 10), 2)); }   // nunca maior que a regra antiga
 function psaFill(p){
-  const s = (p.tipoGen || (document.getElementById("genType") || {}).value) === "psg101" ? psg101ChSug(p) : (p.tipoGen || (document.getElementById("genType") || {}).value) === "psg103" ? psg103ChSug(p) : (p.tipoGen || (document.getElementById("genType") || {}).value) === "psg104" ? psg104ChSug(p) : !p.psaSugOld && ["psa108", "psa108c"].includes(p.tipoGen || (document.getElementById("genType") || {}).value) ? psa108ChSug(p) : psaChSug(p.h), e = v => v === "" || v === undefined || v === null || isNaN(v);
+  const s = (p.tipoGen || (document.getElementById("genType") || {}).value) === "psg101" ? psg101ChSug(p) : (p.tipoGen || (document.getElementById("genType") || {}).value) === "psg103" ? psg103ChSug(p) : (p.tipoGen || (document.getElementById("genType") || {}).value) === "psg104" ? psg104ChSug(p) : !p.psaSugOld && ["psa108", "psa108c", "psa110"].includes(p.tipoGen || (document.getElementById("genType") || {}).value) ? psa108ChSug(p) : psaChSug(p.h), e = v => v === "" || v === undefined || v === null || isNaN(v);
   if (e(p.chE)) p.chE = s; if (e(p.chI)) p.chI = s;
-  p.chF = p.chT = p.chE; p.angI = 60; p.angE = isPSG(p.tipoGen) ? psgAngE(p) : (p.angE > 0 ? p.angE : 45); p.angLbl = 30; p.tipoP = "arruela";
+  p.chF = p.chT = p.chE; if ((p.tipoGen || (document.getElementById("genType") || {}).value) === "psa110") p.chF = psa110Geom(p).cG;   // 5.160.0: PSA 110 — chanfro grande na frente do externo
+  p.angI = 60; p.angE = isPSG(p.tipoGen) ? psgAngE(p) : (p.angE > 0 ? p.angE : 45); p.angLbl = 30; p.tipoP = "arruela";
   { const a = Number(p.angIT); p.angIB = p.angIT !== "" && p.angIT !== undefined && a > 0 && a < 90 ? a : 30; }   // v5.21.22: ângulo do chanfro interno de trás (com o eixo)   // perfil/desenho usam o mesmo meio perfil da arruela (chI em Z, 30° com o eixo)
   return s;
 }
@@ -3630,7 +3631,7 @@ function psa108Varias(p){ return Math.max(1, Math.min(10, xround(Number(p.n) || 
 // trocam o bedame pela faca (PTFE fino, DP em PU/NBR/Viton). Com 1 peça, como antes.
 function variasSemFaca(type, p){
   if (type === "semch" || type === "psa108f" || !("n" in p)) return false;
-  if (["psa108", "psa108c", "psa109", "psg101", "psg103", "psg104"].includes(type)) return psa108Varias(p);
+  if (["psa108", "psa108c", "psa109", "psa110", "psg101", "psg103", "psg104"].includes(type)) return psa108Varias(p);
   if (type === "iso" && String(p.tipoP || "") !== "dp") return false;
   return xround(Number(p.n) || 1, 0) > 1;
 }
@@ -3731,7 +3732,7 @@ GEN.psa108f = { name: "PSA 108 SEM PERDA (corte com a faca T5D5)",
     const r = /ATENÇÃO:\s*\.?$/.test(m.trim()) ? "" : m;
     return p.matA === "CELERON" ? (r ? r + " " : "") + "ATENÇÃO: Celeron não corta com a faca T5D5 — use o PSA 108 (bedame)." : r; }
 };
-const isPSA = t => t === "psa108" || t === "psa108f" || t === "psa108c" || t === "psa109" || t === "psg101" || t === "psg103" || t === "psg104";
+const isPSA = t => t === "psa108" || t === "psa108f" || t === "psa108c" || t === "psa109" || t === "psa110" || t === "psg101" || t === "psg103" || t === "psg104";
 const isPSG = t => t === "psg101" || t === "psg103" || t === "psg104";
 // v5.21.1 (usuário 11/11): corte da guia feito DEPOIS, no acabamento, em ângulo (mais comuns 30°, 45° e 60°); serra de 1,8 mm.
 // POM e Celeron: +0,9 nos Ø por causa da serra; outros materiais também são cortados, mas sem perda. Secção: +0 / −0,05.
@@ -4027,6 +4028,63 @@ GEN.psa109 = {
     if (!(g.R > g.d)) m.push("raio da face tem que ser maior que a profundidade");
     if (g.a > g.sec / 2 + 1e-9) m.push("o raio passa da largura da face (aumente o raio ou diminua a profundidade)");
     if (!(g.cEf + g.cE < p.h && g.cIf + g.cI < p.h)) m.push("chanfros da frente + trás maiores que a altura");
+    return (base ? base + " " : "") + (m.length ? "ATENÇÃO: " + m.join("; ") + "." : "");
+  }
+};
+// ---- PSA 110 (usuário 06/12/2026: "faz a PSA 110" — "ela tem um chanfro maior na parte externa frontal") ----
+// = PSA 108 de 1 peça com o chanfro do EXTERNO da FRENTE (face do Z0) grande, a 45°. Os outros três chanfros são os do PSA 108.
+// Chanfro grande padrão = metade da secção (como a imagem do catálogo), limitado pela altura e pela secção; campo para digitar.
+// Programa: o do PSA 108 com o início do perfil externo trocado; chanfro grande com mais de 1 mm → passes de desbaste a 45°
+// (máx. 4 por passe no raio = 8 no Ø, deixando 1 no raio = 2 no Ø para o acabamento), antes do acabamento do externo.
+function psa110Geom(p){
+  const opt = v => { const s = String(v ?? "").replace(",", "."); return s !== "" && !isNaN(s) && Number(s) >= 0 ? Number(s) : null; };
+  const sec = (Number(p.dext) - Number(p.dint)) / 2, h = Number(p.h) || 0;
+  const cE = opt(p.chE) ?? psa108ChSug(p), cI = opt(p.chI) ?? psa108ChSug(p);
+  const cMax = Math.max(0, Math.min(sec - cI / TAN(60) - 0.2, h - cE - 0.2));
+  const cG = opt(p.chG) ?? xround(Math.max(0, Math.min(0.5 * sec, cMax)), 1);
+  return { sec, cE, cI, cG, cMax };
+}
+GEN.psa110 = {
+  name: "PSA 110 (arruela com chanfro grande no externo da frente)",
+  main: (() => { const m = GEN.psa108.main.filter(f => f[0] !== "n").map(f =>
+      f[0] === "chE" ? ["chE", "Chanfro externo de TRÁS 45° (vazio = sugestão)", ""] : f[0] === "chI" ? ["chI", "Chanfro interno 30°, em Z, frente e trás (vazio = sugestão)", ""] : f);
+    m.splice(m.findIndex(f => f[0] === "chE"), 0, ["chG", "Chanfro GRANDE externo da FRENTE 45° (vazio = metade da secção)", ""]);
+    return m; })(),
+  params: GEN.psa108.params,
+  build(p){
+    const g = psa110Geom(p), q = Object.assign({}, p, { tipoGen: "psa108", zCont: false, n: 1, chE: g.cE, chI: g.cI });
+    const L = toAbsolute(GEN.psa108.build(q)), c = g3;   // absoluto como o PSA 108 (5.114.0)
+    if (!p.nome) L[0] = `%PSA110 ${fx(p.dint, 3)}/${fx(p.dext, 3)}/${fx(p.h, 3)},MX,`;
+    const re = p.dext / 2, cG = g.cG;
+    const iB = L.findIndex(l => /^;BUCHA /.test(l));
+    L.splice(iB + 1, 0, `;PSA 110 - CHANFRO GRANDE NO EXTERNO DA FRENTE ${fx(cG, 2)} X 45 (TRAS ${fx(g.cE, 2)} X 45)`);
+    // acabamento do externo: começa no chanfro grande (X = Ø ext − 2 × (chanfro + prolongamento), Z = + prolongamento)
+    const e1 = L.findIndex(l => /^;\(INICIO PERFIL PE.A 1\)/.test(l));
+    if (e1 > 2 && /^(G0 )?X-?[\d.]+$/.test(L[e1 - 2]) && /^G1 Z[\d.]+/.test(L[e1 - 1]) && /^G42 X[\d.]+ Z-[\d.]+$/.test(L[e1 + 1])){
+      const zP = Number(/^G1 Z([\d.]+)/.exec(L[e1 - 1])[1]);
+      L[e1 - 2] = L[e1 - 2].replace(/X-?[\d.]+$/, "X" + c(p.dext - 2 * (cG + zP)));
+      L[e1 + 1] = "G42 X" + c(p.dext) + " Z" + c(-cG);
+      // desbaste do chanfro grande: retas a 45° afastadas s no raio (s = 1, 5, 9…), da mais de fora para dentro
+      // material na face: até a bucha (ou re + 1 depois do desbaste reto) → 1º passe com no máximo 4 no raio
+      const bu = buchaOf(q), rMat = L.slice(0, e1).some(l => /DESBASTE EXTERNO/.test(l)) ? re + 1 : Math.max((Number(bu.bo) || p.dext) / 2, re + 1), rEnd = rMat + 0.5, ss = [];
+      if (cG > 1) for (let s = 1; s < cG + (rMat - re) - 1e-9; s += 4) ss.unshift(s);
+      if (ss.length){
+        const blk = ["; (DESBASTE DO CHANFRO GRANDE A 45 - MAX. 8 NO DIAMETRO, ACABAMENTO 2)"];
+        for (const s of ss){
+          const x0 = 2 * (re - cG + s - zP), zE = -(cG - s + (rEnd - re));
+          blk.push("G0 X" + c(x0), "G1 Z" + c(zP) + " F" + gF(p.fExt), "G1 X" + c(2 * rEnd) + " Z" + c(zE), "G0 Z3");
+        }
+        L.splice(e1 - 2, 0, ...blk);
+      }
+    }
+    return L;
+  },
+  check(p){
+    const g = psa110Geom(p), q = Object.assign({}, p, { tipoGen: "psa108", zCont: false, n: 1, chE: g.cE, chI: g.cI }), m = [];
+    const base = GEN.psa108.check(q) || "";
+    if (!(g.cG > 0)) m.push("chanfro grande tem que ser maior que 0");
+    if (g.cG + g.cE > p.h - 0.2 + 1e-9) m.push("chanfro grande + chanfro de trás passam da altura");
+    if (g.cG + g.cI / TAN(60) > g.sec - 0.2 + 1e-9) m.push("chanfro grande + chanfro interno passam da secção");
     return (base ? base + " " : "") + (m.length ? "ATENÇÃO: " + m.join("; ") + "." : "");
   }
 };
@@ -4423,7 +4481,7 @@ const PROF_GROUPS = [
   ["Raspadores", ["psr101", "psr102", "psr118", "psr211", "psr212"]],
   ["Estáticos", ["pso", "dual"]],   // DUAL SEAL na aba Estáticos (usuário 18/11/2026)
   ["Guias", ["psg101", "psg103", "psg104"]],
-  ["Arruelas", ["psa108", "psa108f", "psa108c", "psa109", "iso", "ciclo", "semch"]]];
+  ["Arruelas", ["psa108", "psa108f", "psa108c", "psa109", "psa110", "iso", "ciclo", "semch"]]];
 // 5.134.0 (usuário 03/12/2026: "os perfis que acrescentamos hoje colocar como teste"): selo EM TESTE nos cartões e aviso ao gerar.
 // Quando o perfil for aprovado na máquina, é só tirar daqui.
 const PROF_TESTE = new Set(["pse138", "psh138", "pse104r", "psr118", "pse102"]);
@@ -4710,7 +4768,7 @@ const PROF_DESC = {
   dpr: "PTFE de pistão com lábio externo (DPR)", psr101: "Raspador com degrau", psr102: "Raspador com calcanhar", psr118: "Raspador com O-ring por fora",
   psr211: "Gaxeta U + raspador a 65°", psr212: "PSR 211 com degrau no externo", pso: "O-ring usinado",
   dual: "Dois lábios por dentro e por fora", psg101: "Anel guia", psg103: "Guia com degrau no interno",
-  psg104: "Guia com degrau no externo", psa108: "Arruela", psa108c: "Arruela com corte em ângulo", psa108f: "Arruela em ciclo, corte com a faca (sem bedame)", psa109: "Arruela com canal raiado na face",
+  psg104: "Guia com degrau no externo", psa108: "Arruela", psa108c: "Arruela com corte em ângulo", psa108f: "Arruela em ciclo, corte com a faca (sem bedame)", psa109: "Arruela com canal raiado na face", psa110: "Arruela com chanfro grande no externo da frente",
   iso: "Arruela ISO", ciclo: "Ciclo de várias arruelas (com chanfro)", semch: "Ciclo de arruelas sem chanfro",
   pse127: "Lábio raiado fora, canal dentro (pistão)", psh131: "Lábio raiado dentro, canal fora (haste)" };
 // passo a passo: 1 Perfil · 2 Medidas · 3 Simulação · 4 Desenho · 5 Salvar (clicar leva ao passo; o passo feito fica verde)
@@ -4892,10 +4950,10 @@ function progDir(forceNew, silent){ return pickDir("dirProgramasCNC", "programas
 async function fileExists(dir, name){ try { await dir.getFileHandle(name); return true; } catch(e){ if (e && e.srvFalha) throw e; return false; } }   // v5.87.0: W: sem resposta não vira "não existe"
 async function writeFile(dir, name, bytes){ const fh = await dir.getFileHandle(name, { create: true }); const w = await fh.createWritable(); await w.write(bytes); await w.close(); }
 // ---- desenho em PDF salvo na pasta DESENHOS (padrão: PERFIL\PERFIL (medidas) número\PERFIL (medidas) número.pdf) ----
-const DESENHO_TYPES = ["dual","pse127","psh131","dhr","dpr","psh110","psh110t","psr101","psr118","psa108","psa108f","psa108c","psa109","psg101","psg103","psg104","semch","pse106","psh106","psh108","psh117","psh105","psh101","pse105","pse101","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr102","psr211","psr212","pse102r","pse104r","pse102","pse120","pse138","psh138","iso","lip","pso"];
+const DESENHO_TYPES = ["dual","pse127","psh131","dhr","dpr","psh110","psh110t","psr101","psr118","psa108","psa108f","psa108c","psa109","psa110","psg101","psg103","psg104","semch","pse106","psh106","psh108","psh117","psh105","psh101","pse105","pse101","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr102","psr211","psr212","pse102r","pse104r","pse102","pse120","pse138","psh138","iso","lip","pso"];
 // pasta da família e nome base, como já estão no W: (arruela ISO → PSA 108, DH → PSH 129 (DH))
-function desFam(p){ if (p.tipoGen === "psa108c") return "PSA 108"; if (p.tipoGen === "psa109") return "PSA 109"; if (p.tipoGen === "psa108" || p.tipoGen === "semch") return "PSA 108"; if (p.tipoGen === "psg101") return "PSG 101"; if (p.tipoGen === "psg103") return "PSG 103"; if (p.tipoGen === "psg104") return "PSG 104"; if (p.tipoGen === "iso") return pieceKind(p) === "dp" ? "PSE 108 (DP)" : "PSA 108"; if (p.tipoGen === "lip") return "PSH 129 (DH)"; if (p.tipoGen === "dhr") return "PSH 124"; if (p.tipoGen === "dpr") return "PSE 125 (DPR)"; return pieceName(p); }
-function desBase(p){ if (p.tipoGen === "psa108c") return "PSA 108 C CORTE"; if (p.tipoGen === "psa109") return "PSA 109"; if (p.tipoGen === "psa108" || p.tipoGen === "semch") return "PSA 108"; if (p.tipoGen === "psg101") return "PSG 101"; if (p.tipoGen === "psg103") return "PSG 103"; if (p.tipoGen === "psg104") return "PSG 104"; if (p.tipoGen === "iso") return pieceKind(p) === "dp" ? "PSE 108" : "PSA 108"; if (p.tipoGen === "lip") return "PSH 129"; if (p.tipoGen === "dhr") return "PSH 124"; if (p.tipoGen === "dpr") return "PSE 125"; return pieceName(p); }
+function desFam(p){ if (p.tipoGen === "psa108c") return "PSA 108"; if (p.tipoGen === "psa109") return "PSA 109"; if (p.tipoGen === "psa110") return "PSA 110"; if (p.tipoGen === "psa108" || p.tipoGen === "semch") return "PSA 108"; if (p.tipoGen === "psg101") return "PSG 101"; if (p.tipoGen === "psg103") return "PSG 103"; if (p.tipoGen === "psg104") return "PSG 104"; if (p.tipoGen === "iso") return pieceKind(p) === "dp" ? "PSE 108 (DP)" : "PSA 108"; if (p.tipoGen === "lip") return "PSH 129 (DH)"; if (p.tipoGen === "dhr") return "PSH 124"; if (p.tipoGen === "dpr") return "PSE 125 (DPR)"; return pieceName(p); }
+function desBase(p){ if (p.tipoGen === "psa108c") return "PSA 108 C CORTE"; if (p.tipoGen === "psa109") return "PSA 109"; if (p.tipoGen === "psa110") return "PSA 110"; if (p.tipoGen === "psa108" || p.tipoGen === "semch") return "PSA 108"; if (p.tipoGen === "psg101") return "PSG 101"; if (p.tipoGen === "psg103") return "PSG 103"; if (p.tipoGen === "psg104") return "PSG 104"; if (p.tipoGen === "iso") return pieceKind(p) === "dp" ? "PSE 108" : "PSA 108"; if (p.tipoGen === "lip") return "PSH 129"; if (p.tipoGen === "dhr") return "PSH 124"; if (p.tipoGen === "dpr") return "PSE 125"; return pieceName(p); }
 function loadScript(u){ return new Promise((res, rej) => { if ([...document.scripts].some(s => s.src === u)) return res(); const s = document.createElement("script"); s.src = u; s.onload = res; s.onerror = () => rej(new Error("sem internet para gerar o PDF")); document.head.appendChild(s); }); }
 async function drawingPdfBytes(p){
   await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
@@ -8201,7 +8259,7 @@ function progSection(moves, tube){
 // Monta cada perfil padrão com as mesmas medidas (Ø int., Ø ext., altura), compara o formato da secção com a do programa
 // (sobreposição numa grade normalizada, nos dois sentidos) e pergunta de qual perfil usar as tolerâncias. Só lê os perfis:
 // não muda nada neles.
-const PROG_TOL_TYPES = ["psa108","psa108f","psa108c","psa109","psg101","psg103","psg104","dp","dhr","lip","dpr","pso","pse106","psh106","psh108","psh117","psh105","psh101","pse105","pse101","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr211","psr212","pse102r","pse104r","pse102","pse120"];
+const PROG_TOL_TYPES = ["psa108","psa108f","psa108c","psa109","psa110","psg101","psg103","psg104","dp","dhr","lip","dpr","pso","pse106","psh106","psh108","psh117","psh105","psh101","pse105","pse101","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr211","psr212","pse102r","pse104r","pse102","pse120"];
 function progTolProfile(t, di, de, L){
   const type = t === "dp" ? "iso" : t, p = profDefaults(type), d0 = { h: p.h, hb: p.hb };
   p.tipoGen = type; if (t === "dp") p.tipoP = "dp";

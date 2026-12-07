@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "status": "rascunho-para-validacao",
+  "imageSource": "Simulador CNC.html -> THUMB_IMG (imagens de catálogo já embutidas no aplicativo)",
+  "renderingNote": "O módulo do quiz deverá resolver imageKey usando o mapa THUMB_IMG existente; não duplicar base64 no banco de perguntas.",
+  "questions": [
+    {
+      "id": "IMG-PERF-001",
+      "category": "identificacao-visual-de-perfis",
+      "difficulty": "basico",
+      "imageKey": "psa108",
+      "question": "Observe o desenho do perfil. Qual é a identificação correta?",
+      "options": [
+        {"id": "A", "text": "PSA 108"},
+        {"id": "B", "text": "PSH 117"},
+        {"id": "C", "text": "PSR 101"},
+        {"id": "D", "text": "PSG 104"}
+      ],
+      "correct": ["A"],
+      "explanation": "A imagem corresponde ao PSA 108, arruela/anel guia retangular com quatro chanfros.",
+      "source": "THUMB_IMG.psa108 em Simulador CNC.html; Claude contexto/analise_perfis.md",
+      "validated": true
+    },
+    {
+      "id": "IMG-PERF-002",
+      "category": "identificacao-visual-de-perfis",
+      "difficulty": "basico",
+      "imageKey": "psg101",
+      "question": "Observe o desenho. Qual perfil está representado?",
+      "options": [
+        {"id": "A", "text": "PSG 101"},
+        {"id": "B", "text": "PSA 110"},
+        {"id": "C", "text": "PSH 110"},
+        {"id": "D", "text": "PSR 212"}
+      ],
+      "correct": ["A"],
+      "explanation": "O desenho está associado ao PSG 101, família de guias.",
+      "source": "THUMB_IMG.psg101 em Simulador CNC.html; Claude contexto/profile-catalog-map.md",
+      "validated": true
+    },
+    {
+      "id": "IMG-PERF-003",
+      "category": "identificacao-visual-de-perfis",
+      "difficulty": "intermediario",
+      "imageKey": "psr101",
+      "question": "Qual perfil está representado no desenho?",
+      "options": [
+        {"id": "A", "text": "PSR 101"},
+        {"id": "B", "text": "PSH 117"},
+        {"id": "C", "text": "PSE 102 R"},
+        {"id": "D", "text": "PSA 109"}
+      ],
+      "correct": ["A"],
+      "explanation": "A imagem está associada ao PSR 101, raspador com degrau.",
+      "source": "THUMB_IMG.psr101 em Simulador CNC.html; Claude contexto/profile-catalog-map.md",
+      "validated": true
+    },
+    {
+      "id": "IMG-PERF-004",
+      "category": "identificacao-visual-de-perfis",
+      "difficulty": "intermediario",
+      "imageKey": "psh110",
+      "question": "O desenho mostra uma das peças do conjunto PSH 110. Qual é a configuração identificada no aplicativo?",
+      "options": [
+        {"id": "A", "text": "Conjunto chevron VPA01B"},
+        {"id": "B", "text": "Anel guia PSA 108"},
+        {"id": "C", "text": "Raspador PSR 101"},
+        {"id": "D", "text": "O-ring PSO 109"}
+      ],
+      "correct": ["A"],
+      "explanation": "O PSH 110 corresponde ao conjunto chevron baseado no VPA01B. As peças são identificadas como base, tampa e intermediária.",
+      "source": "THUMB_IMG.psh110 em Simulador CNC.html; Claude contexto/profile-catalog-map.md",
+      "validated": true
+    },
+    {
+      "id": "IMG-PERF-005",
+      "category": "identificacao-visual-de-perfis",
+      "difficulty": "intermediario",
+      "imageKey": "psa110",
+      "question": "Qual característica identifica o PSA 110 em relação ao PSA 108?",
+      "options": [
+        {"id": "A", "text": "Possui chanfro grande na parte frontal externa"},
+        {"id": "B", "text": "Possui canal para O-ring"},
+        {"id": "C", "text": "É uma vedação de haste em PU"},
+        {"id": "D", "text": "É um conjunto de três peças"}
+      ],
+      "correct": ["A"],
+      "explanation": "O PSA 110 é o PSA 108 com um chanfro grande de 45° na borda frontal externa.",
+      "source": "THUMB_IMG.psa110 em Simulador CNC.html; Claude contexto/profile-catalog-map.md",
+      "validated": true
+    },
+    {
+      "id": "IMG-PERF-006",
+      "category": "identificacao-visual-de-perfis",
+      "difficulty": "intermediario",
+      "imageKey": "psa111",
+      "question": "Qual característica identifica o PSA 111?",
+      "options": [
+        {"id": "A", "text": "Chanfro grande na borda frontal interna"},
+        {"id": "B", "text": "Chanfro grande na borda frontal externa"},
+        {"id": "C", "text": "Canal hammer"},
+        {"id": "D", "text": "Lábio interno recuado com V"}
+      ],
+      "correct": ["A"],
+      "explanation": "O PSA 111 é semelhante ao PSA 110, mas o chanfro grande fica na borda frontal interna.",
+      "source": "THUMB_IMG.psa111 em Simulador CNC.html; Claude contexto/profile-catalog-map.md",
+      "validated": true
+    }
+  ]
+}

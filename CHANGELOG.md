@@ -6,6 +6,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.175.1 — Botão 🔌 ARGUS no topo (07/12/2026)
+- Usuário: "não achei o botão" (estava só na janela Desenho da peça). Agora fica no topo, ao lado de "Entrar": vermelho "🔌 ARGUS: sem senha" enquanto a conexão não está salva neste PC, "🔌 ARGUS ✔" quando está. Sem a senha, a mensagem de salvar diz "só na fila — para gravar na hora no ARGUS, clique em 🔌 ARGUS no topo e digite a senha".
+- Teste dos perfis: os 48 perfis geraram o mesmo programa.
+
 ## 5.175.0 — Anexo e programa gravados no ARGUS na hora de salvar (07/12/2026)
 - Usuário: "queria que fizéssemos algo para fazer essa parte de salvar [os anexos no ARGUS] junto com o resto ao mesmo tempo" → opção 2 (gravar direto no banco). A fila `_PEDIDOS ARGUS` tinha 212 pedidos parados (68 pendentes desde 11/11): o Kuru só aplica a fila na estação principal do Castor (PS03) com a "leitura automática" ligada.
 - Novo `argus/Argus.ps1` + `argus/lib` (FirebirdSql.Data.FirebirdClient 10.3.4 do NuGet, licença IDPL; System.Threading.Tasks.Extensions 4.6.0 e System.Runtime.CompilerServices.Unsafe 6.1.0, MIT): o `Servidor Simulador.ps1` atende `/argus/estado|conexao|esquecer|conferir|vincular` (só no próprio PC, só pelo Simulador: same-origin + cabeçalho `X-Simulador`).

@@ -6,6 +6,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.169.0 — Perfil novo PSA 111: arruela com chanfro grande no interno da frente (06/12/2026)
+- Usuário: "agora quero que faça a PSA 111, onde o chanfro vai ser na parte interna; vamos usar os mesmos parâmetros". Perfil novo `psa111` em Arruelas (janela "Escolha o perfil", com a imagem do catálogo, e lista): igual ao PSA 110, mas o chanfro grande fica no INTERNO da FRENTE (face do Z0).
+- Mesmos campos do PSA 110: "Chanfro GRANDE interno da FRENTE, em Z" (vazio = metade da secção no raio, limitado pela altura e pela secção; o campo mostra a sugestão) e "Ângulo do chanfro grande (° com o eixo)", já com 45 e sem ficar lembrado. Chanfros externos (frente e trás, 45°) e o interno de trás (30°) saem pela sugestão do PSA 108, sem campos.
+- Programa: o do PSA 108 de 1 peça (ferramentas por material, bucha automática, absoluto, corte) com linha `;PSA 111 - CHANFRO GRANDE NO INTERNO DA FRENTE ...`; o acabamento do interno começa no chanfro grande; chanfro com mais de 1 mm no raio ganha passes de desbaste paralelos a ele antes do acabamento (máx. 8 no Ø, 2 no Ø para o acabamento), descendo só até onde o desbaste interno já desce.
+- Desenho espelhado como o PSA 110 (frente à direita): chanfro grande embaixo à direita no detalhe B e no corte A-A, cotas e notas com o ângulo.
+- Teste de todos os perfis: 48 geram; só o psa111 (novo) mudou; teste do 3D ok.
+
 ## 5.168.0 — Perfil novo PSE 104: PSE 102 + O-ring da PSE 103 (06/12/2026)
 - Usuário: "com esses mesmos parâmetros faz a PSE 104, que vai ser o conjunto da PSE 103 e a PSE 102". Perfil novo `pse104` em Pistão (janela "Escolha o perfil" e lista), marcado EM TESTE. Gaxeta do PSE 102 (degrau 45° sem parede reta, externo inteiro com a T2D2, paralelo) com o canal de O-ring do PSE 103 (O-ring no Ø médio, ferramenta de perfil, secção automática ou campo), como o PSE 104 R faz com o PSE 102 R.
 - Calço (peça A) igual ao do PSE 102: 45° + paralelo, Ø externo = alojamento − 0,2, POM padrão. Bucha da gaxeta e do calço na mesma tela; um 💾 Salvar grava a gaxeta e o calço (número + A), programa + desenho, e imprime os 2. Programa `%PSE104` / `%PSE104-A`.

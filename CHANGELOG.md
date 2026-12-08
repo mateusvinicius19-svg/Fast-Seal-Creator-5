@@ -5,6 +5,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.224.3 — Novidades: folha de 08/12 (tarde) (08/12/2026)
+- Folha 📰 Novidades da tarde com as mudanças de 5.218.1 a 5.224.2 (corte T6D76 acima de 22 mm, Z70 no PSA 108 / PSG 101, Ciclo SEM CHANFRO sem paradas, PSH 110, isométrica com corte, PSO 109, PSH 129). Programas não mudam.
+
 ## 5.224.2 — T6D76: G92 volta a subir 2,2 (08/12/2026)
 - Usuário: "agora está 4,3, é 3,3". Desfeito o + 3,2 da 5.224.1: com a T6D76 o G92 sobe 2,2 (3,2 da lâmina − 1 da T8D8), como na 5.224.0 — PSA 108 G92 Z1.1 → Z3.3.
 

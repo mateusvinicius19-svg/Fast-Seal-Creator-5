@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.224.2</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.224.3</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -10365,6 +10365,17 @@ document.addEventListener("change", e => { const d = e.target.dataset || {}; if 
 // atualizações"): botão 📰 Novidades no topo — folha A4 com o que mudou (para os operadores), imprimir / salvar PDF.
 // Nova folha = novo item NO COMEÇO do NOVIDADES (o mais novo primeiro). Bolinha vermelha no botão até abrir a folha da versão nova.
 const NOVIDADES = [
+  { id: "2026-12-08-tarde", data: "08/12/2026", quando: "tarde", versao: "5.224.3", grupos: [
+    { ic: "🔧", t: "Programas", sub: "muda o que vai para a máquina", cor: "#d9480f", itens: [
+      ["Secção acima de 22 mm", "Corte com a lâmina <b>T6D76 (3,2 mm)</b> no lugar do bedame, em todos os perfis: <b>3,2 entre as peças</b> e G92 sobe 2,2. <b>PU, NBR e Viton não mudam</b> (faca T5D5)."],
+      ["PSA 108 / PSG 101", "Toda troca de ferramenta com <b>recuo mínimo Z70</b> (antes Z50). Valor maior digitado nos parâmetros continua valendo."],
+      ["Ciclo SEM CHANFRO", "Externo e interno descem <b>num G1 só</b> até o fim de todas as peças: a máquina <b>não para mais</b> em cada peça. O corte segue peça por peça."],
+      ["PSH 110", "Face reta da frente da intermediária com o <b>dobro de largura</b> (≈ 1,0 a 1,4 mm). O entalhe fica mais estreito e raso e as <b>alturas da base, intermediária e tampa mudam</b> para o conjunto fechar. PSH 110 30° não muda."] ] },
+    { ic: "📐", t: "Desenhos", sub: "", cor: "#1c64b4", itens: [
+      ["Isométrica com corte", "A fenda do corte agora sai <b>escura</b>, como um vão atravessando a peça (reto ou inclinado). PSG 101 / 103 / 104 e PSA 108 C/ CORTE."] ] },
+    { ic: "🖥", t: "Telas e botões", sub: "", cor: "#2b8a3e", itens: [
+      ["PSO 109", "Ao salvar <b>não aparece mais \"bucha especial\"</b>: salva com o número normal."],
+      ["PSH 129", "No Teflon / PEEK <b>não pede mais para digitar a bucha</b>: a automática já vale. O aviso só aparece em material sem bucha automática (POM, PEAD, Celeron…)."] ] } ] },
   { id: "2026-12-08", data: "08/12/2026", quando: "manhã", versao: "5.218.0", grupos: [
     { ic: "🔧", t: "Programas", sub: "muda o que vai para a máquina", cor: "#d9480f", itens: [
       ["Teflon / PEEK", "Corte com a faca <b>T5D5 só até 2 mm de secção</b>; acima de 2 mm, bedame <b>T8D8</b>. O PSA 108 continua com a faca até 3 mm. PU, NBR e outros materiais não mudam."],

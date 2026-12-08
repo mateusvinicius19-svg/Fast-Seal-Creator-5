@@ -345,11 +345,12 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.217.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.218.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
   <button class="btn" id="btnHome" title="Tela inicial">&#x1F3E0; Início</button>
+  <button class="btn" id="btnNovid" title="Novidades: o que mudou no Simulador (folha para imprimir / PDF para os operadores)" style="position:relative">&#x1F4F0; Novidades<span id="novDot" style="display:none;position:absolute;top:3px;right:4px;width:8px;height:8px;border-radius:50%;background:#e0321f"></span></button>   <!-- 5.217.0 -->
   <button class="btn" id="btnTheme" title="Tema claro / escuro">&#x1F319;</button>
   <button class="btn" id="btnNatal" title="Tema de Natal (liga/desliga)">&#x1F384;</button>
   <button class="btn" id="argusCfg" title="Conexão com o banco do ARGUS: com ela, salvar/imprimir o desenho grava o Anexo e o programa no item na hora">&#x1F50C; ARGUS</button>   <!-- 5.175.1: no topo (na janela do desenho o usuário não achou) -->
@@ -10314,5 +10315,82 @@ document.addEventListener("change", e => { const d = e.target.dataset || {}; if 
   </div>
   <div style="max-height:420px;overflow:auto;border:1px solid #e3e6ea;border-radius:8px"><table id="histTi" style="border-collapse:collapse;width:100%;font:12px Segoe UI,Arial"></table></div>
 </section>
+<div id="novBox" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(10,20,35,.55);align-items:center;justify-content:center">
+  <div style="background:#fff;border-radius:12px;width:min(900px,96vw);height:92vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.35)">
+    <div style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid #e3e6ea;font:13px Segoe UI,Arial;color:#222">
+      <b style="font:700 15px Segoe UI,Arial;color:#1d2733">&#x1F4F0; Novidades do Simulador</b>
+      <select id="novSel" style="padding:5px 6px;border:1px solid #ccd;border-radius:6px"></select>
+      <span style="flex:1"></span>
+      <button class="btn" id="novPrint" type="button" title="Imprimir a folha ou escolher &quot;Salvar como PDF&quot; na impressora">&#x1F5A8; Imprimir / PDF</button>
+      <button class="btn" id="novClose" type="button">Fechar</button>
+    </div>
+    <iframe id="novFrame" title="Novidades" style="flex:1;border:0;background:#eef1f4"></iframe>
+  </div>
+</div>
+<script>
+// ===== 5.217.0 (usuário 08/12/2026: "faz uma folha bonitinha em PDF ... já acrescenta para termos no Simulador sobre as
+// atualizações"): botão 📰 Novidades no topo — folha A4 com o que mudou (para os operadores), imprimir / salvar PDF.
+// Nova folha = novo item NO COMEÇO do NOVIDADES (o mais novo primeiro). Bolinha vermelha no botão até abrir a folha da versão nova.
+const NOVIDADES = [
+  { id: "2026-12-08", data: "08/12/2026", quando: "manhã", versao: "5.218.0", grupos: [
+    { ic: "🔧", t: "Programas", sub: "muda o que vai para a máquina", cor: "#d9480f", itens: [
+      ["Teflon / PEEK", "Corte com a faca <b>T5D5 só até 2 mm de secção</b>; acima de 2 mm, bedame <b>T8D8</b>. O PSA 108 continua com a faca até 3 mm. PU, NBR e outros materiais não mudam."],
+      ["PEEK", "O material <b>PEKK passou a se chamar PEEK</b> (lista, programa <i>;MATERIAL: PEEK</i> e desenho). Mesmas ferramentas."],
+      ["PSE 138", "Anel de Teflon <b>sem sobra em Z</b>: o G92 deixa só 0,2 de face (antes quase 0,8). Externo e interno param logo depois do bedame e <b>não entram na peça seguinte</b>."],
+      ["PSA 109", "A T4D4 e a T7D7 vão <b>direto ao desbaste e ao perfil</b>, sem descer em G0 até o interno (também no NBR/Viton com desbaste externo). Trocas de ferramenta com <b>recuo mínimo Z70</b>."],
+      ["PSR 211", "<b>Mais aperto no externo</b>, pelo Ø: 0,8 até Ø20 · 1,0 até Ø50 · 1,5 até Ø250 · 2,0 até Ø400 · 3,0 acima. Valor digitado no campo continua valendo. PSR 212 não muda."] ] },
+    { ic: "📐", t: "Desenhos", sub: "", cor: "#1c64b4", itens: [
+      ["PSG 104", "Campo novo <b>Rosca no interno</b> (ex.: M30 x 1,5): filetes no corte, no detalhe e na isométrica. Só no desenho; o programa não muda."],
+      ["Desenho do 3D", "Peça com <b>furo radial</b> sai certa e com o furo desenhado (Ø, posição, PASSANTE), também na isométrica e dos dois lados."],
+      ["PSE 138 / PSH 138", "O texto <b>CONJUNTO MONTADO</b> desceu e não fica mais em cima da peça."] ] },
+    { ic: "🖥", t: "Telas e botões", sub: "", cor: "#2b8a3e", itens: [
+      ["Colar print", "Tire o print (<b>Win+Shift+S</b>) e aperte <b>Ctrl+V</b> na janela do desenho ou na Visualizar impressão: sai na impressão e no PDF. <b>✕ Tirar print</b> volta ao desenho normal."],
+      ["Inventor", "<b>📦 3D p/ Inventor (STEP)</b> = a peça como sólido · <b>📏 Linhas p/ Inventor (DXF)</b> = só as linhas da secção, para cotar no esboço."],
+      ["PSH 129", "C, D e Descrição <b>voltam ao padrão</b> em cada peça nova (antes ficavam com os da peça anterior)."],
+      ["PSE 138", "Ao salvar o conjunto <b>não aparece mais o aviso falso</b> “JÁ EXISTE desenho” com o próprio número."],
+      ["Novidades", "Botão <b>📰 Novidades</b> no topo do Simulador: mostra esta folha, para imprimir ou salvar em PDF."] ] } ] }
+];
+function novidadesHTML(n){
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  const grp = g => `<section style="--c:${g.cor}"><h2><span class="ic">${g.ic}</span>${esc(g.t)}${g.sub ? `<small>${esc(g.sub)}</small>` : ""}</h2>` +
+    g.itens.map(([tag, txt]) => `<div class="it"><span class="tag">${esc(tag)}</span><p>${txt}</p></div>`).join("") + `</section>`;
+  return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Novidades do Simulador CNC - ${esc(n.data)}</title><style>
+@page{size:A4;margin:0}*{box-sizing:border-box}html{background:#eef1f4}
+body{margin:0;font:10.2pt/1.38 "Segoe UI",Arial,sans-serif;color:#1d2733;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pg{width:210mm;min-height:296mm;margin:10px auto;background:#fff;padding:0 0 12mm;box-shadow:0 2px 14px rgba(0,0,0,.12);position:relative}
+@media print{html{background:#fff}.pg{margin:0;box-shadow:none}}
+header{background:linear-gradient(120deg,#0f2d52,#1c4f8a);color:#fff;padding:7mm 14mm 6.5mm;display:flex;align-items:center;gap:5mm}
+.logo{width:15mm;height:15mm;border-radius:50%;background:#fff;color:#0f2d52;font:800 17pt "Segoe UI",Arial;display:flex;align-items:center;justify-content:center;flex:none}
+h1{margin:0;font:700 21pt/1.1 "Segoe UI",Arial;letter-spacing:.2px}
+.sb{margin-top:1.5mm;font-size:11pt;opacity:.9}.sb b{background:rgba(255,255,255,.18);padding:.4mm 2.2mm;border-radius:3mm;margin-left:1mm}
+.aviso{margin:5mm 14mm 0;padding:3mm 4mm;border-radius:2.5mm;background:#fff6db;border:1px solid #f0d27a;font-size:10pt}
+main{padding:0 14mm}
+section{margin-top:4.2mm;border:1px solid #e1e6ec;border-left:2.2mm solid var(--c);border-radius:2.5mm;padding:2.5mm 4.5mm 1.5mm}
+h2{margin:0 0 1.5mm;font:700 13.5pt "Segoe UI",Arial;color:var(--c);display:flex;align-items:baseline;gap:2mm}
+h2 small{font:400 9.5pt "Segoe UI",Arial;color:#6b7785}.ic{font-size:13pt}
+.it{display:flex;gap:3mm;padding:1.3mm 0;border-top:1px dashed #e4e8ee}.it:first-of-type{border-top:0}
+.tag{flex:none;width:31mm;font-weight:700;color:#1d2733;font-size:10pt;padding-top:.2mm}
+.it p{margin:0;flex:1}
+footer{position:absolute;left:14mm;right:14mm;bottom:6mm;display:flex;justify-content:space-between;font-size:8.6pt;color:#7a8592;border-top:1px solid #e1e6ec;padding-top:2mm}
+</style></head><body><div class="pg">
+<header><div class="logo">PS</div><div><h1>Novidades do Simulador CNC</h1><div class="sb">${esc(n.data)}${n.quando ? " · " + esc(n.quando) : ""} <b>v${esc(n.versao)}</b></div></div></header>
+<div class="aviso">🔄 <b>Para atualizar:</b> feche o Simulador e abra de novo pelo atalho <b>Abrir Simulador</b>. A versão aparece no topo, ao lado do nome.</div>
+<main>${n.grupos.map(grp).join("")}</main>
+<footer><span>Perfis que não estão nesta folha geram o mesmo programa de antes.</span><span>Parts Seals · Simulador CNC</span></footer>
+</div></body></html>`;
+}
+(function(){
+  const box = $("novBox"), sel = $("novSel"), fr = $("novFrame"), dot = $("novDot"), KEY = "fsc-novidades-visto";
+  const visto = () => { try { return localStorage.getItem(KEY); } catch(e){ return null; } };
+  if (NOVIDADES.length && visto() !== NOVIDADES[0].id) dot.style.display = "block";
+  sel.innerHTML = NOVIDADES.map((n, i) => `<option value="${i}">${n.data}${n.quando ? " · " + n.quando : ""} (v${n.versao})</option>`).join("");
+  const show = () => { fr.srcdoc = novidadesHTML(NOVIDADES[+sel.value || 0]); };
+  sel.onchange = show;
+  $("btnNovid").onclick = () => { sel.value = "0"; show(); box.style.display = "flex"; dot.style.display = "none"; try { localStorage.setItem(KEY, NOVIDADES[0].id); } catch(e){} };
+  $("novClose").onclick = () => { box.style.display = "none"; };
+  box.addEventListener("click", e => { if (e.target === box) box.style.display = "none"; });
+  $("novPrint").onclick = () => { try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch(e){ alert("Não deu para imprimir: " + e.message); } };
+})();
+</script>
 </body>
 </html>

@@ -6,6 +6,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.218.0 — Botão 📰 Novidades (folha das atualizações para os operadores) (08/12/2026)
+- Usuário: "faz um resumo com as atualizações ... folha bonitinha em PDF ... já acrescenta para termos no Simulador".
+- Topo do Simulador: **📰 Novidades** abre a folha A4 do que mudou (Programas / Desenhos / Telas e botões), com **🖨 Imprimir / PDF**
+  e lista das folhas antigas. Bolinha vermelha no botão até abrir a folha nova (memória do navegador).
+- Folha nova = item novo no começo do `NOVIDADES` (perto do fim do arquivo). Programas não mudam.
+
 ## 5.217.0 — PSA 109: T4D4 (e T7D7) direto no desbaste e direto no perfil (08/12/2026)
 - Usuário: "agora o erro se repete no interno". Com desbaste interno (PU, NBR, bucha menor que a peça) a T4D4 ia primeiro ao
   Ø interno da peça, descia até o 1º passe e, no fim do desbaste, voltava ao Ø da peça em G0 para subir em G91 até o perfil.

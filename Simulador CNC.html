@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.218.1</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.219.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -1200,11 +1200,13 @@ const GEN = {
         ";T5D5 (CORTE)", ";BUCHA " + buchaOf(p).txt, ";SEM CHANFRO - CORTE SEM PERDA (passo = altura)", ";INTERVALO mm",
         "G90", "G95", "G54", "G97 S" + c(44) + " M3", "N10", "G0 Z100",   // 5.147.0 (usuário 03/12/2026): 1º afastamento depois do N10 em Z100 (era Z50, c(39))
         "T7D7; (EXTERNO) PECA 1", "G0 X" + c(29) + " Z" + c(19) + "; (DIAMETRO EXTERNO) PECA 1", "G91",
-        "X" + c(16), "Z" + c(17), "G1 X" + c(18) + " F" + gF(p.fExt), "G0 Z" + c(19), ...odSeq, "G1 Z" + c(21)];
-      for (let i = 1; i <= N; i++) L.push(";(INICIO PERFIL PEÇA " + i + ")", "Z" + c(26) + " ;(VALOR PARA ALTERAR NA ALTURA)", "; (FIM DO PERFIL PEÇA " + i + ")");
-      L.push("G1 Z" + c(27) + " ;(FOLGA EM Z)", "X" + c(28), "G90", "G0 G40 Z" + c(19), "Z" + c(40), "T4D4", "G0 X" + g3(xI0) + " Z" + c(19), ...rID, "G91", "G1 Z" + c(21) + " F" + gF(p.fInt));
-      for (let i = 1; i <= N; i++) L.push("; (INICIO DO PERFIL PEÇA " + i + ")", "Z" + c(26) + " ;(VALOR PARA ALTERAR NA ALTURA)", "; (FIM DO PERFIL PEÇA " + i + ")");
-      L.push("G1 Z" + c(27) + " ;(FOLGA EM Z)", "X" + c(31), "G90", "G0 G40 Z" + c(19), "Z" + c(41), "T5D5", "G0 X" + c(29) + " Z" + c(19), "G91", "X" + c(35));
+        "X" + c(16), "Z" + c(17), "G1 X" + c(18) + " F" + gF(p.fExt), "G0 Z" + c(19), ...odSeq];
+      // 5.219.0 (usuário 08/12/2026, "cada ponto que coloca a máquina dá uma pensada e dá uma parada"): sem chanfro o perfil de
+      // cada peça era só um Z da altura entre comentários — a máquina parava em cada bloco. Agora externo e interno descem num
+      // G1 só, da aproximação até o fim das N peças + a folga.
+      const zTudo = "G1 Z" + g3(-(p.zAp + N * p.h + p.folga)), zTxt = " ;(" + N + " PECAS X " + gen15(p.h) + " + FOLGA " + gen15(p.folga) + ")";
+      L.push(zTudo + zTxt, "X" + c(28), "G90", "G0 G40 Z" + c(19), "Z" + c(40), "T4D4", "G0 X" + g3(xI0) + " Z" + c(19), ...rID, "G91", zTudo + " F" + gF(p.fInt) + zTxt);
+      L.push("X" + c(31), "G90", "G0 G40 Z" + c(19), "Z" + c(41), "T5D5", "G0 X" + c(29) + " Z" + c(19), "G91", "X" + c(35));
       for (let i = 1; i <= N; i++) L.push("; (CORTE PEÇA " + i + ")", "Z" + c(i === 1 ? 32 : 33) + " ;(VALOR PARA ALTERAR NA ALTURA)", "G1 X" + c(36) + " F" + gF(p.fCor), "G0 X" + c(37));
       L.push("G90", "G92 Z" + c(38), "N20 G00 Z" + c(42), "(RPT N10,N20)N" + gen15(p.n0), "G54",
         p.n0 === 0 ? "G00 X" + gen15(p.dext + p.afX) + " Z" + c(43) : "G00 Z" + c(43), "M05", "M30");

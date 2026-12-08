@@ -6,6 +6,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.220.1 — PSO 109: salvar sem "bucha especial" (08/12/2026)
+- Usuário mandou o print: ao salvar o PSO 109 a janela do número dizia "bucha especial: vai salvar como número 3.53x221.84".
+- O nome do PSO 109 termina em "secção x Ø int." (ex.: "PSO 109 3.53x221.84") e o salvar lia isso como medida de bucha digitada
+  (o mesmo que já tinha sido corrigido no TARUGO na 5.197.2). Agora o PSO 109 salva com o número normal, sem o sufixo.
+- Só o PSO 109; programa não mudou.
+
 ## 5.220.0 — PSH 110: face da frente da intermediária com o dobro de largura (08/12/2026)
 - Usuário: "no PSH 110 estou achando muito pouco o paralelo da face da intermediária" / "paralelo da face externo e interno" / "quero aumentar esse valor, dobrar".
 - A face reta da frente da intermediária, de cada lado do entalhe em V, era aperto/2 + 0,25 no raio (≈ 0,5 mm). Agora é o dobro: aperto + 0,5 (≈ 1,0 a 1,4 mm).

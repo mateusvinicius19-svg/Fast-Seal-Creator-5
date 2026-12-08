@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.217.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.218.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -4358,6 +4358,19 @@ GEN.psa109 = {
       L.splice(t7, 0, ...blk);
       const tl = L.findIndex(l => /^;T8D8 \(BEDAME\)|^;T\d+D\d+ \(BEDAME\)/.test(l));
       if (tl > 0) L.splice(tl + 1, 0, ";T3D3 (FACE E RAIO NA FACE)");
+    }
+    // 5.217.0 (usuário 08/12/2026: "agora o erro se repete no interno"): com desbaste, a T7D7 / T4D4 ia primeiro ao Ø da peça e
+    // depois descia/subia até o 1º passe; e no fim do desbaste voltava ao Ø da peça em G0 para subir/descer em G91 até o perfil.
+    // Agora: troca → direto no 1º passe do desbaste; último passe → direto no início do perfil.
+    for (const [tRe, ini] of [[/^T7D7/, /^;\(INICIO PERFIL PE.A 1\)/], [/^T4D4/, /^; \(INICIO DO PERFIL PE.A 1\)/]]){
+      const i = L.findIndex(l => tRe.test(l)), m = i >= 0 ? /^G0 X(-?[\d.]+) Z(-?[\d.]+)(.*)$/.exec(L[i + 1] || "") : null;
+      if (!m) continue;
+      let k = i + 2; if (L[k] === "G90") k++;
+      const m2 = /DESBASTE/.test(L[k] || "") ? /^G0 X(-?[\d.]+)$/.exec(L[k + 1] || "") : null;
+      if (m2){ L[i + 1] = "G0 X" + m2[1] + " Z" + m[2] + " ;(DIRETO NO DESBASTE)"; L.splice(k + 1, 1); }
+      const e = L.findIndex((l, j) => j > i && ini.test(l));
+      if (e > 4 && /^G0 X-?[\d.]+$/.test(L[e - 4]) && L[e - 3] === "G91" && /^X-?[\d.]+$/.test(L[e - 2]) && /^G1 Z-/.test(L[e - 1]))
+        L.splice(e - 4, 3, "G0 X" + c(Number(L[e - 4].slice(4)) + Number(L[e - 2].slice(1))) + " ;(DIRETO NO PERFIL)", "G91");
     }
     return L;
   },
@@ -10319,12 +10332,12 @@ document.addEventListener("change", e => { const d = e.target.dataset || {}; if 
 // atualizações"): botão 📰 Novidades no topo — folha A4 com o que mudou (para os operadores), imprimir / salvar PDF.
 // Nova folha = novo item NO COMEÇO do NOVIDADES (o mais novo primeiro). Bolinha vermelha no botão até abrir a folha da versão nova.
 const NOVIDADES = [
-  { id: "2026-12-08", data: "08/12/2026", quando: "manhã", versao: "5.217.0", grupos: [
+  { id: "2026-12-08", data: "08/12/2026", quando: "manhã", versao: "5.218.0", grupos: [
     { ic: "🔧", t: "Programas", sub: "muda o que vai para a máquina", cor: "#d9480f", itens: [
       ["Teflon / PEEK", "Corte com a faca <b>T5D5 só até 2 mm de secção</b>; acima de 2 mm, bedame <b>T8D8</b>. O PSA 108 continua com a faca até 3 mm. PU, NBR e outros materiais não mudam."],
       ["PEEK", "O material <b>PEKK passou a se chamar PEEK</b> (lista, programa <i>;MATERIAL: PEEK</i> e desenho). Mesmas ferramentas."],
       ["PSE 138", "Anel de Teflon <b>sem sobra em Z</b>: o G92 deixa só 0,2 de face (antes quase 0,8). Externo e interno param logo depois do bedame e <b>não entram na peça seguinte</b>."],
-      ["PSA 109", "A T7D7 vai <b>direto ao perfil externo</b>, sem descer em G0 até o interno (também no NBR/Viton com desbaste externo). Trocas de ferramenta com <b>recuo mínimo Z70</b>."],
+      ["PSA 109", "A T4D4 e a T7D7 vão <b>direto ao desbaste e ao perfil</b>, sem descer em G0 até o interno (também no NBR/Viton com desbaste externo). Trocas de ferramenta com <b>recuo mínimo Z70</b>."],
       ["PSR 211", "<b>Mais aperto no externo</b>, pelo Ø: 0,8 até Ø20 · 1,0 até Ø50 · 1,5 até Ø250 · 2,0 até Ø400 · 3,0 acima. Valor digitado no campo continua valendo. PSR 212 não muda."] ] },
     { ic: "📐", t: "Desenhos", sub: "", cor: "#1c64b4", itens: [
       ["PSG 104", "Campo novo <b>Rosca no interno</b> (ex.: M30 x 1,5): filetes no corte, no detalhe e na isométrica. Só no desenho; o programa não muda."],

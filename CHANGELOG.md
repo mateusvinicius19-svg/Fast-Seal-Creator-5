@@ -6,6 +6,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.222.0 — Isométrica das peças com corte: fenda escura (08/12/2026)
+- Usuário: "a isométrica ainda não está legal" (print da guia com corte a 45°: a fenda saía como um risco fino).
+- A fenda era clara sobre a parede clara e, inclinada, quase sumia. Agora a boca da fenda sai **escura** na parede de fora e na
+  face, por cima de tudo: aparece como um vão atravessando a peça (corte reto ou inclinado).
+- Vale para as isométricas com corte (PSG 101 / 103 / 104 e PSA 108 C/ CORTE). Programas não mudam.
+
 ## 5.221.0 — PSG 101: trocas de ferramenta em Z70 (08/12/2026)
 - Usuário: "ajusta a PSG 101 para o recuo das ferramentas ser de no mínimo 70 mm" (confirmado: em Z, na troca, como o PSA 109 da 5.214.0).
 - Antes: T7D7 e T8D8 trocavam em Z50 (a T4D4 já era Z70). Agora toda troca da PSG 101 é em Z ≥ 70 (valor maior digitado nos parâmetros continua valendo).

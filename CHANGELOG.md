@@ -6,6 +6,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.217.0 — PSA 109: T4D4 (e T7D7) direto no desbaste e direto no perfil (08/12/2026)
+- Usuário: "agora o erro se repete no interno". Com desbaste interno (PU, NBR, bucha menor que a peça) a T4D4 ia primeiro ao
+  Ø interno da peça, descia até o 1º passe e, no fim do desbaste, voltava ao Ø da peça em G0 para subir em G91 até o perfil.
+  Agora vai da troca direto ao 1º passe e do último passe direto ao início do perfil. Igual na T7D7 com desbaste externo.
+- Só o PSA 109.
+
 ## 5.216.0 — Material PEKK virou PEEK (08/12/2026)
 - Usuário: "pode alterar o material, o certo é PEEK". Em todo o Simulador (lista de materiais, programa ";MATERIAL: PEEK",
   desenho, gaxetas) o PEKK passa a se chamar PEEK; mesmas ferramentas (as do PTFE+BR).

@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.223.1</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.224.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -3112,19 +3112,26 @@ function generateCore(fromInput){
   // v5.79.4 (usuário 19/11/2026: "PU e NBR só se corta com a T5D5"): PSA 108 em PU / NBR / Viton corta com a faca → sem bedame 2
   // v5.98.1 (usuário 24/11/2026): PSA 108 com VÁRIAS peças por ciclo não corta com a faca (só de 1 em 1) → bedame, regra normal
   // v5.99.32: PSG 104 (sempre 1 peça por ciclo) em PU / NBR / Viton também corta com a faca
-  const bed2 = (secCorte > 14.8 + 1e-9 && !(((type === "psa108" && !psa108Varias(p)) || type === "psg104" || (type === "tarugo" && !(xround(Number(p.n) || 1, 0) > 1))) && ARR_FACA.includes(p.matA || "PU"))) || celD16;
+  // 5.224.0 (usuário 08/12/2026: "peças com secção acima de 22 mm cortar com a D76, menos PU e NBR"): secção > 22 → lâmina
+  // T6D76 (3,2 mm) no lugar do bedame T8D8 / T6D16, em todos os perfis e materiais menos PU, NBR e Viton (padrão do NBR).
+  // Mesma conta do bedame 2: largura nas peças = 3,2 e G92 + 2,2 (3,2 − 1 da T8D8).
+  const puNbr = ARR_FACA.includes(p.matA) || (!p.matA && (isPU(p.mat) || isBorracha(p.mat)));
+  const d76 = secCorte > 22 + 1e-9 && !puNbr, bedW = d76 ? 3.2 : 2;
+  const bed2 = (secCorte > 14.8 + 1e-9 && !(((type === "psa108" && !psa108Varias(p)) || type === "psg104" || (type === "tarugo" && !(xround(Number(p.n) || 1, 0) > 1))) && ARR_FACA.includes(p.matA || "PU"))) || celD16 || d76;
   { // v5.21.12 (usuário 11/11): no Celeron o campo do bedame mostra 2 (travado); ao trocar de material volta para o que era
     const bi = document.querySelector('#genBox [data-k="bed"]');
-    if (bi && bed2 && !bi.readOnly){ bi.dataset.prev = String(bi.value).trim() === "2" ? "1" : bi.value; bi.value = "2"; bi.readOnly = true; bi.title = "Corte com a T6D16 (Celeron ou secção > 14,8) — bedame 2"; }
+    if (bi && bed2 && !bi.readOnly){ bi.dataset.prev = ["2", "3.2"].includes(String(bi.value).trim()) ? "1" : bi.value; bi.readOnly = true; }
+    if (bi && bed2){ bi.value = String(bedW); bi.title = d76 ? "Corte com a T6D76 (secção > 22) — lâmina 3,2" : "Corte com a T6D16 (Celeron ou secção > 14,8) — bedame 2"; }
     else if (bi && !bed2 && bi.readOnly){ bi.value = bi.dataset.prev || "1"; bi.readOnly = false; bi.title = ""; p.bed = Number(String(bi.value).replace(",", ".")) || 1; } }
-  if (bed2 && "bed" in p && !["psr211","psr212"].includes(type)){ p.bedOrig = p.bed; p.bed = 2; p.bedD16 = true; }
+  if (bed2 && "bed" in p && !["psr211","psr212"].includes(type)){ p.bedOrig = p.bed; p.bed = bedW; p.bedD16 = true; }
   if ("oSug" in p) oringSugSync(p);
   let lines = g.build(p), d16 = false;
   const toolTxt = type === "pso" ? "" : (() => { const r = intToolByMin(g, p, lines, type); lines = r.lines; return r.txt; })();   // v5.84.0: interno pelo MENOR Ø trabalhado (PSO 109: ferramentas próprias, o material não muda o programa)
-  if (bed2 && (celD16 || lines.some(l => /\bT8D8\b/.test(String(l))))){
+  const cutRe = d76 ? /\bT(8D8|6D16)\b/g : /\bT8D8\b/g;
+  if (bed2 && (celD16 || lines.some(l => String(l).search(cutRe) >= 0))){
     d16 = true;
-    lines = lines.map(l => { l = String(l).replace(/\bT8D8\b/g, "T6D16").replace(/NOSEW 1(\s)/, "NOSEW 2$1");
-      return /^\s*G92\s*Z-?[\d.]+/i.test(l) ? l.replace(/(G92\s*Z)(-?[\d.]+)/i, (m, a, v) => a + (Number(v) + 1).toFixed((v.split(".")[1] || "").length || 1)) : l; });
+    lines = lines.map(l => { l = String(l).replace(cutRe, d76 ? "T6D76" : "T6D16").replace(/NOSEW [12](\s)/, "NOSEW " + bedW + "$1");
+      return /^\s*G92\s*Z-?[\d.]+/i.test(l) ? l.replace(/(G92\s*Z)(-?[\d.]+)/i, (m, a, v) => a + (Number(v) + bedW - 1).toFixed((v.split(".")[1] || "").length || 1)) : l; });
     p.cutD16 = true;
   } else if (p.bedD16){ p.bed = p.bedOrig; delete p.bedD16; }
   // v5.92.0 (usuário 20-21/11/2026): PTFE (puro, +BR, +GR, +FV) com secção de 1 a 3 mm corta com a FACA T5D5 F0.22, não com o
@@ -3150,7 +3157,7 @@ function generateCore(fromInput){
   const pomPead = !celMat && (["POM", "NYLON"].includes(p.matA) || /\b(POM|PEAD|NYLON)\b/i.test(String(p.mat || ""))) && secRpm > 7 + 1e-9;
   const rpmMat = celMat ? "CELERON" : /NYLON|PEAD/i.test(String(p.matA || p.mat)) ? "PEAD" : "POM";
   if (type !== "pso" && (celMat || pomPead)){
-    const iS = lines.findIndex(l => /^\s*G97\s*S\s*\d/i.test(String(l))), iT = lines.findIndex(l => /^\s*T(6D16|8D8|5D5)\b/.test(String(l)));
+    const iS = lines.findIndex(l => /^\s*G97\s*S\s*\d/i.test(String(l))), iT = lines.findIndex(l => /^\s*T(6D76|6D16|8D8|5D5)\b/.test(String(l)));
     const S = iS >= 0 ? Number(String(lines[iS]).match(/S\s*([\d.]+)/i)[1]) : 0;
     if (S > 0 && iT > iS){
       const half = Math.round(S / 2), sHalf = String(lines[iS]).replace(/S\s*[\d.]+/i, m => m.replace(/[\d.]+/, String(half)));
@@ -3198,7 +3205,8 @@ function generateCore(fromInput){
   if ((isPSG(type) || type === "psa108c") && p.corte !== "N") $("genMsg").textContent += (psgAcr(p) > 0 ? ` · ${(ARR_MAT[p.matA] || [p.matA])[0].split(" ")[0]}: usinado ${fmtN(psgAcr(p), 2)} mm maior nos diâmetros (Ø${fmtN(p.dint + psgAcr(p), 3)} / Ø${fmtN(p.dext + psgAcr(p), 3)}) por causa da serra de ${fmtN(PSG_SERRA, 1)}; desenho com a medida nominal` : "") + ` · corte da ${type === "psa108c" ? "arruela" : "guia"} a ${fmtN(psgAng(p), 0)}° no acabamento${psgAcr(p) > 0 ? "" : " (sem perda)"}.`;
   if (d16 && celD16 && secCorte <= 14.8 + 1e-9){ $("genMsg").textContent += ` · Celeron: corte com a T6D16 — bedame 2 nas peças, G92 +1 mm, desbaste e acabamento terminam no mesmo Z (sem passar para a peça seguinte).`; }
   if (celRpm) $("genMsg").textContent += ` · ${celMat ? "Celeron" : rpmMat + " com secção > 7"}: corte com metade da rotação (S${celRpm[1]}; o resto em S${celRpm[0]}).`;
-  if (d16 && !(celD16 && secCorte <= 14.8 + 1e-9)){ $("genMsg").textContent += ` · Secção ${fmtN(secCorte, 2)} > 14,8: corte com a T6D16 (bedame 2 mm) no lugar da T8D8 — G92 +1 mm${p.bedD16 ? ", bedame 2 nas peças" : ""}.`; }
+  if (d16 && d76){ $("genMsg").textContent += ` · Secção ${fmtN(secCorte, 2)} > 22: corte com a T6D76 (lâmina 3,2) no lugar do bedame — G92 +2,2 mm${p.bedD16 ? ", 3,2 entre as peças" : ""}.`; }
+  else if (d16 && !(celD16 && secCorte <= 14.8 + 1e-9)){ $("genMsg").textContent += ` · Secção ${fmtN(secCorte, 2)} > 14,8: corte com a T6D16 (bedame 2 mm) no lugar da T8D8 — G92 +1 mm${p.bedD16 ? ", bedame 2 nas peças" : ""}.`; }
 }
 // v5.81.0 (usuário 19/11/2026: "nos itens em PU pode alterar para esse padrão externo e interno" = o do PSR 102, 5.80.4):
 // programas no estilo Fast Seal (seções ;( OUTSIDE ) / ;( INSIDE )) com ;MATERIAL em PU — o 1º G0 depois de um corte (recuo) vai

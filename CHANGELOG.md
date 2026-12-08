@@ -6,6 +6,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.210.0 — PSR 211: mais aperto no externo (08/12/2026)
+- Usuário: "pouco o aperto no externo" do PSR 211 (era 1,0 fixo no Ø em qualquer tamanho).
+- Campo "Aperto externo" vazio agora segue: até Ø 150 a mesma tabela do PSH 105 (0,8 até Ø20 · 1,0 até Ø50 · 1,5 até Ø150),
+  **1,5** de Ø150 a 250 · **2,0** de 250 a 400 · **3,0** de 400 para cima (valores no Ø). Digitar no campo continua valendo.
+- Só o PSR 211: o PSR 212 continua 1,0.
+
 ## 5.209.0 — Linhas da secção para o Inventor (DXF) (08/12/2026)
 - Usuário: no 3D (STEP) o Inventor não deixou cotar no esboço da peça ("over-constrain… Driven Dimension") — "é melhor gerar só
   as linhas então".

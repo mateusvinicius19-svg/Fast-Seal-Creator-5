@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.220.1</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.221.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -8424,6 +8424,12 @@ function isoCutSVG(prof, x0, y0, S, corte, furos){
     const fine = []; pts.forEach((q, i) => { const nq = pts[(i + 1) % pts.length]; for (let m = 0; m < 6; m++) fine.push([q[0] + (nq[0] - q[0]) * m / 6, q[1] + (nq[1] - q[1]) * m / 6]); });
     for (const [th, n] of [[thA, EMPE([Math.sin(thC), 0, -Math.cos(thC)])], [thB, EMPE([-Math.sin(thC), 0, Math.cos(thC)])]]){ if (dot(n, V) <= 1e-9) continue;
       const Q = fine.map(([X, r]) => P3(X, r, th(X, r))); faces.push({ Q, d: Q.reduce((s, q) => s + dep(q), 0) / Q.length, cut: shade(n) }); }
+    // 5.221.0 (usuário 08/12/2026: "a isométrica ainda não está legal", print da guia com corte a 45°): a fenda clara sobre a parede
+    // clara virava um risco. A boca da fenda (nas faces viradas para quem olha) sai ESCURA, por cima de tudo: lê-se como um vão.
+    pts.forEach((a, i) => { const b = pts[(i + 1) % pts.length], n = EMPE([-(b[0] - a[0]) * Math.cos(thC), b[1] - a[1], -(b[0] - a[0]) * Math.sin(thC)]);
+      if (dot(n, V) <= 1e-9) return;
+      const Q = [P3(a[0], a[1], thB(...a) - 2 * Math.PI), P3(b[0], b[1], thB(...b) - 2 * Math.PI), P3(b[0], b[1], thA(...b)), P3(a[0], a[1], thA(...a))];
+      faces.push({ Q, d: Infinity, cut: "#2e2e2e" }); });
   }
   else if (!inteira) for (const [t, n] of [[rb, EMPE([Math.sin(rb), 0, -Math.cos(rb)])], [ra, EMPE([-Math.sin(ra), 0, Math.cos(ra)])]]){ if (dot(n, V) <= 1e-9) continue; const Q = pts.map(([X, r]) => P3(X, r, t)); faces.push({ Q, d: Q.reduce((s, q) => s + dep(q), 0) / Q.length, sec: true }); }
   faces.sort((u, v) => u.d - v.d);

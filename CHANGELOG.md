@@ -6,6 +6,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.221.0 — Isométrica das peças com corte: fenda escura (08/12/2026)
+- Usuário: "a isométrica ainda não está legal" (print da guia com corte a 45°: a fenda saía como um risco fino).
+- A fenda era clara sobre a parede clara e, inclinada, quase sumia. Agora a boca da fenda sai **escura** na parede de fora e na
+  face, por cima de tudo: aparece como um vão atravessando a peça (corte reto ou inclinado).
+- Vale para as isométricas com corte (PSG 101 / 103 / 104 e PSA 108 C/ CORTE). Programas não mudam.
+
 ## 5.220.1 — PSO 109: salvar sem "bucha especial" (08/12/2026)
 - Usuário mandou o print: ao salvar o PSO 109 a janela do número dizia "bucha especial: vai salvar como número 3.53x221.84".
 - O nome do PSO 109 termina em "secção x Ø int." (ex.: "PSO 109 3.53x221.84") e o salvar lia isso como medida de bucha digitada

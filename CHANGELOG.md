@@ -6,6 +6,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.206.0 — PSG 104: filetes da rosca desenhados (08/12/2026)
+- Usuário: "ficou apenas o risco, não fez o desenho da rosca" (5.203.0 só punha um traço fino no Ø maior).
+- CORTE A-A (em cima e embaixo) e DETALHE B agora desenham os filetes: dente em V a cada passo, do furo (Ø int.) até o Ø maior,
+  entre os chanfros do interno. Passo = o digitado (M30 x 1,5); só "M30" = passo grosso ISO; filete pequeno demais na escala do
+  corte = desenha 1 a cada 2 (só a aparência). Vista frontal, chamada e nota continuam como na 5.203.0.
+- Só o PSG 104 com o campo Rosca preenchido; programas não mudam (testar-perfis: 49 perfis, nenhum programa mudou).
+
 ## 5.205.0 — Desenho do 3D: furo passante dos dois lados na isométrica (08/12/2026)
 - Usuário: "o furo ficou só de um lado na isométrica" (BUCHA 27 x 32 x 39,75 - 35823, furo Ø6,5 passante).
 - A saída do outro lado do furo passante aparece na parede de dentro, vista pela boca da peça (recortada pelo Ø interno da boca).

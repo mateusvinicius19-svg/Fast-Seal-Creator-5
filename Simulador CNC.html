@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.205.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.206.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -4137,7 +4137,21 @@ function psg104Rosca(p){
   const lim = Number(p.dReb) > p.dint ? Math.min(Number(p.dReb), p.dext) : p.dext, dMax = p.dint + 0.8 * (lim - p.dint);
   let D = mD ? n(mD[1]) : NaN;
   if (!(D > p.dint)) D = p.dint + (P > 0 ? 1.0825 * P : 0.25 * (lim - p.dint));
-  return { txt: t.toUpperCase().replace(/\s*X\s*/, " x ").replace(/(\d)\.(\d)/g, "$1,$2"), D: Math.min(D, dMax) };
+  D = Math.min(D, dMax);
+  // 5.206.0 (usuário 08/12/2026: "ficou apenas o risco, não fez o desenho da rosca"): passo para desenhar os filetes
+  const grosso = [[3, .5], [4, .7], [5, .8], [6, 1], [8, 1.25], [10, 1.5], [12, 1.75], [16, 2], [20, 2.5], [24, 3], [30, 3.5], [36, 4], [42, 4.5], [48, 5], [56, 5.5], [64, 6]];
+  const Pd = P > 0 ? P : mD ? grosso.filter(([d]) => d <= D + 1e-9).pop()?.[1] || .5 : (D - p.dint) / 1.0825;
+  return { txt: t.toUpperCase().replace(/\s*X\s*/, " x ").replace(/(\d)\.(\d)/g, "$1,$2"), D, P: Pd > 0 ? Pd : 1 };
+}
+// filetes da rosca interna no corte: dente de serra entre o furo (Ø int.) e o Ø maior, fora dos chanfros; px = escala (px/mm)
+function psg104RoscaSVG(p, rosc, Xf, Yf, px){
+  const h = p.h, ri = p.dint / 2, rD = rosc.D / 2, cI = Math.max(0, Number(p.chI) || 0), a = cI, b = h - cI;
+  let P = rosc.P; while (P * px < 5) P *= 2;   // filete pequeno demais na escala: desenha 1 a cada 2 (só a aparência)
+  const n = Math.floor((b - a) / P + 1e-9); if (n < 1) return "";
+  const z0 = a + ((b - a) - n * P) / 2, pt = (z, r) => `${Xf(-z).toFixed(2)},${Yf(r).toFixed(2)}`;
+  let d = `M${pt(z0, ri)}`;
+  for (let k = 0; k < n; k++) d += `L${pt(z0 + (k + .5) * P, rD)}L${pt(z0 + (k + 1) * P, ri)}`;
+  return `<path d="${d}Z" fill="#fff" stroke="#111" stroke-width="1" stroke-linejoin="miter"/>`;
 }
 function psg104Profile(p){
   const pts = isoProfile(p), re = p.dext / 2, rR = p.dReb / 2, hR = p.hReb, eT = p.angE > 0 && p.angE < 90 ? TAN(p.angE) : 1;
@@ -7942,7 +7956,7 @@ function drawingSVGCore(p){ // PSE 120 (usuário 16/11/2026): UM desenho só par
   g += ext(zf, yE - 4, zf, yH - 6) + ext(zb, yE - 4, zb, yH - 6) + dimH(zf, zb, yH, tolMk("H " + f2(h), p.thS, p.thI));
   g += `<text x="${(zf + zb) / 2}" y="${yEm + 40}" class="vt" text-anchor="middle">CORTE A-A</text>`;
   if (rosc){ const yT = Y(rosc.D / 2), yTm = Y(-rosc.D / 2), cx = X(-h / 2), cy = (yTm + yIm) / 2;
-    g += `<line x1="${zf}" y1="${yT}" x2="${zb}" y2="${yT}" class="rsc" fill="none" stroke="#111" stroke-width=".7"/><line x1="${zf}" y1="${yTm}" x2="${zb}" y2="${yTm}" class="rsc" fill="none" stroke="#111" stroke-width=".7"/>`;
+    g += psg104RoscaSVG(p, rosc, X, r => Y(r), s) + psg104RoscaSVG(p, rosc, X, r => Y(-r), s);   // 5.206.0: filetes desenhados
     g += `<line x1="${cx}" y1="${cy}" x2="${zb + 24}" y2="${yEm + 16}" class="e"/><text x="${zb + 28}" y="${yEm + 20}" class="t">Rosca ${rosc.txt}</text>`; }
   g += `<circle cx="${(zf + zb) / 2}" cy="${yE - 2}" r="18" class="det"/><text x="${(zf + zb) / 2 + 20}" y="${yE - 18}" class="t">B</text>`;
 
@@ -8076,7 +8090,7 @@ function drawingSVGCore(p){ // PSE 120 (usuário 16/11/2026): UM desenho só par
   g += call(DX(-(h - p.chI / 2)), DY((p.tipoGen === "psg103" ? p.dReb / 2 : ri) + (p.angIB ? p.chI * TAN(p.angIB) : cI) / 2), dzb + 16, dyI + 18, `${fmtN(p.chI, 2)} x ${fmtN(p.angIB || p.angLbl || p.angI, 0)}°`);
   }
   g += `<text x="${(dzf + dzb) / 2}" y="${dyI + 44 + (oAt === "dp" ? oL * ds : 0)}" class="vt" text-anchor="middle">DETALHE B (ampliado)</text>`;
-  if (rosc){ const yT = DY(rosc.D / 2); g += `<line x1="${dzf}" y1="${yT}" x2="${dzb}" y2="${yT}" class="rsc" fill="none" stroke="#111" stroke-width=".7"/>`; }   // rosca: Ø maior em traço fino
+  if (rosc) g += psg104RoscaSVG(p, rosc, DX, DY, ds);   // rosca: filetes desenhados no detalhe (5.206.0)
   if (p.tipoGen === "psg104" && p.dReb > 0 && p.hReb > 0){   // PSG 104: altura e Ø do rebaixo externo (face de trás do detalhe, em cima)
     const yR = DY(p.dReb / 2), yh = dyE - 13, xR = DX(-(h - p.hReb));
     g += ext(xR, dyE - 4, xR, yh - 6) + ext(dzb, yR - 4, dzb, yh - 6) + dimH(xR, dzb, yh, fv3(p.hReb));

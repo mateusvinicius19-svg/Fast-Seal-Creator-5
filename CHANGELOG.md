@@ -6,6 +6,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.218.1 — PSH 129: sem aviso de bucha no Teflon (08/12/2026)
+- Usuário mandou o print do aviso "digite a bucha do PTFE+BR (a automática é da tabela PU)" no DH PSH 129.
+- O PSH 129 já punha a bucha automática no Teflon / PEEK (Ø int − 2 × Ø ext + 2) e no NBR / Viton (tabela ROT), mas o aviso
+  aparecia em todo material que não fosse PU. Agora só aparece quando o material não tem bucha automática (POM, PEAD, Celeron …).
+- Campos da bucha: "vazio = automática" e o texto do campo mostra a automática também no Teflon. Programa não mudou.
+- Só o PSH 129 (o PSE 125 / DPR ficou como estava).
+
 ## 5.218.0 — Botão 📰 Novidades (folha das atualizações para os operadores) (08/12/2026)
 - Usuário: "faz um resumo com as atualizações ... folha bonitinha em PDF ... já acrescenta para termos no Simulador".
 - Topo do Simulador: **📰 Novidades** abre a folha A4 do que mudou (Programas / Desenhos / Telas e botões), com **🖨 Imprimir / PDF**

@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.218.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.218.1</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -1274,7 +1274,7 @@ const GEN = {
     main: [["dint","Ø interno (bico) (mm)",560],["sec","B · Secção total (mm)",6.5],["h","A · Altura (vazio = tabela padrão)",""],
            ["h2","C · Secção do rebaixo frontal (vazio = tabela)",""],["b","D · Profundidade do rebaixo (vazio = tabela)",""],["ch","Chanfro externo 45° (vazio = padrão: 0,3 até secção 2,65 · 0,5 acima)",""],
            ["rpt","Nº de repetições RPT (vazio = 0)",""],["desc","Descrição (desenho / arquivo)","DH PSH 129"],
-           ["matA","Material","PU"],["bi","Bucha Ø interno (vazio = automática PU)",""],["bo","Bucha Ø externo (vazio = automática PU)",""]],
+           ["matA","Material","PU"],["bi","Bucha Ø interno (vazio = automática)",""],["bo","Bucha Ø externo (vazio = automática)",""]],
     params: [["af","Ângulo do flanco com o degrau (°)",100],["ab","Ângulo da base (°)",10],
              ["prolF","Prolongamento frente (mm)",0.3],["prolT","Prolongamento trás (mm)",0.4],["parT","Paralelo trás (mm)",0.6],
              ["sobra","Faceamento: sobra em diâmetro (mm)",4],["fExt","Avanço externo F",0.15],["fInt","Avanço interno F",0.1],
@@ -1288,7 +1288,7 @@ const GEN = {
       const X = v => fx(v, 3);
       const rpt = (p.rpt === "" || p.rpt === null || isNaN(p.rpt)) ? "0" : gen15(p.rpt);
       const bu = lipBucha(p, g), zR = -(p.h + p.prolT + p.parT);
-      { const iI = document.querySelector("#genBox [data-k=bi]"), iO = document.querySelector("#genBox [data-k=bo]"), pu = (p.matA || "PU") === "PU", bm = buchaMatDe(p.matA), a = pu || bm ? buchaPickDe(p.dint, g.Dext, bm) : null, dg = "digite (" + (ARR_MAT[p.matA] || ARR_MAT.PU)[0] + ")";
+      { const iI = document.querySelector("#genBox [data-k=bi]"), iO = document.querySelector("#genBox [data-k=bo]"), a = lipBuchaAuto(p, g), dg ="digite (" + (ARR_MAT[p.matA] || ARR_MAT.PU)[0] + ")";
         if (iI) iI.placeholder = a ? "automática: " + a[0] : dg; if (iO) iO.placeholder = a ? "automática: " + a[1] : dg;
         const d = dhPadrao(Number(p.sec)); for (const k of ["h", "h2", "b"]){ const el = document.querySelector("#genBox [data-k=" + k + "]"); if (el && d) el.placeholder = "tabela: " + fmtN(d[k], 3); } }
       // material (usuário 09/11/2026): lista das arruelas. v5.76.0 (usuário 19/11/2026: "no PSH 129 quando troca de material não está
@@ -1343,7 +1343,9 @@ const GEN = {
       if (!(p.ch < p.h2 && p.ch < p.h / 2)) m.push("chanfro externo grande demais");
       if (!(g.Dback < g.Dstep)) m.push("a base do lábio sobe acima do degrau");
       const ok = v => v !== "" && v !== undefined && !isNaN(v);
-      if ((p.matA || "PU") !== "PU" && !(ok(p.bi) && ok(p.bo))) m.push(`digite a bucha do ${(ARR_MAT[p.matA] || ARR_MAT.PU)[0]} (a automática é da tabela PU)`);
+      // 5.219.0 (usuário 08/12/2026, print do aviso no PTFE+BR): Teflon / PEEK já têm bucha automática (2 mm de sobremetal) e
+      // NBR / Viton a da tabela ROT — o aviso fica só para material sem bucha automática (POM, PEAD, Celeron …)
+      if ((p.matA || "PU") !== "PU" && !(ok(p.bi) && ok(p.bo)) && !lipBuchaAuto(p, g)) m.push(`digite a bucha do ${(ARR_MAT[p.matA] || ARR_MAT.PU)[0]} (a automática é da tabela PU)`);
       return m.length ? "ATENÇÃO: " + m.join("; ") + "." : "";
     }
   },
@@ -3641,6 +3643,9 @@ function psoIdLevels(bi, dint, tmin){
   for (let k = 1; k <= n; k++) out.push(+(from + st * k).toFixed(3));
   return [...new Set(out)];
 }
+// 5.219.0: bucha automática do PSH 129 pelo material (Teflon / PEEK: 2 mm de sobremetal; PU: tabela PU; NBR / Viton: tabela ROT);
+// null = material sem bucha automática (digitar). Só para o aviso e o texto dos campos — o programa segue o lipBucha.
+function lipBuchaAuto(p, g){ const m = p.matA || "PU", bm = buchaMatDe(m); return teflonBucha(p, p.dint, g.Dext) || (m === "PU" || bm ? buchaPickDe(p.dint, g.Dext, bm) : null); }
 function lipBucha(p, g){
   const ok = v => v !== "" && v !== undefined && v !== null && !isNaN(v) && v >= 0;
   if (ok(p.bi) && ok(p.bo) && p.bo > p.bi) return { bi: p.bi, bo: p.bo, txt: gen15(p.bi) + "X" + gen15(p.bo), auto: false };

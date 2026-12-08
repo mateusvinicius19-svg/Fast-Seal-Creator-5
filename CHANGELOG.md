@@ -6,12 +6,19 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
-## 5.203.0 — Desenho do 3D: furo radial na vista isométrica (08/12/2026)
+## 5.204.0 — Desenho do 3D: furo radial na vista isométrica (08/12/2026)
 - Usuário: "na vista isométrica não saiu o furo" e "com o detalhe do furo na isométrica deixa ela sem corte" (BUCHA 27 x 32 x
   39,75 - 35823, furo Ø6,5 passante).
 - Peça do 3D com furo radial: a isométrica sai INTEIRA (sem o recorte de 1/4) e mostra o furo na parede de fora, no ângulo
   mais de frente para quem olha, na posição do comprimento igual à do 3D. As outras peças seguem com o recorte de 1/4.
 - Só afeta desenhos do 3D com furo radial; programas e demais desenhos não mudam.
+
+## 5.203.0 — PSG 104: rosca no interno, só no desenho (08/12/2026)
+- Usuário: "tenho dois itens para fazer no perfil PSG 104 mas eles têm rosca no interno" / "quero só fazer o desenho, o programa já temos".
+- Campo novo só no PSG 104: "Rosca no interno, só no desenho (ex.: M30 x 1,5 · vazio = sem rosca)". Vazio = desenho igual ao de antes.
+- Com rosca: Ø maior da rosca em traço fino no CORTE A-A e no DETALHE B, 3/4 de círculo fino na VISTA FRONTAL, chamada "Rosca M30 x 1,5"
+  e na nota "Rosca interna … (Ø int. = furo da rosca)". Ø maior tirado do "M30"; sem "M", Ø int. + 1,08 × passo.
+- O programa não muda (testar-perfis: 49 perfis geraram, nenhum programa mudou).
 
 ## 5.202.0 — Desenho do 3D: furo radial (08/12/2026)
 - Usuário: "mas eu preciso do furo de 6,5" (BUCHA 27 x 32 x 39,75, 35823, furo Ø6,5 passante a 6,5 da face).

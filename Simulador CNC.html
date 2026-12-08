@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.203.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.204.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -1426,7 +1426,7 @@ function isoCycle(p, G, N){
   ];
 }
 /* ------------------------- formulário --------------------------- */
-const TEXT_KEYS = new Set(["dpd","oSug","med","um1","peca","matM","matF","matR","corte","aloj","sf","tExt","tInt","tBed","nome","desc","mat","tipoP","tiT","tiV","tiV2","teT","teV","teV2","thT","thV","thV2","tsT","tsV","tsV2","tolG","ordIE"]);
+const TEXT_KEYS = new Set(["rosca","dpd","oSug","med","um1","peca","matM","matF","matR","corte","aloj","sf","tExt","tInt","tBed","nome","desc","mat","tipoP","tiT","tiV","tiV2","teT","teV","teV2","thT","thV","thV2","tsT","tsV","tsV2","tolG","ordIE"]);
 const TOL_KEYS = ["tipoP","tiT","tiV","tiV2","teT","teV","teV2","thT","thV","thV2","tsT","tsV","tsV2","tolG"];
 const TOL_DIMS = [["ti","Ø interno"],["te","Ø externo"],["th","Altura"],["ts","Secção"]];   // Secção: v5.21.21 ("sem" = tolerância padrão do perfil)
 // v5.21.21: tolerância da secção escolhida no bloco "Tolerâncias do desenho" (substitui a padrão do perfil); null = usar a padrão
@@ -4130,6 +4130,15 @@ GEN.psg103 = {
 // face oposta, como no PSG 103. 1 peça por ciclo, opção sem corte, chanfros editáveis.
 // chanfro sugerido: o da guia (10 % da altura), limitado a 30 % da parede do rebaixo ((Ø rebaixo − Ø int.) / 2)
 function psg104ChSug(p){ const s = psaChSug(p.h), w = (Number(p.dReb) - Number(p.dint)) / 2; return w > 0 ? xround(Math.min(s, Math.max(0.2, 0.3 * w)), 2) : s; }
+// PSG 104 com rosca no interno (5.203.0): só desenho. Ø maior da rosca: "M30" → 30; senão Ø int. + 1,08 × passo (ou um traço visível)
+function psg104Rosca(p){
+  const t = String((p && p.tipoGen === "psg104" && p.rosca) || "").trim(); if (!t) return null;
+  const n = v => Number(String(v).replace(",", ".")), mD = t.match(/^M\s*(\d+(?:[.,]\d+)?)/i), mP = t.match(/x\s*(\d+(?:[.,]\d+)?)/i), P = mP ? n(mP[1]) : NaN;
+  const lim = Number(p.dReb) > p.dint ? Math.min(Number(p.dReb), p.dext) : p.dext, dMax = p.dint + 0.8 * (lim - p.dint);
+  let D = mD ? n(mD[1]) : NaN;
+  if (!(D > p.dint)) D = p.dint + (P > 0 ? 1.0825 * P : 0.25 * (lim - p.dint));
+  return { txt: t.toUpperCase().replace(/\s*X\s*/, " x ").replace(/(\d)\.(\d)/g, "$1,$2"), D: Math.min(D, dMax) };
+}
 function psg104Profile(p){
   const pts = isoProfile(p), re = p.dext / 2, rR = p.dReb / 2, hR = p.hReb, eT = p.angE > 0 && p.angE < 90 ? TAN(p.angE) : 1;
   // isoProfile: [0, re − chF·eT], [−chF, re], [−(h − chT), re], ... , [0, re − chF] → troca a frente do externo pelo rebaixo
@@ -4138,7 +4147,10 @@ function psg104Profile(p){
 }
 GEN.psg104 = {
   name: "PSG 104 (guia com rebaixo externo)",
-  main: GEN.psg103.main.map(f => f[0] === "dReb" ? ["dReb", "Ø do rebaixo externo (mm)", 56] : f),
+  // 5.203.0 (usuário 08/12/2026: "itens no PSG 104 com rosca no interno"; "quero só fazer o desenho, o programa já temos"):
+  // campo de texto só do PSG 104 — a rosca aparece só no desenho; o programa não muda
+  main: (() => { const m = GEN.psg103.main.map(f => f[0] === "dReb" ? ["dReb", "Ø do rebaixo externo (mm)", 56] : f);
+    m.splice(m.findIndex(f => f[0] === "chR") + 1, 0, ["rosca", "Rosca no interno, só no desenho (ex.: M30 x 1,5 · vazio = sem rosca)", ""]); return m; })(),
   params: GEN.psg103.params,
   build(p){
     const a = psgAcr(p), dR = p.dReb + a, hR = p.hReb, dE = p.dext + a;
@@ -7911,6 +7923,7 @@ function drawingSVGCore(p){ // PSE 120 (usuário 16/11/2026): UM desenho só par
   const dimH = (x1, x2, y, txt) => `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" class="d" marker-start="url(#a)" marker-end="url(#a)"/><text x="${(x1 + x2) / 2}" y="${y - 6}" class="t" text-anchor="middle">${txt}</text>`;
   const dimV = (x, y1, y2, txt, side = -1) => `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" class="d" marker-start="url(#a)" marker-end="url(#a)"/><text x="${x + (side < 0 ? -7 : 16)}" y="${(y1 + y2) / 2}" class="t" text-anchor="middle" transform="rotate(-90 ${x + (side < 0 ? -7 : 16)} ${(y1 + y2) / 2})">${txt}</text>`;
   const ext = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="e"/>`;
+  const rosc = psg104Rosca(p);   // PSG 104 com rosca no interno (5.203.0): Ø maior em traço fino + chamada, só no desenho
   let g = "";
 
   if (p.tipoGen === "tarugo") g += tarugoChCall(rev3DViews({ poly: tarugoProfile(p).map(([z, r]) => [p.h + z, r]), L: p.h })(p, PT), p); else if (p.tipoGen === "custom") g += p.customViews(p, PT); else if (p.tipoGen === "psr212" && !p.ringA) g += psr212StdViews(p, PT); else if (p.tipoGen === "dual") g += dualViewsSVG(p, PT); else if (S15_TYPES.includes(p.tipoGen)) g += s15ViewsSVG(p, PT); else if (p.tipoGen === "psr102") g += psrViewsSVG(p, PT); else if (p.tipoGen === "psr101") g += psr101ViewsSVG(p, PT); else if (p.tipoGen === "pse120" && !p.ringA) g += pse120ViewsSVG(p, PT); else if (["pse106","psh106","psh108","psh117","psh105","psh101","pse105","pse101","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr211","psr212","pse102r","pse104r","pse102","pse104"].includes(p.tipoGen) && !p.ringA) g += pseViewsSVG(p, PT); else {
@@ -7928,6 +7941,9 @@ function drawingSVGCore(p){ // PSE 120 (usuário 16/11/2026): UM desenho só par
   const yH = yE - 46;   // acima da letra B do detalhe
   g += ext(zf, yE - 4, zf, yH - 6) + ext(zb, yE - 4, zb, yH - 6) + dimH(zf, zb, yH, tolMk("H " + f2(h), p.thS, p.thI));
   g += `<text x="${(zf + zb) / 2}" y="${yEm + 40}" class="vt" text-anchor="middle">CORTE A-A</text>`;
+  if (rosc){ const yT = Y(rosc.D / 2), yTm = Y(-rosc.D / 2), cx = X(-h / 2), cy = (yTm + yIm) / 2;
+    g += `<line x1="${zf}" y1="${yT}" x2="${zb}" y2="${yT}" class="rsc" fill="none" stroke="#111" stroke-width=".7"/><line x1="${zf}" y1="${yTm}" x2="${zb}" y2="${yTm}" class="rsc" fill="none" stroke="#111" stroke-width=".7"/>`;
+    g += `<line x1="${cx}" y1="${cy}" x2="${zb + 24}" y2="${yEm + 16}" class="e"/><text x="${zb + 28}" y="${yEm + 20}" class="t">Rosca ${rosc.txt}</text>`; }
   g += `<circle cx="${(zf + zb) / 2}" cy="${yE - 2}" r="18" class="det"/><text x="${(zf + zb) / 2 + 20}" y="${yE - 18}" class="t">B</text>`;
 
   // ---- DETALHE B (secção ampliada) ----
@@ -8060,6 +8076,7 @@ function drawingSVGCore(p){ // PSE 120 (usuário 16/11/2026): UM desenho só par
   g += call(DX(-(h - p.chI / 2)), DY((p.tipoGen === "psg103" ? p.dReb / 2 : ri) + (p.angIB ? p.chI * TAN(p.angIB) : cI) / 2), dzb + 16, dyI + 18, `${fmtN(p.chI, 2)} x ${fmtN(p.angIB || p.angLbl || p.angI, 0)}°`);
   }
   g += `<text x="${(dzf + dzb) / 2}" y="${dyI + 44 + (oAt === "dp" ? oL * ds : 0)}" class="vt" text-anchor="middle">DETALHE B (ampliado)</text>`;
+  if (rosc){ const yT = DY(rosc.D / 2); g += `<line x1="${dzf}" y1="${yT}" x2="${dzb}" y2="${yT}" class="rsc" fill="none" stroke="#111" stroke-width=".7"/>`; }   // rosca: Ø maior em traço fino
   if (p.tipoGen === "psg104" && p.dReb > 0 && p.hReb > 0){   // PSG 104: altura e Ø do rebaixo externo (face de trás do detalhe, em cima)
     const yR = DY(p.dReb / 2), yh = dyE - 13, xR = DX(-(h - p.hReb));
     g += ext(xR, dyE - 4, xR, yh - 6) + ext(dzb, yR - 4, dzb, yh - 6) + dimH(xR, dzb, yh, fv3(p.hReb));
@@ -8086,6 +8103,7 @@ function drawingSVGCore(p){ // PSE 120 (usuário 16/11/2026): UM desenho só par
   const fx0 = PT ? 397 : 900, fy0 = PT ? 618 : ((p.tipoGen === "psh110" || p.tipoGen === "psh110t" || is138(p.tipoGen)) ? 215 : 245), fs = (PT ? 120 : ((p.tipoGen === "psh110" || p.tipoGen === "psh110t" || is138(p.tipoGen)) ? 100 : 140)) / re;   // PSH 110 deitada: vista menor, conjunto montado embaixo
   g += `<circle cx="${fx0}" cy="${fy0}" r="${re * fs}" class="pl" fill="#f3f3f3"/><circle cx="${fx0}" cy="${fy0}" r="${ri * fs}" fill="#fff" class="pl"/>`;
   g += `<line x1="${fx0 - re * fs - 16}" y1="${fy0}" x2="${fx0 + re * fs + 16}" y2="${fy0}" class="ax"/><line x1="${fx0}" y1="${fy0 - re * fs - 16}" x2="${fx0}" y2="${fy0 + re * fs + 16}" class="ax"/>`;
+  if (rosc){ const r = rosc.D / 2 * fs; g += `<path d="M${fx0 + r},${fy0}A${r},${r} 0 1 1 ${fx0},${fy0 - r}" class="rsc" fill="none" stroke="#111" stroke-width=".7"/>`; }
   g += `<text x="${fx0 - re * fs - 30}" y="${fy0 - 6}" class="t">A</text><text x="${fx0 + re * fs + 22}" y="${fy0 - 6}" class="t">A</text>`;
   g += `<text x="${fx0}" y="${fy0 + re * fs + 36}" class="vt" text-anchor="middle">VISTA FRONTAL</text>`;
   if (p.tipoGen === "psh110"){   // PSH 110 (usuário 13/11/2026): conjunto montado — macho virado + n anéis do meio + fêmea, dentro do alojamento
@@ -8155,7 +8173,7 @@ p.tipoGen === "psr101" ? (() => { const G = psr101Geom(p); return [`Raspador PSR
     notes[0] = `Chanfro externo frente (grande): ${fmtN(G.cG, 2)}${a45 ? "" : " em Z"} x ${psa110AngTxt(G.aG)}°   ·   Chanfro externo trás: ${fmtN(G.cE, 2)} x 45°   ·   Chanfro interno${psa11xChTxt(G.cIF, G.cIT, 30, true)}   ·   Cotas em mm`; }
   if (p.tipoGen === "psa111"){ const G = psa111Geom(p), a45 = Math.abs(G.aG - 45) < 1e-9, aB = p.angIB > 0 ? p.angIB : 30;   // 5.169.0 · 5.170.0: cada chanfro
     notes[0] = `Chanfro externo${psa11xChTxt(G.cEF, G.cET, 45, false)}   ·   Chanfro interno frente (grande): ${fmtN(G.cG, 2)}${a45 ? "" : " em Z"} x ${psa110AngTxt(G.aG)}°   ·   Chanfro interno trás: ${fmtN(G.cIT, 2)} em Z x ${fmtN(aB, 0)}°   ·   Cotas em mm`; }
-  if (p.tipoGen === "psg104") notes[0] = notes[0].replace(/\s*·\s*Cotas em mm/i, "") + `   ·   Rebaixo externo Ø${fmtN(p.dReb, 2)} x ${fmtN(p.hReb, 2)}   ·   ${p.corte === "N" ? "Sem corte" : `Corte ${fmtN(psgAng(p), 0)}°${psgAcr(p) > 0 ? ` (serra ${fmtN(PSG_SERRA, 1)})` : " sem perda"}`}   ·   Cotas em mm`;
+  if (p.tipoGen === "psg104") notes[0] = notes[0].replace(/\s*·\s*Cotas em mm/i, "") + `   ·   Rebaixo externo Ø${fmtN(p.dReb, 2)} x ${fmtN(p.hReb, 2)}   ·   ${rosc ? `Rosca interna ${rosc.txt} (Ø ${fmtN(p.dint, 2)} = furo da rosca)   ·   ` : ""}${p.corte === "N" ? "Sem corte" : `Corte ${fmtN(psgAng(p), 0)}°${psgAcr(p) > 0 ? ` (serra ${fmtN(PSG_SERRA, 1)})` : " sem perda"}`}   ·   Cotas em mm`;
   if (p.tipoGen === "psg103") notes[0] = notes[0].replace(/\s*·\s*Cotas em mm/i, "") + `   ·   Rebaixo interno Ø${fmtN(p.dReb, 2)} x ${fmtN(p.hReb, 2)}   ·   ${p.corte === "N" ? "Sem corte" : `Corte ${fmtN(psgAng(p), 0)}°${psgAcr(p) > 0 ? ` (serra ${fmtN(PSG_SERRA, 1)})` : " sem perda"}`}   ·   Cotas em mm`;
   if ((p.tipoGen === "psg101" || p.tipoGen === "psa108c")) notes[0] = notes[0].replace(/\s*·\s*Cotas em mm/i, "") + `   ·   ${p.corte === "N" ? "Sem corte" : `Corte ${fmtN(psgAng(p), 0)}°${psgAcr(p) > 0 ? ` (serra ${fmtN(PSG_SERRA, 1)})` : " sem perda"}`}   ·   Cotas em mm`;
   // DP (PSE 108) e DH (PSH 129): anel ativador PSO 109 (O-ring Parker) escolhido pelo alojamento do catálogo

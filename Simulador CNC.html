@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.202.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.203.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -8168,7 +8168,7 @@ p.tipoGen === "psr101" ? (() => { const G = psr101Geom(p); return [`Raspador PSR
   // baixo à direita — se não couber, as vistas vão um pouco para a esquerda (as notas e o carimbo não mexem). p.isoPropria = o
   // desenho já traz a sua (BUCHA 35824).
   if (p.dext > 0 && p.dext <= ISO_DMAX && !p.isoPropria) try { const iso = isoAutoSVG(prof, W, H, nY - 26, g, p.tipoGen === "psh110",
-      (isPSG(p.tipoGen) || p.tipoGen === "psa108c") && p.corte !== "N" ? { ang: psgAng(p), gap: Math.max(psgAcr(p) > 0 ? PSG_SERRA : 0.5, p.dext * 0.03), th: ISO_CORTE_TH } : null);   // peça com corte = só o corte
+      (isPSG(p.tipoGen) || p.tipoGen === "psa108c") && p.corte !== "N" ? { ang: psgAng(p), gap: Math.max(psgAcr(p) > 0 ? PSG_SERRA : 0.5, p.dext * 0.03), th: ISO_CORTE_TH } : null, p.furos3D);   // peça com corte = só o corte
     if (iso.shift > 0) g = `<g transform="translate(${-iso.shift},0)">${g}</g>`; g += iso.svg; } catch(e){}
   g += `<text x="30" y="${nY}" class="n" ${PT ? 'style="font-size:9px"' : ""}>${esc(notes[0])}</text>`;
   if (notes[1]) g += `<text x="30" y="${nY - 13}" class="n" style="font-weight:700${PT ? ";font-size:9px" : ""}">${esc(notes[1])}</text>`;   // 2ª linha: anel ativador (DP/DH) if (p.tolG) g += `<text x="30" y="${nb}" class="n" style="font-weight:700">${esc(p.tolG)}</text>`;
@@ -8263,7 +8263,7 @@ const ISO_DMAX = 100, ISO_CORTE_TH = Math.PI / 4;   // ISO_CORTE_TH: onde fica a
 // prof = meia secção [z, r] (z de 0 = face da frente a −h). Desenha no quadrado (x0, y0, lado S).
 // corte (usuário 07/12/2026: "para os itens que temos corte, a vista isométrica fica apenas o corte"): { ang, gap, th } =
 // peça INTEIRA (sem o 1/4 retirado) só com o corte da guia/arruela — fenda de largura gap, inclinada ang° com a face, na frente.
-function isoCutSVG(prof, x0, y0, S, corte){
+function isoCutSVG(prof, x0, y0, S, corte, furos){
   const c30 = Math.cos(Math.PI / 6), zs = prof.map(q => q[0]), h = Math.max(...zs) - Math.min(...zs), zMax = Math.max(...zs);
   // peça deitada: eixo da peça = Y do mundo (para cima), face da frente (Z0) em cima, à vista; observador em (+1,+1,+1)
   let pts = prof.map(([z, r]) => [h - (zMax - z), r]);   // [a (altura), r]
@@ -8283,12 +8283,13 @@ function isoCutSVG(prof, x0, y0, S, corte){
   // arestas vivas (cantos da secção com mais de 20°): viram linhas de contorno ao redor da peça
   let sharp = pts.map((q, i) => { const a = pts[(i + pts.length - 1) % pts.length], b = pts[(i + 1) % pts.length];
     const u = [q[0] - a[0], q[1] - a[1]], v = [b[0] - q[0], b[1] - q[1]], cs = (u[0] * v[0] + u[1] * v[1]) / (Math.hypot(...u) * Math.hypot(...v) || 1); return cs < Math.cos(20 * Math.PI / 180); });
-  if (corte){   // peça inteira: faces compridas atrapalham a ordem de desenho (a parede de dentro passava na frente) — divide os lados do perfil
+  const inteira = !corte && !!(furos && furos.length);   // 5.203.0 (usuário 08/12/2026: "com o detalhe do furo na isométrica deixa ela sem corte"): peça com furo radial = isométrica inteira, sem o 1/4 retirado
+  if (corte || inteira){   // peça inteira: faces compridas atrapalham a ordem de desenho (a parede de dentro passava na frente) — divide os lados do perfil
     const lim = Math.max(h, Math.max(...pts.map(q => q[1])) - Math.min(...pts.map(q => q[1]))) / 10, np = [], ns = [];
     pts.forEach((q, i) => { const nq = pts[(i + 1) % pts.length], m = Math.max(1, Math.ceil(Math.hypot(nq[0] - q[0], nq[1] - q[1]) / lim));
       for (let k = 0; k < m; k++){ np.push([q[0] + (nq[0] - q[0]) * k / m, q[1] + (nq[1] - q[1]) * k / m]); ns.push(k ? false : sharp[i]); } });
     pts = np; sharp = ns; }
-  const ra = 0, rb = Math.PI / 2, t0 = rb, t1 = ra + 2 * Math.PI, NT = corte ? 48 : 27, faces = [];   // 1/4 retirado: θ de 0 a 90° (a frente, virada para quem olha)
+  const ra = 0, rb = Math.PI / 2, t0 = inteira ? 0 : rb, t1 = ra + 2 * Math.PI, NT = corte || inteira ? 48 : 27, faces = [];   // 1/4 retirado: θ de 0 a 90° (a frente, virada para quem olha)
   // com corte: a volta começa e acaba na fenda; o ângulo de cada ponto (a, r) depende da altura (corte inclinado = desloca na tangente)
   const thC = corte ? corte.th : 0, tgC = corte ? Math.tan(corte.ang * Math.PI / 180) : 1, sC = X => corte && tgC < 1e3 ? (X - h / 2) / tgC : 0;
   const thA = (X, r) => corte ? thC + (sC(X) + corte.gap / 2) / Math.max(r, 1e-6) : t0, thB = (X, r) => corte ? thC + 2 * Math.PI + (sC(X) - corte.gap / 2) / Math.max(r, 1e-6) : t1;
@@ -8310,21 +8311,33 @@ function isoCutSVG(prof, x0, y0, S, corte){
     for (const [th, n] of [[thA, EMPE([Math.sin(thC), 0, -Math.cos(thC)])], [thB, EMPE([-Math.sin(thC), 0, Math.cos(thC)])]]){ if (dot(n, V) <= 1e-9) continue;
       const Q = fine.map(([X, r]) => P3(X, r, th(X, r))); faces.push({ Q, d: Q.reduce((s, q) => s + dep(q), 0) / Q.length, cut: shade(n) }); }
   }
-  else for (const [t, n] of [[rb, EMPE([Math.sin(rb), 0, -Math.cos(rb)])], [ra, EMPE([-Math.sin(ra), 0, Math.cos(ra)])]]){ if (dot(n, V) <= 1e-9) continue; const Q = pts.map(([X, r]) => P3(X, r, t)); faces.push({ Q, d: Q.reduce((s, q) => s + dep(q), 0) / Q.length, sec: true }); }
+  else if (!inteira) for (const [t, n] of [[rb, EMPE([Math.sin(rb), 0, -Math.cos(rb)])], [ra, EMPE([-Math.sin(ra), 0, Math.cos(ra)])]]){ if (dot(n, V) <= 1e-9) continue; const Q = pts.map(([X, r]) => P3(X, r, t)); faces.push({ Q, d: Q.reduce((s, q) => s + dep(q), 0) / Q.length, sec: true }); }
   faces.sort((u, v) => u.d - v.d);
   // escala: cabe no quadrado
   const all = faces.flatMap(f => f.Q.map(pr)), u0 = Math.min(...all.map(q => q[0])), u1 = Math.max(...all.map(q => q[0])), v0 = Math.min(...all.map(q => q[1])), v1 = Math.max(...all.map(q => q[1]));
   const k = S / Math.max(u1 - u0, v1 - v0), ox = x0 + (S - (u1 - u0) * k) / 2 - u0 * k, oy = y0 + (S - (v1 - v0) * k) / 2 - v0 * k;
   const d = Q => Q.map(pr).map(([u, v], i) => `${i ? "L" : "M"}${(ox + u * k).toFixed(1)},${(oy + v * k).toFixed(1)}`).join("") + "Z";
   const ln = ([p1, p2]) => { const [a, b] = [pr(p1), pr(p2)]; return `<line x1="${(ox + a[0] * k).toFixed(1)}" y1="${(oy + a[1] * k).toFixed(1)}" x2="${(ox + b[0] * k).toFixed(1)}" y2="${(oy + b[1] * k).toFixed(1)}" stroke="#222" stroke-width=".8" stroke-linecap="round"/>`; };
+  // 5.203.0 (usuário 08/12/2026, BUCHA 35823: "na vista isométrica não saiu o furo"): furos radiais do 3D (a1/a2 da face da frente, ângulo f)
+  // na parede de fora: o 1º no ângulo mais de frente para quem olha (fora do 1/4 retirado), os outros girados como no 3D; só os que
+  // ficam de frente aparecem. Furo = boca na superfície (círculo enrolado no cilindro), escuro por dentro.
+  let fur = "";
+  if (furos && furos.length && !corte){
+    const vis = t => dot(EMPE([Math.cos(t), 0, Math.sin(t)]), V), h0 = furos[0], m0 = h0.d / 2 / h0.r1 + 0.1;
+    let thh = t0 + m0, bv = -1; for (let t = t0 + m0; t <= t1 - m0; t += 0.01){ const v = vis(t); if (v > bv){ bv = v; thh = t; } }
+    for (const hf of furos){ const th = thh + (hf.f - h0.f), mm = hf.d / 2 / hf.r1;
+      const tn = ((th - t0) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) + t0; if (tn - mm < t0 || tn + mm > t1 || vis(tn) < 0.15) continue;
+      const ac = h - (hf.a1 + hf.a2) / 2, R = hf.d / 2, Q = [];
+      for (let j = 0; j < 40; j++){ const fi = 2 * Math.PI * j / 40; Q.push(P3(ac + R * Math.cos(fi), hf.r1, tn + R * Math.sin(fi) / hf.r1)); }
+      fur += `<path d="${d(Q)}" fill="#3a3a3a" stroke="#111" stroke-width=".8" stroke-linejoin="round"/>`; } }
   return faces.map(f => f.cut ? `<path d="${d(f.Q)}" fill="${f.cut}" stroke="#222" stroke-width=".8" stroke-linejoin="round"/>` : f.sec ? `<path d="${d(f.Q)}" fill="url(#hatch)" stroke="#111" stroke-width="1" stroke-linejoin="round"/>`
-    : `<path d="${d(f.Q)}" fill="${f.fill}" stroke="${f.fill}" stroke-width=".45" stroke-linejoin="round"/>` + f.E.map(ln).join("")).join("");
+    : `<path d="${d(f.Q)}" fill="${f.fill}" stroke="${f.fill}" stroke-width=".45" stroke-linejoin="round"/>` + f.E.map(ln).join("")).join("") + fur;
 }
 // põe a isométrica no canto de BAIXO À DIREITA (acima das notas), medindo o que já foi desenhado. Usuário 30/11/2026 (5.112.0):
 // "no lado direito embaixo, nem que joguemos o desenho um pouco para o lado esquerdo" → se não couber, as vistas vão para a
 // esquerda (até a margem) para abrir o lugar. Devolve { svg, shift } (shift = quanto as vistas andam para a esquerda).
 // esq (5.112.6, usuário 30/11/2026: "a PSH 110 joga a isométrica do lado esquerdo"): procura primeiro o canto de baixo à ESQUERDA
-function isoAutoSVG(prof, W, H, yMax, gSoFar, esq, corte){
+function isoAutoSVG(prof, W, H, yMax, gSoFar, esq, corte, furos){
   const hold = document.createElement("div"); hold.style.cssText = "position:fixed;left:-30000px;top:0;visibility:hidden";
   hold.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Arial">${gSoFar}</svg>`;
   document.body.appendChild(hold);
@@ -8363,7 +8376,7 @@ function isoAutoSVG(prof, W, H, yMax, gSoFar, esq, corte){
   if (!sel) return { svg: "", shift: 0 };   // sem espaço: fica sem a vista
   const side = sel.s * cell, lab = 18, S = Math.min(side - lab - 6, 250);
   const x0 = gx0 + (sel.x - sel.s + 1) * cell + (sel.esq ? 0 : side - S), y0 = gy0 + (sel.y - sel.s + 1) * cell + (side - lab - S);   // encostada no canto de baixo à direita
-  return { shift: sel.dx, svg: isoCutSVG(prof, x0, y0, S, corte) + `<text x="${(x0 + S / 2).toFixed(1)}" y="${(y0 + S + lab).toFixed(1)}" class="vt" text-anchor="middle">VISTA ISOMÉTRICA</text>` };
+  return { shift: sel.dx, svg: isoCutSVG(prof, x0, y0, S, corte, furos) + `<text x="${(x0 + S / 2).toFixed(1)}" y="${(y0 + S + lab).toFixed(1)}" class="vt" text-anchor="middle">VISTA ISOMÉTRICA</text>` };
 }
 function dwgWatermark(W, yTop){
   const w = 220, h = w * 144 / 640, cols = Math.floor((W - 40) / (w + 30)), gap = (W - 20 - cols * w) / cols;

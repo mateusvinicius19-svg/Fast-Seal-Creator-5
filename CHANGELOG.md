@@ -6,6 +6,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.203.0 — Desenho do 3D: furo radial na vista isométrica (08/12/2026)
+- Usuário: "na vista isométrica não saiu o furo" e "com o detalhe do furo na isométrica deixa ela sem corte" (BUCHA 27 x 32 x
+  39,75 - 35823, furo Ø6,5 passante).
+- Peça do 3D com furo radial: a isométrica sai INTEIRA (sem o recorte de 1/4) e mostra o furo na parede de fora, no ângulo
+  mais de frente para quem olha, na posição do comprimento igual à do 3D. As outras peças seguem com o recorte de 1/4.
+- Só afeta desenhos do 3D com furo radial; programas e demais desenhos não mudam.
+
 ## 5.202.0 — Desenho do 3D: furo radial (08/12/2026)
 - Usuário: "mas eu preciso do furo de 6,5" (BUCHA 27 x 32 x 39,75, 35823, furo Ø6,5 passante a 6,5 da face).
 - O STL agora é lido também nos furos radiais (vértices que não dão a volta na peça, com largura no eixo igual à largura em volta): Ø, posição e quantos.

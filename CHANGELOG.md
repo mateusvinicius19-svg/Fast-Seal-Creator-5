@@ -6,6 +6,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.202.0 — Desenho do 3D: furo radial (08/12/2026)
+- Usuário: "mas eu preciso do furo de 6,5" (BUCHA 27 x 32 x 39,75, 35823, furo Ø6,5 passante a 6,5 da face).
+- O STL agora é lido também nos furos radiais (vértices que não dão a volta na peça, com largura no eixo igual à largura em volta): Ø, posição e quantos.
+- CORTE A-A: parede aberta no furo (em cima; embaixo também quando é passante), linha de centro, cota da face mais perto até o centro e chamada "FURO Ø 6,5 PASSANTE" (ou "FURO Ø…", "2 FUROS Ø…") para fora da peça, dentro da moldura. SECÇÃO ampliada também abre a parede; VISTA FRONTAL mostra o furo tracejado (o 1º em cima, no plano do corte). Inverter a peça leva o furo junto.
+- Os outros 11 STL do repositório: nenhum furo achado, desenho igual. Programas não mudam.
+
 ## 5.201.0 — Desenho do 3D: corte fora de furos radiais (08/12/2026)
 - Usuário: "acabei de tentar fazer o desenho deste item e não deu certo" (BUCHA 27 x 32 x 39,75, 35823, com furo radial Ø6,5). O plano do corte caía em cima do furo e a secção saía um trapézio de 32,6 em vez do tubo de 39,75.
 - O corte do STL agora é feito em 12 ângulos e vale a secção que mais se repete (a da revolução; furos, rasgos e chatos ficam fora). Quando a do ângulo de antes já é a da maioria, sai igual.

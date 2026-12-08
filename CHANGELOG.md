@@ -6,6 +6,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.205.0 — Desenho do 3D: furo passante dos dois lados na isométrica (08/12/2026)
+- Usuário: "o furo ficou só de um lado na isométrica" (BUCHA 27 x 32 x 39,75 - 35823, furo Ø6,5 passante).
+- A saída do outro lado do furo passante aparece na parede de dentro, vista pela boca da peça (recortada pelo Ø interno da boca).
+- Só afeta desenhos do 3D com furo radial; programas não mudam.
+
 ## 5.204.0 — Desenho do 3D: furo radial na vista isométrica (08/12/2026)
 - Usuário: "na vista isométrica não saiu o furo" e "com o detalhe do furo na isométrica deixa ela sem corte" (BUCHA 27 x 32 x
   39,75 - 35823, furo Ø6,5 passante).

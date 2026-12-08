@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.204.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.205.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -8347,7 +8347,17 @@ function isoCutSVG(prof, x0, y0, S, corte, furos){
       const tn = ((th - t0) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) + t0; if (tn - mm < t0 || tn + mm > t1 || vis(tn) < 0.15) continue;
       const ac = h - (hf.a1 + hf.a2) / 2, R = hf.d / 2, Q = [];
       for (let j = 0; j < 40; j++){ const fi = 2 * Math.PI * j / 40; Q.push(P3(ac + R * Math.cos(fi), hf.r1, tn + R * Math.sin(fi) / hf.r1)); }
-      fur += `<path d="${d(Q)}" fill="#3a3a3a" stroke="#111" stroke-width=".8" stroke-linejoin="round"/>`; } }
+      fur += `<path d="${d(Q)}" fill="#3a3a3a" stroke="#111" stroke-width=".8" stroke-linejoin="round"/>`; }
+    // 5.205.0 (usuário 08/12/2026: "o furo ficou só de um lado"): a saída do outro lado (passante) aparece na parede de DENTRO,
+    // vista pela boca aberta da frente (a = 0, a ponta virada para quem olha): recortada pelo círculo do Ø interno dessa boca
+    for (const hf of furos){ const th = thh + (hf.f - h0.f), mm = hf.d / 2 / hf.r0;
+      const tn = ((th - t0) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) + t0; if (-vis(tn) < 0.15) continue;
+      const ac = h - (hf.a1 + hf.a2) / 2, R = hf.d / 2, Q = [], rB = Math.min(...pts.filter(q => q[0] <= ac + R + 1e-6).map(q => q[1]));
+      if (!(rB > 0)) continue;
+      for (let j = 0; j < 40; j++){ const fi = 2 * Math.PI * j / 40; Q.push(P3(ac + R * Math.cos(fi), hf.r0, tn + R * Math.sin(fi) / hf.r0)); }
+      const B = []; for (let j = 0; j < 72; j++) B.push(P3(0, rB, 2 * Math.PI * j / 72));
+      const id = "isoFuro" + (isoCutSVG.n = (isoCutSVG.n || 0) + 1);
+      fur += `<clipPath id="${id}"><path d="${d(B)}"/></clipPath><path d="${d(Q)}" clip-path="url(#${id})" fill="#3a3a3a" stroke="#111" stroke-width=".8" stroke-linejoin="round"/>`; } }
   return faces.map(f => f.cut ? `<path d="${d(f.Q)}" fill="${f.cut}" stroke="#222" stroke-width=".8" stroke-linejoin="round"/>` : f.sec ? `<path d="${d(f.Q)}" fill="url(#hatch)" stroke="#111" stroke-width="1" stroke-linejoin="round"/>`
     : `<path d="${d(f.Q)}" fill="${f.fill}" stroke="${f.fill}" stroke-width=".45" stroke-linejoin="round"/>` + f.E.map(ln).join("")).join("") + fur;
 }

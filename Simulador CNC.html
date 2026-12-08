@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.214.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.215.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -3166,7 +3166,7 @@ function generateCore(fromInput){
     $("genMsg").textContent = a + " " + $("genMsg").textContent; $("genMsg").style.color = "#a2231d"; state.lastWarn = state.lastWarn ? a + " " + state.lastWarn : a; }
   p.buchaProg = buchaDoProg(lines);   // 5.115.0: medida do material (bucha/tarugo) do programa, no carimbo do desenho
   state.genType = type; state.genParams = p; saveForm();
-  if (!state.alterNum) desDupCheck(p);   // já existe desenho com essas medidas? (pasta DESENHOS)
+  if (!state.alterNum && !state.semDup) desDupCheck(p);   // já existe (5.215.0: semDup = PSE 138 conjunto já salvo — não acusa o próprio número) desenho com essas medidas? (pasta DESENHOS)
   { // bloco do alojamento: DP (PSE 108, O-ring por dentro) e DH (PSH 129, O-ring por fora)
     const want = type === "iso" && String(p.tipoP || "") === "dp" ? "dp" : type === "lip" ? "dh" : null;   // DP: só PSE 108 escolhido (não o automático)
     for (const k of ["dp", "dh"]){
@@ -5911,6 +5911,7 @@ async function save138Conjunto(){
     res.push($("genMsg").textContent);
     num = ((state.save110.base || "").match(/^\d+/) || [null])[0]; if (!num) return;
     state.save110.num = num;
+    state.semDup = true;   // 5.215.0 (usuário 08/12/2026): o anel A e a volta ao U não avisam "JÁ EXISTE desenho" com o número que acabou de ser salvo
     gps.A = gen110("A");
     let ok = await saveProgram(false);
     if (!ok && !/já existe/.test($("genMsg").textContent)) ok = await saveProgram(false);   // W: lento — tenta mais uma vez
@@ -5922,6 +5923,7 @@ async function save138Conjunto(){
     if (res.length){ gen110("U"); const t = res.join("  ‖  "), bad = /NÃO salvo|não salvo/.test(t);
       setTimeout(() => { $("genMsg").textContent = t; $("genMsg").style.color = bad ? "#b2221f" : ""; }, 300); }
     else gen110("U");
+    state.semDup = false;
   }
   if (num && gps.U && gps.A) print138(gps, num);
 }

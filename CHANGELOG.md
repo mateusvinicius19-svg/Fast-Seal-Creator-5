@@ -6,6 +6,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.215.0 — PSE 138: salvar o conjunto não acusa mais "JÁ EXISTE desenho" do próprio número (08/12/2026)
+- Usuário: ao salvar a PSE 138 (84 x 101,6 x 8,5) 46888 apareceu "⚠ JÁ EXISTE desenho com essas medidas: 46888" — o aviso
+  vinha da peça A (46888A) e da volta ao anel de teflon, que conferiam a pasta DESENHOS logo depois de gravar a 46888.
+- No 💾 Salvar do conjunto (PSE 138 / PSE 102 R / PSE 104 R) a conferência fica só antes de gravar a 1ª peça. Programas iguais.
+
 ## 5.214.0 — PSA 109: T7D7 direto no externo e trocas em Z70 (08/12/2026)
 - Usuário: "está descendo em G0 até o interno e depois sobe para o externo" — com a face feita pela T3D3, a T7D7 ainda ia em
   G0 até o Ø interno (resto do faceamento do PSA 108) e voltava ao externo. Agora vai direto ao início do perfil externo.

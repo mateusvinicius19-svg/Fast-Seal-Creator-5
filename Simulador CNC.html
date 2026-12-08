@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.219.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.220.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -4587,15 +4587,18 @@ function psh110Geom(p){
   // fundo = (S − 0,5) / 2, e o V (ponta reta pM) entra flanco com flanco até os ombros encostarem na face.
   // A altura de cada peça vem do encaixe real de cada junta (base → 1ª, intermediária → intermediária, última → tampa):
   // H = (n + 2)·L − (eA + (n − 1)·eM + eB) → L = (H + eA + (n − 1)·eM + eB) / (n + 2).
-  const hb = (S - sh) / 2, dM = hb, vlen = Math.max(0, hb - pM / 2);                       // entalhe da intermediária e comprimento do V
-  // v5.112.4 (usuário 30/11/2026, PSH 110 70x97x34: "esse item está com um espaço em uma das peças"): o ombro da base (Do = D − 0,15·S)
-  // fica abaixo da boca do entalhe (rm + dM), então ele não encosta na face da intermediária — o bico entra até os flancos de 45°
-  // encostarem: dM − a (antes min(noseL, dM − a) deixava uma folga de 0,075·S − 0,25 nos flancos e o conjunto ficava mais curto que H)
-  const eA = dM - a, eM = Math.min(vlen, dM - pM / 2), eB = Math.min(vlen, dF - pM / 2);
-  const L = (H + eA + (n - 1) * eM + eB) / (n + 2);
   // v5.97.2 (usuário 23/11/2026: "estou achando muito pouco o aperto, coloca no mínimo 0,5 em relação ao diâmetro nominal"):
   // aperto da intermediária (lábio da frente: Ø alojamento + iM / Ø haste − iM) no mínimo 0,5 no Ø (era 0,064·S + 0,07 = 0,31 no S 3,8)
   const iM = Math.max(0.5, 0.064 * S + 0.07);
+  // 5.220.0 (usuário 08/12/2026: "quero aumentar esse valor dos paralelos da face, dobrar"): a face reta da frente da intermediária,
+  // de cada lado do entalhe (externo e interno), era iM/2 + sh/2 no raio (≈ 0,5) → agora o dobro, iM + sh: o entalhe fica mais
+  // estreito / raso (45°) em iM/2 + sh/2. O V de trás não muda; ele entra no entalhe até os flancos encostarem (eM, eA abaixo)
+  const hb = (S - sh) / 2, dM = Math.max(0.3, hb - (iM + sh) / 2), vlen = Math.max(0, hb - pM / 2);   // entalhe da intermediária e comprimento do V
+  // v5.112.4 (usuário 30/11/2026, PSH 110 70x97x34: "esse item está com um espaço em uma das peças"): o ombro da base (Do = D − 0,15·S)
+  // fica abaixo da boca do entalhe (rm + dM), então ele não encosta na face da intermediária — o bico entra até os flancos de 45°
+  // encostarem: dM − a (antes min(noseL, dM − a) deixava uma folga de 0,075·S − 0,25 nos flancos e o conjunto ficava mais curto que H)
+  const eA = Math.max(0, dM - a), eM = Math.max(0, Math.min(vlen, dM - pM / 2)), eB = Math.min(vlen, dF - pM / 2);
+  const L = (H + eA + (n - 1) * eM + eB) / (n + 2);
   return { d, D, H, n, S, rm, dM, dF, L, a, c, pM, iM, sh, vlen, eA, eM, eB };
 }
 // nomes das peças (usuário 13/11/2026): intermediária = a do meio; base = ângulo grande (ponta em V) na face; tampa = canal (entalhe) frontal

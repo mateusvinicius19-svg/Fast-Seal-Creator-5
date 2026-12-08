@@ -6,6 +6,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.220.0 — PSH 110: face da frente da intermediária com o dobro de largura (08/12/2026)
+- Usuário: "no PSH 110 estou achando muito pouco o paralelo da face da intermediária" / "paralelo da face externo e interno" / "quero aumentar esse valor, dobrar".
+- A face reta da frente da intermediária, de cada lado do entalhe em V, era aperto/2 + 0,25 no raio (≈ 0,5 mm). Agora é o dobro: aperto + 0,5 (≈ 1,0 a 1,4 mm).
+- O entalhe de 45° fica mais estreito e mais raso nessa medida. O V de trás não muda: ele entra no entalhe até os flancos encostarem, e a altura de cada peça é recalculada para o conjunto continuar fechando a altura do alojamento (por isso a base e a tampa também mudam de altura).
+- Só o PSH 110. O PSH 110 30° e os outros perfis não mudam.
+
 ## 5.219.0 — Ciclo SEM CHANFRO: externo e interno sem paradas entre as peças (08/12/2026)
 - Usuário: "na PSA 108 várias peças SEM CHANFRO ... no externo e interno cada ponto que coloca a máquina dá uma pensada e dá uma parada".
 - O perfil de cada peça era só um "Z-altura" entre dois comentários (INICIO / FIM DO PERFIL PEÇA n); a máquina parava em cada bloco.

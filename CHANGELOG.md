@@ -6,6 +6,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.199.2 — PSE 138 (anel de Teflon): externo e interno param logo depois do bedame (08/12/2026)
+- Usuário: "ainda está maior" (depois da 5.199.1). O externo e o interno iam 1,65 além da peça (Z−8,85 numa peça de 7,2) com bedame de 1 mm: entravam ~0,6 na peça seguinte.
+- PSE 138 com bedame T8D8: os chanfros de trás seguem só 0,4 além do corte e o contorno termina ali (Z mais fundo = altura + 1,08; 75/90/7,5 → Z−8,283). O G92 volta à regra normal (15 + Z mais fundo + 0,15 → Z23,433 = 0,23 de face; era Z24,000 = 0,8). Borracha, PSH 138 e os outros perfis não mudam.
+
 ## 5.199.1 — PSE 138 (anel de Teflon): intervalo do G92 sem sobra em Z (08/12/2026)
 - Usuário: "PSE 138 está com muito desbaste em Z no Teflon+Bronze, está quase 0,6 a mais".
 - O intervalo era 15 + Z mais fundo do contorno + 0,15, e o contorno passa 1,65 além da peça (chanfros de trás): sobravam 0,8 mm para a face (ex.: 75/90/7,5 → G92 Z24,000).

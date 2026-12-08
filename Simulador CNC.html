@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.201.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.202.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -8478,6 +8478,26 @@ function rev3DSection(tris){
       if (Math.hypot(xc - cu, yc - cw) > 0.02 * Math.max(ext[u], ext[w])) continue;   // anel torto: ignora
       sx += xc * n; sy += yc * n; sn += n; }
     if (sn) { cu = sx / sn; cw = sy / sn; } }
+  // 5.202.0 (usuário 08/12/2026, BUCHA 35823: "preciso do furo de 6,5"): FUROS RADIAIS — vértices de um nível (posição no eixo) que
+  // não dão a volta na peça (buraco de mais de 40° sem vértice) não são da revolução; agrupados pelo ângulo, cada grupo cuja largura
+  // no eixo bate com a largura em volta (furo redondo) é um furo radial: Ø = largura no eixo, centro = meio, raios = paredes que ele fura
+  const furos = [];
+  { const vv = new Map(); for (const t of tris) for (const v of t) vv.set(v[0].toFixed(4) + "," + v[1].toFixed(4) + "," + v[2].toFixed(4), v);
+    const lv = new Map();
+    for (const v of vv.values()){ const a = v[ax] - lo[ax], k = Math.round(a * 200); if (!lv.has(k)) lv.set(k, []); lv.get(k).push({ a, r: Math.hypot(v[u] - cu, v[w] - cw), f: Math.atan2(v[w] - cw, v[u] - cu) }); }
+    const hv = [];
+    for (const arr of lv.values()){ const fs = arr.map(q => q.f).sort((x, y) => x - y); let gap = 2 * Math.PI - (fs[fs.length - 1] - fs[0]);
+      for (let i = 1; i < fs.length; i++) gap = Math.max(gap, fs[i] - fs[i - 1]);
+      if (gap > 0.7) hv.push(...arr); }
+    hv.sort((x, y) => x.f - y.f);
+    const grs = []; for (const q of hv){ const gq = grs[grs.length - 1]; if (gq && q.f - gq[gq.length - 1].f < 0.3) gq.push(q); else grs.push([q]); }
+    if (grs.length > 1 && grs[0][0].f + 2 * Math.PI - grs[grs.length - 1][grs[grs.length - 1].length - 1].f < 0.3) grs[0].unshift(...grs.pop());   // volta do ±180°
+    for (const gq of grs){ if (gq.length < 6) continue;
+      const a1 = Math.min(...gq.map(q => q.a)), a2 = Math.max(...gq.map(q => q.a)), r0 = Math.min(...gq.map(q => q.r)), r1 = Math.max(...gq.map(q => q.r)), d = a2 - a1;
+      const sx2 = gq.reduce((s, q) => s + Math.cos(q.f), 0), sy2 = gq.reduce((s, q) => s + Math.sin(q.f), 0), fc = Math.atan2(sy2, sx2);
+      const larg = 2 * r1 * Math.max(...gq.map(q => Math.abs(Math.sin(q.f - fc))));   // largura em volta, na parede de fora
+      if (d < 0.3 || r1 - r0 < 0.1 || Math.abs(larg - d) > 0.3 * d) continue;
+      furos.push({ a1: Math.round(a1 * 1000) / 1000, a2: Math.round(a2 * 1000) / 1000, d: Math.round(d * 1000) / 1000, r0, r1, f: fc }); } }
   const pairs = new Map();
   for (const t of tris) for (const v of t){ const a = v[ax] - lo[ax], r = Math.hypot(v[u] - cu, v[w] - cw), key = Math.round(a * 200) + "|" + Math.round(r * 200); if (!pairs.has(key)) pairs.set(key, [a, r]); }
   const P = [...pairs.values()];
@@ -8540,7 +8560,7 @@ function rev3DSection(tris){
   for (let k = 1; k < 12; k++){ let c; try { c = cortar(th0 + k * Math.PI / 6); } catch(e){ continue; }
     const s = sig(c); if (conta.has(s)) conta.get(s).n++; else conta.set(s, { n: 1, c }); }
   const maior = [...conta.values()].sort((x, y) => y.n - x.n)[0], esc = maior.n > conta.get(sig(base)).n ? maior.c : base;
-  return { poly: esc.poly, L: Math.round(L * 1000) / 1000, loops: esc.loops };
+  return { poly: esc.poly, L: Math.round(L * 1000) / 1000, loops: esc.loops, furos };
 }
 function rev3DSimplify(poly, eps){   // tira pontos repetidos e pontos no meio de retas
   let pts = poly.filter((p, i) => { const q = poly[(i + poly.length - 1) % poly.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > eps; });
@@ -8747,6 +8767,14 @@ function rev3DViews(M){
     if (!D3) F.ramps.forEach(({ e, deg }) => { const mx = X((e.p[0] + e.q[0]) / 2), my = Y((e.p[1] + e.q[1]) / 2), [tx, ty] = spot(mx, my, mx >= cxS ? 30 : -30, my <= cyS ? -18 : 18); g += call(mx, my, tx, ty, `${fmtN(deg, Math.abs(deg - Math.round(deg)) < 0.05 ? 0 : 1)}° com o eixo`); });
     if (!D3) F.arcs.forEach(c => { const mx = X(c.mid[0]), my = Y(c.mid[1]), [tx, ty] = spot(mx, my, mx >= cxS ? 30 : -30, my <= cyS ? -18 : 18); g += call(mx, my, tx, ty, `R${f(Math.round(c.R * 100) / 100)}`); });
     g += `<text x="${X(L / 2)}" y="${yB + 74}" class="vt" text-anchor="middle">SECÇÃO (ampliada)</text>`;
+    // 5.202.0: furos radiais — no corte (e na secção) o plano passa pelo furo: abre a parede entre as bordas, com a linha de centro
+    const FU = M.furos || [], fN = v => Number(v).toFixed(2);
+    const furoGap = (Xf, Yf, h, sg) => { const xa = Xf(h.a1), xb = Xf(h.a2), ya = Yf(sg * h.r1), yb = Yf(sg * h.r0), ym = Math.min(ya, yb), yM = Math.max(ya, yb), xc = (xa + xb) / 2;
+      return `<rect x="${fN(xa)}" y="${fN(ym - 0.9)}" width="${fN(xb - xa)}" height="${fN(yM - ym + 1.8)}" style="fill:#fff;stroke:none"/>`
+        + `<line x1="${fN(xa)}" y1="${fN(ym)}" x2="${fN(xa)}" y2="${fN(yM)}" class="pl"/><line x1="${fN(xb)}" y1="${fN(ym)}" x2="${fN(xb)}" y2="${fN(yM)}" class="pl"/>`
+        + `<line x1="${fN(xc)}" y1="${fN(ym - 8)}" x2="${fN(xc)}" y2="${fN(yM + 8)}" class="ax"/>`; };
+    const opostos = h => h.fs.some(a => Math.abs(Math.abs(((a - h.fs[0]) % (2 * Math.PI) + 3 * Math.PI) % (2 * Math.PI) - Math.PI)) < 0.3);
+    FU.forEach(h => { g += furoGap(X, Y, h, 1); });
     // ---------- VISTA FRONTAL + CORTE A-A (mesma escala) ----------
     { const sc = (PT ? 300 : 250) / (2 * rmax), cx = PT ? 210 : 175, cy = PT ? 238 : 270, ox2 = PT ? 540 : 410;
       const sc2 = Math.min(sc, (PT ? 180 : 140) / Math.max(L, 1e-6));
@@ -8762,6 +8790,11 @@ function rev3DViews(M){
       g += `<line x1="${cx}" y1="${yA}" x2="${cx}" y2="${yA + 10}" class="p"/><line x1="${cx}" y1="${yA2 - 10}" x2="${cx}" y2="${yA2}" class="p"/>`;
       g += `<line x1="${cx}" y1="${yA}" x2="${cx + 16}" y2="${yA}" class="p" marker-end="url(#a)"/><line x1="${cx}" y1="${yA2}" x2="${cx + 16}" y2="${yA2}" class="p" marker-end="url(#a)"/>`;
       g += `<text x="${cx + 22}" y="${yA + 4}" class="t">A</text><text x="${cx + 22}" y="${yA2 + 4}" class="t">A</text><text x="${cx}" y="${yA2 + 26}" class="vt" text-anchor="middle">VISTA FRONTAL</text>`;
+      // 5.202.0: furos radiais na vista frontal (escondidos dentro da parede: tracejado); o 1º furo fica em cima, no plano do corte A-A
+      FU.forEach(h => h.fs.forEach(fa => { const th = Math.PI / 2 + (fa - h.fs[0]), dx = Math.cos(th), dy = -Math.sin(th), px = -dy, py = dx, s = h.d / 2;
+        const rI = Math.sqrt(Math.max(0, h.r0 * h.r0 - s * s)), rO = Math.sqrt(Math.max(0, h.r1 * h.r1 - s * s));
+        for (const sg of [-1, 1]) g += `<line x1="${fN(cx + Rr(rI * dx + sg * s * px))}" y1="${fN(cy + Rr(rI * dy + sg * s * py))}" x2="${fN(cx + Rr(rO * dx + sg * s * px))}" y2="${fN(cy + Rr(rO * dy + sg * s * py))}" class="o" style="stroke-dasharray:4 2"/>`;
+        if (Math.abs(th - Math.PI / 2) > 1e-6) g += `<line x1="${fN(cx + Rr((h.r0 - 1.5) * dx))}" y1="${fN(cy + Rr((h.r0 - 1.5) * dy))}" x2="${fN(cx + Rr(h.r1 * dx) + 10 * dx)}" y2="${fN(cy + Rr(h.r1 * dy) + 10 * dy)}" class="ax"/>`; }));
       const X2 = a => ox2 + (a - L / 2) * sc2, Y2 = r => cy - r * scR;
       const half = sg => `<path d="${poly.map(([a, r], i) => `${i ? "L" : "M"}${X2(a).toFixed(2)},${Y2(sg * r).toFixed(2)}`).join("")}Z" class="p"/>`;
       g += (tarC ? `<path d="${poly.concat(poly.slice().reverse().map(([a, r]) => [a, -r])).map(([a, r], i) => `${i ? "L" : "M"}${X2(a).toFixed(2)},${Y2(r).toFixed(2)}`).join("")}Z" class="p"/>`
@@ -8789,23 +8822,34 @@ function rev3DViews(M){
         dl.length = 0; }
       dl.forEach((r, k) => { const xx = X2(L) + 30 * (rmin > 1e-6 ? k + 1 : k + 2); g += ext(X2(L), Y2(r), xx + 6, Y2(r)) + ext(X2(L), Y2(-r), xx + 6, Y2(-r)) + dimV(xx, Y2(r), Y2(-r), tD(r)); });
       g += ext(X2(0), Y2(rmax) - 4, X2(0), Y2(rmax) - 26) + ext(X2(L), Y2(rmax) - 4, X2(L), Y2(rmax) - 26) + dimH(X2(0), X2(L), Y2(rmax) - 20, tL());
+      // 5.202.0: furos radiais no corte A-A — parede aberta (em cima; embaixo também se tem furo do lado oposto), posição do centro
+      // a partir da face mais perto e "FURO Ø…" (ou "2 FUROS Ø…") com chamada
+      FU.forEach((h, i) => { const ac = (h.a1 + h.a2) / 2, nf = ac <= L / 2 ? 0 : L, yP = Y2(rmax) - 40 - 30 * i;
+        g += furoGap(X2, Y2, h, 1) + (opostos(h) ? furoGap(X2, Y2, h, -1) : "");
+        g += ext(X2(ac), Y2(h.r1) - 9, X2(ac), yP - 6) + ext(X2(nf), Y2(rmax) - 27, X2(nf), yP - 6) + dimH(Math.min(X2(nf), X2(ac)), Math.max(X2(nf), X2(ac)), yP, f(Math.abs(ac - nf)));
+        // chamada para FORA da peça, do lado da face mais perto (não cruza a peça nem a cota do comprimento)
+        const txt = h.n === 2 && opostos(h) ? `FURO Ø ${f(h.d)} PASSANTE` : `${h.n > 1 ? h.n + " FUROS" : "FURO"} Ø ${f(h.d)}`, wT = txt.length * 6.8 + 4, Wf = PT ? 794 : 1123;   // texto dentro da moldura (10 da borda)
+        const xs = nf === 0 ? X2(h.a1) : X2(h.a2), tx = nf === 0 ? Math.max(X2(0) - 22, 18 + wT) : Math.min(X2(L) + 22, Wf - 18 - wT);
+        g += call(xs, Y2(h.r1), tx, yP - 16, txt); });
       g += `<text x="${ox2}" y="${yA2 + 26}" class="vt" text-anchor="middle">CORTE A-A</text>`; }
     if (skipped.length) M.skipped = skipped;
     return g;
   };
 }
-function rev3DParams(name, poly, L, fonte){
+function rev3DParams(name, poly, L, fonte, furos){
   const rmin = Math.min(...poly.map(q => q[1])), rmax = Math.max(...poly.map(q => q[1])), f = v => fv3(v);
-  const M = { poly, L };
+  // 5.202.0: furos radiais do STL, juntos por posição (mesmo Ø e mesma posição = "2 FUROS", "4 FUROS"...)
+  const fg = []; for (const h of (furos || [])){ const o = fg.find(q => Math.abs(q.a1 - h.a1) < 0.05 && Math.abs(q.a2 - h.a2) < 0.05); if (o){ o.n++; o.fs.push(h.f); o.r0 = Math.min(o.r0, h.r0); o.r1 = Math.max(o.r1, h.r1); } else fg.push(Object.assign({}, h, { n: 1, fs: [h.f] })); }
+  const M = { poly, L, furos: fg };
   const desc = String(name || "PEÇA").replace(/\.(stl|STL)$/, "").replace(/\s*\(.*$/, "").toUpperCase() || "PEÇA";
   const dims = `Ø${f(2 * rmin)} x Ø${f(2 * rmax)} x ${f(L)}`;
   const views = rev3DViews(M);
-  const p = { tipoGen: "custom", desc, mat: "", dint: 2 * rmin, dext: 2 * rmax, h: L, from3D: name,
+  const p = { tipoGen: "custom", desc, mat: "", dint: 2 * rmin, dext: 2 * rmax, h: L, from3D: name, furos3D: furos || [],
     customProfile: poly.map(([a, r]) => [-a, r]), customViews: views, customTools: [],
-    get customNotes(){ return `${desc} ${dims} · desenho gerado ${fonte || `do 3D (${name})`}` + (M.skipped && M.skipped.length ? ` · Ø também: ${M.skipped.map(r => f(2 * r)).join(" / ")}` : "") + " · cotas em mm"; } };
+    get customNotes(){ return `${desc} ${dims}` + fg.map(h => h.n === 2 && h.fs.some(a => Math.abs(Math.abs(a - h.fs[0]) - Math.PI) < 0.3) ? ` · furo radial passante Ø${f(h.d)}` : ` · ${h.n > 1 ? h.n + " furos" : "furo"} radia${h.n > 1 ? "is" : "l"} Ø${f(h.d)}`).join("") + ` · desenho gerado ${fonte || `do 3D (${name})`}` + (M.skipped && M.skipped.length ? ` · Ø também: ${M.skipped.map(r => f(2 * r)).join(" / ")}` : "") + " · cotas em mm"; } };
   return p;
 }
-function rev3DFlip(p){ const L = p.h, poly = p.customProfile.map(([z, r]) => [L + z, r]).reverse(); const q = rev3DParams(p.from3D, poly, L); q.desc = p.desc; q.mat = p.mat; return q; }
+function rev3DFlip(p){ const L = p.h, poly = p.customProfile.map(([z, r]) => [L + z, r]).reverse(); const q = rev3DParams(p.from3D, poly, L, undefined, (p.furos3D || []).map(h => Object.assign({}, h, { a1: L - h.a2, a2: L - h.a1 }))); q.desc = p.desc; q.mat = p.mat; return q; }
 // ---- 5.188.0 (usuário 07/12/2026: tentou abrir "VEDADOR (55.95 X 87.12 X 9.39).dxf" no 🧊): DESENHO A PARTIR DO DXF DO PERFIL ----
 // No Inventor: botão direito no esboço do Revolve → Exportar esboço como → DXF. Vem o perfil com as medidas EXATAS (sem as facetas
 // do STL). Lê LINE, ARC, LWPOLYLINE e POLYLINE/VERTEX (com bulge = arco); ignora linhas tracejadas (construção) e usa a linha de
@@ -8891,8 +8935,8 @@ async function rev3DOpen(file){
   try {
     const name = file.name || "peça.stl";
     if (!/\.(stl|dxf)$/i.test(name)) throw new Error(`"${name}" não é STL nem DXF. No Inventor: botão direito no esboço do Revolve → Exportar esboço como → DXF (medidas exatas), ou Arquivo → Exportar → Formato CAD → STL (mm, resolução Alta). O .ipt não abre fora do Inventor.`);
-    const { poly, L } = /\.dxf$/i.test(name) ? dxfProfile(await file.text()) : rev3DSection(stlParse(await file.arrayBuffer()));
-    state.genParams = rev3DParams(name, poly, L);
+    const { poly, L, furos } = /\.dxf$/i.test(name) ? dxfProfile(await file.text()) : rev3DSection(stlParse(await file.arrayBuffer()));
+    state.genParams = rev3DParams(name, poly, L, undefined, furos);
     errHide(); state.gerar3D = null; peca3DEntrar(); openPreview();
     $("genMsg").textContent = `Desenho do 3D: ${name} · ${state.genParams.customNotes}. Confira as cotas; "Imprimir / PDF" salva o PDF.`; $("genMsg").style.color = "";
   } catch(e){ errShow("Erro ao ler o 3D", e); }

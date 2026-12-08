@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.209.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.210.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -1493,7 +1493,7 @@ GEN.psh125 = Object.assign({}, GEN.psh117, { name: "PSH 125", params: [...GEN.ps
 GEN.psr211 = Object.assign({}, GEN.psh105, { name: "PSR 211",
   main: [["dint","Diâmetro interno – haste (mm)",100],["dext","Diâmetro externo (mm)",112.5],["hb","Altura do corpo (mm)",6.5],["h","Altura total com o raspador (mm)",9.5],
          ["wAng","Ângulo do raspador com a face (°) (vazio = automático: o maior entre 65° e 75° com espessura mínima de 1 mm)",""],["rpt","Nº de repetições RPT (vazio = 0)",""],["mat","Material","PU"],["bi","Bucha Ø interno (vazio = automática)",""],["bo","Bucha Ø externo (vazio = automática)",""]],
-  params: [...GEN.psh105.params.map(f => f[0] === "ae" ? ["ae","Aperto externo (vazio = 1,0 como nos programas)",""] : [f[0], f[1].replace("PSH 105", "PSR 211"), f[2]]),
+  params: [...GEN.psh105.params.map(f => f[0] === "ae" ? ["ae","Aperto externo no Ø (vazio = até Ø150 como o PSH 105 · 1,5 até Ø250 · 2,0 até Ø400 · 3,0 acima)",""] : [f[0], f[1].replace("PSH 105", "PSR 211"), f[2]]),
            ["tL","Raspador: espessura da ponta (vazio = 0,3 × secção)",""],
            ["rampa","Raspador: rampa interna (vazio = 1,24 × altura do raspador)",""],["bed","Largura do bedame do canal de trás (desbaste externo vai até altura + isso; mínimo 2)",2]],
   build(p){ return pseFscBuild(p, psr211Geom(p)); } });
@@ -1501,7 +1501,7 @@ GEN.psr211 = Object.assign({}, GEN.psh105, { name: "PSR 211",
 GEN.psr212 = Object.assign({}, GEN.psr211, { name: "PSR 212",
   // v5.82.1 (usuário 19/11/2026): "Comprimento do degrau" virou "Altura menor" e é a 1ª altura a preencher · v5.82.2: medida DA FACE até a parede do degrau (chave hm; Ls = corpo − hm)
   main: [...GEN.psr211.main.slice(0, 2), ["hm","Altura menor — da face até o degrau (vazio = corpo − 0,3 × corpo)",""], ...GEN.psr211.main.slice(2, 4), ["ds","Ø do degrau externo (vazio = Ø ext. − 0,6 × secção)",""],["pt","Passes da T6D6 na parte de trás — degrau + raspador (vazio = 1)",""], ...GEN.psr211.main.slice(5)],   // v5.110.0: sem o ângulo automático do PSR 211
-  params: [...GEN.psr211.params.flatMap(f => f[0] === "tL" ? [[f[0], f[1], f[2]], ["wAng","Raspador: ângulo com a face (°)",65]] : [[f[0], f[1].replace("PSR 211", "PSR 212"), f[2]]])],   // v5.73.2: sem o campo do chanfro da ponta (PSR 211 e PSR 212 sem esse chanfro)
+  params: [...GEN.psr211.params.flatMap(f => f[0] === "tL" ? [[f[0], f[1], f[2]], ["wAng","Raspador: ângulo com a face (°)",65]] : f[0] === "ae" ? [["ae","Aperto externo (vazio = 1,0 como nos programas)",""]] : [[f[0], f[1].replace("PSR 211", "PSR 212"), f[2]]])],   // v5.73.2: sem o campo do chanfro da ponta (PSR 211 e PSR 212 sem esse chanfro)
   check(p){
     const base = GEN.psr211.check(p), g = psr211Geom(p), m = [];
     if (!(g.dS < g.extCalc - 2 * g.chc - 0.2)) m.push(`Ø do degrau (${fmtN(g.dS, 2)}) tem que ficar abaixo do Ø externo do corpo (${fmtN(g.extCalc, 2)}) menos os chanfros`);
@@ -2114,7 +2114,10 @@ GEN.psr118 = { name: "PSR 118",
 function psr211Geom(p){
   const opt = v => (v === "" || v === null || v === undefined || isNaN(v)) ? null : Number(v);
   const Ht = Number(p.h), Hb = Number(p.hb), prot = Ht - Hb, R = x => x / 2;
-  const g = pseFscGeom(Object.assign({}, p, { h: Hb, ae: opt(p.ae) ?? 1.0 }));   // aperto externo 1,0 como nos programas do Fast Seal
+  // v5.210.0 (usuário 08/12/2026: "pouco aperto no externo"): PSR 211 com o campo vazio = tabela do PSH 105 até Ø 150 (0,8 · 1,0 · 1,5)
+  // e 1,5 de 150 a 250 · 2,0 de 250 a 400 · 3,0 de 400 para cima (no Ø). PSR 212 continua 1,0.
+  const aeAuto = p.tipoGen === "psr211" ? [0.8, 1.0, 1.5, 1.5, 2.0, 3.0][tgFaixa(p.dext)] : 1.0;
+  const g = pseFscGeom(Object.assign({}, p, { h: Hb, ae: opt(p.ae) ?? aeAuto }));   // aperto externo (PSR 212: 1,0 como nos programas do Fast Seal)
   const tth = opt(p.tL) ?? xround(0.3 * g.sec, 2), tipIn = g.intAp, tipOut = tipIn + 2 * tth;      // ponta do raspador: Ø int. = lábio int.; espessura 0,3 × secção
   // v5.110.0 (usuário 30/11/2026: "corpo muito robusto"; "espessura mínima 1 mm, ângulo entre 75 e 65"): PSR 211 com o campo vazio =
   // o maior ângulo de 75° até 65° (de 1 em 1) em que o raspador fica com pelo menos 1 mm de espessura (raio) na raiz (Z = −corpo).

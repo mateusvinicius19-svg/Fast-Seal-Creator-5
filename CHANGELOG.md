@@ -6,6 +6,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.219.0 — Ciclo SEM CHANFRO: externo e interno sem paradas entre as peças (08/12/2026)
+- Usuário: "na PSA 108 várias peças SEM CHANFRO ... no externo e interno cada ponto que coloca a máquina dá uma pensada e dá uma parada".
+- O perfil de cada peça era só um "Z-altura" entre dois comentários (INICIO / FIM DO PERFIL PEÇA n); a máquina parava em cada bloco.
+- Agora o externo e o interno descem num G1 só, do Z de aproximação até o fim das N peças + a folga
+  (ex.: 5 peças × 0,6 + folga 1 → `G1 Z-4 ;(5 PECAS X 0.6 + FOLGA 1)`). O corte segue peça por peça.
+- Só o Ciclo SEM CHANFRO; os outros perfis geram o mesmo programa.
+
 ## 5.218.1 — PSH 129: sem aviso de bucha no Teflon (08/12/2026)
 - Usuário mandou o print do aviso "digite a bucha do PTFE+BR (a automática é da tabela PU)" no DH PSH 129.
 - O PSH 129 já punha a bucha automática no Teflon / PEEK (Ø int − 2 × Ø ext + 2) e no NBR / Viton (tabela ROT), mas o aviso

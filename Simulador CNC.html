@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.211.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.212.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -505,6 +505,8 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
     <span id="pvZoomTxt" class="pvz">100%</span>
     <button class="btn icon" id="pvZoomIn" title="Aumentar">+</button>
     <button class="btn" id="pvFit">Página inteira</button>
+    <button class="btn" id="pvPrintBtn" title="Põe um print (ex.: o perfil cotado no Inventor) na folha, no lugar das vistas. Tire o print com Win+Shift+S e aperte Ctrl+V nesta tela — ou clique aqui">&#x1F5BC; Colar print (Ctrl+V)</button>
+    <button class="btn" id="pvPrintDel" style="display:none" title="Tira o print e volta o desenho normal">&#x2715; Tirar print</button>
     <button class="btn" id="pvClose">Voltar</button>
     <button class="btn" id="pvSave3D" style="display:none" title="Salva o PDF em W:\Parts\PartsSeals\PROJETOS\DESENHOS\<família>\<peça> <programa>\ (como os perfis padrão)">&#x1F4BE; Salvar no W:</button>
     <button class="btn primary" id="pvPrint">&#x1F5A8; Imprimir / PDF</button>
@@ -8598,7 +8600,8 @@ $("dwgClose").onclick = () => $("dwgModal").classList.remove("show");
 const dwgPrint = { sig: "", url: "", w: 0, h: 0 };
 function dwgPrintSig(p){ try { return JSON.stringify(p); } catch(e){ return ""; } }
 function dwgPrintOf(p){ return dwgPrint.url && dwgPrint.sig && dwgPrint.sig === dwgPrintSig(p) ? dwgPrint : null; }
-function dwgPrintRedraw(){ if (state.genParams) $("dwgSheet").innerHTML = drawingSVG(state.genParams); $("dwgPrintDel").style.display = dwgPrintOf(state.genParams) ? "" : "none"; }
+function dwgPrintBtns(){ const on = state.genParams && dwgPrintOf(state.genParams) ? "" : "none"; $("dwgPrintDel").style.display = on; $("pvPrintDel").style.display = on; }
+function dwgPrintRedraw(){ rerenderDrawing(); dwgPrintBtns(); }   // 5.212.0: janela do desenho e Visualizar impressão
 async function dwgPrintLoad(blob){
   const p = state.genParams; if (!p || !blob) return;
   const url0 = URL.createObjectURL(blob);
@@ -8623,16 +8626,16 @@ async function dwgPrintLoad(blob){
   finally { URL.revokeObjectURL(url0); }
 }
 document.addEventListener("paste", e => {
-  if (!$("dwgModal").classList.contains("show")) return;
+  if (!$("dwgModal").classList.contains("show") && !$("pvModal").classList.contains("show")) return;   // 5.212.0: também na Visualizar impressão (passo Desenho)
   const it = [...((e.clipboardData && e.clipboardData.items) || [])].find(x => x.kind === "file" && /^image\//.test(x.type));
   if (!it) return; e.preventDefault(); dwgPrintLoad(it.getAsFile());
 });
-$("dwgPrintBtn").onclick = async () => {   // botão: lê a imagem da área de transferência; sem permissão → abre a escolha de arquivo
+$("dwgPrintBtn").onclick = $("pvPrintBtn").onclick = async () => {   // botão: lê a imagem da área de transferência; sem permissão → abre a escolha de arquivo
   try { if (navigator.clipboard && navigator.clipboard.read){ for (const ci of await navigator.clipboard.read()){ const t = ci.types.find(x => /^image\//.test(x)); if (t) return dwgPrintLoad(await ci.getType(t)); } } } catch(e){}
   $("dwgPrintFile").click();
 };
 $("dwgPrintFile").onchange = e => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f) dwgPrintLoad(f); };
-$("dwgPrintDel").onclick = () => { Object.assign(dwgPrint, { sig: "", url: "", w: 0, h: 0 }); dwgPrintRedraw(); };
+$("dwgPrintDel").onclick = $("pvPrintDel").onclick = () => { Object.assign(dwgPrint, { sig: "", url: "", w: 0, h: 0 }); dwgPrintRedraw(); };
 /* visualização de impressão */
 let pvZoom = 1;
 function pvLayout(){
@@ -9819,7 +9822,7 @@ $("pvSave3D").onclick = () => save3DDrawing(false);
 function openPreview(){
   if (!state.genParams) return;
   $("pvPage").innerHTML = drawingSVG(state.genParams);
-  pvZoom = 1; $("pvModal").classList.add("show"); buildPvSide(); pvLayout();
+  pvZoom = 1; $("pvModal").classList.add("show"); buildPvSide(); pvLayout(); dwgPrintBtns();
   $("pvSave3D").style.display = state.genParams.from3D || state.genParams.fromProg ? "" : "none";   // v5.54.0: desenho do 3D salva no W: (v5.71.0: e o do programa)
 }
 $("pvClose").onclick = () => $("pvModal").classList.remove("show");

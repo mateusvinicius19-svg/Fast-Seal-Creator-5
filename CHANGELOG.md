@@ -6,6 +6,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.212.0 — Colar print também na Visualizar impressão (08/12/2026)
+- Usuário: "na janela do desenho não consegui" — o passo **Desenho** abre direto a **Visualizar impressão**, e o botão/Ctrl+V
+  da 5.211.0 só existiam na janela do desenho (📐).
+- Barra da Visualizar impressão: **🖼 Colar print (Ctrl+V)** e **✕ Tirar print**; Ctrl+V vale nas duas telas.
+- Programas não mudam (testar-perfis: 49 perfis, nenhum programa mudou).
+
 ## 5.211.0 — Print na folha do desenho (Ctrl+V) (08/12/2026)
 - Usuário: desenho para o convencional cotado no Inventor — "não tem como eu tirar um print e colocar esse print na folha?"
   (levar as cotas do Inventor em DXF exige refazer numa folha .idw: o DXF do esboço sai sem as cotas).

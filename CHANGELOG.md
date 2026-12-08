@@ -6,6 +6,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.215.1 — PSA 109: T7D7 sem passar pelo interno da bucha no NBR/Viton (08/12/2026)
+- Usuário: "ainda está descendo direto para o diâmetro interno da bucha e subindo" — a 5.214.0 só valia sem desbaste externo.
+  Com desbaste externo (NBR, Viton, bucha maior que a peça) a T7D7 ainda ia em G0 até o Ø interno da bucha antes do desbaste e
+  voltava a ele depois do desbaste para subir em G91 até o perfil. Agora vai do Ø externo direto ao desbaste e do desbaste
+  direto ao início do perfil. Só o PSA 109.
+
 ## 5.215.0 — PSE 138: salvar o conjunto não acusa mais "JÁ EXISTE desenho" do próprio número (08/12/2026)
 - Usuário: ao salvar a PSE 138 (84 x 101,6 x 8,5) 46888 apareceu "⚠ JÁ EXISTE desenho com essas medidas: 46888" — o aviso
   vinha da peça A (46888A) e da volta ao anel de teflon, que conferiam a pasta DESENHOS logo depois de gravar a 46888.

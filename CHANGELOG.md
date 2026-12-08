@@ -6,6 +6,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.199.1 — PSE 138 (anel de Teflon): intervalo do G92 sem sobra em Z (08/12/2026)
+- Usuário: "PSE 138 está com muito desbaste em Z no Teflon+Bronze, está quase 0,6 a mais".
+- O intervalo era 15 + Z mais fundo do contorno + 0,15, e o contorno passa 1,65 além da peça (chanfros de trás): sobravam 0,8 mm para a face (ex.: 75/90/7,5 → G92 Z24,000).
+- PSE 138 com corte no bedame T8D8: G92 Z = 15 + altura do anel + bedame 1 + 0,2 de face (75/90/7,5 → G92 Z23,400). Anel de borracha (faca T5D5), PSH 138 e os outros perfis não mudam.
+
 ## 5.199.0 — Desenho do 3D: canal do lado de dentro cotado como no DXF (07/12/2026)
 - Usuário mandou o DXF do Inventor com o canal cotado "2 · 6 · 5,5" e o Simulador mostrava "2" e "8" (as duas paredes medidas da face), sem a profundidade.
 - Na SECÇÃO do desenho puxado do 3D, canal no lado de dentro (fundo reto entre duas paredes que descem até o Ø interno): posição da 1ª parede a partir da face (2), a LARGURA do canal na mesma linha (6) e a PROFUNDIDADE dentro do canal (5,5).

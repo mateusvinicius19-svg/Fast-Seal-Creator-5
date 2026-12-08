@@ -6,6 +6,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.213.0 — PSH 129: C, D e Descrição voltam ao padrão (08/12/2026)
+- Usuário: "O PSH 129 não está voltando as configurações … os campos C e D e a Descrição" — ficavam com o valor da peça
+  anterior (ex.: C 1,8 · D 0,5 · VEDADOR).
+- Agora, como o chanfro (5.106.0), C e D voltam vazios (= tabela pela secção) e a Descrição volta "DH PSH 129": ao escolher o
+  perfil, ao reabrir o Simulador e na peça seguinte depois de salvar. Só o PSH 129; programa não muda.
+
 ## 5.212.0 — Colar print também na Visualizar impressão (08/12/2026)
 - Usuário: "na janela do desenho não consegui" — o passo **Desenho** abre direto a **Visualizar impressão**, e o botão/Ctrl+V
   da 5.211.0 só existiam na janela do desenho (📐).

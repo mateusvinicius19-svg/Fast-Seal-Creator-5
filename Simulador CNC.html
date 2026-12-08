@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.212.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.213.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -2696,7 +2696,13 @@ function fieldHTML([k, label, def], wide){
 // 5.154.0 (usuário 04/12/2026): "Parâmetros fixos" alterados valem só para o item salvo — no item seguinte voltam ao original
 // (mexeu na peça depois de salvar, escolheu o perfil de novo ou reabriu o Simulador). O campo que está sendo digitado fica.
 function paramKeys(type){ const G = GEN[type]; return new Set(G && G.params ? G.params.map(f => f[0]) : []); }
-function resetParamDefaults(keep){ const g = GEN[$("genType").value]; if (!g || !g.params) return; const tmp = document.createElement("div");
+// 5.213.0 (usuário 08/12/2026, "OS CAMPOS C E D E A DESCRIÇÃO"): no PSH 129 o chanfro, C, D e a Descrição não passam de uma peça
+// para a outra — voltam vazios (tabela pela secção) / "DH PSH 129" ao trocar de perfil, reabrir e na peça seguinte depois de salvar.
+const LIP_ZERA = ["ch", "h2", "b", "desc"];
+function lipZeraCampos(keep){ if ($("genType").value !== "lip") return; const tmp = document.createElement("div");
+  GEN.lip.main.forEach(f => { if (!LIP_ZERA.includes(f[0]) || f[0] === keep) return; const el = document.querySelector(`#genBox [data-k="${f[0]}"]`); if (!el || el.readOnly) return;
+    tmp.innerHTML = fieldHTML(f); const d = tmp.querySelector(`[data-k="${f[0]}"]`); if (d && el.value !== d.value) el.value = d.value; }); }
+function resetParamDefaults(keep){ lipZeraCampos(keep); const g = GEN[$("genType").value]; if (!g || !g.params) return; const tmp = document.createElement("div");
   g.params.forEach(f => { if (f[0] === keep) return; const el = document.querySelector(`#genBox [data-k="${f[0]}"]`); if (!el || el.readOnly) return;
     tmp.innerHTML = fieldHTML(f); const d = tmp.querySelector(`[data-k="${f[0]}"]`); if (d && el.value !== d.value) el.value = d.value; }); }
 function resetTolDefaults(){
@@ -2936,7 +2942,7 @@ function profMemLoad(){
   for (const [k, x] of Object.entries(v)){ if ((TOL_KEYS.includes(k) && k !== "tipoP") || PROF_MEM_SKIP.has(k) || pk.has(k) || especialKey($("genType").value, k)) continue;
     if (k === "peca" && ["pse102r","pse104r","pse102","pse104","pse120","pse138","psh138"].includes($("genType").value)) continue;
     if (k === "g92" && ["semch", "psa108f"].includes($("genType").value) && parseFloat(String(x).replace(",", ".")) === 1.1) continue;   // 5.107.1: o 1,1 antigo guardado não volta (padrão 0,4)
-    if (k === "ch" && $("genType").value === "lip") continue;   // 5.106.0: PSH 129 — chanfro externo vazio = padrão pela secção   // 5.103.0: PSE 120 também (ANEL GT)   // 5.100.3 (usuário 27/11/2026): PSE 102 R abre sempre na gaxeta U
+    if (LIP_ZERA.includes(k) && $("genType").value === "lip") continue;   // 5.213.0 (usuário 08/12/2026): PSH 129 — C, D e Descrição também voltam ao padrão   // 5.106.0: PSH 129 — chanfro externo vazio = padrão pela secção   // 5.103.0: PSE 120 também (ANEL GT)   // 5.100.3 (usuário 27/11/2026): PSE 102 R abre sempre na gaxeta U
     const el = document.querySelector(`#genBox [data-k="${k}"]`); if (el && !el.readOnly) el.value = x; }
   try { syncTolRows(); } catch(e){}
   generate(); return true;
@@ -9956,7 +9962,7 @@ sizeCanvas(); draw();
   for (const [k, v] of Object.entries(s.vals || {})){ if ((TOL_KEYS.includes(k) && k !== "tipoP") || pk.has(k) || especialKey(s.type, k)) continue;
     if (k === "peca" && ["pse102r","pse104r","pse102","pse104","pse120","pse138","psh138"].includes(s.type)) continue;
     if (s.type === "psr118" && (k in PSR118_SUG || k === "apR" || k === "alR")) continue;   // 5.144.0: medidas sugeridas e desbaste do PSR 118 recalculam ao abrir
-    if (k === "ch" && s.type === "lip") continue;   // 5.100.3: PSE 102 R abre sempre na gaxeta U   // tolerâncias não voltam: começam no padrão
+    if (LIP_ZERA.includes(k) && s.type === "lip") continue;   // 5.213.0: PSH 129 — C, D e Descrição também voltam ao padrão   // 5.100.3: PSE 102 R abre sempre na gaxeta U   // tolerâncias não voltam: começam no padrão
     // v5.57.1 (usuário 16/11/2026): o TIPO DA PEÇA volta (PSE 108 = "dp"); sem ele, ao reabrir, o PSE 108 virava "Automático"
     // e as peças por ciclo eram ignoradas (isoN só vale com o PSE 108 escolhido) → gerava 1 peça
     const el = document.querySelector(`#genBox [data-k="${k}"]`); if (el) el.value = k === "mat" ? matFromText(v) : v;

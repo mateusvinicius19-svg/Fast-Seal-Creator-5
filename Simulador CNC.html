@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.199.3</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.199.4</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -8108,7 +8108,7 @@ function drawingSVGCore(p){ // PSE 120 (usuário 16/11/2026): UM desenho só par
     for (const [k, fill] of [["U", "#e3cfc6"], ["A", "#cfcfcf"]]){
       const q = pse138Q(Object.assign({}, p, { peca: k, dint: d, dext: D, h: Hh, ringA: false })), L = pse138Opts(q).g.Ls, x0 = (Hh - L) / 2;
       const prof = ringProfile(pse138DrawP(q));
-      if (p.tipoGen === "pse138") for (const [, r] of prof) yLo = Math.max(yLo, Y(r));
+      for (const [, r] of prof) yLo = Math.max(yLo, Y(r));   // 5.199.4: PSH 138 também
       g += `<path d="${prof.map(([z, r], i) => `${i ? "L" : "M"}${X(x0 - z).toFixed(2)},${Y(r).toFixed(2)}`).join("")}Z" class="p" style="stroke-width:${(k === "A") === A ? 1.6 : 0.8};fill:${fill}"/>`;
     }
     g += `<rect x="${X(0).toFixed(2)}" y="${Y(D / 2).toFixed(2)}" width="${(Hh * sc).toFixed(2)}" height="${(S * sc).toFixed(2)}" fill="none" stroke="#777" stroke-width="0.8" stroke-dasharray="4 3"/>`;

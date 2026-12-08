@@ -6,6 +6,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.217.0 — Botão 📰 Novidades (folha das atualizações para os operadores) (08/12/2026)
+- Usuário: "faz um resumo com as atualizações ... folha bonitinha em PDF ... já acrescenta para termos no Simulador".
+- Topo do Simulador: **📰 Novidades** abre a folha A4 do que mudou (Programas / Desenhos / Telas e botões), com **🖨 Imprimir / PDF**
+  e lista das folhas antigas. Bolinha vermelha no botão até abrir a folha nova (memória do navegador).
+- Folha nova = item novo no começo do `NOVIDADES` (perto do fim do arquivo). Programas não mudam.
+
 ## 5.216.0 — Material PEKK virou PEEK (08/12/2026)
 - Usuário: "pode alterar o material, o certo é PEEK". Em todo o Simulador (lista de materiais, programa ";MATERIAL: PEEK",
   desenho, gaxetas) o PEKK passa a se chamar PEEK; mesmas ferramentas (as do PTFE+BR).

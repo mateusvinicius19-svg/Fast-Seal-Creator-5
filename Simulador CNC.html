@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.200.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.201.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -8484,7 +8484,11 @@ function rev3DSection(tris){
   // plano que passa pelo eixo, no ângulo do vértice de maior raio (+ um pouco, para não cair em cima das arestas)
   let vm = null, rm = -1;
   for (const t of tris) for (const v of t){ const r = Math.hypot(v[u] - cu, v[w] - cw); if (r > rm){ rm = r; vm = v; } }
-  const th = Math.atan2(vm[w] - cw, vm[u] - cu) + 1e-4, cs = Math.cos(th), sn = Math.sin(th);
+  // 5.201.0 (usuário 08/12/2026, BUCHA 27 x 32 x 39,75 35823 com furo radial Ø6,5): o plano caía em cima do furo e a secção saía um
+  // trapézio. Corta em 12 ângulos e usa a secção que mais se repete (a da revolução; furos, rasgos e chatos ficam fora). Se a do
+  // ângulo de antes é a da maioria, nada muda.
+  const th0 = Math.atan2(vm[w] - cw, vm[u] - cu) + 1e-4;
+  const cortar = th => { const cs = Math.cos(th), sn = Math.sin(th);
   const S = v => [v[ax] - lo[ax], (v[u] - cu) * cs + (v[w] - cw) * sn, -(v[u] - cu) * sn + (v[w] - cw) * cs];   // [a, s, t]
   const segs = [];
   for (const t of tris){
@@ -8530,7 +8534,13 @@ function rev3DSection(tris){
   poly = poly.map(([a, r]) => [Math.round(a * 1000) / 1000, Math.round(r * 1000) / 1000]);
   poly = rev3DSimplify(poly, 1e-4);
   if (area(poly) < 0) poly.reverse();
-  return { poly, L: Math.round(L * 1000) / 1000, loops: loops.length };
+  return { poly, loops: loops.length }; };
+  const sig = c => c.poly.map(p => Math.round(p[0] * 20) + "," + Math.round(p[1] * 20)).sort().join(";");
+  const base = cortar(th0), conta = new Map([[sig(base), { n: 1, c: base }]]);
+  for (let k = 1; k < 12; k++){ let c; try { c = cortar(th0 + k * Math.PI / 6); } catch(e){ continue; }
+    const s = sig(c); if (conta.has(s)) conta.get(s).n++; else conta.set(s, { n: 1, c }); }
+  const maior = [...conta.values()].sort((x, y) => y.n - x.n)[0], esc = maior.n > conta.get(sig(base)).n ? maior.c : base;
+  return { poly: esc.poly, L: Math.round(L * 1000) / 1000, loops: esc.loops };
 }
 function rev3DSimplify(poly, eps){   // tira pontos repetidos e pontos no meio de retas
   let pts = poly.filter((p, i) => { const q = poly[(i + poly.length - 1) % poly.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > eps; });

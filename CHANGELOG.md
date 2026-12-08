@@ -6,6 +6,15 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.211.0 — Print na folha do desenho (Ctrl+V) (08/12/2026)
+- Usuário: desenho para o convencional cotado no Inventor — "não tem como eu tirar um print e colocar esse print na folha?"
+  (levar as cotas do Inventor em DXF exige refazer numa folha .idw: o DXF do esboço sai sem as cotas).
+- Janela do desenho: **🖼 Colar print (Ctrl+V)** — tira o print (Win+Shift+S) e aperta Ctrl+V na janela (ou clica no botão:
+  cola da área de transferência ou escolhe uma imagem). O print entra no lugar das vistas; notas, carimbo e marca d'água ficam.
+  Fundo cinza do Inventor fica transparente e a imagem é recortada no desenho. Sai na tela, na impressão e no PDF do W:.
+- Vale só para a peça aberta (mesmas medidas); mudou a medida → volta o desenho normal. **✕ Tirar print** volta na hora.
+- Programas e desenhos sem print não mudam (testar-perfis: 49 perfis, nenhum programa mudou).
+
 ## 5.210.0 — PSR 211: mais aperto no externo (08/12/2026)
 - Usuário: "pouco o aperto no externo" do PSR 211 (era 1,0 fixo no Ø em qualquer tamanho).
 - Campo "Aperto externo" vazio agora segue: até Ø 150 a mesma tabela do PSH 105 (0,8 até Ø20 · 1,0 até Ø50 · 1,5 até Ø150),

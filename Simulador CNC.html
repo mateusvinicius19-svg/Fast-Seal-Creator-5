@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.206.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.207.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -4142,6 +4142,23 @@ function psg104Rosca(p){
   const grosso = [[3, .5], [4, .7], [5, .8], [6, 1], [8, 1.25], [10, 1.5], [12, 1.75], [16, 2], [20, 2.5], [24, 3], [30, 3.5], [36, 4], [42, 4.5], [48, 5], [56, 5.5], [64, 6]];
   const Pd = P > 0 ? P : mD ? grosso.filter(([d]) => d <= D + 1e-9).pop()?.[1] || .5 : (D - p.dint) / 1.0825;
   return { txt: t.toUpperCase().replace(/\s*X\s*/, " x ").replace(/(\d)\.(\d)/g, "$1,$2"), D, P: Pd > 0 ? Pd : 1 };
+}
+// 5.207.0 (usuário 08/12/2026: "na vista isométrica não saiu a rosca"): perfil da isométrica com os filetes no furo —
+// o trecho reto do Ø int. (entre os chanfros) vira dente de serra até o Ø maior; girado, mostra os anéis da rosca por dentro
+function psg104RoscaProf(p, prof, rosc){
+  const ri = p.dint / 2, rD = rosc.D / 2, N = prof.length;
+  for (let i = 0; i < N; i++){
+    const A = prof[i], B = prof[(i + 1) % N];
+    if (Math.abs(A[1] - ri) > 1e-6 || Math.abs(B[1] - ri) > 1e-6) continue;
+    const L = Math.abs(B[0] - A[0]), dir = Math.sign(B[0] - A[0]); if (L < 1e-6) continue;
+    let P = rosc.P; while (L / P > 30) P *= 2;   // no máximo 30 filetes na vista (só a aparência)
+    const n = Math.floor(L / P + 1e-9); if (n < 1) return prof;
+    const e = (L - n * P) / 2, zz = [];
+    for (let k = 0; k < n; k++) zz.push([A[0] + dir * (e + k * P), ri], [A[0] + dir * (e + (k + .5) * P), rD]);
+    zz.push([A[0] + dir * (e + n * P), ri]);
+    return [...prof.slice(0, i + 1), ...zz.filter(q => Math.abs(q[0] - A[0]) > 1e-6 && Math.abs(q[0] - B[0]) > 1e-6), ...prof.slice(i + 1)];
+  }
+  return prof;
 }
 // filetes da rosca interna no corte: dente de serra entre o furo (Ø int.) e o Ø maior, fora dos chanfros; px = escala (px/mm)
 function psg104RoscaSVG(p, rosc, Xf, Yf, px){
@@ -8199,7 +8216,7 @@ p.tipoGen === "psr101" ? (() => { const G = psr101Geom(p); return [`Raspador PSR
   // 5.111.0 (usuário 30/11/2026): VISTA ISOMÉTRICA com recorte de 1/4 em todas as peças de Ø externo até 100; 5.112.0: no canto de
   // baixo à direita — se não couber, as vistas vão um pouco para a esquerda (as notas e o carimbo não mexem). p.isoPropria = o
   // desenho já traz a sua (BUCHA 35824).
-  if (p.dext > 0 && p.dext <= ISO_DMAX && !p.isoPropria) try { const iso = isoAutoSVG(prof, W, H, nY - 26, g, p.tipoGen === "psh110",
+  if (p.dext > 0 && p.dext <= ISO_DMAX && !p.isoPropria) try { const iso = isoAutoSVG(rosc ? psg104RoscaProf(p, prof, rosc) : prof, W, H, nY - 26, g, p.tipoGen === "psh110",
       (isPSG(p.tipoGen) || p.tipoGen === "psa108c") && p.corte !== "N" ? { ang: psgAng(p), gap: Math.max(psgAcr(p) > 0 ? PSG_SERRA : 0.5, p.dext * 0.03), th: ISO_CORTE_TH } : null, p.furos3D);   // peça com corte = só o corte
     if (iso.shift > 0) g = `<g transform="translate(${-iso.shift},0)">${g}</g>`; g += iso.svg; } catch(e){}
   g += `<text x="30" y="${nY}" class="n" ${PT ? 'style="font-size:9px"' : ""}>${esc(notes[0])}</text>`;

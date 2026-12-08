@@ -6,6 +6,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.207.0 — PSG 104: rosca na vista isométrica (08/12/2026)
+- Usuário: "na vista isométrica não saiu a rosca".
+- A VISTA ISOMÉTRICA do PSG 104 com rosca usa o perfil com os filetes no furo (dente em V a cada passo, entre os chanfros do
+  interno; no máximo 30 na vista): os anéis da rosca aparecem por dentro da peça.
+- Só o PSG 104 com o campo Rosca preenchido; programas não mudam (testar-perfis: 49 perfis, nenhum programa mudou).
+
 ## 5.206.0 — PSG 104: filetes da rosca desenhados (08/12/2026)
 - Usuário: "ficou apenas o risco, não fez o desenho da rosca" (5.203.0 só punha um traço fino no Ø maior).
 - CORTE A-A (em cima e embaixo) e DETALHE B agora desenham os filetes: dente em V a cada passo, do furo (Ø int.) até o Ø maior,

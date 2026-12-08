@@ -6,6 +6,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.199.4 — PSH 138: texto do conjunto montado abaixo da peça (08/12/2026)
+- Usuário: "sim, no PSH 138" (mesmo ajuste da 5.199.3). PSH 138: "CONJUNTO MONTADO", haste e "este desenho" começam 20 abaixo do ponto mais baixo dos dois anéis (o anel de teflon desce abaixo do Ø da haste). Programas não mudam.
+
 ## 5.199.3 — PSE 138: texto do conjunto montado abaixo da peça (08/12/2026)
 - Usuário: "quero abaixar a escrita, está na frente da peça" (alojamento 115 x 126 x 3,2). O anel de borracha desce abaixo do Ø do fundo do alojamento e o texto "CONJUNTO MONTADO" (com o alojamento e "este desenho") ficava em cima dele.
 - PSE 138: o texto começa 20 abaixo do ponto mais baixo dos dois anéis. Programas não mudam; PSH 138 e os outros desenhos iguais.

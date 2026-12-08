@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.221.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.222.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -4045,7 +4045,9 @@ GEN.psg101 = {
     return nJuntoN0(m); })(),   // 5.125.4 (usuário): peças por ciclo junto do RPT
   params: [...GEN.psa108.params.filter(f => f[0] !== "zSeg" && f[0] !== "zMin"), ["psgAcr", "POM / Celeron: usinar maior nos diâmetros (mm)", 0.9]],   // PSG 101: desbaste em Z contínuo (sem etapas)
   build(p){
-    const a = psgAcr(p), q = Object.assign({}, p, { tipoGen: "psa108", soPSA108: false, dint: p.dint + a, dext: p.dext + a, angE: psgAngE(p), zCont: true });
+    // 5.221.0 (usuário 08/12/2026: "recuo das ferramentas no mínimo 70 mm"): toda troca de ferramenta da PSG 101 em Z ≥ 70 (como o PSA 109)
+    const zT = v => Math.max(70, Number(v) || 0);
+    const a = psgAcr(p), q = Object.assign({}, p, { tipoGen: "psa108", soPSA108: false, dint: p.dint + a, dext: p.dext + a, angE: psgAngE(p), zCont: true, z0: zT(p.z0), zExt: zT(p.zExt), zInt: zT(p.zInt) });
     if (p.chE === "" || p.chE === undefined) q.chE = psg101ChSug(p);
     if (p.chI === "" || p.chI === undefined) q.chI = psg101ChSug(p);
     const L = GEN.psa108.build(q);
@@ -8424,7 +8426,7 @@ function isoCutSVG(prof, x0, y0, S, corte, furos){
     const fine = []; pts.forEach((q, i) => { const nq = pts[(i + 1) % pts.length]; for (let m = 0; m < 6; m++) fine.push([q[0] + (nq[0] - q[0]) * m / 6, q[1] + (nq[1] - q[1]) * m / 6]); });
     for (const [th, n] of [[thA, EMPE([Math.sin(thC), 0, -Math.cos(thC)])], [thB, EMPE([-Math.sin(thC), 0, Math.cos(thC)])]]){ if (dot(n, V) <= 1e-9) continue;
       const Q = fine.map(([X, r]) => P3(X, r, th(X, r))); faces.push({ Q, d: Q.reduce((s, q) => s + dep(q), 0) / Q.length, cut: shade(n) }); }
-    // 5.221.0 (usuário 08/12/2026: "a isométrica ainda não está legal", print da guia com corte a 45°): a fenda clara sobre a parede
+    // 5.222.0 (usuário 08/12/2026: "a isométrica ainda não está legal", print da guia com corte a 45°): a fenda clara sobre a parede
     // clara virava um risco. A boca da fenda (nas faces viradas para quem olha) sai ESCURA, por cima de tudo: lê-se como um vão.
     pts.forEach((a, i) => { const b = pts[(i + 1) % pts.length], n = EMPE([-(b[0] - a[0]) * Math.cos(thC), b[1] - a[1], -(b[0] - a[0]) * Math.sin(thC)]);
       if (dot(n, V) <= 1e-9) return;

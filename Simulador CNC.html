@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.208.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.209.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -485,7 +485,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
     <div class="row">
       <select id="dwgOrient" class="orient"><option value="portrait">A4 Retrato</option><option value="landscape">A4 Paisagem</option></select>
       <button class="btn" id="dwgClose">Fechar</button>
-      <button class="btn" id="dwgDxf">Baixar DXF</button>
+      <button class="btn" id="dwgDxf" title="Só as linhas da secção (corte), em mm, para importar no esboço do Inventor (Sketch &rarr; Insert &rarr; ACAD) e cotar ângulos e paralelos à vontade">&#x1F4CF; Linhas p/ Inventor (DXF)</button>
       <button class="btn" id="dwgStep" title="Baixa a peça em 3D (STEP, sólido) para abrir no Inventor e fazer as cotas que faltarem (ângulos, paralelos…)">&#x1F4E6; 3D p/ Inventor (STEP)</button>
       <button class="btn" id="dwgSvg">Baixar SVG</button>
       <button class="btn primary" id="dwgPrint">&#x1F441; Visualizar e imprimir</button>
@@ -8447,8 +8447,19 @@ function dwgWatermark(W, yTop){
 }
 function dxfOf(p){
   // secção completa + círculos da vista frontal, em mm (Z na horizontal, raio na vertical)
-  const prof = profileOf(p);
-  const out = ["0","SECTION","2","ENTITIES"];
+  // 5.209.0 (usuário 08/12/2026: no 3D o Inventor não deixa cotar no esboço — "é melhor gerar só as linhas"): DXF para importar
+  // no esboço do Inventor (Sketch → Insert → ACAD) e cotar à vontade: cabeçalho em mm, perfil fechado e cada lado reto numa
+  // LINHA só (trechos alinhados juntos), sem trecho de comprimento zero.
+  const pr0 = profileOf(p);
+  if (!pr0.length || pr0.some(q => !Number.isFinite(q[0]) || !Number.isFinite(q[1]))) throw new Error("este perfil não tem a secção para o DXF (gere o programa da peça antes)");
+  const same = (a, b) => Math.abs(a[0] - b[0]) < 1e-6 && Math.abs(a[1] - b[1]) < 1e-6;
+  let prof = pr0.filter((q, i) => i === 0 || !same(q, pr0[i - 1]));
+  if (prof.length > 1 && same(prof[0], prof[prof.length - 1])) prof.pop();
+  const nP = prof.length, dirOf = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]);
+  const keep = prof.filter((q, i) => { const a = prof[(i - 1 + nP) % nP], b = prof[(i + 1) % nP];   // tira o vértice no meio de uma reta
+    const d = Math.abs(((dirOf(q, b) - dirOf(a, q)) + 3 * Math.PI) % (2 * Math.PI) - Math.PI); return d > 1e-6; });
+  prof = keep.length >= 3 ? keep.concat([keep[0]]) : prof.concat([prof[0]]);
+  const out = ["0","SECTION","2","HEADER","9","$ACADVER","1","AC1009","9","$INSUNITS","70","4","9","$MEASUREMENT","70","1","0","ENDSEC","0","SECTION","2","ENTITIES"];
   const line = (x1, y1, x2, y2, layer) => out.push("0","LINE","8",layer,"10",x1.toFixed(4),"20",y1.toFixed(4),"30","0","11",x2.toFixed(4),"21",y2.toFixed(4),"31","0");
   for (const sg of [1, -1]) for (let i = 0; i < prof.length - 1; i++) line(-prof[i][0], sg * prof[i][1], -prof[i+1][0], sg * prof[i+1][1], "PERFIL");
   line(-2, 0, p.h + 2, 0, "EIXO");
@@ -9879,7 +9890,7 @@ $("pvPrint").onclick = async () => { if (!state.genParams) return;
   updatePrintCss(); window.print(); };
 $("dwgSvg").onclick = () => { const p = state.genParams; saveBytes(new TextEncoder().encode(drawingSVG(p)), `${pieceFile(p)}.svg`, "image/svg+xml", "svg"); };
 $("dwgStep").onclick = () => { const p = state.genParams; if (!p) return; let s; try { s = stepOf(p); } catch(e){ errShow("Erro ao montar o 3D (STEP)", e); return; } saveBytes(new TextEncoder().encode(s), `${pieceFile(p)}.stp`, "application/step", "stp"); };
-$("dwgDxf").onclick = () => { const p = state.genParams; saveBytes(new TextEncoder().encode(dxfOf(p)), `${pieceFile(p)}.dxf`, "application/dxf", "dxf"); };
+$("dwgDxf").onclick = () => { const p = state.genParams; if (!p) return; let s; try { s = dxfOf(p); } catch(e){ errShow("Erro ao montar o DXF", e); return; } saveBytes(new TextEncoder().encode(s), `${pieceFile(p)}.dxf`, "application/dxf", "dxf"); };
 
 sizeCanvas(); draw();
 (function restoreForm(){

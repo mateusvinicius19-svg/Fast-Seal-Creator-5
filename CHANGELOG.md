@@ -6,6 +6,16 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.209.0 — Linhas da secção para o Inventor (DXF) (08/12/2026)
+- Usuário: no 3D (STEP) o Inventor não deixou cotar no esboço da peça ("over-constrain… Driven Dimension") — "é melhor gerar só
+  as linhas então".
+- Botão "Baixar DXF" virou **📏 Linhas p/ Inventor (DXF)**: só as linhas da secção (em cima e embaixo do eixo), linha do eixo e
+  os dois círculos da vista frontal. Agora com cabeçalho em mm, perfil sempre fechado e cada lado reto numa linha só (trechos
+  alinhados juntos, sem trecho de comprimento zero) — no Inventor: Sketch → Insert → ACAD e cotar ângulos e paralelos.
+- Conferido no Inventor 2027: abre e lê todas as linhas e círculos (ex.: PSA 110 16 + eixo + 2; PSE 106 58 + eixo + 2).
+  Perfil sem secção própria (Ciclo várias peças) avisa em vez de gerar arquivo vazio. O 3D (STEP) continua no botão ao lado.
+- Programas e desenhos não mudam.
+
 ## 5.208.0 — 3D da peça para o Inventor (STEP) (08/12/2026)
 - Usuário: itens para o convencional precisam de cotas diferentes (ângulos e paralelos importantes) — "me manda o 3D e eu faço
   no Inventor as cotas que faltarem".

@@ -6,6 +6,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.223.1 — programa e desenho avulsos PSH E (34.92 X 44.52 X 5) 46742 (08/12/2026)
+- Usuário: programa e desenho do PSH E pelo DXF do Inventor, TEFLON + BR, cód. 46602, com tolerâncias nos lábios, calcanhares, alturas e secções e cota nas paredes do canal.
+- Nova pasta `Programas avulsos/PSH E (34.92 X 44.52 X 5) 46742/` (gerar_programa.js, item.js, LEIA-ME.md e o 046742 antigo guardado). Simulador sem mudança (só a versão).
+
 ## 5.223.0 — PSA 108: trocas de ferramenta em Z70 (08/12/2026)
 - Usuário: "a PSA 108 também altera o Z para 70 mínimo" (como a PSG 101 da 5.221.0 e o PSA 109 da 5.214.0).
 - Antes: Z inicial e afastamento interno em Z50. Agora toda troca de ferramenta do PSA 108 é em Z ≥ 70 (valor maior digitado nos parâmetros continua valendo; o Z100 do 1º afastamento no PU fica).

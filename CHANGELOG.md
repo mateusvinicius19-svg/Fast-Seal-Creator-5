@@ -5,6 +5,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.224.2 — T6D76: G92 volta a subir 2,2 (08/12/2026)
+- Usuário: "agora está 4,3, é 3,3". Desfeito o + 3,2 da 5.224.1: com a T6D76 o G92 sobe 2,2 (3,2 da lâmina − 1 da T8D8), como na 5.224.0 — PSA 108 G92 Z1.1 → Z3.3.
+
 ## 5.224.1 — T6D76: G92 sobe 3,2 (08/12/2026)
 - Usuário: "G92 sobe para 3,2". Corte com a T6D76 (secção > 22, menos PU e NBR): G92 + 3,2 (era + 2,2). O resto da 5.224.0 igual.
 

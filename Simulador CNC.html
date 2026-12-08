@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.213.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.214.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -4300,7 +4300,9 @@ GEN.psa109 = {
     return m; })(),
   params: GEN.psa108.params,
   build(p){
-    const g = psa109Geom(p), q = Object.assign({}, p, { tipoGen: "psa108", soPSA108: false, zCont: false, n: 1, chE: g.cE, chI: g.cI });
+    // 5.214.0 (usuário 08/12/2026, "recuo de no mínimo 70 mm para troca"): toda troca de ferramenta do PSA 109 em Z ≥ 70
+    const zT = v => Math.max(70, Number(v) || 0);
+    const g = psa109Geom(p), q = Object.assign({}, p, { tipoGen: "psa108", soPSA108: false, zCont: false, n: 1, chE: g.cE, chI: g.cI, z0: zT(p.z0), zExt: zT(p.zExt), zInt: zT(p.zInt) });
     const L = GEN.psa108.build(q), c = g3, comp = (ARR_MAT[p.matA] || ARR_MAT.PU)[4];
     if (!p.nome) L[0] = `%PSA109 ${fx(p.dint, 3)}/${fx(p.dext, 3)}/${fx(p.h, 3)},MX,`;
     const prol = (q.bed - q.sobrep) / 2, aE = q.angE > 0 && q.angE < 90 ? q.angE : 45;
@@ -4329,12 +4331,18 @@ GEN.psa109 = {
       const xB7 = Math.max(p.dext, b.bo) + q.recE, xb = Math.min(p.dint, b.bi) - q.xAb;
       L[t7 + 5] = "G0 " + L[t7 + 5].replace(/^G1 /, "").replace(/ F.*$/, "") + " ;(FACE JA FEITA PELA T3D3)";
       L.splice(t7 + 6, 1); L.splice(t7 + 4, 1);                       // sem descer até Z0 com a T7D7
+      // 5.214.0 (usuário 08/12/2026: "está descendo em G0 até o interno e depois sobe para o externo"): a T7D7 vai direto
+      // ao início do perfil externo (soma dos X incrementais, sem passar pelo Ø interno)
+      if (/^X-?[\d.]+$/.test(L[t7 + 3]) && /^G0 X-?[\d.]+ ;\(FACE JA FEITA/.test(L[t7 + 4]) && /^X-?[\d.]+$/.test(L[t7 + 5])){
+        const dx = Number(L[t7 + 3].slice(1)) + Number(/X(-?[\d.]+)/.exec(L[t7 + 4])[1]) + Number(L[t7 + 5].slice(1));
+        L.splice(t7 + 3, 3, "X" + c(dx) + " ;(DIRETO NO EXTERNO - FACE JA FEITA PELA T3D3)");
+      }
       const e1b = L.findIndex(l => /^;\(INICIO PERFIL PE.A 1\)/.test(l));
       if (e1b > 0 && /^G1 Z-[\d.]+$/.test(L[e1b - 1])) L[e1b - 1] += " F" + gF(p.fExt);   // avanço (antes vinha do faceamento)
       const blk = ["T3D3; (FACE E RAIO NA FACE)", "G0 X" + c(xB7) + " Z" + c(p.zAp), "G1 Z0 F" + gF(p.fExt), "G1 X" + c(xb), "G0 Z" + c(p.zAp)];
       if (g.a > 0) blk.push("; (RAIO NA FACE - CANAL R" + fx(g.R, 3) + " PROF. " + fx(g.d, 3) + ")", "G0 X" + c(xo + 2) + " Z1",
         (comp ? "G41 " : "") + "G1 Z0", "G1 X" + c(xo), "G3 X" + c(xi) + " Z0 R" + c(g.R), "G1 X" + c(xi - 1), (comp ? "G40 " : "") + "G0 Z" + c(p.zAp));
-      blk.push("G0 Z" + c(p.zExt));
+      blk.push("G0 Z" + c(q.zExt));
       L.splice(t7, 0, ...blk);
       const tl = L.findIndex(l => /^;T8D8 \(BEDAME\)|^;T\d+D\d+ \(BEDAME\)/.test(l));
       if (tl > 0) L.splice(tl + 1, 0, ";T3D3 (FACE E RAIO NA FACE)");

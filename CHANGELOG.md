@@ -6,6 +6,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.200.0 — Teflon: faca T5D5 só até 2 mm de secção (PSA 108 até 3) (08/12/2026)
+- Usuário: "problemas nos cortes de peças em Teflon entre 2 e 3 mm de secção — até 2 mm pode manter a faca T5D5, acima de 2 mm bedame T8D8; se o perfil for PSA 108, até 3 mm T5D5".
+- PTFE (puro, +BR, +GR, +FV, +CB, T46, MOL) e PEKK: corte com a faca T5D5 F0.22 só com secção de 1 a 2 mm; acima de 2 mm volta ao bedame T8D8 (antes a faca ia até 3 mm em todos os perfis).
+- PSA 108 (e PSA 108 sem perda, c/ corte e ciclo sem chanfro) continua com a faca até 3 mm. PU, NBR e os outros materiais não mudam.
+
 ## 5.199.4 — PSH 138: texto do conjunto montado abaixo da peça (08/12/2026)
 - Usuário: "sim, no PSH 138" (mesmo ajuste da 5.199.3). PSH 138: "CONJUNTO MONTADO", haste e "este desenho" começam 20 abaixo do ponto mais baixo dos dois anéis (o anel de teflon desce abaixo do Ø da haste). Programas não mudam.
 

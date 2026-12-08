@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.199.4</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.200.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -3109,7 +3109,10 @@ function generateCore(fromInput){
   } else if (p.bedD16){ p.bed = p.bedOrig; delete p.bedD16; }
   // v5.92.0 (usuário 20-21/11/2026): PTFE (puro, +BR, +GR, +FV) com secção de 1 a 3 mm corta com a FACA T5D5 F0.22, não com o
   // bedame T8D8 (as linhas do corte trocam a ferramenta e o avanço; o resto do programa não muda)
-  const tefFaca = !d16 && !variasSemFaca(type, p) && (isTeflon(p) || ["PTFE", "PTFEBR", "PTFEGR", "PTFEFV", "PTFECB", "PTFET46", "PTFEMOL", "PEKK"].includes(p.matA)) && secCorte >= 1 - 1e-9 && secCorte <= 3 + 1e-9
+  // 5.200.0 (usuário 08/12/2026: "problemas nos cortes de Teflon entre 2 e 3 mm de secção"): faca só até 2 mm; acima, bedame T8D8.
+  // PSA 108 (e as variantes PSA 108 sem perda / c/ corte / ciclo sem chanfro) continua com a faca até 3 mm
+  const tefFacaMax = ["psa108", "psa108f", "psa108c", "semch"].includes(type) ? 3 : 2;
+  const tefFaca = !d16 && !variasSemFaca(type, p) && (isTeflon(p) || ["PTFE", "PTFEBR", "PTFEGR", "PTFEFV", "PTFECB", "PTFET46", "PTFEMOL", "PEKK"].includes(p.matA)) && secCorte >= 1 - 1e-9 && secCorte <= tefFacaMax + 1e-9
     && lines.some(l => /^\s*T8D8\b/.test(String(l)));
   if (tefFaca){
     let cut = false;

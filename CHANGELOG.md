@@ -5,10 +5,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.224.1 — T6D76: G92 sobe 3,2 (08/12/2026)
+- Usuário: "G92 sobe para 3,2". Corte com a T6D76 (secção > 22, menos PU e NBR): G92 + 3,2 (era + 2,2). O resto da 5.224.0 igual.
+
 ## 5.224.0 — secção acima de 22 mm corta com a T6D76 (menos PU e NBR) (08/12/2026)
 - Usuário: "peças com secção acima de 22 mm colocar para cortar com a D76, menos PU e NBR".
 - Todos os perfis: secção > 22 → a lâmina T6D76 (3,2 mm) no lugar do bedame T8D8 / T6D16 (Celeron também). PU, NBR e Viton (padrão do NBR) continuam como estavam (faca T5D5).
-- Mesma conta do bedame 2: 3,2 entre as peças (campo do bedame travado em 3,2) e G92 + 2,2 (3,2 − 1 da T8D8). Aviso na faixa do gerador.
+- Mesma conta do bedame 2: 3,2 entre as peças (campo do bedame travado em 3,2) e G92 + 2,2 (3,2 − 1 da T8D8; na 5.224.1 virou + 3,2). Aviso na faixa do gerador.
 - Corte que já era com a faca T5D5 em outro material não mudou.
 
 

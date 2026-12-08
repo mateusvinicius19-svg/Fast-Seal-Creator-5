@@ -6,6 +6,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.201.0 — Desenho do 3D: corte fora de furos radiais (08/12/2026)
+- Usuário: "acabei de tentar fazer o desenho deste item e não deu certo" (BUCHA 27 x 32 x 39,75, 35823, com furo radial Ø6,5). O plano do corte caía em cima do furo e a secção saía um trapézio de 32,6 em vez do tubo de 39,75.
+- O corte do STL agora é feito em 12 ângulos e vale a secção que mais se repete (a da revolução; furos, rasgos e chatos ficam fora). Quando a do ângulo de antes já é a da maioria, sai igual.
+- STL do repositório: 10 de 11 iguais; o VEDADOR 400 x 430 x 21 (46504) ganhou o canto interno de trás (Ø399 no fim da peça) que faltava. O furo radial não é desenhado (o desenho do 3D é só a revolução). Programas não mudam.
+
 ## 5.200.0 — Teflon: faca T5D5 só até 2 mm de secção (PSA 108 até 3) (08/12/2026)
 - Usuário: "problemas nos cortes de peças em Teflon entre 2 e 3 mm de secção — até 2 mm pode manter a faca T5D5, acima de 2 mm bedame T8D8; se o perfil for PSA 108, até 3 mm T5D5".
 - PTFE (puro, +BR, +GR, +FV, +CB, T46, MOL) e PEKK: corte com a faca T5D5 F0.22 só com secção de 1 a 2 mm; acima de 2 mm volta ao bedame T8D8 (antes a faca ia até 3 mm em todos os perfis).

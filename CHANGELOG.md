@@ -6,6 +6,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.216.0 — Material PEKK virou PEEK (08/12/2026)
+- Usuário: "pode alterar o material, o certo é PEEK". Em todo o Simulador (lista de materiais, programa ";MATERIAL: PEEK",
+  desenho, gaxetas) o PEKK passa a se chamar PEEK; mesmas ferramentas (as do PTFE+BR).
+- Peças guardadas com PEKK (memória do perfil, reabrir, histórico) abrem como PEEK; texto "PEKK" digitado também vira PEEK.
+
 ## 5.215.1 — PSA 109: T7D7 sem passar pelo interno da bucha no NBR/Viton (08/12/2026)
 - Usuário: "ainda está descendo direto para o diâmetro interno da bucha e subindo" — a 5.214.0 só valia sem desbaste externo.
   Com desbaste externo (NBR, Viton, bucha maior que a peça) a T7D7 ainda ia em G0 até o Ø interno da bucha antes do desbaste e

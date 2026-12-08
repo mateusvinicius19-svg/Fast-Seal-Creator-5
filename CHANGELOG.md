@@ -6,6 +6,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.214.0 — PSA 109: T7D7 direto no externo e trocas em Z70 (08/12/2026)
+- Usuário: "está descendo em G0 até o interno e depois sobe para o externo" — com a face feita pela T3D3, a T7D7 ainda ia em
+  G0 até o Ø interno (resto do faceamento do PSA 108) e voltava ao externo. Agora vai direto ao início do perfil externo.
+- "Recuo de no mínimo 70 mm para troca": todas as trocas de ferramenta do PSA 109 em Z ≥ 70 (antes T3D3 e T8D8 em Z50).
+- Só o PSA 109; os outros perfis geram o mesmo programa.
+
 ## 5.213.0 — PSH 129: C, D e Descrição voltam ao padrão (08/12/2026)
 - Usuário: "O PSH 129 não está voltando as configurações … os campos C e D e a Descrição" — ficavam com o valor da peça
   anterior (ex.: C 1,8 · D 0,5 · VEDADOR).

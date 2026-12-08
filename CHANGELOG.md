@@ -6,6 +6,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.223.0 — PSA 108: trocas de ferramenta em Z70 (08/12/2026)
+- Usuário: "a PSA 108 também altera o Z para 70 mínimo" (como a PSG 101 da 5.221.0 e o PSA 109 da 5.214.0).
+- Antes: Z inicial e afastamento interno em Z50. Agora toda troca de ferramenta do PSA 108 é em Z ≥ 70 (valor maior digitado nos parâmetros continua valendo; o Z100 do 1º afastamento no PU fica).
+- Só o PSA 108: PSA 108 SEM PERDA, PSA 108 C/ CORTE, PSG 103/104 e PSA 110/111 geram o mesmo programa.
+
 ## 5.222.0 — Isométrica das peças com corte: fenda escura (08/12/2026)
 - Usuário: "a isométrica ainda não está legal" (print da guia com corte a 45°: a fenda saía como um risco fino).
 - A fenda era clara sobre a parede clara e, inclinada, quase sumia. Agora a boca da fenda sai **escura** na parede de fora e na

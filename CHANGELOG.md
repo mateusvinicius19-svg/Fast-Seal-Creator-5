@@ -6,6 +6,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.221.0 — PSG 101: trocas de ferramenta em Z70 (08/12/2026)
+- Usuário: "ajusta a PSG 101 para o recuo das ferramentas ser de no mínimo 70 mm" (confirmado: em Z, na troca, como o PSA 109 da 5.214.0).
+- Antes: T7D7 e T8D8 trocavam em Z50 (a T4D4 já era Z70). Agora toda troca da PSG 101 é em Z ≥ 70 (valor maior digitado nos parâmetros continua valendo).
+- Só a PSG 101; os outros perfis geram o mesmo programa.
+
 ## 5.220.1 — PSO 109: salvar sem "bucha especial" (08/12/2026)
 - Usuário mandou o print: ao salvar o PSO 109 a janela do número dizia "bucha especial: vai salvar como número 3.53x221.84".
 - O nome do PSO 109 termina em "secção x Ø int." (ex.: "PSO 109 3.53x221.84") e o salvar lia isso como medida de bucha digitada

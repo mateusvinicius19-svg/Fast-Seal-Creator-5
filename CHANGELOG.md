@@ -6,6 +6,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.199.3 — PSE 138: texto do conjunto montado abaixo da peça (08/12/2026)
+- Usuário: "quero abaixar a escrita, está na frente da peça" (alojamento 115 x 126 x 3,2). O anel de borracha desce abaixo do Ø do fundo do alojamento e o texto "CONJUNTO MONTADO" (com o alojamento e "este desenho") ficava em cima dele.
+- PSE 138: o texto começa 20 abaixo do ponto mais baixo dos dois anéis. Programas não mudam; PSH 138 e os outros desenhos iguais.
+
 ## 5.199.2 — PSE 138 (anel de Teflon): externo e interno param logo depois do bedame (08/12/2026)
 - Usuário: "ainda está maior" (depois da 5.199.1). O externo e o interno iam 1,65 além da peça (Z−8,85 numa peça de 7,2) com bedame de 1 mm: entravam ~0,6 na peça seguinte.
 - PSE 138 com bedame T8D8: os chanfros de trás seguem só 0,4 além do corte e o contorno termina ali (Z mais fundo = altura + 1,08; 75/90/7,5 → Z−8,283). O G92 volta à regra normal (15 + Z mais fundo + 0,15 → Z23,433 = 0,23 de face; era Z24,000 = 0,8). Borracha, PSH 138 e os outros perfis não mudam.

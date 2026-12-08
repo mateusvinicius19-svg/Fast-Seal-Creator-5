@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.199.2</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.199.3</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -8104,18 +8104,20 @@ function drawingSVGCore(p){ // PSE 120 (usuário 16/11/2026): UM desenho só par
     const d = p.dAl, D = p.DAl, Hh = p.hAl, S = (D - d) / 2, A = pse102rPiece(p) === "A";
     const bw = PT ? 150 : 300, bh = PT ? 150 : 150, bx = PT ? 560 : 420, by = PT ? 505 : 55;   // deitada: no alto, entre o Corte A-A e a vista frontal
     const r0 = d / 2 - 1, sc = Math.min(bw / Hh, bh / (S + 2)), yB = by + (bh + (S + 2) * sc) / 2, X = x => bx + x * sc, Y = r => yB - (r - r0) * sc;
+    let yLo = Y(d / 2);   // 5.199.3 (usuário 08/12/2026, PSE 138: "a escrita está na frente da peça"): o anel de borracha desce abaixo do Ø d — o texto vai abaixo da peça mais baixa
     for (const [k, fill] of [["U", "#e3cfc6"], ["A", "#cfcfcf"]]){
       const q = pse138Q(Object.assign({}, p, { peca: k, dint: d, dext: D, h: Hh, ringA: false })), L = pse138Opts(q).g.Ls, x0 = (Hh - L) / 2;
       const prof = ringProfile(pse138DrawP(q));
+      if (p.tipoGen === "pse138") for (const [, r] of prof) yLo = Math.max(yLo, Y(r));
       g += `<path d="${prof.map(([z, r], i) => `${i ? "L" : "M"}${X(x0 - z).toFixed(2)},${Y(r).toFixed(2)}`).join("")}Z" class="p" style="stroke-width:${(k === "A") === A ? 1.6 : 0.8};fill:${fill}"/>`;
     }
     g += `<rect x="${X(0).toFixed(2)}" y="${Y(D / 2).toFixed(2)}" width="${(Hh * sc).toFixed(2)}" height="${(S * sc).toFixed(2)}" fill="none" stroke="#777" stroke-width="0.8" stroke-dasharray="4 3"/>`;
     g += ext(X(0), Y(D / 2) - 3, X(0), Y(D / 2) - 16) + ext(X(Hh), Y(D / 2) - 3, X(Hh), Y(D / 2) - 16) + dimH(X(0), X(Hh), Y(D / 2) - 12, "H " + f2(Hh));
     { const mU = ringMatLabel({ matR: p.mat138U || "PTFEBR" }), mA = ringMatLabel({ matR: p.mat138A || "NBR" }), rod = p.tipoGen === "psh138";   // PSH 138: borracha por fora, teflon na haste
       g += `<text x="${X(Hh) + 6}" y="${Y(D / 2) + 10}" class="n">${rod ? mA : mU}</text><text x="${X(Hh) + 6}" y="${Y(d / 2) - 4}" class="n">${rod ? mU : mA}</text>`; }
-    g += `<text x="${X(Hh / 2)}" y="${Y(d / 2) + 20}" class="vt" text-anchor="middle" style="font-size:12px">CONJUNTO MONTADO</text>` +
-         `<text x="${X(Hh / 2)}" y="${Y(d / 2) + 33}" class="n" text-anchor="middle">${p.tipoGen === "psh138" ? "haste" : "alojamento"} Ø${f2(d)} x Ø${f2(D)} x ${f2(Hh)}</text>` +
-         `<text x="${X(Hh / 2)}" y="${Y(d / 2) + 45}" class="n" text-anchor="middle">este desenho: ${A ? "anel de borracha (A)" : "anel de teflon"}</text>`;
+    g += `<text x="${X(Hh / 2)}" y="${yLo + 20}" class="vt" text-anchor="middle" style="font-size:12px">CONJUNTO MONTADO</text>` +
+         `<text x="${X(Hh / 2)}" y="${yLo + 33}" class="n" text-anchor="middle">${p.tipoGen === "psh138" ? "haste" : "alojamento"} Ø${f2(d)} x Ø${f2(D)} x ${f2(Hh)}</text>` +
+         `<text x="${X(Hh / 2)}" y="${yLo + 45}" class="n" text-anchor="middle">este desenho: ${A ? "anel de borracha (A)" : "anel de teflon"}</text>`;
   }
   if (p.tipoGen === "psh110t"){   // PSH 110 30° (usuário 14/11/2026): conjunto montado — base virada + n intermediárias + tampa, flanco com flanco
     const G = psh110tGeom(p), n = G.n, Lp = G.L, st = Lp - G.ovM, xB = n * st + Lp - G.ovF;   // a tampa recebe a última intermediária (entalhe da tampa)

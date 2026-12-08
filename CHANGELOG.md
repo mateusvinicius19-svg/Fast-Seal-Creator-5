@@ -6,6 +6,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.203.0 — PSG 104: rosca no interno, só no desenho (08/12/2026)
+- Usuário: "tenho dois itens para fazer no perfil PSG 104 mas eles têm rosca no interno" / "quero só fazer o desenho, o programa já temos".
+- Campo novo só no PSG 104: "Rosca no interno, só no desenho (ex.: M30 x 1,5 · vazio = sem rosca)". Vazio = desenho igual ao de antes.
+- Com rosca: Ø maior da rosca em traço fino no CORTE A-A e no DETALHE B, 3/4 de círculo fino na VISTA FRONTAL, chamada "Rosca M30 x 1,5"
+  e na nota "Rosca interna … (Ø int. = furo da rosca)". Ø maior tirado do "M30"; sem "M", Ø int. + 1,08 × passo.
+- O programa não muda (testar-perfis: 49 perfis geraram, nenhum programa mudou).
+
 ## 5.202.0 — Desenho do 3D: furo radial (08/12/2026)
 - Usuário: "mas eu preciso do furo de 6,5" (BUCHA 27 x 32 x 39,75, 35823, furo Ø6,5 passante a 6,5 da face).
 - O STL agora é lido também nos furos radiais (vértices que não dão a volta na peça, com largura no eixo igual à largura em volta): Ø, posição e quantos.

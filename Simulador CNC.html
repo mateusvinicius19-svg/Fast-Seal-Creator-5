@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.222.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.223.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -3858,7 +3858,12 @@ function arrPuTools(L, p, semFaca){
 }
 for (const k of ["psa108", "semch"]){
   const b = GEN[k].build;
-  GEN[k].build = function(p){ const L = b.call(this, p); if (k === "psa108" && p.soPSA108 === false) return L;
+  GEN[k].build = function(p){
+    // 5.223.0 (usuário 08/12/2026: "a PSA 108 também altera o Z para 70 mínimo"): trocas de ferramenta do PSA 108 em Z ≥ 70, como a
+    // PSG 101 (5.221.0) e o PSA 109. Só o PSA 108 chamado direto (zCont ainda vazio): PSA 108 SEM PERDA, C/ CORTE, PSG, PSA 109/110/111
+    // usam este build com zCont, soPSA108: false ou semPerda108 e continuam iguais
+    if (k === "psa108" && p.zCont == null && p.soPSA108 !== false && !p.semPerda108){ const zT = v => Math.max(70, Number(v) || 0); p.z0 = zT(p.z0); p.zExt = zT(p.zExt); p.zInt = zT(p.zInt); }
+    const L = b.call(this, p); if (k === "psa108" && p.soPSA108 === false) return L;
     // 5.148.0 (usuário 03/12/2026): PSA 108 com as ferramentas de PU — 1º afastamento depois do N10 em Z100 (como o SEM CHANFRO, 5.147.0)
     if (k === "psa108" && !p.semPerda108 && (p.matA || "PU") === "PU"){ const i = L.findIndex(s => String(s).trim() === "N10"); if (i >= 0 && /^G0 Z[\d.]+$/.test(String(L[i + 1]).trim())) L[i + 1] = "G0 Z100"; }
     return arrPuTools(L, p, k === "psa108" && psa108Varias(p)); };

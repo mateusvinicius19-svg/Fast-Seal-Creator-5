@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.215.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.215.1</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -4336,6 +4336,17 @@ GEN.psa109 = {
       if (/^X-?[\d.]+$/.test(L[t7 + 3]) && /^G0 X-?[\d.]+ ;\(FACE JA FEITA/.test(L[t7 + 4]) && /^X-?[\d.]+$/.test(L[t7 + 5])){
         const dx = Number(L[t7 + 3].slice(1)) + Number(/X(-?[\d.]+)/.exec(L[t7 + 4])[1]) + Number(L[t7 + 5].slice(1));
         L.splice(t7 + 3, 3, "X" + c(dx) + " ;(DIRETO NO EXTERNO - FACE JA FEITA PELA T3D3)");
+      } else if (L[t7 + 2] === "G91" && /^X-?[\d.]+$/.test(L[t7 + 3]) && /^G0 X-?[\d.]+ ;\(FACE JA FEITA/.test(L[t7 + 4]) && L[t7 + 5] === "G90"){
+        // 5.215.1 (usuário 08/12/2026: "ainda está descendo direto para o diâmetro interno da bucha e subindo" — NBR/Viton e
+        // outros com desbaste externo): sem o resto do faceamento, a T7D7 vai do Ø externo direto para o desbaste
+        L.splice(t7 + 2, 4);
+      }
+      {  // depois do desbaste externo voltava em G0 ao Ø interno da bucha e subia em G91 até o perfil: vai direto ao perfil
+        const e1 = L.findIndex(l => /^;\(INICIO PERFIL PE.A 1\)/.test(l));
+        if (e1 > 4 && /^G0 X-?[\d.]+$/.test(L[e1 - 4]) && L[e1 - 3] === "G91" && /^X-?[\d.]+$/.test(L[e1 - 2]) && /^G1 Z-/.test(L[e1 - 1])){
+          const x = Number(L[e1 - 4].slice(4)) + Number(L[e1 - 2].slice(1));
+          L.splice(e1 - 4, 3, "G0 X" + c(x) + " ;(DIRETO NO EXTERNO)", "G91");
+        }
       }
       const e1b = L.findIndex(l => /^;\(INICIO PERFIL PE.A 1\)/.test(l));
       if (e1b > 0 && /^G1 Z-[\d.]+$/.test(L[e1b - 1])) L[e1b - 1] += " F" + gF(p.fExt);   // avanço (antes vinha do faceamento)

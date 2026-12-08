@@ -6,6 +6,16 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 
+## 5.208.0 — 3D da peça para o Inventor (STEP) (08/12/2026)
+- Usuário: itens para o convencional precisam de cotas diferentes (ângulos e paralelos importantes) — "me manda o 3D e eu faço
+  no Inventor as cotas que faltarem".
+- Janela do desenho: botão **📦 3D p/ Inventor (STEP)** salva `<peça>.stp` com a peça como SÓLIDO (meia secção do perfil girada
+  360°): reta em Z = cilindro, face = plano, chanfro = cone — arestas exatas, o Inventor cota Ø, alturas e ângulos direto.
+  Z0 = face da frente. Furos radiais e rosca (só desenho) não entram; arcos do perfil vêm em trechos retos (cones curtos).
+- Conferido no Inventor 2027: os 48 perfis com secção abrem como 1 sólido, volume igual à conta (Pappus) em todos. Perfil sem
+  secção própria (Ciclo várias peças) avisa em vez de gerar.
+- Programas e desenhos não mudam.
+
 ## 5.207.0 — PSG 104: rosca na vista isométrica (08/12/2026)
 - Usuário: "na vista isométrica não saiu a rosca".
 - A VISTA ISOMÉTRICA do PSG 104 com rosca usa o perfil com os filetes no furo (dente em V a cada passo, entre os chanfros do

@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.232.0 — PSA 108: saída do externo afastada da peça (09/12/2026)
+- Usuário (PSA 108 220x270x3, bedame 3,2): "o externo no recuo da saída está passando muito perto da peça".
+- O externo, depois do chanfro de trás, subia só o recuo (4 no Ø) acima do fim do chanfro (Ø ext − chanfro); com bedame grosso o chanfro em X fica grande e o G0 Z de volta passava a ~0,1 mm da peça (X270.25 na peça Ø270). Agora sobe até Ø ext + recuo (X274) antes de voltar.
+- Só o PSA 108 (C/ CORTE, SEM PERDA, PSG, PSA 109/110/111 continuam iguais).
+
 ## 5.231.1 — Trenó do Natal não passa mais em cima do Abrir arquivo (09/12/2026)
 - Usuário: "desce o trenó para parar de passar em cima do Abrir arquivo".
 - Com a linha de abas (5.231.0), o Papai Noel de trenó cruza a tela na altura das abas, abaixo dos botões do topo (Início, Novidades, Entrar, Abrir arquivo). Programas gerados: nenhum perfil muda.

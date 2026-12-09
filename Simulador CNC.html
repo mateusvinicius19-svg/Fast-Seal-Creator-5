@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.225.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.226.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -353,7 +353,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
   <button class="btn" id="btnNovid" title="Novidades: o que mudou no Simulador (folha para imprimir / PDF para os operadores)" style="position:relative">&#x1F4F0; Novidades<span id="novDot" style="display:none;position:absolute;top:3px;right:4px;width:8px;height:8px;border-radius:50%;background:#e0321f"></span></button>   <!-- 5.217.0 -->
   <button class="btn" id="btnTheme" title="Tema claro / escuro">&#x1F319;</button>
   <button class="btn" id="btnNatal" title="Tema de Natal (liga/desliga)">&#x1F384;</button>
-  <button class="btn" id="argusCfg" title="Conexão com o banco do ARGUS: com ela, salvar/imprimir o desenho grava o Anexo e o programa no item na hora">&#x1F50C; ARGUS</button>   <!-- 5.175.1: no topo (na janela do desenho o usuário não achou) -->
+  <button class="btn soAdm" id="argusCfg" title="Conexão com o banco do ARGUS: com ela, salvar/imprimir o desenho grava o Anexo e o programa no item na hora">&#x1F50C; ARGUS</button>   <!-- 5.175.1: no topo (na janela do desenho o usuário não achou) -->
   <button class="btn" id="argusDesf" style="display:none" title="Volta o item do ARGUS para como estava antes desta gravação (Cód. interno digitado errado)">&#x21A9; Desfazer ARGUS</button>
   <button class="btn" id="btnUser" title="Usuário (vai no DESENHADO do carimbo) · trocar senha · cadastrar usuários">&#x1F464; Entrar</button>
   <label class="btn primary" title="Abrir arquivo do programa">
@@ -388,7 +388,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
       </div>
       <div class="fields" id="genMain"></div>
       <details class="params"><summary>Parâmetros fixos (aba Medidas)</summary><div class="fields" id="genParams"></div></details>
-      <details class="params" id="buchaBox" style="display:none"><summary id="buchaSum">Buchas (tabela + adicionadas)</summary><div class="buchas" id="buchaList"></div><div class="fields"><label>Ø interno da bucha<input id="bNewI" type="text" inputmode="decimal"></label><label>Ø externo da bucha<input id="bNewO" type="text" inputmode="decimal"></label></div><button class="btn" id="bAdd" type="button">+ Adicionar bucha</button> <span class="note">Vermelha: a escolhida (a mais leve que serve, com 1 mm de folga). T = tarugo. Amarelas: adicionadas. ✕ remove. Mudanças ficam salvas neste computador.</span></details>
+      <details class="params" id="buchaBox" style="display:none"><summary id="buchaSum">Buchas (tabela + adicionadas)</summary><div class="buchas" id="buchaList"></div><div class="fields soAdm"><label>Ø interno da bucha<input id="bNewI" type="text" inputmode="decimal"></label><label>Ø externo da bucha<input id="bNewO" type="text" inputmode="decimal"></label></div><button class="btn soAdm" id="bAdd" type="button">+ Adicionar bucha</button> <span class="note">Vermelha: a escolhida (a mais leve que serve, com 1 mm de folga). T = tarugo. Amarelas: adicionadas. ✕ remove. Mudanças ficam salvas neste computador.</span></details>
       <div class="genbar">
         <button class="btn primary" id="btnCopy" style="display:none">&#x29C9; Copiar</button>
         <button class="btn" id="btnSave" title="Salva o Fagor (.PIT) no Programas_CNC e a versão convertida (.txt) no MCS 500">&#x1F4BE; Salvar Fagor + MCS 500</button><button class="btn" id="btnPrint110" style="display:none" title="PSH 110: imprime os 3 desenhos do conjunto (intermediária, base A e tampa B) com as medidas da tela">&#x1F5A8; Imprimir os 3</button><button class="btn" id="btnSaveDes" style="display:none" title="Grava SÓ o desenho (PDF) na pasta DESENHOS para um programa que já existe — não mexe no .PIT nem no MCS 500">&#x1F4D0; Salvar só o desenho</button><button class="btn" id="btnPreview" style="display:none" title="Ver o desenho desta peça antes de salvar (não salva nada e não pede o código)">&#x1F441; Ver desenho</button><button class="btn" id="btnCopyMcs" style="display:none" title="Copia a versão convertida para o MCS 500">&#x29C9; Copiar MCS</button><button class="btn" id="btnDirRoot" style="display:none" title="Pasta única W:\Parts\PartsSeals\PROJETOS (tem Programas_CNC, MCS 500 e DESENHOS): escolha uma vez; nos outros dias é só clicar e Permitir">&#x1F513; PROJETOS</button><button class="btn" id="btnDirProg" style="display:none" title="Escolher a pasta W:\Parts\PartsSeals\PROJETOS\Programas_CNC">&#x1F4C1; Programas_CNC</button><button class="btn" id="btnDirMcs" style="display:none" title="Escolher a pasta W:\Parts\PartsSeals\PROJETOS\Programas_CNC\MCS 500">&#x1F4C1; MCS 500</button><button class="btn" id="btnAlt" title="Abrir um programa do Programas_CNC pelo número e refazer com outra bucha (salva como NNNNNN BIxBO — o original não muda)">&#x270F;&#xFE0F; Alterar programa</button><button class="btn" id="btnVer" title="Digitar o número e ver o programa e as variantes (NNNNNN BIxBO...)">&#x1F50E; Ver programa</button><button class="btn" id="btnPast" title="Estoque de pastilhas: entrada, baixa e histórico">&#x1F9F0; Pastilhas</button><button class="btn" id="btnHist" title="Programas salvos pelo Simulador (Programas_CNC\Historico Simulador CNC.csv)">&#x1F4CB; Histórico</button><button class="btn" id="btnDirDes" title="Escolher a pasta W:\Parts\PartsSeals\PROJETOS\DESENHOS">&#x1F4C1; DESENHOS</button>
@@ -5315,7 +5315,7 @@ $("btnPlay") && $("btnPlay").addEventListener("click", () => { state.stepDone.si
 setTimeout(stepsRender, 0);
    // depois de todos os perfis (GEN) estarem carregados
 // quem entra (login) muda a saudação
-{ const _us = userSet; userSet = function(n){ _us(n); const h = $("home"); if (h && h.style.display !== "none") homeShow(); }; }
+{ const _us = userSet; userSet = function(n, t){ _us(n, t); const h = $("home"); if (h && h.style.display !== "none") homeShow(); }; }
 
 // Enter passa para o próximo campo (como o Tab) no formulário e nos dados do desenho
 document.addEventListener("keydown", e => {
@@ -5626,6 +5626,7 @@ async function argusDireto(rec){
   return { gravado, msg: ` · ✔ ARGUS: item ${rec.item} — Anexo ${r.anexo}${prog ? " +" + prog : ""} gravados` };
 }
 async function argusAbrir(){
+  if (soAdm("mudar a conexão com o ARGUS")) return;   // 5.226.0
   const msg = $("argusMsg"); msg.textContent = ""; $("argusModal").classList.add("show");
   if (!SRV){ msg.textContent = "Abra o Simulador pelo atalho (servidor em localhost:8765) para conectar ao ARGUS."; return; }
   try { const e = await argusPost("estado");
@@ -6637,7 +6638,7 @@ function openFerr(sel, aba){
   m.innerHTML = `<div style="position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid #d5d9de;box-shadow:0 2px 8px rgba(0,0,0,.06);padding:10px 16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
       <b style="font:700 19px Segoe UI,Arial;margin-right:6px">🧰 Ferramentas</b>
       <button class="btn ferrTab" type="button" data-a="torre">Torre CNC (corretores D)</button><button class="btn ferrTab" type="button" data-a="itens">Suportes, pastilhas e lâminas</button>
-      <span style="flex:1"></span><button class="btn" type="button" id="ferrNova">&#x2795; Cadastrar</button><button class="btn" type="button" id="ferrClose">&#x2190; Voltar ao Simulador</button></div>
+      <span style="flex:1"></span><button class="btn soAdm" type="button" id="ferrNova">&#x2795; Cadastrar</button><button class="btn" type="button" id="ferrClose">&#x2190; Voltar ao Simulador</button></div>
     <div style="max-width:1000px;margin:0 auto;padding:12px 16px 40px">
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><input id="ferrQ" placeholder="buscar: T4D4, interno, PTFE, VCGT, bedame…" style="flex:1;min-width:200px;padding:7px 9px;border:1px solid #ccd;border-radius:6px;font:14px Segoe UI,Arial"><select id="ferrT" class="orient"></select></div>
       <div id="ferrMsg" style="font:12.5px Segoe UI,Arial;color:#555;margin:-4px 0 8px"></div>
@@ -6654,8 +6655,8 @@ function openFerr(sel, aba){
   $("ferrQ").oninput = filt; $("ferrT").onchange = filt;
   let fsel = null;
   const setImg = (code, url) => m.querySelectorAll(`.ferrFoto[data-c="${code}"]`).forEach(el => el.innerHTML = `<img src="${url}" style="max-width:100%;max-height:100%">`);
-  const mark = c => { fsel = c; m.querySelectorAll(".ferrFoto").forEach(el => el.style.borderColor = el.dataset.c === c ? "#b2221f" : "transparent"); msg(`${c}: cole a foto agora (Ctrl+V) ou clique em 📷 Foto para escolher o arquivo.`); };
-  const saveFoto = async (c, blob) => { msg(`Salvando a foto da ${c}…`);
+  const mark = c => { if (state.userTipo === "prog") return; fsel = c; m.querySelectorAll(".ferrFoto").forEach(el => el.style.borderColor = el.dataset.c === c ? "#b2221f" : "transparent"); msg(`${c}: cole a foto agora (Ctrl+V) ou clique em 📷 Foto para escolher o arquivo.`); };
+  const saveFoto = async (c, blob) => { if (soAdm("trocar a foto das ferramentas")) return; msg(`Salvando a foto da ${c}…`);
     try { const onde = await ferrFotoSave(c, blob); setImg(c, FERR_URL[c]); ferrRaster(c, FERR_URL[c]).then(() => { const ff = ferrInfo(c); if (ff && ff.alt) FERR_PNG[ff.alt] = FERR_PNG[c]; });
       msg(onde === "W" ? `✔ Foto da ${c} salva em PROJETOS\\${FERR_DIR} — aparece em todos os computadores.` : `✔ Foto da ${c} guardada só neste computador (sem acesso à pasta PROJETOS — abra pelo Abrir Simulador para salvar no W:).`); }
     catch(e){ msg("Não salvei a foto: " + e.message); } };
@@ -6670,6 +6671,7 @@ function openFerr(sel, aba){
   };
   document.addEventListener("paste", onPaste);
   const form = (key) => {   // key = código/id para editar; null = cadastrar
+    if (soAdm("cadastrar ou editar ferramentas")) return;   // 5.226.0
     const torre = FERR_TAB === "torre", campos = torre ? TORRE_CAMPOS : ITEM_CAMPOS, tipos = torre ? FERR_TIPOS : ITENS_TIPOS;
     const rec = key == null ? null : torre ? FERR.find(f => f.c === key) : ITENS.find(i => i.id === key);
     const isBase = rec && (torre ? FERR_BASE.some(b => b.c === key) : ITENS_BASE.some(b => b.id === key));
@@ -9939,6 +9941,7 @@ function renderBuchas(){
     + (buchasAll().hide.size ? ` <a href="#" data-restore="1" style="font-size:12px">restaurar removidas (${buchasAll().hide.size})</a>` : "");
 }
 $("bAdd").onclick = () => {
+  if (soAdm("adicionar buchas")) return;   // 5.226.0
   const a = parseFloat(String($("bNewI").value).replace(",", ".")), b = parseFloat(String($("bNewO").value).replace(",", "."));
   if (!(a >= 0 && b > a)) { alert("Informe o Ø interno e o Ø externo da bucha (externo maior que o interno)."); return; }
   const { extra } = buchasAll(); extra.push([a, b]);
@@ -9946,8 +9949,9 @@ $("bAdd").onclick = () => {
   $("bNewI").value = $("bNewO").value = ""; generate();
 };
 $("buchaList").onclick = e => {
-  const ds = e.target.dataset || {}; if (ds.restore){ e.preventDefault(); try { localStorage.removeItem("ps_buchas_hide"); } catch(_){} generate(); return; }
+  const ds = e.target.dataset || {}; if (ds.restore){ e.preventDefault(); if (soAdm("restaurar buchas")) return; try { localStorage.removeItem("ps_buchas_hide"); } catch(_){} generate(); return; }
   const k = ds.rm; if (!k) return; e.preventDefault();
+  if (soAdm("remover buchas")) return;   // 5.226.0
   const { extra, hide } = buchasAll();
   try { if (extra.some(([a, b]) => a + "/" + b === k)) localStorage.setItem("ps_buchas_extra", JSON.stringify(extra.filter(([a, b]) => a + "/" + b !== k))); else { hide.add(k); localStorage.setItem("ps_buchas_hide", JSON.stringify([...hide])); } } catch(_){}
   generate();
@@ -10078,6 +10082,7 @@ async function usersRead(){
   return { users: [], onW: false };
 }
 async function usersWrite(users){
+  users.forEach(u => { const t = userTipo(u); u.tipo = t; u.admin = t === "adm"; });   // 5.226.0: tipo + admin (versões antigas)
   const j = { users, alterado: new Date().toISOString() }, txt = JSON.stringify(j, null, 2);
   try { localStorage.setItem("ps_users", txt); } catch(e){}
   const d = await usersDir(); if (!d) return false;
@@ -10090,9 +10095,33 @@ async function pwHash(salt, pw){
 }
 function newSalt(){ const a = new Uint8Array(12); (window.crypto || {}).getRandomValues ? crypto.getRandomValues(a) : a.forEach((_, i) => a[i] = Math.random() * 256); return [...a].map(b => b.toString(16).padStart(2, "0")).join(""); }
 const nomeUser = s => String(s || "").trim().toUpperCase().replace(/\s+/g, " ");
-function userSet(name){
+// ---- 5.226.0 (usuário 09/12/2026): TIPOS DE USUÁRIO — "o meu onde pode fazer tudo, e criar alguns para criar programas e fazer alterações" ----
+// adm = Administrador (tudo); prog = Programador (cria, altera e salva programas, desenhos e ARGUS; baixa/entrada de pastilhas).
+// Só o adm: cadastrar usuários, conexão do ARGUS, buchas adicionadas/removidas, cadastro de ferramentas (e fotos), pastilha nova/editar.
+// Compatível: usuário sem "tipo" no usuarios.json = adm se tinha admin:true (ou é o MATEUS C.), senão Programador. O campo admin
+// continua gravado junto (versões antigas do Simulador leem só ele).
+const TIPOS = { adm: "Administrador", prog: "Programador" };
+const TIPO_TXT = { adm: "Faz tudo: programas, desenhos e os cadastros (usuários, ferramentas, buchas, ARGUS, pastilhas).",
+  prog: "Cria, altera e salva programas e desenhos (e o ARGUS); dá baixa/entrada nas pastilhas. Não mexe nos cadastros." };
+const userTipo = u => !u ? "" : TIPOS[u.tipo] ? u.tipo : (u.admin || u.nome === "MATEUS C.") ? "adm" : "prog";
+function soAdm(oque){   // true = bloqueado (avisa). Sem login (rotina/testes automáticos) não bloqueia.
+  if (state.userTipo !== "prog") return false;
+  alert("Só o administrador pode " + oque + ".\n" + state.user + " é Programador: peça ao administrador.");
+  return true;
+}
+{ const st = document.createElement("style");
+  st.textContent = "body.tp-prog .soAdm,body.tp-prog #buchaList a[data-rm],body.tp-prog #buchaList a[data-restore],body.tp-prog .ferrEd,body.tp-prog .ferrPick,body.tp-prog #pastOut button[data-a=editar]{display:none!important}";
+  document.head.appendChild(st); }
+function tipoSet(tipo){
+  state.userTipo = tipo || "";
+  try { if (tipo) sessionStorage.setItem("ps_userTipo", tipo); else sessionStorage.removeItem("ps_userTipo"); } catch(e){}
+  document.body.classList.toggle("tp-prog", tipo === "prog");
+  const b = $("btnUser"); if (b) b.title = state.user ? `${state.user} · ${TIPOS[tipo] || ""} · trocar senha${tipo === "adm" ? " · cadastrar usuários" : ""}` : "Entrar com o seu usuário";
+}
+function userSet(name, tipo){
   state.user = name || "";
   try { if (name) sessionStorage.setItem("ps_user", name); else sessionStorage.removeItem("ps_user"); } catch(e){}
+  tipoSet(name ? tipo : "");
   const d = document.querySelector("#dwgFields [data-d=des]"); if (d && name){ d.value = name; const pv = document.querySelector("#pvSide [data-dd=des]"); if (pv) pv.value = name; try { saveForm(); } catch(e){} try { rerenderDrawing(); } catch(e){} }
   const b = $("btnUser"); if (b) b.textContent = name ? "👤 " + name : "👤 Entrar";
 }
@@ -10133,7 +10162,7 @@ async function pastOpen(){
     <div style="background:#fff;border-radius:12px;max-width:1000px;width:100%;padding:16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.35);color:#222;font:13px Segoe UI,Arial;display:grid;gap:10px">
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="font:700 16px Segoe UI,Arial;flex:1">🧰 Pastilhas — estoque e baixa</b>
       <input id="pastBusca" placeholder="buscar código, descrição, ferramenta…" autocomplete="off" style="padding:6px 9px;border:1px solid #ccd;border-radius:6px;min-width:220px">
-      <button class="btn" id="pastNovo" type="button">＋ Nova pastilha</button><button class="btn" id="pastHist" type="button">Histórico</button><button class="btn" id="pastCsv" type="button">Exportar (Excel)</button><button class="btn" id="pastFechar" type="button">Fechar</button></div>
+      <button class="btn soAdm" id="pastNovo" type="button">＋ Nova pastilha</button><button class="btn" id="pastHist" type="button">Histórico</button><button class="btn" id="pastCsv" type="button">Exportar (Excel)</button><button class="btn" id="pastFechar" type="button">Fechar</button></div>
     <div id="pastAviso"></div><div id="pastForm"></div><div id="pastOut" style="max-height:62vh;overflow:auto"></div></div>`;
   document.body.appendChild(m);
   m.onclick = e => { if (e.target === m) m.remove(); };
@@ -10167,6 +10196,7 @@ async function pastOpen(){
   async function run(op, ok){ try { ({ db, onW } = await pastApply(op)); form.innerHTML = ""; render(); const t = ok(db); msg(t[0], t[1]); } catch(e){ msg(e.message); } }
   const mov = (d, it, tipo, qtd, extra = {}) => d.movs.push(Object.assign({ t: new Date().toISOString(), user: state.user || "", id: it.id, cod: it.cod, tipo, qtd }, extra));
   function formItem(i){
+    if (soAdm("cadastrar ou editar pastilhas")) return;   // 5.226.0
     const it = i == null ? { cod: "", desc: "", ferr: "", local: "", saldo: 0, min: 0 } : db.itens[i];
     form.innerHTML = grid(`<b style="grid-column:1/-1">${i == null ? "Nova pastilha" : "Editar " + esc(it.cod)}</b>` + inp("pfCod", "Código (ex.: VCGT 160404)", it.cod) + inp("pfDesc", "Descrição / classe", it.desc) +
       inp("pfFerr", "Ferramentas que usam (ex.: T2D2, T7D7)", it.ferr) + inp("pfLocal", "Local (gaveta, armário)", it.local) +
@@ -10298,8 +10328,8 @@ async function loginShow(){
       if (pw.length < 4) return $("loginMsg").textContent = "Senha com pelo menos 4 caracteres.";
       if (pw !== $("lgPw2").value) return $("loginMsg").textContent = "As duas senhas não são iguais.";
       const salt = newSalt();
-      try { await usersWrite([{ nome: name, sal: salt, hash: await pwHash(salt, pw), admin: true }]); } catch(e){ return $("loginMsg").textContent = "Não consegui gravar: " + e.message; }
-      ov.remove(); userSet(name);
+      try { await usersWrite([{ nome: name, sal: salt, hash: await pwHash(salt, pw), tipo: "adm", admin: true }]); } catch(e){ return $("loginMsg").textContent = "Não consegui gravar: " + e.message; }
+      ov.remove(); userSet(name, "adm");
     };
     return;
   }
@@ -10313,40 +10343,90 @@ async function loginShow(){
     const name = $("lgName").value, u = U.users.find(x => x.nome === name), pw = $("lgPw").value;
     if (!u || (await pwHash(u.sal, pw)) !== u.hash){ $("loginMsg").textContent = "Senha errada."; $("lgPw").value = ""; $("lgPw").focus(); return; }
     try { localStorage.setItem("ps_lastUser", name); } catch(e){}
-    ov.remove(); userSet(name);
+    ov.remove(); userSet(name, userTipo(u));
   };
 }
 async function userMenu(){
   if (!state.user) return loginShow();
   let U; try { U = await usersRead(); } catch(e){ alert(e.message); return; }
-  const me = U.users.find(u => u.nome === state.user) || {}, adm = !!me.admin;
-  const ov = loginCard(`<div style="font:700 17px 'Segoe UI',Arial;text-align:center">👤 ${esc(state.user)}${adm ? " (administrador)" : ""}</div>
-    <button id="umPw" style="${BTN};background:#555">Trocar minha senha</button>
-    ${adm ? `<button id="umAdd" style="${BTN};background:#555">Cadastrar usuário</button><button id="umReset" style="${BTN};background:#555">Trocar senha / remover usuário</button>` : ""}
-    <button id="umOut" style="${BTN}">Sair (entrar com outro usuário)</button>
-    <button id="umClose" style="${BTN};background:#eee;color:#333">Fechar</button>`);
+  const me = U.users.find(u => u.nome === state.user), tp = me ? userTipo(me) : state.userTipo, adm = tp === "adm";
+  if (me && tp !== state.userTipo) tipoSet(tp);   // o administrador mudou o tipo em outro PC
+  const SB = "padding:4px 8px;border:1px solid #bbb;border-radius:6px;background:#f4f4f4;color:#222;font:13px 'Segoe UI',Arial;cursor:pointer";
+  const opts = t => Object.entries(TIPOS).map(([k, v]) => `<option value="${k}" ${k === t ? "selected" : ""}>${v}</option>`).join("");
+  const nAdm = () => U.users.filter(u => userTipo(u) === "adm").length;
   const ask = async (name, txt) => { const a = prompt(txt + (name ? " — " + name : "") + ":"); if (a === null) return null; if (a.length < 4){ alert("Senha com pelo menos 4 caracteres."); return null; } if (prompt("Repita a senha:") !== a){ alert("As duas senhas não são iguais."); return null; } return a; };
-  const save = async (users, ok) => { try { if (!(await usersWrite(users))) return alert("Sem acesso ao W:: nada foi gravado. Os usuários ficam no W: (iguais em todos os computadores); ligue o W: e tente de novo."); alert(ok); } catch(e){ alert("Não consegui gravar: " + e.message); } };
-  $("umClose").onclick = () => ov.remove();
-  $("umOut").onclick = () => { ov.remove(); userSet(""); loginShow(); };
-  $("umPw").onclick = async () => { const pw = await ask(state.user, "Senha nova"); if (pw === null) return; const u = U.users.find(x => x.nome === state.user); u.sal = newSalt(); u.hash = await pwHash(u.sal, pw); await save(U.users, "Senha trocada."); };
-  if (adm){
-    $("umAdd").onclick = async () => { const n = nomeUser(prompt("Nome do usuário (como vai no carimbo, ex.: JOÃO S.):") || ""); if (!n) return;
-      if (U.users.some(u => u.nome === n)) return alert(n + " já está cadastrado.");
-      const pw = await ask(n, "Senha"); if (pw === null) return; const salt = newSalt();
-      U.users.push({ nome: n, sal: salt, hash: await pwHash(salt, pw), admin: false }); await save(U.users, n + " cadastrado."); };
-    $("umReset").onclick = async () => { const lista = U.users.map((u, i) => `${i + 1} - ${u.nome}${u.admin ? " (adm)" : ""}`).join("\n");
-      const i = Number(prompt("Qual usuário? (número)\n" + lista)) - 1, u = U.users[i]; if (!u) return;
-      const op = prompt(`${u.nome}: digite 1 para trocar a senha ou 2 para remover`);
-      if (op === "1"){ const pw = await ask(u.nome, "Senha nova"); if (pw === null) return; u.sal = newSalt(); u.hash = await pwHash(u.sal, pw); await save(U.users, "Senha de " + u.nome + " trocada."); }
-      else if (op === "2"){ if (u.nome === state.user) return alert("Você não pode remover o seu próprio usuário."); if (!confirm("Remover " + u.nome + "?")) return; U.users.splice(i, 1); await save(U.users, u.nome + " removido."); } };
-  }
+  const save = async (users, ok) => { try { if (!(await usersWrite(users))){ alert("Sem acesso ao W:: nada foi gravado. Os usuários ficam no W: (iguais em todos os computadores); ligue o W: e tente de novo."); return false; } if (ok) alert(ok); return true; } catch(e){ alert("Não consegui gravar: " + e.message); return false; } };
+  const menu = () => {
+    const ov = loginCard(`<div style="font:700 17px 'Segoe UI',Arial;text-align:center">👤 ${esc(state.user)}</div>
+      <div style="text-align:center;margin-top:2px"><b style="color:#b2221f">${TIPOS[tp] || ""}</b></div>
+      <div style="color:#666;font-size:12px;text-align:center;margin-top:4px">${TIPO_TXT[tp] || ""}</div>
+      <button id="umPw" style="${BTN};background:#555">Trocar minha senha</button>
+      ${adm ? `<button id="umAdd" style="${BTN};background:#555">Cadastrar usuário</button><button id="umList" style="${BTN};background:#555">Usuários: tipo, senha, remover</button>` : ""}
+      <button id="umOut" style="${BTN}">Sair (entrar com outro usuário)</button>
+      <button id="umClose" style="${BTN};background:#eee;color:#333">Fechar</button>`);
+    $("umClose").onclick = () => ov.remove();
+    $("umOut").onclick = () => { ov.remove(); userSet(""); loginShow(); };
+    $("umPw").onclick = async () => { const pw = await ask(state.user, "Senha nova"); if (pw === null) return; const u = U.users.find(x => x.nome === state.user); if (!u) return alert("Seu usuário não está mais no cadastro."); u.sal = newSalt(); u.hash = await pwHash(u.sal, pw); await save(U.users, "Senha trocada."); };
+    if (adm){ $("umAdd").onclick = addForm; $("umList").onclick = listForm; }
+  };
+  const addForm = () => {
+    loginCard(`<div style="font:700 17px 'Segoe UI',Arial;text-align:center">Cadastrar usuário</div>
+      <label style="${LBL}">Nome (como vai no carimbo, ex.: JOÃO S.)<input id="caNome" autocomplete="off" style="${INP}"></label>
+      <label style="${LBL}">Tipo<select id="caTipo" style="${INP};background:#fff;color:#222">${opts("prog")}</select></label>
+      <div id="caTxt" style="color:#666;font-size:12px">${TIPO_TXT.prog}</div>
+      <label style="${LBL}">Senha<input id="caPw" data-pw type="text" autocomplete="off" spellcheck="false" style="${INP};-webkit-text-security:disc"></label>
+      <label style="${LBL}">Repetir a senha<input id="caPw2" data-pw type="text" autocomplete="off" spellcheck="false" style="${INP};-webkit-text-security:disc"></label>
+      <button data-main style="${BTN}">Cadastrar</button>
+      <button id="caVolta" style="${BTN};background:#eee;color:#333">Voltar</button>`);
+    setTimeout(() => $("caNome").focus(), 60);
+    $("caTipo").onchange = () => $("caTxt").textContent = TIPO_TXT[$("caTipo").value];
+    $("caVolta").onclick = menu;
+    $("loginOv").querySelector("button[data-main]").onclick = async () => {
+      const n = nomeUser($("caNome").value), pw = $("caPw").value, m = $("loginMsg");
+      if (!n) return m.textContent = "Escreva o nome.";
+      if (U.users.some(u => u.nome === n)) return m.textContent = n + " já está cadastrado.";
+      if (pw.length < 4) return m.textContent = "Senha com pelo menos 4 caracteres.";
+      if (pw !== $("caPw2").value) return m.textContent = "As duas senhas não são iguais.";
+      const salt = newSalt(), t = $("caTipo").value;
+      U.users.push({ nome: n, sal: salt, hash: await pwHash(salt, pw), tipo: t, admin: t === "adm" });
+      if (await save(U.users)){ alert(`${n} cadastrado (${TIPOS[t]}).`); menu(); } else U.users.pop();
+    };
+  };
+  const listForm = () => {
+    loginCard(`<div style="font:700 17px 'Segoe UI',Arial;text-align:center">Usuários</div>
+      <div style="max-height:50vh;overflow:auto;margin-top:8px">${U.users.map((u, i) => `<div style="display:flex;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid #eee">
+        <b style="flex:1;font-size:13px">${esc(u.nome)}</b><select data-t="${i}" style="${SB}">${opts(userTipo(u))}</select>
+        <button data-s="${i}" title="Trocar a senha" style="${SB}">🔑</button><button data-r="${i}" title="Remover" style="${SB}">🗑</button></div>`).join("")}</div>
+      <div style="color:#666;font-size:12px;margin-top:8px"><b>Administrador:</b> ${TIPO_TXT.adm}<br><b>Programador:</b> ${TIPO_TXT.prog}</div>
+      <button id="ulVolta" style="${BTN};background:#eee;color:#333">Voltar</button>`);
+    const ov = $("loginOv");
+    $("ulVolta").onclick = menu;
+    ov.querySelectorAll("select[data-t]").forEach(s => s.onchange = async () => {
+      const u = U.users[+s.dataset.t], antes = userTipo(u), t = s.value;
+      if (antes === "adm" && t !== "adm"){
+        if (u.nome === state.user){ alert("Você não pode tirar o administrador do seu próprio usuário (peça a outro administrador)."); s.value = antes; return; }
+        if (nAdm() <= 1){ alert("Precisa ficar pelo menos um administrador."); s.value = antes; return; }
+      }
+      u.tipo = t; u.admin = t === "adm";
+      if (!(await save(U.users, `${u.nome} agora é ${TIPOS[t]}.`))){ u.tipo = antes; u.admin = antes === "adm"; s.value = antes; }
+    });
+    ov.querySelectorAll("button[data-s]").forEach(b => b.onclick = async () => { const u = U.users[+b.dataset.s];
+      const pw = await ask(u.nome, "Senha nova"); if (pw === null) return; u.sal = newSalt(); u.hash = await pwHash(u.sal, pw); await save(U.users, "Senha de " + u.nome + " trocada."); });
+    ov.querySelectorAll("button[data-r]").forEach(b => b.onclick = async () => { const i = +b.dataset.r, u = U.users[i];
+      if (u.nome === state.user) return alert("Você não pode remover o seu próprio usuário.");
+      if (userTipo(u) === "adm" && nAdm() <= 1) return alert("Precisa ficar pelo menos um administrador.");
+      if (!confirm("Remover " + u.nome + "?")) return;
+      U.users.splice(i, 1); if (await save(U.users, u.nome + " removido.")) listForm(); else { U.users.splice(i, 0, u); } });
+  };
+  menu();
 }
 $("btnUser").onclick = userMenu;
 (function loginStart(){
   if (navigator.webdriver && !/[?&]login=1/.test(location.search)) return;   // rotina/testes automáticos (Edge headless, Playwright): sem tela de login
-  let u = ""; try { u = sessionStorage.getItem("ps_user") || ""; } catch(e){}
-  if (u) userSet(u); else loginShow();
+  let u = "", t = ""; try { u = sessionStorage.getItem("ps_user") || ""; t = sessionStorage.getItem("ps_userTipo") || ""; } catch(e){}
+  if (!u) return loginShow();
+  userSet(u, t || "prog");   // 5.226.0: confere o tipo no usuarios.json (o administrador pode ter mudado; sem tipo guardado = Programador até ler)
+  usersRead().then(U => { const x = U.users.find(y => y.nome === u); if (x) tipoSet(userTipo(x)); else if (U.users.length){ userSet(""); loginShow(); } }).catch(() => {});
 })();
 
 document.addEventListener("input", e => { if (e.target.closest && e.target.closest("#dwgFields")) saveForm(); if (e.target.matches && e.target.matches("#dwgFields [data-d=cod], #pvSide [data-dd=cod]") && state.genParams) try { state.codKey = pieceFile(state.genParams); } catch(_){} });

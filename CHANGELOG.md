@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.231.1 — Trenó do Natal não passa mais em cima do Abrir arquivo (09/12/2026)
+- Usuário: "desce o trenó para parar de passar em cima do Abrir arquivo".
+- Com a linha de abas (5.231.0), o Papai Noel de trenó cruza a tela na altura das abas, abaixo dos botões do topo (Início, Novidades, Entrar, Abrir arquivo). Programas gerados: nenhum perfil muda.
+
 ## 5.231.0 — Abas de item: vários perfis abertos ao mesmo tempo (09/12/2026)
 - Usuário: "quero poder trabalhar em mais de um item ao mesmo tempo no Simulador, igual é no Mastor, várias janelas de perfil".
 - Cabeçalho ganhou uma **linha de abas** (como as janelas de perfil do Mastor): cada aba mostra o perfil + o nº do ✏️ Alterar ou as medidas (Ø int x Ø ext x altura).

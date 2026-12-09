@@ -5,6 +5,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.229.0 — ✏️ Alterar programa mais fácil: bucha e ciclo (09/12/2026)
+- Usuário: "agora quero deixar mais fácil para eles fazerem as alterações de bucha e de ciclo".
+- ✏️ Alterar programa: digita o número → **🔎 Buscar** → aparecem só os campos de **bucha (Ø int. / Ø ext.)**, **peças por ciclo** e **espessura do bedame** que aquele perfil tem, já com os valores com que o programa foi salvo (do histórico). Muda e clica em **Refazer e salvar**.
+- Só a bucha mudou: refaz pelo perfil e salva como NNNNNN BIxBO (igual ao "só trocar a bucha" de antes). Ciclo ou bedame mudou: refaz pelo perfil e abre o 💾 Salvar com o mesmo número (perguntas de sempre).
+- Programa fora do histórico (feito fora do Simulador): aparecem só os campos da bucha (refaz só o desbaste, como antes). **📂 Todas as configurações** continua abrindo o formulário inteiro.
+- Programas gerados: nenhum perfil muda.
+
 ## 5.228.0 — Tipos de usuário: cada um vê só o que pode usar (09/12/2026)
 - Usuário: "tem como deixar visual apenas o que eles vão poder usar?"
 - **Operador**: a tela inicial mostra só Ver programa, Alterar programa, Pastilhas, Abrir arquivo, Desenho do programa, Histórico, Ferramentas, Documentos e RPM (sem Novo programa, Desenho do 3D e a lista de perfis). No formulário some Escolher pela imagem, o passo Perfil e o Desenho do 3D; o 💾 Salvar (e o passo Salvar) só aparece depois de abrir pelo ✏️ Alterar programa.

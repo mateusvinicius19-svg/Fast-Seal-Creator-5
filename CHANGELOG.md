@@ -5,6 +5,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.231.0 — Abas de item: vários perfis abertos ao mesmo tempo (09/12/2026)
+- Usuário: "quero poder trabalhar em mais de um item ao mesmo tempo no Simulador, igual é no Mastor, várias janelas de perfil".
+- Cabeçalho ganhou uma **linha de abas** (como as janelas de perfil do Mastor): cada aba mostra o perfil + o nº do ✏️ Alterar ou as medidas (Ø int x Ø ext x altura).
+- **➕** abre uma aba nova (mesmo perfil, item novo) e já abre a janela "Escolha o perfil" (Operador / Consulta: vai para o Início). Máximo 8 abas.
+- Clicar numa aba guarda a atual e devolve a outra como estava: perfil, campos do formulário, campos do desenho, programa (gerado, aberto ou editado), nº do Alterar (e o modo Alterar do Operador), orientação da folha. **✕** fecha a aba (o que não foi salvo nela se perde).
+- As abas ficam só enquanto o Simulador está aberto (ao reabrir volta só o item da aba aberta, como antes). Programas gerados: nenhum perfil muda.
+
 ## 5.230.0 — POPs da alteração de bucha e de ciclo nos Documentos (09/12/2026)
 - Usuário: "faz um POP sobre a alteração da bucha e uma sobre a alteração das peças por ciclo e espessura do bedame e coloca nos documentos do Simulador".
 - 📄 Documentos ganhou o **POP-PS-002 — Alteração da bucha de um programa** e o **POP-PS-003 — Alteração das peças por ciclo e da espessura do bedame** (mesmo modelo do POP-PS-001, com as telas do ✏️ Alterar programa, conferência para marcar, problemas comuns e botão Imprimir / PDF).

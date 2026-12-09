@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.229.1 — ✏️ Alterar: nome certo do perfil (09/12/2026)
+- Usuário (print do 000639, PSE 108 DP): "aparece arruela lisa" — a janela do ✏️ Alterar programa mostrava "Programa Arruela ISO" porque o PSE 108 (DP) e o PSE 142 usam o mesmo gerador da Arruela ISO.
+- Agora mostra o mesmo nome do botão do perfil (PSE 108 (DP), PSE 142…). Programas gerados: nenhum perfil muda.
+
 ## 5.229.0 — ✏️ Alterar programa mais fácil: bucha e ciclo (09/12/2026)
 - Usuário: "agora quero deixar mais fácil para eles fazerem as alterações de bucha e de ciclo".
 - ✏️ Alterar programa: digita o número → **🔎 Buscar** → aparecem só os campos de **bucha (Ø int. / Ø ext.)**, **peças por ciclo** e **espessura do bedame** que aquele perfil tem, já com os valores com que o programa foi salvo (do histórico). Muda e clica em **Refazer e salvar**.

@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.230.0 — POPs da alteração de bucha e de ciclo nos Documentos (09/12/2026)
+- Usuário: "faz um POP sobre a alteração da bucha e uma sobre a alteração das peças por ciclo e espessura do bedame e coloca nos documentos do Simulador".
+- 📄 Documentos ganhou o **POP-PS-002 — Alteração da bucha de um programa** e o **POP-PS-003 — Alteração das peças por ciclo e da espessura do bedame** (mesmo modelo do POP-PS-001, com as telas do ✏️ Alterar programa, conferência para marcar, problemas comuns e botão Imprimir / PDF).
+- Tela inicial: o atalho ✏️ Alterar programa agora diz "Trocar a bucha, as peças por ciclo ou o bedame". Programas gerados: nenhum perfil muda.
+
 ## 5.229.1 — ✏️ Alterar: nome certo do perfil (09/12/2026)
 - Usuário (print do 000639, PSE 108 DP): "aparece arruela lisa" — a janela do ✏️ Alterar programa mostrava "Programa Arruela ISO" porque o PSE 108 (DP) e o PSE 142 usam o mesmo gerador da Arruela ISO.
 - Agora mostra o mesmo nome do botão do perfil (PSE 108 (DP), PSE 142…). Programas gerados: nenhum perfil muda.

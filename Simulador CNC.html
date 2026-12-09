@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.231.2</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.232.1</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -3762,6 +3762,7 @@ GEN.psa108 = {
   build(p){
     // v5.53.1 (usuário 16/11/2026): PSA 108 em Nylon/POM/NBR/Celeron desbasta em Z de uma vez, como no PU (as etapas passavam
     // cada Ø duas vezes). Só o PSA 108: PSA 109 e PSG 103/104 (que usam este build) mandam zCont: false e continuam iguais.
+    const so108 = p.zCont == null && p.tipoGen === "psa108" && p.soPSA108 !== false && !p.semPerda108;   // 5.232.0: PSA 108 chamado direto
     if (p.zCont == null) p.zCont = true;
     psaFill(p); const fx3 = v => fx(v, 3);
     const prol = (p.bed - p.sobrep) / 2, cE = p.chE, cI = p.chI;
@@ -3803,7 +3804,11 @@ GEN.psa108 = {
     // v5.21.16 (usuário 11/11): com bedame 2 o acabamento termina no MESMO Z do desbaste (fim da faixa do corte), sem degrau:
     // paralelo no fundo do chanfro = meio bedame + sobreposição → fim em −(N × B6 + sobreposição), 0,1 antes da peça seguinte
     const parA = bed2f ? prol + p.sobrep : p.par, kF = Math.max(p.recE, FACA_MIN);   // faca: no mínimo 10 acima
-    const endE = ["G1 Z" + c(-parA), "X" + c(p.recE)], endI = ["G1 Z" + c(-parA), "X" + c(-p.recI)];   // acabamento: como sempre (5.21.14 desfez o trecho a mais)
+    // 5.232.0 (usuário 09/12/2026, PSA 108 220x270x3 bedame 3,2): a saída do externo subia só recE acima do FIM do chanfro
+    // (Ø ext − E3); com bedame grosso o E3 fica grande e o G0 Z de volta passava a 0,1 mm da peça. Agora sobe até Ø ext + recE.
+    // Só o PSA 108 (C/ CORTE, PSG, PSA 109/110/111 e SEM PERDA continuam iguais).
+    const rE108 = so108 ? E3 : 0;
+    const endE = ["G1 Z" + c(-parA), "X" + c(p.recE + rE108)], endI = ["G1 Z" + c(-parA), "X" + c(-p.recI)];   // acabamento: como sempre (5.21.14 desfez o trecho a mais)
     // v5.79.2 (usuário 19/11/2026, PSA 108 34x40x2,5 bucha 13x46): o interno ia em G0 até X(Ø int da peça) a 3 mm da face, com a
     // bucha ainda fechada (furo 13), e só depois descia para o 1º desbaste. Agora já posiciona no Ø do 1º desbaste. Só o PSA 108
     // (os perfis que usam este build mandam soPSA108: false); sem desbaste interno, como antes.
@@ -10604,9 +10609,9 @@ document.addEventListener("change", e => { const d = e.target.dataset || {}; if 
 // atualizações"): botão 📰 Novidades no topo — folha A4 com o que mudou (para os operadores), imprimir / salvar PDF.
 // Nova folha = novo item NO COMEÇO do NOVIDADES (o mais novo primeiro). Bolinha vermelha no botão até abrir a folha da versão nova.
 const NOVIDADES = [
-  { id: "2026-12-09-manha", data: "09/12/2026", quando: "manhã", versao: "5.231.2", grupos: [
+  { id: "2026-12-09-manha", data: "09/12/2026", quando: "manhã", versao: "5.232.1", grupos: [
     { ic: "🔧", t: "Programas", sub: "muda o que vai para a máquina", cor: "#d9480f", itens: [
-      ["PSA 108", "Bucha com <b>só um Ø digitado</b> (só o interno ou só o externo) agora funciona: o outro Ø vem da <b>tabela de buchas</b> (a mais justa, com 1 mm de folga). Com os dois Ø ou nenhum, igual a antes. Os outros perfis não mudam."] ] },
+      ["PSA 108", "Bucha com <b>só um Ø digitado</b> (só o interno ou só o externo) agora funciona: o outro Ø vem da <b>tabela de buchas</b> (a mais justa, com 1 mm de folga). Com os dois Ø ou nenhum, igual a antes. Os outros perfis não mudam. Na saída do externo, depois do chanfro de trás, a ferramenta <b>sobe até o Ø externo + recuo</b> antes de voltar em Z: <b>não passa mais rente à peça</b> (importante com bedame grosso)."] ] },
     { ic: "🖥", t: "Telas e botões", sub: "", cor: "#2b8a3e", itens: [
       ["Abas de item", "<b>Vários itens abertos ao mesmo tempo</b>, como as janelas do Mastor: <b>➕</b> abre uma aba nova, clicar na aba volta ao item como estava, <b>✕</b> fecha (o que não foi salvo nela se perde). Até 8 abas."],
       ["Tipos de usuário", "Cada usuário tem um tipo: <b>Administrador</b> (tudo), <b>Programador</b> (cria e altera programas), <b>Operador</b> (só altera programas que já existem) e <b>Consulta</b> (só olha e imprime). <b>Cada um vê só os botões que pode usar.</b>"],

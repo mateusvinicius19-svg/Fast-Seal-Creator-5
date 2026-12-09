@@ -6,7 +6,7 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 ## 5.224.5 — VEDADOR (16 X 23) 46912: rosca M6 no desenho (09/12/2026)
-- Usuário: "faltou colocar a rosca". Filetes da M6 (passo 1, Ø5 → Ø6) desenhados no furo do corte A-A (e na vista isométrica), cota M6 na boca do furo; rosca em todo o furo reto (19,3 — o 3D não diz a profundidade). Só o desenho avulso; Simulador e programas não mudam.
+- Usuário: "faltou colocar a rosca". Filetes da M6 (passo 1, Ø5 → Ø6) desenhados no furo do corte A-A (e na vista isométrica), cota M6 na boca do furo; vista frontal: o arco de 3/4 da rosca (Ø6) saía com o centro deslocado — corrigido; rosca em todo o furo reto (19,3 — o 3D não diz a profundidade). Só o desenho avulso; Simulador e programas não mudam.
 
 ## 5.224.4 — Desenho avulso VEDADOR (16 X 23) 46912 (09/12/2026)
 - Usuário: "faz para mim esse desenho, não consegui fazer no Simulador, ficou diferente" (TEFLON PURO, cód. 46906, T7D17 / T2D31, rosca M6).

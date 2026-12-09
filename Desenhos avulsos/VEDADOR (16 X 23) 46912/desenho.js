@@ -79,7 +79,7 @@ window.des46912 = function(){
     const s2 = 11, fx = 205, fy = 205, Rr = r => r * s2;
     g += `<circle cx="${fx}" cy="${fy}" r="${Rr(rX())}" class="pl" style="fill:none"/><circle cx="${fx}" cy="${fy}" r="${Rr(P1[1])}" class="o" style="fill:none;stroke-width:.6"/>`;
     g += `<circle cx="${fx}" cy="${fy}" r="${Rr(R1c)}" class="pl" style="fill:none"/><circle cx="${fx}" cy="${fy}" r="${Rr(R0)}" class="pl" style="fill:none"/>`;
-    g += `<circle cx="${fx}" cy="${fy}" r="${Rr(RH)}" class="pl" style="fill:none"/><path d="M${fx + Rr(3)},${fy}A${Rr(3)},${Rr(3)} 0 1 1 ${fx},${fy + Rr(3)}" style="fill:none;stroke:#111;stroke-width:1"/>`;
+    g += `<circle cx="${fx}" cy="${fy}" r="${Rr(RH)}" class="pl" style="fill:none"/><path d="M${fx + Rr(3)},${fy}A${Rr(3)},${Rr(3)} 0 1 0 ${fx},${fy + Rr(3)}" style="fill:none;stroke:#111;stroke-width:1"/>`;
     g += `<line x1="${fx - Rr(9.2)}" y1="${fy}" x2="${fx + Rr(9.2)}" y2="${fy}" class="ax"/><line x1="${fx}" y1="${fy - Rr(9.2)}" x2="${fx}" y2="${fy + Rr(9.2)}" class="ax"/>`;
     const yA1 = fy - Rr(9.2) - 8, yA2 = fy + Rr(9.2) + 8;
     g += `<line x1="${fx}" y1="${yA1 - 10}" x2="${fx}" y2="${yA1}" class="pl"/><line x1="${fx}" y1="${yA2}" x2="${fx}" y2="${yA2 + 10}" class="pl"/>`;

@@ -5,6 +5,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.232.1 — Novidades: folha de 09/12 (manhã) (09/12/2026)
+- Folha 📰 Novidades de 09/12 (manhã) para os operadores, com as mudanças de 5.224.4 a 5.232.0 (PSA 108 bucha com um Ø e saída do externo afastada, abas de item, tipos de usuário, ✏️ Alterar programa, POPs). PDF em `Novidades para operadores/`. Programas gerados: nenhum perfil muda.
+
 ## 5.232.0 — PSA 108: saída do externo afastada da peça (09/12/2026)
 - Usuário (PSA 108 220x270x3, bedame 3,2): "o externo no recuo da saída está passando muito perto da peça".
 - O externo, depois do chanfro de trás, subia só o recuo (4 no Ø) acima do fim do chanfro (Ø ext − chanfro); com bedame grosso o chanfro em X fica grande e o G0 Z de volta passava a ~0,1 mm da peça (X270.25 na peça Ø270). Agora sobe até Ø ext + recuo (X274) antes de voltar.

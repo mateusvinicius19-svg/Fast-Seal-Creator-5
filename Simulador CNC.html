@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.232.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.232.1</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -10609,6 +10609,14 @@ document.addEventListener("change", e => { const d = e.target.dataset || {}; if 
 // atualizações"): botão 📰 Novidades no topo — folha A4 com o que mudou (para os operadores), imprimir / salvar PDF.
 // Nova folha = novo item NO COMEÇO do NOVIDADES (o mais novo primeiro). Bolinha vermelha no botão até abrir a folha da versão nova.
 const NOVIDADES = [
+  { id: "2026-12-09-manha", data: "09/12/2026", quando: "manhã", versao: "5.232.1", grupos: [
+    { ic: "🔧", t: "Programas", sub: "muda o que vai para a máquina", cor: "#d9480f", itens: [
+      ["PSA 108", "Bucha com <b>só um Ø digitado</b> (só o interno ou só o externo) agora funciona: o outro Ø vem da <b>tabela de buchas</b> (a mais justa, com 1 mm de folga). Com os dois Ø ou nenhum, igual a antes. Na saída do externo, depois do chanfro de trás, a ferramenta <b>sobe até o Ø externo + recuo</b> antes de voltar em Z: <b>não passa mais rente à peça</b> (importante com bedame grosso). Os outros perfis não mudam."] ] },
+    { ic: "🖥", t: "Telas e botões", sub: "", cor: "#2b8a3e", itens: [
+      ["Abas de item", "<b>Vários itens abertos ao mesmo tempo</b>, como as janelas do Mastor: <b>➕</b> abre uma aba nova, clicar na aba volta ao item como estava, <b>✕</b> fecha (o que não foi salvo nela se perde). Até 8 abas."],
+      ["Tipos de usuário", "Cada usuário tem um tipo: <b>Administrador</b> (tudo), <b>Programador</b> (cria e altera programas), <b>Operador</b> (só altera programas que já existem) e <b>Consulta</b> (só olha e imprime). <b>Cada um vê só os botões que pode usar.</b>"],
+      ["✏️ Alterar programa", "Digite o número → <b>🔎 Buscar</b> → aparecem só a <b>bucha (Ø int. / Ø ext.)</b>, as <b>peças por ciclo</b> e a <b>espessura do bedame</b>, já com os valores salvos. Mude e clique em <b>Refazer e salvar</b>. A janela mostra o nome certo do perfil (ex.: PSE 108 (DP))."],
+      ["📄 Documentos", "POPs novos: <b>POP-PS-002 — Alteração da bucha</b> e <b>POP-PS-003 — Alteração das peças por ciclo e do bedame</b>, com as telas passo a passo e botão Imprimir / PDF."] ] } ] },
   { id: "2026-12-08-tarde", data: "08/12/2026", quando: "tarde", versao: "5.224.3", grupos: [
     { ic: "🔧", t: "Programas", sub: "muda o que vai para a máquina", cor: "#d9480f", itens: [
       ["Secção acima de 22 mm", "Corte com a lâmina <b>T6D76 (3,2 mm)</b> no lugar do bedame, em todos os perfis: <b>3,2 entre as peças</b> e G92 sobe 2,2. <b>PU, NBR e Viton não mudam</b> (faca T5D5)."],

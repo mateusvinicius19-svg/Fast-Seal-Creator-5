@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.228.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.229.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -6383,42 +6383,74 @@ async function altOpenConfig(num){
   window.scrollTo({ top: 0, behavior: "smooth" });
   return true;
 }
+// 5.229.0 (usuário 09/12/2026: "deixar mais fácil para eles fazerem as alterações de bucha e de ciclo"): número → 🔎 Buscar →
+// aparecem só a bucha, as peças por ciclo e o bedame com que a peça foi salva (do histórico) → muda → Refazer e salvar.
+// Só a bucha mudou: igual ao "só trocar a bucha" de antes (NNNNNN BIxBO). Ciclo / bedame: refaz pelo perfil e abre o 💾 Salvar
+// com o mesmo número. Fora do histórico: só a bucha (remendo do desbaste, como antes). 📂 Todas as configurações = o formulário inteiro.
+const ALT_KEYS = ["bi", "bo", "n", "bed"];
 $("btnAlt").onclick = () => {
   if (tipoBloq("oper", "alterar programas")) return;   // 5.227.0
   let m = $("altModal"); if (m) m.remove();
   m = document.createElement("div"); m.id = "altModal"; m.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:flex-start;justify-content:center;padding:60px 12px";
   const inp = "padding:7px 9px;border:1px solid #ccd;border-radius:6px;font:14px Segoe UI,Arial;width:100%;box-sizing:border-box";
-  m.innerHTML = `<form id="altForm" style="background:#fff;border-radius:12px;max-width:420px;width:100%;padding:16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.35);color:#222;font:13px Segoe UI,Arial;display:grid;gap:10px">
+  m.innerHTML = `<form id="altForm" style="background:#fff;border-radius:12px;max-width:440px;width:100%;padding:16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.35);color:#222;font:13px Segoe UI,Arial;display:grid;gap:10px">
     <b style="font:700 16px Segoe UI,Arial">✏️ Alterar programa</b>
-    <label>Número do programa<input id="altNum" style="${inp}" placeholder="ex.: 046048 — peça A / B: 046595A" autocomplete="off"></label>
-    <div style="border:1px solid #d5d9de;border-radius:8px;padding:10px;display:grid;gap:6px;background:#f7f8fa">
-      <button class="btn" type="button" id="altCfg" style="justify-self:start">&#x1F4C2; Abrir configurações da peça</button>
-      <span style="color:#666;font-size:12px">Abre no formulário as medidas e opções com que a peça foi salva (mesmo perfil), para mudar <b>peças por ciclo, tolerâncias do desenho</b> etc. e salvar de novo (💾 Salvar sugere o mesmo número).</span></div>
-    <b style="font:700 13px Segoe UI,Arial;margin-top:2px">Ou: só trocar a bucha</b>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-      <label>Bucha Ø interno<input id="altBi" style="${inp}" inputmode="decimal" placeholder="0 = tarugo"></label>
-      <label>Bucha Ø externo<input id="altBo" style="${inp}" inputmode="decimal"></label></div>
-    <span style="color:#666;font-size:12px">Peça salva pelo Simulador (está no histórico): refaz o programa <b>pelo perfil</b> com as mesmas configurações e esta bucha — igual a um programa novo. Programa antigo / feito fora: muda <b>só o desbaste</b> do .PIT. Salva como <b>NNNNNN BIxBO</b> (Programas_CNC + MCS 500); o original e o desenho não mudam.</span>
+    <div style="display:flex;gap:8px;align-items:flex-end"><label style="flex:1">Número do programa<input id="altNum" style="${inp}" placeholder="ex.: 046048 — peça A / B: 046595A" autocomplete="off"></label>
+      <button class="btn primary" type="button" id="altBusca" style="padding:8px 14px">&#x1F50E; Buscar</button></div>
+    <div id="altInfo" style="color:#555;font-size:12px">Digite o número e clique em 🔎 Buscar: aparecem a <b>bucha</b> e o <b>ciclo</b> (peças por ciclo, bedame) com que o programa foi salvo, para você mudar.</div>
+    <div id="altCampos" style="display:none;grid-template-columns:1fr 1fr;gap:10px"></div>
     <span id="altErr" style="color:#b2221f"></span>
-    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" type="button" id="altCancel">Cancelar</button><button class="btn primary" type="submit">Refazer e salvar</button></div></form>`;
+    <div style="display:flex;gap:8px;align-items:center"><button class="btn" type="button" id="altCfg" style="display:none" title="Fecha esta janela com o programa aberto no formulário inteiro (todas as medidas e opções); depois é só clicar em 💾 Salvar">&#x1F4C2; Todas as configurações</button><span style="flex:1"></span>
+      <button class="btn" type="button" id="altCancel">Cancelar</button><button class="btn primary" type="submit" id="altOk" disabled>Refazer e salvar</button></div></form>`;
   document.body.appendChild(m);
   m.onclick = e => { if (e.target === m) m.remove(); };
   $("altCancel").onclick = () => m.remove();
   $("altNum").focus();
-  $("altCfg").onclick = () => {
-    const num = altNumNorm($("altNum").value);   // 5.118.1: a letra (A / B) fica
-    if (!/^\d{6}/.test(num)) return $("altErr").textContent = "Digite o número do programa (ex.: 046048).";
-    $("altErr").style.color = "#555"; $("altErr").textContent = "Procurando no histórico…";
-    altOpenConfig(num).then(r => { if (r === true) m.remove(); else { $("altErr").style.color = "#b2221f"; $("altErr").textContent = r; } })
-      .catch(e => { $("altErr").style.color = "#b2221f"; $("altErr").textContent = "Erro: " + (e && e.message || e); });
+  let A = null;   // { num, hist, orig }
+  const err = (t, ok) => { $("altErr").style.color = ok ? "#555" : "#b2221f"; $("altErr").textContent = t; };
+  const reset = () => { A = null; $("altOk").disabled = true; $("altCampos").style.display = "none"; $("altCfg").style.display = "none"; };
+  $("altNum").oninput = reset;
+  const campos = list => {   // list = [[k, rótulo, valor, placeholder]]
+    A.orig = {}; list.forEach(([k, , v]) => A.orig[k] = v);
+    $("altCampos").innerHTML = list.map(([k, l, v, ph]) => `<label>${esc(l)}<input data-ak="${k}" value="${esc(v)}" placeholder="${esc(ph || "")}" inputmode="decimal" autocomplete="off" style="${inp}"></label>`).join("");
+    $("altCampos").style.display = "grid"; $("altOk").disabled = false;
+    const f = $("altCampos").querySelector("input"); if (f) f.focus();
   };
+  $("altBusca").onclick = async () => {
+    reset(); const num = altNumNorm($("altNum").value);   // 5.118.1: a letra (A / B) fica
+    if (!/^\d{6}/.test(num)) return err("Digite o número do programa (ex.: 046048).");
+    err("Procurando no histórico…", true);
+    let r; try { r = await altOpenConfig(num); } catch(e){ r = "Erro: " + (e && e.message || e); }
+    if (r === true){
+      A = { num, hist: true }; err("");
+      const list = ALT_KEYS.map(k => { const el = document.querySelector(`#genBox [data-k="${k}"]`); if (!el || el.readOnly || el.offsetParent === null) return null;
+        const lb = el.closest("label"), l = lb && lb.firstChild ? String(lb.firstChild.textContent || "").trim() : k;
+        return [k, l || k, el.value, el.placeholder || (k === "bi" || k === "bo" ? "automática" : "")]; }).filter(Boolean);
+      $("altInfo").innerHTML = `✔ <b>${esc(num)}</b> · ${esc(profOptText($("genType").value))}<br>${list.length ? "Mude o que precisar e clique em <b>Refazer e salvar</b>. Bucha vazia = automática." : "Este perfil não tem bucha nem ciclo para mudar aqui: use 📂 Todas as configurações."}`;
+      $("altCfg").style.display = ""; campos(list);
+    } else if (/não está no histórico|sem as configurações|histórico está vazio/.test(String(r))){   // feito fora do Simulador / sem configurações: só a bucha (remendo do desbaste)
+      A = { num, hist: false }; err("");
+      $("altInfo").innerHTML = `<b>${esc(num)}</b>: ${esc(r)}<br>Dá para trocar <b>só a bucha</b> (refaz só o desbaste do .PIT).`;
+      campos([["bi", "Bucha Ø interno (0 = tarugo)", "", ""], ["bo", "Bucha Ø externo", "", ""]]);
+    } else err(String(r));
+  };
+  $("altCfg").onclick = () => { m.remove(); $("genMsg").textContent = `📂 ${A ? A.num : ""} aberto no formulário: mude o que precisar e clique em 💾 Salvar (sugere o mesmo número).`; $("genMsg").style.color = ""; };
   $("altForm").onsubmit = e => {
     e.preventDefault();
-    const num = altNumNorm($("altNum").value);   // 5.118.1: a letra (A / B) fica
-    const bi = parseFloat($("altBi").value.replace(",", ".")), bo = parseFloat($("altBo").value.replace(",", "."));
-    if (!num) return $("altErr").textContent = "Digite o número do programa.";
-    if (!(bi >= 0) || !(bo > bi)) return $("altErr").textContent = "Bucha inválida: Ø externo tem que ser maior que o interno.";
-    m.remove(); altRun(num, bi, bo);   // ainda dentro do clique: pode pedir a pasta Programas_CNC
+    if (!A) return $("altBusca").click();   // Enter no número = Buscar
+    const vals = {}; m.querySelectorAll("[data-ak]").forEach(i => vals[i.dataset.ak] = i.value.trim());
+    const ch = Object.keys(vals).filter(k => vals[k] !== String(A.orig[k] ?? "").trim());
+    if (!ch.length) return err("Nada mudou: troque algum valor (ou Cancelar).");
+    const nu = s => parseFloat(String(s).replace(",", ".")), bi = nu(vals.bi), bo = nu(vals.bo);
+    if (!A.hist || ch.every(k => k === "bi" || k === "bo") && vals.bi !== "" && vals.bo !== ""){   // só a bucha: como antes (NNNNNN BIxBO)
+      if (!(bi >= 0) || !(bo > bi)) return err("Bucha inválida: preencha o Ø interno e o Ø externo (externo maior que o interno; 0 = tarugo).");
+      m.remove(); altRun(A.num, bi, bo); return;   // ainda dentro do clique: pode pedir a pasta Programas_CNC
+    }
+    for (const k of Object.keys(vals)){ const el = document.querySelector(`#genBox [data-k="${k}"]`); if (el) el.value = vals[k]; }
+    generate();
+    if (/Preencha|ERRO/i.test($("genMsg").textContent)) return err($("genMsg").textContent);
+    state.alterNum = A.num; try { alterSync(); } catch(_){}
+    m.remove(); $("btnSave").onclick();   // 💾 Salvar com o mesmo número (pergunta como sempre)
   };
 };
 // ---- 🧰 Biblioteca de ferramentas (v5.15.0, usuário 11/11/2026): as que já usamos, pelo corretor (T posição · D corretor) ----

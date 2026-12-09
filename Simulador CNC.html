@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.227.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.228.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -5254,7 +5254,7 @@ function homeShow(){
   fi.onkeydown = e => { if (e.key === "Escape"){ fi.value = ""; filt(); return; } if (e.key !== "Enter") return; e.preventDefault();
     const q = fi.value.trim();
     if (/^\d{1,6}$/.test(q)){ homeHide(); $("btnVer").click(); setTimeout(() => { const v = $("verNum"); if (v){ v.value = q; $("verForm").requestSubmit(); } }, 50); return; }
-    const first = h.querySelector('.hprof:not([style*="none"])') || h.querySelector('.hcard:not([style*="none"])'); if (first) first.click(); };
+    const vis1 = s => [...h.querySelectorAll(s)].find(b => b.offsetParent !== null), first = vis1(".hprof") || vis1(".hcard"); if (first) first.click(); };   // 5.228.0: só o que aparece (tipo de usuário)
   setTimeout(() => fi.focus(), 30);
   h.querySelectorAll("[data-prof]").forEach(b => b.onclick = () => { chooseProf(b.dataset.prof); homeHide(); });
   h.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => catInfo(b.dataset.cat));   // 5.127.0: catálogo sem gerador
@@ -6376,6 +6376,7 @@ async function altOpenConfig(num){
   if (!ok.length) return `O ${num} está no histórico, mas foi salvo sem as configurações (versão antiga ou pelo ✏️ só bucha). Abra pelo perfil e digite as medidas.`;
   const r = ok[ok.length - 1], n = formRestore(r[iJ]);
   state.alterNum = num;   // 💾 Salvar sugere o mesmo número (se o nome for igual, pergunta antes de substituir)
+  try { alterSync(); } catch(e){}   // 5.228.0: Operador passa a ver o 💾 Salvar
   const outros = [...new Set(ok.map(x => x[iP]))].filter(x => x !== r[iP]);
   $("genMsg").textContent = `📂 Configurações do ${r[iP]} (salvo em ${r[iD] || "?"}) abertas no formulário: ${n} campos. Mude o que precisar e clique em 💾 Salvar.` + (outros.length ? ` Também há: ${outros.join(", ")}.` : "");
   $("genMsg").style.color = "";
@@ -10129,9 +10130,13 @@ function podeSalvarProg(){
 }
 { const st = document.createElement("style"), sel = (tps, s) => tps.flatMap(t => s.map(x => `body.tp-${t} ${x}`)).join(",");
   st.textContent = sel(["prog", "oper", "cons"], [".soAdm", "#buchaList a[data-rm]", "#buchaList a[data-restore]", ".ferrEd", ".ferrPick", "#pastOut button[data-a=editar]"]) + "{display:none!important}"
-    + sel(["oper", "cons"], ['.hcard[data-h="novo"]', '.hcard[data-h="des3d"]', "#peca3DSalvar"]) + "{display:none!important}"
-    + sel(["cons"], ["#btnSave", "#btnSaveDes", "#pvSave3D", "#btnAlt", '.hcard[data-h="alt"]', "#argusDesf", "#pastOut button[data-a=baixa]", "#pastOut button[data-a=entrada]"]) + "{display:none!important}";
+    + sel(["oper", "cons"], ['.hcard[data-h="novo"]', '.hcard[data-h="des3d"]', "#peca3DSalvar", "#home .hsec", "#home .hfam", "#home .hprofs", "#btnProf", "#btn3D", '.step[data-step="perfil"]']) + "{display:none!important}"
+    + sel(["cons"], ["#btnSave", "#btnSaveDes", "#pvSave3D", "#btnAlt", '.hcard[data-h="alt"]', "#argusDesf", "#pastOut button[data-a=baixa]", "#pastOut button[data-a=entrada]", "#btnCopyMcs", '.step[data-step="salvar"]']) + "{display:none!important}"
+    + "body.tp-oper:not(.alterando) #btnSave,body.tp-oper:not(.alterando) .step[data-step=salvar]{display:none!important}";   // 5.228.0: Operador vê o Salvar só no Alterar programa
   document.head.appendChild(st); }
+// 5.228.0: body.alterando = veio do ✏️ Alterar programa (o Operador só vê o 💾 Salvar assim); trocar de perfil zera (generate)
+function alterSync(){ document.body.classList.toggle("alterando", !!state.alterNum); }
+{ const _g = generate; generate = function(){ const r = _g.apply(this, arguments); alterSync(); return r; }; }
 function tipoSet(tipo){
   state.userTipo = tipo || "";
   try { if (tipo) sessionStorage.setItem("ps_userTipo", tipo); else sessionStorage.removeItem("ps_userTipo"); } catch(e){}

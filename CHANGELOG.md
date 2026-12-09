@@ -5,6 +5,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.228.0 — Tipos de usuário: cada um vê só o que pode usar (09/12/2026)
+- Usuário: "tem como deixar visual apenas o que eles vão poder usar?"
+- **Operador**: a tela inicial mostra só Ver programa, Alterar programa, Pastilhas, Abrir arquivo, Desenho do programa, Histórico, Ferramentas, Documentos e RPM (sem Novo programa, Desenho do 3D e a lista de perfis). No formulário some Escolher pela imagem, o passo Perfil e o Desenho do 3D; o 💾 Salvar (e o passo Salvar) só aparece depois de abrir pelo ✏️ Alterar programa.
+- **Consulta**: igual ao Operador e ainda sem Alterar programa, Salvar, Copiar p/ MCS 500, passo Salvar, Desfazer ARGUS e baixa/entrada de pastilhas.
+- Administrador e Programador: sem mudança. Programas gerados: nenhum perfil muda.
+
 ## 5.227.0 — Tipos de usuário: + Operador e Consulta (09/12/2026)
 - Usuário: "programador cria, coloca uma operador que só altera" + um nível de consulta ("só olha"); o operador mexe em "diâmetro das buchas e altura dos bedames para ciclos de corte".
 - **Administrador**: tudo (igual à 5.226.0). **Programador**: cria programas novos, altera, salva programas e desenhos (igual à 5.226.0).

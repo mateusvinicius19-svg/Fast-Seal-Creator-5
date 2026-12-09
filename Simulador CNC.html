@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.226.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.227.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -5870,6 +5870,7 @@ async function saveProgram0(auto){
   if (!auto && !(s110 && s110.num) && (nCiclo <= 1 || semchDes) && state.genParams && DESENHO_TYPES.includes(state.genParams.tipoGen) && !askDes()) return parar("\"Quem desenhou?\" cancelado.");
   let base = num.trim().replace(/\.(pit|txt|nc)$/i, "");
   if (!base) return parar("número do programa em branco.");
+  if (state.userTipo === "oper" && forcedNum === null && state.alterNum && (base.match(/^\d+/) || [""])[0].padStart(6, "0") !== String(state.alterNum).slice(0, 6)) return parar(`Operador só altera: salve com o mesmo número (${state.alterNum}).`);   // 5.227.0
   if (/^\d{1,6}[A-Z]?$/i.test(base)) base = base.replace(/^(\d+)/, d => d.padStart(6, "0"));
   if (p110){ const m = /^(\d+)[AB]?(.*)$/i.exec(base); if (m) base = m[1] + (p110 === "M" ? "" : p110) + m[2]; }   // PSH 110: A = macho, B = fêmea
   if (suf && !base.toUpperCase().includes(suf[1].toUpperCase())) base += " " + suf[1];
@@ -5930,7 +5931,7 @@ async function saveProgram0(auto){
 // (sugere o número da intermediária salva + A/B) — para refazer a peça que faltou sem regravar o conjunto
 // 5.164.0 (usuário 06/12/2026: "não é melhor colocar igual a PSH 110"): PSE 102 também salva gaxeta + calço (número + A) num clique
 const conj2 = t => is138(t) || t === "pse102" || t === "pse104";   // 5.167.0: + PSE 104
-$("btnSave").onclick = () => conj2($("genType").value) && state.genParams && conj2(state.genParams.tipoGen) && pse102rPiece(state.genParams) === "U" ? save138Conjunto() : $("genType").value === "psh110" && state.genParams && state.genParams.tipoGen === "psh110" && psh110Piece(state.genParams) === "M" ? save110Conjunto() : saveProgram(false);
+$("btnSave").onclick = () => !podeSalvarProg() ? false : conj2($("genType").value) && state.genParams && conj2(state.genParams.tipoGen) && pse102rPiece(state.genParams) === "U" ? save138Conjunto() : $("genType").value === "psh110" && state.genParams && state.genParams.tipoGen === "psh110" && psh110Piece(state.genParams) === "M" ? save110Conjunto() : saveProgram(false);
 // 5.99.16 (usuário 25/11/2026): PSH 110 = sempre as 3 peças. Um 💾 Salvar grava a intermediária (número normal, pergunta número,
 // Cód. interno e "Quem desenhou?"), a base (número + A) e a tampa (número + B), programa + desenho de cada uma na mesma pasta;
 // pedido ARGUS só da intermediária (o item do conjunto). No fim imprime os 3 desenhos. 🖨 Imprimir os 3 reimprime depois.
@@ -6021,6 +6022,7 @@ $("btnPrint110").onclick = () => {
 // 5.99.8 (usuário 25/11/2026): PSE 108 — muitos itens já têm programa mas não têm desenho: grava SÓ o desenho (DESENHOS\PSE 108 (DP)\…)
 // com o número do programa que já existe (+ pedido ARGUS se tiver Cód. interno). Não grava .PIT, MCS 500 nem histórico.
 async function saveDrawingOnly(){
+  if (tipoBloq("oper", "salvar desenhos")) return;   // 5.227.0
   const msg = (t, err) => { $("genMsg").textContent = t; $("genMsg").style.color = err ? "#b2221f" : ""; };
   try {
     const gp = state.genParams; if (!gp || !DESENHO_TYPES.includes(gp.tipoGen)) return msg("Gere a peça primeiro.", true);
@@ -6381,6 +6383,7 @@ async function altOpenConfig(num){
   return true;
 }
 $("btnAlt").onclick = () => {
+  if (tipoBloq("oper", "alterar programas")) return;   // 5.227.0
   let m = $("altModal"); if (m) m.remove();
   m = document.createElement("div"); m.id = "altModal"; m.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:flex-start;justify-content:center;padding:60px 12px";
   const inp = "padding:7px 9px;border:1px solid #ccd;border-radius:6px;font:14px Segoe UI,Arial;width:100%;box-sizing:border-box";
@@ -6655,7 +6658,7 @@ function openFerr(sel, aba){
   $("ferrQ").oninput = filt; $("ferrT").onchange = filt;
   let fsel = null;
   const setImg = (code, url) => m.querySelectorAll(`.ferrFoto[data-c="${code}"]`).forEach(el => el.innerHTML = `<img src="${url}" style="max-width:100%;max-height:100%">`);
-  const mark = c => { if (state.userTipo === "prog") return; fsel = c; m.querySelectorAll(".ferrFoto").forEach(el => el.style.borderColor = el.dataset.c === c ? "#b2221f" : "transparent"); msg(`${c}: cole a foto agora (Ctrl+V) ou clique em 📷 Foto para escolher o arquivo.`); };
+  const mark = c => { if (TIPOS[state.userTipo] && state.userTipo !== "adm") return; fsel = c; m.querySelectorAll(".ferrFoto").forEach(el => el.style.borderColor = el.dataset.c === c ? "#b2221f" : "transparent"); msg(`${c}: cole a foto agora (Ctrl+V) ou clique em 📷 Foto para escolher o arquivo.`); };
   const saveFoto = async (c, blob) => { if (soAdm("trocar a foto das ferramentas")) return; msg(`Salvando a foto da ${c}…`);
     try { const onde = await ferrFotoSave(c, blob); setImg(c, FERR_URL[c]); ferrRaster(c, FERR_URL[c]).then(() => { const ff = ferrInfo(c); if (ff && ff.alt) FERR_PNG[ff.alt] = FERR_PNG[c]; });
       msg(onde === "W" ? `✔ Foto da ${c} salva em PROJETOS\\${FERR_DIR} — aparece em todos os computadores.` : `✔ Foto da ${c} guardada só neste computador (sem acesso à pasta PROJETOS — abra pelo Abrir Simulador para salvar no W:).`); }
@@ -9867,6 +9870,7 @@ async function save3DDrawing(fromPrint){
   const p = state.genParams; if (!p || !(p.from3D || p.fromProg)) return false;
   const tit = p.fromProg ? "Desenho do programa" : "Desenho do 3D";
   const so3D = p.from3D && !p.fromProg;
+  if (tipoBloq(so3D ? "prog" : "oper", so3D ? "criar programa e desenho novo do 3D" : "salvar desenhos")) return false;   // 5.227.0
   if (so3D && !fromPrint && !(await form3D(true))) return false;   // 5.187.0: tudo numa janela, já na folha
   if (p.tipoGen === "custom" && !so3D){   // perfil padrão reconhecido (PSH 129…) já tem a família certa
     const fam = prompt("Família / pasta em DESENHOS (ex.: VEDADOR, PSE 124 E, PSO 11 E R):", p.desc || "");
@@ -10100,22 +10104,38 @@ const nomeUser = s => String(s || "").trim().toUpperCase().replace(/\s+/g, " ");
 // Só o adm: cadastrar usuários, conexão do ARGUS, buchas adicionadas/removidas, cadastro de ferramentas (e fotos), pastilha nova/editar.
 // Compatível: usuário sem "tipo" no usuarios.json = adm se tinha admin:true (ou é o MATEUS C.), senão Programador. O campo admin
 // continua gravado junto (versões antigas do Simulador leem só ele).
-const TIPOS = { adm: "Administrador", prog: "Programador" };
+// 5.227.0 (usuário 09/12/2026): + Operador e Consulta — "programador cria, coloca uma operador que só altera"; consulta só olha.
+// prog = cria programas novos (e altera); oper = só altera programas que já existem (✏️ Alterar: bucha, bedame, peças por ciclo…;
+// salva com o mesmo número); cons = só olha (abre, simula, vê e imprime; não grava nada). Baixa/entrada de pastilhas: adm, prog, oper.
+const TIPOS = { adm: "Administrador", prog: "Programador", oper: "Operador", cons: "Consulta" };
+const TIPO_NIVEL = { cons: 0, oper: 1, prog: 2, adm: 3 };
 const TIPO_TXT = { adm: "Faz tudo: programas, desenhos e os cadastros (usuários, ferramentas, buchas, ARGUS, pastilhas).",
-  prog: "Cria, altera e salva programas e desenhos (e o ARGUS); dá baixa/entrada nas pastilhas. Não mexe nos cadastros." };
+  prog: "Cria programas novos, altera e salva programas e desenhos (e o ARGUS); dá baixa/entrada nas pastilhas. Não mexe nos cadastros.",
+  oper: "Só altera programas que já existem (✏️ Alterar programa: Ø da bucha, bedame dos ciclos, peças por ciclo…) e salva com o mesmo número; dá baixa/entrada nas pastilhas. Não cria programa novo.",
+  cons: "Só olha: abre, simula, vê o desenho e imprime. Não grava nada no W: nem no ARGUS." };
 const userTipo = u => !u ? "" : TIPOS[u.tipo] ? u.tipo : (u.admin || u.nome === "MATEUS C.") ? "adm" : "prog";
-function soAdm(oque){   // true = bloqueado (avisa). Sem login (rotina/testes automáticos) não bloqueia.
-  if (state.userTipo !== "prog") return false;
-  alert("Só o administrador pode " + oque + ".\n" + state.user + " é Programador: peça ao administrador.");
+const QUEM = { adm: "o administrador", prog: "o programador ou o administrador", oper: "o operador, o programador ou o administrador" };
+function tipoBloq(precisa, oque){   // true = bloqueado (avisa). Sem login (rotina/testes automáticos) não bloqueia.
+  const t = state.userTipo; if (!TIPOS[t] || TIPO_NIVEL[t] >= TIPO_NIVEL[precisa]) return false;
+  alert(`Só ${QUEM[precisa]} pode ${oque}.\n${state.user} é ${TIPOS[t]}${t === "oper" && precisa === "prog" ? " (só altera programas que já existem: ✏️ Alterar programa)" : ""}.`);
   return true;
 }
-{ const st = document.createElement("style");
-  st.textContent = "body.tp-prog .soAdm,body.tp-prog #buchaList a[data-rm],body.tp-prog #buchaList a[data-restore],body.tp-prog .ferrEd,body.tp-prog .ferrPick,body.tp-prog #pastOut button[data-a=editar]{display:none!important}";
+const soAdm = oque => tipoBloq("adm", oque);
+// Operador: o 💾 Salvar do formulário só vale vindo do ✏️ Alterar programa (state.alterNum; trocar de perfil zera)
+function podeSalvarProg(){
+  if (tipoBloq("oper", "salvar programas")) return false;
+  if (state.userTipo === "oper" && !state.alterNum){ alert(`${state.user} é Operador: só altera programas que já existem.\nAbra pelo ✏️ Alterar programa → 📂 Abrir configurações da peça (ou só trocar a bucha), mude o que precisar e salve.`); return false; }
+  return true;
+}
+{ const st = document.createElement("style"), sel = (tps, s) => tps.flatMap(t => s.map(x => `body.tp-${t} ${x}`)).join(",");
+  st.textContent = sel(["prog", "oper", "cons"], [".soAdm", "#buchaList a[data-rm]", "#buchaList a[data-restore]", ".ferrEd", ".ferrPick", "#pastOut button[data-a=editar]"]) + "{display:none!important}"
+    + sel(["oper", "cons"], ['.hcard[data-h="novo"]', '.hcard[data-h="des3d"]', "#peca3DSalvar"]) + "{display:none!important}"
+    + sel(["cons"], ["#btnSave", "#btnSaveDes", "#pvSave3D", "#btnAlt", '.hcard[data-h="alt"]', "#argusDesf", "#pastOut button[data-a=baixa]", "#pastOut button[data-a=entrada]"]) + "{display:none!important}";
   document.head.appendChild(st); }
 function tipoSet(tipo){
   state.userTipo = tipo || "";
   try { if (tipo) sessionStorage.setItem("ps_userTipo", tipo); else sessionStorage.removeItem("ps_userTipo"); } catch(e){}
-  document.body.classList.toggle("tp-prog", tipo === "prog");
+  for (const t of Object.keys(TIPOS)) document.body.classList.toggle("tp-" + t, tipo === t);
   const b = $("btnUser"); if (b) b.title = state.user ? `${state.user} · ${TIPOS[tipo] || ""} · trocar senha${tipo === "adm" ? " · cadastrar usuários" : ""}` : "Entrar com o seu usuário";
 }
 function userSet(name, tipo){
@@ -10217,6 +10237,7 @@ async function pastOpen(){
     if (i != null) $("pfDel").onclick = () => { if (confirm(`Excluir a pastilha ${it.cod}? O histórico continua guardado.`)) run(d => { const k = d.itens.findIndex(y => y.id === it.id); if (k < 0) return "Já foi excluída."; mov(d, d.itens[k], "exclusão", 0); d.itens.splice(k, 1); }, () => [`${it.cod} excluída.`, true]); };
   }
   function formMov(i, tipo){
+    if (tipoBloq("oper", "dar baixa ou entrada nas pastilhas")) return;   // 5.227.0
     const it = db.itens[i], B = tipo === "baixa";
     form.innerHTML = grid(`<b style="grid-column:1/-1">${B ? "Baixa" : "Entrada"} — ${esc(it.cod)} (saldo ${esc(nf(it.saldo))})${state.user ? "" : ' <span style="color:#b2221f">· entre com o seu usuário (👤) para o nome ficar no histórico</span>'}</b>` +
       inp("pmQtd", "Quantidade", 1, 'inputmode="decimal"') +
@@ -10397,7 +10418,7 @@ async function userMenu(){
       <div style="max-height:50vh;overflow:auto;margin-top:8px">${U.users.map((u, i) => `<div style="display:flex;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid #eee">
         <b style="flex:1;font-size:13px">${esc(u.nome)}</b><select data-t="${i}" style="${SB}">${opts(userTipo(u))}</select>
         <button data-s="${i}" title="Trocar a senha" style="${SB}">🔑</button><button data-r="${i}" title="Remover" style="${SB}">🗑</button></div>`).join("")}</div>
-      <div style="color:#666;font-size:12px;margin-top:8px"><b>Administrador:</b> ${TIPO_TXT.adm}<br><b>Programador:</b> ${TIPO_TXT.prog}</div>
+      <div style="color:#666;font-size:12px;margin-top:8px">${Object.keys(TIPOS).map(k => `<b>${TIPOS[k]}:</b> ${TIPO_TXT[k]}`).join("<br>")}</div>
       <button id="ulVolta" style="${BTN};background:#eee;color:#333">Voltar</button>`);
     const ov = $("loginOv");
     $("ulVolta").onclick = menu;

@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.229.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.229.1</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -5117,9 +5117,14 @@ function profOptText(t){ if (t === "dp") return "PSE 108 (DP)"; if (t === "pse14
 const PROF_CARD_NAME = { tarugo: "TARUGO", dpr: "PSE 125 (DPR)", dhr: "PSH 124 (DHR)", lip: "PSH 129 (DH)", psg101: "PSG 101 (GUIA)", psa108c: "PSA 108 C/ CORTE", psa108f: "PSA 108 SEM PERDA", psg103: "PSG 103 (GUIA)", psg104: "PSG 104 (GUIA)" };
 function profCode(t){ if (PROF_CARD_NAME[t]) return PROF_CARD_NAME[t]; const s = profOptText(t), m = t === "dp" || t === "pse142" ? null : s.match(/^((?:DH )?PS[A-Z] \d+)\s*\(/); return m ? m[1] : s; }
 // botão do perfil: miniatura + nome do perfil atual (a lista de seleção fica escondida)
+// 5.229.1: o perfil que está no formulário (GEN.iso = Arruela ISO + PSE 108 DP / PSE 142) — o botão e o ✏️ Alterar usam o mesmo nome
+function profAtual(){
+  const dp = $("genType").value === "iso" && (document.querySelector("#genBox [data-k=tipoP]") || {}).value === "dp";
+  return dp ? ((document.querySelector("#genBox [data-k=dpd]") || {}).value === "S" ? "pse142" : "dp") : $("genType").value;
+}
 function updateProfBtn(){
   const b = $("btnProf"); if (!b) return;
-  const dp = $("genType").value === "iso" && (document.querySelector("#genBox [data-k=tipoP]") || {}).value === "dp", t = dp ? ((document.querySelector("#genBox [data-k=dpd]") || {}).value === "S" ? "pse142" : "dp") : $("genType").value;
+  const t = profAtual();
   b.innerHTML = `<span style="flex:none;display:inline-block;width:56px;height:40px;overflow:hidden">${profThumb(t).replace(/width="112" height="80"/, 'width="56" height="40"')}</span><span style="flex:1"><b style="font:700 13px Segoe UI,Arial">${esc(profOptText(t))}</b><br><span style="font:12px Segoe UI,Arial;color:#666">clique para trocar o perfil pela imagem</span></span>`;
 }
 function openProfPicker(){
@@ -6426,7 +6431,7 @@ $("btnAlt").onclick = () => {
       const list = ALT_KEYS.map(k => { const el = document.querySelector(`#genBox [data-k="${k}"]`); if (!el || el.readOnly || el.offsetParent === null) return null;
         const lb = el.closest("label"), l = lb && lb.firstChild ? String(lb.firstChild.textContent || "").trim() : k;
         return [k, l || k, el.value, el.placeholder || (k === "bi" || k === "bo" ? "automática" : "")]; }).filter(Boolean);
-      $("altInfo").innerHTML = `✔ <b>${esc(num)}</b> · ${esc(profOptText($("genType").value))}<br>${list.length ? "Mude o que precisar e clique em <b>Refazer e salvar</b>. Bucha vazia = automática." : "Este perfil não tem bucha nem ciclo para mudar aqui: use 📂 Todas as configurações."}`;
+      $("altInfo").innerHTML = `✔ <b>${esc(num)}</b> · ${esc(profOptText(profAtual()))}<br>${list.length ? "Mude o que precisar e clique em <b>Refazer e salvar</b>. Bucha vazia = automática." : "Este perfil não tem bucha nem ciclo para mudar aqui: use 📂 Todas as configurações."}`;
       $("altCfg").style.display = ""; campos(list);
     } else if (/não está no histórico|sem as configurações|histórico está vazio/.test(String(r))){   // feito fora do Simulador / sem configurações: só a bucha (remendo do desbaste)
       A = { num, hist: false }; err("");

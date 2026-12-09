@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.232.2</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.233.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -4240,8 +4240,10 @@ GEN.psg104 = {
   // campo de texto só do PSG 104 — a rosca aparece só no desenho; o programa não muda
   main: (() => { const m = GEN.psg103.main.map(f => f[0] === "dReb" ? ["dReb", "Ø do rebaixo externo (mm)", 56] : f);
     m.splice(m.findIndex(f => f[0] === "chR") + 1, 0, ["rosca", "Rosca no interno, só no desenho (ex.: M30 x 1,5 · vazio = sem rosca)", ""]); return m; })(),
-  params: GEN.psg103.params,
+  // 5.233.0 (usuário 09/12/2026: "na PSG 104 tem recuo abaixo de 70 em Z"): recuos (início Z0 e depois do interno) em Z70, como o do externo
+  params: GEN.psg103.params.map(f => f[0] === "z0" || f[0] === "zInt" ? [f[0], f[1], 70, ...f.slice(3)] : f),
   build(p){
+    p = Object.assign({}, p, { z0: Math.max(Number(p.z0) || 0, 70), zInt: Math.max(Number(p.zInt) || 0, 70) });   // 5.233.0: nunca abaixo de Z70
     const a = psgAcr(p), dR = p.dReb + a, hR = p.hReb, dE = p.dext + a;
     // 5.103.1 (usuário 27/11/2026, PSG 104 205x230 Celeron: "tem passes duplicados"): desbaste em Z contínuo, como PSG 101/103 —
     // cada Ø de uma vez até o fim (antes 2 etapas passavam o mesmo Ø duas vezes)

@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.233.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.233.1</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -5889,7 +5889,8 @@ async function saveProgram0(auto){
   // v5.8.0 (usuário 10/11): PSA 108 com várias peças por ciclo leva a quantidade no nome — "046140 CICLO 5 PÇ"
   // v5.21.10 (usuário 11/11): o "CICLO N PÇ" vai logo depois do número (045000 CICLO 5 PÇ 9X30), também no Programa Arruela/ciclo
   // 5.232.2 (usuário 09/12/2026: "coloca para colocar a medida do bedame"): ciclo com bedame leva a espessura — 046140 CICLO 5 PÇ BEDAME 1.5
-  { const nc = nCiclo, bd = gp0 && Number(gp0.bed) > 0 ? ` BEDAME ${gen15(Number(gp0.bed))}` : "";
+  // 5.233.1 (usuário 09/12/2026: "salvar o bedame que for diferente de 1"): bedame 1 (o padrão) não vai no nome
+  { const nc = nCiclo, bd = gp0 && Number(gp0.bed) > 0 && Math.abs(Number(gp0.bed) - 1) > 1e-9 ? ` BEDAME ${gen15(Number(gp0.bed))}` : "";
     if (nc > 1 && !/CICLO/i.test(base)){ const m = /^(\d+)(.*)$/.exec(base); base = m ? `${m[1]} CICLO ${nc} PÇ${bd}${m[2]}` : `${base} CICLO ${nc} PÇ${bd}`; } }
   const pitName = base + ".PIT", mcsName = base.replace(/^0+(?=\d)/, "") + ".txt";
   if (s110) s110.base = base;   // 5.99.16: PSH 110 conjunto — número da intermediária para a base (A) e a tampa (B)

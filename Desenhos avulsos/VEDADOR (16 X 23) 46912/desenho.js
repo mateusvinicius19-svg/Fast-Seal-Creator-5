@@ -22,7 +22,11 @@ window.des46912 = function(){
   const f1 = arcPts(C[0], C[1], rf, Math.atan2(P1[1] - C[1], P1[0] - C[0]), Math.atan2(P2[1] - C[1], P2[0] - C[0]), 8);
   const dome = arcPts(SC, 0, SR, Math.atan2(P2[1], P2[0] - SC), 0, 24);
   // contorno de meia secção (a, r), r ≥ 0
-  const half = [[0, RH], [0, R0], [CH, R1c], ...f1, ...dome.slice(1), [DT, 0], [DF, RH]];
+  // rosca M6 (passo 1, filete 60°) desenhada no furo — usuário 09/12: "faltou colocar a rosca". Profundidade da rosca não está no
+  // 3D: vai em todo o furo reto (até 19,3). Dente: Ø5 (menor) → Ø6 (maior), 0,29 de cada lado do pico.
+  const TL = DF, PAS = 1, tw = 0.5 * Math.tan(Math.PI / 6), teeth = [];
+  for (let a = TL - PAS / 2; a > PAS / 2 - 1e-9; a -= PAS) teeth.push([a + tw, RH], [a, 3], [a - tw, RH]);
+  const half = [[0, RH], [0, R0], [CH, R1c], ...f1, ...dome.slice(1), [DT, 0], [DF, RH], ...teeth];
   const rmax = Math.max(...half.map(q => q[1]));
   window.ITEM46912 = { half, aX, rX: cone(aX), rmax, fc: P1, P2, C };
 
@@ -46,8 +50,9 @@ window.des46912 = function(){
     const path = sg => "M" + half.map(([a, r]) => `${X(a).toFixed(2)},${Y(sg * r).toFixed(2)}`).join("L") + "Z";
     let g = `<path d="${path(1)}" class="p"/><path d="${path(-1)}" class="p"/>`;
     // fundo do furo e da broca (linhas de contorno que o corte vê) + rosca M6 (Ø maior em traço fino)
-    g += `<line x1="${X(0)}" y1="${Y(RH)}" x2="${X(DF)}" y2="${Y(RH)}" class="pl"/><line x1="${X(0)}" y1="${Y(-RH)}" x2="${X(DF)}" y2="${Y(-RH)}" class="pl"/>`;
-    g += thin(X(0), Y(3), X(DF), Y(3)) + thin(X(0), Y(-3), X(DF), Y(-3));
+    // rosca M6 (usuário 09/12: "faltou colocar a rosca"): Ø maior 6 em traço fino escuro até o fim da rosca + linha de fim de rosca
+    // M6 cotado na boca do furo (dentro do furo, à direita), pelos picos dos filetes
+    { const xm = X(1.5); g += arr(xm, Y(3), xm, Y(-3)) + `<text x="${xm - 6}" y="${cy}" class="t" text-anchor="middle" transform="rotate(-90 ${xm - 6} ${cy})">M6</text>`; }
     g += `<line x1="${X(-0.8)}" y1="${cy}" x2="${X(L + 0.8)}" y2="${cy}" class="ax"/>`;
     // ---- cotas ----
     const yT = Y(rmax) - 18;
@@ -74,7 +79,7 @@ window.des46912 = function(){
     const s2 = 11, fx = 205, fy = 205, Rr = r => r * s2;
     g += `<circle cx="${fx}" cy="${fy}" r="${Rr(rX())}" class="pl" style="fill:none"/><circle cx="${fx}" cy="${fy}" r="${Rr(P1[1])}" class="o" style="fill:none;stroke-width:.6"/>`;
     g += `<circle cx="${fx}" cy="${fy}" r="${Rr(R1c)}" class="pl" style="fill:none"/><circle cx="${fx}" cy="${fy}" r="${Rr(R0)}" class="pl" style="fill:none"/>`;
-    g += `<circle cx="${fx}" cy="${fy}" r="${Rr(RH)}" class="pl" style="fill:none"/><path d="M${fx + Rr(3)},${fy}A${Rr(3)},${Rr(3)} 0 1 1 ${fx},${fy + Rr(3)}" class="o" style="fill:none;stroke-width:.6"/>`;
+    g += `<circle cx="${fx}" cy="${fy}" r="${Rr(RH)}" class="pl" style="fill:none"/><path d="M${fx + Rr(3)},${fy}A${Rr(3)},${Rr(3)} 0 1 1 ${fx},${fy + Rr(3)}" style="fill:none;stroke:#111;stroke-width:1"/>`;
     g += `<line x1="${fx - Rr(9.2)}" y1="${fy}" x2="${fx + Rr(9.2)}" y2="${fy}" class="ax"/><line x1="${fx}" y1="${fy - Rr(9.2)}" x2="${fx}" y2="${fy + Rr(9.2)}" class="ax"/>`;
     const yA1 = fy - Rr(9.2) - 8, yA2 = fy + Rr(9.2) + 8;
     g += `<line x1="${fx}" y1="${yA1 - 10}" x2="${fx}" y2="${yA1}" class="pl"/><line x1="${fx}" y1="${yA2}" x2="${fx}" y2="${yA2 + 10}" class="pl"/>`;

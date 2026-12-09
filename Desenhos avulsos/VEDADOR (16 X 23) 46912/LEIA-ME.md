@@ -13,12 +13,12 @@ sem a ponta da broca. A secção aqui foi tirada do STL do Inventor
 
 **Desenho**: vista frontal (lado do furo) + CORTE A-A inteiro (peça maciça). Cotas: 23 ±0,1, 18,9, Ø16 ±0,1, Ø11,9, 19,3, 20,74,
 0,4 x 45°, R1, SR 9,87, "ROSCA M6 · FURO Ø5 · BROCA 118°". Carimbo "Ø16 x 23" (sem Ø interno / secção).
-A profundidade útil da rosca não está no 3D: perguntada ao usuário.
+Rosca M6 (5.224.5, usuário: "faltou colocar a rosca"): filetes passo 1 (Ø5 → Ø6) desenhados em todo o furo reto até 19,3 + cota M6 —
+a profundidade útil da rosca não está no 3D; se for outra, mude `TL` no `desenho.js`.
 
 | Arquivo | Onde foi gravado (09/12/2026) |
 |---|---|
 | `VEDADOR (0 X 16 X 23) 46912.pdf` | `DESENHOS\VEDADOR\VEDADOR (16 X 23)\` (pasta do STL). O 0 no lugar do Ø interno é a regra do tarugo (peça maciça) para o ARGUS aceitar o nome |
-| `VEDADOR (16 X 23) 46912.pdf` | mesma pasta — 1ª gravação, igual, recusada pelo ARGUS por não ter 3 medidas no nome (pode apagar) |
 | `46906_046912.json` | `DESENHOS\_PEDIDOS ARGUS` — gravado pelo Simulador: Anexo 1 + programa 046912.PIT |
 
 Gerado no Simulador (navegador) com `desenho.js`: `state.genParams = des46912(); rerenderDrawing(); openPreview();` e

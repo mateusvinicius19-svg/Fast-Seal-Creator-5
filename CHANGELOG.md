@@ -5,6 +5,14 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.227.0 — Tipos de usuário: + Operador e Consulta (09/12/2026)
+- Usuário: "programador cria, coloca uma operador que só altera" + um nível de consulta ("só olha"); o operador mexe em "diâmetro das buchas e altura dos bedames para ciclos de corte".
+- **Administrador**: tudo (igual à 5.226.0). **Programador**: cria programas novos, altera, salva programas e desenhos (igual à 5.226.0).
+- **Operador** (novo): só altera programas que já existem — ✏️ Alterar programa (📂 Abrir configurações da peça → muda Ø da bucha, espessura do bedame, peças por ciclo… → 💾 Salvar; ou só trocar a bucha). Salva só com o mesmo número; o 💾 Salvar de um programa novo avisa "só altera". Sem "Novo programa" e "Desenho do 3D" na tela inicial. Dá baixa/entrada nas pastilhas.
+- **Consulta** (novo): só olha — abre, simula, vê o desenho e imprime. Sem botões de salvar, Alterar programa, Desfazer ARGUS e baixa/entrada de pastilhas.
+- 👤 Cadastrar usuário / Usuários: o Tipo tem os 4 níveis. Usuários antigos continuam como estavam (sem tipo = Programador).
+- Programas gerados: nenhum perfil muda.
+
 ## 5.226.0 — Tipos de usuário: Administrador e Programador (09/12/2026)
 - Usuário: "quero separar por tipos de usuário o simulador, sendo o meu onde pode fazer tudo, e criar alguns para criar programas e fazer alterações".
 - **Administrador**: faz tudo — programas, desenhos, ARGUS e os cadastros (usuários, conexão do ARGUS 🔌, buchas adicionadas/removidas, cadastro e fotos das ferramentas, pastilha nova/editar).

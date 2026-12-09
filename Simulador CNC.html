@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.230.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.231.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -10174,6 +10174,86 @@ function podeSalvarProg(){
 // 5.228.0: body.alterando = veio do ✏️ Alterar programa (o Operador só vê o 💾 Salvar assim); trocar de perfil zera (generate)
 function alterSync(){ document.body.classList.toggle("alterando", !!state.alterNum); }
 { const _g = generate; generate = function(){ const r = _g.apply(this, arguments); alterSync(); return r; }; }
+// ---- 5.231.0 (usuário 09/12/2026: "trabalhar em mais de um item ao mesmo tempo, igual no Mastor, várias janelas de perfil") ----
+// Abas de item no cabeçalho: cada aba guarda o perfil, os campos do formulário (#genBox [data-k]), os campos do desenho, o programa
+// (gerado, aberto ou editado), o nº do ✏️ Alterar (state.alterNum) e as opções do desenho. Trocar de aba guarda a atual e devolve a
+// outra exatamente como estava (o programa volta pelo mesmo gerador, com os mesmos campos). Só em memória: fechar o Simulador = só a
+// aba aberta volta (como antes). Nenhum gerador muda.
+const ABA_ST = ["alterNum", "alterRec", "alterNote", "tolVals", "tolResetPending", "paramResetPending", "orient", "dpdSet", "semDup", "progExt", "save110",
+  "codKey", "alojAtiv", "aloj", "tolTable", "dupRename", "dupList", "stepType", "lastKind", "genParams"];
+const ABA_MAX = 8;
+const abas = { list: [{ id: 1, snap: null, nome: "" }], cur: 0, seq: 1 };
+function abaClone(v){ try { return v === undefined ? v : structuredClone(v); } catch(e){ return v; } }
+function abaNomeAtual(){
+  let t = ""; try { t = profCode(profAtual()); } catch(e){ t = $("genType").value; }
+  if (state.alterNum) return t + " · " + state.alterNum;
+  const p = state.genParams || {}, f = v => { const n = Number(v); return isFinite(n) && n > 0 ? String(+n.toFixed(2)).replace(".", ",") : ""; };
+  const m = [f(p.dint), f(p.dext), f(p.h)].filter(Boolean);
+  return m.length === 3 ? `${t} · ${m.join("x")}` : t;
+}
+function abaSnap(){
+  if (state.editing){ const ta = $("code").querySelector("textarea"); endEdit(); if (ta && ta.value !== state.src) load(ta.value, state.fileName + " (editado)"); }
+  const vals = {}, dwg = {}, st = {};
+  document.querySelectorAll("#genBox input[data-k], #genBox select[data-k], #genBox textarea[data-k]").forEach(el => vals[el.dataset.k] = el.value);
+  document.querySelectorAll("#dwgFields input[data-d], #dwgFields select[data-d], #dwgFields textarea[data-d]").forEach(el => dwg[el.dataset.d] = el.value);
+  ABA_ST.forEach(k => { if (k in state) st[k] = abaClone(state[k]); });
+  return { type: $("genType").value, vals, dwg, st, src: state.src, fileName: state.fileName, pieces: $("pieces").value };
+}
+function abaRestore(s){
+  if (!s || !GEN[s.type]) return;
+  $("genType").value = s.type; buildForm();   // buildForm sai da peça do 3D e zera o Alterar (volta logo abaixo)
+  const put = () => { for (const [k, v] of Object.entries(s.vals || {})){ const el = document.querySelector(`#genBox [data-k="${k}"]`); if (el && !el.readOnly && el.value !== v) el.value = v; } };
+  put(); try { syncTolRows(); } catch(e){} put();   // 2ª vez: linhas de tolerância que só aparecem depois de escolher o tipo
+  for (const [k, v] of Object.entries(s.dwg || {})){ const el = document.querySelector(`#dwgFields [data-d="${k}"]`); if (el) el.value = v; }
+  for (const k of ABA_ST) state[k] = abaClone(s.st[k]);
+  $("pvOrient").value = $("dwgOrient").value = state.orient || "portrait";
+  generate();
+  if (s.src && s.src !== state.src){ state.keepPieces = true; load(s.src, s.fileName); }
+  if (s.pieces) $("pieces").value = s.pieces;
+  try { alterSync(); updateProfBtn(); saveForm(); rerenderDrawing(); } catch(e){}
+}
+function abaIr(i){
+  if (i === abas.cur || !abas.list[i]) return;
+  const a = abas.list[abas.cur]; a.snap = abaSnap(); a.nome = abaNomeAtual();
+  abas.cur = i;
+  try { abaRestore(abas.list[i].snap); } catch(e){ errShow("Erro ao abrir a aba", e); }
+  homeHide(); abaRender();
+}
+function abaNova(){
+  if (abas.list.length >= ABA_MAX) return alert(`No máximo ${ABA_MAX} abas abertas. Feche uma (✕) antes de abrir outra.`);
+  const a = abas.list[abas.cur]; a.snap = abaSnap(); a.nome = abaNomeAtual();
+  abas.list.splice(abas.cur + 1, 0, { id: ++abas.seq, snap: null, nome: "" }); abas.cur++;
+  state.keepPieces = false; chooseProf(profAtual());   // item novo no mesmo perfil (como escolher o perfil de novo)
+  try { alterSync(); updateProfBtn(); } catch(e){}
+  abaRender();
+  if (state.userTipo === "oper" || state.userTipo === "cons") homeShow(); else openProfPicker();   // Operador / Consulta não escolhem perfil: Início
+}
+function abaFechar(i){
+  if (abas.list.length < 2) return;
+  if (i === abas.cur){ const j = i > 0 ? i - 1 : 1; abas.cur = j; try { abaRestore(abas.list[j].snap); } catch(e){ errShow("Erro ao abrir a aba", e); } }
+  abas.list.splice(i, 1); if (abas.cur > i) abas.cur--;
+  abaRender();
+}
+function abaRender(){
+  let bar = $("abaBar");
+  if (!bar){ bar = document.createElement("div"); bar.id = "abaBar"; const sp = document.querySelector("header .spacer"); sp.parentNode.insertBefore(bar, sp); }
+  const um = abas.list.length < 2;
+  bar.innerHTML = `<span id="abaLista">` + abas.list.map((a, i) => { const nome = i === abas.cur ? abaNomeAtual() : a.nome;
+    return `<span class="aba${i === abas.cur ? " on" : ""}" data-aba="${i}" title="${esc(nome)}${i === abas.cur ? " (aberta)" : " · clique para abrir"}"><span class="abaN">${esc(nome)}</span>${um ? "" : `<button type="button" class="abaX" data-abax="${i}" title="Fechar esta aba (o que não foi salvo nela se perde)">&#x2715;</button>`}</span>`; }).join("") + `</span>`
+    + `<button type="button" class="btn abaMais" id="abaNova" title="Abrir outro item numa aba nova (os outros continuam abertos)">&#x2795;</button>`;
+  bar.querySelectorAll("[data-aba]").forEach(el => el.onclick = e => { if (e.target.closest("[data-abax]")) return; abaIr(+el.dataset.aba); });
+  bar.querySelectorAll("[data-abax]").forEach(el => el.onclick = () => abaFechar(+el.dataset.abax));
+  $("abaNova").onclick = abaNova;
+}
+{ const st = document.createElement("style");
+  st.textContent = "header:has(#abaBar){flex-wrap:wrap;row-gap:6px}#abaBar{order:99;display:flex;align-items:center;gap:6px;min-width:0;flex:1 0 100%;margin-bottom:-4px}#abaLista{display:flex;align-items:center;gap:4px;min-width:0;overflow-x:auto;padding:2px 0;scrollbar-width:thin}"
+    + "#abaBar .aba{display:flex;align-items:center;gap:4px;max-width:240px;flex:none;border:1px solid var(--line);border-radius:7px;padding:4px 6px 4px 10px;background:var(--bg);color:var(--text);font:600 12px 'Segoe UI',Arial;cursor:pointer;white-space:nowrap}"
+    + "#abaBar .aba:hover{border-color:var(--brand)}#abaBar .aba.on{background:var(--brand);border-color:var(--brand);color:#fff;cursor:default}"
+    + "#abaBar .abaN{overflow:hidden;text-overflow:ellipsis}#abaBar .abaX{border:0;background:transparent;color:inherit;opacity:.6;cursor:pointer;font-size:11px;padding:0 2px}#abaBar .abaX:hover{opacity:1}"
+    + "#abaBar .abaMais{padding:3px 8px;font-size:12px;flex:none}@media print{#abaBar{display:none!important}}";
+  document.head.appendChild(st); }
+{ const _g2 = generate; generate = function(){ const r = _g2.apply(this, arguments); try { if ($("abaBar")) abaRender(); } catch(e){} return r; }; }
+abaRender();
 function tipoSet(tipo){
   state.userTipo = tipo || "";
   try { if (tipo) sessionStorage.setItem("ps_userTipo", tipo); else sessionStorage.removeItem("ps_userTipo"); } catch(e){}

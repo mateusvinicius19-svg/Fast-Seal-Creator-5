@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.231.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.231.1</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -10250,7 +10250,8 @@ function abaRender(){
     + "#abaBar .aba{display:flex;align-items:center;gap:4px;max-width:240px;flex:none;border:1px solid var(--line);border-radius:7px;padding:4px 6px 4px 10px;background:var(--bg);color:var(--text);font:600 12px 'Segoe UI',Arial;cursor:pointer;white-space:nowrap}"
     + "#abaBar .aba:hover{border-color:var(--brand)}#abaBar .aba.on{background:var(--brand);border-color:var(--brand);color:#fff;cursor:default}"
     + "#abaBar .abaN{overflow:hidden;text-overflow:ellipsis}#abaBar .abaX{border:0;background:transparent;color:inherit;opacity:.6;cursor:pointer;font-size:11px;padding:0 2px}#abaBar .abaX:hover{opacity:1}"
-    + "#abaBar .abaMais{padding:3px 8px;font-size:12px;flex:none}@media print{#abaBar{display:none!important}}";
+    + "#abaBar .abaMais{padding:3px 8px;font-size:12px;flex:none}@media print{#abaBar{display:none!important}}"
+    + "header:has(#abaBar)~#treno{top:47px}";   // 5.231.1 (usuário: "desce o trenó para parar de passar em cima do Abrir arquivo"): trenó na linha das abas
   document.head.appendChild(st); }
 { const _g2 = generate; generate = function(){ const r = _g2.apply(this, arguments); try { if ($("abaBar")) abaRender(); } catch(e){} return r; }; }
 abaRender();

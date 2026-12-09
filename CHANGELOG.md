@@ -5,6 +5,14 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.226.0 — Tipos de usuário: Administrador e Programador (09/12/2026)
+- Usuário: "quero separar por tipos de usuário o simulador, sendo o meu onde pode fazer tudo, e criar alguns para criar programas e fazer alterações".
+- **Administrador**: faz tudo — programas, desenhos, ARGUS e os cadastros (usuários, conexão do ARGUS 🔌, buchas adicionadas/removidas, cadastro e fotos das ferramentas, pastilha nova/editar).
+- **Programador**: cria, altera e salva programas e desenhos (e grava no ARGUS); dá baixa/entrada nas pastilhas. Os botões de cadastro somem para ele (e, se chegar neles, aparece "Só o administrador pode …").
+- 👤 (administrador): "Cadastrar usuário" agora tem o campo Tipo; "Usuários: tipo, senha, remover" lista todos com o tipo para trocar. Sempre fica pelo menos um administrador; ninguém tira o próprio administrador.
+- `usuarios.json`: novo campo `tipo` ("adm" / "prog"), gravado junto com o `admin` de antes. Usuários antigos sem tipo: quem era admin (e o MATEUS C.) = Administrador; os outros = Programador. Tipo mudado em outro PC vale ao abrir o Simulador ou o 👤.
+- Programas gerados: nenhum perfil muda.
+
 ## 5.225.0 — PSA 108: bucha com só um Ø (09/12/2026)
 - Usuário: "PSA 108, se eu coloco só o interno ou o externo da bucha ela não entende, preciso colocar as duas medidas".
 - Antes: POM / Nylon / UHMW / Celeron / Latão ignoravam o Ø digitado (";BUCHA ----"); PU / NBR / Teflon completavam com o outro lado da bucha automática (ex.: "25X46", bucha que pode não existir).

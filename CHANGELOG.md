@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.225.0 — PSA 108: bucha com só um Ø (09/12/2026)
+- Usuário: "PSA 108, se eu coloco só o interno ou o externo da bucha ela não entende, preciso colocar as duas medidas".
+- Antes: POM / Nylon / UHMW / Celeron / Latão ignoravam o Ø digitado (";BUCHA ----"); PU / NBR / Teflon completavam com o outro lado da bucha automática (ex.: "25X46", bucha que pode não existir).
+- Agora (só o PSA 108): o Ø que falta vem da tabela de buchas — a bucha com o Ø digitado mais justa na peça, com 1 mm de folga (ex.: Ø ext. 62 numa peça Ø30 → 22X62); sem bucha assim na tabela, do lado da bucha automática; sem bucha automática (POM, Nylon, Celeron, Latão), a medida da peça (sem desbaste daquele lado). Com os dois Ø ou nenhum: igual a antes. Os outros perfis não mudam.
+
 ## 5.224.5 — VEDADOR (16 X 23) 46912: rosca M6 no desenho (09/12/2026)
 - Usuário: "faltou colocar a rosca". Filetes da M6 (passo 1, Ø5 → Ø6) desenhados no furo do corte A-A (e na vista isométrica), cota M6 na boca do furo; vista frontal: o arco de 3/4 da rosca (Ø6) saía com o centro deslocado — corrigido; rosca em todo o furo reto (19,3 — o 3D não diz a profundidade). Só o desenho avulso; Simulador e programas não mudam.
 

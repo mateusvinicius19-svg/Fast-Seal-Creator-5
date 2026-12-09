@@ -5,6 +5,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.232.2 — Ciclo leva a espessura do bedame no nome; ✏️ Alterar com bucha mantém o CICLO (09/12/2026)
+- Usuário: "ao salvar no Alterar programa ele me deu o número do programa mas não colocou CICLO DE 4 PÇ sozinho" (mudou peças por ciclo e bedame) e "coloca para colocar a medida do bedame".
+- Programa de ciclo (peças por ciclo > 1) de perfil com bedame agora salva como **NNNNNN CICLO N PÇ BEDAME E** (ex.: 046136 CICLO 4 PÇ BEDAME 1.5; com bucha especial: 046136 CICLO 4 PÇ BEDAME 1.5 9X60). Vale no 💾 Salvar e no ✏️ Alterar. Ciclo SEM CHANFRO (sem bedame): igual.
+- Teste do ✏️ Alterar com peças por ciclo + bedame mudados (PSA 108, C/ CORTE, SEM PERDA, PSG 101, TARUGO, PSH 124, PSE 108, ciclos): todos saem com o CICLO N PÇ.
+- Programa de ciclo (peças por ciclo > 1) com só a bucha trocada ia pelo caminho "só bucha": refazia pela linha de 1 peça do histórico e salvava NNNNNN BIxBO, sem o CICLO (e com 1 peça). Agora refaz pelo perfil com as peças por ciclo e salva como **NNNNNN CICLO N PÇ BIxBO** (ex.: 046136 CICLO 4 PÇ 9X60).
+- Programa de 1 peça com só a bucha trocada: igual a antes. Programas gerados: nenhum perfil muda.
+
 ## 5.232.1 — Novidades: folha de 09/12 (manhã) (09/12/2026)
 - Folha 📰 Novidades de 09/12 (manhã) para os operadores, com as mudanças de 5.224.4 a 5.232.0 (PSA 108 bucha com um Ø e saída do externo afastada, abas de item, tipos de usuário, ✏️ Alterar programa, POPs). PDF em `Novidades para operadores/`. Programas gerados: nenhum perfil muda.
 

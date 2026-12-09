@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.232.1</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.232.2</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -5886,8 +5886,9 @@ async function saveProgram0(auto){
   if (suf && !base.toUpperCase().includes(suf[1].toUpperCase())) base += " " + suf[1];
   // v5.8.0 (usuário 10/11): PSA 108 com várias peças por ciclo leva a quantidade no nome — "046140 CICLO 5 PÇ"
   // v5.21.10 (usuário 11/11): o "CICLO N PÇ" vai logo depois do número (045000 CICLO 5 PÇ 9X30), também no Programa Arruela/ciclo
-  { const nc = nCiclo;
-    if (nc > 1 && !/CICLO/i.test(base)){ const m = /^(\d+)(.*)$/.exec(base); base = m ? `${m[1]} CICLO ${nc} PÇ${m[2]}` : `${base} CICLO ${nc} PÇ`; } }
+  // 5.232.2 (usuário 09/12/2026: "coloca para colocar a medida do bedame"): ciclo com bedame leva a espessura — 046140 CICLO 5 PÇ BEDAME 1.5
+  { const nc = nCiclo, bd = gp0 && Number(gp0.bed) > 0 ? ` BEDAME ${gen15(Number(gp0.bed))}` : "";
+    if (nc > 1 && !/CICLO/i.test(base)){ const m = /^(\d+)(.*)$/.exec(base); base = m ? `${m[1]} CICLO ${nc} PÇ${bd}${m[2]}` : `${base} CICLO ${nc} PÇ${bd}`; } }
   const pitName = base + ".PIT", mcsName = base.replace(/^0+(?=\d)/, "") + ".txt";
   if (s110) s110.base = base;   // 5.99.16: PSH 110 conjunto — número da intermediária para a base (A) e a tampa (B)
   const fagor = currentText(), pitBytes = toCp1252(fagor.replace(/\n/g, "\r\n") + "\r\n"), mcsBytes = toCp1252(fagorToMcs(fagor));
@@ -6452,13 +6453,18 @@ $("btnAlt").onclick = () => {
     const ch = Object.keys(vals).filter(k => vals[k] !== String(A.orig[k] ?? "").trim());
     if (!ch.length) return err("Nada mudou: troque algum valor (ou Cancelar).");
     const nu = s => parseFloat(String(s).replace(",", ".")), bi = nu(vals.bi), bo = nu(vals.bo);
-    if (!A.hist || ch.every(k => k === "bi" || k === "bo") && vals.bi !== "" && vals.bo !== ""){   // só a bucha: como antes (NNNNNN BIxBO)
+    // 5.232.2 (usuário 09/12/2026: "não colocou CICLO DE 4 PÇ sozinho"): programa de CICLO (peças por ciclo > 1) com só a bucha trocada
+    // não vai mais pelo "só bucha" (refazia pela linha de 1 peça do histórico e salvava NNNNNN BIxBO sem o CICLO): refaz pelo perfil
+    // com o ciclo e salva como NNNNNN CICLO N PÇ BIxBO
+    const nCic = "n" in vals ? Math.round(nu(vals.n)) : 1;
+    if (!A.hist || ch.every(k => k === "bi" || k === "bo") && vals.bi !== "" && vals.bo !== "" && !(nCic > 1)){   // só a bucha: como antes (NNNNNN BIxBO)
       if (!(bi >= 0) || !(bo > bi)) return err("Bucha inválida: preencha o Ø interno e o Ø externo (externo maior que o interno; 0 = tarugo).");
       m.remove(); altRun(A.num, bi, bo); return;   // ainda dentro do clique: pode pedir a pasta Programas_CNC
     }
     for (const k of Object.keys(vals)){ const el = document.querySelector(`#genBox [data-k="${k}"]`); if (el) el.value = vals[k]; }
     generate();
     if (/Preencha|ERRO/i.test($("genMsg").textContent)) return err($("genMsg").textContent);
+    if ((ch.includes("bi") || ch.includes("bo")) && vals.bi !== "" && vals.bo !== "" && bo > bi) state.fileName = `${A.num} ${gen15(bi)}X${gen15(bo)}`;   // 5.232.2: bucha trocada → sufixo no nome (046140 CICLO 4 PÇ 9X30)
     state.alterNum = A.num; try { alterSync(); } catch(_){}
     m.remove(); $("btnSave").onclick();   // 💾 Salvar com o mesmo número (pergunta como sempre)
   };

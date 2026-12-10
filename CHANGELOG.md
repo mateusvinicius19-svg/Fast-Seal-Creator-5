@@ -5,6 +5,49 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.237.0 — Desenho do 3D: peça maciça (furo cego e ponta de broca) (10/12/2026)
+- Usuário: melhorar os desenhos do Inventor, item "peça maciça". O VEDADOR 16 x 23 (46912, furo cego Ø5 com rosca M6) saía
+  "Ø0,01 x Ø15,914 x 23" e sem a ponta da broca, e teve que ser feito à mão.
+- Leitura do STL: o eixo não é aresta do STL, e os pedaços do contorno que chegam nele (ponta da peça e ponta da broca) ficavam soltos.
+  Agora são ligados pelo eixo, e os pontos em cima do eixo ficam em r = 0. Os outros 11 STLs do repositório saem iguais.
+- Desenho: peça maciça com o **corte A-A inteiro** (as duas metades, como o TARUGO), **"PONTA DA BROCA 120°"** com chamada (ajustável
+  na janela de cotas), cotas da profundidade do furo e da ponta. Carimbo e nome: "Ø16 x 23 · maciço" (pasta com 0 no Ø int., regra do ARGUS).
+- **Carimbo com as medidas nominais** da janela de ajustes (5.236.0 só levava ao nome do PDF): Ø int., Ø ext., altura e secção.
+- A rosca não vem no STL: escreva em "Cotas / observações a mais" (ex.: ROSCA M6). Programa automático de peça sem face reta continua
+  avisando que não dá. Teste dos 49 perfis: nenhum programa mudou.
+
+## 5.236.0 — Desenho do 3D: janela de ajustes das cotas (10/12/2026)
+- Usuário: "preciso melhorar os itens de desenho do Inventor", "a maioria que tenho feito estou tendo que mandar para você para poder corrigir"
+  (desenho do 3D é sempre peça fora de padrão). As correções à mão mais comuns: tolerâncias, medida nominal no lugar da medida do STL
+  (5,445 → 5,5), cota a mais ou a menos.
+- Prévia do desenho do 3D (STL / DXF), painel da direita: **✏️ Cotas do desenho (3D)** com todas as cotas (Ø do corte A-A, altura total,
+  alturas de cima e de baixo, secção, secção da face, canais, posição dos furos). Em cada uma: **valor** (vazio = o do 3D), **tolerância**
+  de cima / de baixo (iguais = ±) e **esconder**. Mais um campo de **cotas / observações a mais** (uma por linha, embaixo da secção) e
+  "Limpar ajustes".
+- Ø interno, Ø externo e altura total digitados vão também no **nome do PDF / pasta** e no carimbo (o ARGUS confere pelas medidas
+  nominais). O programa continua com a geometria do 3D.
+- Os ajustes ficam guardados por arquivo: abrir o mesmo STL/DXF de novo traz tudo. Virar a peça mantém Ø, altura total e secção.
+- Desenho do 3D sem ajuste: igual a antes. Teste dos 49 perfis: nenhum programa mudou. 3D conferido no navegador (VEDADOR 272 x 291 x 19:
+  14 cotas, valores, tolerâncias, cota escondida, observações, nome do PDF e PDF gerado).
+
+## 5.235.0 — Itens com mais de um desenho: PDF COMPLETO com todas as folhas (ARGUS) (10/12/2026)
+- Usuário: "como faço para colocar os PDFs de itens com mais de um desenho tudo junto" — no ARGUS (venda futura) são muitos arquivos para
+  abrir e acima de dois ele não salva; "quero o individual salvo de cada um na pasta também".
+- PSH 110 / PSH 110 30° (conjunto + A + B) e PSE 102 / 104 (R), PSE 120, PSE 138, PSH 138 (peça + A): cada desenho continua no seu PDF e,
+  a cada peça salva, a pasta do item ganha **COMPLETO\<mesmo nome>.pdf** com todas as folhas (peça/conjunto, A, B).
+- O **Anexo 1 do ARGUS** (pedido e gravação direta) passa a ser esse PDF COMPLETO. O nome é o mesmo da peça (só muda a subpasta), então o
+  ARGUS e o Kuru aceitam sem mudança. Código interno digitado só na impressão: refaz o COMPLETO também.
+- Nenhum programa mudou (teste dos 49 perfis); junção conferida no navegador (peça + A = 2 folhas, só a peça = 1).
+
+## 5.234.0 — Arruelas: corte desce só 2 mm abaixo do Ø interno (10/12/2026)
+- Usuário: "tem algumas peças que está descendo muito o X; o ideal é descer 2 mm abaixo da medida que vai cortar", "no máximo entre 1 a 2", "só as arruelas".
+- O corte das arruelas (PSA 108, PSA 108 C/ CORTE, sem perda, PSA 109, 110, 111, Ciclo com chanfro e Ciclo SEM CHANFRO) ia até Ø int − 2,7
+  (campo "Faceamento/corte: X abaixo do Dint"). Agora o corte vai até **Ø int − 2** (ex.: Ø 52 → X50 em vez de X49,3). O faceamento continua com o campo (2,7).
+- Guias PSG 101/103/104 (que usam o mesmo gerador) e os outros perfis não mudaram.
+
+## 5.233.3 — Novidades: folha de 10/12 (manhã) (10/12/2026)
+- Folha NOVIDADES para os operadores com as mudanças de 5.232.2 a 5.233.2 (PSG 104 em Z70, nome do ciclo com o bedame, ✏️ Alterar com bucha mantém o ciclo, PSO 109 grava no ARGUS).
+
 ## 5.233.2 — ARGUS: PSO 109 grava (nome do PDF com secção x Ø int.) (10/12/2026)
 - Usuário mandou o print: ao salvar o PSO 109 46939 aparecia "⚠ ARGUS: O nome do PDF não confirma as medidas e o número do programa" e nada era gravado.
 - O PDF do PSO 109 se chama "PSO 109 (6.99 X 189.87) 46939" (secção x Ø int., só 2 medidas) e a conferência do ARGUS pedia 3 ou 4.

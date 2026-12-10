@@ -5,6 +5,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.233.2 — ARGUS: PSO 109 grava (nome do PDF com secção x Ø int.) (10/12/2026)
+- Usuário mandou o print: ao salvar o PSO 109 46939 aparecia "⚠ ARGUS: O nome do PDF não confirma as medidas e o número do programa" e nada era gravado.
+- O PDF do PSO 109 se chama "PSO 109 (6.99 X 189.87) 46939" (secção x Ø int., só 2 medidas) e a conferência do ARGUS pedia 3 ou 4.
+  Agora, só no PSO 109, as 2 medidas viram Ø int. x Ø ext. (int. + 2 secções) x altura (secção) = 189,87 x 203,85 x 6,99 para conferir com o item.
+  Se o item no ARGUS estiver cadastrado com outras medidas, o Simulador pergunta sobre o Anexo (como nos outros perfis).
+- Os outros perfis continuam exigindo 3 ou 4 medidas no nome. Programas e desenhos não mudam.
+
 ## 5.233.1 — Ciclo: BEDAME no nome só quando for diferente de 1 (09/12/2026)
 - Usuário: "as peças em ciclo coloca para salvar o bedame que for diferente de 1".
 - Bedame 1 (o padrão): nome como antes, **046136 CICLO 4 PÇ**. Outro bedame: **046136 CICLO 4 PÇ BEDAME 1.5**. Programas gerados: nenhum perfil muda.

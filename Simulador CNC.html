@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.233.1</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.233.2</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -10618,6 +10618,12 @@ document.addEventListener("change", e => { const d = e.target.dataset || {}; if 
 // atualizações"): botão 📰 Novidades no topo — folha A4 com o que mudou (para os operadores), imprimir / salvar PDF.
 // Nova folha = novo item NO COMEÇO do NOVIDADES (o mais novo primeiro). Bolinha vermelha no botão até abrir a folha da versão nova.
 const NOVIDADES = [
+  { id: "2026-12-10-manha", data: "10/12/2026", quando: "manhã", versao: "5.233.2", grupos: [
+    { ic: "🔧", t: "Programas", sub: "muda o que vai para a máquina", cor: "#d9480f", itens: [
+      ["PSG 104", "Recuo em Z no <b>início</b> e <b>depois do interno</b> (troca para o bedame) agora em <b>Z70</b> (antes Z50), igual ao recuo do externo. Celeron continua em Z100. PSG 101, PSG 103 e PSA não mudam."] ] },
+    { ic: "🖥", t: "Telas e botões", sub: "", cor: "#2b8a3e", itens: [
+      ["Nome do programa de ciclo", "Com bedame <b>diferente de 1</b>, o ciclo salva com a espessura no nome: <b>046136 CICLO 4 PÇ BEDAME 1.5</b>. Com bedame 1 (padrão), igual a antes: <b>046136 CICLO 4 PÇ</b>. Vale no 💾 Salvar e no ✏️ Alterar."],
+      ["✏️ Alterar programa", "Programa de ciclo com <b>só a bucha trocada</b> agora sai certo: continua com as peças por ciclo e salva como <b>046136 CICLO 4 PÇ 9X60</b> (antes perdia o CICLO e saía com 1 peça)."] ] } ] },
   { id: "2026-12-09-manha", data: "09/12/2026", quando: "manhã", versao: "5.232.1", grupos: [
     { ic: "🔧", t: "Programas", sub: "muda o que vai para a máquina", cor: "#d9480f", itens: [
       ["PSA 108", "Bucha com <b>só um Ø digitado</b> (só o interno ou só o externo) agora funciona: o outro Ø vem da <b>tabela de buchas</b> (a mais justa, com 1 mm de folga). Com os dois Ø ou nenhum, igual a antes. Na saída do externo, depois do chanfro de trás, a ferramenta <b>sobe até o Ø externo + recuo</b> antes de voltar em Z: <b>não passa mais rente à peça</b> (importante com bedame grosso). Os outros perfis não mudam."] ] },

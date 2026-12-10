@@ -5,6 +5,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.233.2 — Novidades: folha de 10/12 (manhã) (10/12/2026)
+- Folha NOVIDADES para os operadores com as mudanças de 5.232.2 a 5.233.1 (PSG 104 em Z70, nome do ciclo com o bedame, ✏️ Alterar com bucha mantém o ciclo).
+
 ## 5.233.1 — Ciclo: BEDAME no nome só quando for diferente de 1 (09/12/2026)
 - Usuário: "as peças em ciclo coloca para salvar o bedame que for diferente de 1".
 - Bedame 1 (o padrão): nome como antes, **046136 CICLO 4 PÇ**. Outro bedame: **046136 CICLO 4 PÇ BEDAME 1.5**. Programas gerados: nenhum perfil muda.

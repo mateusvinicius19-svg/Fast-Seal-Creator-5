@@ -5,6 +5,20 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.236.0 — Desenho do 3D: janela de ajustes das cotas (10/12/2026)
+- Usuário: "preciso melhorar os itens de desenho do Inventor", "a maioria que tenho feito estou tendo que mandar para você para poder corrigir"
+  (desenho do 3D é sempre peça fora de padrão). As correções à mão mais comuns: tolerâncias, medida nominal no lugar da medida do STL
+  (5,445 → 5,5), cota a mais ou a menos.
+- Prévia do desenho do 3D (STL / DXF), painel da direita: **✏️ Cotas do desenho (3D)** com todas as cotas (Ø do corte A-A, altura total,
+  alturas de cima e de baixo, secção, secção da face, canais, posição dos furos). Em cada uma: **valor** (vazio = o do 3D), **tolerância**
+  de cima / de baixo (iguais = ±) e **esconder**. Mais um campo de **cotas / observações a mais** (uma por linha, embaixo da secção) e
+  "Limpar ajustes".
+- Ø interno, Ø externo e altura total digitados vão também no **nome do PDF / pasta** e no carimbo (o ARGUS confere pelas medidas
+  nominais). O programa continua com a geometria do 3D.
+- Os ajustes ficam guardados por arquivo: abrir o mesmo STL/DXF de novo traz tudo. Virar a peça mantém Ø, altura total e secção.
+- Desenho do 3D sem ajuste: igual a antes. Teste dos 49 perfis: nenhum programa mudou. 3D conferido no navegador (VEDADOR 272 x 291 x 19:
+  14 cotas, valores, tolerâncias, cota escondida, observações, nome do PDF e PDF gerado).
+
 ## 5.235.0 — Itens com mais de um desenho: PDF COMPLETO com todas as folhas (ARGUS) (10/12/2026)
 - Usuário: "como faço para colocar os PDFs de itens com mais de um desenho tudo junto" — no ARGUS (venda futura) são muitos arquivos para
   abrir e acima de dois ele não salva; "quero o individual salvo de cada um na pasta também".

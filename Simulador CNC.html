@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.239.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.240.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -1278,7 +1278,7 @@ const GEN = {
   lip: {
     name: "DH PSH 129",
     main: [["dint","Ø interno (bico) (mm)",560],["sec","B · Secção total (mm)",6.5],["h","A · Altura (vazio = tabela padrão)",""],
-           ["h2","C · Secção do rebaixo frontal (vazio = tabela)",""],["b","D · Profundidade do rebaixo (vazio = tabela)",""],["ch","Chanfro externo 45° (vazio = padrão: 0,3 até secção 2,65 · 0,5 acima)",""],
+           ["h2","C · Secção do rebaixo frontal (vazio = tabela)",""],["b","D · Profundidade do rebaixo (vazio = tabela)",""],["ch","Chanfro externo 45° (vazio = padrão: 0,2 até secção 2,65 · 0,3 até 4 · 0,5 acima)",""],
            ["rpt","Nº de repetições RPT (vazio = 0)",""],["desc","Descrição (desenho / arquivo)","DH PSH 129"],
            ["matA","Material","PU"],["bi","Bucha Ø interno (vazio = automática)",""],["bo","Bucha Ø externo (vazio = automática)",""]],
     params: [["af","Ângulo do flanco com o degrau (°)",100],["ab","Ângulo da base (°)",10],
@@ -7298,7 +7298,8 @@ function lipFill(p){
   for (const k of ["h", "h2", "b"]) if (vazio(p[k])) p[k] = d[k];
   // 5.106.0 (usuário 27/11/2026): PSH 129 — chanfro externo padrão 0,3 na secção 2,65 (altura 4) e 0,5 na 3,5 (altura 6):
   // vazio = 0,3 até a secção 2,65 e 0,5 acima. Só o PSH 129 (o PSE 125 / DPR usa o "ch" como chanfro interno, com valor próprio).
-  if (vazio(p.ch) && (p.tipoGen || (document.getElementById("genType") || {}).value) === "lip") p.ch = Number(p.sec) <= 2.65 + 1e-9 ? 0.3 : 0.5;
+  // 5.240.0 (usuário 10/12/2026): "até 2,65 coloca 0,2 · até 4 coloca 0,3 · acima de 4 coloca 0,5" (pela secção)
+  if (vazio(p.ch) && (p.tipoGen || (document.getElementById("genType") || {}).value) === "lip") { const sc = Number(p.sec); p.ch = sc <= 2.65 + 1e-9 ? 0.2 : sc <= 4 + 1e-9 ? 0.3 : 0.5; }
   return p;
 }
 function lipGeom(p){

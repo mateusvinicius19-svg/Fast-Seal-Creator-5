@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.240.0 — DH PSH 129: novo chanfro externo padrão pela secção (10/12/2026)
+- Usuário: "até 2.65 coloca 0.2 · até 4 coloca 0.3 · acima de 4 coloca 0.5".
+- Campo "Chanfro externo" vazio no PSH 129: secção ≤ 2,65 → 0,2; ≤ 4 → 0,3; > 4 → 0,5 (antes: 0,3 até 2,65 e 0,5 acima).
+  Valor digitado continua valendo. Só o PSH 129 muda (PSE 125 / DPR igual).
+
 ## 5.239.0 — Desenho (folha em pé): vista frontal ao lado do CORTE A-A e DETALHE B grande embaixo (10/12/2026)
 - Usuário: "colocar a vista frontal ao lado do corte A-A e descer o detalhe B no lugar da vista frontal" (aprovou o esboço).
 - Folha em pé do desenho padrão (arruelas, guias, PSA/PSG, PSO 109, DH/DP…): CORTE A-A em cima à esquerda, VISTA FRONTAL em cima

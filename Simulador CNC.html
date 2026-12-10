@@ -10931,6 +10931,15 @@ document.addEventListener("change", e => { const d = e.target.dataset || {}; if 
 // atualizações"): botão 📰 Novidades no topo — folha A4 com o que mudou (para os operadores), imprimir / salvar PDF.
 // Nova folha = novo item NO COMEÇO do NOVIDADES (o mais novo primeiro). Bolinha vermelha no botão até abrir a folha da versão nova.
 const NOVIDADES = [
+  { id: "2026-12-10-tarde", data: "10/12/2026", quando: "tarde", versao: "5.247.1", grupos: [
+    { ic: "🔧", t: "Programas", sub: "muda o que vai para a máquina", cor: "#d9480f", itens: [
+      ["PSE 300 (novo)", "Pistão de <b>2 peças</b> (Fast Seal PS20I): o número é o <b>anel de PU</b> por fora, com o externo <b>abaulado</b>, e número + A é o <b>anel de borracha (NBR)</b> por dentro. Um 💾 Salvar grava os dois programas e os 2 desenhos. A borracha faz o <b>chanfro interno de trás a 30°</b> (a ferramenta não faz 45° nas costas). <b>Perfil em teste: confira a primeira peça.</b>"] ] },
+    { ic: "📐", t: "Desenhos", sub: "", cor: "#1c64b4", itens: [
+      ["FLANGE (novo)", "Arruela de <b>aço, só desenho</b> (sem programa): digite o <b>Ø do eixo e da camisa do molde</b> e a altura da peça; o Simulador dá uma <b>folga leve</b> para entrar deslizando (0,1 no Ø até Ø70, um pouco mais acima). A folha mostra a <b>montagem no molde em pé</b> (eixo, flange e camisa com as folgas). Pasta <b>DESENHOS / FLANGE</b>."] ] },
+    { ic: "🖥", t: "Telas e botões", sub: "", cor: "#2b8a3e", itens: [
+      ["PSE 300", "Os campos de bucha já mostram a <b>bucha que o programa vai usar</b> (ex.: PU 74 x 94, borracha 56 x 104). Sem bucha na tabela aparece <b>\"sob medida (digite)\"</b>."],
+      ["FLANGE", "No formulário, uma <b>imagem do flange entre a camisa e o eixo</b> do molde mostra o que é cada medida."],
+      ["📄 Documentos", "POP novo: <b>POP-PS-004 — Como desenhar uma gaxeta no Inventor</b> (aperto, folga, canal, chanfros, exemplo 50 x 60 x 6), com botão Imprimir / PDF."] ] } ] },
   { id: "2026-12-10-manha-2", data: "10/12/2026", quando: "manhã", versao: "5.240.1", grupos: [
     { ic: "🔧", t: "Programas", sub: "muda o que vai para a máquina", cor: "#d9480f", itens: [
       ["Arruelas — corte", "O corte desce só até <b>Ø interno − 2</b> (ex.: Ø 52 → <b>X50</b>, antes X49,3). O faceamento não muda. Vale para PSA 108, 108 C/ CORTE, sem perda, PSA 109, 110, 111 e os Ciclos. Guias PSG não mudam."],

@@ -13,6 +13,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - Bucha de tarugo (Ø0): o interno faz os passes retos de desbaste antes do acabamento (mesma regra do PSR 102 / gaxetas: 1º a Ø13,
   depois até ~2 abaixo do acabamento). Antes ia direto para o acabamento.
 - Os outros perfis não mudam.
+## 5.247.1 — Novidades: folha de 10/12 (tarde) (10/12/2026)
+- Folha NOVIDADES para os operadores com as mudanças de 5.241.0 a 5.247.0 (PSE 300, FLANGE, POP-PS-004).
+- Nenhum programa muda.
 
 ## 5.247.0 — PSE 300: medida da bucha nos campos e borracha com chanfro de trás a 30° (10/12/2026)
 - Usuário: "coloca a medida sugerida, campo está em branco … medida do material".

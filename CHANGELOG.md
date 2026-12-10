@@ -5,7 +5,7 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
-## 5.242.0 — POP-PS-004: Como desenhar uma gaxeta no Inventor, nos Documentos (10/12/2026)
+## 5.243.0 — POP-PS-004: Como desenhar uma gaxeta no Inventor, nos Documentos (10/12/2026)
 - Usuário: "formata esse documento e coloca como POP no Simulador" (Word "Como desenhar uma gaxeta").
 - 📄 Documentos ganhou o **POP-PS-004 — Como desenhar uma gaxeta no Inventor** (mesmo modelo dos POP-PS-001 a 003): ler a OP
   (alojamento x peça), referências em raio, aperto e folga pela tabela de tolerâncias (PSH externo / PSE interno sem folga),
@@ -13,6 +13,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
   exemplo 50 x 60 x 6 PSH-106, conferência para marcar e botão Imprimir / PDF. 17 figuras do Word em JPEG (o arquivo cresce ~0,75 MB).
 - Chanfro do calcanhar do exemplo: o Word dizia 4,75/10 = 0,45; no POP está a conta certa, 0,475 mm × 45°.
 - Nenhum perfil / programa muda.
+## 5.242.0 — FLANGE: imagem de referência entre os moldes (10/12/2026)
+- Usuário: "faz uma imagem dela no meio dos moldes para referência".
+- No formulário do FLANGE, acima dos campos: corte com a CAMISA (em cima) e o EIXO (embaixo) do molde, o flange no meio,
+  as folgas, Ø CAMISA, Ø EIXO e H (peça). Só no formulário (o desenho não muda). Os outros perfis não mudam.
+
 ## 5.241.1 — PSA 108 AÇO passa a se chamar FLANGE (10/12/2026)
 - Usuário: "altera o nome para flange".
 - Perfil, janela "Escolha o perfil", aba, denominação/dimensões do desenho e pasta: FLANGE (DESENHOS\FLANGE\FLANGE (Ø x Ø x H) nº).

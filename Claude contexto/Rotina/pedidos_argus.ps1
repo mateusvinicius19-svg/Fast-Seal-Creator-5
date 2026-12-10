@@ -11,7 +11,7 @@
 param([string]$Feito = '', [string]$Erro = '', [string]$Motivo = '', [string]$Item = '', [string]$Programa = '', [string]$Pdf = '')
 $ErrorActionPreference = 'Stop'
 $Q = 'W:\Parts\PartsSeals\PROJETOS\DESENHOS\_PEDIDOS ARGUS'
-$F = Join-Path $Q 'feitos'
+$Dfeitos = Join-Path $Q 'feitos'   # nao usar $F: no PowerShell $F e $f sao a mesma variavel
 $enc = New-Object Text.UTF8Encoding $false
 if ($Item) {
   if ($Item -notmatch '^\d+$') { throw "item '$Item' nao e numero" }
@@ -41,8 +41,8 @@ if ($Feito -or $Erro) {
   $r = Load $f; $agora = (Get-Date).ToString('dd/MM/yyyy HH:mm')
   if ($Feito) {
     $r.status = 'feito'; $r | Add-Member -Force NoteProperty gravado $agora
-    New-Item -ItemType Directory -Force $F | Out-Null
-    [IO.File]::WriteAllText((Join-Path $F ([IO.Path]::GetFileName($f))), ($r | ConvertTo-Json), $enc); Remove-Item -LiteralPath $f
+    New-Item -ItemType Directory -Force $Dfeitos | Out-Null
+    [IO.File]::WriteAllText((Join-Path $Dfeitos ([IO.Path]::GetFileName($f))), ($r | ConvertTo-Json), $enc); Remove-Item -LiteralPath $f
     "feito: $nm"
   } else {
     $r.status = 'erro'; $r | Add-Member -Force NoteProperty erro "$agora - $Motivo"

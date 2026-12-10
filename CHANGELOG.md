@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.241.1 — PSA 108 AÇO passa a se chamar FLANGE (10/12/2026)
+- Usuário: "altera o nome para flange".
+- Perfil, janela "Escolha o perfil", aba, denominação/dimensões do desenho e pasta: FLANGE (DESENHOS\FLANGE\FLANGE (Ø x Ø x H) nº).
+- Mesmo cálculo (molde + folga), mesmo desenho e "Salvar só o desenho". Os outros perfis não mudam.
+
 ## 5.241.0 — Perfil novo PSA 108 AÇO: arruela de aço, só desenho, pelo molde com folga (10/12/2026)
 - Usuário: "criar um perfil para fazer apenas o desenho · arruela com chanfro com folgas · feita em aço · digitar as medidas
   do molde e fazer uma leve folga no eixo e na camisa para entrar deslizando · a altura que eu digitar é medida de peça".

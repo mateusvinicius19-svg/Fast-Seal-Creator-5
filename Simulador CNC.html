@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.246.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.247.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -2380,7 +2380,7 @@ function psh138Geom(p, d, D, H, s){
 // altura pela tabela de H; Ø na borda OC1 = OC2 − (0,1948·H − 0,021); Ø no fundo do canal OC3 = OC2 − menor(0,05348·H; 0,4278);
 // abaulado: dois arcos de raio RC2 (da borda até o canal) e canal de raio RC3 no meio, pela faixa de H; chanfros internos 0,1 × 45°.
 // Anel de borracha (peça A, PS20I-2): Ø int. e altura iguais ao PSE 138; secção 0,67106·s + 0,2234 (tabela acima de s 17);
-// chanfro interno 0,35…0,75 pela secção (como o PSE 138) e externo 0,18…0,45, os dois a 45° na frente e atrás.
+// chanfro interno 0,35…0,75 pela secção (como o PSE 138) e externo 0,18…0,45, a 45° (o interno de trás a 30°: a T4D4 não faz 45° nas costas).
 const PSE300_PECAS = { U: "ANEL DE PU", A: "ANEL DE BORRACHA (A)" };
 const PSE300_GS = [[2.5,0.256],[3,0.3456],[3.5,0.36],[4,0.432],[4.5,0.504],[5,0.5083],[5.5,0.576],[6,0.648],[6.5,0.72],[7,0.72],[7.5,0.7681],[8,0.823],[8.5,0.864],[9,0.936],[10,1.152],[11,1.152],[12,1.2106],[13,1.44],[14,1.44],[15,1.728],[25,1.728]];
 const PSE300_HC = [[3,2.8092],[3.5,3.293],[4,3.7796],[4.5,4.2685],[5,4.759],[5.5,5.2506],[6,5.7426],[6.5,6.2345],[7,6.7256],[7.5,7.2154],[8,7.7032],[9,8.6706],[10,9.623],[11,10.5556],[12,11.4636],[13,12.3422],[14,13.1866]];
@@ -2394,7 +2394,7 @@ function pse300Geom(p, d, D, H, s){
   const hc11 = pse138Lerp(PSE138_HN, Hm), chi = s <= 6 ? 0.35 : s < 8 ? 0.4 : s < 9 ? 0.5 : s < 9.75 ? 0.6 : 0.75, cho = s <= 6 ? 0.18 : s < 8 ? 0.2 : s < 9 ? 0.25 : s < 9.75 ? 0.3 : 0.45;
   return { d, D, H, s,
     ptfe: { ringI: r3(oc2 - 2 * cs), ringO: r3(oc2), Ls: r3(hc1), c: 0, cF: 0.1, zBI: 0.1, b45: true, crown: { oc1: r3(oc1), oc3: r3(oc3), R2: RC2, R3: RC3 } },
-    nbr:  { ringI: r3(ic11), ringO: r3(ic11 + 2 * sec2), Ls: r3(hc11), c: cho, cF: chi, zBI: chi, b45: true } };
+    nbr:  { ringI: r3(ic11), ringO: r3(ic11 + 2 * sec2), Ls: r3(hc11), c: cho, cF: chi, zBI: chi } };   // 5.247.0 (usuário: "a D4 não consegue 45° nas costas"): borracha com o chanfro interno de trás a 30°
 }
 // abaulado do PSE 300 (z de 0 na frente a −L): centros dos arcos e do canal. Arco da frente passa pela borda (0, OC1/2) e pelo
 // encontro com o canal (pico, OC2/2); o de trás é o espelho. Canal: círculo RC3 com o fundo em OC3/2, no meio da altura.
@@ -2962,6 +2962,15 @@ function readParams(){
     if (r){ if (e(p.chF)) p.chF = r.ch; if (e(p.chT)) p.chT = r.ch; if (e(p.chE)) p.chE = r.chI; if (e(p.h)) p.h = r.h; }
   }
   if ($("genType").value === "tarugo"){ const e = document.querySelector('#genBox [data-k="chE"]'); if (e) e.placeholder = p.h > 0 ? "sugestão: " + fmtN(psaChSug(p.h), 2) : ""; }   // 5.193.0
+  if ($("genType").value === "pse300" && p.dext > p.dint && p.dint > 0 && p.h > 0){   // 5.247.0 (usuário: "coloca a medida sugerida, campo está em branco"): bucha automática de cada anel no campo
+    try { const g = pse138Geom(Object.assign({}, p, { tipoGen: "pse300" })), ph = (k, t) => { const e = document.querySelector(`#genBox [data-k="${k}"]`); if (e) e.placeholder = t; };
+      const mU = String(p.mat || "PU").toUpperCase(), mA = String(p.matR || "NBR").toUpperCase();
+      const pick = (mk, R) => (mk === "PU" || mk === "NBR") ? buchaPick(R.ringI, R.ringO, buchaMatDe(mk)) : mk === "VITON" && buchaPickDe(R.ringI, R.ringO, mk) ? buchaPickDe(R.ringI, R.ringO, mk)
+        : R.ringI > 2 ? [+(R.ringI - 2).toFixed(3), +(R.ringO + 2).toFixed(3)] : null;   // mesma regra do fscRingBuild
+      const aU = pick(mU, g.ptfe), aA = pick(mA, g.nbr);
+      ph("bi", aU ? "automática: " + fmtN(aU[0], 1) : "sob medida (digite)"); ph("bo", aU ? "automática: " + fmtN(aU[1], 1) : "sob medida (digite)");
+      ph("biR", aA ? "automática: " + fmtN(aA[0], 1) : "sob medida (digite)"); ph("boR", aA ? "automática: " + fmtN(aA[1], 1) : "sob medida (digite)"); } catch(e){}
+  }
   if ($("genType").value === "psa108a") psa108aFill(p);   // 5.241.0: FLANGE — Ø int./ext. pelo molde + folga
   if (isPSA($("genType").value)){
     const sug = psaFill(p);

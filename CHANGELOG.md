@@ -5,6 +5,15 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.235.0 — Itens com mais de um desenho: PDF COMPLETO com todas as folhas (ARGUS) (10/12/2026)
+- Usuário: "como faço para colocar os PDFs de itens com mais de um desenho tudo junto" — no ARGUS (venda futura) são muitos arquivos para
+  abrir e acima de dois ele não salva; "quero o individual salvo de cada um na pasta também".
+- PSH 110 / PSH 110 30° (conjunto + A + B) e PSE 102 / 104 (R), PSE 120, PSE 138, PSH 138 (peça + A): cada desenho continua no seu PDF e,
+  a cada peça salva, a pasta do item ganha **COMPLETO\<mesmo nome>.pdf** com todas as folhas (peça/conjunto, A, B).
+- O **Anexo 1 do ARGUS** (pedido e gravação direta) passa a ser esse PDF COMPLETO. O nome é o mesmo da peça (só muda a subpasta), então o
+  ARGUS e o Kuru aceitam sem mudança. Código interno digitado só na impressão: refaz o COMPLETO também.
+- Nenhum programa mudou (teste dos 49 perfis); junção conferida no navegador (peça + A = 2 folhas, só a peça = 1).
+
 ## 5.234.0 — Arruelas: corte desce só 2 mm abaixo do Ø interno (10/12/2026)
 - Usuário: "tem algumas peças que está descendo muito o X; o ideal é descer 2 mm abaixo da medida que vai cortar", "no máximo entre 1 a 2", "só as arruelas".
 - O corte das arruelas (PSA 108, PSA 108 C/ CORTE, sem perda, PSA 109, 110, 111, Ciclo com chanfro e Ciclo SEM CHANFRO) ia até Ø int − 2,7

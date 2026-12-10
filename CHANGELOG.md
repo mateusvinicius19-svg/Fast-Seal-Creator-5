@@ -5,6 +5,16 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.241.0 — Perfil novo PSA 108 AÇO: arruela de aço, só desenho, pelo molde com folga (10/12/2026)
+- Usuário: "criar um perfil para fazer apenas o desenho · arruela com chanfro com folgas · feita em aço · digitar as medidas
+  do molde e fazer uma leve folga no eixo e na camisa para entrar deslizando · a altura que eu digitar é medida de peça".
+- Campos: Ø do EIXO e Ø da CAMISA do molde, altura da PEÇA, folga (vazio = automática), chanfros (vazio = 0,2).
+- Ø int. = eixo + folga, Ø ext. = camisa − folga. Folga no Ø: 0,1 até Ø70; acima de 70 proporcional (0,1 × Ø / 70) até 0,4.
+- Desenho igual ao do PSA 108 (pasta DESENHOS\PSA 108): material AÇO, sem bucha e sem ferramentas do torno, nota com o molde e
+  as folgas. Tolerância padrão: Ø int. +0,05/0, Ø ext. 0/−0,05, altura 0/−0,1 (os campos de tolerância mudam).
+- 💾 vira "Salvar só o desenho": grava só o PDF (sem .PIT, MCS 500 nem histórico). Número no carimbo/nome = o digitado
+  (vazio = "AÇO"); com Cód. interno o pedido ARGUS leva só o Anexo 1. Os outros 49 perfis geram o mesmo programa de antes.
+
 ## 5.240.1 — Novidades: folha de 10/12 (manhã) (10/12/2026)
 - Folha Novidades das 12h com 5.234.0 a 5.240.0 (corte das arruelas, chanfro do PSH 129, CORTE A-A pela metade, folha em pé,
   cotas do desenho do 3D, PDF COMPLETO). id "2026-12-10-manha-2" (a folha das 7h já usava "2026-12-10-manha").

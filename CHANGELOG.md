@@ -5,6 +5,15 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.241.0 — POP-PS-004: Como desenhar uma gaxeta no Inventor, nos Documentos (10/12/2026)
+- Usuário: "formata esse documento e coloca como POP no Simulador" (Word "Como desenhar uma gaxeta").
+- 📄 Documentos ganhou o **POP-PS-004 — Como desenhar uma gaxeta no Inventor** (mesmo modelo dos POP-PS-001 a 003): ler a OP
+  (alojamento x peça), referências em raio, aperto e folga pela tabela de tolerâncias (PSH externo / PSE interno sem folga),
+  canal (abertura, profundidade, 40°, raio por tangente), formato, chanfros dos lábios (÷ 3) e dos calcanhares (÷ 10), resumo do
+  exemplo 50 x 60 x 6 PSH-106, conferência para marcar e botão Imprimir / PDF. 17 figuras do Word em JPEG (o arquivo cresce ~0,75 MB).
+- Chanfro do calcanhar do exemplo: o Word dizia 4,75/10 = 0,45; no POP está a conta certa, 0,475 mm × 45°.
+- Nenhum perfil / programa muda.
+
 ## 5.240.1 — Novidades: folha de 10/12 (manhã) (10/12/2026)
 - Folha Novidades das 12h com 5.234.0 a 5.240.0 (corte das arruelas, chanfro do PSH 129, CORTE A-A pela metade, folha em pé,
   cotas do desenho do 3D, PDF COMPLETO). id "2026-12-10-manha-2" (a folha das 7h já usava "2026-12-10-manha").

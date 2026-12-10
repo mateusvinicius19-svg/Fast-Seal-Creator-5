@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.240.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.240.1</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -10738,6 +10738,16 @@ document.addEventListener("change", e => { const d = e.target.dataset || {}; if 
 // atualizações"): botão 📰 Novidades no topo — folha A4 com o que mudou (para os operadores), imprimir / salvar PDF.
 // Nova folha = novo item NO COMEÇO do NOVIDADES (o mais novo primeiro). Bolinha vermelha no botão até abrir a folha da versão nova.
 const NOVIDADES = [
+  { id: "2026-12-10-manha-2", data: "10/12/2026", quando: "manhã", versao: "5.240.1", grupos: [
+    { ic: "🔧", t: "Programas", sub: "muda o que vai para a máquina", cor: "#d9480f", itens: [
+      ["Arruelas — corte", "O corte desce só até <b>Ø interno − 2</b> (ex.: Ø 52 → <b>X50</b>, antes X49,3). O faceamento não muda. Vale para PSA 108, 108 C/ CORTE, sem perda, PSA 109, 110, 111 e os Ciclos. Guias PSG não mudam."],
+      ["PSH 129", "Chanfro externo padrão pela secção: <b>até 2,65 → 0,2 · até 4 → 0,3 · acima de 4 → 0,5</b> (antes 0,3 até 2,65 e 0,5 acima). Valor digitado continua valendo."] ] },
+    { ic: "📐", t: "Desenhos", sub: "", cor: "#1c64b4", itens: [
+      ["CORTE A-A", "Mostra <b>só a metade de cima</b> da linha de centro, com o <b>dobro do tamanho</b>. A cota de Ø tem uma seta só e continua com o Ø inteiro. Melhor para enxergar peças de Ø grande."],
+      ["Folha em pé", "<b>Vista frontal ao lado do CORTE A-A</b> e o <b>DETALHE B grande embaixo</b>, na largura da folha (secção baixa e comprida fica cerca de 3x maior)."],
+      ["Desenho do 3D (Inventor)", "Botão <b>✏️ Cotas do desenho</b>: em cada cota dá para pôr a <b>medida nominal</b> (ex.: 5,5 no lugar de 5,445), <b>tolerância</b> ou <b>esconder</b>, e escrever observações (ex.: ROSCA M6). As medidas vão para o carimbo e o nome do PDF. <b>Peça maciça</b> sai com o corte inteiro e a <b>ponta da broca 120°</b>."] ] },
+    { ic: "🖥", t: "Telas e botões", sub: "", cor: "#2b8a3e", itens: [
+      ["PDF COMPLETO", "Itens com mais de um desenho (PSH 110, PSE 102/104, PSE 120, PSE 138, PSH 138): além do PDF de cada peça, a pasta ganha <b>COMPLETO</b> com <b>todas as folhas num PDF só</b>, que vai como <b>Anexo 1 do ARGUS</b>."] ] } ] },
   { id: "2026-12-10-manha", data: "10/12/2026", quando: "manhã", versao: "5.233.3", grupos: [
     { ic: "🔧", t: "Programas", sub: "muda o que vai para a máquina", cor: "#d9480f", itens: [
       ["PSG 104", "Recuo em Z no <b>início</b> e <b>depois do interno</b> (troca para o bedame) agora em <b>Z70</b> (antes Z50), igual ao recuo do externo. Celeron continua em Z100. PSG 101, PSG 103 e PSA não mudam."] ] },

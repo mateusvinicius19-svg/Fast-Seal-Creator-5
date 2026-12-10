@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.240.1 — Novidades: folha de 10/12 (manhã) (10/12/2026)
+- Folha Novidades das 12h com 5.234.0 a 5.240.0 (corte das arruelas, chanfro do PSH 129, CORTE A-A pela metade, folha em pé,
+  cotas do desenho do 3D, PDF COMPLETO). id "2026-12-10-manha-2" (a folha das 7h já usava "2026-12-10-manha").
+
 ## 5.240.0 — DH PSH 129: novo chanfro externo padrão pela secção (10/12/2026)
 - Usuário: "até 2.65 coloca 0.2 · até 4 coloca 0.3 · acima de 4 coloca 0.5".
 - Campo "Chanfro externo" vazio no PSH 129: secção ≤ 2,65 → 0,2; ≤ 4 → 0,3; > 4 → 0,5 (antes: 0,3 até 2,65 e 0,5 acima).

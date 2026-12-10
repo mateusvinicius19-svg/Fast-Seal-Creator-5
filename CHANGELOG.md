@@ -5,6 +5,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.239.0 — Desenho (folha em pé): vista frontal ao lado do CORTE A-A e DETALHE B grande embaixo (10/12/2026)
+- Usuário: "colocar a vista frontal ao lado do corte A-A e descer o detalhe B no lugar da vista frontal" (aprovou o esboço).
+- Folha em pé do desenho padrão (arruelas, guias, PSA/PSG, PSO 109, DH/DP…): CORTE A-A em cima à esquerda, VISTA FRONTAL em cima
+  à direita e DETALHE B embaixo, centrado, o maior que couber (largura da folha, até 280 de altura). PSO 109 189,87 x 6,99: detalhe
+  mais que o dobro. Guia com corte: o quadro "CORTE DA GUIA" fica embaixo do CORTE A-A. A isométrica (Ø ≤ 100) continua no canto livre.
+- PSH 110 e PSE/PSH 138 (conjunto montado) e a folha deitada continuam como antes. Programas não mudam.
+
 ## 5.238.0 — Desenho: CORTE A-A só com a metade de cima e DETALHE B maior (10/12/2026)
 - Usuário: "peças com o diâmetro grande estou achando meio ruim o desenho para enxergar" → "aumentar a escala do detalhe B e nos
   diâmetros colocar só a parte de cima da linha de centro, a de baixo não".

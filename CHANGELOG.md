@@ -5,6 +5,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.249.0 — PSE 300: bucha da borracha volta para a automática (10/12/2026)
+- Usuário: "a bucha em NBR não está voltando, está ficando a última digitada".
+- PSE 300: a bucha do anel de borracha (Ø int. / Ø ext.) não é mais guardada ao fechar ou trocar de perfil — volta vazia (= automática),
+  como a bucha do anel de PU. Programa igual.
+- Os outros perfis não mudam.
+
 ## 5.248.0 — PSE 300: desbaste interno no tarugo e chanfro de trás do PU a 30° (10/12/2026)
 - Usuário (18,4 x 25,4 x 4): "diminui o chanfro do PU também, para medidas muito finas ela quase corta a peça no interno, e no tarugo
   não está fazendo desbaste interno".

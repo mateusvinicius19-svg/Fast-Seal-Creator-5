@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.237.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.238.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -8138,22 +8138,25 @@ function drawingSVGCore(p){ // PSE 120 (usuário 16/11/2026): UM desenho só par
 
   if (p.tipoGen === "tarugo") g += tarugoChCall(rev3DViews({ poly: tarugoProfile(p).map(([z, r]) => [p.h + z, r]), L: p.h })(p, PT), p); else if (p.tipoGen === "custom") g += p.customViews(p, PT); else if (p.tipoGen === "psr212" && !p.ringA) g += psr212StdViews(p, PT); else if (p.tipoGen === "dual") g += dualViewsSVG(p, PT); else if (S15_TYPES.includes(p.tipoGen)) g += s15ViewsSVG(p, PT); else if (p.tipoGen === "psr102") g += psrViewsSVG(p, PT); else if (p.tipoGen === "psr101") g += psr101ViewsSVG(p, PT); else if (p.tipoGen === "pse120" && !p.ringA) g += pse120ViewsSVG(p, PT); else if (["pse106","psh106","psh108","psh117","psh105","psh101","pse105","pse101","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr211","psr212","pse102r","pse104r","pse102","pse104"].includes(p.tipoGen) && !p.ringA) g += pseViewsSVG(p, PT); else {
   // ---- CORTE A-A ----
-  const ox = PT ? 190 : 200, oy = PT ? 300 : 255, s = Math.min((PT ? 300 : 340) / p.dext, 130 / Math.max(h, 1));
+  // 5.234.0 (usuário 10/12/2026, Ø grande: "nos diâmetros colocar só a parte de cima da linha de centro, a de baixo não"): o corte
+  // mostra só a metade de cima — a escala dobra; cota de Ø com uma seta só (da aresta até passar a linha de centro), com o Ø inteiro
+  const ox = PT ? 190 : 200, oy = PT ? 300 : 395, s = Math.min((PT ? 215 : 310) / re, 130 / Math.max(h, 1));   // topo da peça em y ≥ 85 (cota H dentro da folha)
   const X = z => ox + (-z) * s, Y = r => oy - r * s;
   const path = sg => prof.map(([z, r], i) => `${i ? "L" : "M"}${X(z).toFixed(2)},${Y(sg * r).toFixed(2)}`).join("") + "Z";
-  const zf = X(0), zb = X(-h), yE = Y(re), yI = Y(ri), yEm = Y(-re), yIm = Y(-ri), yAx = Y(0);
-  g += `<path d="${path(1)}" class="p"/><path d="${path(-1)}" class="p"/>`;
-  g += `<line x1="${zf}" y1="${yI}" x2="${zb}" y2="${yI}" class="o"/><line x1="${zf}" y1="${yIm}" x2="${zb}" y2="${yIm}" class="o"/>`;
+  const zf = X(0), zb = X(-h), yE = Y(re), yI = Y(ri), yAx = Y(0);
+  g += `<path d="${path(1)}" class="p"/>`;
+  g += `<line x1="${zf}" y1="${yI}" x2="${zb}" y2="${yI}" class="o"/>`;
   g += `<line x1="${zf - 30}" y1="${yAx}" x2="${zb + 30}" y2="${yAx}" class="ax"/>`;
+  const dimM = (x, y1, txt) => { const y2 = yAx + 14, ty = (y1 + yAx) / 2; return `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" class="d" marker-start="url(#a)"/><text x="${x - 7}" y="${ty}" class="t" text-anchor="middle" transform="rotate(-90 ${x - 7} ${ty})">${txt}</text>`; };
   const xE = zf - 95, xI = zf - 48;
-  g += ext(zf - 4, yE, xE - 8, yE) + ext(zf - 4, yEm, xE - 8, yEm) + dimV(xE, yE, yEm, tolMk("Ø " + f2(p.dext), p.teS, p.teI));
-  g += ext(zf - 4, yI, xI - 8, yI) + ext(zf - 4, yIm, xI - 8, yIm) + dimV(xI, yI, yIm, tolMk("Ø " + f2(p.dint), p.tiS, p.tiI));
+  g += ext(zf - 4, yE, xE - 8, yE) + dimM(xE, yE, tolMk("Ø " + f2(p.dext), p.teS, p.teI));
+  g += ext(zf - 4, yI, xI - 8, yI) + dimM(xI, yI, tolMk("Ø " + f2(p.dint), p.tiS, p.tiI));
   const yH = yE - 46;   // acima da letra B do detalhe
   g += ext(zf, yE - 4, zf, yH - 6) + ext(zb, yE - 4, zb, yH - 6) + dimH(zf, zb, yH, tolMk("H " + f2(h), p.thS, p.thI));
-  g += `<text x="${(zf + zb) / 2}" y="${yEm + 40}" class="vt" text-anchor="middle">CORTE A-A</text>`;
-  if (rosc){ const yT = Y(rosc.D / 2), yTm = Y(-rosc.D / 2), cx = X(-h / 2), cy = (yTm + yIm) / 2;
-    g += psg104RoscaSVG(p, rosc, X, r => Y(r), s) + psg104RoscaSVG(p, rosc, X, r => Y(-r), s);   // 5.206.0: filetes desenhados
-    g += `<line x1="${cx}" y1="${cy}" x2="${zb + 24}" y2="${yEm + 16}" class="e"/><text x="${zb + 28}" y="${yEm + 20}" class="t">Rosca ${rosc.txt}</text>`; }
+  g += `<text x="${(zf + zb) / 2}" y="${yAx + 40}" class="vt" text-anchor="middle">CORTE A-A</text>`;
+  if (rosc){ const cx = X(-h / 2), cy = (Y(rosc.D / 2) + yI) / 2;
+    g += psg104RoscaSVG(p, rosc, X, r => Y(r), s);   // 5.206.0: filetes desenhados
+    g += `<line x1="${cx}" y1="${cy}" x2="${zb + 24}" y2="${yAx + 16}" class="e"/><text x="${zb + 28}" y="${yAx + 20}" class="t">Rosca ${rosc.txt}</text>`; }
   g += `<circle cx="${(zf + zb) / 2}" cy="${yE - 2}" r="18" class="det"/><text x="${(zf + zb) / 2 + 20}" y="${yE - 18}" class="t">B</text>`;
 
   // ---- DETALHE B (secção ampliada) ----
@@ -8162,10 +8165,14 @@ function drawingSVGCore(p){ // PSE 120 (usuário 16/11/2026): UM desenho só par
   const oAt = !DESENHO_ORING ? null : (p.tipoGen === "iso" && pieceKind(p) === "dp") ? "dp" : p.tipoGen === "lip" ? "dh" : null;
   const oW = !oAt ? 0 : ((alojMode(oAt) === "aloj" && state.alojAtiv && state.alojAtiv.kind === oAt && state.alojAtiv.W) || (oAt === "dp" ? DP_SERIE.find(x => p.dext <= x[0])[3] : DH_SERIE.find(x => p.dint <= x[0])[3]));
   const oL = oAt ? oringL(oW) : 0;
-  const ds = Math.min((PT ? 160 : 200) / Math.max(h, 0.1), 260 / Math.max(sec + oL, 0.1), (W - 175 - (PT ? 430 : 470)) / Math.max(h, 0.1));   // cabe a cota da secção à direita
+  const dsA = Math.min((PT ? 160 : 200) / Math.max(h, 0.1), 260 / Math.max(sec + oL, 0.1), (W - 175 - (PT ? 430 : 470)) / Math.max(h, 0.1));   // cabe a cota da secção à direita
+  // 5.234.0 (usuário 10/12/2026: "aumentar a escala do detalhe B"): folha em pé com secção baixa e comprida — o detalhe vai para a
+  // faixa embaixo do CORTE A-A (livre agora que o corte é só a metade de cima), com a largura da folha; só quando fica bem maior
+  const dsB = PT ? Math.min((W - 175 - 190) / Math.max(h, 0.1), 46 / Math.max(sec + oL, 0.1)) : 0;
+  const detLargo = dsB > dsA * 1.25, ds = detLargo ? dsB : dsA;
   // usuário 12/11/2026: na folha em pé o detalhe B sobe para o canto de cima à direita (estava colado na vista frontal e o topo
   // ficava vazio); peças de secção grande descem o necessário para a cota H não sair da folha (topo da peça ≥ 95)
-  const dx0 = PT ? 430 : 470, dy0 = (PT ? Math.min(450, Math.max(280, 95 + (sec + oL) * ds)) : 410) - (oAt === "dp" ? oL * ds : 0);
+  const dx0 = detLargo ? 190 : PT ? 430 : 470, dy0 = (detLargo ? 440 : PT ? Math.min(450, Math.max(280, 95 + (sec + oL) * ds)) : 410) - (oAt === "dp" ? oL * ds : 0);
   const DX = z => dx0 + (-z) * ds, DY = r => dy0 - (r - ri) * ds;
   g += `<path d="${prof.map(([z, r], i) => `${i ? "L" : "M"}${DX(z).toFixed(2)},${DY(r).toFixed(2)}`).join("")}Z" class="p"/>`;
   const dzf = DX(0), dzb = DX(-h), dyE = DY(re), dyI = DY(ri);

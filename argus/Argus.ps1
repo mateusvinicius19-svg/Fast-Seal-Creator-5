@@ -132,6 +132,9 @@ function ArgusNormalizar($ped) {
   if ($nome -match '^(.+)\s+\(([\d.,\sxX×]+)\)\s*(\d+)$') {
     $dPerfil = $Matches[1].Trim(); $dNum = $Matches[3]
     $medidas = @($Matches[2] -split '\s*[xX×]\s*' | ForEach-Object { $t = $_.Trim().Replace(',', '.'); $n = 0.0; if ([double]::TryParse($t, [Globalization.NumberStyles]::Float, [Globalization.CultureInfo]::InvariantCulture, [ref]$n)) { $n } else { [double]::NaN } })
+    # 5.233.2: PSO 109 (O-ring) sai "PSO 109 (secção X Ø int.) nº" -- só 2 medidas. Vira Ø int. x Ø ext. (int. + 2 secções) x altura (secção).
+    if ($medidas.Count -eq 2 -and (ArgusPerfil $dPerfil) -eq 'PSO109' -and -not [double]::IsNaN($medidas[0]) -and -not [double]::IsNaN($medidas[1])) {
+      $sec = $medidas[0]; $di = $medidas[1]; $medidas = @($di, [Math]::Round($di + 2 * $sec, 4), $sec) }
     if ($programa -and ((ArgusNumero $dNum) -ne $programa -or $medidas.Count -lt 3 -or $medidas.Count -gt 4 -or [double]::IsNaN($medidas[0]) -or $medidas[0] -lt 0 -or @($medidas | Select-Object -Skip 1 | Where-Object { [double]::IsNaN($_) -or $_ -le 0 }).Count)) {
       # 5.197.1: o 1o numero (O interno) pode ser 0 -- TARUGO (peca macica) sai "TARUGO (0 X 10 X 10) 46862"
       throw (ArgusErro 'O nome do PDF não confirma as medidas e o número do programa. Confira o desenho.') }

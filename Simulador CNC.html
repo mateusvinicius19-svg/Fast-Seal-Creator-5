@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.238.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.239.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -8169,10 +8169,14 @@ function drawingSVGCore(p){ // PSE 120 (usuário 16/11/2026): UM desenho só par
   // 5.234.0 (usuário 10/12/2026: "aumentar a escala do detalhe B"): folha em pé com secção baixa e comprida — o detalhe vai para a
   // faixa embaixo do CORTE A-A (livre agora que o corte é só a metade de cima), com a largura da folha; só quando fica bem maior
   const dsB = PT ? Math.min((W - 175 - 190) / Math.max(h, 0.1), 46 / Math.max(sec + oL, 0.1)) : 0;
-  const detLargo = dsB > dsA * 1.25, ds = detLargo ? dsB : dsA;
+  // 5.239.0 (usuário 10/12/2026: "colocar a vista frontal ao lado do corte A-A e descer o detalhe B no lugar da vista frontal"):
+  // folha em pé — corte em cima à esquerda, vista frontal em cima à direita, detalhe B grande embaixo (centrado, largura da folha)
+  const PT2 = PT && !["psh110", "psh110t"].includes(p.tipoGen) && !is138(p.tipoGen);
+  const dsN = Math.min((W - 175 - 190) / Math.max(h, 0.1), 280 / Math.max(sec + oL, 0.1));
+  const detLargo = !PT2 && dsB > dsA * 1.25, ds = PT2 ? dsN : detLargo ? dsB : dsA;
   // usuário 12/11/2026: na folha em pé o detalhe B sobe para o canto de cima à direita (estava colado na vista frontal e o topo
   // ficava vazio); peças de secção grande descem o necessário para a cota H não sair da folha (topo da peça ≥ 95)
-  const dx0 = detLargo ? 190 : PT ? 430 : 470, dy0 = (detLargo ? 440 : PT ? Math.min(450, Math.max(280, 95 + (sec + oL) * ds)) : 410) - (oAt === "dp" ? oL * ds : 0);
+  const dx0 = PT2 ? 190 + ((W - 175 - 190) - h * ds) / 2 : detLargo ? 190 : PT ? 430 : 470, dy0 = (PT2 ? 600 + (sec + oL) * ds / 2 : detLargo ? 440 : PT ? Math.min(450, Math.max(280, 95 + (sec + oL) * ds)) : 410) - (oAt === "dp" ? oL * ds : 0);
   const DX = z => dx0 + (-z) * ds, DY = r => dy0 - (r - ri) * ds;
   g += `<path d="${prof.map(([z, r], i) => `${i ? "L" : "M"}${DX(z).toFixed(2)},${DY(r).toFixed(2)}`).join("")}Z" class="p"/>`;
   const dzf = DX(0), dzb = DX(-h), dyE = DY(re), dyI = DY(ri);
@@ -8317,7 +8321,7 @@ function drawingSVGCore(p){ // PSE 120 (usuário 16/11/2026): UM desenho só par
   }
 
   // ---- VISTA FRONTAL ----
-  const fx0 = PT ? 397 : 900, fy0 = PT ? 618 : ((p.tipoGen === "psh110" || p.tipoGen === "psh110t" || is138(p.tipoGen)) ? 215 : 245), fs = (PT ? 120 : ((p.tipoGen === "psh110" || p.tipoGen === "psh110t" || is138(p.tipoGen)) ? 100 : 140)) / re;   // PSH 110 deitada: vista menor, conjunto montado embaixo
+  const fx0 = PT2 ? 590 : PT ? 397 : 900, fy0 = PT2 ? 205 : PT ? 618 : ((p.tipoGen === "psh110" || p.tipoGen === "psh110t" || is138(p.tipoGen)) ? 215 : 245), fs = (PT2 ? 125 : PT ? 120 : ((p.tipoGen === "psh110" || p.tipoGen === "psh110t" || is138(p.tipoGen)) ? 100 : 140)) / re;   // PSH 110 deitada: vista menor, conjunto montado embaixo
   g += `<circle cx="${fx0}" cy="${fy0}" r="${re * fs}" class="pl" fill="#f3f3f3"/><circle cx="${fx0}" cy="${fy0}" r="${ri * fs}" fill="#fff" class="pl"/>`;
   g += `<line x1="${fx0 - re * fs - 16}" y1="${fy0}" x2="${fx0 + re * fs + 16}" y2="${fy0}" class="ax"/><line x1="${fx0}" y1="${fy0 - re * fs - 16}" x2="${fx0}" y2="${fy0 + re * fs + 16}" class="ax"/>`;
   if (rosc){ const r = rosc.D / 2 * fs; g += `<path d="M${fx0 + r},${fy0}A${r},${r} 0 1 1 ${fx0},${fy0 - r}" class="rsc" fill="none" stroke="#111" stroke-width=".7"/>`; }
@@ -8374,7 +8378,7 @@ function drawingSVGCore(p){ // PSE 120 (usuário 16/11/2026): UM desenho só par
   if ((isPSG(p.tipoGen) || p.tipoGen === "psa108c") && p.corte !== "N"){   // v5.73.0: PSA 108 C/ CORTE também · v5.21.1 (PSG 103 sem corte: sem a vista do corte): corte da guia (aberto em cima) + vista de fora com o ângulo
     const ang = psgAng(p), gp = 3, yTop = fy0 - re * fs, yBot = fy0 - ri * fs;
     g += `<rect x="${fx0 - gp}" y="${yTop - 1}" width="${2 * gp}" height="${yBot - yTop + 2}" fill="#fff"/><line x1="${fx0 - gp}" y1="${yTop}" x2="${fx0 - gp}" y2="${yBot}" class="pl"/><line x1="${fx0 + gp}" y1="${yTop}" x2="${fx0 + gp}" y2="${yBot}" class="pl"/>`;
-    const bw = PT ? 150 : 150, bh = PT ? 64 : 52, bx = PT ? 598 : fx0 - bw / 2, by = PT ? yTop + 32 : fy0 + re * fs + 58;
+    const bw = PT ? 150 : 150, bh = PT ? 64 : 52, bx = PT2 ? 40 : PT ? 598 : fx0 - bw / 2, by = PT2 ? 352 : PT ? yTop + 32 : fy0 + re * fs + 58;
     const cx = bx + bw / 2, cy = by + bh / 2, dx = (bh / 2) / Math.tan(ang * Math.PI / 180), cut = o => `<line x1="${cx - dx + o}" y1="${by + bh}" x2="${cx + dx + o}" y2="${by}" class="pl"/>`;
     g += `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="#f3f3f3" class="pl"/>` + `<polygon points="${cx - dx - gp},${by + bh} ${cx + dx - gp},${by} ${cx + dx + gp},${by} ${cx - dx + gp},${by + bh}" fill="#fff"/>` + cut(-gp) + cut(gp);
     const r = Math.min(30, bw / 2 - dx - 4), ax = cx - dx - gp, ay = by + bh;

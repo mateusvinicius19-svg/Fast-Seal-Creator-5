@@ -5,6 +5,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.234.0 — Arruelas: corte desce só 2 mm abaixo do Ø interno (10/12/2026)
+- Usuário: "tem algumas peças que está descendo muito o X; o ideal é descer 2 mm abaixo da medida que vai cortar", "no máximo entre 1 a 2", "só as arruelas".
+- O corte das arruelas (PSA 108, PSA 108 C/ CORTE, sem perda, PSA 109, 110, 111, Ciclo com chanfro e Ciclo SEM CHANFRO) ia até Ø int − 2,7
+  (campo "Faceamento/corte: X abaixo do Dint"). Agora o corte vai até **Ø int − 2** (ex.: Ø 52 → X50 em vez de X49,3). O faceamento continua com o campo (2,7).
+- Guias PSG 101/103/104 (que usam o mesmo gerador) e os outros perfis não mudaram.
+
 ## 5.233.3 — Novidades: folha de 10/12 (manhã) (10/12/2026)
 - Folha NOVIDADES para os operadores com as mudanças de 5.232.2 a 5.233.2 (PSG 104 em Z70, nome do ciclo com o bedame, ✏️ Alterar com bucha mantém o ciclo, PSO 109 grava no ARGUS).
 

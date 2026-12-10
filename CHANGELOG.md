@@ -5,7 +5,7 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
-## 5.241.0 — POP-PS-004: Como desenhar uma gaxeta no Inventor, nos Documentos (10/12/2026)
+## 5.242.0 — POP-PS-004: Como desenhar uma gaxeta no Inventor, nos Documentos (10/12/2026)
 - Usuário: "formata esse documento e coloca como POP no Simulador" (Word "Como desenhar uma gaxeta").
 - 📄 Documentos ganhou o **POP-PS-004 — Como desenhar uma gaxeta no Inventor** (mesmo modelo dos POP-PS-001 a 003): ler a OP
   (alojamento x peça), referências em raio, aperto e folga pela tabela de tolerâncias (PSH externo / PSE interno sem folga),
@@ -13,6 +13,20 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
   exemplo 50 x 60 x 6 PSH-106, conferência para marcar e botão Imprimir / PDF. 17 figuras do Word em JPEG (o arquivo cresce ~0,75 MB).
 - Chanfro do calcanhar do exemplo: o Word dizia 4,75/10 = 0,45; no POP está a conta certa, 0,475 mm × 45°.
 - Nenhum perfil / programa muda.
+## 5.241.1 — PSA 108 AÇO passa a se chamar FLANGE (10/12/2026)
+- Usuário: "altera o nome para flange".
+- Perfil, janela "Escolha o perfil", aba, denominação/dimensões do desenho e pasta: FLANGE (DESENHOS\FLANGE\FLANGE (Ø x Ø x H) nº).
+- Mesmo cálculo (molde + folga), mesmo desenho e "Salvar só o desenho". Os outros perfis não mudam.
+
+## 5.241.0 — Perfil novo PSA 108 AÇO: arruela de aço, só desenho, pelo molde com folga (10/12/2026)
+- Usuário: "criar um perfil para fazer apenas o desenho · arruela com chanfro com folgas · feita em aço · digitar as medidas
+  do molde e fazer uma leve folga no eixo e na camisa para entrar deslizando · a altura que eu digitar é medida de peça".
+- Campos: Ø do EIXO e Ø da CAMISA do molde, altura da PEÇA, folga (vazio = automática), chanfros (vazio = 0,2).
+- Ø int. = eixo + folga, Ø ext. = camisa − folga. Folga no Ø: 0,1 até Ø70; acima de 70 proporcional (0,1 × Ø / 70) até 0,4.
+- Desenho igual ao do PSA 108 (pasta DESENHOS\PSA 108): material AÇO, sem bucha e sem ferramentas do torno, nota com o molde e
+  as folgas. Tolerância padrão: Ø int. +0,05/0, Ø ext. 0/−0,05, altura 0/−0,1 (os campos de tolerância mudam).
+- 💾 vira "Salvar só o desenho": grava só o PDF (sem .PIT, MCS 500 nem histórico). Número no carimbo/nome = o digitado
+  (vazio = "AÇO"); com Cód. interno o pedido ARGUS leva só o Anexo 1. Os outros 49 perfis geram o mesmo programa de antes.
 
 ## 5.240.1 — Novidades: folha de 10/12 (manhã) (10/12/2026)
 - Folha Novidades das 12h com 5.234.0 a 5.240.0 (corte das arruelas, chanfro do PSH 129, CORTE A-A pela metade, folha em pé,

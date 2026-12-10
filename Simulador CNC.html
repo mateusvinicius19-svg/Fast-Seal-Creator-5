@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.249.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.250.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -3056,7 +3056,9 @@ function saveForm(){
 // 5.99.0 (usuário 25/11/2026): cada perfil lembra as configurações do ÚLTIMO item salvo dele (💾 Salvar) e, ao escolher o perfil
 // de novo, o formulário abre com elas (não com o padrão). Não voltam: tolerâncias do desenho (começam no padrão, como no F5) e a
 // bucha digitada (é da medida daquele item). PSE 108 (DP) e Arruela ISO são o mesmo gerador: chaves separadas.
-const PROF_MEM_SKIP = new Set(["bi", "bo", "biF", "boF", "ordIE", "angG", "chG", "cOut", "cExtF", "cExtT", "cIntF", "cIntT"]);   // 5.166.0: PSA 110 abre sempre com 45°
+// 5.250.0 (usuário 10/12/2026: "a bucha em NBR não está voltando, fica a última digitada" → "corrige todos"): biR / boR (bucha da 2ª peça:
+// calço do PSE 102/104, borracha do PSE 138/PSH 138/PSE 300) também não voltam — vazio = automática, como bi / bo
+const PROF_MEM_SKIP = new Set(["bi", "bo", "biR", "boR", "biF", "boF", "ordIE", "angG", "chG", "cOut", "cExtF", "cExtT", "cIntF", "cIntT"]);   // 5.166.0: PSA 110 abre sempre com 45°
 // 5.121.0 (usuário 02/12/2026): campos "ESPECIAL: …" não voltam ao abrir o Simulador nem ao escolher o perfil de novo (começam vazios = regra)
 function especialKey(type, k){ const G = GEN[type]; return !!G && [...(G.main || []), ...(G.params || [])].some(f => f[0] === k && /^ESPECIAL/i.test(String(f[1]))); }
 function profMemKey(){ const t = $("genType").value, tp = document.querySelector("#genBox [data-k=tipoP]"); return t === "iso" && tp && tp.value === "dp" ? ((document.querySelector("#genBox [data-k=dpd]") || {}).value === "S" ? "pse142" : "dp") : t; }
@@ -3068,7 +3070,6 @@ function profMemLoad(){
   const pk = paramKeys($("genType").value);   // 5.154.0: parâmetros fixos não voltam (começam no original)
   for (const [k, x] of Object.entries(v)){ if ((TOL_KEYS.includes(k) && k !== "tipoP") || PROF_MEM_SKIP.has(k) || pk.has(k) || especialKey($("genType").value, k)) continue;
     if (k === "peca" && ["pse102r","pse104r","pse102","pse104","pse120","pse138","psh138","pse300"].includes($("genType").value)) continue;
-    if ((k === "biR" || k === "boR") && $("genType").value === "pse300") continue;   // 5.249.0 (usuário 10/12/2026: "a bucha em NBR não está voltando, fica a última digitada"): a bucha da borracha volta vazia = automática, como a do PU
     if (k === "g92" && ["semch", "psa108f"].includes($("genType").value) && parseFloat(String(x).replace(",", ".")) === 1.1) continue;   // 5.107.1: o 1,1 antigo guardado não volta (padrão 0,4)
     if (LIP_ZERA.includes(k) && $("genType").value === "lip") continue;   // 5.213.0 (usuário 08/12/2026): PSH 129 — C, D e Descrição também voltam ao padrão   // 5.106.0: PSH 129 — chanfro externo vazio = padrão pela secção   // 5.103.0: PSE 120 também (ANEL GT)   // 5.100.3 (usuário 27/11/2026): PSE 102 R abre sempre na gaxeta U
     const el = document.querySelector(`#genBox [data-k="${k}"]`); if (el && !el.readOnly) el.value = x === "PEKK" ? "PEEK" : x; }   // 5.216.0: PEKK guardado vira PEEK

@@ -44,7 +44,7 @@ d = Ø fundo, D = Ø cilindro, H = largura (o Mastor limita a 14), s = (D − d)
 
 **Anel de borracha (A):**
 - IC11 = d − g138(d) + 0,05·s (g138 = tabela `PSE138_G`); secção 0,67106·s + 0,2234 (s ≤ 17; 18 → 12,3841; ≥ 20 → 14,5151).
-- Altura = `PSE138_HN` por H. Chanfros 45° frente e trás: interno 0,35/0,4/0,5/0,6/0,75 e externo 0,18/0,2/0,25/0,3/0,45
+- Altura = `PSE138_HN` por H. Chanfros 45° (o interno de TRÁS a 30° com o eixo — a T4D4 não faz 45° nas costas, usuário 10/12/2026): interno 0,35/0,4/0,5/0,6/0,75 e externo 0,18/0,2/0,25/0,3/0,45
   (faixas de s ≤ 6 / < 8 / < 9 / < 9,75 / acima).
 - Conferência: 75/90/6 → 73,8098 × 84,3223 × 4,8164.
 

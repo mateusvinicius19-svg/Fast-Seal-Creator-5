@@ -5,6 +5,14 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.247.0 — PSE 300: medida da bucha nos campos e borracha com chanfro de trás a 30° (10/12/2026)
+- Usuário: "coloca a medida sugerida, campo está em branco … medida do material".
+- PSE 300: os campos de bucha (Ø interno / Ø externo) do anel de PU e do anel de borracha mostram a bucha automática que o programa
+  vai usar (ex.: 75/90/6 → PU 74 x 94, borracha 56 x 104). Sem bucha na tabela: "sob medida (digite)".
+- Usuário: "o NBR está fazendo um chanfro de 45 nas costas, coisa que a D4 não consegue; atualizar para 30 graus". Anel de borracha
+  (peça A): chanfro interno de trás a 30° com o eixo (programa e desenho). O anel de PU continua com 45° (faz com a T2D12).
+- Os outros perfis não mudam.
+
 ## 5.246.0 — PSE 300 novo (PS20I: anel de PU abaulado + anel de borracha) (10/12/2026)
 - Usuário: "perfil novo, vai ser o PSE 300 … próximo ao PSE 138, só que PU + NBR" (base Fast Seal PS20I).
 - Pistão com 2 peças, como o PSE 138: número = ANEL DE PU por fora, com o externo abaulado (dois arcos e um canal no meio); número + A

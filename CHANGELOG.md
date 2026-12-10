@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.247.1 — Novidades: folha de 10/12 (tarde) (10/12/2026)
+- Folha NOVIDADES para os operadores com as mudanças de 5.241.0 a 5.247.0 (PSE 300, FLANGE, POP-PS-004).
+- Nenhum programa muda.
+
 ## 5.247.0 — PSE 300: medida da bucha nos campos e borracha com chanfro de trás a 30° (10/12/2026)
 - Usuário: "coloca a medida sugerida, campo está em branco … medida do material".
 - PSE 300: os campos de bucha (Ø interno / Ø externo) do anel de PU e do anel de borracha mostram a bucha automática que o programa

@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.243.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.244.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -8477,7 +8477,7 @@ p.tipoGen === "psr101" ? (() => { const G = psr101Geom(p); return [`Raspador PSR
     notes[0] = `Chanfro externo frente (grande): ${fmtN(G.cG, 2)}${a45 ? "" : " em Z"} x ${psa110AngTxt(G.aG)}°   ·   Chanfro externo trás: ${fmtN(G.cE, 2)} x 45°   ·   Chanfro interno${psa11xChTxt(G.cIF, G.cIT, 30, true)}   ·   Cotas em mm`; }
   if (p.tipoGen === "psa111"){ const G = psa111Geom(p), a45 = Math.abs(G.aG - 45) < 1e-9, aB = p.angIB > 0 ? p.angIB : 30;   // 5.169.0 · 5.170.0: cada chanfro
     notes[0] = `Chanfro externo${psa11xChTxt(G.cEF, G.cET, 45, false)}   ·   Chanfro interno frente (grande): ${fmtN(G.cG, 2)}${a45 ? "" : " em Z"} x ${psa110AngTxt(G.aG)}°   ·   Chanfro interno trás: ${fmtN(G.cIT, 2)} em Z x ${fmtN(aB, 0)}°   ·   Cotas em mm`; }
-  if (p.aco108) notes[0] = notes[0].replace(/\s*·\s*Cotas em mm/i, "") + `   ·   Aço · molde: eixo Ø${fmtN(p.eixo, 2)} (folga ${fmtN(p.folgaI, 3)}) · camisa Ø${fmtN(p.camisa, 2)} (folga ${fmtN(p.folgaE, 3)})   ·   Cotas em mm`;   // 5.241.0
+  if (p.aco108) notes[0] = notes[0].replace(/\s*·\s*Cotas em mm/i, "") + `   ·   Molde e folgas: ver MONTAGEM NO MOLDE   ·   Cotas em mm`;   // 5.241.0 · 5.243.0: medidas do molde na montagem
   if (p.tipoGen === "psg104") notes[0] = notes[0].replace(/\s*·\s*Cotas em mm/i, "") + `   ·   Rebaixo externo Ø${fmtN(p.dReb, 2)} x ${fmtN(p.hReb, 2)}   ·   ${rosc ? `Rosca interna ${rosc.txt} (Ø ${fmtN(p.dint, 2)} = furo da rosca)   ·   ` : ""}${p.corte === "N" ? "Sem corte" : `Corte ${fmtN(psgAng(p), 0)}°${psgAcr(p) > 0 ? ` (serra ${fmtN(PSG_SERRA, 1)})` : " sem perda"}`}   ·   Cotas em mm`;
   if (p.tipoGen === "psg103") notes[0] = notes[0].replace(/\s*·\s*Cotas em mm/i, "") + `   ·   Rebaixo interno Ø${fmtN(p.dReb, 2)} x ${fmtN(p.hReb, 2)}   ·   ${p.corte === "N" ? "Sem corte" : `Corte ${fmtN(psgAng(p), 0)}°${psgAcr(p) > 0 ? ` (serra ${fmtN(PSG_SERRA, 1)})` : " sem perda"}`}   ·   Cotas em mm`;
   if ((p.tipoGen === "psg101" || p.tipoGen === "psa108c")) notes[0] = notes[0].replace(/\s*·\s*Cotas em mm/i, "") + `   ·   ${p.corte === "N" ? "Sem corte" : `Corte ${fmtN(psgAng(p), 0)}°${psgAcr(p) > 0 ? ` (serra ${fmtN(PSG_SERRA, 1)})` : " sem perda"}`}   ·   Cotas em mm`;
@@ -8493,8 +8493,8 @@ p.tipoGen === "psr101" ? (() => { const G = psr101Geom(p); return [`Raspador PSR
   const prt = dwgPrintOf(p);   // 5.211.0: print colado (Ctrl+V) no lugar das vistas — notas e carimbo continuam
   if (prt){ const ax = 26, ay = 26, aw = W - 52, ah = nY - 24 - ay, k = Math.min(aw / prt.w, ah / prt.h), iw = prt.w * k, ih = prt.h * k;
     g = `<image href="${prt.url}" x="${(ax + (aw - iw) / 2).toFixed(1)}" y="${(ay + (ah - ih) / 2).toFixed(1)}" width="${iw.toFixed(1)}" height="${ih.toFixed(1)}" preserveAspectRatio="xMidYMid meet"/>`; }
-  else if (p.dext > 0 && p.dext <= ISO_DMAX && !p.isoPropria) try { const iso = isoAutoSVG(rosc ? psg104RoscaProf(p, prof, rosc) : prof, W, H, nY - 26, g, p.tipoGen === "psh110",
-      (isPSG(p.tipoGen) || p.tipoGen === "psa108c") && p.corte !== "N" ? { ang: psgAng(p), gap: Math.max(psgAcr(p) > 0 ? PSG_SERRA : 0.5, p.dext * 0.03), th: ISO_CORTE_TH } : null, p.furos3D);   // peça com corte = só o corte
+  else if ((p.dext > 0 && p.dext <= ISO_DMAX || p.aco108) && !p.isoPropria) try { const iso = isoAutoSVG(rosc ? psg104RoscaProf(p, prof, rosc) : prof, W, H, nY - 26, g, p.tipoGen === "psh110",
+      (isPSG(p.tipoGen) || p.tipoGen === "psa108c") && p.corte !== "N" ? { ang: psgAng(p), gap: Math.max(psgAcr(p) > 0 ? PSG_SERRA : 0.5, p.dext * 0.03), th: ISO_CORTE_TH } : null, p.furos3D, p.aco108 ? (x0, y0, S) => flangeMoldeSVG(p, x0, y0, S) : null);   // peça com corte = só o corte · 5.243.0: FLANGE = montagem no molde
     if (iso.shift > 0) g = `<g transform="translate(${-iso.shift},0)">${g}</g>`; g += iso.svg; } catch(e){}
   g += `<text x="30" y="${nY}" class="n" ${PT ? 'style="font-size:9px"' : ""}>${esc(notes[0])}</text>`;
   if (notes[1]) g += `<text x="30" y="${nY - 13}" class="n" style="font-weight:700${PT ? ";font-size:9px" : ""}">${esc(notes[1])}</text>`;   // 2ª linha: anel ativador (DP/DH) if (p.tolG) g += `<text x="30" y="${nb}" class="n" style="font-weight:700">${esc(p.tolG)}</text>`;
@@ -8679,7 +8679,26 @@ function isoCutSVG(prof, x0, y0, S, corte, furos){
 // "no lado direito embaixo, nem que joguemos o desenho um pouco para o lado esquerdo" → se não couber, as vistas vão para a
 // esquerda (até a margem) para abrir o lugar. Devolve { svg, shift } (shift = quanto as vistas andam para a esquerda).
 // esq (5.112.6, usuário 30/11/2026: "a PSH 110 joga a isométrica do lado esquerdo"): procura primeiro o canto de baixo à ESQUERDA
-function isoAutoSVG(prof, W, H, yMax, gSoFar, esq, corte, furos){
+// 5.243.0 (usuário 10/12/2026: "preciso do desenho na folha que será impresso"): FLANGE — no lugar da isométrica, a MONTAGEM NO
+// MOLDE (camisa em cima, eixo embaixo, flange no meio) com as medidas do molde, as folgas e a altura. Sem escala (folgas exageradas).
+function flangeMoldeSVG(p, x0, y0, S){
+  const k = S / 300, f2 = v => fmtN(v, 2), f3 = v => fmtN(v, 3), r = "#b2221f";
+  return `<g transform="translate(${x0.toFixed(1)},${y0.toFixed(1)}) scale(${k.toFixed(4)})" font-family="Arial" font-weight="700" font-size="18">
+  <text x="10" y="22" fill="#222">CAMISA (molde) Ø${f2(p.camisa)}</text>
+  <rect x="10" y="30" width="280" height="45" fill="url(#hatch)" stroke="#333" stroke-width="1.2"/>
+  <rect x="10" y="225" width="280" height="45" fill="url(#hatch)" stroke="#333" stroke-width="1.2"/>
+  <text x="10" y="294" fill="#222">EIXO (molde) Ø${f2(p.eixo)}</text>
+  <path d="M120,90 L180,90 L185,95 L185,205 L180,210 L120,210 L115,205 L115,95 Z" fill="#141414"/>
+  <text x="150" y="156" fill="#fff" text-anchor="middle">H ${f2(p.h)}</text>
+  <g stroke="${r}" stroke-width="1.5" fill="none"><line x1="60" y1="150" x2="111" y2="150"/><line x1="188" y1="82" x2="200" y2="82"/><line x1="188" y1="217" x2="200" y2="217"/></g>
+  <g fill="${r}" font-size="14">
+    <path d="M113,150 L105,146 L105,154 Z"/>
+    <text x="56" y="156" text-anchor="end" font-size="16">FLANGE</text>
+    <text x="201" y="87">folga Ø ${f3(p.folgaE)}</text><text x="201" y="222">folga Ø ${f3(p.folgaI)}</text>
+  </g>
+</g><text x="${(x0 + S / 2).toFixed(1)}" y="${(y0 + S + 18).toFixed(1)}" class="vt" text-anchor="middle">MONTAGEM NO MOLDE</text>`;
+}
+function isoAutoSVG(prof, W, H, yMax, gSoFar, esq, corte, furos, alt){
   const hold = document.createElement("div"); hold.style.cssText = "position:fixed;left:-30000px;top:0;visibility:hidden";
   hold.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Arial">${gSoFar}</svg>`;
   document.body.appendChild(hold);
@@ -8704,7 +8723,7 @@ function isoAutoSVG(prof, W, H, yMax, gSoFar, esq, corte, furos){
   const pick = (dp, s) => { let bx = -1, by = -1, sc = -1; for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) if (dp[y][x] >= s && x + y > sc){ sc = x + y; bx = x; by = y; } return [bx, by]; };
   const inBR = (x, y, s) => x >= 0 && x >= nx * 0.8 && y >= ny * 0.8;   // canto de baixo à direita do quadrado nos 20% de baixo/da direita
   const all = boxes.concat(frames), minL = all.length ? Math.min(...all.map(b => b[0])) : 0, maxShift = Math.max(0, Math.floor((minL - 22) / cell) * cell);
-  const sMax = Math.ceil((200 + 24) / cell), sMin = Math.ceil((80 + 24) / cell), dps = new Map(), dpAt = dx => dps.get(dx) || (dps.set(dx, free(dx)), dps.get(dx));
+  const sMax = Math.ceil(((alt ? 300 : 200) + 24) / cell), sMin = Math.ceil((80 + 24) / cell), dps = new Map(), dpAt = dx => dps.get(dx) || (dps.set(dx, free(dx)), dps.get(dx));
   let sel = null;
   if (esq){   // quadrado mais perto do canto de baixo à esquerda (borda esquerda nos 30 % da esquerda, embaixo nos 20 % de baixo)
     const dp = dpAt(0);
@@ -8716,9 +8735,9 @@ function isoAutoSVG(prof, W, H, yMax, gSoFar, esq, corte, furos){
   for (let s = sMax; s >= sMin && !sel; s--) for (let dx = 0; dx <= maxShift; dx += cell){ const [x, y] = pick(dpAt(dx), s); if (inBR(x, y, s)){ sel = { s, x, y, dx }; break; } }
   if (!sel){ const dp = dpAt(0); let s = sMax; for (; s >= sMin; s--){ const [x, y] = pick(dp, s); if (x >= 0){ sel = { s, x, y, dx: 0 }; break; } } }   // sem lugar no canto: o maior que houver
   if (!sel) return { svg: "", shift: 0 };   // sem espaço: fica sem a vista
-  const side = sel.s * cell, lab = 18, S = Math.min(side - lab - 6, 250);
+  const side = sel.s * cell, lab = 18, S = Math.min(side - lab - 6, alt ? 300 : 250);   // 5.243.0: FLANGE (montagem no molde) até 300
   const x0 = gx0 + (sel.x - sel.s + 1) * cell + (sel.esq ? 0 : side - S), y0 = gy0 + (sel.y - sel.s + 1) * cell + (side - lab - S);   // encostada no canto de baixo à direita
-  return { shift: sel.dx, svg: isoCutSVG(prof, x0, y0, S, corte, furos) + `<text x="${(x0 + S / 2).toFixed(1)}" y="${(y0 + S + lab).toFixed(1)}" class="vt" text-anchor="middle">VISTA ISOMÉTRICA</text>` };
+  return { shift: sel.dx, svg: alt ? alt(x0, y0, S) : isoCutSVG(prof, x0, y0, S, corte, furos) + `<text x="${(x0 + S / 2).toFixed(1)}" y="${(y0 + S + lab).toFixed(1)}" class="vt" text-anchor="middle">VISTA ISOMÉTRICA</text>` };
 }
 function dwgWatermark(W, yTop){
   const w = 220, h = w * 144 / 640, cols = Math.floor((W - 40) / (w + 30)), gap = (W - 20 - cols * w) / cols;

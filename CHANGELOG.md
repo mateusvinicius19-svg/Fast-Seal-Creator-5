@@ -5,6 +5,15 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.238.0 — Desenho: CORTE A-A só com a metade de cima e DETALHE B maior (10/12/2026)
+- Usuário: "peças com o diâmetro grande estou achando meio ruim o desenho para enxergar" → "aumentar a escala do detalhe B e nos
+  diâmetros colocar só a parte de cima da linha de centro, a de baixo não".
+- CORTE A-A (desenho padrão: arruelas, guias, PSA/PSG, PSO 109, DH/DP…): só a metade de cima da linha de centro. A escala dobra;
+  a cota de Ø tem uma seta só (da aresta até passar a linha de centro) e continua com o Ø inteiro.
+- DETALHE B: na folha em pé, secção baixa e comprida (ex.: guia 150 x 156 x 36) vai para a faixa embaixo do corte com a largura da
+  folha — cerca de 3x maior. Secção que já ficava grande (ex.: PSO 109 6,99) continua no lugar de antes. Folha deitada: igual.
+- Programas não mudam. Os perfis com desenho próprio (PSE/PSH com lábio, raspadores, desenho do 3D) continuam iguais.
+
 ## 5.237.0 — Desenho do 3D: peça maciça (furo cego e ponta de broca) (10/12/2026)
 - Usuário: melhorar os desenhos do Inventor, item "peça maciça". O VEDADOR 16 x 23 (46912, furo cego Ø5 com rosca M6) saía
   "Ø0,01 x Ø15,914 x 23" e sem a ponta da broca, e teve que ser feito à mão.

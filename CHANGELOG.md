@@ -5,6 +5,15 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.246.0 — PSE 300 novo (PS20I: anel de PU abaulado + anel de borracha) (10/12/2026)
+- Usuário: "perfil novo, vai ser o PSE 300 … próximo ao PSE 138, só que PU + NBR" (base Fast Seal PS20I).
+- Pistão com 2 peças, como o PSE 138: número = ANEL DE PU por fora, com o externo abaulado (dois arcos e um canal no meio); número + A
+  = ANEL DE BORRACHA (NBR) por dentro. Um 💾 Salvar grava os dois, imprime os 2 desenhos e faz o conjunto montado.
+- Medidas tiradas do Mastor (DXF de ~80 medidas, conferido com os programas PS20I do W:): Ø, alturas, secções, chanfros e raios do
+  abaulado (Claude contexto/pse300-parametros.md). Programa do PU: face T3D3, externo T2D2 com G3/G2 no abaulado (R do arco + 0,4,
+  canal R − 0,4), interno T2D12, corte T5D5. Borracha: ferramentas do NBR (como o PSE 138 A). Buchas automáticas: PU_TABELA / ROT_TABELA.
+- Fica como PERFIL EM TESTE (aviso para conferir a primeira peça). PSE 138, PSH 138 e os outros perfis não mudam.
+
 ## 5.245.0 — FLANGE: montagem no molde em pé (10/12/2026)
 - Usuário: "coloca o desenho em pé" (a montagem no molde).
 - MONTAGEM NO MOLDE da folha (tela, impressão e PDF) e a imagem do formulário agora com o molde em pé: linha de centro e EIXO à

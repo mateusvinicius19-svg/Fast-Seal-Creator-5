@@ -5,6 +5,15 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.248.0 — PSE 300: desbaste interno no tarugo e chanfro de trás do PU a 30° (10/12/2026)
+- Usuário (18,4 x 25,4 x 4): "diminui o chanfro do PU também, para medidas muito finas ela quase corta a peça no interno, e no tarugo
+  não está fazendo desbaste interno".
+- Anel de PU: chanfro interno de trás a 30° com o eixo (era 45°; a T1D45 não faz 45° nas costas) — a saída depois do corte entra
+  bem menos na parede (no 18,4 x 25,4: 0,35 no raio em vez de 0,6).
+- Bucha de tarugo (Ø0): o interno faz os passes retos de desbaste antes do acabamento (mesma regra do PSR 102 / gaxetas: 1º a Ø13,
+  depois até ~2 abaixo do acabamento). Antes ia direto para o acabamento.
+- Os outros perfis não mudam.
+
 ## 5.247.0 — PSE 300: medida da bucha nos campos e borracha com chanfro de trás a 30° (10/12/2026)
 - Usuário: "coloca a medida sugerida, campo está em branco … medida do material".
 - PSE 300: os campos de bucha (Ø interno / Ø externo) do anel de PU e do anel de borracha mostram a bucha automática que o programa

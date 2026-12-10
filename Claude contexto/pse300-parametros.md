@@ -38,7 +38,8 @@ d = Ø fundo, D = Ø cilindro, H = largura (o Mastor limita a 14), s = (D − d)
 - Raios por faixa de H (até 3,425 / 4,55 / 5,625 / 6,825 / 8,1 / acima): RC2 = 3,9123 / 5,7753 / 7,6383 / 9,5013 / 11,1966 / 13,0224;
   RC3 = 0,5993 / 0,8847 / 1,1701 / 1,4555 / 1,7153 / 1,9949.
 - Canal: círculo RC3 no meio da altura com fundo em OC3/2; arco RC2 passa pela borda (z 0, OC1/2) e pelo encontro com o canal
-  (Ø OC2), centro abaixo; o de trás é espelho. Chanfros internos 0,1 × 45° frente e trás.
+  (Ø OC2), centro abaixo; o de trás é espelho. Chanfros internos 0,1: 45° na frente, 30° com o eixo atrás (5.248.0 — a D45 não faz 45° nas costas; o Mastor faz 45°).
+- Tarugo (bucha Ø0): passes retos de desbaste no interno como o PSR 102 (5.248.0).
 - Programa: G3 R(RC2 + 0,4), G2 R(RC3 − 0,4), G3 R0,4 nos encontros (como os programas do Mastor).
 - Conferência: 75/90/6 → 85,2152 × 90,7681 × 5,7426; 99/120/10 → 113,378 × 121,152, RC2 13,0224, RC3 1,9949.
 

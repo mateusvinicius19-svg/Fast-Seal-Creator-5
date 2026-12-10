@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.236.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.237.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -8124,8 +8124,11 @@ function drawingSVGCore(p){ // PSE 120 (usuário 16/11/2026): UM desenho só par
   const aH = k => (p.alojDone && p.alojK === k && p.alojH0 > 0) ? p.alojH0 : p[k];
   const raspK = p.tipoGen === "psr102" ? "hh" : ["psr211","psr212"].includes(p.tipoGen) ? "hb" : null;
   const R101 = p.tipoGen === "psr101";   // PSR 101: as 5 medidas (d x D x h1 x h2 x H), como nas pastas do W:
-  const dimTxt = p.tipoGen === "tarugo" ? `Ø${f2(p.dext)} x ${f2(h)}` : R101 ? `Ø${f2(p.dint)} x Ø${f2(p.dext)} x ${f2(p.h1)} x ${f2(p.h2)} x ${f2(h)}` : raspK ? `Ø${f2(p.dint)} x Ø${f2(p.dext)} x ${f2(aH(raspK))} x ${f2(h)}` : `Ø${f2(p.dint)} x Ø${f2(p.dext)} x ${f2(aH("h"))}`;
-  const altTxt = R101 ? `alturas ${f2(p.h1)} / ${f2(p.h2)} / ${f2(h)}` : raspK ? `alturas ${f2(aH(raspK))} / ${f2(h)}` : `altura ${f2(aH("h"))}`;
+  // 5.237.0: desenho do 3D — carimbo com as medidas NOMINAIS da janela de ajustes (nom3D) e peça maciça como o TARUGO ("maciço")
+  const N3 = p.from3D && !p.fromProg ? nom3D(p) : null, mac = p.tipoGen === "tarugo" || !!(N3 && N3.dint < 1e-6);
+  const dIc = N3 ? N3.dint : p.dint, dEc = N3 ? N3.dext : p.dext, hC = N3 ? N3.h : aH("h"), secC = (dEc - dIc) / 2;
+  const dimTxt = mac ? `Ø${f2(dEc)} x ${f2(N3 ? hC : h)}` : R101 ? `Ø${f2(p.dint)} x Ø${f2(p.dext)} x ${f2(p.h1)} x ${f2(p.h2)} x ${f2(h)}` : raspK ? `Ø${f2(p.dint)} x Ø${f2(p.dext)} x ${f2(aH(raspK))} x ${f2(h)}` : `Ø${f2(dIc)} x Ø${f2(dEc)} x ${f2(hC)}`;
+  const altTxt = R101 ? `alturas ${f2(p.h1)} / ${f2(p.h2)} / ${f2(h)}` : raspK ? `alturas ${f2(aH(raspK))} / ${f2(h)}` : `altura ${f2(hC)}`;
   const alojTxt2 = !p.alojDone ? "" : raspK ? `Medidas do alojamento  ·  peça: alturas ${f2(p[raspK])} / ${f2(h)}` : `Medidas do alojamento  ·  peça: altura ${f2(h)}`;
   const dimH = (x1, x2, y, txt) => `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" class="d" marker-start="url(#a)" marker-end="url(#a)"/><text x="${(x1 + x2) / 2}" y="${y - 6}" class="t" text-anchor="middle">${txt}</text>`;
   const dimV = (x, y1, y2, txt, side = -1) => `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" class="d" marker-start="url(#a)" marker-end="url(#a)"/><text x="${x + (side < 0 ? -7 : 16)}" y="${(y1 + y2) / 2}" class="t" text-anchor="middle" transform="rotate(-90 ${x + (side < 0 ? -7 : 16)} ${(y1 + y2) / 2})">${txt}</text>`;
@@ -8413,7 +8416,7 @@ p.tipoGen === "psr101" ? (() => { const G = psr101Geom(p); return [`Raspador PSR
   const q1 = L + 130, q2 = PT ? 540 : 700;
   t += box(L, yA, R, yC) + `<line x1="${L}" y1="${yB}" x2="${R}" y2="${yB}" class="tb"/>`;
   t += `<line x1="${q1}" y1="${yA}" x2="${q1}" y2="${yC}" class="tb"/><line x1="${q2}" y1="${yA}" x2="${q2}" y2="${yC}" class="tb"/>`;
-  t += `<text x="${(L + q1) / 2}" y="${yA + 15}" class="tv" text-anchor="middle">${esc(info.qtd)}</text>` + val(q1 + 8, yA + 15, p.tipoGen === "tarugo" ? `TARUGO Ø${f2(p.dext)} x ${f2(h)}` : `${pieceName(p)} ${dimTxt}  ·  secção ${f2(sec)}`) + val(q2 + 8, yA + 15, info.obs);
+  t += `<text x="${(L + q1) / 2}" y="${yA + 15}" class="tv" text-anchor="middle">${esc(info.qtd)}</text>` + val(q1 + 8, yA + 15, p.tipoGen === "tarugo" ? `TARUGO Ø${f2(p.dext)} x ${f2(h)}` : mac ? `${pieceName(p)} ${dimTxt}  ·  maciço` : `${pieceName(p)} ${dimTxt}  ·  secção ${f2(secC)}`) + val(q2 + 8, yA + 15, info.obs);
   t += `<text x="${(L + q1) / 2}" y="${yC - 5}" class="th" text-anchor="middle">Quantidade</text><text x="${(q1 + q2) / 2}" y="${yC - 5}" class="th" text-anchor="middle">Dimensões</text><text x="${(q2 + R) / 2}" y="${yC - 5}" class="th" text-anchor="middle">Observação</text>`;
   // bloco principal
   const yT = yC, yBot = B;
@@ -8451,7 +8454,7 @@ p.tipoGen === "psr101" ? (() => { const G = psr101Geom(p); return [`Raspador PSR
   // -- programa, dimensão, descrição, intervalo/escala/folha/formato
   const r1 = yT + 34, r2 = yBot - 40, cx1 = c2 + (PT ? 140 : 230), e1 = R - (PT ? 270 : 330), e2 = R - (PT ? 180 : 225), e3 = R - (PT ? 90 : 120);
   t += `<line x1="${c2}" y1="${r1}" x2="${R}" y2="${r1}" class="tb"/><line x1="${c2}" y1="${r2}" x2="${R}" y2="${r2}" class="tb"/><line x1="${cx1}" y1="${yT}" x2="${cx1}" y2="${r1}" class="tb"/>`;
-  t += lbl(c2 + 5, yT + 12, "PROGRAMA Nº.:") + val(c2 + 10, yT + 28, info.prog, "tv big") + lbl(cx1 + 5, yT + 12, "DIMENSÃO:") + val(cx1 + 10, yT + 28, dimTxt + (PT ? "" : `   (secção ${f2(sec)})`), "tv big");
+  t += lbl(c2 + 5, yT + 12, "PROGRAMA Nº.:") + val(c2 + 10, yT + 28, info.prog, "tv big") + lbl(cx1 + 5, yT + 12, "DIMENSÃO:") + val(cx1 + 10, yT + 28, dimTxt + (PT || mac ? "" : `   (secção ${f2(secC)})`), "tv big");
   // v5.19.0 (usuário 11/11/2026): ferramentas do programa (na ordem em que entram) com a FOTO da 🧰 biblioteca, código e nome
   // v5.19.1 (usuário: "muito pequeno"): com ferramentas, nome e medidas sobem e as fotos ficam com o resto do quadro (≈ 2× maiores)
   const tlD = drawingTools(p), yNm = tlD.length ? 36 : 52, yDm = tlD.length ? 52 : 76, yAl = tlD.length ? 65 : 94;
@@ -8465,7 +8468,7 @@ p.tipoGen === "psr101" ? (() => { const G = psr101Geom(p); return [`Raspador PSR
         else t += `<rect x="${(cx - tw / 2).toFixed(1)}" y="${y0 + 9}" width="${tw.toFixed(1)}" height="${th.toFixed(1)}" fill="none" stroke="#bbb" stroke-width="0.6"/>`;
         const nm = f ? f.nome : ""; t += `<text x="${cx.toFixed(1)}" y="${(y0 + 9 + th + 8).toFixed(1)}" class="tv sm" style="font-size:8px;font-weight:700" text-anchor="middle">${esc(c)}</text>`;
         if (nm) t += `<text x="${cx.toFixed(1)}" y="${(y0 + 9 + th + 15).toFixed(1)}" class="tv sm" style="font-size:6.2px;font-weight:400" text-anchor="middle">${esc(nm.length > mc ? nm.slice(0, mc - 1) + "…" : nm)}</text>`; }); } }
-  t += lbl(c2 + 5, r1 + 13, "DESCRIÇÃO / DENOMINAÇÃO:") + val(c2 + 14, r1 + yNm, pieceName(p), "tv huge") + val(c2 + 14, r1 + yDm, p.tipoGen === "tarugo" ? `Ø externo ${f2(p.dext)}  ·  ${altTxt}  ·  maciço (sem furo)` : `Ø interno ${f2(p.dint)}  ·  Ø externo ${f2(p.dext)}  ·  ${altTxt}  ·  secção ${f2(sec)}`, PT ? "tv sm" : "tv") + (alojTxt2 ? val(c2 + 14, r1 + yAl, alojTxt2, PT ? "tv sm" : "tv") : "");
+  t += lbl(c2 + 5, r1 + 13, "DESCRIÇÃO / DENOMINAÇÃO:") + val(c2 + 14, r1 + yNm, pieceName(p), "tv huge") + val(c2 + 14, r1 + yDm, p.tipoGen === "tarugo" ? `Ø externo ${f2(p.dext)}  ·  ${altTxt}  ·  maciço (sem furo)` : mac ? `Ø externo ${f2(dEc)}  ·  ${altTxt}  ·  maciço` : `Ø interno ${f2(dIc)}  ·  Ø externo ${f2(dEc)}  ·  ${altTxt}  ·  secção ${f2(secC)}`, PT ? "tv sm" : "tv") + (alojTxt2 ? val(c2 + 14, r1 + yAl, alojTxt2, PT ? "tv sm" : "tv") : "");
   t += `<line x1="${e1}" y1="${r2}" x2="${e1}" y2="${yBot}" class="tb"/><line x1="${e2}" y1="${r2}" x2="${e2}" y2="${yBot}" class="tb"/><line x1="${e3}" y1="${r2}" x2="${e3}" y2="${yBot}" class="tb"/>`;
   t += lbl(c2 + 5, r2 + 12, "COD INTERNO:") + val(c2 + 10, r2 + 31, info.cod || "") + lbl(e1 + 5, r2 + 12, "ESCALA") + val(e1 + 10, r2 + 31, "S/E") + lbl(e2 + 5, r2 + 12, "FOLHA:") + val(e2 + 10, r2 + 31, info.folha) + lbl(e3 + 5, r2 + 12, "FORMATO:") + `<text x="${(e3 + R) / 2}" y="${yBot - 6}" class="tv" style="font-size:22px;font-weight:400" text-anchor="middle">A4</text>`;
 
@@ -8921,6 +8924,16 @@ function rev3DSection(tris){
   if (segs.length < 3) throw new Error("não consegui cortar a peça (o STL está fechado? exporte de novo do Inventor)");
   // encadeia os segmentos em contornos fechados
   const key = p => Math.round(p[0] * 1e4) + "|" + Math.round(p[1] * 1e4), adj = new Map();
+  // 5.237.0 (usuário 10/12/2026, VEDADOR 16 x 23 46912: peça MACIÇA com furo cego): o eixo não é aresta do STL, então os pedaços do
+  // contorno que chegam no eixo (ponta da peça, ponta da broca) ficavam soltos — o maior virava a secção e a ponta da broca sumia
+  // ("Ø0,01 x Ø15,914"). Agora as pontas soltas em cima do eixo vão para r = 0 e são ligadas de 2 em 2 (por posição) pelo eixo.
+  for (let i = segs.length - 1; i >= 0; i--) if (key(segs[i][0]) === key(segs[i][1])) segs.splice(i, 1);   // triângulos que só encostam no plano na ponta (tamanho zero)
+  { const axT = Math.max(0.02, rm * 2e-4), deg = new Map();
+    segs.forEach(s => s.forEach(q => { const k = key(q); deg.set(k, (deg.get(k) || 0) + 1); }));
+    const soltas = [], vistas = new Set();
+    segs.forEach(s => s.forEach(q => { const k = key(q); if (q[1] < axT && deg.get(k) === 1 && !vistas.has(k)){ vistas.add(k); soltas.push(q); } }));
+    if (soltas.length >= 2){ soltas.sort((x, y) => x[0] - y[0]);
+      for (let i = 0; i + 1 < soltas.length; i += 2) segs.push([soltas[i], soltas[i + 1]]); } }
   segs.forEach((s, i) => { for (const e of [0, 1]){ const k = key(s[e]); if (!adj.has(k)) adj.set(k, []); adj.get(k).push(i); } });
   const used = new Uint8Array(segs.length), loops = [];
   for (let i0 = 0; i0 < segs.length; i0++){
@@ -8944,7 +8957,7 @@ function rev3DSection(tris){
   // facetas no meio de uma face inclinada) e sai — era o que criava cotas a mais (ex.: 1,529 / 1,041 / Ø57,68 no VEDADOR 55,95 x 87,12)
   const snap = poly.map(p => { let b = null, bd = tol; for (const q of P){ const d = Math.hypot(q[0] - p[0], q[1] - p[1]); if (d < bd){ bd = d; b = q; } } return b ? [b[0], b[1]] : p[1] < tol ? p : null; });
   poly = snap.filter(Boolean).length >= 3 ? snap.filter(Boolean) : snap.map((q, i) => q || poly[i]);
-  poly = poly.map(([a, r]) => [Math.round(a * 1000) / 1000, Math.round(r * 1000) / 1000]);
+  poly = poly.map(([a, r]) => [Math.round(a * 1000) / 1000, r < Math.max(0.02, rm * 2e-4) ? 0 : Math.round(r * 1000) / 1000]);   // 5.237.0: em cima do eixo = 0 (era Ø0,01)
   poly = rev3DSimplify(poly, 1e-4);
   if (area(poly) < 0) poly.reverse();
   return { poly, loops: loops.length }; };
@@ -9175,6 +9188,12 @@ function rev3DViews(M){
     if (!D3) F.ramps.forEach(({ e, deg }) => { const mx = X((e.p[0] + e.q[0]) / 2), my = Y((e.p[1] + e.q[1]) / 2), [tx, ty] = spot(mx, my, mx >= cxS ? 30 : -30, my <= cyS ? -18 : 18); g += call(mx, my, tx, ty, `${fmtN(deg, Math.abs(deg - Math.round(deg)) < 0.05 ? 0 : 1)}° com o eixo`); });
     if (!D3) F.arcs.forEach(c => { const mx = X(c.mid[0]), my = Y(c.mid[1]), [tx, ty] = spot(mx, my, mx >= cxS ? 30 : -30, my <= cyS ? -18 : 18); g += call(mx, my, tx, ty, `R${f(Math.round(c.R * 100) / 100)}`); });
     g += `<text x="${X(L / 2)}" y="${yB + 74}" class="vt" text-anchor="middle">SECÇÃO (ampliada)</text>`;
+    // 5.237.0 (VEDADOR 16 x 23 46912): furo cego — a rampa que termina no eixo, longe das faces, é a ponta da broca: ângulo com chamada
+    if (D3) F.ramps.forEach(({ e }) => { const pe = [e.p, e.q], a0 = pe.find(q => q[1] < 1e-6), o = pe.find(q => q[1] >= 1e-6);
+      if (!a0 || !o || a0[0] < 1e-3 || a0[0] > L - 1e-3) return;
+      const ang = Math.round(4 * Math.atan2(o[1], Math.abs(o[0] - a0[0])) * 180 / Math.PI) / 2;   // ângulo inteiro da ponta (2 × o de cada lado), de 0,5 em 0,5
+      const t = K(`BR:${a0[0].toFixed(3)}`, "Ponta da broca: ângulo (°)", ang, "PONTA DA BROCA "); if (t === null) return;
+      const mx = X((e.p[0] + e.q[0]) / 2), my = Y((e.p[1] + e.q[1]) / 2), [tx, ty] = spot(mx, my, mx >= cxS ? 34 : -34, 30); g += call(mx, my, tx, ty, t + "°"); });
     // 5.236.0: cotas / observações a mais digitadas na janela de ajustes (uma por linha), embaixo do título da secção
     if (D3 && String(p.notas3D || "").trim()) String(p.notas3D).split(/\r?\n/).map(t => t.trim()).filter(Boolean).slice(0, 6)
       .forEach((t, k) => { g += `<text x="${X(L / 2)}" y="${yB + 92 + 14 * k}" class="t" text-anchor="middle">${esc(t)}</text>`; });
@@ -9191,7 +9210,7 @@ function rev3DViews(M){
       const sc2 = Math.min(sc, (PT ? 180 : 140) / Math.max(L, 1e-6));
       // 5.196.1 (usuário 07/12/2026, "no corte A-A no tarugo o chanfro está diferente, não tem 45°"): no TARUGO o corte usa a
       // mesma escala no comprimento e na altura (chanfro a 45° de verdade) e desenha as duas metades (peça maciça).
-      const tarC = p.tipoGen === "tarugo", scR = tarC ? sc2 : sc;
+      const tarC = p.tipoGen === "tarugo" || (D3 && rmin < 1e-6), scR = tarC ? sc2 : sc;   // 5.237.0: peça MACIÇA do 3D também (corte inteiro)
       const Rr = r => r * sc;
       const ring = r => `M${cx - r},${cy}A${r},${r} 0 1 0 ${cx + r},${cy}A${r},${r} 0 1 0 ${cx - r},${cy}Z`;
       g += `<path d="${ring(Rr(rmax))}${rmin > 1e-6 ? ring(Rr(rmin)) : ""}" class="p" fill-rule="evenodd"/>`;
@@ -9259,7 +9278,7 @@ function rev3DParams(name, poly, L, fonte, furos){
   const views = rev3DViews(M);
   const p = { tipoGen: "custom", desc, mat: "", dint: 2 * rmin, dext: 2 * rmax, h: L, from3D: name, furos3D: furos || [],
     customProfile: poly.map(([a, r]) => [-a, r]), customViews: views, customTools: [],
-    get customNotes(){ const N = nom3D(this), dims = `Ø${f(N.dint)} x Ø${f(N.dext)} x ${f(N.h)}`; return `${desc} ${dims}` + fg.map(h => h.n === 2 && h.fs.some(a => Math.abs(Math.abs(a - h.fs[0]) - Math.PI) < 0.3) ? ` · furo radial passante Ø${f(h.d)}` : ` · ${h.n > 1 ? h.n + " furos" : "furo"} radia${h.n > 1 ? "is" : "l"} Ø${f(h.d)}`).join("") + ` · desenho gerado ${fonte || `do 3D (${name})`}` + (M.skipped && M.skipped.length ? ` · Ø também: ${M.skipped.map(r => f(2 * r)).join(" / ")}` : "") + " · cotas em mm"; } };
+    get customNotes(){ const N = nom3D(this), dims = N.dint < 1e-6 ? `Ø${f(N.dext)} x ${f(N.h)} maciço` : `Ø${f(N.dint)} x Ø${f(N.dext)} x ${f(N.h)}`; /* 5.237.0: peça maciça */ return `${desc} ${dims}` + fg.map(h => h.n === 2 && h.fs.some(a => Math.abs(Math.abs(a - h.fs[0]) - Math.PI) < 0.3) ? ` · furo radial passante Ø${f(h.d)}` : ` · ${h.n > 1 ? h.n + " furos" : "furo"} radia${h.n > 1 ? "is" : "l"} Ø${f(h.d)}`).join("") + ` · desenho gerado ${fonte || `do 3D (${name})`}` + (M.skipped && M.skipped.length ? ` · Ø também: ${M.skipped.map(r => f(2 * r)).join(" / ")}` : "") + " · cotas em mm"; } };
   Object.defineProperty(p, "cotasM", { value: M, enumerable: false, configurable: true });   // 5.236.0: lista das cotas (janela de ajustes)
   { const sv = cotas3DLer(name); if (sv){ p.cotas3D = sv.cotas || {}; p.notas3D = sv.notas || ""; } }
   return p;

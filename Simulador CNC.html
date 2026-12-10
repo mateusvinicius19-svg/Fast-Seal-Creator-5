@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.234.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.235.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -5546,6 +5546,26 @@ async function desDupCheck(p){
 }
 function desDir(forceNew, silent){ return pickDir("dirDesenhos", "desenhos", forceNew, silent, "DESENHOS"); }
 async function isDesenhosDir(dd){ for (const n of ["PSA 108", "PSE 106", "PSH 106"]) { try { await dd.getDirectoryHandle(n); return true; } catch(e){} } return false; }
+// 5.235.0 (usuário 10/12/2026: "colocar os PDFs de itens com mais de um desenho tudo junto" — no ARGUS são muitos arquivos
+// para abrir e acima de dois ele não salva; "quero o individual salvo de cada um na pasta também"): nos perfis de várias peças
+// (PSH 110 conjunto + A + B; PSE 102/104 (R), PSE 120, PSE 138, PSH 138 peça + A) cada desenho continua no seu PDF e, a cada
+// peça salva, a subpasta COMPLETO\ da pasta do item ganha "<pasta>.pdf" com TODAS as folhas (conjunto/peça, A, B). O Anexo 1
+// do ARGUS aponta para ele. Mesmo nome do PDF da peça (só muda a subpasta): o ARGUS e o Kuru conferem perfil, medidas e
+// número pelo nome e aceitam sem mudança.
+const PDF_VARIAS = ["psh110", "psh110t", "pse102r", "pse104r", "pse102", "pse104", "pse120", "pse138", "psh138"], PDF_COMPLETO = "COMPLETO";
+async function pdfCompleto(sub, fd, p){
+  const nomes = []; for await (const [n, h] of sub.entries()) if (h.kind === "file" && /\.pdf$/i.test(n)) nomes.push(n);
+  const partes = [];
+  for (const s of ["", "A", "B"]){   // ordem das folhas: conjunto/peça, A, B (também "<nome> - ….pdf", salvo pelo navegador)
+    const nm = fd + s, n = nomes.find(x => x === nm + ".pdf") || nomes.find(x => x.startsWith(nm + " - "));
+    if (n) partes.push(new Uint8Array(await (await (await sub.getFileHandle(n)).getFile()).arrayBuffer())); }
+  if (!partes.length) return null;
+  await loadScript("https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js");
+  const out = await window.PDFLib.PDFDocument.create();
+  for (const b of partes){ const d = await window.PDFLib.PDFDocument.load(b); (await out.copyPages(d, d.getPageIndices())).forEach(pg => out.addPage(pg)); }
+  await writeFile(await sub.getDirectoryHandle(PDF_COMPLETO, { create: true }), fd + ".pdf", await out.save());
+  return { n: out.getPageCount(), path: `${DESENHOS_W}\\${desFam(p)}\\${fd}\\${PDF_COMPLETO}\\${fd}.pdf` };
+}
 async function saveDrawingPdf(p, num, dd, keepIfExists, pitName, extra){
   if (!dd) return " · PDF não salvo (clique em 📁 DESENHOS e salve de novo)";
   if (!(await isDesenhosDir(dd))) return ` · PDF NÃO salvo: a pasta escolhida em 📁 DESENHOS ("${dd.name}") não é a W:\\Parts\\PartsSeals\\PROJETOS\\DESENHOS — clique em 📁 DESENHOS e escolha a certa`;
@@ -5571,8 +5591,10 @@ async function saveDrawingPdf(p, num, dd, keepIfExists, pitName, extra){
   // apontava para "…46354A\…46354A.pdf", pasta que não existe — o Kuru dava "PDF não encontrado".
   if (extra) return ` · desenho: DESENHOS\\${desFam(p)}\\${fd}\\${fn} (o desenho correto e o pedido ARGUS ficaram como estavam)`;
   state.lastDrawing = { dd, p, num, pit: pitName || "", pdf: `${DESENHOS_W}\\${desFam(p)}\\${fd}\\${fn}` };   // imprimir depois (pvPrint) também grava o pedido
-  try { ped = await pedidoArgus(dd, p, num, state.lastDrawing.pdf, pitName); } catch(e){ ped = " · pedido ARGUS NÃO gravado: " + e.message; }
-  return ` · desenho: DESENHOS\\${desFam(p)}\\${fd}\\${fn}${ped}`;
+  let comp = "";
+  if (PDF_VARIAS.includes(p.tipoGen)) try { const c = await pdfCompleto(sub, fd, p); if (c){ state.lastDrawing.anexo = c.path; comp = ` · ${c.n} folha(s) juntas em DESENHOS\\${desFam(p)}\\${fd}\\${PDF_COMPLETO}\\${fd}.pdf`; } } catch(e){ comp = " · PDF com todas as folhas NÃO gravado: " + e.message; }
+  try { ped = await pedidoArgus(dd, p, num, state.lastDrawing.anexo || state.lastDrawing.pdf, pitName); } catch(e){ ped = " · pedido ARGUS NÃO gravado: " + e.message; }
+  return ` · desenho: DESENHOS\\${desFam(p)}\\${fd}\\${fn}${comp}${ped}`;
 }
 // v5.6.0 (usuário 10/11/2026): com o "Cód. interno (item)" preenchido, ao salvar o desenho grava um pedido em
 // DESENHOS\_PEDIDOS ARGUS\<item>_<programa>.json. O Claude (rotina / "processar pedidos ARGUS") abre o item no
@@ -10093,8 +10115,8 @@ $("pvPrint").onclick = async () => { if (!state.genParams) return;
     updatePrintCss(); window.print(); return; }
   const ld = state.lastDrawing && pieceFile(state.lastDrawing.p) === pieceFile(state.genParams) ? state.lastDrawing : null;   // só o desenho salvo DESTA peça
   // código mudou depois de salvar: regrava o PDF do desenho na pasta DESENHOS com o código novo
-  if (ld && codEl && codEl.value.trim() !== codOld) try { const nm = desenhoFolderName(ld.p, ld.num), sub = await (await ld.dd.getDirectoryHandle(desFam(ld.p))).getDirectoryHandle(nm); await writeFile(sub, String(ld.pdf).split("\\").pop() || nm + ".pdf", await drawingPdfBytes(state.genParams)); } catch(e){ $("genMsg").textContent = "PDF NÃO regravado com o código novo: " + e.message; }   // código interno digitado só na hora de imprimir: grava o pedido do Anexo 1 do desenho já salvo
-  if (ld) try { const m = await pedidoArgus(ld.dd, ld.p, ld.num, ld.pdf, ld.pit);$("genMsg").textContent = "Impressão" + m + "."; } catch(e){ $("genMsg").textContent = "Pedido ARGUS NÃO gravado: " + e.message; }
+  if (ld && codEl && codEl.value.trim() !== codOld) try { const nm = desenhoFolderName(ld.p, ld.num), sub = await (await ld.dd.getDirectoryHandle(desFam(ld.p))).getDirectoryHandle(nm); await writeFile(sub, String(ld.pdf).split("\\").pop() || nm + ".pdf", await drawingPdfBytes(state.genParams)); if (ld.anexo) await pdfCompleto(sub, nm, ld.p); } catch(e){ $("genMsg").textContent = "PDF NÃO regravado com o código novo: " + e.message; }   // código interno digitado só na hora de imprimir: grava o pedido do Anexo 1 do desenho já salvo
+  if (ld) try { const m = await pedidoArgus(ld.dd, ld.p, ld.num, ld.anexo || ld.pdf, ld.pit);$("genMsg").textContent = "Impressão" + m + "."; } catch(e){ $("genMsg").textContent = "Pedido ARGUS NÃO gravado: " + e.message; }
   updatePrintCss(); window.print(); };
 $("dwgSvg").onclick = () => { const p = state.genParams; saveBytes(new TextEncoder().encode(drawingSVG(p)), `${pieceFile(p)}.svg`, "image/svg+xml", "svg"); };
 $("dwgStep").onclick = () => { const p = state.genParams; if (!p) return; let s; try { s = stepOf(p); } catch(e){ errShow("Erro ao montar o 3D (STEP)", e); return; } saveBytes(new TextEncoder().encode(s), `${pieceFile(p)}.stp`, "application/step", "stp"); };

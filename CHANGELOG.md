@@ -5,6 +5,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.245.0 — FLANGE: montagem no molde em pé (10/12/2026)
+- Usuário: "coloca o desenho em pé" (a montagem no molde).
+- MONTAGEM NO MOLDE da folha (tela, impressão e PDF) e a imagem do formulário agora com o molde em pé: linha de centro e EIXO à
+  esquerda, CAMISA à direita, o flange deitado entre os dois com a altura H e as folgas dos lados. Mesmas medidas de antes.
+- Os outros perfis não mudam.
+
 ## 5.244.0 — FLANGE: montagem no molde na folha impressa (10/12/2026)
 - Usuário: "preciso do desenho na folha que será impresso".
 - Na folha do FLANGE (tela, impressão e PDF), no lugar da vista isométrica: MONTAGEM NO MOLDE — camisa em cima com o Ø, eixo

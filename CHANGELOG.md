@@ -5,6 +5,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.244.0 — FLANGE: montagem no molde na folha impressa (10/12/2026)
+- Usuário: "preciso do desenho na folha que será impresso".
+- Na folha do FLANGE (tela, impressão e PDF), no lugar da vista isométrica: MONTAGEM NO MOLDE — camisa em cima com o Ø, eixo
+  embaixo com o Ø, o flange no meio com a altura H e as folgas no Ø (sem escala; folgas exageradas). Sai em qualquer Ø (a isométrica
+  só ia até Ø100). A nota de baixo diz "Molde e folgas: ver MONTAGEM NO MOLDE" (a nota antiga passava da folha).
+- Os outros perfis não mudam (isométrica igual).
+
 ## 5.243.0 — POP-PS-004: Como desenhar uma gaxeta no Inventor, nos Documentos (10/12/2026)
 - Usuário: "formata esse documento e coloca como POP no Simulador" (Word "Como desenhar uma gaxeta").
 - 📄 Documentos ganhou o **POP-PS-004 — Como desenhar uma gaxeta no Inventor** (mesmo modelo dos POP-PS-001 a 003): ler a OP

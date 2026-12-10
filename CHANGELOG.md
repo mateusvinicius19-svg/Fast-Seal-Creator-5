@@ -1,4 +1,4 @@
-﻿# Histórico de versões — Fast Seal Creator 5
+# Histórico de versões — Fast Seal Creator 5
 
 Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (data + o que mudou) e vai para o GitHub
 (commit + tag `vX.Y.Z` + push). Versão = MAIOR.MENOR.CORREÇÃO

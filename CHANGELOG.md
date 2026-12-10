@@ -5,6 +5,17 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.237.0 — Desenho do 3D: peça maciça (furo cego e ponta de broca) (10/12/2026)
+- Usuário: melhorar os desenhos do Inventor, item "peça maciça". O VEDADOR 16 x 23 (46912, furo cego Ø5 com rosca M6) saía
+  "Ø0,01 x Ø15,914 x 23" e sem a ponta da broca, e teve que ser feito à mão.
+- Leitura do STL: o eixo não é aresta do STL, e os pedaços do contorno que chegam nele (ponta da peça e ponta da broca) ficavam soltos.
+  Agora são ligados pelo eixo, e os pontos em cima do eixo ficam em r = 0. Os outros 11 STLs do repositório saem iguais.
+- Desenho: peça maciça com o **corte A-A inteiro** (as duas metades, como o TARUGO), **"PONTA DA BROCA 120°"** com chamada (ajustável
+  na janela de cotas), cotas da profundidade do furo e da ponta. Carimbo e nome: "Ø16 x 23 · maciço" (pasta com 0 no Ø int., regra do ARGUS).
+- **Carimbo com as medidas nominais** da janela de ajustes (5.236.0 só levava ao nome do PDF): Ø int., Ø ext., altura e secção.
+- A rosca não vem no STL: escreva em "Cotas / observações a mais" (ex.: ROSCA M6). Programa automático de peça sem face reta continua
+  avisando que não dá. Teste dos 49 perfis: nenhum programa mudou.
+
 ## 5.236.0 — Desenho do 3D: janela de ajustes das cotas (10/12/2026)
 - Usuário: "preciso melhorar os itens de desenho do Inventor", "a maioria que tenho feito estou tendo que mandar para você para poder corrigir"
   (desenho do 3D é sempre peça fora de padrão). As correções à mão mais comuns: tolerâncias, medida nominal no lugar da medida do STL

@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.241.1</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.242.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -2647,6 +2647,32 @@ function tolDerive(p){
 }
 function syncTolRows(){ document.querySelectorAll(".tolrow").forEach(r => { const s = r.querySelector("select"); if (s){ r.dataset.t = s.value; const i = r.querySelector(".v1"); if (i) i.placeholder = s.value === "pm2" ? "superior (+)" : s.value === "m" ? "valor (−)" : s.value === "p" ? "valor (+)" : "valor (±)"; } }); }
 // DH PSH 129: croqui de referência das cotas (A–E), como o da folha de medidas; secção (B) medida até o Ø interno (bico do lábio)
+// 5.242.0 (usuário 10/12/2026: "faz uma imagem dela no meio dos moldes para referência"): FLANGE entre a camisa e o eixo do
+// molde (corte, meia secção), folgas exageradas para aparecer. Só de referência no formulário; o desenho não muda.
+const FLANGE_REF_SVG = `<div class="wide" style="grid-column:1/-1;display:flex;justify-content:center;margin:2px 0 6px">
+<svg viewBox="0 0 300 178" width="300" height="178" style="max-width:100%;font:700 11px Arial,sans-serif">
+  <defs><pattern id="flHatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#8a8a8a" stroke-width="1.2"/></pattern></defs>
+  <text x="20" y="10" fill="#555">CAMISA (molde)</text>
+  <rect x="20" y="14" width="260" height="30" fill="url(#flHatch)" stroke="#555"/>
+  <rect x="20" y="116" width="260" height="30" fill="url(#flHatch)" stroke="#555"/>
+  <text x="20" y="158" fill="#555">EIXO (molde)</text>
+  <path d="M128,50 L172,50 L175,53 L175,107 L172,110 L128,110 L125,107 L125,53 Z" fill="#141414"/>
+  <g stroke="#b2221f" stroke-width="1" fill="none">
+    <line x1="70" y1="80" x2="123" y2="80"/>
+    <line x1="178" y1="47" x2="196" y2="47"/><line x1="178" y1="113" x2="196" y2="113"/>
+    <line x1="250" y1="46" x2="250" y2="60"/><line x1="250" y1="114" x2="250" y2="100"/>
+    <line x1="125" y1="111" x2="125" y2="172" stroke-dasharray="3 2"/><line x1="175" y1="111" x2="175" y2="172" stroke-dasharray="3 2"/>
+    <line x1="125" y1="168" x2="175" y2="168"/>
+  </g>
+  <g fill="#b2221f">
+    <path d="M123,80 L117,77 L117,83 Z"/><path d="M250,45 L247,51 L253,51 Z"/><path d="M250,115 L247,109 L253,109 Z"/>
+    <path d="M125,168 L131,165 L131,171 Z"/><path d="M175,168 L169,165 L169,171 Z"/>
+    <text x="66" y="84" text-anchor="end">FLANGE</text>
+    <text x="199" y="51">folga</text><text x="199" y="117">folga</text>
+    <text x="250" y="72" text-anchor="middle">Ø CAMISA</text><text x="250" y="96" text-anchor="middle">Ø EIXO</text>
+    <text x="181" y="172">H (peça)</text>
+  </g>
+</svg></div>`;
 const LIP_REF_SVG = `<div class="wide" style="grid-column:1/-1;display:flex;justify-content:center;margin:2px 0 6px">
 <svg viewBox="0 0 220 128" width="220" height="128" style="max-width:100%;font:700 12px Arial,sans-serif">
   <text x="4" y="13" fill="#333">EXT.</text><text x="4" y="124" fill="#333">INT.</text>
@@ -2736,7 +2762,7 @@ function buildForm(){
   const g = GEN[$("genType").value];
   $("genMain").innerHTML = g.main.map(f => fieldHTML(f)).join("");
   if (ALOJ_GAX.includes($("genType").value) || ALOJ_RASP[$("genType").value]) $("genMain").insertAdjacentHTML("beforeend", fieldHTML(["aloj", ALOJ_RASP[$("genType").value] ? "Medidas do alojamento? (só a altura menor)" : "Medidas do alojamento?", "N"]));
-  if ($("genType").value === "lip"){ $("genMain").insertAdjacentHTML("afterbegin", LIP_REF_SVG); }   // alojamento só no PSE 108 (DP)
+  if ($("genType").value === "lip"){ $("genMain").insertAdjacentHTML("afterbegin", LIP_REF_SVG); } if ($("genType").value === "psa108a") $("genMain").insertAdjacentHTML("afterbegin", FLANGE_REF_SVG);   // 5.242.0   // alojamento só no PSE 108 (DP)
   if ($("genType").value !== "tarugo") $("genMain").insertAdjacentHTML("beforeend", fieldHTML(["ordIE", "Ordem externo / interno", ""]));   // 5.113.0: todos os perfis (ver ordIE); 5.191.0: TARUGO não tem interno
   if (["dual","pse127","psh131","iso","dhr","dpr","psh110","psh110t","psr101","psr118","psa108","psa108f","psa108a","psa108c","psa109","psa110","psa111","psg101","psg103","psg104","semch","lip","pso","pse106","psh106","psh108","psh117","psh105","psh101","pse105","pse101","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr211","psr212","pse102r","pse104r","pse102","pse104","pse120","psr102"].includes($("genType").value)) $("genMain").insertAdjacentHTML("beforeend", tolBlockHTML("data-k", k => (state.tolVals || {})[k], $("genType").value === "iso"));
   syncTolRows();

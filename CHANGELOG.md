@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.242.0 — FLANGE: imagem de referência entre os moldes (10/12/2026)
+- Usuário: "faz uma imagem dela no meio dos moldes para referência".
+- No formulário do FLANGE, acima dos campos: corte com a CAMISA (em cima) e o EIXO (embaixo) do molde, o flange no meio,
+  as folgas, Ø CAMISA, Ø EIXO e H (peça). Só no formulário (o desenho não muda). Os outros perfis não mudam.
+
 ## 5.241.1 — PSA 108 AÇO passa a se chamar FLANGE (10/12/2026)
 - Usuário: "altera o nome para flange".
 - Perfil, janela "Escolha o perfil", aba, denominação/dimensões do desenho e pasta: FLANGE (DESENHOS\FLANGE\FLANGE (Ø x Ø x H) nº).

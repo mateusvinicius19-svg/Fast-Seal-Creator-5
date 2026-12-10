@@ -5,6 +5,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.233.3 — Novidades: folha de 10/12 (manhã) (10/12/2026)
+- Folha NOVIDADES para os operadores com as mudanças de 5.232.2 a 5.233.2 (PSG 104 em Z70, nome do ciclo com o bedame, ✏️ Alterar com bucha mantém o ciclo, PSO 109 grava no ARGUS).
+
 ## 5.233.2 — ARGUS: PSO 109 grava (nome do PDF com secção x Ø int.) (10/12/2026)
 - Usuário mandou o print: ao salvar o PSO 109 46939 aparecia "⚠ ARGUS: O nome do PDF não confirma as medidas e o número do programa" e nada era gravado.
 - O PDF do PSO 109 se chama "PSO 109 (6.99 X 189.87) 46939" (secção x Ø int., só 2 medidas) e a conferência do ARGUS pedia 3 ou 4.

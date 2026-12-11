@@ -5,6 +5,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.250.1 — Novidades: folha de 11/12 (manhã) (11/12/2026)
+- Folha de novidades para os operadores com as mudanças de 5.248.0 a 5.250.0 (PSE 300 e bucha da 2ª peça).
+
 ## 5.250.0 — Bucha da 2ª peça volta para a automática em todos os perfis de conjunto (10/12/2026)
 - Usuário (depois do 5.249.0 no PSE 300): "sim, corrige todos".
 - PSE 102 e PSE 104 (bucha do calço), PSE 138 e PSH 138 (bucha do anel de borracha): a bucha da peça A não é mais guardada ao fechar

@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.250.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.250.1</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -10933,6 +10933,11 @@ document.addEventListener("change", e => { const d = e.target.dataset || {}; if 
 // atualizações"): botão 📰 Novidades no topo — folha A4 com o que mudou (para os operadores), imprimir / salvar PDF.
 // Nova folha = novo item NO COMEÇO do NOVIDADES (o mais novo primeiro). Bolinha vermelha no botão até abrir a folha da versão nova.
 const NOVIDADES = [
+  { id: "2026-12-11-manha", data: "11/12/2026", quando: "manhã", versao: "5.250.1", grupos: [
+    { ic: "🔧", t: "Programas", sub: "muda o que vai para a máquina", cor: "#d9480f", itens: [
+      ["PSE 300", "Anel de PU: o <b>chanfro interno de trás passa a 30°</b> (era 45°) — em medidas finas a ferramenta <b>não entra mais quase cortando a peça</b> no interno (ex.: 18,4 x 25,4: 0,35 em vez de 0,6). Com <b>bucha de tarugo</b>, o interno agora faz os <b>passes de desbaste</b> antes do acabamento (antes ia direto para o acabamento)."] ] },
+    { ic: "🖥", t: "Telas e botões", sub: "", cor: "#2b8a3e", itens: [
+      ["Bucha da 2ª peça", "Nos perfis de 2 peças (<b>PSE 300</b>, <b>PSE 102</b>, <b>PSE 104</b>, <b>PSE 138</b> e <b>PSH 138</b>), a bucha da 2ª peça (borracha / calço) <b>não fica mais com a última medida digitada</b>: ao fechar ou trocar de perfil ela <b>volta vazia = automática</b>, igual à bucha da peça principal. O programa não muda."] ] } ] },
   { id: "2026-12-10-tarde", data: "10/12/2026", quando: "tarde", versao: "5.247.1", grupos: [
     { ic: "🔧", t: "Programas", sub: "muda o que vai para a máquina", cor: "#d9480f", itens: [
       ["PSE 300 (novo)", "Pistão de <b>2 peças</b> (Fast Seal PS20I): o número é o <b>anel de PU</b> por fora, com o externo <b>abaulado</b>, e número + A é o <b>anel de borracha (NBR)</b> por dentro. Um 💾 Salvar grava os dois programas e os 2 desenhos. A borracha faz o <b>chanfro interno de trás a 30°</b> (a ferramenta não faz 45° nas costas). <b>Perfil em teste: confira a primeira peça.</b>"] ] },

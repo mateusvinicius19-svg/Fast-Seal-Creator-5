@@ -14,7 +14,7 @@ Secção (a = 0 face da esquerda, a = 7,2 face da direita):
 
 **Desenho** (`item.js`, `des26383()` no Simulador): padrão do desenho do 3D (Ø só no corte A-A; secção com 7,2 / 3,24 / 3,84 /
 3,64, profundidade 2 nos dois canais, Secção 6,8). Sem chamadas de chanfro/raio (padrão aprovado; usuário 11/12: "altera o desenho para o padrão que fizemos").
-Carimbo: PU, obs. "BUCHA 136X166 · USINAGEM EM 2 LADOS", cód. interno 25008. Sem programa feito (só o número 26383).
+Carimbo: PU, "Bucha Ø136 x Ø166" embaixo do material, obs. "USINAGEM EM 2 LADOS", cód. interno 25008. Sem programa feito (só o número 26383).
 
 Uso: colar o `item.js` no console do Simulador, `state.genParams = des26383(); openPreview();` e salvar com
 `saveDrawingPdf(state.genParams, "26383", dd)`.

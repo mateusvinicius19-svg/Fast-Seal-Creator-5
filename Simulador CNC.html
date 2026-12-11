@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.256.3</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.257.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -9563,7 +9563,12 @@ function rev3DViews(M){
     FU.forEach(h => { g += furoGap(X, Y, h, 1); });
     // ---------- VISTA FRONTAL + CORTE A-A (mesma escala) ----------
     { const sc = (PT ? 300 : 250) / (2 * rmax), cx = PT ? 210 : 175, cy = PT ? 238 : 270, ox2 = PT ? 540 : 410;
-      const sc2 = Math.min(sc, (PT ? 180 : 140) / Math.max(L, 1e-6));
+      // 5.257.0 (usuário 11/12/2026, PSH 130 E 137 x 150,6: "os desenhos não estavam saindo apenas a parte de cima para ficar mais
+      // nítido com a atualização que fizemos?"): o corte A-A só com a metade de cima (5.238.0) também no desenho do 3D de peça com
+      // Ø externo > 100 (as de Ø até 100 têm a isométrica e ficam como estão; p.corteMeio = true / false força). Escala do raio
+      // dobra, a linha de centro desce para o pé da vista frontal; cota de Ø com uma seta só (da aresta até passar a linha de centro).
+      const meio = D3 && !(rmin < 1e-6) && (p.corteMeio !== undefined ? !!p.corteMeio : 2 * rmax > 100);
+      const sc2 = Math.min(meio ? 2 * sc : sc, (PT ? 180 : 140) / Math.max(L, 1e-6));
       // 5.196.1 (usuário 07/12/2026, "no corte A-A no tarugo o chanfro está diferente, não tem 45°"): no TARUGO o corte usa a
       // mesma escala no comprimento e na altura (chanfro a 45° de verdade) e desenha as duas metades (peça maciça).
       const tarC = p.tipoGen === "tarugo" || (D3 && rmin < 1e-6), scR = tarC ? sc2 : sc;   // 5.237.0: peça MACIÇA do 3D também (corte inteiro)
@@ -9581,10 +9586,11 @@ function rev3DViews(M){
         const rI = Math.sqrt(Math.max(0, h.r0 * h.r0 - s * s)), rO = Math.sqrt(Math.max(0, h.r1 * h.r1 - s * s));
         for (const sg of [-1, 1]) g += `<line x1="${fN(cx + Rr(rI * dx + sg * s * px))}" y1="${fN(cy + Rr(rI * dy + sg * s * py))}" x2="${fN(cx + Rr(rO * dx + sg * s * px))}" y2="${fN(cy + Rr(rO * dy + sg * s * py))}" class="o" style="stroke-dasharray:4 2"/>`;
         if (Math.abs(th - Math.PI / 2) > 1e-6) g += `<line x1="${fN(cx + Rr((h.r0 - 1.5) * dx))}" y1="${fN(cy + Rr((h.r0 - 1.5) * dy))}" x2="${fN(cx + Rr(h.r1 * dx) + 10 * dx)}" y2="${fN(cy + Rr(h.r1 * dy) + 10 * dy)}" class="ax"/>`; }));
-      const X2 = a => ox2 + (a - L / 2) * sc2, Y2 = r => cy - r * scR;
+      const cyC = meio ? cy + Rr(rmax) : cy, scC = meio ? 2 * sc : scR;   // 5.257.0: metade de cima
+      const X2 = a => ox2 + (a - L / 2) * sc2, Y2 = r => cyC - r * scC;
       const half = sg => `<path d="${poly.map(([a, r], i) => `${i ? "L" : "M"}${X2(a).toFixed(2)},${Y2(sg * r).toFixed(2)}`).join("")}Z" class="p"/>`;
       g += (tarC ? `<path d="${poly.concat(poly.slice().reverse().map(([a, r]) => [a, -r])).map(([a, r], i) => `${i ? "L" : "M"}${X2(a).toFixed(2)},${Y2(r).toFixed(2)}`).join("")}Z" class="p"/>`
-        : half(1) + (rmin > 1e-6 ? half(-1) : "")) + `<line x1="${X2(-10 / sc2)}" y1="${cy}" x2="${X2(L + 10 / sc2)}" y2="${cy}" class="ax"/>`;
+        : half(1) + (rmin > 1e-6 && !meio ? half(-1) : "")) + `<line x1="${X2(-10 / sc2)}" y1="${cyC}" x2="${X2(L + 10 / sc2)}" y2="${cyC}" class="ax"/>`;
       // Ø no corte: interno, os pedidos em p.corteD (desenho do programa) e externo, do menor para o maior (sem p.corteD = igual a antes)
       const dl = [...(rmin > 1e-6 ? [rmin] : []), ...(p.corteD || []).filter(r => r > rmin + 1e-6 && r < rmax - 1e-6).sort((a, b) => a - b), rmax];
       if (D3){   // 5.184.0: todos os Ø no corte; lado = onde fica a reta daquele Ø (trás = esquerda, frente = direita); menor perto da peça
@@ -9604,8 +9610,10 @@ function rev3DViews(M){
         if (E.length > capE()) pE = Math.max(13, livreE / E.length); if (Dd.length > capD()) pD = Math.max(13, livreD / Dd.length);   // aperta só se não couber
         const dimVE = (x, y1, y2, txt) => { const tx = x - 5, ty = (y1 + y2) / 2; return arr(x, y1, x, y2) + `<text x="${tx}" y="${ty}" class="t" text-anchor="middle" transform="rotate(-90 ${tx} ${ty})">${txt}</text>`; };
         const tDK = o => K(`D:${(2 * o.r).toFixed(3)}`, Math.abs(o.r - rmax) < 1e-6 ? "Ø externo" : Math.abs(o.r - rmin) < 1e-6 ? "Ø interno" : "Ø", 2 * o.r, "Ø ");
-        E.forEach((o, k) => { const xx = X2(0) - 6 - pE * (k + 1), xe = X2(o.a), t = tDK(o); if (t === null) return; g += ext(xe - 3, Y2(o.r), xx - 6, Y2(o.r)) + ext(xe - 3, Y2(-o.r), xx - 6, Y2(-o.r)) + dimVE(xx, Y2(o.r), Y2(-o.r), t); });
-        Dd.forEach((o, k) => { const xx = X2(L) + 6 + pD * (k + 1), xe = X2(o.b), t = tDK(o); if (t === null) return; g += ext(xe + 3, Y2(o.r), xx + 6, Y2(o.r)) + ext(xe + 3, Y2(-o.r), xx + 6, Y2(-o.r)) + dimV(xx, Y2(o.r), Y2(-o.r), t); });
+        // 5.257.0: metade de cima — uma seta só, da aresta até passar a linha de centro (texto com o Ø inteiro)
+        const dimM = (x, y1, txt, sd) => { const y2 = cyC + 14, tx = x + (sd < 0 ? -5 : 16), ty = (y1 + cyC) / 2; return `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" class="d" marker-start="url(#a)"/><text x="${tx}" y="${ty}" class="t" text-anchor="middle" transform="rotate(-90 ${tx} ${ty})">${txt}</text>`; };
+        E.forEach((o, k) => { const xx = X2(0) - 6 - pE * (k + 1), xe = X2(o.a), t = tDK(o); if (t === null) return; g += meio ? ext(xe - 3, Y2(o.r), xx - 6, Y2(o.r)) + dimM(xx, Y2(o.r), t, -1) : ext(xe - 3, Y2(o.r), xx - 6, Y2(o.r)) + ext(xe - 3, Y2(-o.r), xx - 6, Y2(-o.r)) + dimVE(xx, Y2(o.r), Y2(-o.r), t); });
+        Dd.forEach((o, k) => { const xx = X2(L) + 6 + pD * (k + 1), xe = X2(o.b), t = tDK(o); if (t === null) return; g += meio ? ext(xe + 3, Y2(o.r), xx + 6, Y2(o.r)) + dimM(xx, Y2(o.r), t, 1) : ext(xe + 3, Y2(o.r), xx + 6, Y2(o.r)) + ext(xe + 3, Y2(-o.r), xx + 6, Y2(-o.r)) + dimV(xx, Y2(o.r), Y2(-o.r), t); });
         dl.length = 0; }
       dl.forEach((r, k) => { const xx = X2(L) + 30 * (rmin > 1e-6 ? k + 1 : k + 2); g += ext(X2(L), Y2(r), xx + 6, Y2(r)) + ext(X2(L), Y2(-r), xx + 6, Y2(-r)) + dimV(xx, Y2(r), Y2(-r), tD(r)); });
       { const tLc = D3 ? K("L", "Altura total", L) : tL();
@@ -9613,7 +9621,7 @@ function rev3DViews(M){
       // 5.202.0: furos radiais no corte A-A — parede aberta (em cima; embaixo também se tem furo do lado oposto), posição do centro
       // a partir da face mais perto e "FURO Ø…" (ou "2 FUROS Ø…") com chamada
       FU.forEach((h, i) => { const ac = (h.a1 + h.a2) / 2, nf = ac <= L / 2 ? 0 : L, yP = Y2(rmax) - 40 - 30 * i;
-        g += furoGap(X2, Y2, h, 1) + (opostos(h) ? furoGap(X2, Y2, h, -1) : "");
+        g += furoGap(X2, Y2, h, 1) + (opostos(h) && !meio ? furoGap(X2, Y2, h, -1) : "");
         const tF = D3 ? K(`FP:${i}`, `Furo radial ${i + 1}: posição (da face)`, Math.abs(ac - nf)) : f(Math.abs(ac - nf));
         if (tF !== null) g += ext(X2(ac), Y2(h.r1) - 9, X2(ac), yP - 6) + ext(X2(nf), Y2(rmax) - 27, X2(nf), yP - 6) + dimH(Math.min(X2(nf), X2(ac)), Math.max(X2(nf), X2(ac)), yP, tF);
         // chamada para FORA da peça, do lado da face mais perto (não cruza a peça nem a cota do comprimento)

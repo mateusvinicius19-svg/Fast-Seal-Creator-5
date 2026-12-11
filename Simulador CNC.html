@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.252.1</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.253.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -1288,7 +1288,7 @@ const GEN = {
              ["tInt","Ferramenta interno","T4D4"],["zSeg","Posição segura Z",100],["zAp","Z de aproximação",2],
              ["tBed","Ferramenta bedame","T8D8"],["zFim","Recuo final G00 Z",250],["fBed","Avanço bedame F",0.1],
              ["cPass","Corte: passar do Ø interno (mm)",2],["cDZ","Corte: deslocamento em Z (mm)",0],["cPos","Corte: acima do Ø externo (mm)",8],
-             ["zEnt","Entrada reta: Z de partida",3],["recE","Recuo externo acima do Ø ext.",4],["recI","Recuo interno abaixo do Ø int.",4]],
+             ["zEnt","Entrada reta: Z de partida",3],["recE","Recuo externo acima do Ø ext.",4],["recI","Recuo interno abaixo do Ø int.",1]],   // 5.253.0 (usuário 11/12/2026, DH PSH 129 14x17,8x3: "a D45 está recuando muito ao sair no interno, alterei de 10 para 13"): recuo da T2D45 4 → 1 mm abaixo do Ø int. (só PSH 129; o PSE 125 segue com 4)
     build(p){
       const g = lipGeom(p), c = p.ch;
       const X = v => fx(v, 3);
@@ -1746,7 +1746,7 @@ GEN.dpr = { name: "PSE 125 (DPR)",
          ["h2","C · Secção do rebaixo frontal (vazio = tabela)",""],["b","D · Profundidade do rebaixo (vazio = tabela)",""],["ch","Chanfro interno, no raio (mm) — 30° com o eixo",0.5],
          ["rpt","Nº de repetições RPT (vazio = 0)",""],["desc","Descrição (desenho / arquivo)","PSE 125 (DPR)"],
          ["matA","Material","PU"],["bi","Bucha Ø interno (vazio = automática PU)",""],["bo","Bucha Ø externo (vazio = automática PU)",""]],
-  params: GEN.lip.params,
+  params: GEN.lip.params.map(f => f[0] === "recI" ? [f[0], f[1], 4] : f),   // 5.253.0: o recuo 1 é só do PSH 129 — PSE 125 continua com 4
   build(p){
     const g = dprGeom(p), X = v => fx(v, 3), c = p.ch;
     const rpt = (p.rpt === "" || p.rpt === null || isNaN(p.rpt)) ? "0" : gen15(p.rpt);

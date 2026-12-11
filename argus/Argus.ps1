@@ -107,7 +107,7 @@ function ArgusNumero([string]$v) {
   return ($v -replace '^0+(?=\d)', '')
 }
 function ArgusPerfil([string]$s) {
-  # 5.250.1: sigla entre parênteses do modelo do ARGUS não conta -- "PSR-118 (DR)" = "PSR 118" do PDF
+  # 5.250.2: sigla entre parênteses do modelo do ARGUS não conta -- "PSR-118 (DR)" = "PSR 118" do PDF
   $t = ($s -replace '\([^)]*\)', '').Trim(); if ($t) { $s = $t }
   $v = ($s.ToUpperInvariant() -replace '[^A-Z0-9]', '')
   $m = @{ PSE108DP = 'PSE108'; DP = 'PSE108'; PSH129DH = 'PSH129'; DHPSH129 = 'PSH129'; DH = 'PSH129' }

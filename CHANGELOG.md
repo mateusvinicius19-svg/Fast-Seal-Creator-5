@@ -5,6 +5,14 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.251.0 — PSE 102 R: medida dos dois materiais e salvar as duas peças de uma vez (11/12/2026)
+- Usuário: "na PSE 102 R quero fazer igual às outras de peça em conjunto: digitar a medida dos dois materiais e já salvar as duas".
+- PSE 102 R: campos "Gaxeta: bucha Ø int./ext." e "Anel: bucha / tubo Ø int./ext." (vazio = automática). O anel (peça A) usa a bucha
+  dele (antes pegava a digitada da gaxeta).
+- 💾 Salvar com a gaxeta escolhida grava a gaxeta (número) e o anel (número + A), programa + desenho de cada um, e imprime os 2,
+  como o PSE 102 / PSE 104. "🖨 Imprimir os 2" também no PSE 102 R. Programas com bucha automática não mudam.
+- Os outros perfis (PSE 102, PSE 104, PSE 104 R…) não mudam.
+
 ## 5.250.1 — Novidades: folha de 11/12 (manhã) (11/12/2026)
 - Folha de novidades para os operadores com as mudanças de 5.248.0 a 5.250.0 (PSE 300 e bucha da 2ª peça).
 

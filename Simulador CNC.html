@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.254.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.255.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -391,7 +391,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
       <details class="params" id="buchaBox" style="display:none"><summary id="buchaSum">Buchas (tabela + adicionadas)</summary><div class="buchas" id="buchaList"></div><div class="fields soAdm"><label>Ø interno da bucha<input id="bNewI" type="text" inputmode="decimal"></label><label>Ø externo da bucha<input id="bNewO" type="text" inputmode="decimal"></label></div><button class="btn soAdm" id="bAdd" type="button">+ Adicionar bucha</button> <span class="note">Vermelha: a escolhida (a mais leve que serve, com 1 mm de folga). T = tarugo. Amarelas: adicionadas. ✕ remove. Mudanças ficam salvas neste computador.</span></details>
       <div class="genbar">
         <button class="btn primary" id="btnCopy" style="display:none">&#x29C9; Copiar</button>
-        <button class="btn" id="btnSave" title="Salva o Fagor (.PIT) no Programas_CNC e a versão convertida (.txt) no MCS 500">&#x1F4BE; Salvar Fagor + MCS 500</button><button class="btn" id="btnPrint110" style="display:none" title="PSH 110: imprime os 3 desenhos do conjunto (intermediária, base A e tampa B) com as medidas da tela">&#x1F5A8; Imprimir os 3</button><button class="btn" id="btnSaveDes" style="display:none" title="Grava SÓ o desenho (PDF) na pasta DESENHOS para um programa que já existe — não mexe no .PIT nem no MCS 500">&#x1F4D0; Salvar só o desenho</button><button class="btn" id="btnPreview" style="display:none" title="Ver o desenho desta peça antes de salvar (não salva nada e não pede o código)">&#x1F441; Ver desenho</button><button class="btn" id="btnCopyMcs" style="display:none" title="Copia a versão convertida para o MCS 500">&#x29C9; Copiar MCS</button><button class="btn" id="btnDirRoot" style="display:none" title="Pasta única W:\Parts\PartsSeals\PROJETOS (tem Programas_CNC, MCS 500 e DESENHOS): escolha uma vez; nos outros dias é só clicar e Permitir">&#x1F513; PROJETOS</button><button class="btn" id="btnDirProg" style="display:none" title="Escolher a pasta W:\Parts\PartsSeals\PROJETOS\Programas_CNC">&#x1F4C1; Programas_CNC</button><button class="btn" id="btnDirMcs" style="display:none" title="Escolher a pasta W:\Parts\PartsSeals\PROJETOS\Programas_CNC\MCS 500">&#x1F4C1; MCS 500</button><button class="btn" id="btnAlt" title="Abrir um programa do Programas_CNC pelo número e refazer com outra bucha (salva como NNNNNN BIxBO — o original não muda)">&#x270F;&#xFE0F; Alterar programa</button><button class="btn" id="btnVer" title="Digitar o número e ver o programa e as variantes (NNNNNN BIxBO...)">&#x1F50E; Ver programa</button><button class="btn" id="btnPast" title="Estoque de pastilhas: entrada, baixa e histórico">&#x1F9F0; Pastilhas</button><button class="btn" id="btnHist" title="Programas salvos pelo Simulador (Programas_CNC\Historico Simulador CNC.csv)">&#x1F4CB; Histórico</button><button class="btn" id="btnDirDes" title="Escolher a pasta W:\Parts\PartsSeals\PROJETOS\DESENHOS">&#x1F4C1; DESENHOS</button>
+        <button class="btn" id="btnSave" title="Salva o Fagor (.PIT) no Programas_CNC e a versão convertida (.txt) no MCS 500">&#x1F4BE; Salvar Fagor + MCS 500</button><button class="btn" id="btnPrint110" style="display:none" title="PSH 110: imprime os 3 desenhos do conjunto (intermediária, base A e tampa B) com as medidas da tela">&#x1F5A8; Imprimir os 3</button><button class="btn" id="btnSaveDes" style="display:none" title="Grava SÓ o desenho (PDF) na pasta DESENHOS para um programa que já existe — não mexe no .PIT nem no MCS 500">&#x1F4D0; Salvar só o desenho</button><button class="btn" id="btnPreview" style="display:none" title="Ver o desenho desta peça antes de salvar (não salva nada e não pede o código)">&#x1F441; Ver desenho</button><button class="btn" id="btnCopyMcs" style="display:none" title="Copia a versão convertida para o MCS 500">&#x29C9; Copiar MCS</button><button class="btn" id="btnDirRoot" style="display:none" title="Pasta única W:\Parts\PartsSeals\PROJETOS (tem Programas_CNC, MCS 500 e DESENHOS): escolha uma vez; nos outros dias é só clicar e Permitir">&#x1F513; PROJETOS</button><button class="btn" id="btnDirProg" style="display:none" title="Escolher a pasta W:\Parts\PartsSeals\PROJETOS\Programas_CNC">&#x1F4C1; Programas_CNC</button><button class="btn" id="btnDirMcs" style="display:none" title="Escolher a pasta W:\Parts\PartsSeals\PROJETOS\Programas_CNC\MCS 500">&#x1F4C1; MCS 500</button><button class="btn" id="btnAlt" title="Abrir um programa do Programas_CNC pelo número e refazer com outra bucha (salva como NNNNNN BIxBO — o original não muda)">&#x270F;&#xFE0F; Alterar programa</button><button class="btn" id="btnVer" title="Digitar o número e ver o programa e as variantes (NNNNNN BIxBO...)">&#x1F50E; Ver programa</button><button class="btn" id="btnPast" title="Estoque de pastilhas: entrada, baixa e histórico">&#x1F9F0; Pastilhas</button><button class="btn" id="btnHist" title="Programas salvos pelo Simulador (Programas_CNC\Historico Simulador CNC.csv)">&#x1F4CB; Histórico</button><button class="btn soAdm" id="btnAltLog" title="Alterações que o Administrador fez à mão nos programas (Programas_CNC\Alteracoes do Administrador.txt): copia tudo para colar na conversa com o Claude">&#x1F4DD; Alterações</button><button class="btn" id="btnDirDes" title="Escolher a pasta W:\Parts\PartsSeals\PROJETOS\DESENHOS">&#x1F4C1; DESENHOS</button>
         <button class="btn" id="btnDraw" style="display:none">&#x1F4D0; Desenho</button>
         <button class="btn" id="btnProgDes" title="Desenho a partir do programa aberto/gerado: simula a usinagem e cota a peça que sobra (como o desenho do 3D).">&#x1F4D0; Desenho do programa</button><button class="btn" id="btn3D" title="Desenho a partir do Inventor: DXF do esboço do perfil (botão direito no esboço do Revolve → Exportar esboço como → DXF, medidas exatas) ou STL (Arquivo → Exportar → Formato CAD → STL, mm). Também dá para arrastar o arquivo para a tela.">&#x1F9CA; Desenho do 3D (Inventor)</button><input type="file" id="file3D" accept=".stl,.dxf" style="display:none">
         <span class="note" id="genMsg"></span>
@@ -3335,7 +3335,7 @@ function generateCore(fromInput){
   if (type !== "pso" && (p.matA === "CELERON" || /CELERON/i.test(String(p.mat || ""))))
     lines = lines.map(l => { l = String(l).replace(/:/g, ""); return /^\s*(G0+\s+)?Z(50|70)(\.0+)?\s*$/.test(l) ? l.replace(/Z(50|70)(\.0+)?/, "Z100") : l; });
   const fname = (type === "dual" || type === "pse127" || type === "psh131" || type === "iso" || type === "dhr" || type === "dpr" || type === "psh110" || type === "psh110t" || type === "psr101" || type === "psr118" || type === "psa108" || type === "psa108f" || type === "psa108a" || type === "psa108c" || type === "psa109" || type === "psa110" || type === "psa111" || type === "psg101" || type === "psg103" || type === "psg104" || type === "lip" || type === "pso" || type === "pse106" || type === "psh106" || type === "psh108" || type === "psh117" || type === "psh125" || type === "psh105" || type === "psh101" || type === "pse105" || type === "pse101" || type === "pse103" || type === "pse107" || type === "pse118" || type === "psh107" || type === "psh121" || type === "psh103" || type === "psr102" || type === "psr211" || type === "psr212" || type === "pse102r" || type === "pse104r" || type === "pse102" || type === "pse104" || type === "pse120" || type === "tarugo" || is138(type)) ? pieceFile(p) + ((pb => buchaIsException(pb) || (state.alterNum && pb.bi !== "" && pb.bo !== "") ? ` ${gen15(pb.bi)}X${gen15(pb.bo)}` : "")(is138(type) ? pse138Q(p) : type === "pse102r" || type === "pse102" || type === "pse104" ? pse102Q(p) : p)) : `PSA108 ${gen15(p.dint)}X${gen15(p.dext)}X${gen15(p.h)} - ${xround(p.n,0)} pcs`;
-  load(lines.join("\n"), fname); state.progExt = false;   // 5.99.2: programa do formulário → desenho do formulário
+  load(lines.join("\n"), fname); state.progExt = false; state.genSrc = lines.join("\n");   // 5.255.0: programa como o Simulador gerou (registro das alterações do adm) · 5.99.2: programa do formulário → desenho do formulário
   if (!g.check(p)) try { $("genMsg").textContent += costTxt(pieceCost(lines.join("\n"), ["ciclo", "semch"].includes(type) ? xround(p.n, 0) : (isPSA(type) || type === "iso" || type === "dhr" || type === "tarugo") ? cicloPcs(p) : 1)); } catch(e){}
   // 🧰 T8D8 → T6D16 quando a secção passa de 14,8 (feito acima, antes de montar o programa)
   if ((isPSG(type) || type === "psa108c") && p.corte !== "N") $("genMsg").textContent += (psgAcr(p) > 0 ? ` · ${(ARR_MAT[p.matA] || [p.matA])[0].split(" ")[0]}: usinado ${fmtN(psgAcr(p), 2)} mm maior nos diâmetros (Ø${fmtN(p.dint + psgAcr(p), 3)} / Ø${fmtN(p.dext + psgAcr(p), 3)}) por causa da serra de ${fmtN(PSG_SERRA, 1)}; desenho com a medida nominal` : "") + ` · corte da ${type === "psa108c" ? "arruela" : "guia"} a ${fmtN(psgAng(p), 0)}° no acabamento${psgAcr(p) > 0 ? "" : " (sem perda)"}.`;
@@ -6020,6 +6020,53 @@ async function histAppend(dir, rec){
   const txt = out.map(r => r.map(csvCell).join(";")).join("\r\n") + "\r\n";
   await writeFile(dir, HIST_FILE, toCp1252(txt));
 }
+// ---- 5.255.0 (usuário 11/12/2026: "colocar para ver todas as mudanças que o administrador faz no programa para você ter acesso e ver o
+// motivo, para ir melhorando em cima" → "apenas o administrador"): ao 💾 Salvar um programa do formulário que o Administrador editou à
+// mão (✏️ Editar → Aplicar), o Simulador compara com o programa que ELE gerou (state.genSrc), pergunta o motivo e grava um bloco em
+// Programas_CNC\Alteracoes do Administrador.txt (UTF-8): data, programa, perfil, material, usuário, versão, motivo, bucha, ferramentas,
+// campos do formulário e as linhas que mudaram. Botão 📝 Alterações (só adm) copia o arquivo para colar para o Claude.
+const ALT_FILE = "Alteracoes do Administrador.txt";
+function altDiff(a, b){
+  const A = String(a).replace(/\r\n?/g, "\n").replace(/\n+$/, "").split("\n").map(s => s.replace(/\s+$/, "")), B = String(b).replace(/\r\n?/g, "\n").replace(/\n+$/, "").split("\n").map(s => s.replace(/\s+$/, ""));
+  const n = A.length, m = B.length; if (n * m > 8e6) return A.join("\n") === B.join("\n") ? [] : ["(programa grande demais para comparar linha a linha)"];
+  const W = m + 1, T = new Int32Array((n + 1) * W);   // LCS de trás para a frente
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) T[i * W + j] = A[i] === B[j] ? T[(i + 1) * W + j + 1] + 1 : Math.max(T[(i + 1) * W + j], T[i * W + j + 1]);
+  const out = []; let i = 0, j = 0, del = [], add = [];
+  const flush = () => { const k = Math.min(del.length, add.length);
+    for (let q = 0; q < k; q++) out.push(`linha ${del[q][0] + 1}: ${del[q][1]}  →  ${add[q][1]}`);
+    for (let q = k; q < del.length; q++) out.push(`linha ${del[q][0] + 1} tirada: ${del[q][1]}`);
+    for (let q = k; q < add.length; q++) out.push(`linha nova (${add[q][0] + 1} no salvo): ${add[q][1]}`);
+    del = []; add = []; };
+  while (i < n || j < m){
+    if (i < n && j < m && A[i] === B[j]){ flush(); i++; j++; }
+    else if (j < m && (i >= n || T[i * W + j + 1] >= T[(i + 1) * W + j])){ add.push([j, B[j]]); j++; }
+    else { del.push([i, A[i]]); i++; }
+  }
+  flush(); return out;
+}
+async function altReadText(dir){
+  try { const fh = await dir.getFileHandle(ALT_FILE); return new TextDecoder("utf-8").decode(await (await fh.getFile()).arrayBuffer()); }
+  catch(e){ if (e && e.srvFalha) throw e; return ""; }   // servidor fora: não pode gravar por cima como se o arquivo não existisse
+}
+async function altAppend(dir, bloco){ const old = await altReadText(dir); await writeFile(dir, ALT_FILE, new TextEncoder().encode((old.trim() ? old.replace(/\s*$/, "\n\n") : "") + bloco + "\n")); }
+function altBloco(gp, pitName, fagor, ch, mot){
+  const now = new Date(), M = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"], z = v => String(v).padStart(2, "0");
+  let perfil = ""; try { perfil = pieceName(gp); } catch(e){ perfil = (gp && gp.tipoGen) || ""; }
+  const mat = gp && gp.matA ? (ARR_MAT[gp.matA] || [gp.matA])[0] : (gp && gp.mat) || "";
+  const src = state.genSrc || "", bu = (/^;BUCHA\s+(.+)$/m.exec(src) || /TUBE\s+([\d.]+\/[\d.]+)/.exec(src) || [])[1] || "";
+  const tools = [...new Set((String(fagor).match(/^\s*T\d+D\d+/gm) || []).map(s => s.trim()))].join(", ");
+  let campos = ""; try { const s = JSON.parse(formSnapshot()); s.vals = Object.fromEntries(Object.entries(s.vals || {}).filter(([k, v]) => String(v).trim() !== "")); campos = JSON.stringify(s); } catch(e){}   // só os preenchidos
+  return [`==== ${z(now.getDate())}-${M[now.getMonth()]}-${now.getFullYear()} ${z(now.getHours())}:${z(now.getMinutes())} · ${pitName.replace(/\.PIT$/i, "")} · ${perfil} · ${mat} · ${state.user || "?"} · Simulador ${($("appVer") || {}).textContent || ""}`,
+    `Motivo: ${mot && mot.trim() ? mot.trim() : "(não informado)"}`, `Bucha: ${bu} · Ferramentas: ${tools}`, `Campos: ${campos}`,
+    "Mudanças (programa do Simulador  →  como foi salvo):", ...ch.map(s => "  " + s)].join("\n");
+}
+async function altRegistrar(dir, gp, pitName, fagor){   // devolve o texto para a mensagem do salvar ("" = nada a registrar)
+  if (state.userTipo !== "adm" || !state.genSrc || state.progExt) return "";
+  const ch = altDiff(state.genSrc, fagor); if (!ch.length) return "";
+  const mot = prompt(`Você alterou ${ch.length} linha(s) do programa que o Simulador gerou:\n\n${ch.slice(0, 8).join("\n")}${ch.length > 8 ? "\n…" : ""}\n\nPor que alterou? Fica registrado para o Claude melhorar o gerador (vazio = sem motivo).`, "");
+  try { await altAppend(dir, altBloco(gp, pitName, fagor, ch, mot)); return " · alteração registrada"; }
+  catch(e){ return " · alteração NÃO registrada: " + e.message; }
+}
 const HIST_SHOW = ["Data", "Programa", "Perfil", "Nominais", "Comentario", "Pecas/ciclo", "Custo peca (R$)", "Material", "Bucha I", "Bucha E", "Maquina"];
 let HIST_ROWS = null;
 function histRenderInline(rows, note){
@@ -6186,6 +6233,7 @@ async function saveProgram0(auto){
       try { pdfMsg = (await saveDrawingPdf(gp, base.match(/^\d+/) ? base.match(/^\d+/)[0] : base, dd, keepDes, pitName)) + pdfMsg; } catch(e){ pdfMsg = " · PDF não salvo: " + e.message + pdfMsg; }
     }
     try { const rec = histRecord(auto ? {} : (gp || {}), auto ? "" : (state.genType || ""), fagor, pitName, mcsName, pdfMsg); if (auto && state.alterRec) Object.assign(rec, state.alterRec); await histAppend(dir, rec); if (histOpen()) histLoadInline(false); } catch(e){ pdfMsg += " · histórico não gravado: " + e.message; }
+    if (!auto) pdfMsg += await altRegistrar(dir, gp, pitName, fagor);   // 5.255.0: Administrador editou o programa à mão → registra com o motivo
     if (!auto && gp) profMemSave();   // 5.99.0: o perfil abre com estas configurações da próxima vez
     $("genMsg").textContent = `Salvo: ${pitName} (Programas_CNC) e ${mcsName} (MCS 500, convertido)${pdfMsg}.`; state.tolResetPending = state.paramResetPending = true; /* 5.154.0: parâmetros fixos também · v5.20.1: tolerâncias voltam ao padrão quando começar a peça seguinte (a impressão desta continua com as dela) */ $("genMsg").style.color = /NÃO salvo/.test(pdfMsg) ? "#b2221f" : "";
     // 5.100.1 (usuário 27/11/2026): PSE 102 R — depois da gaxeta (U) o formulário passa para o anel A (POM)
@@ -6359,6 +6407,15 @@ if (SRV){
 $("btnDirProg").onclick = async () => { const h = await progDir(true, false); if (h){ $("genMsg").textContent = "Pasta do programa: " + h.name; $("genMsg").style.color = ""; } };
 // v5.21.6 (usuário 11/11): "Programas salvos" só aparece (e só carrega) quando clica em 📋 Histórico; clicar de novo esconde
 const histOpen = () => $("histBox").style.display !== "none";
+// 5.255.0: 📝 Alterações — copia o registro das alterações do Administrador (para colar para o Claude)
+$("btnAltLog").onclick = async () => {
+  try { const dir = (await progDir(false, true)) || (await progDir(false, false)); if (!dir) return;
+    const t = await altReadText(dir); if (!t.trim()){ alert(`Ainda não há alterações registradas (Programas_CNC\\${ALT_FILE}).`); return; }
+    const n = (t.match(/^==== /gm) || []).length;
+    try { await navigator.clipboard.writeText(t); alert(`${n} alteração(ões) copiada(s). Cole na conversa com o Claude.\n\nArquivo: Programas_CNC\\${ALT_FILE}`); }
+    catch(e){ alert(`Não deu para copiar (${e.message}). O arquivo está em Programas_CNC\\${ALT_FILE}.`); }
+  } catch(e){ alert("Não deu para ler as alterações: " + e.message); }
+};
 $("btnHist").onclick = () => { const b = $("histBox"); if (histOpen()){ b.style.display = "none"; return; } b.style.display = ""; histLoadInline(true); b.scrollIntoView({ behavior: "smooth" }); };
 // ---- ✏️ Alterar programa (usuário 09/11/2026): digita o número + a bucha nova → abre NNNNNN.PIT do Programas_CNC e muda SÓ o desbaste
 // (perfil, acabamentos e desenho ficam iguais). Salva sozinho "NNNNNN BIxBO" (.PIT + .txt MCS); o programa padrão nunca é sobrescrito.

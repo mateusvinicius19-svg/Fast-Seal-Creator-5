@@ -5,6 +5,15 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.255.0 — Registro das alterações que o Administrador faz à mão nos programas (11/12/2026)
+- Usuário: "colocar para ver todas as mudanças que o administrador faz no programa para você ter acesso e ver o motivo, para ir
+  trabalhando para melhorar em cima" → "apenas o administrador".
+- Administrador logado salva (💾) um programa do formulário que editou à mão (✏️ Editar → Aplicar): o Simulador compara com o programa
+  que ele gerou, pergunta "Por que alterou?" e grava em Programas_CNC\Alteracoes do Administrador.txt: data, número, perfil, material,
+  usuário, versão, motivo, bucha, ferramentas, campos preenchidos e as linhas que mudaram ("linha 39: G01 X13.000 → G01 X13.5").
+  Programa aberto de arquivo, sem edição ou de outros usuários: não registra. Nenhum programa muda.
+- Botão 📝 Alterações (só Administrador): copia o arquivo inteiro para colar na conversa com o Claude.
+
 ## 5.254.0 — Teflon abaixo de Ø20: ferramenta interna recua só 1 mm abaixo do menor Ø, em todos os perfis (11/12/2026)
 - Usuário (depois do 5.253.0 no PSH 129): "pode colocar esse parâmetro para todos os perfis usinados em teflon" e "só fazer essas
   alterações para medidas abaixo de 20 mm".

@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.252.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.252.1</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -3102,7 +3102,7 @@ function errShow(onde, e){
 function errHide(){ const b = document.getElementById("errBanner"); if (b) b.remove(); }
 // v5.48.2 (usuário): aviso de ATENÇÃO do programa também aparece na faixa do topo (laranja), pedindo para avisar o responsável
 // 5.252.0 (usuário 11/12/2026: "tira para mim esses avisos do administrador"): Administrador logado não vê a faixa laranja de ATENÇÃO
-// nem o "PERFIL EM TESTE" / "AVISE O RESPONSÁVEL" (ele é o responsável). Erros (faixa vermelha) continuam. Sem login = como antes.
+// que aparece ao abrir/gerar o perfil. 5.252.1 ("mantenha nos perfis em teste, tire apenas o aviso ao abrir"): a etiqueta EM TESTE e a linha do programa ficam.
 const semAvisoAdm = () => state.userTipo === "adm";
 function warnShow(txt){
   if (semAvisoAdm()){ errHide(); return; }
@@ -3302,9 +3302,9 @@ function generateCore(fromInput){
       celRpm = [S, half];
     }
   }
-  $("genMsg").textContent = (g.check(p) ? g.check(p) + (semAvisoAdm() ? "" : " AVISE O RESPONSÁVEL antes de usar este programa.") : `${g.name}: ${lines.length} linhas geradas.`) + (alojTxt ? " · " + alojTxt : "") + (toolTxt ? " · " + toolTxt : "");   // v5.48.1 (usuário): avisos pedem para avisar o responsável
+  $("genMsg").textContent = (g.check(p) ? g.check(p) + " AVISE O RESPONSÁVEL antes de usar este programa." : `${g.name}: ${lines.length} linhas geradas.`) + (alojTxt ? " · " + alojTxt : "") + (toolTxt ? " · " + toolTxt : "");   // v5.48.1 (usuário): avisos pedem para avisar o responsável
   $("genMsg").style.color = g.check(p) ? "#a2231d" : ""; state.lastWarn = g.check(p) || "";   // v5.48.2: vai para a faixa do topo
-  if (PROF_TESTE.has(type) && !semAvisoAdm()){ const a = "PERFIL EM TESTE — confira a primeira peça antes de produzir.";   // 5.134.0
+  if (PROF_TESTE.has(type)){ const a = "PERFIL EM TESTE — confira a primeira peça antes de produzir.";   // 5.134.0
     $("genMsg").textContent = a + " " + $("genMsg").textContent; $("genMsg").style.color = "#a2231d"; state.lastWarn = state.lastWarn ? a + " " + state.lastWarn : a; }
   // v5.98.3 (usuário 24/11/2026: "PU e NBR para fazer de várias peças apenas o perfil SEM CHANFRO, os outros coloca um alerta"):
   // PU / NBR / Viton com 2+ peças por ciclo fora do Ciclo arruelas SEM CHANFRO → alerta (o programa sai, com bedame)
@@ -10511,8 +10511,7 @@ function podeSalvarProg(){
   st.textContent = sel(["prog", "oper", "cons"], [".soAdm", "#buchaList a[data-rm]", "#buchaList a[data-restore]", ".ferrEd", ".ferrPick", "#pastOut button[data-a=editar]"]) + "{display:none!important}"
     + sel(["oper", "cons"], ['.hcard[data-h="novo"]', '.hcard[data-h="des3d"]', "#peca3DSalvar", "#home .hsec", "#home .hfam", "#home .hprofs", "#btnProf", "#btn3D", '.step[data-step="perfil"]']) + "{display:none!important}"
     + sel(["cons"], ["#btnSave", "#btnSaveDes", "#pvSave3D", "#btnAlt", '.hcard[data-h="alt"]', "#argusDesf", "#pastOut button[data-a=baixa]", "#pastOut button[data-a=entrada]", "#btnCopyMcs", '.step[data-step="salvar"]']) + "{display:none!important}"
-    + "body.tp-oper:not(.alterando) #btnSave,body.tp-oper:not(.alterando) .step[data-step=salvar]{display:none!important}"
-    + "body.tp-adm .tagTeste{display:none!important}";   // 5.252.0: Administrador não vê a etiqueta EM TESTE dos perfis   // 5.228.0: Operador vê o Salvar só no Alterar programa
+    + "body.tp-oper:not(.alterando) #btnSave,body.tp-oper:not(.alterando) .step[data-step=salvar]{display:none!important}";   // 5.228.0: Operador vê o Salvar só no Alterar programa
   document.head.appendChild(st); }
 // 5.228.0: body.alterando = veio do ✏️ Alterar programa (o Operador só vê o 💾 Salvar assim); trocar de perfil zera (generate)
 function alterSync(){ document.body.classList.toggle("alterando", !!state.alterNum); }

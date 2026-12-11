@@ -5,6 +5,15 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.254.0 — Teflon abaixo de Ø20: ferramenta interna recua só 1 mm abaixo do menor Ø, em todos os perfis (11/12/2026)
+- Usuário (depois do 5.253.0 no PSH 129): "pode colocar esse parâmetro para todos os perfis usinados em teflon" e "só fazer essas
+  alterações para medidas abaixo de 20 mm".
+- Em PTFE (puro, +BR, +GR, +FV, +CB, +T46, +MOL), em todos os perfis, quando o menor Ø do passe interno é menor que 20: no fim do passe
+  a ferramenta interna recua para dentro só até 1 mm abaixo desse Ø (antes 2,5 a 4 mm pela folga de cada ferramenta). Ex. com Ø int. 14:
+  arruelas X10 → X13; PSE/PSH/PSR tipo Mastor X11,2 → X12,1. Nunca recua mais do que antes. Ø 20 ou mais, PEEK, UHMW, PU, NBR, POM…
+  não mudam. Feito no programa pronto (depois de todas as regras de recuo): tefRecuoInt. Em G91 só muda o recuo seguido de G90.
+- PSH 129 (5.253.0): o recuo de 1 mm também fica só para Ø int. abaixo de 20 (qualquer material); de 20 para cima volta aos 4 mm.
+
 ## 5.253.0 — DH PSH 129: T2D45 recua só 1 mm abaixo do Ø interno ao sair (11/12/2026)
 - Usuário (DH PSH 129 14 x 17,8 x 3): "a D45 está recuando muito ao sair no interno, alterei de 10 para 13".
 - PSH 129: no fim do interno (lábio) a T2D45 recua até Ø int. − 1 (era − 4): no 14 x 17,8 sai em X13 (era X10). Parâmetro "Recuo

@@ -5,6 +5,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.257.2 — Programa e desenho avulsos PSH E (23.5 X 35 X 6.1) 46996 (11/12/2026)
+- Usuário: "faz o programa e desenho deste item" (UHMW, bucha 18 x 50, cód. interno 46980; T7D7 / T4D4 / T8D8 / T2D86 bedame frontal 3 mm com zero na face de cima; tolerâncias lábio ext. +0,1 / int. −0,1, calcanhar ext. −0,1 / int. +0,1, canal ±0,1, altura −0,1). `Programas avulsos/PSH E (23.5 X 35 X 6.1) 46996/` (item.js `prog46996()` / `des46996()`, LEIA-ME, cópias do 046996.PIT e 46996.txt). Canal frontal 3,2 em 2 mergulhos da T2D86 (X32,5 e X32,1). Gravados no W: (Programas_CNC, MCS 500, DESENHOS) e no ARGUS item 46980. Simulador sem mudança (só a versão).
+
 ## 5.257.1 — PSH 130 E 26383: tolerâncias Ø ±0,1 e altura −0,1 (11/12/2026)
 - Usuário: "tira essa tolerância ±1,2 nos diâmetros e coloca ±0,1; na altura deixa tolerância −0,1". Todos os Ø do corte A-A com ±0,1, largura 7,2 com 0 / −0,1 (secção 6,8 ±0,22 do Mastor continua). PDF regravado no W: e ARGUS item 25008 (Anexo 1 + programa 26383). Simulador sem mudança (só a versão).
 

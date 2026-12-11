@@ -5,6 +5,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.251.1 — ARGUS: sigla entre parênteses do modelo não dá mais aviso de perfil (11/12/2026)
+- Usuário: o aviso "O perfil do PDF (PSR 118) não corresponde ao modelo do item no ARGUS (PSR-118 (DR))" aparecia para muitos itens.
+- `argus/Argus.ps1` (`ArgusPerfil`): a sigla entre parênteses do modelo não conta mais — "PSR-118 (DR)" = "PSR 118". PSE 108 (DP) e
+  PSH 129 (DH) continuam como antes.
+- A pergunta "Gravar o PDF no Anexo…" mostra também as medidas da peça da aba Part Seals (as que já eram comparadas: usinagem); a
+  descrição do item traz as do alojamento. O aviso de medidas diz "aba Part Seals". Nenhum programa muda.
+
 ## 5.251.0 — PSE 102 R: medida dos dois materiais e salvar as duas peças de uma vez (11/12/2026)
 - Usuário: "na PSE 102 R quero fazer igual às outras de peça em conjunto: digitar a medida dos dois materiais e já salvar as duas".
 - PSE 102 R: campos "Gaxeta: bucha Ø int./ext." e "Anel: bucha / tubo Ø int./ext." (vazio = automática). O anel (peça A) usa a bucha

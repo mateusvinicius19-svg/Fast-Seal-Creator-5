@@ -26,31 +26,14 @@
   };
 })();
 window.des26383 = function(){
-  const I = ITEM26383, L = I.L;
+  const I = ITEM26383, L = I.L;   // largura
   const set = (k, v) => { const e = document.querySelector(`#dwgFields input[data-d="${k}"]`); if (e) e.value = v; };
   set("prog", I.PROG); set("mat", I.MAT); set("cod", I.COD); set("obs", I.OBS);
   const q = rev3DParams("PSH 130 E (137 X 150.6 X 7.2).mastor", I.poly, L); q.desc = "PSH 130 E"; q.mat = I.MAT; q.dint = I.D_INT; q.dext = I.D_EXT;
   // tolerâncias do Mastor: largura 7,2 ±0,2 · secção 6,8 ±0,22 · vale do externo Ø149,1 ±1,2
   q.cotas3D = { L: { ts: "0.2", ti: "-0.2" }, S: { ts: "0.22", ti: "-0.22" }, "D:149.100": { ts: "1.2", ti: "-1.2" } };
   Object.defineProperty(q, "customNotes", { value: "PSH 130 E Ø137 x Ø150,6 x 7,2 · PU · canal em V com fundo R0,75 igual nas duas faces (usinagem em 2 lados) · cotas em mm", writable: true });
-  // secção ampliada: chamadas do R0,75 (os dois canais) e dos chanfros (iguais nas duas faces) — mesma escala do rev3DViews
-  const orig = q.customViews;
-  q.customViews = (pp, PT) => { let g = orig(pp, PT);
-    const rmin = I.RI, rmax = I.RE, Hh = rmax - rmin, bx0 = PT ? 170 : 650, bx1 = PT ? 600 : 970, by0 = PT ? 530 : 150, by1 = PT ? 715 : 390;
-    const s = Math.min((bx1 - bx0) / L, (by1 - by0) / Hh, 60), ox = (bx0 + bx1) / 2 - L * s / 2, oy = (by0 + by1) / 2 + Hh * s / 2;
-    const X = a => ox + a * s, Y = r => oy - (r - rmin) * s, D = Math.PI / 180;
-    const call = (a, r, x1, y1, txt, below) => { const x0 = X(a), y0 = Y(r), dir = x1 >= x0 ? 1 : -1;
-      return `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" class="e" marker-start="url(#a)"/><line x1="${x1}" y1="${y1}" x2="${x1 + dir * (txt.length * 5.6 + 4)}" y2="${y1}" class="e"/>` +
-        `<text x="${x1 + dir * 2}" y="${below ? y1 + 11 : y1 - 4}" class="t" text-anchor="${dir > 0 ? "start" : "end"}">${txt}</text>`; };
-    let h = "";
-    // R0,75 (os dois canais): no canal da esquerda, ponto do arco a 40° abaixo do meio, chamada saindo pela boca do canal (abaixo
-    // da cota 2 da profundidade); à direita fica a cota da secção
-    const aC = I.G_P - I.G_R;   // centro do fundo do canal da esquerda
-    h += call(aC + I.G_R * Math.cos(-40 * D), I.G_C + I.G_R * Math.sin(-40 * D), X(0) - 22, Y(I.G_C - 0.8), "R0,75 (2x)", true);
-    // chanfros (os da face da direita são iguais): 0,65 x 45° no externo, 0,7 x 45° no interno
-    h += call(0.325, rmax - 0.325, X(0) - 18, Y(rmax) - 14, "0,65 x 45° (2x)");
-    h += call(0.35, rmin + 0.35, X(0) - 18, Y(rmin) + 14, "0,7 x 45° (2x)", true);
-    const T = "SECÇÃO (ampliada)</text>", iT = g.indexOf(T); if (iT < 0) return g + h;
-    const i0 = g.lastIndexOf("<text", iT); return g.slice(0, i0) + h + g.slice(i0); };
+  // vistas: padrão aprovado do desenho do 3D (rev3DViews) sem nada a mais — Ø só no corte A-A, secção só com alturas, profundidade
+  // dos canais e "Secção" (usuário 11/12/2026: "altera o desenho para o padrão que fizemos" — sem chamadas de chanfro e raio)
   return q;
 };

@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.253.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.254.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -1288,7 +1288,7 @@ const GEN = {
              ["tInt","Ferramenta interno","T4D4"],["zSeg","Posição segura Z",100],["zAp","Z de aproximação",2],
              ["tBed","Ferramenta bedame","T8D8"],["zFim","Recuo final G00 Z",250],["fBed","Avanço bedame F",0.1],
              ["cPass","Corte: passar do Ø interno (mm)",2],["cDZ","Corte: deslocamento em Z (mm)",0],["cPos","Corte: acima do Ø externo (mm)",8],
-             ["zEnt","Entrada reta: Z de partida",3],["recE","Recuo externo acima do Ø ext.",4],["recI","Recuo interno abaixo do Ø int.",1]],   // 5.253.0 (usuário 11/12/2026, DH PSH 129 14x17,8x3: "a D45 está recuando muito ao sair no interno, alterei de 10 para 13"): recuo da T2D45 4 → 1 mm abaixo do Ø int. (só PSH 129; o PSE 125 segue com 4)
+             ["zEnt","Entrada reta: Z de partida",3],["recE","Recuo externo acima do Ø ext.",4],["recI","Recuo interno abaixo do Ø int.",4]],   // 5.254.0: Ø int. < 20 recua só 1 (no build); 5.253.0 tinha posto 1 para todos
     build(p){
       const g = lipGeom(p), c = p.ch;
       const X = v => fx(v, 3);
@@ -1333,7 +1333,7 @@ const GEN = {
         "G01 Z" + X(-p.b) + " ;(DEGRAU)", "G01 X" + X(p.dint) + " Z" + X(g.zLip) + " ;(FLANCO " + gen15(p.af) + " GRAUS)",
         "G01 X" + X(g.Dback) + " Z" + X(-p.h) + " ;(BASE " + gen15(p.ab) + " GRAUS)",
         "G01 X" + X(g.Dback + 2*p.prolT*TAN(p.ab)) + " Z" + X(-(p.h + p.prolT)), "G01 Z" + X(-(p.h + p.prolT + p.parT)),
-        "G01 X" + X(p.dint - p.recI), "G40 G00 Z" + X(p.zAp), "G00 Z" + X(p.zSeg),
+        "G01 X" + X(p.dint - (p.dint < 20 ? Math.min(1, p.recI) : p.recI)),   /* 5.253.0/5.254.0 (usuário: "a D45 está recuando muito ao sair no interno", "só para medidas abaixo de 20 mm"): Ø int. < 20 recua 1 */ "G40 G00 Z" + X(p.zAp), "G00 Z" + X(p.zSeg),
         p.tBed + " ;(BEDAME 1)",
         "G00 X" + X(xCut) + " Z" + X(p.zAp), "G00 Z" + X(-p.h - p.cDZ),
         "G01 X" + X(p.dint - p.cPass) + " F" + X(p.fBed), "G00 X" + X(xCut),
@@ -1746,7 +1746,7 @@ GEN.dpr = { name: "PSE 125 (DPR)",
          ["h2","C · Secção do rebaixo frontal (vazio = tabela)",""],["b","D · Profundidade do rebaixo (vazio = tabela)",""],["ch","Chanfro interno, no raio (mm) — 30° com o eixo",0.5],
          ["rpt","Nº de repetições RPT (vazio = 0)",""],["desc","Descrição (desenho / arquivo)","PSE 125 (DPR)"],
          ["matA","Material","PU"],["bi","Bucha Ø interno (vazio = automática PU)",""],["bo","Bucha Ø externo (vazio = automática PU)",""]],
-  params: GEN.lip.params.map(f => f[0] === "recI" ? [f[0], f[1], 4] : f),   // 5.253.0: o recuo 1 é só do PSH 129 — PSE 125 continua com 4
+  params: GEN.lip.params,
   build(p){
     const g = dprGeom(p), X = v => fx(v, 3), c = p.ch;
     const rpt = (p.rpt === "" || p.rpt === null || isNaN(p.rpt)) ? "0" : gen15(p.rpt);
@@ -3329,6 +3329,7 @@ function generateCore(fromInput){
   try { const r = ordIE(lines, is138(type) ? (G => Object.assign({}, p, { dint: G.ringI, dext: G.ringO }))(pse138Opts(pse138Q(p)).g) : p);   // 5.128.6: PSE 138 — sobremetal pelos Ø da PEÇA (não do alojamento)
   lines = r.lines; if (r.txt) $("genMsg").textContent += " · " + r.txt; } catch(e){}   // 5.113.0: ordem externo / interno (depois das regras do PU)
   if (type === "psa108" || type === "psg101" || type === "semch") lines = toAbsolute(lines);   // 5.114.0: PSA 108 e PSG 101 em programação absoluta; 5.118.0: Ciclo SEM CHANFRO também
+  if (!window.__semTefRecuo) lines = tefRecuoInt(lines, p);   // 5.254.0: Teflon — interno recua só 1 mm abaixo do menor Ø do passe (depois de todas as regras de recuo)
   // 5.105.0 (usuário 27/11/2026): Celeron — a máquina não lê os ":" dos comentários (;MATERIAL: / ;(CELERON: ...)) → sai sem os ":";
   // e os afastamentos em Z (G0 Z50 do início, Z70 / Z50 antes de trocar a ferramenta) vão para Z100. Só no Celeron.
   if (type !== "pso" && (p.matA === "CELERON" || /CELERON/i.test(String(p.mat || ""))))
@@ -3480,8 +3481,72 @@ function intToolBlocks(lines, cand, g91){
   if (g91) for (const b of out) if (!isFinite(b.min) && isFinite(b.minR ?? Infinity)) b.min = Number(fx(b.minR, 3));
   return out.filter(b => isFinite(b.min));
 }
+// 5.254.0 (usuário 11/12/2026: "pode colocar esse parâmetro para todos os perfis usinados em teflon", depois do 5.253.0 no PSH 129):
+// em Teflon (PTFE puro / +BR / +GR / +FV / +CB / +T46 / +MOL) a ferramenta INTERNA, no fim de cada passe, recua para dentro só até
+// 1 mm abaixo do MENOR Ø que ela tocou naquele passe (era 2,5 a 4 mm: "X10" no 14 → X13), SÓ quando esse Ø é menor que 20. Todos os perfis, no programa pronto:
+// - bloco interno = ferramenta da lista do interno / ";(INTERNO" / seção ;( INSIDE ) dos programas tipo Mastor (como o intToolBlocks);
+// - recuo = movimento que DIMINUI o X sem andar em Z (até 0,5) e logo depois a ferramenta sai em Z (+1 ou mais);
+// - passe = desde a última posição com Z ≥ 1 (na frente da peça); arcos contam a flecha. Só sobe o X (nunca recua mais que antes);
+// - em G91 só mexe se o próximo X já for absoluto (G90 antes), para não deslocar o resto. O material vem da linha ";MATERIAL:".
+function tefRecuoInt(lines, p){
+  const L = lines.map(String);
+  const hdr = L.find(s => /^\s*;\s*MATERIAL\s*:/i.test(s));
+  const mat = hdr ? hdr.replace(/^\s*;\s*MATERIAL\s*:\s*/i, "") : String(p.matA || p.mat || "");
+  if (!/PTFE|TEFLON|\bT-?46\b/i.test(mat) || /PEEK|UHMW/i.test(mat)) return lines;
+  const intTools = new Set([...PU_INT_TOOLS, ...PTFE_INT_TOOLS]), hdrInt = new Set();
+  for (const s of L){ const m = /^\s*;\s*(T\d+D\d+)\s*\(\s*INTERNO/i.exec(s); if (m) hdrInt.add(m[1].toUpperCase()); }
+  const fscProg = L.some(l => /^;\(\s*INSIDE\s*\)/.test(l.trim()));
+  // 1º: lê as linhas (modo, movimento, X/Z/R) e a posição em Z (o Z não muda com a correção)
+  const R = []; let sec = "", abs = true, mov = 0, z = null, blk = 0, inside = false;
+  L.forEach((l, i) => {
+    const o = { i, blk, mot: false }; R.push(o);
+    const hd = /^;\(\s*([A-Z][A-Z0-9 ]*?)\s*\)\s*$/.exec(l.trim());
+    if (hd && !/\*/.test(l)){ if (hd[1] !== "FINISH" && hd[1] !== "ROUGH" && fscProg) sec = hd[1]; return; }
+    if (/^\s*%/.test(l)) return;
+    const t = l.replace(/;.*$/, "").replace(/\(.*?\)/g, " ").toUpperCase().trim(); if (!t) return;
+    if (/\bG91\b/.test(t)) abs = false; if (/\bG90\b/.test(t)) abs = true; o.abs = abs; o.g90 = /\bG90\b/.test(t);
+    const tm = /^T(\d+)D(\d+)\b/.exec(t);
+    if (tm){ const tool = `T${tm[1]}D${tm[2]}`; blk++; o.blk = blk;
+      inside = /INTERNO/i.test(l) || (fscProg ? sec === "INSIDE" : (intTools.has(tool) || hdrInt.has(tool))); o.tool = true; return; }
+    o.inside = inside;
+    if (/\bG92\b/.test(t)) return;
+    for (const gm of t.match(/\bG0?[0-3]\b/g) || []) mov = Number(gm.slice(-1));
+    const x = /X\s*(-?\d*\.?\d+)/.exec(t), zz = /Z\s*(-?\d*\.?\d+)/.exec(t), r = /R\s*(-?\d*\.?\d+)/.exec(t);
+    if (!x && !zz) return;
+    o.mot = true; o.mov = mov; o.x = x ? Number(x[1]) : null; o.r = r ? Number(r[1]) : null;
+    const z0 = z; if (zz) z = abs ? Number(zz[1]) : (z ?? 0) + Number(zz[1]); o.z0 = z0; o.z = z;
+  });
+  // 2º: anda em X (com a correção já aplicada) e sobe o recuo
+  let x = null, minX = Infinity, n = 0;
+  const fmt = (v, raw) => { const d = Math.max(3, (String(raw).split(".")[1] || "").length); return fx(v, d); };
+  for (let k = 0; k < R.length; k++){
+    const o = R[k]; if (o.tool){ minX = Infinity; continue; } if (!o.mot) continue;
+    const x0 = x; if (o.x !== null) x = o.abs ? o.x : (x ?? 0) + o.x;
+    if (!o.inside || x0 === null || x === null || o.z === null) { if (o.z !== null && o.z >= 1) minX = x ?? Infinity; continue; }
+    let nxt = null; for (let j = k + 1; j < R.length; j++){ if (R[j].tool) break; if (R[j].mot){ nxt = R[j]; break; } }
+    const recuo = x < x0 - 1e-6 && o.z0 !== null && Math.abs(o.z - o.z0) <= 0.5 + 1e-9 && nxt && nxt.z !== null && nxt.z > o.z + 1 - 1e-9 && isFinite(minX);
+    if (recuo && minX < 20 && minX - 1 > x + 1e-6){   // usuário: "só fazer essas alterações para medidas abaixo de 20 mm" (menor Ø do passe < 20)
+      let ok = o.abs;
+      if (!ok){ for (let j = k + 1; j < R.length; j++){ if (R[j].g90){ ok = true; break; } if (R[j].mot && R[j].x !== null){ ok = R[j].abs; break; } } }
+      if (ok){
+        const novo = minX - 1, orig = x, raw = /X\s*(-?\d*\.?\d+)/i.exec(L[o.i].replace(/;.*$/, ""))[1];
+        L[o.i] = L[o.i].replace(/X\s*-?\d*\.?\d+/i, "X" + fmt(o.abs ? novo : novo - x0, raw)); x = novo; n++;
+        // programa tipo Mastor: a linha seguinte repete o X do recuo ("G0 X47.500 Z-6.800" → "G0 X47.500 Z5.000")
+        if (nxt.abs && nxt.x !== null && Math.abs(nxt.x - orig) < 1e-6){ const rw = /X\s*(-?\d*\.?\d+)/i.exec(L[nxt.i].replace(/;.*$/, ""))[1];
+          L[nxt.i] = L[nxt.i].replace(/X\s*-?\d*\.?\d+/i, "X" + fmt(novo, rw)); nxt.x = novo; }
+      }
+    }
+    if (o.z >= 1) { minX = x; continue; }
+    let lo = Math.min(x0, x);
+    if ((o.mov === 2 || o.mov === 3) && o.r !== null){   // arco: flecha (no raio) entre os pontos
+      const c = Math.hypot((x - x0) / 2, o.z - o.z0), Rr = Math.abs(o.r);
+      lo -= 2 * (o.r < 0 || c >= 2 * Rr ? Rr : Rr - Math.sqrt(Rr * Rr - c * c / 4)); }
+    minX = Math.min(minX, lo);
+  }
+  return n ? L : lines;
+}
 function intToolByMin(g, p, lines, type){
-  const typed = String(p.tInt || "").trim().toUpperCase(), auto = !typed || (type === "iso" && typed === "T4D4");
+  const typed =String(p.tInt || "").trim().toUpperCase(), auto = !typed || (type === "iso" && typed === "T4D4");
   if (!auto) return { lines, txt: "" };
   const ptfe = isTeflon(p) || ["PTFE", "PTFEBR", "PTFEGR", "PTFEFV", "PTFECB", "PTFET46", "PTFEMOL", "PEEK", "POM", "NYLON", "UHMW"].includes(p.matA);
   // v5.92.0: NBR e Viton seguem a coluna do PTFE (usuário 21/11/2026)

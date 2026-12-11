@@ -107,6 +107,8 @@ function ArgusNumero([string]$v) {
   return ($v -replace '^0+(?=\d)', '')
 }
 function ArgusPerfil([string]$s) {
+  # 5.250.1: sigla entre parênteses do modelo do ARGUS não conta -- "PSR-118 (DR)" = "PSR 118" do PDF
+  $t = ($s -replace '\([^)]*\)', '').Trim(); if ($t) { $s = $t }
   $v = ($s.ToUpperInvariant() -replace '[^A-Z0-9]', '')
   $m = @{ PSE108DP = 'PSE108'; DP = 'PSE108'; PSH129DH = 'PSH129'; DHPSH129 = 'PSH129'; DH = 'PSH129' }
   if ($m.ContainsKey($v)) { return $m[$v] }; return $v
@@ -173,7 +175,7 @@ function ArgusConferir($p, $d) {
     for ($i = 0; $i -lt 3; $i++) { $v = $a.medidas[$i]
       if ($i -eq 0 -and $mp[0] -eq 0 -and ($null -eq $v -or $v -is [DBNull])) { continue }   # 5.197.1: tarugo sem interno = item com interno vazio
       if ($null -eq $v -or $v -is [DBNull] -or [Math]::Abs([double]$v - $mp[$i]) -gt 0.0001) { $ok = $false } }
-    if (-not $ok) { $pend = "As medidas do PDF ($($mp -join ' x ')) não correspondem às do item no ARGUS ($(($a.medidas | ForEach-Object { if ($null -eq $_) { '?' } else { [double]$_ } }) -join ' x ')). Confira o Cód. interno." }
+    if (-not $ok) { $pend = "As medidas do PDF ($($mp -join ' x ')) não correspondem às do item no ARGUS (aba Part Seals: $(($a.medidas | ForEach-Object { if ($null -eq $_) { '?' } else { [double]$_ } }) -join ' x ')). Confira o Cód. interno." }
   }
   if ($d.programa -and $null -ne $a.programaId -and $a.programa -notmatch '^\d+$') { throw (ArgusErro 'O vínculo atual do programa está incompleto no ARGUS. Corrija a referência no cadastro.') }
   $conflitos = @()

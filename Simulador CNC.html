@@ -5801,7 +5801,9 @@ async function argusDireto(rec){
   // perfil/medidas do PDF diferentes do item no ARGUS -> pergunta. OK = grava o PDF mesmo assim; Cancelar = só o programa.
   if (r.ok && r.perguntarAnexo){
     const a = r.atual || {};
-    const sim = confirm(`⚠ ${r.pendencia}\n\nItem ${rec.item} no ARGUS: ${a.descricao || ""}\n\nGravar o PDF no Anexo do ARGUS mesmo assim?\nOK = grava o PDF${rec.programa ? " e o programa" : ""}  ·  Cancelar = ${rec.programa ? "grava só o programa" : "não grava nada"}`);
+    // 5.250.1: a descrição traz as medidas do alojamento; as da peça ficam na aba Part Seals (PS_*_USIN) -- mostra as duas
+    const mPS = Array.isArray(a.medidas) && a.medidas.some(v => typeof v === "number") ? a.medidas.map(v => typeof v === "number" ? String(v).replace(".", ",") : "?").join(" x ") : "";
+    const sim = confirm(`⚠ ${r.pendencia}\n\nItem ${rec.item} no ARGUS: ${a.descricao || ""}${mPS ? `\nMedidas da peça (aba Part Seals): ${mPS}` : ""}\n\nGravar o PDF no Anexo do ARGUS mesmo assim?\nOK = grava o PDF${rec.programa ? " e o programa" : ""}  ·  Cancelar = ${rec.programa ? "grava só o programa" : "não grava nada"}`);
     try { r = await argusPost("vincular", { ...ped, ...(conf ? { confirmar: conf } : {}), ...(sim ? { forcarAnexo: r.assinatura } : { soPrograma: true }) }); }
     catch(e){ return { msg: ` · ⚠ ARGUS não gravou (${e.message}): pedido na fila do Kuru` }; }
   }

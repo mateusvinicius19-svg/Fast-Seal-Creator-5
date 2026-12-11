@@ -5,6 +5,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.250.1 — ARGUS: sigla entre parênteses do modelo não dá mais aviso de perfil (11/12/2026)
+- Usuário: o aviso "O perfil do PDF (PSR 118) não corresponde ao modelo do item no ARGUS (PSR-118 (DR))" aparecia para muitos itens.
+- `argus/Argus.ps1` (`ArgusPerfil`): a sigla entre parênteses do modelo não conta mais — "PSR-118 (DR)" = "PSR 118". PSE 108 (DP) e
+  PSH 129 (DH) continuam como antes.
+- A pergunta "Gravar o PDF no Anexo…" mostra também as medidas da peça da aba Part Seals (as que já eram comparadas: usinagem); a
+  descrição do item traz as do alojamento. O aviso de medidas diz "aba Part Seals". Nenhum programa muda.
+
 ## 5.250.0 — Bucha da 2ª peça volta para a automática em todos os perfis de conjunto (10/12/2026)
 - Usuário (depois do 5.249.0 no PSE 300): "sim, corrige todos".
 - PSE 102 e PSE 104 (bucha do calço), PSE 138 e PSH 138 (bucha do anel de borracha): a bucha da peça A não é mais guardada ao fechar

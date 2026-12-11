@@ -5,6 +5,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.256.1 — Desenho avulso PSH 130 E (137 X 150.6 X 7.2) 26383 com canal nas duas faces (11/12/2026)
+- Usuário: "faz para mim esse desenho no simulador e coloca o canal igual do outro lado; essa peça será usinada em dois lados" (PU, bucha 136 x 166, cód. interno 25008, programa 26383). Secção do NOVO PROJETO do Mastor (DFS01) com o canal em V R0,75 (bordas Ø147,35 / Ø140,14, 2 de profundidade) espelhado na face da esquerda; tolerâncias do Mastor (7,2 ±0,2 · secção 6,8 ±0,22 · Ø149,1 ±1,2). `Programas avulsos/PSH 130 E (137 X 150.6 X 7.2) 26383/` (item.js `des26383()` + LEIA-ME). Simulador sem mudança (só a versão).
+
 ## 5.256.0 — PSA 108: furar o interno com broca T2D31 (11/12/2026)
 - Usuário: "acrescentar broca para fazer o interno em algumas peças quando a medida é muito pequena — corretor D31, T2D31; ela varia
   mas sempre será o mesmo corretor, na medida do interno da peça; por enquanto só no PSA 108; rotação a mesma, avanço F.14" (só se escolher).

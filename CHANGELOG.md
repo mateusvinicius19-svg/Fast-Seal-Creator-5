@@ -5,6 +5,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.256.0 — PSA 108: furar o interno com broca T2D31 (11/12/2026)
+- Usuário: "acrescentar broca para fazer o interno em algumas peças quando a medida é muito pequena — corretor D31, T2D31; ela varia
+  mas sempre será o mesmo corretor, na medida do interno da peça; por enquanto só no PSA 108; rotação a mesma, avanço F.14" (só se escolher).
+- PSA 108: campo "Furar o interno com broca T2D31" (Não / Sim; começa em Não). Com Sim, no lugar da ferramenta interna: T2D31 ;(BROCA D…),
+  G0 X0 Z3, G1 até o fim do desbaste + a ponta da broca (0,3 × Ø) com F.14 na mesma rotação, G0 Z3. Sem desbaste, acabamento e chanfros
+  internos (a broca é do Ø interno). Os outros perfis (PSA 108 sem perda / c/ corte, ciclos, PSA 109, PSG…) não têm o campo.
+
 ## 5.255.0 — Registro das alterações que o Administrador faz à mão nos programas (11/12/2026)
 - Usuário: "colocar para ver todas as mudanças que o administrador faz no programa para você ter acesso e ver o motivo, para ir
   trabalhando para melhorar em cima" → "apenas o administrador".

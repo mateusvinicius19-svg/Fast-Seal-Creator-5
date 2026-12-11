@@ -5,6 +5,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.252.1 — Administrador: etiqueta EM TESTE volta; sai só a faixa ao abrir o perfil (11/12/2026)
+- Usuário: "mas quero que mantenha nos perfis em teste, tire apenas o aviso ao abrir o perfil".
+- A etiqueta laranja "EM TESTE" dos perfis (janela de perfis e tela inicial) e o "PERFIL EM TESTE… AVISE O RESPONSÁVEL" na linha do
+  programa voltam para todos, como antes do 5.252.0. Para o Administrador sai só a faixa laranja de ATENÇÃO que aparece ao abrir o perfil.
+  Nenhum programa muda.
+
 ## 5.252.0 — Administrador não vê os avisos de ATENÇÃO / PERFIL EM TESTE (11/12/2026)
 - Usuário: "tira para mim esses avisos do administrador" (faixa laranja "ATENÇÃO — PSH 138: PERFIL EM TESTE… AVISE O RESPONSÁVEL").
 - Entrou como Administrador: não aparece a faixa laranja de ATENÇÃO, nem "PERFIL EM TESTE" / "AVISE O RESPONSÁVEL" na linha do programa

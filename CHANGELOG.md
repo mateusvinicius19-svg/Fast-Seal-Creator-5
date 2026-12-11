@@ -5,6 +5,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.257.4 — PSH E 46996: cota da secção do canal no desenho (11/12/2026)
+- Usuário: "acrescenta a cota da secção do canal também". `des46996()` põe a largura do canal 3,2 ±0,1 (Ø26,1 a Ø32,5) em pé dentro do canal, na secção ampliada; a profundidade 3,3 ±0,1 desceu para a parte de baixo do canal. PDF regravado no W: e no ARGUS (item 46980). Simulador sem mudança (só a versão).
+
 ## 5.257.3 — PSH E 46996: programa pelo gerador do Simulador (11/12/2026)
 - Usuário: "por que não usou os parâmetros para fazer o programa igual ao simulador?". O `prog46996()` (Programas avulsos/PSH E (23.5 X 35 X 6.1) 46996) agora chama o gerador do desenho do 3D (`prog3DBuild`, UHMW, bucha 18 x 50, frente = face da direita) e só acrescenta o canal frontal T2D86 (2 mergulhos X32,5 / X32,1, Z −3,3) depois da face. 046996.PIT e 46996.txt regravados no W:. Simulador sem mudança (só a versão).
 

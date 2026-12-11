@@ -67,8 +67,12 @@ window.des46996 = function(){
     // profundidade do canal 3,3 ±0,1 dentro do canal (secção ampliada, mesma escala do rev3DViews)
     const rmin = 11.65, Hh = rmax - rmin, bx0 = PT ? 170 : 650, bx1 = PT ? 600 : 970, by0 = PT ? 530 : 150, by1 = PT ? 715 : 390;
     const s = Math.min((bx1 - bx0) / L, (by1 - by0) / Hh, 60), ox = (bx0 + bx1) / 2 - L * s / 2, oy = (by0 + by1) / 2 + Hh * s / 2;
-    const X = a => ox + a * s, Y = r => oy - (r - rmin) * s, yc = Y((I.G_IN + I.G_OUT) / 2), xa = X(L - I.G_P), xb = X(L);
-    const h = arr(xa, yc, xb, yc) + `<text x="${(xa + xb) / 2}" y="${yc - 5}" class="t" text-anchor="middle">${tolMk("3,3", "0.1", "-0.1")}</text>`;
+    const X = a => ox + a * s, Y = r => oy - (r - rmin) * s, yc = Y(I.G_IN + 0.8), xa = X(L - I.G_P), xb = X(L);
+    // profundidade 3,3 na parte de baixo do canal; largura (secção do canal) 3,2 ±0,1 em pé perto do fundo, texto na parte de cima
+    // (usuário 11/12/2026: "acrescenta a cota da secção do canal também")
+    const xv = xa + 12, yv = Y(I.G_OUT - 1), yi = Y(I.G_IN), yo = Y(I.G_OUT);
+    const h = arr(xa, yc, xb, yc) + `<text x="${(xa + xb) / 2 + 6}" y="${yc - 5}" class="t" text-anchor="middle">${tolMk("3,3", "0.1", "-0.1")}</text>` +
+      arr(xv, yi, xv, yo) + `<text x="${xv + 13}" y="${yv}" class="t" text-anchor="middle" transform="rotate(-90 ${xv + 13} ${yv})">${tolMk("3,2", "0.1", "-0.1")}</text>`;
     const T = "SECÇÃO (ampliada)</text>", iT = g.indexOf(T); if (iT < 0) return g + h;
     const i0 = g.lastIndexOf("<text", iT); return g.slice(0, i0) + h + g.slice(i0); };
   return q;

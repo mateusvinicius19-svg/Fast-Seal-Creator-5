@@ -24,5 +24,5 @@ ao simulador?" — a 1ª versão (5.257.2) foi escrita à mão; trocada na 5.257
 - T2D86: se o zero for no centro da lâmina, os X do canal viram 29,5 / 29,1.
 
 **Desenho** (`des46996()`): padrão do desenho do 3D; Ø no corte A-A com as tolerâncias (frente: Ø23,3 −0,1 · Ø26,1 ±0,1 ·
-Ø32,5 ±0,1 · Ø35 +0,1; trás, à mão: Ø23,7 +0,1 · Ø33,9 −0,1), altura 6,1 −0,1, profundidade do canal 3,3 ±0,1 (dentro do canal),
+Ø32,5 ±0,1 · Ø35 +0,1; trás, à mão: Ø23,7 +0,1 · Ø33,9 −0,1), altura 6,1 −0,1, profundidade do canal 3,3 ±0,1 e largura (secção do canal) 3,2 ±0,1 dentro do canal (5.257.4),
 Secção 5,85, isométrica; UHMW com "Bucha Ø18 x Ø50" embaixo do material; ferramentas no carimbo.

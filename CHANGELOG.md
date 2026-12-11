@@ -5,6 +5,14 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.252.0 — Administrador não vê os avisos de ATENÇÃO / PERFIL EM TESTE (11/12/2026)
+- Usuário: "tira para mim esses avisos do administrador" (faixa laranja "ATENÇÃO — PSH 138: PERFIL EM TESTE… AVISE O RESPONSÁVEL").
+- Entrou como Administrador: não aparece a faixa laranja de ATENÇÃO, nem "PERFIL EM TESTE" / "AVISE O RESPONSÁVEL" na linha do programa
+  (o texto técnico do aviso continua lá, em vermelho). Programador, Operador e Consulta continuam vendo tudo. Erros (faixa vermelha)
+  continuam para todos. Nenhum programa muda.
+- Usuário: "quero que tire de todos os perfis no administrador" — vale para todos os perfis; a etiqueta laranja "EM TESTE" da janela de
+  perfis (e da tela inicial) também some para o Administrador.
+
 ## 5.251.1 — ARGUS: sigla entre parênteses do modelo não dá mais aviso de perfil (11/12/2026)
 - Usuário: o aviso "O perfil do PDF (PSR 118) não corresponde ao modelo do item no ARGUS (PSR-118 (DR))" aparecia para muitos itens.
 - `argus/Argus.ps1` (`ArgusPerfil`): a sigla entre parênteses do modelo não conta mais — "PSR-118 (DR)" = "PSR 118". PSE 108 (DP) e

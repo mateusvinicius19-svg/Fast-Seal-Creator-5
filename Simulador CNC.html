@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.251.1</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.252.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -3094,16 +3094,21 @@ function errShow(onde, e){
     b.querySelector("button").onclick = () => b.remove();
     document.body.appendChild(b);
   }
+  b.style.background = "#a2231d"; delete b.dataset.aviso;   // 5.252.0: erro é sempre a faixa vermelha (warnShow pinta de laranja depois)
   let perfil = ""; try { perfil = (GEN[$("genType").value] || {}).name || ""; } catch(_){}
   b.querySelector("#errBannerTxt").textContent = `⚠ ${onde}${perfil ? " — " + perfil : ""}: ${msg}\nAVISE O RESPONSÁVEL antes de usar este programa/desenho. Confira as medidas; se continuar, tire um print desta mensagem.`;
   try { const gm = $("genMsg"); if (gm && /programa/i.test(onde)){ gm.textContent = `ERRO: ${msg}`; gm.style.color = "#a2231d"; } } catch(_){}
 }
 function errHide(){ const b = document.getElementById("errBanner"); if (b) b.remove(); }
 // v5.48.2 (usuário): aviso de ATENÇÃO do programa também aparece na faixa do topo (laranja), pedindo para avisar o responsável
+// 5.252.0 (usuário 11/12/2026: "tira para mim esses avisos do administrador"): Administrador logado não vê a faixa laranja de ATENÇÃO
+// nem o "PERFIL EM TESTE" / "AVISE O RESPONSÁVEL" (ele é o responsável). Erros (faixa vermelha) continuam. Sem login = como antes.
+const semAvisoAdm = () => state.userTipo === "adm";
 function warnShow(txt){
+  if (semAvisoAdm()){ errHide(); return; }
   errShow("ATENÇÃO", String(txt || "").replace(/^ATENÇÃO:\s*/, ""));
   const b = document.getElementById("errBanner"); if (!b) return;
-  b.style.background = "#b45309";
+  b.style.background = "#b45309"; b.dataset.aviso = "1";
   let perfil = ""; try { perfil = (GEN[$("genType").value] || {}).name || ""; } catch(_){}
   b.querySelector("#errBannerTxt").textContent = `⚠ ATENÇÃO${perfil ? " — " + perfil : ""}: ${String(txt || "").replace(/^ATENÇÃO:\s*/, "")}\nAVISE O RESPONSÁVEL antes de usar este programa.`;
 }
@@ -3297,9 +3302,9 @@ function generateCore(fromInput){
       celRpm = [S, half];
     }
   }
-  $("genMsg").textContent = (g.check(p) ? g.check(p) + " AVISE O RESPONSÁVEL antes de usar este programa." : `${g.name}: ${lines.length} linhas geradas.`) + (alojTxt ? " · " + alojTxt : "") + (toolTxt ? " · " + toolTxt : "");   // v5.48.1 (usuário): avisos pedem para avisar o responsável
+  $("genMsg").textContent = (g.check(p) ? g.check(p) + (semAvisoAdm() ? "" : " AVISE O RESPONSÁVEL antes de usar este programa.") : `${g.name}: ${lines.length} linhas geradas.`) + (alojTxt ? " · " + alojTxt : "") + (toolTxt ? " · " + toolTxt : "");   // v5.48.1 (usuário): avisos pedem para avisar o responsável
   $("genMsg").style.color = g.check(p) ? "#a2231d" : ""; state.lastWarn = g.check(p) || "";   // v5.48.2: vai para a faixa do topo
-  if (PROF_TESTE.has(type)){ const a = "PERFIL EM TESTE — confira a primeira peça antes de produzir.";   // 5.134.0
+  if (PROF_TESTE.has(type) && !semAvisoAdm()){ const a = "PERFIL EM TESTE — confira a primeira peça antes de produzir.";   // 5.134.0
     $("genMsg").textContent = a + " " + $("genMsg").textContent; $("genMsg").style.color = "#a2231d"; state.lastWarn = state.lastWarn ? a + " " + state.lastWarn : a; }
   // v5.98.3 (usuário 24/11/2026: "PU e NBR para fazer de várias peças apenas o perfil SEM CHANFRO, os outros coloca um alerta"):
   // PU / NBR / Viton com 2+ peças por ciclo fora do Ciclo arruelas SEM CHANFRO → alerta (o programa sai, com bedame)
@@ -5162,7 +5167,7 @@ const PROF_GROUPS = [
 // 5.134.0 (usuário 03/12/2026: "os perfis que acrescentamos hoje colocar como teste"): selo EM TESTE nos cartões e aviso ao gerar.
 // Quando o perfil for aprovado na máquina, é só tirar daqui.
 const PROF_TESTE = new Set(["pse138", "psh138", "pse300", "pse104r", "psr118", "pse102", "pse104", "pse142"]);
-function profTesteTag(t){ return PROF_TESTE.has(t) ? `<b style="font:700 9.5px Segoe UI,Arial;color:#fff;background:#d97706;border-radius:4px;padding:1px 5px;letter-spacing:.3px">EM TESTE</b>` : ""; }
+function profTesteTag(t){ return PROF_TESTE.has(t) ? `<b class="tagTeste" style="font:700 9.5px Segoe UI,Arial;color:#fff;background:#d97706;border-radius:4px;padding:1px 5px;letter-spacing:.3px">EM TESTE</b>` : ""; }
 // 5.127.0 (usuário 03/12/2026: "acrescenta essa lista de perfil ao nosso simulador" — catálogo PARTS-SEALS - LISTA DE PERFIS.pdf):
 // CATÁLOGO COMPLETO na janela "Escolha o perfil" e na tela inicial. Imagens do site parts-seals.com.br/produtos (melhores que as do
 // PDF), reduzidas a 224×160 webp. O perfil que já tem gerador continua com o botão de sempre; os outros aparecem apagados,
@@ -10506,7 +10511,8 @@ function podeSalvarProg(){
   st.textContent = sel(["prog", "oper", "cons"], [".soAdm", "#buchaList a[data-rm]", "#buchaList a[data-restore]", ".ferrEd", ".ferrPick", "#pastOut button[data-a=editar]"]) + "{display:none!important}"
     + sel(["oper", "cons"], ['.hcard[data-h="novo"]', '.hcard[data-h="des3d"]', "#peca3DSalvar", "#home .hsec", "#home .hfam", "#home .hprofs", "#btnProf", "#btn3D", '.step[data-step="perfil"]']) + "{display:none!important}"
     + sel(["cons"], ["#btnSave", "#btnSaveDes", "#pvSave3D", "#btnAlt", '.hcard[data-h="alt"]', "#argusDesf", "#pastOut button[data-a=baixa]", "#pastOut button[data-a=entrada]", "#btnCopyMcs", '.step[data-step="salvar"]']) + "{display:none!important}"
-    + "body.tp-oper:not(.alterando) #btnSave,body.tp-oper:not(.alterando) .step[data-step=salvar]{display:none!important}";   // 5.228.0: Operador vê o Salvar só no Alterar programa
+    + "body.tp-oper:not(.alterando) #btnSave,body.tp-oper:not(.alterando) .step[data-step=salvar]{display:none!important}"
+    + "body.tp-adm .tagTeste{display:none!important}";   // 5.252.0: Administrador não vê a etiqueta EM TESTE dos perfis   // 5.228.0: Operador vê o Salvar só no Alterar programa
   document.head.appendChild(st); }
 // 5.228.0: body.alterando = veio do ✏️ Alterar programa (o Operador só vê o 💾 Salvar assim); trocar de perfil zera (generate)
 function alterSync(){ document.body.classList.toggle("alterando", !!state.alterNum); }
@@ -10596,6 +10602,7 @@ function tipoSet(tipo){
   state.userTipo = tipo || "";
   try { if (tipo) sessionStorage.setItem("ps_userTipo", tipo); else sessionStorage.removeItem("ps_userTipo"); } catch(e){}
   for (const t of Object.keys(TIPOS)) document.body.classList.toggle("tp-" + t, tipo === t);
+  if (tipo === "adm") try { const eb = document.getElementById("errBanner"); if (eb && eb.dataset.aviso) eb.remove(); } catch(e){}   // 5.252.0: entrou como adm → tira a faixa laranja já aberta
   const b = $("btnUser"); if (b) b.title = state.user ? `${state.user} · ${TIPOS[tipo] || ""} · trocar senha${tipo === "adm" ? " · cadastrar usuários" : ""}` : "Entrar com o seu usuário";
 }
 function userSet(name, tipo){

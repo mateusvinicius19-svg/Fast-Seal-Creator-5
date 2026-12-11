@@ -16,49 +16,26 @@
     MAT: "UHMW", PROG: "46996", COD: "46980"
   };
 })();
+// programa pelo gerador do Simulador para peça do desenho do 3D (prog3DBuild, 5.189.0 — mesmas regras e parâmetros do botão
+// "Gerar o programa" do desenho do 3D: face, desbaste por níveis, acabamento, recuos pelo Ø seguro, corte, G92) com UHMW e bucha 18 x 50.
+// O gerador não faz canal na face: o canal frontal entra depois da face com a T2D86 (usuário 11/12/2026: "por que não usou os
+// parâmetros para fazer o programa igual ao simulador?").
 window.prog46996 = function(){
-  const I = ITEM46996, f3 = v => fx(v, 3), now = new Date(), pad = n => String(n).padStart(2, "0");
-  const date = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} @ ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
-  const sec = name => [";( *********************** )", ";( " + name.padEnd(24, " ").slice(0, 24) + ")", ";( *********************** )"];
-  const { H, tI, tO, r } = I, BED = 1, SOB = 1, ZE = -(H + BED);   // bedame T8D8 de 1 mm; desbaste até a face de trás + bedame
-  const S = rpmLookup(tO, RPM_TABLE), XF = tO + FACA_MIN;
-  const L = [`%PSHE ${f3(23.3)}/${f3(35)}/${f3(H)},MX,`, ";PSH E (23.5 X 35 X 6.1) 46996 - Z0 = FACE DOS LABIOS / CANAL FRONTAL - SECCAO DO STL",
-    `;MATERIAL: USER DEFINED UHMW ${f3(tI)}/${f3(tO)} - TUBE ${f3(tI)}/${f3(tO)}`, `;DATE OF FILE: ${date}`, ";INTERVALO    MM", "G90 ", "G95 ", "G54", `G97S${gen15(S)}M3`, "N10", "", ""];
-  // ---- face com a T7D7 (da bucha Ø50 até abaixo do Ø18) ----
-  L.push(...sec("FACING DOWNWARD"), "G0 Z100", "T7D7", `G0 X${f3(tO + 4)} Z0.690`, `G1 X${f3(tO + 4)} Z0.000`, ";( FINISH )",
-    `G1 X${f3(tI - 2)} Z0.000 F0.150`, `G0 X${f3(tI - 2)} Z0.690`, "");
-  // ---- canal frontal com a T2D86 (bedame frontal 3 mm, zero na face de cima = X na parede de fora do corte): canal de 3,2 no raio
-  //      → 2 mergulhos: X32,5 (corta Ø32,5 → Ø26,5) e X32,1 (corta Ø32,1 → Ø26,1), fundo Z −3,3 ----
+  const I = ITEM46996, f3 = v => fx(v, 3);
+  const R = prog3DBuild(des46996(), { mat: I.MAT, frente: "D", bucha: [I.tI, I.tO] });
+  const L = R.text.split("\n");
+  L[0] = L[0].replace(/^%PSH E /, "%PSHE ");   // nome do programa Fagor sem espaço (como o 046742)
+  L[1] = ";PSH E (23.5 X 35 X 6.1) 46996 - Z0 = FACE DOS LABIOS / CANAL FRONTAL T2D86 - GERADO DO DESENHO DO 3D - CONFERIR ANTES DE RODAR";
+  // canal frontal com a T2D86 (bedame frontal 3 mm, zero na face de cima = X na parede de fora do corte): canal de 3,2 no raio
+  // → 2 mergulhos: X32,5 (corta Ø32,5 → Ø26,5) e X32,1 (corta Ø32,1 → Ø26,1), fundo Z −3,3, F0,05 (como o 046725)
   const xG1 = 2 * I.G_OUT, xG2 = 2 * (I.G_IN + I.BDM);
-  L.push(...sec("FRONT GROOVE"), "G0 Z70", "T2D86; (BDM FRONTAL 3MM - ZERO NA FACE DE CIMA)", ";", ";");
-  for (const x of [xG1, xG2]) L.push(`G0 X${f3(x)} Z3.000`, `G1 X${f3(x)} Z${f3(-I.G_P)} F0.050`, `G0 X${f3(x)} Z3.000`);
-  L.push("");
-  // ---- externo (T7D7, sem G41/G42, raio 0,4 compensado): desbaste até Z −7,1 deixando 1 no Ø, acabamento até o fim do chanfro de trás ----
-  const outer = [[0, 17.3], [-0.2, 17.5], [-5.7, 16.95], [-H, 16.55]];
-  const outerR = [[0, 17.3], [-0.2, 17.5], [-5.7, 16.95], [ZE + r, 16.95]];
-  L.push(...sec("OUTSIDE"), "G0 Z70", "T7D7", ";", ";");
-  L.push(...roughPasses(tipPath(extendStart(outerR, 1.0), r, "right", [-r, -r]), tO, "od", "0.160", 4, SOB / 2, r));
-  const pout = tipPath(extendStart(outer, 1.0), r, "right", [-r, -r]), lo = pout[pout.length - 1].p;
-  L.push(";( FINISH )", `G0 X${f3(2 * pout[0].p[1])} Z3.000`, `G1 X${f3(2 * pout[0].p[1])} Z${f3(pout[0].p[0])}`, ...tipLines(pout, r, "0.130"),
-    `G1 X${f3(2 * lo[1] + 1.5)}`, `G0 X${f3(I.D_EXT + 2)} Z${f3(lo[0] + 0.2)}`, `G0 X${f3(tO + 1)} Z5.000`, "");
-  // ---- interno (T4D4): desbaste da bucha Ø18 até Z −7,1 deixando 1 no Ø; acabamento: o chanfro de 30° segue até Z −6,5 e reto até −7,1 ----
-  const kc = (12.0809 - 11.85) / 0.4, rE = 11.85 + kc * 0.8;
-  const inner = [[0, 11.85], [-0.2, 11.65], [-5.7, 11.85], [-H - 0.4, rE], [ZE + r, rE]];
-  L.push(...sec("INSIDE"), "G0 Z70", "T4D4", ";", ";");
-  L.push(...roughPasses(tipPath(extendStart(inner, 1.0), r, "left", [-r, r]), tI, "id", "0.140", 3, SOB / 2, r));
-  const pin = tipPath(extendStart(inner, 1.0), r, "left", [-r, r]);
-  // recuo 1 abaixo do MENOR Ø do interno (o lábio Ø23,3 na frente): o interno abre para trás, então o fim (Ø24,6) não serve
-  const xRi = 2 * Math.min(...pin.map(q => q.p[1])) - 1;
-  L.push(";( FINISH )", `G0 X${f3(2 * pin[0].p[1])} Z3.000`, `G1 X${f3(2 * pin[0].p[1])} Z${f3(pin[0].p[0])}`, ...tipLines(pin, r, "0.120"),
-    `G1 X${f3(xRi)}`, `G0 X${f3(xRi)} Z5.000`, "");
-  // ---- corte com o bedame T8D8 (1 mm) em Z −6,1 até Ø23,2 (abaixo do lábio int. Ø23,3) ----
-  L.push(...sec("CUTTING"), "G0 Z70", "T8D8", ";", ";", `G0 X${f3(XF)} Z3.000`, `G0 X${f3(XF)} Z${f3(-H)}`, `G0 X${f3(I.D_EXT + 2)} Z${f3(-H)}`,
-    `G1 X${f3(23.2)} Z${f3(-H)} F0.100`, `G0 X${f3(XF)} Z${f3(-H)}`, `G0 X${f3(XF)} Z15.000`, "", "");
-  const g92 = 15 + Math.max(progMaxZ(L), H + BED + 0.4) + 0.15;   // como os outros avulsos: altura + bedame + 0,55 de face
-  L.push(`G92 Z${f3(g92)}`, "N20 G00 Z100", "(RPT N10,N20)N0", "G54", "G00 X250 Z250", "M05", "M30");
-  const dd = A => A.filter((l, i) => !(l.startsWith("G1 ") && i > 0 && A[i - 1].slice(3).startsWith(l.slice(3)))); L.splice(0, L.length, ...dd(L));
+  const G = [";( *********************** )", ";( FRONT GROOVE            )", ";( *********************** )", "G0 Z70", "T2D86; (BDM FRONTAL 3MM - ZERO NA FACE DE CIMA)", ";", ";"];
+  for (const x of [xG1, xG2]) G.push(`G0 X${f3(x)} Z3.000`, `G1 X${f3(x)} Z${f3(-I.G_P)} F0.050`, `G0 X${f3(x)} Z3.000`);
+  G.push("");
+  const iO = L.findIndex(l => /^;\( OUTSIDE/.test(l)) - 1;   // antes do bloco do externo (logo depois da face)
+  L.splice(iO, 0, ...G);
   const pit = L.join("\n"), mcs = fagorToMcs(pit);
-  return { pit, mcs: typeof mcs === "string" ? mcs : JSON.stringify(mcs) };
+  return { pit, mcs: typeof mcs === "string" ? mcs : JSON.stringify(mcs), avisos: R.avisos.filter(a => !/FACE DA FRENTE/.test(a)) };   // canal da face: feito pela T2D86
 };
 // desenho: padrão do desenho do 3D (rev3DViews) — Ø no corte A-A, secção só com alturas, canal e Secção; face dos lábios (Z0) à direita
 window.des46996 = function(){

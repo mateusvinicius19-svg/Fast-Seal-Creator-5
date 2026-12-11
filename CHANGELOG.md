@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.257.0 — Desenho do 3D: CORTE A-A só com a metade de cima nas peças de Ø grande (11/12/2026)
+- Usuário (PSH 130 E 137 x 150,6, 26383): "os desenhos não estavam saindo apenas a parte de cima para ficar mais nítido com a atualização que fizemos?". A 5.238.0 tinha deixado o desenho do 3D de fora.
+- `rev3DViews` (desenho do 3D / avulsos): peça com Ø externo > 100 sai com o CORTE A-A só com a metade de cima da linha de centro — raio em dobro, linha de centro no pé da vista frontal, cota de Ø com uma seta só (da aresta até passar a linha de centro) e o Ø inteiro no texto. Peças com Ø até 100 (que têm a isométrica) e maciças ficam como estavam; `p.corteMeio = true/false` força. Programas não mudam.
+- PDF do PSH 130 E 26383 regravado no W: com o corte novo.
+
 ## 5.256.3 — PSH 130 E 26383: bucha embaixo do material (11/12/2026)
 - Usuário: "por que a medida da bucha não ficou embaixo do material como é padrão?". `buchaProg = [136, 166]` → "Bucha Ø136 x Ø166" embaixo do PU no carimbo; observação só "USINAGEM EM 2 LADOS". PDF gravado no W: (o antigo do Mastor ficou como "… - MASTOR.pdf") e ARGUS item 25008 (Anexo 2 + programa 26383). Simulador sem mudança (só a versão).
 

@@ -5,6 +5,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.257.1 — PSH 130 E 26383: tolerâncias Ø ±0,1 e altura −0,1 (11/12/2026)
+- Usuário: "tira essa tolerância ±1,2 nos diâmetros e coloca ±0,1; na altura deixa tolerância −0,1". Todos os Ø do corte A-A com ±0,1, largura 7,2 com 0 / −0,1 (secção 6,8 ±0,22 do Mastor continua). PDF regravado no W: e ARGUS item 25008 (Anexo 1 + programa 26383). Simulador sem mudança (só a versão).
+
 ## 5.257.0 — Desenho do 3D: CORTE A-A só com a metade de cima nas peças de Ø grande (11/12/2026)
 - Usuário (PSH 130 E 137 x 150,6, 26383): "os desenhos não estavam saindo apenas a parte de cima para ficar mais nítido com a atualização que fizemos?". A 5.238.0 tinha deixado o desenho do 3D de fora.
 - `rev3DViews` (desenho do 3D / avulsos): peça com Ø externo > 100 sai com o CORTE A-A só com a metade de cima da linha de centro — raio em dobro, linha de centro no pé da vista frontal, cota de Ø com uma seta só (da aresta até passar a linha de centro) e o Ø inteiro no texto. Peças com Ø até 100 (que têm a isométrica) e maciças ficam como estavam; `p.corteMeio = true/false` força. Programas não mudam.

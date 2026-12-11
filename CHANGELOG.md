@@ -5,6 +5,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.257.3 — PSH E 46996: programa pelo gerador do Simulador (11/12/2026)
+- Usuário: "por que não usou os parâmetros para fazer o programa igual ao simulador?". O `prog46996()` (Programas avulsos/PSH E (23.5 X 35 X 6.1) 46996) agora chama o gerador do desenho do 3D (`prog3DBuild`, UHMW, bucha 18 x 50, frente = face da direita) e só acrescenta o canal frontal T2D86 (2 mergulhos X32,5 / X32,1, Z −3,3) depois da face. 046996.PIT e 46996.txt regravados no W:. Simulador sem mudança (só a versão).
+
 ## 5.257.2 — Programa e desenho avulsos PSH E (23.5 X 35 X 6.1) 46996 (11/12/2026)
 - Usuário: "faz o programa e desenho deste item" (UHMW, bucha 18 x 50, cód. interno 46980; T7D7 / T4D4 / T8D8 / T2D86 bedame frontal 3 mm com zero na face de cima; tolerâncias lábio ext. +0,1 / int. −0,1, calcanhar ext. −0,1 / int. +0,1, canal ±0,1, altura −0,1). `Programas avulsos/PSH E (23.5 X 35 X 6.1) 46996/` (item.js `prog46996()` / `des46996()`, LEIA-ME, cópias do 046996.PIT e 46996.txt). Canal frontal 3,2 em 2 mergulhos da T2D86 (X32,5 e X32,1). Gravados no W: (Programas_CNC, MCS 500, DESENHOS) e no ARGUS item 46980. Simulador sem mudança (só a versão).
 

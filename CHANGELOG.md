@@ -5,6 +5,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.256.3 — PSH 130 E 26383: bucha embaixo do material (11/12/2026)
+- Usuário: "por que a medida da bucha não ficou embaixo do material como é padrão?". `buchaProg = [136, 166]` → "Bucha Ø136 x Ø166" embaixo do PU no carimbo; observação só "USINAGEM EM 2 LADOS". PDF gravado no W: (o antigo do Mastor ficou como "… - MASTOR.pdf") e ARGUS item 25008 (Anexo 2 + programa 26383). Simulador sem mudança (só a versão).
+
 ## 5.256.2 — PSH 130 E 26383: desenho no padrão aprovado (11/12/2026)
 - Usuário: "altera o desenho para o padrão que fizemos". Tiradas as chamadas R0,75 / 0,65 x 45° / 0,7 x 45° da secção ampliada: fica o padrão do desenho do 3D (Ø só no corte A-A; secção só com alturas, profundidade dos canais e Secção; tolerâncias do Mastor). PDF antigo do Mastor guardado como "… 26383 - MASTOR.pdf". Simulador sem mudança (só a versão).
 

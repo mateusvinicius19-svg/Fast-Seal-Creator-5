@@ -22,7 +22,7 @@
     poly: [[0, RE - CE], ...cE, [0, RI + CI], [CI, RI], [L - 3.56, RVI], [L - CI, RI], [L, RI + CI], ...cD.slice().reverse(),
       [L, RE - CE], [L - CE, RE], [L - 3.36, RVE], [L - 3.36 - 0.6, RVE], [CE, RE]].map(rd),
     L, RI, RE, RVE, RVI, G_HI, G_LO, G_C, G_R, G_P,
-    D_INT: 137, D_EXT: 150.6, MAT: "PU", PROG: "26383", COD: "25008", OBS: "BUCHA 136X166 · USINAGEM EM 2 LADOS"
+    D_INT: 137, D_EXT: 150.6, MAT: "PU", PROG: "26383", COD: "25008", OBS: "USINAGEM EM 2 LADOS", BUCHA: [136, 166]
   };
 })();
 window.des26383 = function(){
@@ -30,6 +30,7 @@ window.des26383 = function(){
   const set = (k, v) => { const e = document.querySelector(`#dwgFields input[data-d="${k}"]`); if (e) e.value = v; };
   set("prog", I.PROG); set("mat", I.MAT); set("cod", I.COD); set("obs", I.OBS);
   const q = rev3DParams("PSH 130 E (137 X 150.6 X 7.2).mastor", I.poly, L); q.desc = "PSH 130 E"; q.mat = I.MAT; q.dint = I.D_INT; q.dext = I.D_EXT;
+  q.buchaProg = I.BUCHA;   // "Bucha Ø136 x Ø166" embaixo do material no carimbo (padrão)
   // tolerâncias do Mastor: largura 7,2 ±0,2 · secção 6,8 ±0,22 · vale do externo Ø149,1 ±1,2
   q.cotas3D = { L: { ts: "0.2", ti: "-0.2" }, S: { ts: "0.22", ti: "-0.22" }, "D:149.100": { ts: "1.2", ti: "-1.2" } };
   Object.defineProperty(q, "customNotes", { value: "PSH 130 E Ø137 x Ø150,6 x 7,2 · PU · canal em V com fundo R0,75 igual nas duas faces (usinagem em 2 lados) · cotas em mm", writable: true });

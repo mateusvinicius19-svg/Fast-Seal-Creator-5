@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.255.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.256.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -2793,6 +2793,7 @@ const GAX_MAT = [["PU", "PU"], ["NBR", "NBR / borracha"], ["VITON", "Viton (FKM)
 function matFromText(v){ const m = String(v || "").toUpperCase().trim(); return /PE[EK]K/.test(m) ? "PEEK" : /NYLON/.test(m) ? "NYLON" : /UHMW/.test(m) ? "UHMW" : /VITON|FKM/.test(m) ? "VITON" : /NBR|BORRACHA/.test(m) ? "NBR" : /T-?46/.test(m) ? "PTFE+T46" : /\+\s*MOL/.test(m) ? "PTFE+MOL" : /\+\s*BR/.test(m) ? "PTFE+BR" : /\+\s*GR/.test(m) ? "PTFE+GR" : /\+\s*FV|VIDRO/.test(m) ? "PTFE+FV" : /\+\s*C(B|ARB)|CARBONO/.test(m) ? "PTFE+CB" : /PTFE|TEFLON/.test(m) ? "PTFE PURO" : "PU"; }
 function fieldHTML([k, label, def], wide){
   if (k === "ordIE") return `<label>${label}<select data-k="ordIE" class="orient" style="width:100%"><option value=""${!["E","I"].includes(def) ? " selected" : ""}>Automático · sobremetal &lt; ${fmtN(ORD_SOBRA, 0)} mm no Ø: esse lado primeiro</option><option value="E"${def === "E" ? " selected" : ""}>Externo primeiro, depois o interno</option><option value="I"${def === "I" ? " selected" : ""}>Interno primeiro, depois o externo</option></select></label>`;
+  if (k === "broca") return `<label>${label}<select data-k="broca" class="orient" style="width:100%"><option value="N"${def !== "S" ? " selected" : ""}>Não · interno com a ferramenta de sempre</option><option value="S"${def === "S" ? " selected" : ""}>Sim · broca T2D31 no Ø interno da peça (F.14)</option></select></label>`;   // 5.256.0: PSA 108
   if (k === "aloj") return `<label>${label}<select data-k="aloj" class="orient" style="width:100%"><option value="N"${def !== "S" ? " selected" : ""}>Não · medidas da peça</option><option value="S"${def === "S" ? " selected" : ""}>${S15_TYPES.includes($("genType").value) ? "Sim · altura menor como o Fast Seal (8,5 → 8,19)" : ALOJ_RASP[$("genType").value] ? "Sim · altura menor −4 % (0,3 a 1 mm)" : "Sim · altura −10 % (máx. 1 mm até 20; máx. 2 mm acima)"}</option></select></label>`;
   if (k === "sec" && $("genType").value === "pso") return `<label>${label}<input data-k="sec" type="text" inputmode="decimal" list="psoSecList" value="${String(def).replace(".", ",")}" placeholder="1,78 · 2,62 · 3,53 · 5,33 · 6,99 · 8,4 ou outra"><datalist id="psoSecList">${[1.78, 2.62, 3.53, 5.33, 6.99, 8.4].map(v => `<option value="${String(v).replace(".", ",")}">Parker ±${String(parkerTol(50, v).wTol).replace(".", ",")}</option>`).join("")}</datalist></label>`;   // PSO 109: secção livre, 5 padrão Parker sugeridas
   if (k === "med") return `<label>${label}<select data-k="med" class="orient" style="width:100%"><option value="A"${!["P","T"].includes(def) ? " selected" : ""}>Padrão · Ø de haste/alojamento, altura da peça</option><option value="P"${def === "P" ? " selected" : ""}>Medidas da peça · pontas dos lábios no Ø digitado</option><option value="T"${def === "T" ? " selected" : ""}>Tudo alojamento · altura menor (−10 %, máx. 0,7 até H10)</option></select></label>`;   // DUAL SEAL (usuário 17/11/2026)
@@ -3995,9 +3996,12 @@ GEN.psa108 = {
     const rOD = p.soPSA108 === false ? [] : arrRough(p, "od", zRough, B10, p.fExt, dzA);
     const odSeq = rOD.length ? rOD : [...arrRough(p, "od", zRough, B8, p.fExt), "X" + g3(B10 - B8)];
     const c = g3, name = p.nome ? p.nome : `%PSA108 ${fx3(p.dint)}/${fx3(p.dext)}/${fx3(p.h)},MX,`;
+    // 5.256.0: PSA 108 com "Furar o interno com broca" = Sim → a broca T2D31 (Ø = Ø int. da peça) fura até o fim do desbaste + a ponta
+    // (118°: 0,3 × Ø) com F.14 na mesma rotação, no lugar da ferramenta interna (desbaste, acabamento e chanfros internos). Só o PSA 108.
+    const brk = p.broca === "S" && p.tipoGen === "psa108" && p.soPSA108 !== false && !p.semPerda108;
     const L = [name,
       ";T7D7 (EXTERNO)  CUTA 93 - NOSEA 35 - NOSEW 16  - R0.4 - F3",
-      ";T4D4 (INTERNO)   CUTA 93 - NOSEA 55 - NOSEW 7   - R0.4 - F5",
+      brk ? `;T2D31 (BROCA D${gen15(p.dint)}) - INTERNO SO COM A BROCA, SEM CHANFRO INTERNO` : ";T4D4 (INTERNO)   CUTA 93 - NOSEA 55 - NOSEW 7   - R0.4 - F5",
       p.tipoGen === "psa108" && Math.abs(p.bed - 1) > 1e-9 ? `;T8D8 (BEDAME)   CUTA 90 - NOSEA 90 - NOSEW ${String(+p.bed)} - R0   - F21` : ";T8D8 (BEDAME)   CUTA 90 - NOSEA 90 - NOSEW 1   - R0   - F21",   // 5.198.0: PSA 108 com bedame 1,5
       ";BUCHA " + buchaOf(p).txt, `;${N} PECA(S) POR CICLO - CHANFRO EXT ${fx3(cE)} X ${fx(aE, 0)} - INT ${fx3(cI)} X 30` + (IB !== I3 ? ` (TRAS X ${fx(p.angIB, 0)})` : ""), "G90", "G95", "G54", "G97 S" + c(S) + " M3", "N10", "G0 Z" + c(p.z0),
       "T7D7; (EXTERNO) PECA 1", "G0 X" + c(p.dext) + " Z" + c(p.zAp) + "; (DIAMETRO EXTERNO) PECA 1", "G91",
@@ -4016,10 +4020,15 @@ GEN.psa108 = {
     // (os perfis que usam este build mandam soPSA108: false); sem desbaste interno, como antes.
     let rID = arrRough(p, "id", zRough, p.dint, p.fInt).slice(0, -1), xI0 = p.dint;
     if (p.soPSA108 !== false){ const j = rID.findIndex(l => /^G0 X[\d.]+$/.test(l)); if (j >= 0){ xI0 = +rID[j].slice(4); rID.splice(j, 1); } }
+    if (brk) L.push(...endE, "G90", "G0 G40 Z" + c(p.zAp), "Z" + c(p.zExt), `T2D31 ;(BROCA D${gen15(p.dint)})`, "G0 X0 Z" + c(p.zAp),
+      "G1 Z" + c(zRough - 0.3 * p.dint) + " F" + gF(0.14), "G0 Z" + c(p.zAp), "Z" + c(p.zInt), "T8D8",
+      "G0 X" + c(p.dext) + " Z" + c(p.zAp), "G91", "X" + c(kF));
+    else {
     L.push(...endE, "G90", "G0 G40 Z" + c(p.zAp), "Z" + c(p.zExt), "T4D4", "G0 X" + c(xI0) + " Z" + c(p.zAp), ...rID, "G91", "X" + c(I3), "G1 Z" + c(-(p.zAp - prol)) + " F" + gF(p.fInt));
     for (let i = 1; i <= N; i++){ if (i > 1 && IB !== I3) L.push("X" + c(I3 - IB) + " ;(AJUSTE DO CHANFRO DE TRAS NO MEIO DO BEDAME)");
       L.push("; (INICIO DO PERFIL PEÇA " + i + ")", "G41 X" + c(-I3) + " Z" + c(-I4), "Z" + c(-(p.h - 2 * cI)) + " ;(VALOR PARA ALTERAR NA ALTURA)", "X" + c(IB) + " Z" + c(-I4), "; (FIM DO PERFIL PEÇA " + i + ")"); }
     L.push(...endI, "G90", "G0 G40 Z" + c(p.zAp), "Z" + c(p.zInt), "T8D8", "G0 X" + c(p.dext) + " Z" + c(p.zAp), "G91", "X" + c(kF));
+    }   // 5.256.0: fim do interno com a ferramenta de sempre (sem broca)
     const xAbC = p.corteGuia ? p.xAb : ARR_CORTE_ABAIXO;   // 5.234.0: arruelas Ø int − 2; guias PSG continuam com xAb
     for (let i = 1; i <= N; i++) L.push("; (CORTE PEÇA " + i + ")", "Z" + c(i === 1 ? -(p.zAp + p.h) : -B6) + " ;(VALOR PARA ALTERAR NA ALTURA)", "G1 X" + g3(-(p.dext + kF - (p.dint - xAbC))) + " F" + gF(p.fCor), "G0 X" + g3(p.dext + kF - (p.dint - xAbC)));
     // 5.198.1 (usuário 07/12/2026, "aumentando o bedame precisa aumentar o intervalo"): PSA 108 com bedame ≠ 1 e o G92 no padrão
@@ -5221,6 +5230,11 @@ $("genType").onchange = buildForm;
 // 5.198.0 (usuário 07/12/2026, "programa para várias peças na PSA 108 com um bedame de 1.5"): só o campo do PSA 108 diz 0,8 a 1,5
 // (os perfis que copiaram a lista do PSA 108 continuam com o texto 0,8 a 1 mm)
 GEN.psa108.main = GEN.psa108.main.map(f => f[0] === "bed" ? ["bed", "Espessura do bedame (0,8 a 1,5 mm)", f[2]] : f);
+// 5.256.0 (usuário 11/12/2026: "acrescentar broca para fazer o interno em algumas peças quando a medida é muito pequena, corretor D31 —
+// T2D31; ela varia mas sempre será o mesmo corretor, na medida do interno da peça; por enquanto só no PSA 108; rotação a mesma, avanço
+// F.14"; "só se eu escolher"): campo "Furar o interno com broca" só no PSA 108 (os perfis que copiaram a lista dele já copiaram antes).
+{ const m = GEN.psa108.main.slice(); m.splice(m.findIndex(f => f[0] === "nome"), 0, ["broca", "Furar o interno com broca T2D31 (no Ø interno)", "N"]); GEN.psa108.main = m; }
+TEXT_KEYS.add("broca"); PROF_MEM_SKIP.add("broca");   // começa sempre em Não (é escolha da peça)
 // ---- escolha do perfil pela imagem (como a galeria do Fast Seal): separado por veio, pistão, raspadores e arruelas ----
 const PROF_GROUPS = [
   ["Veio (haste)", ["psh131", "psh106", "psh108", "psh101", "psh105", "psh117", "psh125", "psh107", "psh121", "psh103", "psh110", "psh110t", "lip", "dhr", "psh138"]],

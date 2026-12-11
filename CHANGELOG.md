@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.253.0 — DH PSH 129: T2D45 recua só 1 mm abaixo do Ø interno ao sair (11/12/2026)
+- Usuário (DH PSH 129 14 x 17,8 x 3): "a D45 está recuando muito ao sair no interno, alterei de 10 para 13".
+- PSH 129: no fim do interno (lábio) a T2D45 recua até Ø int. − 1 (era − 4): no 14 x 17,8 sai em X13 (era X10). Parâmetro "Recuo
+  interno abaixo do Ø int." agora 1. O PSE 125 (DPR), que usa os mesmos parâmetros, continua com 4. Os outros perfis não mudam.
+
 ## 5.252.1 — Administrador: etiqueta EM TESTE volta; sai só a faixa ao abrir o perfil (11/12/2026)
 - Usuário: "mas quero que mantenha nos perfis em teste, tire apenas o aviso ao abrir o perfil".
 - A etiqueta laranja "EM TESTE" dos perfis (janela de perfis e tela inicial) e o "PERFIL EM TESTE… AVISE O RESPONSÁVEL" na linha do

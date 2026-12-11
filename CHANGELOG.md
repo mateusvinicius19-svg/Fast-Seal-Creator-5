@@ -5,6 +5,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.256.2 — PSH 130 E 26383: desenho no padrão aprovado (11/12/2026)
+- Usuário: "altera o desenho para o padrão que fizemos". Tiradas as chamadas R0,75 / 0,65 x 45° / 0,7 x 45° da secção ampliada: fica o padrão do desenho do 3D (Ø só no corte A-A; secção só com alturas, profundidade dos canais e Secção; tolerâncias do Mastor). PDF antigo do Mastor guardado como "… 26383 - MASTOR.pdf". Simulador sem mudança (só a versão).
+
 ## 5.256.1 — Desenho avulso PSH 130 E (137 X 150.6 X 7.2) 26383 com canal nas duas faces (11/12/2026)
 - Usuário: "faz para mim esse desenho no simulador e coloca o canal igual do outro lado; essa peça será usinada em dois lados" (PU, bucha 136 x 166, cód. interno 25008, programa 26383). Secção do NOVO PROJETO do Mastor (DFS01) com o canal em V R0,75 (bordas Ø147,35 / Ø140,14, 2 de profundidade) espelhado na face da esquerda; tolerâncias do Mastor (7,2 ±0,2 · secção 6,8 ±0,22 · Ø149,1 ±1,2). `Programas avulsos/PSH 130 E (137 X 150.6 X 7.2) 26383/` (item.js `des26383()` + LEIA-ME). Simulador sem mudança (só a versão).
 

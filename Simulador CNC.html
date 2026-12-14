@@ -4002,8 +4002,10 @@ const ARR_MAT = { PU: ["PU", "T7D7", "T4D4", "", true], NBR: ["NBR / borracha", 
                   LATAO: ["Latão (corte com a T6D16)", "T7D7", "T4D4", "T6D16", true] };   // 5.149.0 (usuário 04/12/2026): PSA 108 em latão, corte com a D16
 // v5.21.18 (usuário 12/11/2026): PTFE puro, PTFE+BR, POM e PEAD — a T4D4 faz no mínimo Ø14; abaixo de Ø14 o interno é a T2D14
 const T4D4_MIN = 15;   // v5.92.0 (usuário 20/11/2026): a D4 faz a partir de Ø15 (era 14)
+const PSG_D64_MIN = 22;   // 5.275.0 (usuário 14/12/2026): a T2D64 (interno Celeron) entra a partir de Ø22
 function applyArrMat(L, p){
   let [lab, e, i, c, comp] = ARR_MAT[p.matA] || ARR_MAT.PU;
+  if (p.matA === "CELERON" && p.celD4) i = "T4D4";   // 5.275.0: PSG 101 em Celeron com interno abaixo de Ø22 (a T2D64 não entra)
   if (["PTFE", "PTFEBR", "PTFEGR", "PTFEFV", "PTFECB", "PTFET46", "PTFEMOL", "PEEK", "POM", "NYLON", "UHMW"].includes(p.matA) && Number(p.dint) < T4D4_MIN) i = "T2D14";   // v5.21.18
   let out = L.map(s => {
     if (p.matA === "CELERON" && /^;T\d+D\d+ \((EXTERNO|INTERNO|BEDAME|CORTE)\)/.test(s)) return ";" + ({EXTERNO: e, INTERNO: i}[s.match(/\((\w+)\)/)[1]] || c) + " " + s.match(/\(\w+\)/)[0];
@@ -4121,7 +4123,7 @@ GEN.psa108 = {
     // bucha ainda fechada (furo 13), e só depois descia para o 1º desbaste. Agora já posiciona no Ø do 1º desbaste. Só o PSA 108
     // (os perfis que usam este build mandam soPSA108: false); sem desbaste interno, como antes.
     let rID = arrRough(p, "id", zRough, p.dint, p.fInt).slice(0, -1), xI0 = p.dint;
-    if (p.soPSA108 !== false){ const j = rID.findIndex(l => /^G0 X[\d.]+$/.test(l)); if (j >= 0){ xI0 = +rID[j].slice(4); rID.splice(j, 1); } }
+    if (p.soPSA108 !== false || p.posDesb){ const j = rID.findIndex(l => /^G0 X[\d.]+$/.test(l)); if (j >= 0){ xI0 = +rID[j].slice(4); rID.splice(j, 1); } }
     if (brk) L.push(...endE, "G90", "G0 G40 Z" + c(p.zAp), "Z" + c(p.zExt), `T2D31 ;(BROCA D${gen15(p.dint)})`, "G0 X0 Z" + c(p.zAp),
       "G1 Z" + c(zRough - 0.3 * p.dint) + " F" + gF(0.14), "G0 Z" + c(p.zAp), "Z" + c(p.zInt), "T8D8",
       "G0 X" + c(p.dext) + " Z" + c(p.zAp), "G91", "X" + c(kF));
@@ -4425,6 +4427,13 @@ GEN.psg101 = {
     const a = psgAcr(p), q = Object.assign({}, p, { tipoGen: "psa108", soPSA108: false, corteGuia: true, dint: p.dint + a, dext: p.dext + a, angE: psgAngE(p), zCont: true, z0: zT(p.z0), zExt: zT(p.zExt), zInt: zT(p.zInt) });
     if (p.chE === "" || p.chE === undefined) q.chE = psg101ChSug(p);
     if (p.chI === "" || p.chI === undefined) q.chI = psg101ChSug(p);
+    // 5.275.0 (usuário 14/12/2026, PSG 101 30x35x9,5 Celeron bucha 10x40): "a D64 entra em um diâmetro a partir de 22" e o
+    // interno posicionava no Ø da peça e descia em G0 até o 1º desbaste. Agora: Celeron com o menor Ø do interno (1º desbaste,
+    // ou o Ø da peça sem desbaste) abaixo de 22 → interno todo com a T4D4; e o interno já posiciona no Ø do 1º desbaste (como o
+    // PSA 108, 5.79.2). Só o PSG 101.
+    q.posDesb = true;
+    if (p.matA === "CELERON"){ const b = buchaOf(q), lv = b.txt === "----" ? [] : roughLevels(b.bi, q.dint, -1);
+      if ((lv.length ? lv[0] : q.dint) < PSG_D64_MIN - 1e-9) q.celD4 = true; }
     const L = GEN.psa108.build(q);
     if (!p.nome) L[0] = `%PSG101 ${fx(p.dint, 3)}/${fx(p.dext, 3)}/${fx(p.h, 3)},MX,`;
     const iB = L.findIndex(l => /^;BUCHA /.test(l));

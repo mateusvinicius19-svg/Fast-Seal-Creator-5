@@ -5,6 +5,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.275.0 — PSG 101 em Celeron: interno com a D4 abaixo de Ø22 e sem o G0 do Ø da peça até o desbaste (14/12/2026)
+- PSG 101 30x35x9,5 Celeron, bucha 10x40: a T2D64 só entra a partir de Ø22. Agora, em Celeron, se o menor Ø do interno
+  (1º passe de desbaste, ou o Ø da peça quando não tem desbaste) for menor que 22, o interno todo (desbaste e acabamento) sai
+  com a T4D4. Com bucha maior continua a T2D64.
+- O interno não posiciona mais no Ø da peça para depois descer em G0 até o 1º desbaste: já vai direto ao Ø do 1º desbaste
+  (como a PSA 108). Só o PSG 101 mudou.
+
 ## 5.274.1 — Novidades: folha de 14/12 (tarde) (14/12/2026)
 - Folha NOVIDADES para os operadores com as mudanças da 5.273.0 e 5.274.0 (PSA 108 e Ciclo várias peças SEM CHANFRO em PU
   do tarugo com a D45). Nenhum programa muda.

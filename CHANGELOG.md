@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.275.1 — VEDADOR (26 X 92 X 30) 47047: programa em 2 lados e desenho avulsos (14/12/2026)
+- POM, bucha 22x100, cód. 47036: `047047.PIT` (lado 1, corte em 30,5 com a T6D76) e `047047A.PIT` (lado 2: face, chanfro do
+  Ø92, Ø47 x 16); desenho do 3D com os Ø internos +0,05/0 e o resto ±0,1. Arquivos em `Programas avulsos/VEDADOR (26 X 92 X 30) 47047/`.
+- Simulador não mudou (só a versão do topo).
 ## 5.275.0 — PSG 101 em Celeron: interno com a D4 abaixo de Ø22 e sem o G0 do Ø da peça até o desbaste (14/12/2026)
 - PSG 101 30x35x9,5 Celeron, bucha 10x40: a T2D64 só entra a partir de Ø22. Agora, em Celeron, se o menor Ø do interno
   (1º passe de desbaste, ou o Ø da peça quando não tem desbaste) for menor que 22, o interno todo (desbaste e acabamento) sai

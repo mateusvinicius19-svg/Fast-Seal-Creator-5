@@ -5,6 +5,18 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.260.0 — Medida real também nos programas já salvos (14/12/2026)
+- Usuário: "e não tem como fazer nas que já estão salvas?".
+- `W:\...\Programas_CNC\Medidas reais.csv` (arquivo novo; o histórico não foi mexido): medida real de **871 programas** salvos
+  antes da 5.259.0, recalculada no Simulador com os dados do formulário guardados no `Historico Simulador CNC.csv` (205 geram hoje
+  o mesmo programa que foi salvo; os outros só mudaram desbaste/ferramentas). Ficaram de fora: perfis de conjunto (PSH 110,
+  PSE 138, PSE 300…), 9 com nominal diferente do histórico e 57 salvos antes de mudar a regra de aperto do perfil (PSR 211 antes
+  de 08/12, PSE 102 R antes de 02/12, PSE 102 antes de 06/12, PSH 110 antes de 23/11). Ex.: PSH 106 046885 130 × 140 × 7 →
+  128,5 × 141,5 × 7.
+- Kuru (`medidasPeca.js`): sem a coluna no histórico, procura no `Medidas reais.csv`; programa gravado sem os zeros na frente
+  ("11842 30X40") agora também é achado.
+- Programas antigos do Fast Seal (fora do histórico) continuam só com a medida do desenho. Programas gerados: nenhum perfil muda.
+
 ## 5.259.0 — Medida real da peça (aperto/folga) no histórico e no WhatsApp (14/12/2026)
 - Usuário: "a medida do desenho de uma gaxeta... ela vai ter uma medida real diferente, por exemplo a PSH 106" e "as medidas de
   peça já vai ter na OP": o PCP precisa da medida da peça que sai da máquina.

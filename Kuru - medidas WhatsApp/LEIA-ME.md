@@ -36,6 +36,9 @@ Mensagens que o módulo entende (com ou sem acento e em maiúsculas ou minúscul
    peças por ciclo e PDF. Desde a v5.259.0 também traz a coluna **Medidas reais**, com a medida da peça usinada já com aperto
    ou folga. Na gaxeta PSH 106 100 × 120 × 12, por exemplo, a peça sai com 98,5 × 121,5 × 12. A resposta mostra a nominal
    (a da OP) e a real, dizendo quanto ficou maior ou menor.
+   Para os programas salvos **antes** da v5.259.0, a medida real está em `Programas_CNC\Medidas reais.csv`
+   (`Programa;Medidas reais;Fonte`). São 871 programas, recalculados pelo Simulador em 14/12/2026 com os dados do formulário
+   guardados no histórico. Ficaram de fora os perfis de conjunto e os programas salvos antes de a regra de aperto do perfil mudar.
 2. Cabeçalho do `.PIT` (`%PERFIL d/D/h`, `;MEDIDAS:`, `;MATERIAL:`, `;BUCHA AxB`, `TUBE a/b`) e nome do arquivo
    (`046198 164X205.PIT` = bucha 164 × 205). Isso cobre os programas antigos do Fast Seal.
 3. O que o ARGUS devolver da OP: descrição do item e caminho do Anexo 1 com `(d X D X h)`.

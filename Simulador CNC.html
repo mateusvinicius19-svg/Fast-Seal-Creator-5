@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.268.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.269.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -5337,7 +5337,8 @@ const PROF_GROUPS = [
   ["Raspadores", ["psr101", "psr102", "psr118", "psr211", "psr212"]],
   ["Estáticos", ["pso", "dual"]],   // DUAL SEAL na aba Estáticos (usuário 18/11/2026)
   ["Guias", ["psg101", "psg103", "psg104"]],
-  ["Arruelas", ["psa108", "psa108f", "psa108a", "psa108c", "psa109", "psa110", "psa111", "iso", "ciclo", "semch", "tarugo"]]];
+  ["Arruelas", ["psa108", "psa108f", "psa108c", "psa109", "psa110", "psa111", "iso", "ciclo", "semch", "tarugo"]],
+  ["Moldagem", ["psa108a"]]];   // 5.269.0 (usuário 14/12/2026: "a parte da flange coloca em uma aba separada; vamos chamar de MOLDAGEM")
 // 5.134.0 (usuário 03/12/2026: "os perfis que acrescentamos hoje colocar como teste"): selo EM TESTE nos cartões e aviso ao gerar.
 // Quando o perfil for aprovado na máquina, é só tirar daqui.
 const PROF_TESTE = new Set(["pse138", "psh138", "pse300", "pse104r", "psr118", "pse102", "pse104", "pse142"]);
@@ -5355,7 +5356,8 @@ function catLabel(f){ if (CAT_NOME[f]) return CAT_NOME[f]; const m = /^(ps[a-z])
 function catKey(f){ const m = /^(ps[a-z])-(\d+)([a-z]*)/.exec(f); const k = m ? (m[1] + m[2] + m[3]).toUpperCase() : f.toUpperCase(); return CAT_ALIAS[k] || k; }
 function catBuilt(){ const b = new Set(); PROF_GROUPS.forEach(([, l]) => l.forEach(t => { if (!(GEN[t] || t === "dp" || t === "pse142")) return; const m = /^(PS[A-Z]) (\d+)( ?R\b)?/.exec(profCode(t)); if (m) b.add(m[1] + m[2] + (m[3] ? "R" : "")); })); return b; }
 // famílias da janela: as do Simulador + "Rotativos (PSO)" (só catálogo)
-function catGroups(){ return [...PROF_GROUPS, ...(PROF_GROUPS.some(([g]) => g === "Rotativos (PSO)") ? [] : [["Rotativos (PSO)", []]])]; }
+function catGroups(){ const g = PROF_GROUPS.filter(([n]) => n !== "Moldagem"), mold = PROF_GROUPS.filter(([n]) => n === "Moldagem");   // 5.269.0: Moldagem por último
+  return [...g, ...(PROF_GROUPS.some(([n]) => n === "Rotativos (PSO)") ? [] : [["Rotativos (PSO)", []]]), ...mold]; }
 // 5.133.0 (usuário 03/12/2026: "coloca uma opção para poder ocultar os perfis que ainda não fazemos"): caixa na tela inicial e na janela
 // "Escolha o perfil"; guardada neste computador (localStorage ps_catOculto)
 function catOculto(){ try { return localStorage.getItem("ps_catOculto") === "1"; } catch(e){ return false; } }

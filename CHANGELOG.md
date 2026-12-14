@@ -5,6 +5,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.269.0 — FLANGE na aba MOLDAGEM (14/12/2026)
+- Usuário: "a parte da flange coloca em uma aba separada do Simulador; vamos chamar de MOLDAGEM".
+- Janela "Escolha o perfil" e tela inicial: grupo novo **MOLDAGEM** (o último) com o FLANGE; o FLANGE sai das Arruelas.
+  O FLANGE continua igual (formulário, ▶ Como é a moldagem, desenho, Salvar só o desenho).
+- Nenhum programa muda.
+
 ## 5.268.0 — Zerar ferramenta: só a que trocou, Z pelo G54, face feita pelo programa (14/12/2026)
 - Usuário: "o Z das nossas ferramentas são pelo G54" / "quero apenas a ferramenta que será zerada: já deixamos a maioria zerada e
   precisamos zerar uma ou outra" / "o ideal seria chamar o programa, facear com o programa e depois zerar o que precisa".

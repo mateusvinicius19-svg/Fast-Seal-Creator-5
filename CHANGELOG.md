@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.274.1 — Novidades: folha de 14/12 (tarde) (14/12/2026)
+- Folha NOVIDADES para os operadores com as mudanças da 5.273.0 e 5.274.0 (PSA 108 e Ciclo várias peças SEM CHANFRO em PU
+  do tarugo com a D45). Nenhum programa muda.
+
 ## 5.274.0 — Ciclo várias peças SEM CHANFRO em PU do tarugo entra com a D45 (14/12/2026)
 - "A de várias peças ainda chama a D14": o Ciclo arruelas várias peças SEM CHANFRO em PU de tarugo agora faz o interno como a
   PSA 108 (5.273.0) e a PSH 106: 1º passe a Ø13, depois +8 no Ø → T1D45 em vez da T4D14. Tubo e outros materiais não mudam.

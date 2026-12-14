@@ -5,6 +5,16 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.264.0 — FLANGE: passo a passo animado da moldagem (14/12/2026)
+- Usuário: "exemplo utilizando a flange … o eixo, a camisa e a flange; no setor de moldagem: eixo, camisa, 1 flange embaixo,
+  derramam o material em cima da flange e depois colocam outra flange em cima para receber pressão e compactar a bucha".
+- No formulário do FLANGE, ao lado da imagem de referência: botão **▶ Como é a moldagem** — janela com a animação em 6 passos:
+  1) eixo no centro e camisa em volta · 2) flange de baixo desce até o fundo · 3) material derramado em cima da flange ·
+  4) outra flange em cima · 5) o PRENSADOR (nome dado pelo usuário) empurra a flange de cima e compacta o material ·
+  6) bucha compactada, tira o prensador.
+  Botões Anterior / Reproduzir tudo / Próximo (setas do teclado; Esc fecha). Rótulos com o Ø do eixo e da camisa digitados.
+- Só ilustração (sem escala). Nenhum programa, desenho ou outro perfil muda.
+
 ## 5.263.0 — Salvar: tela diz o passo e o tempo; 1º PDF mais rápido (14/12/2026)
 - Usuário: "ainda acho que está demorando" (depois da 5.262.0).
 - Medido neste PC com a 5.262.0: até a pergunta do número ~0,5 s; gravação inteira ~2,5 s — PDF do desenho 1,3 s no 1º

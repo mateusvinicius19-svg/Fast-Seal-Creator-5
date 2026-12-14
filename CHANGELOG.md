@@ -5,6 +5,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.269.0 — FLANGE na aba MOLDAGEM (14/12/2026)
+- Usuário: "a parte da flange coloca em uma aba separada do Simulador; vamos chamar de MOLDAGEM".
+- Janela "Escolha o perfil" e tela inicial: grupo novo **MOLDAGEM** (o último) com o FLANGE; o FLANGE sai das Arruelas.
+  O FLANGE continua igual (formulário, ▶ Como é a moldagem, desenho, Salvar só o desenho).
+- Nenhum programa muda.
+
 ## 5.267.0 — Tela inicial: ▶ Zerar ferramentas, passo a passo animado (14/12/2026)
 - Usuário: "queria criar uma animação para exemplificar como zerar ferramentas no cnc" / "zeramos como referência a T7D7".
 - Cartão novo **Zerar ferramentas** na tela inicial: vista de cima do torno (placa, bucha em corte, ferramenta) ao lado de uma

@@ -33,7 +33,16 @@ async function teste() {
     '020000.PIT': '%PSE 105BP 30X45X11.5,MX---,\r\n;PS05BP-1-PS_30.000/45.000/11.000\r\n;PERFIL: PS05BP-1-PS\r\n;MEDIDAS: 30.000/45.000/11.000\r\n;MATERIAL: USER DEFINED PU 22.000/49.000 - TUBE 22.000/49.000\r\nG90\r\n',
     '035000.PIT': '%PSH117-P 340.000/370,MX---,\r\n;MATERIAL: USER DEFINED PU 320.000/386.000 - TUBE 320.000/386.000\r\nG90\r\n',
     '046500.PIT': '%PSG101 70.000/76.000/10.000,MX,\r\n;MATERIAL: Celeron\r\n;BUCHA ----\r\nG90\r\n',
-    '046198 164X205.PIT': '%,MX---,\r\nG90\r\n'
+    '046198 164X205.PIT': '%,MX---,\r\nG90\r\n',
+    // 5.261.0: programa antigo do Fast Seal (G41/G42 = contorno da peca): faceamento e externo com a MESMA T2D2, frontal com arco,
+    // desbaste, labio externo a X61 (aperto), interno a X53, faca no fim
+    '005900.PIT': ['%PSE 101 54X60X4.5,MX---,', ';T7D7 (EXTERNO) CUTA 93', 'G95', 'T2D2; (FACEAR) PECA 1', 'G0 X80 Z3', 'G1 Z-0.1 F.15', 'X40', 'G0 Z3',
+      'T3D3; (FRONTAL) PECA 1', 'G0 X57 Z3', 'G1 Z-1.7', 'G0 Z3', 'X59.218', 'G1 Z0', 'G41 X58.219 Z-1.373', 'G3 X55.781 Z-1.373 R0.648', 'G0 Z3',
+      'T2D2; (EXTERNo)PECA 1', 'G0 X63.5 Z3', 'G1 Z-5.9', 'X65', 'G0 Z3', 'X59.2', 'G1 Z0', 'G42 X61 Z-0.9', 'X59.5 Z-2.1', 'Z-4.3', 'X57.5 Z-5.3', 'Z-5.9', 'X64', 'G0 G40 Z3',
+      'T2D12; (INTERNo) PECA 1', 'G0 X50 Z3', 'G1 Z-5.9', 'X48', 'G0 Z3', 'X55', 'G1 Z0', 'G41 X53 Z-0.9', 'X54.5 Z-2.1', 'Z-5.9', 'X50', 'G0 G40 Z3',
+      'T5D5; (FACA)', 'G0 X70 Z-4.5', 'G1 X40', 'M30'].join('\r\n') + '\r\n',
+    // guia antiga: sem aperto (a peca pronta fica na nominal)
+    '001700.PIT': '%PSG 101 40X45X5.6 ,MX---,\r\nG95\r\nT7D7\r\nG0 X46 Z3\r\nG1 Z-6\r\n'
   };
   for (const [n, t] of Object.entries(pits)) fs.writeFileSync(path.join(prog, n), latin1(t));
   const pdf = path.join(raiz, 'DESENHOS', 'PSG 101', 'PSG 101 (120 X 125 X 14.9) 47003');
@@ -76,6 +85,10 @@ async function teste() {
   ok(/Altura: \*12 mm\*  \(igual\)/.test(r.texto), '2j altura igual');
   r = await m.responder('medidas programa 46885');
   ok(/\*128,5 mm\*  \(1,5 menor\)/.test(r.texto) && /\*141,5 mm\*  \(1,5 maior\)/.test(r.texto), '2k programa antigo: real pelo Medidas reais.csv ' + r.texto);
+  r = await m.responder('medidas programa 5900');
+  ok(/Medida nominal \(a da OP\): 54 × 60 × 4,5 mm/.test(r.texto) && /\*53 mm\*  \(1 menor\)/.test(r.texto) && /\*61 mm\*  \(1 maior\)/.test(r.texto) && /programa antigo/.test(r.texto), '2m programa antigo: real pelos movimentos ' + r.texto);
+  r = await m.responder('medidas programa 1700');
+  ok(/\*40 mm\*/.test(r.texto) && /sem aperto nem folga/.test(r.texto), '2n guia antiga: sem aperto ' + r.texto);
   r = await m.responder('medidas programa 11842');
   ok(/programa 011842/.test(r.texto) && /\*33,71 mm\*/.test(r.texto) && /sem aperto nem folga/.test(r.texto), '2l nome sem zeros na frente ' + r.texto);
 

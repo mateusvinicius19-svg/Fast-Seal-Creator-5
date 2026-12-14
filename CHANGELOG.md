@@ -5,6 +5,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.267.0 — Tela inicial: ▶ Zerar ferramentas, passo a passo animado (14/12/2026)
+- Usuário: "queria criar uma animação para exemplificar como zerar ferramentas no cnc" / "zeramos como referência a T7D7".
+- Cartão novo **Zerar ferramentas** na tela inicial: vista de cima do torno (placa, bucha em corte, ferramenta) ao lado de uma
+  tela do CNC com X/Z, o que é digitado e a tabela de corretores. 12 passos: a T7D7 faceia (Z0 no D7), passa leve no Ø, mede e
+  grava X no D7; a T3D3 só encosta no Ø e na face da referência; a T4D4 passa no furo, mede e encosta na face; confere no MDI.
+- Só ilustração (medidas e números de máquina de exemplo). Nenhum programa, desenho ou perfil muda.
+
 ## 5.266.0 — FLANGE: na 2ª prensagem a bucha desce até o fim (14/12/2026)
 - Usuário: "a bucha desce até o fim na segunda prensagem".
 - ▶ Como é a moldagem, passo 8: o prensador empurra a flange de cima do molde virado e o conjunto (flange, bucha, flange) desce

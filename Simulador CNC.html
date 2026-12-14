@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.273.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.274.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -3775,7 +3775,10 @@ function arrRough(p, mode, zEnd, xBack, feed, dzAcima){
   // 5.273.0 (usuário 14/12/2026, PSA 108 21x30x1 PU do tarugo Ø35 saía com a D14: "quero igual à PSH 106, entra com a D45"):
   // PSA 108 em PU de TARUGO = mesmos passes do interno da PSH 106 / gaxetas (lipIdLevels: 1º a Ø13, depois +8 no Ø até 2 do
   // acabamento) → menor Ø 13 → a regra do menor Ø (intToolByMin) dá a T1D45. Só o PSA 108 (não o SEM PERDA nem os outros).
-  const tar108 = mode !== "od" && !(b.bi > 0) && p.tipoGen === "psa108" && !p.semPerda108 && p.soPSA108 !== false && (p.matA || "PU") === "PU";
+  // 5.274.0 (usuário 14/12/2026: "a de várias peças ainda chama a D14"): o Ciclo arruelas várias peças SEM CHANFRO (o de várias
+  // peças em PU) também, no PU de tarugo.
+  const tar108 = mode !== "od" && !(b.bi > 0) && (p.matA || "PU") === "PU"
+    && ((p.tipoGen === "psa108" && !p.semPerda108 && p.soPSA108 !== false) || p.tipoGen === "semch");
   const lv = mode === "od" ? roughLevels(b.bo, p.dext, 1) : (arrTeflon(p) && !(b.bi > 0)) ? tarugoTeflonLevels(p.dint) : tar108 ? lipIdLevels(0, p.dint) : roughLevels(b.bi, p.dint, -1);
   if (!lv.length) return [];
   // v5.8.0 (usuário 10/11/2026, PSA 108): com p.zSeg o desbaste em Z é dividido em etapas de até zSeg mm, sempre pelo menos 2

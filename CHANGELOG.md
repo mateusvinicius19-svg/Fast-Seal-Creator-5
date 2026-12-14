@@ -5,6 +5,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.269.0 — Zerar ferramenta: bucha igual em cima e embaixo (14/12/2026)
+- Usuário: "o material da placa está errado, está diferente o interno e externo".
+- Na animação a metade de baixo da bucha era cheia (vista de fora) e a de cima em corte: agora as duas metades em corte, com o
+  mesmo material e o furo dos dois lados.
+- Só ilustração. Nenhum programa, desenho ou perfil muda.
+
 ## 5.268.0 — Zerar ferramenta: só a que trocou, Z pelo G54, face feita pelo programa (14/12/2026)
 - Usuário: "o Z das nossas ferramentas são pelo G54" / "quero apenas a ferramenta que será zerada: já deixamos a maioria zerada e
   precisamos zerar uma ou outra" / "o ideal seria chamar o programa, facear com o programa e depois zerar o que precisa".

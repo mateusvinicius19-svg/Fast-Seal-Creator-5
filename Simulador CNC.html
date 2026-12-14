@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.268.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.269.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -5644,12 +5644,8 @@ function zerarFerrAbrir(inline){
   const feitos = () => { const o = new Set; S.forEach((s, i) => { if (s.type && s.type.k && (i < cur || (i === cur && t >= s.type.b))) o.add(s.type.k); }); return o; };
   const bucha = p => { const Tt = p.turn ? 26.2 : 27, rb = p.bore ? 15.06 : 14;
     const up = [[-75, 27], [-p.turn, 27], [-p.turn, Tt], [0, Tt], [0, p.cap / 2], [0.5, p.cap / 2], [0.5, 14], [0, 14], [0, rb], [-p.bore, rb], [-p.bore, 14], [-75, 14]].map(([z, r]) => [X(z), AX - r * K]);
-    const lo = [[-75, 0], [-75, 27], [-p.turn, 27], [-p.turn, Tt], [0, Tt], [0, 0]].map(([z, r]) => [X(z), AX + r * K]);
-    let h = `<polygon points="${P(lo)}" fill="#c8922f" stroke="#7a5617" stroke-width="1.5"/>`;
-    if (p.cap > 28.01) h += `<rect x="${X(0)}" y="${AX + 14 * K}" width="${K / 2}" height="${(p.cap / 2 - 14) * K}" fill="#c8922f" stroke="#7a5617"/>`;
-    h += `<line x1="${X(-75)}" x2="${X(0)}" y1="${AX + 14 * K}" y2="${AX + 14 * K}" stroke="#6b4a12" stroke-dasharray="6 4"/>`;
-    if (p.bore) h += `<line x1="${X(-p.bore)}" x2="${X(0)}" y1="${AX + rb * K}" y2="${AX + rb * K}" stroke="#6b4a12" stroke-dasharray="6 4"/>`;
-    return h + `<polygon points="${P(up)}" fill="url(#zfHt)" stroke="#7a5617" stroke-width="1.5"/>`; };
+    const lo = up.map(([x, y]) => [x, 2 * AX - y]);   // 5.269.0 (usuário: "material diferente o interno e externo"): as duas metades iguais, em corte
+    return `<polygon points="${P(up)}" fill="url(#zfHt)" stroke="#7a5617" stroke-width="1.5"/><polygon points="${P(lo)}" fill="url(#zfHt)" stroke="#7a5617" stroke-width="1.5"/>`; };
   const ferr = (w, x, y) => { const nome = w === "R" ? "Facear" : `T${T} D${D}`, ins = "#e6c36a", cor = w === "R" ? "#8e979e" : "#7fa7c9";
     const m = w === "Z" && INT
       ? `<rect x="${x + 10}" y="${y + 5}" width="${800 - x}" height="18" fill="${cor}" stroke="#4d555b"/><polygon points="${P([[x, y], [x + 4, y + 10], [x + 20, y + 12], [x + 15, y + 1]])}" fill="${ins}" stroke="#6b5520"/>`

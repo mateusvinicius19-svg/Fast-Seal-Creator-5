@@ -5,6 +5,16 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.263.0 — Salvar: tela diz o passo e o tempo; 1º PDF mais rápido (14/12/2026)
+- Usuário: "ainda acho que está demorando" (depois da 5.262.0).
+- Medido neste PC com a 5.262.0: até a pergunta do número ~0,5 s; gravação inteira ~2,5 s — PDF do desenho 1,3 s no 1º
+  salvamento depois de abrir (0,5 s nos seguintes), ARGUS ~0,6 s, histórico ~0,2 s, gravações no W: < 0,1 s.
+- A tela ficava em **"Procurando o próximo número livre…" durante a gravação inteira** (PDF, ARGUS, histórico), parecendo que a
+  busca é que demorava. Agora mostra "Gravando o programa…", "Gravando o desenho (PDF) e o ARGUS…", "Gravando o histórico…" e,
+  no fim, "· gravado em X s" (do 1º arquivo até o fim; não conta o tempo das perguntas).
+- `pdfPreparar`: 5 s depois de abrir o Simulador (com ele parado) baixa o jsPDF e o svg2pdf e converte um desenho minúsculo —
+  o 1º PDF cai de ~1,3 s para ~0,55 s. Sem internet: o Salvar tenta de novo, como antes.
+- `loadScript`: uma promessa por endereço (quem pede durante o download espera terminar; falha tira a tag e tenta de novo).
 ## 5.262.0 — Salvar sem esperar o W: listar o Programas_CNC (14/12/2026)
 - Usuário: "o simulador a hora de buscar o programa para salvar está demorando demais".
 - Causa (medida no W:): o Programas_CNC tem ~51,6 mil arquivos. Depois de ~1 min sem uso, listar "046*" (o "Procurando o

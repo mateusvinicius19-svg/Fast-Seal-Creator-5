@@ -5,6 +5,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.266.0 — FLANGE: na 2ª prensagem a bucha desce até o fim (14/12/2026)
+- Usuário: "a bucha desce até o fim na segunda prensagem".
+- ▶ Como é a moldagem, passo 8: o prensador empurra a flange de cima do molde virado e o conjunto (flange, bucha, flange) desce
+  até o fim do molde, encostando na mesa, compactando a bucha pelo outro lado.
+- Só ilustração. Nenhum programa, desenho ou outro perfil muda.
+
 ## 5.265.0 — FLANGE: moldagem prensa dos dois lados (14/12/2026)
 - Usuário: "precisa pressionar os dois lados; depois de pressionar 1 vira o conjunto de moldes e pressiona ao contrário".
 - ▶ Como é a moldagem agora tem 9 passos: depois da 1ª pressão tira o prensador, **vira o conjunto** (eixo, camisa, flanges e

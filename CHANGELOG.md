@@ -5,6 +5,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.257.5 — Novidades: folha de 12/12 (tarde) (14/12/2026)
+- Folha de novidades para os operadores com as mudanças de 5.251.0 a 5.257.4 (9 itens) e PDF em Novidades para operadores. Nenhum programa muda.
+
 ## 5.257.4 — PSH E 46996: cota da secção do canal no desenho (11/12/2026)
 - Usuário: "acrescenta a cota da secção do canal também". `des46996()` põe a largura do canal 3,2 ±0,1 (Ø26,1 a Ø32,5) em pé dentro do canal, na secção ampliada; a profundidade 3,3 ±0,1 desceu para a parte de baixo do canal. PDF regravado no W: e no ARGUS (item 46980). Simulador sem mudança (só a versão).
 

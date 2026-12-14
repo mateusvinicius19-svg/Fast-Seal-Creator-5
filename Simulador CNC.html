@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.271.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.272.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -5729,9 +5729,10 @@ function homeShow(){
       ${card("docs", "&#x1F4C4;", "Documentos", "POPs e manuais do Simulador")}
       ${card("rpm", "&#x2699;&#xFE0F;", "Tabela de RPM", "Rotação S pelo maior Ø (e Celeron)")}
       ${card("zerar", "&#x1F3AF;", "Zerar ferramenta", "Passo a passo animado para zerar a ferramenta que trocou (G54 e as outras já zeradas)")}
+      ${card("mold", "&#x1F3ED;", "Moldagem", "FLANGE pelas medidas do molde (eixo e camisa) e passo a passo da moldagem")}
     </div>
     <div class="hsec" style="display:flex;align-items:center;justify-content:space-between;gap:10px"><span>Perfis</span>${catOcultoBox("catHideH")}</div>` +
-    catGroups().map(([gname, list]) => `<div class="hfam">${esc(gname)}</div><div class="hprofs">` +
+    catGroups().filter(([gname]) => gname !== "Moldagem").map(([gname, list]) => `<div class="hfam">${esc(gname)}</div><div class="hprofs">` +
       list.filter(t => GEN[t] || t === "dp" || t === "pse142").map(t => `<button type="button" class="hprof" data-prof="${t}" title="${esc(profOptText(t))}">${profThumb(t)}<span>${esc((s => s.length > 16 ? s.replace(/\s*\(.*$/, "") : s)(profCode(t)))}</span>${profTesteTag(t)}</button>`).join("") + catCardsHome(gname) + `</div>`).join("") +
     `</div>`;
   h.style.display = ""; homeClock();
@@ -5760,7 +5761,7 @@ function homeShow(){
     if (k === "novo") openProfPicker(); else if (k === "ver") $("btnVer").click(); else if (k === "alt") $("btnAlt").click();
     else if (k === "past") pastOpen(); else if (k === "abrir") $("file").click(); else if (k === "colar") $("btnPaste").click();
     else if (k === "des3d") $("file3D").click();   // 5.183.0 (usuário: "precisa ser na tela inicial, não dentro de um perfil")
-    else if (k === "progdes") $("btnProgDes").click(); else if (k === "hist") $("btnHist").click(); else if (k === "ferr" && $("btnFerr")) $("btnFerr").click(); else if (k === "docs") docsOpen(); else if (k === "rpm") rpmOpen(); else if (k === "zerar") zerarFerrAbrir();
+    else if (k === "progdes") $("btnProgDes").click(); else if (k === "hist") $("btnHist").click(); else if (k === "ferr" && $("btnFerr")) $("btnFerr").click(); else if (k === "docs") docsOpen(); else if (k === "rpm") rpmOpen(); else if (k === "mold") chooseProf("psa108a"); else if (k === "zerar") zerarFerrAbrir();
   });
 }
 $("btnHome").onclick = () => { const h = $("home"); h && h.style.display !== "none" ? homeHide() : homeShow(); };

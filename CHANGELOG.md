@@ -5,6 +5,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.272.0 — Tela inicial: cartão Moldagem (14/12/2026)
+- Usuário: "coloca a moldagem nessa parte" (nos atalhos da tela inicial).
+- Cartão novo **🏭 Moldagem** junto de Pastilhas, Documentos, Zerar ferramenta…: abre o FLANGE (medidas do molde, ▶ Como é a
+  moldagem, desenho). Na tela inicial o grupo Moldagem sai da lista de Perfis (fica no cartão); na janela "Escolha o perfil" continua.
+- Nenhum programa muda.
+
 ## 5.271.0 — Zerar ferramenta: conferir acabamento e rebarba além da medida (14/12/2026)
 - Usuário: "coloque verificação para conferir acabamento, rebarba além da medida".
 - Passo da medição vira "meça e confira": lista Conferir (medida, acabamento liso, sem rebarba) aparecendo na animação; se não

@@ -5,6 +5,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.271.0 — Zerar ferramenta: conferir acabamento e rebarba além da medida (14/12/2026)
+- Usuário: "coloque verificação para conferir acabamento, rebarba além da medida".
+- Passo da medição vira "meça e confira": lista Conferir (medida, acabamento liso, sem rebarba) aparecendo na animação; se não
+  ficou bom, trocar a pastilha antes de zerar.
+- Passo novo no fim: primeira peça — medidas do desenho, acabamento (sem risco/vibração) e rebarba nos cantos, chanfros e corte.
+- Só ilustração. Nenhum programa, desenho ou perfil muda.
+
 ## 5.270.0 — Zerar ferramenta: bucha igual em cima e embaixo (14/12/2026)
 - Usuário: "o material da placa está errado, está diferente o interno e externo".
 - Na animação a metade de baixo da bucha era cheia (vista de fora) e a de cima em corte: agora as duas metades em corte, com o

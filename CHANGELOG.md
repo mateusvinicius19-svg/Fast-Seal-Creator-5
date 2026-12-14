@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.273.0 — PSA 108 em PU do tarugo entra com a D45, como a PSH 106 (14/12/2026)
+- PSA 108 em PU saindo de tarugo (bucha Ø0, ex. 21x30x1 do tarugo Ø35) desbastava o interno a partir de Ø6,3 e saía com a
+  T4D14. Agora usa os mesmos passes do interno da PSH 106: 1º passe a Ø13, depois +8 no Ø até 2 do acabamento → T1D45.
+- Só o PSA 108 em PU de tarugo; PSA 108 de tubo, SEM PERDA, outros materiais e os outros perfis não mudam.
+
 ## 5.272.1 — Novidades: folha de 14/12 (manhã) (14/12/2026)
 - Folha NOVIDADES para os operadores com as mudanças da 5.258.0 à 5.272.0 (Salvar mais rápido, Zerar ferramentas, Moldagem,
   medidas pelo WhatsApp). Nenhum programa muda.

@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.261.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.262.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -5986,9 +5986,10 @@ async function nextFreeProg(dir){
   // v5.85.0: pelo servidor, primeiro só os milhares de n+1 e n+1000 ("046*" e "047*"): cobre os próximos 1000 números sem listar os ~50 mil
   if (SRV) try { const used = new Set(), mil = k => String(k).padStart(6, "0").slice(0, 3);
     for (const pat of new Set([mil(n + 1), mil(n + 1000)])) for await (const [nm] of dir.entries(pat + "*")){ const m = /^(\d{6})/.exec(nm); if (m) used.add(m[1]); }
-    for (let i = 1; i <= 1000; i++){ const nm = String(n + i).padStart(6, "0"); if (!used.has(nm)) return nm; } } catch(e){ if (e && e.srvFalha) throw e; }
+    for (let i = 1; i <= 1000; i++){ const nm = String(n + i).padStart(6, "0"); if (!used.has(nm) && !(await fileExists(dir, nm + ".PIT"))) return nm; } } catch(e){ if (e && e.srvFalha) throw e; }
+  // 5.262.0: a lista vem da memória do servidor (renovada a cada 30 s) — o número escolhido é conferido direto no W: (outro PC pode ter acabado de gravar)
   if (SRV) try { const used = new Set(); for await (const [nm] of dir.entries()){ const m = /^(\d{6})/.exec(nm); if (m) used.add(m[1]); }
-    for (let i = 0; i < 5000; i++){ n++; const nm = String(n).padStart(6, "0"); if (!used.has(nm)) return nm; } } catch(e){ if (e && e.srvFalha) throw e; }
+    for (let i = 0; i < 5000; i++){ n++; const nm = String(n).padStart(6, "0"); if (!used.has(nm) && !(await fileExists(dir, nm + ".PIT"))) return nm; } } catch(e){ if (e && e.srvFalha) throw e; }
   for (let i = 0; i < 500; i++){ n++; const nm = String(n).padStart(6, "0"); if (!(await fileExists(dir, nm + ".PIT"))) return nm; }
   return "";
 }

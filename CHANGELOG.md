@@ -5,6 +5,18 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.262.0 — Salvar sem esperar o W: listar o Programas_CNC (14/12/2026)
+- Usuário: "o simulador a hora de buscar o programa para salvar está demorando demais".
+- Causa (medida no W:): o Programas_CNC tem ~51,6 mil arquivos. Depois de ~1 min sem uso, listar "046*" (o "Procurando o
+  próximo número livre…", e também a busca do programa no ✏️ Alterar / 📐 Desenho do programa / pedido ARGUS) levava
+  **5 a 9 s**; com a pasta "quente", 0,02 s.
+- `Servidor Simulador.ps1`: um atendente lê o Programas_CNC e o MCS 500 inteiros a cada 30 s (isso também mantém a pasta
+  quente no W:) e guarda os nomes em ordem na memória. O `list` com filtro "prefixo*" responde da memória (0,002–0,1 s);
+  o que este servidor grava entra na hora; lista com mais de 2 min ou outro filtro → lê o W: como antes. Resposta da memória
+  traz o cabeçalho `X-Lista: memoria`. A lista da memória é a exata: o filtro do Windows trazia a mais nomes que batiam só
+  pelo nome curto 8.3 (ex.: "046708 44X70.PIT" no "047*").
+- `Simulador CNC.html` (`nextFreeProg`): o número sugerido é conferido direto no W: (`stat` do NNNNNN.PIT, ~2 ms) antes de
+  usar — outro PC pode ter gravado nos últimos 30 s.
 ## 5.261.0 — Medida real dos programas antigos (Fast Seal / MCS) pelo próprio programa (14/12/2026)
 - Usuário: "e para os programas que não foram feitos pelo Kuru, os mais antigos, gostaria de incluir eles também".
 - `medidasPeca.js`: programa fora do histórico e do `Medidas reais.csv` → a medida real sai dos **movimentos do `.PIT`**

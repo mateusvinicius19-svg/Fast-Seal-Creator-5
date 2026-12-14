@@ -160,6 +160,8 @@ function Atender($ctx) {
         # Monta o JSON sem chamar funcao por item (era o que deixava lento).
         $pat = Arg $ctx 'f'; if (-not $pat) { $pat = '*' }
         if ($pat.IndexOfAny([char[]]'\/:') -ge 0 -or $pat.Contains('..')) { SendText $ctx 400 'filtro invalido'; break }
+        # 5.262.0: Programas_CNC / MCS 500 saem da lista guardada na memoria (Indexar) -- "a frio" o W: levava ~9 s
+        $mem = IdxLista $f $pat; if ($null -ne $mem) { $ctx.Response.Headers['X-Lista'] = 'memoria'; SendText $ctx 200 $mem 'application/json'; break }
         $sb = New-Object Text.StringBuilder; [void]$sb.Append('['); $first = $true
         foreach ($e in (New-Object IO.DirectoryInfo $f).EnumerateFileSystemInfos($pat)) {
           if ($first) { $first = $false } else { [void]$sb.Append(',') }
@@ -177,7 +179,9 @@ function Atender($ctx) {
         if ($q.HttpMethod -ne 'PUT') { SendText $ctx 405 'use PUT'; break }
         $ms = New-Object IO.MemoryStream; $q.InputStream.CopyTo($ms)
         [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($f)) | Out-Null
-        [IO.File]::WriteAllBytes($f, $ms.ToArray()); SendText $ctx 200 'ok'
+        [IO.File]::WriteAllBytes($f, $ms.ToArray())
+        $N = $S['novo|' + [IO.Path]::GetDirectoryName($f).ToLowerInvariant()]; if ($N) { $N[[IO.Path]::GetFileName($f)] = [DateTime]::UtcNow.Ticks }   # 5.262.0: ja aparece na lista guardada
+        SendText $ctx 200 'ok'
       }
       'mkdir' {
         if ($q.HttpMethod -ne 'POST') { SendText $ctx 405 'use POST'; break }
@@ -197,6 +201,50 @@ function Atender($ctx) {
   } catch { try { SendText $ctx 500 "$_" } catch {} }
 }
 
+# 5.262.0 (usuario 14/12/2026: "a hora de buscar o programa para salvar esta demorando demais"): o Programas_CNC tem ~51 mil
+# arquivos e, depois de um tempo parado, o W: levava ~9 s para listar ("Procurando o proximo numero livre..."); quente, 0,02 s.
+# Um atendente le a pasta inteira a cada 30 s (isso tambem a mantem quente no W:) e guarda os nomes em ordem; o 'list' com
+# filtro "046*" responde da memoria por busca binaria. O que este servidor grava entra na hora ('novo|'); o que outro PC gravou
+# aparece em ate 30 s (o Simulador confere o numero sugerido direto no W: antes de usar). Lista com mais de 2 min (W: fora,
+# leitura presa) ou filtro que nao e "prefixo*" -> le o W: como antes.
+$IDX = @((Join-Path $ROOT 'Programas_CNC'), (Join-Path $ROOT 'Programas_CNC\MCS 500'))
+function Indexar {
+  $ErrorActionPreference = 'Stop'
+  try {
+    foreach ($d in $IDX) {
+      $key = $d.ToLowerInvariant()
+      try {
+        $t0 = [DateTime]::UtcNow
+        $n = New-Object Collections.Generic.List[string]; $k = New-Object Collections.Generic.List[string]
+        foreach ($e in (New-Object IO.DirectoryInfo $d).EnumerateFileSystemInfos('*')) { $n.Add($e.Name); if ($e -is [IO.DirectoryInfo]) { $k.Add('d') } else { $k.Add('f') } }
+        $na = $n.ToArray(); $ka = $k.ToArray(); [Array]::Sort($na, $ka, [StringComparer]::OrdinalIgnoreCase)
+        $S['idx|' + $key] = @{ t = $t0; nomes = $na; kinds = $ka }
+        $N = $S['novo|' + $key]; foreach ($x in @($N.Keys)) { if ($N[$x] -lt $t0.Ticks) { $N.Remove($x) } }   # ja estao na lista nova
+      } catch { $S.Remove('idx|' + $key) }
+    }
+  } finally { $S['idxFim'] = [DateTime]::UtcNow; $S['idxRodando'] = $false }
+}
+function IdxLista([string]$f, [string]$pat) {   # JSON do 'list' pela memoria; $null = ler o W:
+  $key = $f.ToLowerInvariant(); $x = $S['idx|' + $key]
+  if (-not $x -or ([DateTime]::UtcNow - $x.t).TotalSeconds -gt 120) { return $null }
+  if (-not $pat.EndsWith('*') -or $pat.IndexOfAny([char[]]'*?', 0, $pat.Length - 1) -ge 0) { return $null }
+  $pre = $pat.Substring(0, $pat.Length - 1); $a = $x.nomes; $ka = $x.kinds; $cmp = [StringComparer]::OrdinalIgnoreCase
+  $i = 0; if ($pre) { $i = [Array]::BinarySearch($a, $pre, $cmp); if ($i -lt 0) { $i = -bnot $i } }
+  $sb = New-Object Text.StringBuilder; [void]$sb.Append('['); $first = $true
+  while ($i -lt $a.Length -and $a[$i].StartsWith($pre, [StringComparison]::OrdinalIgnoreCase)) {
+    if ($first) { $first = $false } else { [void]$sb.Append(',') }
+    [void]$sb.Append('{"n":"').Append($a[$i].Replace('\', '\\').Replace('"', '\"')).Append('","k":"').Append($ka[$i]).Append('"}'); $i++
+  }
+  $N = $S['novo|' + $key]
+  foreach ($nm in @($N.Keys)) {
+    if ($nm.StartsWith($pre, [StringComparison]::OrdinalIgnoreCase) -and [Array]::BinarySearch($a, $nm, $cmp) -lt 0) {
+      if ($first) { $first = $false } else { [void]$sb.Append(',') }
+      [void]$sb.Append('{"n":"').Append($nm.Replace('\', '\\').Replace('"', '\"')).Append('","k":"f"}')
+    }
+  }
+  [void]$sb.Append(']'); return $sb.ToString()
+}
+
 $l = New-Object Net.HttpListener
 $l.Prefixes.Add($(if ($Rede) { "http://+:$Porta/" } else { "http://localhost:$Porta/" }))
 $KEY = if ($Rede) { Token } else { '' }
@@ -204,12 +252,13 @@ try { $l.Start() } catch { Write-Warning "Nao consegui abrir a porta $Porta ($_)
 
 # atendentes: cada um recebe as funcoes e as variaveis acima
 $S = [hashtable]::Synchronized(@{})
+foreach ($d in $IDX) { $S['novo|' + $d.ToLowerInvariant()] = [hashtable]::Synchronized(@{}) }
 $iss = [Management.Automation.Runspaces.InitialSessionState]::CreateDefault()
-foreach ($n in 'Send', 'SendText', 'JStr', 'Arg', 'Full', 'SimArquivo', 'Atender') {
+foreach ($n in 'Send', 'SendText', 'JStr', 'Arg', 'Full', 'SimArquivo', 'Atender', 'Indexar', 'IdxLista') {
   $iss.Commands.Add((New-Object Management.Automation.Runspaces.SessionStateFunctionEntry $n, (Get-Content "function:$n")))
 }
 $ARGUS = Join-Path $PSScriptRoot 'argus\Argus.ps1'
-foreach ($v in 'ROOT', 'SIM', 'LOCAL', 'KEY', 'enc', 'S', 'ARGUS') {
+foreach ($v in 'ROOT', 'SIM', 'LOCAL', 'KEY', 'enc', 'S', 'ARGUS', 'IDX') {
   $iss.Variables.Add((New-Object Management.Automation.Runspaces.SessionStateVariableEntry $v, (Get-Variable $v -ValueOnly), ''))
 }
 $pool = [RunspaceFactory]::CreateRunspacePool(1, 16, $iss, $Host); $pool.Open()
@@ -220,11 +269,18 @@ function Limpar {   # devolve os atendentes que ja terminaram
     if ($j.h.IsCompleted) { try { [void]$j.ps.EndInvoke($j.h) } catch {}; $j.ps.Dispose(); $fila.RemoveAt($i) }
   }
 }
+function Aquecer {   # 5.262.0: renova a lista guardada do Programas_CNC a cada 30 s (num atendente: nao segura os pedidos)
+  if ($S['idxRodando']) { return }
+  $u = $S['idxFim']; if ($u -and ([DateTime]::UtcNow - $u).TotalSeconds -lt 30) { return }
+  $S['idxRodando'] = $true
+  $ps = [PowerShell]::Create(); $ps.RunspacePool = $pool; [void]$ps.AddCommand('Indexar'); [void]$fila.Add(@{ ps = $ps; h = $ps.BeginInvoke() })
+}
 
 "Servidor do Simulador ligado: http://localhost:$Porta/$(if ($Rede) { '  + celular (veja Simulador no celular.txt)' })  (pasta $ROOT). Feche esta janela para desligar."
 while ($l.IsListening) {
   $t = $l.GetContextAsync()
-  while (-not $t.Wait(1000)) { Limpar }
+  Aquecer
+  while (-not $t.Wait(1000)) { Limpar; Aquecer }
   $ctx = $t.Result
   # /ping do proprio PC responde aqui mesmo (nao passa pelo W:): o "Abrir Simulador" e o aviso da tela sempre tem resposta
   if ($ctx.Request.Url.AbsolutePath -eq '/ping' -and $ctx.Request.IsLocal -and $ctx.Request.Url.Host -in 'localhost', '127.0.0.1') {

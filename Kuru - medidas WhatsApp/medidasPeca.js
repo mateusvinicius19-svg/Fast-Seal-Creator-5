@@ -15,6 +15,7 @@ const PADRAO = {
   pastaProjetos: 'W:\\Parts\\PartsSeals\\PROJETOS',
   pastaProgramas: 'W:\\Parts\\PartsSeals\\PROJETOS\\Programas_CNC',
   historico: 'Historico Simulador CNC.csv',
+  reaisAntigos: 'Medidas reais.csv',   // 5.260.0: medida real dos programas salvos antes da 5.259.0
   limiteMs: 20000,          // W: que nao responde em 20 s -> responde "tente de novo" em vez de deixar o bot esperando
   listaMaxMs: 30 * 60000    // lista dos ~50 mil .PIT fica guardada 30 min (so usada quando NNNNNN.PIT nao existe)
 };
@@ -36,7 +37,7 @@ function criarMedidas(opcoes) {
   if (opcoes && opcoes.pastaProjetos && !opcoes.pastaProgramas) cfg.pastaProgramas = path.join(cfg.pastaProjetos, 'Programas_CNC');
   const argus = cfg.argus || {};
   const log = typeof cfg.log === 'function' ? cfg.log : () => {};
-  let csvCache = null, listaCache = null;
+  let csvCache = null, listaCache = null, reaisCache = null;
 
   // ---------- utilidades ----------
   const n6 = p => String(p || '').replace(/\D/g, '').replace(/^0+/, '').padStart(6, '0');
@@ -77,11 +78,26 @@ function criarMedidas(opcoes) {
     csvCache = { mtime: st.mtimeMs, linhas };
     return linhas;
   }
+  // 5.260.0: "Medidas reais.csv" (Programa;Medidas reais;Fonte) = medida real dos programas salvos ANTES da 5.259.0, recalculada
+  // pelo Simulador com os dados do formulario guardados no historico
+  async function lerReaisAntigos() {
+    const arq = path.join(cfg.pastaProgramas, cfg.reaisAntigos);
+    let st; try { st = await fsp.stat(arq); } catch (e) { return new Map(); }
+    if (reaisCache && reaisCache.mtime === st.mtimeMs) return reaisCache.mapa;
+    const mapa = new Map();
+    for (const r of csvParse(cp1252(await fsp.readFile(arq))).slice(1)) {
+      const v = String(r[1] || '').split('/').map(num);
+      if (/^\d+$/.test(r[0] || '') && v.length === 3 && v.every(x => x !== null)) mapa.set(n6(r[0]), v);
+    }
+    reaisCache = { mtime: st.mtimeMs, mapa };
+    return mapa;
+  }
+  const chaveProg = s => { const m = /^\s*(\d+)/.exec(String(s || '')); return m ? n6(m[1]) : ''; };
   async function doHistorico(n) {
     const linhas = await lerHistorico();
     for (let i = linhas.length - 1; i >= 0; i--) {   // o mais recente vale (programa salvo de novo)
       const r = linhas[i];
-      if (String(r.Programa || '').slice(0, 6) !== n) continue;
+      if (chaveProg(r.Programa) !== n) continue;
       const nom = String(r.Nominais || '').split('/').map(num);
       // "Celeron (T2D54 · T2D64 · T6D16)": as ferramentas nao interessam ao PCP
       const mat = String(r.Material || '').replace(/\s*\((?=[^)]*\bT\d+D\d+)[^)]*\)\s*$/, '').trim();
@@ -90,6 +106,7 @@ function criarMedidas(opcoes) {
       // 5.259.0: medida da peca USINADA (com aperto/folga), gravada pelo Simulador ao salvar
       const re = String(r['Medidas reais'] || '').split('/').map(num);
       if (re.length === 3 && re.every(v => v !== null)) d.reais = re;
+      else { const ant = (await lerReaisAntigos()).get(n); if (ant) d.reais = ant; }
       const bi = num(r['Bucha I']), be = num(r['Bucha E']);
       if (be) d.bucha = [bi || 0, be];
       const pc = parseInt(r['Pecas/ciclo'], 10); if (pc > 1) d.pecasCiclo = pc;
@@ -220,7 +237,7 @@ function criarMedidas(opcoes) {
       if (di) L.push('• Furo (Ø interno): *' + fmt(di) + ' mm*'); else L.push('• Sem furo (peça maciça)');
       L.push('• Por fora (Ø externo): *' + fmt(de) + ' mm*');
       L.push('• Altura: *' + fmt(h) + ' mm*');
-      L.push(igual ? '_(sem aperto nem folga: a peça sai da máquina com estas medidas)_'
+      L.push(igual ? '_(sem aperto nem folga: a peça pronta tem estas medidas)_'
         : '_(medidas do desenho/OP; a medida real com aperto/folga não está registrada para este programa: confira no desenho)_');
     } else L.push('• Medidas: não achei no programa. Confira no desenho.');
     if (d.bucha && d.bucha[1]) {

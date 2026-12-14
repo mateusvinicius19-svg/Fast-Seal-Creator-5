@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.258.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.259.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -5997,6 +5997,20 @@ const HIST_FILE = "Historico Simulador CNC.csv";
 const HIST_COLS = ["Data", "Programa", "Perfil", "Nominais", "Comentario", "Pecas/ciclo", "Custo peca (R$)", "Material", "Bucha I", "Bucha E", "Maquina", "Arquivo Fagor", "Arquivo MCS", "Desenho", "Parametros"];
 // campos do formulário (para o "Alterar programa" reabrir igual)
 function formSnapshot(){ const vals = {}; document.querySelectorAll("#genBox input[data-k], #genBox select[data-k]").forEach(el => vals[el.dataset.k] = el.value); return JSON.stringify({ type: $("genType").value, vals }); }
+// 5.259.0 (usuário 14/12/2026: "a medida do desenho de uma gaxeta... ela vai ter uma medida real diferente, por exemplo a PSH 106"):
+// Ø interno / Ø externo / altura da peça USINADA (com aperto/folga), tirados da secção do perfil (profileOf) — o PCP pergunta pelo
+// WhatsApp (Kuru - medidas WhatsApp) e a OP só traz a nominal. Igual à nominal = peça sem aperto. Vazio quando a secção é de outra peça do
+// conjunto (PSH 110, PSE 138, PSE 300…: diferença grande demais para ser aperto).
+function histReais(p, dext){
+  try {
+    const pr = profileOf(p), rs = pr.map(q => q[1]).filter(Number.isFinite), zs = pr.map(q => q[0]).filter(Number.isFinite);
+    if (rs.length < 3) return "";
+    const di = 2 * Math.min(...rs), de = 2 * Math.max(...rs), h = Math.max(...zs) - Math.min(...zs);
+    const ok = (a, b) => Math.abs(a - b) <= Math.max(3, 0.03 * b);
+    if (!ok(di, p.dint) || !ok(de, dext) || Math.abs(h - p.h) > 0.5) return "";
+    return [di, de, h].map(v => v.toFixed(3)).join("/");
+  } catch(e){ return ""; }
+}
 function histRecord(p, type, text, pitName, mcsName, pdfMsg){
   const f3 = v => (v === "" || v === undefined || v === null || isNaN(v)) ? "" : Number(v).toFixed(3);
   const c = (() => { try { return pieceCost(text, ["ciclo", "semch"].includes(type) ? xround(p.n, 0) : (isPSA(type) || type === "iso" || type === "dhr" || type === "tarugo") ? cicloPcs(p) : 1); } catch(e){ return null; } })();
@@ -6010,7 +6024,7 @@ function histRecord(p, type, text, pitName, mcsName, pdfMsg){
     "Pecas/ciclo": ["ciclo", "semch"].includes(type) ? String(xround(p.n, 0)) : (isPSA(type) || type === "iso" || type === "dhr") ? String(cicloPcs(p)) : "1",
     "Custo peca (R$)": c ? c.cost.toFixed(2).replace(".", ",") : "", "Material": mat,
     "Bucha I": c ? f3(c.a) : "", "Bucha E": c ? f3(c.b) : "", "Maquina": "FAGOR 1 / MCS 500",
-    "Arquivo Fagor": pitName, "Arquivo MCS": mcsName, "Desenho": pdf ? pdf[1] : "", "Parametros": type ? (() => { try { return formSnapshot(); } catch(e){ return ""; } })() : "" };   // "só bucha" (sem tipo): o formulário é de outra peça
+    "Arquivo Fagor": pitName, "Arquivo MCS": mcsName, "Desenho": pdf ? pdf[1] : "", "Medidas reais": histReais(p, dext), "Parametros": type ? (() => { try { return formSnapshot(); } catch(e){ return ""; } })() : "" };   // "só bucha" (sem tipo): o formulário é de outra peça
 }
 const csvCell = v => { v = String(v ?? ""); return /[;"\r\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; };
 function csvParse(txt){
@@ -6030,6 +6044,7 @@ async function histAppend(dir, rec){
   const rows = await histRead(dir);
   const out = rows.length ? rows : [HIST_COLS.slice()];
   if (!out[0].includes("Parametros")) out[0].push("Parametros");   // CSV antigo: ganha a coluna nova no fim
+  if (!out[0].includes("Medidas reais")) out[0].push("Medidas reais");   // 5.259.0
   out.push(out[0].map(k => rec[k] ?? ""));
   const txt = out.map(r => r.map(csvCell).join(";")).join("\r\n") + "\r\n";
   await writeFile(dir, HIST_FILE, toCp1252(txt));

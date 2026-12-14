@@ -16,11 +16,12 @@ async function teste() {
   const latin1 = s => Buffer.from(s, 'latin1');
   // historico do Simulador (Windows-1252)
   fs.writeFileSync(path.join(prog, 'Historico Simulador CNC.csv'), latin1([
-    'Data;Programa;Perfil;Nominais;Comentario;Pecas/ciclo;Custo peca (R$);Material;Bucha I;Bucha E;Maquina;Arquivo Fagor;Arquivo MCS;Desenho;Parametros',
+    'Data;Programa;Perfil;Nominais;Comentario;Pecas/ciclo;Custo peca (R$);Material;Bucha I;Bucha E;Maquina;Arquivo Fagor;Arquivo MCS;Desenho;Parametros;Medidas reais',
     '14-Dez-2026 07:08;047003 110X130;PSG 101;100.000/105.000/10.000;;1;1;POM (poliacetal);100.000;120.000;FAGOR 1;047003 110X130.PIT;;;',
-    '14-Dez-2026 07:09;047003 110X130;PSG 101;120.000/125.000/14.900;;1;22,64;POM (poliacetal);110.000;130.000;FAGOR 1 / MCS 500;047003 110X130.PIT;47003 110X130.txt;DESENHOS\\PSG 101\\PSG 101 (120 X 125 X 14.9) 47003\\PSG 101 (120 X 125 X 14.9) 47003.pdf;"{""type"":""psg101""}"',
+    '14-Dez-2026 07:09;047003 110X130;PSG 101;120.000/125.000/14.900;;1;22,64;POM (poliacetal);110.000;130.000;FAGOR 1 / MCS 500;047003 110X130.PIT;47003 110X130.txt;DESENHOS\\PSG 101\\PSG 101 (120 X 125 X 14.9) 47003\\PSG 101 (120 X 125 X 14.9) 47003.pdf;"{""type"":""psg101""}";120.000/125.000/14.900',
     '14-Dez-2026 07:20;047010;PSA 108 (ciclo 4 pç);20.000/30.000/2.000;;4;0,5;PU;0.000;35.000;FAGOR 1 / MCS 500;047010.PIT;;;',
-    '14-Dez-2026 07:30;047011;PSG 101;70.000/76.000/10.000;;1;;Celeron (T2D54 · T2D64 · T6D16);;;FAGOR 1;047011.PIT;;;'
+    '14-Dez-2026 07:30;047011;PSG 101;70.000/76.000/10.000;;1;;Celeron (T2D54 · T2D64 · T6D16);;;FAGOR 1;047011.PIT;;;',
+    '14-Dez-2026 08:00;047020 95X125;PSH 106;100.000/120.000/12.000;;1;5,10;PU;95.000;125.000;FAGOR 1 / MCS 500;047020 95X125.PIT;;;;98.500/121.500/12.000'
   ].join('\r\n') + '\r\n'));
   // .PIT de varios jeitos (cabecalhos reais do Programas_CNC)
   const pits = {
@@ -61,6 +62,14 @@ async function teste() {
   ok(/Altura: \*14,9 mm\*/.test(r.texto), '2c altura 14,9');
   ok(/tubo de POM \(poliacetal\) 110 × 130 mm/.test(r.texto), '2d tubo 110x130');
   ok(r.desenho && r.desenho.endsWith('47003.pdf'), '2e PDF existe e vai junto');
+  ok(/sem aperto nem folga/.test(r.texto), '2f real igual a nominal: avisa que nao tem aperto');
+
+  // 2b. gaxeta com aperto (PSH 106): a OP traz a nominal; mostra a real da peca usinada
+  r = await m.responder('medidas programa 47020');
+  ok(/Medida nominal \(a da OP\): 100 × 120 × 12 mm/.test(r.texto), '2g nominal ' + r.texto);
+  ok(/Furo \(Ø interno\): \*98,5 mm\*  \(1,5 menor\)/.test(r.texto), '2h furo real 98,5');
+  ok(/Por fora \(Ø externo\): \*121,5 mm\*  \(1,5 maior\)/.test(r.texto), '2i fora real 121,5');
+  ok(/Altura: \*12 mm\*  \(igual\)/.test(r.texto), '2j altura igual');
 
   // 3. programa antigo: so o .PIT
   r = await m.responder('medidas programa 20000');

@@ -33,7 +33,9 @@ Mensagens que o módulo entende (com ou sem acento e em maiúsculas ou minúscul
 ## De onde vêm as medidas (só leitura)
 
 1. `Programas_CNC\Historico Simulador CNC.csv`: programas salvos pelo Simulador, com perfil, medidas, material, bucha,
-   peças por ciclo e PDF.
+   peças por ciclo e PDF. Desde a v5.259.0 também traz a coluna **Medidas reais**, com a medida da peça usinada já com aperto
+   ou folga. Na gaxeta PSH 106 100 × 120 × 12, por exemplo, a peça sai com 98,5 × 121,5 × 12. A resposta mostra a nominal
+   (a da OP) e a real, dizendo quanto ficou maior ou menor.
 2. Cabeçalho do `.PIT` (`%PERFIL d/D/h`, `;MEDIDAS:`, `;MATERIAL:`, `;BUCHA AxB`, `TUBE a/b`) e nome do arquivo
    (`046198 164X205.PIT` = bucha 164 × 205). Isso cobre os programas antigos do Fast Seal.
 3. O que o ARGUS devolver da OP: descrição do item e caminho do Anexo 1 com `(d X D X h)`.

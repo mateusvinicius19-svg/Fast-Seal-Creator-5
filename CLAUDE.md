@@ -58,6 +58,6 @@ merge na main que mexa no `Simulador CNC.html`:
 - `Iniciar/` — `Abrir Simulador.bat` e `abrir.ps1`.
 - `Claude contexto/` — regras de usinagem, catálogo de perfis, rotina em lote (`Rotina/*.ps1`).
 - `RODAR FILA DE PROGRAMAS.md` + `Kuru - fila ARGUS/` — guia e módulo testado para o Kuru aplicar a fila `_PEDIDOS ARGUS` no ARGUS.
-- `Kuru - medidas WhatsApp/` — módulo (só leitura) para o Kuru responder no WhatsApp "medidas OP …/programa …" ao PCP (5.258.0).
+- `Kuru - medidas WhatsApp/` — módulo (só leitura) para o Kuru responder no WhatsApp "medidas OP …/programa …" ao PCP (5.258.0); medida real (aperto/folga) = coluna "Medidas reais" do histórico (5.259.0).
 - `Desenhos custom/`, `Desenhos avulsos/` — desenhos especiais na folha Parts Seals.
 - Idioma: português do Brasil; escrever "secção" (com ç) nos desenhos.

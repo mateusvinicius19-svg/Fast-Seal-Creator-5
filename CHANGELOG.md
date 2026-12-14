@@ -5,6 +5,16 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.259.0 — Medida real da peça (aperto/folga) no histórico e no WhatsApp (14/12/2026)
+- Usuário: "a medida do desenho de uma gaxeta... ela vai ter uma medida real diferente, por exemplo a PSH 106" e "as medidas de
+  peça já vai ter na OP": o PCP precisa da medida da peça que sai da máquina.
+- Ao salvar, o Simulador grava no `Historico Simulador CNC.csv` a coluna nova **Medidas reais** (Ø interno / Ø externo / altura da
+  peça usinada, tirados da secção do perfil). Ex.: PSH 106 100 × 120 × 12 → 98,5 × 121,5 × 12. Peça sem aperto grava igual à
+  nominal; secção de outra peça do conjunto (PSH 110, PSE 138, PSE 300, PSH 138) fica vazia.
+- Kuru (`medidasPeca.js`): mostra a nominal (a da OP) e a **medida real da peça usinada** com quanto fica maior/menor; sem aperto
+  avisa que sai com a mesma medida; programa salvo antes desta versão avisa que a real não está registrada.
+- Programas gerados: nenhum perfil muda (teste dos 51 perfis igual à main).
+
 ## 5.258.0 — Medidas da peça pelo WhatsApp (Kuru) (14/12/2026)
 - Usuário: "o pessoal do PCP que separa material precisa analisar a OP e o desenho, porém não tem muita noção de desenho técnico;
   criar algo junto ao bot para eles perguntarem as medidas e o bot responder".
@@ -13,7 +23,7 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
   altura, tubo/barra para separar, peças por ciclo, quantidade da OP e o PDF do desenho.
 - Lê (só leitura) o `Historico Simulador CNC.csv`, o cabeçalho do `.PIT` (programas antigos do Fast Seal também) e a OP no ARGUS
   pela rotina que o Kuru já tem (`lerOP`). Não grava nada; W: parado → "tente de novo", sem travar o Kuru.
-- Medidas mostradas são as do desenho (nominais); aperto/folga ainda não aparecem na resposta.
+- Medidas mostradas são as do desenho (nominais); aperto/folga entram na 5.259.0.
 - Simulador: só a versão do topo. Programas gerados: nenhum perfil muda.
 
 ## 5.257.5 — Novidades: folha de 12/12 (tarde) (14/12/2026)

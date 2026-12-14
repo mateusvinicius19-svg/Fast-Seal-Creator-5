@@ -5,6 +5,17 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.258.0 — Medidas da peça pelo WhatsApp (Kuru) (14/12/2026)
+- Usuário: "o pessoal do PCP que separa material precisa analisar a OP e o desenho, porém não tem muita noção de desenho técnico;
+  criar algo junto ao bot para eles perguntarem as medidas e o bot responder".
+- Nova pasta **`Kuru - medidas WhatsApp/`** (módulo `medidasPeca.js` + `teste-medidas.js` + `LEIA-ME.md` para quem mantém o Kuru):
+  mensagem `medidas OP 12345` ou `medidas programa 46198` → resposta com perfil, material, furo (Ø interno), por fora (Ø externo),
+  altura, tubo/barra para separar, peças por ciclo, quantidade da OP e o PDF do desenho.
+- Lê (só leitura) o `Historico Simulador CNC.csv`, o cabeçalho do `.PIT` (programas antigos do Fast Seal também) e a OP no ARGUS
+  pela rotina que o Kuru já tem (`lerOP`). Não grava nada; W: parado → "tente de novo", sem travar o Kuru.
+- Medidas mostradas são as do desenho (nominais); aperto/folga ainda não aparecem na resposta.
+- Simulador: só a versão do topo. Programas gerados: nenhum perfil muda.
+
 ## 5.257.5 — Novidades: folha de 12/12 (tarde) (14/12/2026)
 - Folha de novidades para os operadores com as mudanças de 5.251.0 a 5.257.4 (9 itens) e PDF em Novidades para operadores. Nenhum programa muda.
 

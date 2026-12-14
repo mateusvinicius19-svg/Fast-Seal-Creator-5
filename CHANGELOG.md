@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.275.2 — VEDADOR 47047: chanfro de trás do Ø92 no 1º lado e corte 30,5 escrito no desenho (14/12/2026)
+- Usuário: "esse chanfro o ideal é fazer no primeiro lado" e "no desenho não avisa quanto vai cortar maior a peça". O `047047.PIT`
+  faz o chanfro 0,3 de trás do Ø92 já na posição final e segue no Ø91,4 até o corte (30,5); o `047047A.PIT` só faceia 0,5 e faz o
+  Ø47 x 16. Desenho com a nota "1º LADO: CORTAR COM 30,5 (0,5 A MAIS PARA FACEAR NO 2º LADO)". Simulador: só a versão do topo.
 ## 5.275.1 — VEDADOR (26 X 92 X 30) 47047: programa em 2 lados e desenho avulsos (14/12/2026)
 - POM, bucha 22x100, cód. 47036: `047047.PIT` (lado 1, corte em 30,5 com a T6D76) e `047047A.PIT` (lado 2: face, chanfro do
   Ø92, Ø47 x 16); desenho do 3D com os Ø internos +0,05/0 e o resto ±0,1. Arquivos em `Programas avulsos/VEDADOR (26 X 92 X 30) 47047/`.

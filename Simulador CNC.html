@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.257.4</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.257.5</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -11091,6 +11091,19 @@ document.addEventListener("change", e => { const d = e.target.dataset || {}; if 
 // atualizações"): botão 📰 Novidades no topo — folha A4 com o que mudou (para os operadores), imprimir / salvar PDF.
 // Nova folha = novo item NO COMEÇO do NOVIDADES (o mais novo primeiro). Bolinha vermelha no botão até abrir a folha da versão nova.
 const NOVIDADES = [
+  { id: "2026-12-12-tarde", data: "12/12/2026", quando: "tarde", versao: "5.257.5", grupos: [
+    { ic: "🔧", t: "Programas", sub: "muda o que vai para a máquina", cor: "#d9480f", itens: [
+      ["PSA 108 — broca", "Campo novo <b>\"Furar o interno com broca T2D31\"</b> (começa em Não). Com <b>Sim</b>, o interno é <b>furado com a broca T2D31</b> (corretor D31, na medida do interno), mesma rotação e <b>avanço F.14</b>, sem desbaste e chanfros internos. Só no PSA 108."],
+      ["Teflon abaixo de Ø20", "Em todos os perfis de <b>Teflon</b> com interno <b>menor que Ø20</b>, a ferramenta interna <b>recua só 1 mm abaixo do Ø</b> ao sair (ex.: Ø int. 14 → <b>X13</b>, antes X10). Ø20 ou mais e outros materiais não mudam."],
+      ["PSH 129", "Com Ø interno <b>menor que 20</b>, a <b>T2D45 recua só 1 mm</b> abaixo do Ø interno ao sair do lábio (14 x 17,8: <b>X13</b>, antes X10), em qualquer material. De 20 para cima, igual a antes."],
+      ["PSE 102 R", "O anel (peça A) usa a <b>bucha dele</b> (antes pegava a bucha digitada da gaxeta). Com bucha automática, nada muda."] ] },
+    { ic: "📐", t: "Desenhos", sub: "", cor: "#1c64b4", itens: [
+      ["Desenho do 3D (Inventor)", "Peças com <b>Ø externo acima de 100</b> saem com o <b>CORTE A-A só com a metade de cima</b>, no dobro do tamanho, como já era nos perfis. Até Ø100 (com isométrica) não muda."],
+      ["Itens avulsos", "Feitos e gravados no W: e no ARGUS: <b>PSH 130 E 137 x 150,6 x 7,2 (26383)</b>, com <b>canal dos dois lados</b> (usinagem em 2 lados), Ø ±0,1 e altura −0,1; e <b>PSH E 23,5 x 35 x 6,1 (46996)</b>, programa + desenho com <b>canal frontal</b> pela T2D86."] ] },
+    { ic: "🖥", t: "Telas e botões", sub: "", cor: "#2b8a3e", itens: [
+      ["PSE 102 R", "Agora dá para digitar a <b>bucha dos dois materiais</b> (gaxeta e anel; vazio = automática) e o <b>💾 Salvar grava as duas peças</b> de uma vez (número e número + A), igual ao PSE 102 / 104. Tem também <b>🖨 Imprimir os 2</b>."],
+      ["ARGUS", "Modelo com sigla entre parênteses (ex.: <b>PSR-118 (DR)</b>) <b>não dá mais aviso</b> de perfil diferente. A pergunta de gravar o PDF mostra também as <b>medidas da peça</b> (aba Part Seals)."],
+      ["Administrador", "Não aparece mais a <b>faixa laranja de ATENÇÃO</b> ao abrir perfil em teste (a etiqueta EM TESTE continua). Programa salvo depois de <b>editado à mão</b> pergunta <b>\"Por que alterou?\"</b> e fica registrado; botão <b>📝 Alterações</b> copia o registro."] ] } ] },
   { id: "2026-12-11-manha", data: "11/12/2026", quando: "manhã", versao: "5.250.1", grupos: [
     { ic: "🔧", t: "Programas", sub: "muda o que vai para a máquina", cor: "#d9480f", itens: [
       ["PSE 300", "Anel de PU: o <b>chanfro interno de trás passa a 30°</b> (era 45°) — em medidas finas a ferramenta <b>não entra mais quase cortando a peça</b> no interno (ex.: 18,4 x 25,4: 0,35 em vez de 0,6). Com <b>bucha de tarugo</b>, o interno agora faz os <b>passes de desbaste</b> antes do acabamento (antes ia direto para o acabamento)."] ] },

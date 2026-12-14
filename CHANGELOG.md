@@ -5,6 +5,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.265.0 — FLANGE: moldagem prensa dos dois lados (14/12/2026)
+- Usuário: "precisa pressionar os dois lados; depois de pressionar 1 vira o conjunto de moldes e pressiona ao contrário".
+- ▶ Como é a moldagem agora tem 9 passos: depois da 1ª pressão tira o prensador, **vira o conjunto** (eixo, camisa, flanges e
+  material giram 180°, a flange de baixo fica em cima) e faz a **2ª pressão ao contrário**; no fim a bucha está compactada dos dois lados.
+- Só ilustração. Nenhum programa, desenho ou outro perfil muda.
+
 ## 5.264.0 — FLANGE: passo a passo animado da moldagem (14/12/2026)
 - Usuário: "exemplo utilizando a flange … o eixo, a camisa e a flange; no setor de moldagem: eixo, camisa, 1 flange embaixo,
   derramam o material em cima da flange e depois colocam outra flange em cima para receber pressão e compactar a bucha".

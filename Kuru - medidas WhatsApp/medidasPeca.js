@@ -87,6 +87,9 @@ function criarMedidas(opcoes) {
       const mat = String(r.Material || '').replace(/\s*\((?=[^)]*\bT\d+D\d+)[^)]*\)\s*$/, '').trim();
       const d = { fonte: 'historico', perfil: r.Perfil || '', material: mat, arquivo: r['Arquivo Fagor'] || '' };
       if (nom.length >= 3 && nom.every(v => v !== null)) d.medidas = nom.slice(0, 3);
+      // 5.259.0: medida da peca USINADA (com aperto/folga), gravada pelo Simulador ao salvar
+      const re = String(r['Medidas reais'] || '').split('/').map(num);
+      if (re.length === 3 && re.every(v => v !== null)) d.reais = re;
       const bi = num(r['Bucha I']), be = num(r['Bucha E']);
       if (be) d.bucha = [bi || 0, be];
       const pc = parseInt(r['Pecas/ciclo'], 10); if (pc > 1) d.pecasCiclo = pc;
@@ -202,12 +205,23 @@ function criarMedidas(opcoes) {
     else if (d.material) L.push('Material: *' + d.material + '*');
     if (d.descricao && d.op) L.push('Descrição: ' + d.descricao);
     L.push('');
-    if (d.medidas) {
+    const igual = d.reais && d.medidas && d.reais.every((v, i) => Math.abs(v - d.medidas[i]) < 0.005);
+    if (d.reais && !igual) {
+      // gaxeta com aperto/folga: a OP traz a nominal; o PCP precisa da medida da peca que sai da maquina
+      const dif = (r, n) => { const x = Math.round((r - n) * 1000) / 1000; return Math.abs(x) < 0.005 ? '(igual)' : '(' + fmt(Math.abs(x)) + (x > 0 ? ' maior' : ' menor') + ')'; };
+      const [ri, re, rh] = d.reais, [ni, ne, nh] = d.medidas || [];
+      if (d.medidas) L.push('Medida nominal (a da OP): ' + fmt(ni) + ' × ' + fmt(ne) + ' × ' + fmt(nh) + ' mm');
+      L.push('🔧 *Medida real da peça usinada* (com aperto/folga):');
+      L.push('• Furo (Ø interno): *' + fmt(ri) + ' mm*' + (d.medidas ? '  ' + dif(ri, ni) : ''));
+      L.push('• Por fora (Ø externo): *' + fmt(re) + ' mm*' + (d.medidas ? '  ' + dif(re, ne) : ''));
+      L.push('• Altura: *' + fmt(rh) + ' mm*' + (d.medidas ? '  ' + dif(rh, nh) : ''));
+    } else if (d.medidas) {
       const [di, de, h] = d.medidas;
       if (di) L.push('• Furo (Ø interno): *' + fmt(di) + ' mm*'); else L.push('• Sem furo (peça maciça)');
       L.push('• Por fora (Ø externo): *' + fmt(de) + ' mm*');
       L.push('• Altura: *' + fmt(h) + ' mm*');
-      L.push('_(medidas do desenho; peça com aperto ou folga sai um pouco maior ou menor da máquina)_');
+      L.push(igual ? '_(sem aperto nem folga: a peça sai da máquina com estas medidas)_'
+        : '_(medidas do desenho/OP; a medida real com aperto/folga não está registrada para este programa: confira no desenho)_');
     } else L.push('• Medidas: não achei no programa. Confira no desenho.');
     if (d.bucha && d.bucha[1]) {
       L.push('');

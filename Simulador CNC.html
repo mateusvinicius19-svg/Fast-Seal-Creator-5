@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.265.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.266.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -2772,7 +2772,9 @@ const FLM_PASSOS = [
   { t: "5. 1ª PRESSÃO: o PRENSADOR empurra a flange de cima, que desce e compacta o material.", v: { ram: 1, top: 220, fill: 240, comp: 0.55 } },
   { t: "6. Tira o prensador.", v: { ram: 0 } },
   { t: "7. VIRA o conjunto de moldes (eixo, camisa, as duas flanges e o material juntos): a flange de baixo fica em cima.", v: { rot: 180 } },
-  { t: "8. 2ª PRESSÃO, ao contrário: o PRENSADOR empurra a outra flange e compacta a bucha pelo outro lado.", v: { ram: 1, bot: 300, comp: 1 } },
+  // 5.266.0 (usuário 14/12/2026: "a bucha desce até o fim na segunda prensagem"): flange + bucha + flange descem até a mesa
+  // (no molde virado, o fim = y 60 do molde)
+  { t: "8. 2ª PRESSÃO, ao contrário: o PRENSADOR empurra a outra flange; a bucha desce até o fim do molde (encosta na mesa) e compacta pelo outro lado.", v: { ram: 1, top: 60, fill: 80, bot: 140, comp: 1 } },
   { t: "9. Bucha compactada dos dois lados. Tira o prensador e a bucha sai do molde.", v: { ram: 0 } }
 ];
 function flmSVG(s, pour, L){
@@ -2803,7 +2805,7 @@ function flmSVG(s, pour, L){
   <line x1="210" y1="30" x2="210" y2="365" stroke="#555" stroke-dasharray="14 4 3 4"/>
   <text x="210" y="400" text-anchor="middle" fill="#222">EIXO ${L.eixo}</text>
   <text x="75" y="400" text-anchor="middle" fill="#222">CAMISA ${L.camisa}</text>
-  ${reto || virado ? `${s.bot > 280 ? txt(Y(s.bot, 20) + 14, "#fff", 11, "FLANGE") : ""}${s.top > 100 ? txt(Y(s.top, 20) + 14, "#fff", 11, "FLANGE") : ""}
+  ${reto || virado ? `${virado || s.bot > 280 ? txt(Y(s.bot, 20) + 14, "#fff", 11, "FLANGE") : ""}${virado || s.top > 100 ? txt(Y(s.top, 20) + 14, "#fff", 11, "FLANGE") : ""}
   ${hM > 24 ? txt(Y(s.fill, hM) + hM / 2 + 5, c > 0.5 ? "#fff" : "#222", 13, c > 0.9 ? "BUCHA" : "MATERIAL") : ""}` : `<text x="210" y="22" text-anchor="middle" fill="#b2221f">VIRANDO O CONJUNTO ↻</text>`}
   </svg>`;
 }

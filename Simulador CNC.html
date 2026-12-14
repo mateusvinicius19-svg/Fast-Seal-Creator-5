@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.264.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.265.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -2761,39 +2761,50 @@ const FLANGE_REF_SVG = `<div class="wide" style="grid-column:1/-1;display:flex;j
 // 5.264.0 (usuário 14/12/2026: "exemplo utilizando a flange … eixo, camisa, 1 flange embaixo, derramam o material em cima da
 // flange e depois colocam outra flange em cima para receber pressão e compactar a bucha"): passo a passo animado da moldagem
 // no setor de moldagem. Só ilustração (sem escala); usa os Ø/H digitados nos rótulos. Nenhum programa/desenho muda.
+// 5.265.0 (usuário 14/12/2026: "precisa pressionar os dois lados: depois de pressionar 1, vira o conjunto de moldes e pressiona
+// ao contrário"): depois da 1ª prensagem o conjunto (eixo, camisa, flanges e material) vira 180° e o prensador prensa pelo outro lado.
+// Coordenadas do molde (sem virar): bot = flange de baixo, top = flange de cima, fill = topo do material; rot = giro do conjunto.
 const FLM_PASSOS = [
-  { t: "1. Monte o EIXO no centro e a CAMISA em volta (molde vazio).", v: { bot: -40, fill: 330, top: -80, ram: 0, comp: 0 } },
+  { t: "1. Monte o EIXO no centro e a CAMISA em volta (molde vazio).", v: { bot: -40, fill: 330, top: -80, ram: 0, comp: 0, rot: 0 } },
   { t: "2. Coloque a FLANGE de baixo: ela desce deslizando entre o eixo e a camisa (pela folga) até o fundo.", v: { bot: 330 } },
   { t: "3. Derrame o MATERIAL em cima da flange de baixo, entre o eixo e a camisa.", v: { fill: 170 }, pour: true },
   { t: "4. Coloque a outra FLANGE em cima do material.", v: { top: 150 } },
-  { t: "5. PRESSÃO: o PRENSADOR empurra a flange de cima, que desce e compacta o material.", v: { ram: 1, top: 230, fill: 250, comp: 1 } },
-  { t: "6. Bucha compactada entre as duas flanges. Tira o prensador e a bucha sai do molde.", v: { ram: 0 } }
+  { t: "5. 1ª PRESSÃO: o PRENSADOR empurra a flange de cima, que desce e compacta o material.", v: { ram: 1, top: 220, fill: 240, comp: 0.55 } },
+  { t: "6. Tira o prensador.", v: { ram: 0 } },
+  { t: "7. VIRA o conjunto de moldes (eixo, camisa, as duas flanges e o material juntos): a flange de baixo fica em cima.", v: { rot: 180 } },
+  { t: "8. 2ª PRESSÃO, ao contrário: o PRENSADOR empurra a outra flange e compacta a bucha pelo outro lado.", v: { ram: 1, bot: 300, comp: 1 } },
+  { t: "9. Bucha compactada dos dois lados. Tira o prensador e a bucha sai do molde.", v: { ram: 0 } }
 ];
 function flmSVG(s, pour, L){
   const mix = (a, b, k) => Math.round(a + (b - a) * k), c = s.comp;
   const mat = `rgb(${mix(222, 140, c)},${mix(170, 92, c)},${mix(80, 30, c)})`;
   const fl = y => `<rect x="91" y="${y}" width="88" height="20" fill="#141414"/><rect x="241" y="${y}" width="88" height="20" fill="#141414"/>`;
-  const hM = 330 - s.fill;
+  const mBot = s.bot >= 0 ? s.bot : 330, hM = mBot - s.fill;
+  const virado = s.rot > 179, reto = s.rot < 1;
+  const Y = (y, h) => virado ? 410 - y - h : y;   // posição na tela (o conjunto gira 180° em torno de 210,205)
+  const ramH = virado ? Y(s.bot, 20) : s.top;     // o prensador encosta na flange que está em cima
+  const txt = (y, cor, sz, tx) => `<text x="135" y="${y}" text-anchor="middle" fill="${cor}" font-size="${sz}">${tx}</text><text x="285" y="${y}" text-anchor="middle" fill="${cor}" font-size="${sz}">${tx}</text>`;
   return `<svg viewBox="0 0 420 410" width="100%" style="max-width:520px;font:700 13px Arial,sans-serif;background:#fff;border:1px solid #ccc;border-radius:6px">
   <defs><pattern id="flmH" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#8a8a8a" stroke-width="1.5"/></pattern>
   <pattern id="flmG" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="rgba(0,0,0,${(0.35 * (1 - c)).toFixed(2)})"/><circle cx="5.5" cy="5" r="0.9" fill="rgba(0,0,0,${(0.3 * (1 - c)).toFixed(2)})"/></pattern></defs>
   <rect x="40" y="350" width="340" height="12" fill="#bbb" stroke="#777"/><text x="210" y="378" text-anchor="middle" fill="#666" font-size="11">MESA</text>
+  <g transform="rotate(${s.rot.toFixed(1)} 210 205)">
   ${hM > 0 ? `<rect x="91" y="${s.fill}" width="88" height="${hM}" fill="${mat}"/><rect x="241" y="${s.fill}" width="88" height="${hM}" fill="${mat}"/>
   <rect x="91" y="${s.fill}" width="88" height="${hM}" fill="url(#flmG)"/><rect x="241" y="${s.fill}" width="88" height="${hM}" fill="url(#flmG)"/>` : ""}
   ${pour ? `<g stroke="rgb(222,170,80)" stroke-width="6" stroke-dasharray="6 5" class="flmPour"><line x1="135" y1="0" x2="135" y2="${s.fill}"/><line x1="285" y1="0" x2="285" y2="${s.fill}"/></g>` : ""}
   ${s.bot > -30 ? fl(s.bot) : ""}${s.top > -30 ? fl(s.top) : ""}
-  ${s.ram > 0.02 ? `<g opacity="${s.ram.toFixed(2)}"><rect x="96" y="0" width="78" height="${s.top}" fill="#9aa4ad" stroke="#5c656d"/><rect x="246" y="0" width="78" height="${s.top}" fill="#9aa4ad" stroke="#5c656d"/>
+  <rect x="180" y="60" width="60" height="290" fill="url(#flmH)" stroke="#444" stroke-width="1.2"/>
+  <rect x="60" y="60" width="30" height="290" fill="url(#flmH)" stroke="#444" stroke-width="1.2"/><rect x="330" y="60" width="30" height="290" fill="url(#flmH)" stroke="#444" stroke-width="1.2"/>
+  </g>
+  ${s.ram > 0.02 ? `<g opacity="${s.ram.toFixed(2)}"><rect x="96" y="0" width="78" height="${ramH}" fill="#9aa4ad" stroke="#5c656d"/><rect x="246" y="0" width="78" height="${ramH}" fill="#9aa4ad" stroke="#5c656d"/>
     <g fill="#b2221f"><path d="M30,20 L30,70 L20,70 L38,96 L56,70 L46,70 L46,20 Z"/><path d="M374,20 L374,70 L364,70 L382,96 L400,70 L390,70 L390,20 Z"/>
     <text x="38" y="112" text-anchor="middle">PRESSÃO</text><text x="382" y="112" text-anchor="middle">PRESSÃO</text></g>
-    <text x="135" y="${Math.max(16, s.top / 2)}" text-anchor="middle" fill="#222" font-size="12">PRENSADOR</text><text x="285" y="${Math.max(16, s.top / 2)}" text-anchor="middle" fill="#222" font-size="12">PRENSADOR</text></g>` : ""}
-  <rect x="180" y="40" width="60" height="310" fill="url(#flmH)" stroke="#444" stroke-width="1.2"/>
-  <rect x="60" y="60" width="30" height="290" fill="url(#flmH)" stroke="#444" stroke-width="1.2"/><rect x="330" y="60" width="30" height="290" fill="url(#flmH)" stroke="#444" stroke-width="1.2"/>
+    ${txt(Math.max(16, ramH / 2), "#222", 12, "PRENSADOR")}</g>` : ""}
   <line x1="210" y1="30" x2="210" y2="365" stroke="#555" stroke-dasharray="14 4 3 4"/>
   <text x="210" y="400" text-anchor="middle" fill="#222">EIXO ${L.eixo}</text>
   <text x="75" y="400" text-anchor="middle" fill="#222">CAMISA ${L.camisa}</text>
-  ${s.bot > 300 ? `<text x="135" y="${s.bot + 14}" text-anchor="middle" fill="#fff" font-size="11">FLANGE</text><text x="285" y="${s.bot + 14}" text-anchor="middle" fill="#fff" font-size="11">FLANGE</text>` : ""}
-  ${s.top > 100 ? `<text x="135" y="${s.top + 14}" text-anchor="middle" fill="#fff" font-size="11">FLANGE</text><text x="285" y="${s.top + 14}" text-anchor="middle" fill="#fff" font-size="11">FLANGE</text>` : ""}
-  ${hM > 24 ? `<text x="135" y="${(s.fill + 330) / 2 + 5}" text-anchor="middle" fill="${c > 0.5 ? "#fff" : "#222"}">${c > 0.9 ? "BUCHA" : "MATERIAL"}</text><text x="285" y="${(s.fill + 330) / 2 + 5}" text-anchor="middle" fill="${c > 0.5 ? "#fff" : "#222"}">${c > 0.9 ? "BUCHA" : "MATERIAL"}</text>` : ""}
+  ${reto || virado ? `${s.bot > 280 ? txt(Y(s.bot, 20) + 14, "#fff", 11, "FLANGE") : ""}${s.top > 100 ? txt(Y(s.top, 20) + 14, "#fff", 11, "FLANGE") : ""}
+  ${hM > 24 ? txt(Y(s.fill, hM) + hM / 2 + 5, c > 0.5 ? "#fff" : "#222", 13, c > 0.9 ? "BUCHA" : "MATERIAL") : ""}` : `<text x="210" y="22" text-anchor="middle" fill="#b2221f">VIRANDO O CONJUNTO ↻</text>`}
   </svg>`;
 }
 function flangeMoldagemAbrir(){

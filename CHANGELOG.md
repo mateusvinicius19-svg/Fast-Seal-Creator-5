@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.272.1 — Novidades: folha de 14/12 (manhã) (14/12/2026)
+- Folha NOVIDADES para os operadores com as mudanças da 5.258.0 à 5.272.0 (Salvar mais rápido, Zerar ferramentas, Moldagem,
+  medidas pelo WhatsApp). Nenhum programa muda.
+
 ## 5.272.0 — Tela inicial: cartão Moldagem (14/12/2026)
 - Usuário: "coloca a moldagem nessa parte" (nos atalhos da tela inicial).
 - Cartão novo **🏭 Moldagem** junto de Pastilhas, Documentos, Zerar ferramenta…: abre o FLANGE (medidas do molde, ▶ Como é a

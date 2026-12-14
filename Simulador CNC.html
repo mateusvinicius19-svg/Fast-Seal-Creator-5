@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.272.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.272.1</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -11371,6 +11371,12 @@ document.addEventListener("change", e => { const d = e.target.dataset || {}; if 
 // atualizações"): botão 📰 Novidades no topo — folha A4 com o que mudou (para os operadores), imprimir / salvar PDF.
 // Nova folha = novo item NO COMEÇO do NOVIDADES (o mais novo primeiro). Bolinha vermelha no botão até abrir a folha da versão nova.
 const NOVIDADES = [
+  { id: "2026-12-14-manha", data: "14/12/2026", quando: "manhã", versao: "5.272.1", grupos: [
+    { ic: "🖥", t: "Telas e botões", sub: "", cor: "#2b8a3e", itens: [
+      ["💾 Salvar mais rápido", "Não fica mais <b>parado em \"Procurando o próximo número livre…\"</b>: o número sai na hora (antes podia levar 5 a 9 s). Durante a gravação a tela mostra <b>o que está gravando</b> (programa, desenho, ARGUS, histórico) e no fim <b>quanto tempo levou</b>. O programa não muda."],
+      ["▶ Zerar ferramentas (novo)", "Cartão novo na tela inicial com o <b>passo a passo animado</b> de zerar <b>só a ferramenta que trocou</b>: chamar o programa e deixar facear (Z pelo <b>G54</b>), passar leve no Ø ou no furo, medir, digitar o X, encostar na face com Z0 e conferir no MDI. Inclui <b>conferir acabamento e rebarba</b> antes de zerar e na <b>primeira peça</b> (medidas, risco/vibração, rebarba nos cantos e chanfros)."],
+      ["🏭 Moldagem", "O <b>FLANGE</b> saiu das Arruelas e ficou numa aba própria, <b>MOLDAGEM</b> (cartão novo na tela inicial). No formulário, o botão <b>▶ Como é a moldagem</b> mostra a animação: eixo e camisa, flange embaixo, material, flange em cima, <b>prensa, vira o conjunto e prensa do outro lado</b> até a bucha descer até o fim."],
+      ["Medidas pelo WhatsApp", "O PCP pode perguntar ao Kuru <b>\"medidas OP 12345\"</b> ou <b>\"medidas programa 46198\"</b>: ele responde furo, Ø externo, altura, tubo/barra para separar e o desenho, e também a <b>medida real da peça usinada</b> (com aperto/folga; ex.: PSH 106 100 x 120 x 12 sai 98,5 x 121,5 x 12), inclusive de programas antigos."] ] } ] },
   { id: "2026-12-12-tarde", data: "12/12/2026", quando: "tarde", versao: "5.257.5", grupos: [
     { ic: "🔧", t: "Programas", sub: "muda o que vai para a máquina", cor: "#d9480f", itens: [
       ["PSA 108 — broca", "Campo novo <b>\"Furar o interno com broca T2D31\"</b> (começa em Não). Com <b>Sim</b>, o interno é <b>furado com a broca T2D31</b> (corretor D31, na medida do interno), mesma rotação e <b>avanço F.14</b>, sem desbaste e chanfros internos. Só no PSA 108."],

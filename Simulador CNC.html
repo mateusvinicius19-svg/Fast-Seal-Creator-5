@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.274.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.274.1</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -11378,6 +11378,9 @@ document.addEventListener("change", e => { const d = e.target.dataset || {}; if 
 // atualizações"): botão 📰 Novidades no topo — folha A4 com o que mudou (para os operadores), imprimir / salvar PDF.
 // Nova folha = novo item NO COMEÇO do NOVIDADES (o mais novo primeiro). Bolinha vermelha no botão até abrir a folha da versão nova.
 const NOVIDADES = [
+  { id: "2026-12-14-tarde", data: "14/12/2026", quando: "tarde", versao: "5.274.1", grupos: [
+    { ic: "🔧", t: "Programas", sub: "muda o que vai para a máquina", cor: "#d9480f", itens: [
+      ["PSA 108 e Ciclo várias peças SEM CHANFRO — PU do tarugo", "Em <b>PU saindo de tarugo</b> (bucha Ø0), o interno agora é feito <b>como na PSH 106</b>: 1º passe a <b>Ø13</b>, depois +8 no Ø, e o acabamento sai com a <b>T1D45</b> (antes começava em Ø6,3 e saía com a <b>T4D14</b>). PU de tubo, outros materiais e os outros perfis não mudam."] ] } ] },
   { id: "2026-12-14-manha", data: "14/12/2026", quando: "manhã", versao: "5.272.1", grupos: [
     { ic: "🖥", t: "Telas e botões", sub: "", cor: "#2b8a3e", itens: [
       ["💾 Salvar mais rápido", "Não fica mais <b>parado em \"Procurando o próximo número livre…\"</b>: o número sai na hora (antes podia levar 5 a 9 s). Durante a gravação a tela mostra <b>o que está gravando</b> (programa, desenho, ARGUS, histórico) e no fim <b>quanto tempo levou</b>. O programa não muda."],

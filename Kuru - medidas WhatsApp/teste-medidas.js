@@ -1,0 +1,109 @@
+'use strict';
+// Teste do medidasPeca.js com pasta temporaria e ARGUS de mentira (nao toca no W: nem no ARGUS).
+//   node teste-medidas.js            -> tem que terminar com TESTE OK
+//   node teste-medidas.js --real 47003 "medidas programa 20000"   -> so LE o W: de verdade e mostra a resposta
+const fs = require('fs'), os = require('os'), path = require('path'), assert = require('assert');
+const { criarMedidas } = require('./medidasPeca.js');
+
+async function real(args) {
+  const m = criarMedidas({ log: console.log });
+  for (const a of args) { const r = await m.responder(/\D/.test(a) ? a : 'medidas programa ' + a); console.log('\n> ' + a + '\n' + (r ? r.texto : '(nao respondeu)')); }
+}
+
+async function teste() {
+  const raiz = fs.mkdtempSync(path.join(os.tmpdir(), 'medidas-'));
+  const prog = path.join(raiz, 'Programas_CNC'); fs.mkdirSync(prog);
+  const latin1 = s => Buffer.from(s, 'latin1');
+  // historico do Simulador (Windows-1252)
+  fs.writeFileSync(path.join(prog, 'Historico Simulador CNC.csv'), latin1([
+    'Data;Programa;Perfil;Nominais;Comentario;Pecas/ciclo;Custo peca (R$);Material;Bucha I;Bucha E;Maquina;Arquivo Fagor;Arquivo MCS;Desenho;Parametros',
+    '14-Dez-2026 07:08;047003 110X130;PSG 101;100.000/105.000/10.000;;1;1;POM (poliacetal);100.000;120.000;FAGOR 1;047003 110X130.PIT;;;',
+    '14-Dez-2026 07:09;047003 110X130;PSG 101;120.000/125.000/14.900;;1;22,64;POM (poliacetal);110.000;130.000;FAGOR 1 / MCS 500;047003 110X130.PIT;47003 110X130.txt;DESENHOS\\PSG 101\\PSG 101 (120 X 125 X 14.9) 47003\\PSG 101 (120 X 125 X 14.9) 47003.pdf;"{""type"":""psg101""}"',
+    '14-Dez-2026 07:20;047010;PSA 108 (ciclo 4 pç);20.000/30.000/2.000;;4;0,5;PU;0.000;35.000;FAGOR 1 / MCS 500;047010.PIT;;;',
+    '14-Dez-2026 07:30;047011;PSG 101;70.000/76.000/10.000;;1;;Celeron (T2D54 · T2D64 · T6D16);;;FAGOR 1;047011.PIT;;;'
+  ].join('\r\n') + '\r\n'));
+  // .PIT de varios jeitos (cabecalhos reais do Programas_CNC)
+  const pits = {
+    '047003 110X130.PIT': '%PSG101 120.000/125.000/14.900,MX,\r\n;MATERIAL: POM\r\n;BUCHA 110X130\r\nG90\r\n',
+    '020000.PIT': '%PSE 105BP 30X45X11.5,MX---,\r\n;PS05BP-1-PS_30.000/45.000/11.000\r\n;PERFIL: PS05BP-1-PS\r\n;MEDIDAS: 30.000/45.000/11.000\r\n;MATERIAL: USER DEFINED PU 22.000/49.000 - TUBE 22.000/49.000\r\nG90\r\n',
+    '035000.PIT': '%PSH117-P 340.000/370,MX---,\r\n;MATERIAL: USER DEFINED PU 320.000/386.000 - TUBE 320.000/386.000\r\nG90\r\n',
+    '046500.PIT': '%PSG101 70.000/76.000/10.000,MX,\r\n;MATERIAL: Celeron\r\n;BUCHA ----\r\nG90\r\n',
+    '046198 164X205.PIT': '%,MX---,\r\nG90\r\n'
+  };
+  for (const [n, t] of Object.entries(pits)) fs.writeFileSync(path.join(prog, n), latin1(t));
+  const pdf = path.join(raiz, 'DESENHOS', 'PSG 101', 'PSG 101 (120 X 125 X 14.9) 47003');
+  fs.mkdirSync(pdf, { recursive: true }); fs.writeFileSync(path.join(pdf, 'PSG 101 (120 X 125 X 14.9) 47003.pdf'), 'pdf');
+
+  const ops = {
+    '12345': { item: '46110', programa: '47003', descricao: 'PSG 101 (120 X 125 X 14.9)', quantidade: 50 },
+    '22222': { item: '40000', programa: '', descricao: 'VEDADOR (10 X 16 X 6)', anexo1: 'W:\\x\\VEDADOR (10 X 16 X 6) 46310.pdf' },
+    '33333': { item: '40001', programa: '', descricao: 'PECA ESPECIAL' }
+  };
+  const argus = { async lerOP(op) { return ops[op] || null; } };
+  const m = criarMedidas({ pastaProjetos: raiz, argus });
+  const sem = criarMedidas({ pastaProjetos: raiz });
+  let n = 0; const ok = (c, msg) => { assert.ok(c, msg); n++; };
+
+  // 1. entender a mensagem
+  ok(m.entender('bom dia') === null, '1a sem "medida" nao responde');
+  ok(m.entender('Medidas da OP 12345').op === '12345', '1b OP');
+  ok(m.entender('medida op: 12345').op === '12345', '1c OP com dois pontos');
+  ok(m.entender('medidas programa 046198').programa === '046198', '1d programa');
+  ok(m.entender('medidas prog. 47003').programa === '47003', '1e prog.');
+  ok(m.entender('medidas 47003').qualquer === '47003', '1f so o numero');
+  ok(m.entender('medidas').ajuda, '1g ajuda');
+  ok((await m.responder('oi tudo bem')) === null, '1h outra mensagem: null');
+
+  // 2. programa do Simulador: o historico mais recente manda
+  let r = await m.responder('medidas programa 47003');
+  ok(/Furo \(Ø interno\): \*120 mm\*/.test(r.texto), '2a furo 120 ' + r.texto);
+  ok(/Por fora \(Ø externo\): \*125 mm\*/.test(r.texto), '2b fora 125');
+  ok(/Altura: \*14,9 mm\*/.test(r.texto), '2c altura 14,9');
+  ok(/tubo de POM \(poliacetal\) 110 × 130 mm/.test(r.texto), '2d tubo 110x130');
+  ok(r.desenho && r.desenho.endsWith('47003.pdf'), '2e PDF existe e vai junto');
+
+  // 3. programa antigo: so o .PIT
+  r = await m.responder('medidas programa 20000');
+  ok(/\*PS05BP-1-PS\*/.test(r.texto) && /Material: \*PU\*/.test(r.texto), '3a perfil e material do .PIT ' + r.texto);
+  ok(/\*30 mm\*/.test(r.texto) && /\*45 mm\*/.test(r.texto) && /\*11 mm\*/.test(r.texto), '3b medidas ;MEDIDAS:');
+  ok(/tubo de PU 22 × 49 mm/.test(r.texto), '3c TUBE 22/49');
+  r = await m.responder('medidas programa 35000');
+  ok(/\*PSH117-P\*/.test(r.texto) && /não achei no programa/.test(r.texto) && /320 × 386/.test(r.texto), '3d cabecalho cortado: sem medidas, com tubo');
+  r = await m.responder('medidas programa 46500');
+  ok(/\*70 mm\*/.test(r.texto) && /Celeron/.test(r.texto) && !/Separar/.test(r.texto), '3e Celeron sem bucha');
+  r = await m.responder('medidas programa 47011');
+  ok(/Material: \*Celeron\*$/m.test(r.texto), '3e2 material sem as ferramentas ' + r.texto);
+  r = await m.responder('medidas programa 46198');
+  ok(/164 × 205/.test(r.texto), '3f bucha pelo nome do arquivo (busca na lista)');
+  r = await m.responder('medidas programa 47010');
+  ok(/barra maciça de PU Ø 35 mm/.test(r.texto) && /4 peças por ciclo/.test(r.texto), '3g tarugo e pecas por ciclo');
+  r = await m.responder('medidas programa 99999');
+  ok(/Não achei o programa 099999/.test(r.texto), '3h programa que nao existe');
+
+  // 4. por OP (ARGUS de mentira)
+  r = await m.responder('medidas OP 12345');
+  ok(/OP 12345/.test(r.texto) && /Item 46110 · Programa 047003/.test(r.texto) && /Quantidade da OP: 50/.test(r.texto) && /\*120 mm\*/.test(r.texto), '4a OP completa ' + r.texto);
+  r = await m.responder('medidas OP 22222');
+  ok(/\*10 mm\*/.test(r.texto) && /\*16 mm\*/.test(r.texto) && /VEDADOR/.test(r.texto), '4b OP sem programa: medidas da descricao');
+  r = await m.responder('medidas OP 33333');
+  ok(/ainda não tem programa nem medidas/.test(r.texto), '4c OP sem nada');
+  r = await m.responder('medidas OP 77777');
+  ok(/Não achei a OP 77777/.test(r.texto), '4d OP que nao existe');
+  r = await m.responder('medidas 47003');
+  ok(/programa 047003/.test(r.texto) && /\*120 mm\*/.test(r.texto), '4e so o numero: nao e OP -> programa');
+  r = await m.responder('medidas 12345');
+  ok(/OP 12345/.test(r.texto), '4f so o numero: e OP');
+  r = await sem.responder('medidas OP 12345');
+  ok(/ainda não está ligada/.test(r.texto), '4g Kuru sem lerOP');
+
+  // 5. W: que nao responde nao trava o bot
+  const lento = criarMedidas({ pastaProjetos: raiz, limiteMs: 200, argus: { lerOP: () => new Promise(() => {}) } });
+  r = await lento.responder('medidas OP 12345');
+  ok(/Tente de novo/.test(r.texto), '5a limite de tempo');
+
+  fs.rmSync(raiz, { recursive: true, force: true });
+  console.log(n + ' conferencias\nTESTE OK');
+}
+
+const a = process.argv.slice(2);
+(a[0] === '--real' ? real(a.slice(1)) : teste()).catch(e => { console.error('FALHOU: ' + e.message); process.exit(1); });

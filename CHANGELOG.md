@@ -11,6 +11,14 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
   O FLANGE continua igual (formulário, ▶ Como é a moldagem, desenho, Salvar só o desenho).
 - Nenhum programa muda.
 
+## 5.268.0 — Zerar ferramenta: só a que trocou, Z pelo G54, face feita pelo programa (14/12/2026)
+- Usuário: "o Z das nossas ferramentas são pelo G54" / "quero apenas a ferramenta que será zerada: já deixamos a maioria zerada e
+  precisamos zerar uma ou outra" / "o ideal seria chamar o programa, facear com o programa e depois zerar o que precisa".
+- Animação refeita: escolhe a ferramenta (T, D, externa ou interna). Passos: só ela precisa zerar (corretor antigo em vermelho) →
+  chama o programa e deixa facear (face no Z0 do G54) → passa leve no Ø/furo e recua só em Z → mede → digita X → encosta na face,
+  Z 0 → confere no MDI. Tela do CNC com G54 e o corretor antigo/novo da ferramenta.
+- Só ilustração. Nenhum programa, desenho ou perfil muda.
+
 ## 5.267.0 — Tela inicial: ▶ Zerar ferramentas, passo a passo animado (14/12/2026)
 - Usuário: "queria criar uma animação para exemplificar como zerar ferramentas no cnc" / "zeramos como referência a T7D7".
 - Cartão novo **Zerar ferramentas** na tela inicial: vista de cima do torno (placa, bucha em corte, ferramenta) ao lado de uma

@@ -39,6 +39,14 @@ Mensagens que o módulo entende (com ou sem acento e em maiúsculas ou minúscul
    Para os programas salvos **antes** da v5.259.0, a medida real está em `Programas_CNC\Medidas reais.csv`
    (`Programa;Medidas reais;Fonte`). São 871 programas, recalculados pelo Simulador em 14/12/2026 com os dados do formulário
    guardados no histórico. Ficaram de fora os perfis de conjunto e os programas salvos antes de a regra de aperto do perfil mudar.
+   Programas antigos do Fast Seal e do MCS, que não estão no histórico (v5.261.0): a medida real sai dos **movimentos do `.PIT`**.
+   Em cada altura, o bot pega o menor Ø que as ferramentas de fora deixaram e o maior que as de dentro deixaram. Face, frontal,
+   faca e bedame não entram. Com o cabeçalho cortado (`%PSE105-P 130.000/140`), a altura vem do primeiro corte da faca.
+   A resposta avisa que a medida é "tirada do programa antigo, pode variar uns décimos" e arredonda para 0,1 mm.
+   Guia, arruela e PSO não têm aperto: a resposta usa a nominal. Quando o programa não dá para ler com segurança (formato antigo
+   T2D2/T2D12 com G159, ou cabeçalho sem as medidas), o bot manda conferir no desenho em vez de arriscar um número.
+   Conferido com 854 programas de medida conhecida: as gaxetas batem dentro de 0,06 mm (PSE 108 90/90, PSH 106 50/51,
+   PSE 106 31/31, PSH 117 29/30). No PSR 102 o furo sai 0,2 a 0,3 mm menor, porque o lábio é cortado com a ponta da ferramenta.
 2. Cabeçalho do `.PIT` (`%PERFIL d/D/h`, `;MEDIDAS:`, `;MATERIAL:`, `;BUCHA AxB`, `TUBE a/b`) e nome do arquivo
    (`046198 164X205.PIT` = bucha 164 × 205). Isso cobre os programas antigos do Fast Seal.
 3. O que o ARGUS devolver da OP: descrição do item e caminho do Anexo 1 com `(d X D X h)`.

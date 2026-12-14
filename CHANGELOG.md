@@ -5,6 +5,18 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.261.0 — Medida real dos programas antigos (Fast Seal / MCS) pelo próprio programa (14/12/2026)
+- Usuário: "e para os programas que não foram feitos pelo Kuru, os mais antigos, gostaria de incluir eles também".
+- `medidasPeca.js`: programa fora do histórico e do `Medidas reais.csv` → a medida real sai dos **movimentos do `.PIT`**
+  (G1/G2/G3, G41/G42 = contorno da peça): em cada Z, o menor Ø das ferramentas de fora e o maior das de dentro; face, frontal,
+  faca e bedame fora; lado pelo comentário (OUTSIDE/INSIDE, EXTERNO/INTERNO) ou pelo raio médio. Cabeçalho cortado
+  (`%PSE105-P 130.000/140`): altura pelo primeiro corte da faca (CUTTING). Mostra "tirada do programa antigo, pode variar uns
+  décimos", arredondado a 0,1 mm. Guia/arruela/PSO = nominal (sem aperto). Resultado fora de ±4 % da nominal → não mostra.
+- Conferência com 854 programas de medida conhecida: gaxetas dentro de 0,06 mm (PSE 108 90/90, PSH 106 50/51, PSE 106 31/31,
+  PSH 117 29/30); PSR 102 sai 0,2–0,3 mm menor no furo (lábio cortado com a ponta). Formato antigo T2D2/T2D12 com G159 e
+  cabeçalho sem medidas → "confira no desenho".
+- Nome do perfil do cabeçalho não perde mais o número ("PSE 101 54X60X4.5" → PSE 101). Programas gerados: nenhum perfil muda.
+
 ## 5.260.0 — Medida real também nos programas já salvos (14/12/2026)
 - Usuário: "e não tem como fazer nas que já estão salvas?".
 - `W:\...\Programas_CNC\Medidas reais.csv` (arquivo novo; o histórico não foi mexido): medida real de **871 programas** salvos

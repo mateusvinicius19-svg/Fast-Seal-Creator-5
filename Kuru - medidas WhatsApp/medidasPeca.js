@@ -32,6 +32,115 @@ const AJUDA = [
   '• *Altura*: a espessura da peça deitada na mesa.'
 ].join('\n');
 
+// ---------- 5.261.0: medida real tirada dos MOVIMENTOS do programa (programas antigos do Fast Seal / MCS, fora do historico) ----------
+// Os programas trazem o contorno da peca (G41/G42 ou ponta da ferramenta no Ø): o Ø externo real e o ponto mais alto que as
+// ferramentas de FORA deixam (em cada Z, o menor raio que elas cortaram; da peca toda, o maior desses), o Ø interno real o mais
+// baixo que as de DENTRO deixam. Ferramentas de face, frontal, faca e bedame nao entram. Z limitado a altura da peca (0 a -h).
+// Lado de cada ferramenta: pelo comentario (EXTERNO/OUTSIDE/EXTERNA, INTERNO/INSIDE/INTERNA) ou, sem ele, pelo raio medio dos
+// cortes comparado com o meio da parede nominal. Devolve null quando nao da para ter certeza.
+function movimentosDoPrograma(txt) {
+  // cada troca de ferramenta = um "uso" (a mesma T2D2 pode facear e depois tornear o externo)
+  const cortes = [], lados = {}, decl = {};
+  let x = null, z = null, g = 0, inc = false, tool = '', rotulo = '', nUso = 0;
+  const nume = s => +String(s).replace(/^([+-]?)\./, '$10.');
+  const ROT = /\bOUTSIDE\b|EXTERN|\bINSIDE\b|INTERN|FRONTAL|FACEAR|FACING|\bFACA\b|BEDAME|CORTE|CUTTING|PART/;
+  for (const raw of String(txt).split(/\r?\n/)) {
+    if (/^\s*%/.test(raw)) continue;
+    const coment = ((raw.match(/\(([^)]*)\)/g) || []).join(' ') + ' ' + (raw.split(';').slice(1).join(';'))).toUpperCase();
+    let l = raw.replace(/\([^)]*\)/g, ' ').replace(/;.*$/, '').replace(/:/g, ' ').toUpperCase();
+    // cabecalho ";T7D7 (EXTERNO) CUTA ...": o lado declarado da ferramenta
+    const td = /^\s*;\s*T\s*(\d+)\s*D\s*(\d+)/i.exec(raw);
+    if (td && ROT.test(coment)) decl['T' + +td[1] + 'D' + +td[2]] = coment;
+    const t = /\bT\s*(\d+)\s*D\s*(\d+)/.exec(l);
+    // rotulo: o da propria linha da ferramenta ou o de um bloco SO de comentario antes dela ("( OUTSIDE )");
+    // comentario numa linha de movimento ("G0 X50.8 Z3; (DIAMETRO EXTERNO)") nao passa para a ferramenta seguinte
+    if (t) { const nm = 'T' + +t[1] + 'D' + +t[2]; tool = nm + '#' + (++nUso);
+      lados[tool] = { rot: (ROT.test(coment) ? coment : '') || rotulo || decl[nm] || '' }; rotulo = ''; }
+    else if (ROT.test(coment) && !/[XZ]\s*[+-]?\.?\d/.test(l)) rotulo = coment;
+    const gs = [...l.matchAll(/G\s*0*(\d+)/g)].map(m => +m[1]);
+    let especial = false;
+    for (const v of gs) { if (v <= 3) g = v; else if (v === 90) inc = false; else if (v === 91) inc = true; else if (v === 4 || v === 92 || v === 159 || v === 53 || v === 54) especial = true; }
+    const val = {}; for (const m of l.matchAll(/\b([XZRIK])\s*([+-]?\d*\.?\d+)/g)) val[m[1]] = nume(m[2]);
+    if (!('X' in val) && !('Z' in val)) continue;
+    if (especial && gs.includes(4)) continue;
+    const nx = 'X' in val ? (inc && x !== null ? x + val.X : val.X) : x, nz = 'Z' in val ? (inc && z !== null ? z + val.Z : val.Z) : z;
+    if (especial && gs.includes(92)) { x = nx; z = nz; continue; }   // G92 X/Z = troca a origem, nao move
+    if (x !== null && z !== null && nx !== null && nz !== null && g >= 1 && tool) {
+      const a = [z, x / 2], b = [nz, nx / 2];
+      if (g === 1) cortes.push({ tool, a, b });
+      else {
+        let c = null;
+        if ('R' in val) {
+          const R = Math.abs(val.R), dz = b[0] - a[0], dr = b[1] - a[1], d = Math.hypot(dz, dr);
+          if (d > 1e-9 && R >= d / 2 - 1e-6) {
+            const h = Math.sqrt(Math.max(0, R * R - d * d / 4)), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], n = [-dr / d, dz / d];   // n = esquerda
+            const ladoEsq = (g === 3) === (val.R >= 0);   // G3 (anti-horario, Z p/ direita e R p/ cima) arco menor: centro a esquerda
+            c = ladoEsq ? [m[0] + n[0] * h, m[1] + n[1] * h] : [m[0] - n[0] * h, m[1] - n[1] * h];
+          }
+        } else if ('I' in val || 'K' in val) c = [a[0] + (val.K || 0), a[1] + (val.I || 0)];
+        if (!c) cortes.push({ tool, a, b });
+        else {
+          const R = Math.hypot(a[0] - c[0], a[1] - c[1]);
+          let t0 = Math.atan2(a[1] - c[1], a[0] - c[0]), t1 = Math.atan2(b[1] - c[1], b[0] - c[0]);
+          if (g === 3) { while (t1 <= t0) t1 += 2 * Math.PI; } else { while (t1 >= t0) t1 -= 2 * Math.PI; }
+          const nP = Math.max(4, Math.ceil(Math.abs(t1 - t0) / (Math.PI / 36)));
+          let p = a;
+          for (let k = 1; k <= nP; k++) { const tt = t0 + (t1 - t0) * k / nP, q = k === nP ? b : [c[0] + R * Math.cos(tt), c[1] + R * Math.sin(tt)]; cortes.push({ tool, a: p, b: q }); p = q; }
+        }
+      }
+    }
+    x = nx; z = nz;
+  }
+  return { cortes, lados };
+}
+const ROT_CORTE = /\bFACA\b|BEDAME|CORTE|CUTTING|PART/;
+function reaisDoPrograma(txt, nom) {
+  if (!nom || !(nom[1] > 0)) return null;
+  const { cortes, lados } = movimentosDoPrograma(txt);
+  if (!cortes.length) return null;
+  let h = nom[2] > 0 ? nom[2] : 0;
+  if (!h) {   // cabecalho cortado ("%PSE105-P 130.000/140"): altura = Z do PRIMEIRO corte da faca/bedame (bloco CUTTING;
+    h = Infinity;   // varias pecas por ciclo cortam mais fundo depois)
+    for (const c of cortes) if (ROT_CORTE.test(lados[c.tool].rot) && Math.abs(c.a[0] - c.b[0]) < 1e-6 && Math.abs(c.a[1] - c.b[1]) > 1 && -c.a[0] > 0.3) h = Math.min(h, -c.a[0]);
+    if (!isFinite(h)) return null;
+  }
+  const meio = (nom[0] + nom[1]) / 4;
+  const lado = {};
+  for (const [tk, o] of Object.entries(lados)) {
+    const r = o.rot;
+    if (/FRONTAL|FACEAR|FACING/.test(r) || ROT_CORTE.test(r)) lado[tk] = '';
+    else if (/\bOUTSIDE\b|EXTERN/.test(r)) lado[tk] = 'E';
+    else if (/\bINSIDE\b|INTERN/.test(r)) lado[tk] = 'I';
+    else {   // sem comentario: pelo raio medio dos cortes ao longo de Z dentro da peca
+      let s = 0, w = 0;
+      for (const c of cortes) if (c.tool === tk) { const dz = Math.abs(c.b[0] - c.a[0]); const zm = (c.a[0] + c.b[0]) / 2; if (dz > 1e-3 && zm <= 0 && zm >= -h) { s += dz * (c.a[1] + c.b[1]) / 2; w += dz; } }
+      lado[tk] = w < Math.min(1, h / 3) ? '' : (s / w > meio ? 'E' : 'I');
+    }
+  }
+  let ext = -Infinity, int = Infinity, nE = 0, nI = 0;
+  // Z de amostra: uma grade + os cantos dos cortes (o bico do labio fica exato num canto)
+  const passo = Math.min(0.05, h / 40), zs = new Set();
+  for (let zz = -0.02; zz >= -h + 0.02; zz -= passo) zs.add(+zz.toFixed(4));
+  for (const c of cortes) if (lado[c.tool]) for (const p of [c.a, c.b]) if (p[0] <= -0.02 && p[0] >= -h + 0.02) zs.add(p[0]);
+  for (const zz of zs) {
+    let mE = Infinity, mI = -Infinity;
+    for (const c of cortes) {
+      const L = lado[c.tool]; if (!L) continue;
+      const z0 = Math.min(c.a[0], c.b[0]), z1 = Math.max(c.a[0], c.b[0]);
+      if (zz < z0 || zz > z1 || z1 - z0 < 1e-6) continue;
+      const r = c.a[1] + (c.b[1] - c.a[1]) * (zz - c.a[0]) / (c.b[0] - c.a[0]);
+      if (L === 'E') mE = Math.min(mE, r); else mI = Math.max(mI, r);
+    }
+    if (mE < Infinity) { ext = Math.max(ext, mE); nE++; }
+    if (mI > -Infinity) { int = Math.min(int, mI); nI++; }
+  }
+  if (!nE) return null;
+  const de = 2 * ext, di = nI ? 2 * int : 0;
+  if (!nI && nom[0] > 0.5) return null;   // tinha furo e nao achei o interno
+  if (Math.abs(de - nom[1]) > Math.max(3, 0.04 * nom[1]) || (nom[0] > 0.5 && Math.abs(di - nom[0]) > Math.max(3, 0.04 * nom[0]))) return null;
+  return [Math.round(di * 1000) / 1000, Math.round(de * 1000) / 1000, h];
+}
+
 function criarMedidas(opcoes) {
   const cfg = Object.assign({}, PADRAO, opcoes || {});
   if (opcoes && opcoes.pastaProjetos && !opcoes.pastaProgramas) cfg.pastaProgramas = path.join(cfg.pastaProjetos, 'Programas_CNC');
@@ -136,7 +245,8 @@ function criarMedidas(opcoes) {
         const xs = tresMedidas(t);
         if (tri) d.medidas = [num(tri[1]), num(tri[2]), num(tri[3])];
         else if (xs) d.medidas = xs;
-        const p = t.replace(/\s+\d[\d.,\/xX\s]*$/, '').trim();
+        else { const par = /(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)/.exec(t); if (par) d.nomParcial = [num(par[1]), num(par[2])]; }   // cabecalho cortado (5.261.0)
+        const p = t.replace(/\s+[\d.,]+(?:\s*[xX\/]\s*[\d.,]*)+\s*$/, '').trim();   // so as medidas (com x ou /): "PSE 101 54X60X4.5" -> "PSE 101"
         if (p && !/^MX/i.test(p)) d.perfil = p;
       } else if ((m = /^;MEDIDAS:\s*(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)/i.exec(l))) {
         d.medidas = [num(m[1]), num(m[2]), num(m[3])];
@@ -160,8 +270,8 @@ function criarMedidas(opcoes) {
     if (!nome) return null;
     const fh = await fsp.open(path.join(cfg.pastaProgramas, nome), 'r');
     try {
-      const buf = Buffer.alloc(3000); const { bytesRead } = await fh.read(buf, 0, 3000, 0);
-      return Object.assign({ fonte: 'pit', arquivo: nome }, lerCabecalho(cp1252(buf.slice(0, bytesRead)), nome));
+      const txt = cp1252(await fh.readFile());   // inteiro: os movimentos dao a medida real dos programas antigos (5.261.0)
+      return Object.assign({ fonte: 'pit', arquivo: nome, _pit: txt }, lerCabecalho(txt.slice(0, 3000), nome));
     } finally { await fh.close(); }
   }
 
@@ -174,6 +284,22 @@ function criarMedidas(opcoes) {
     if (!h && !p) return null;
     const d = Object.assign({ programa: n }, p || {});   // o historico (Simulador) manda; o .PIT completa o que faltar
     if (h) for (const k of Object.keys(h)) if (h[k] !== '' && h[k] !== undefined) d[k] = h[k];
+    return d;
+  }
+  // 5.261.0: programa antigo (fora do historico e do Medidas reais.csv): medida real pelos movimentos do .PIT.
+  // Guia, arruela e PSO nao tem aperto (o .PIT de POM/Celeron usina 0,9 maior por causa da serra; a peca pronta fica na nominal).
+  function completarReais(d) {
+    const txt = d._pit, par = d.nomParcial; delete d._pit; delete d.nomParcial;
+    if (d.reais) return d;
+    const semAperto = /\bPS[GAO]\s*-?\d|\bGUIA\b|\bARRUELA\b/i.test(String(d.perfil || '') + ' ' + String(d.descricao || ''));
+    if (!d.medidas) {   // cabecalho cortado: so a medida real (Ø pelos movimentos, altura pelo corte da faca) — so nas gaxetas
+      if (txt && par && !semAperto) try { const r = reaisDoPrograma(txt, [par[0], par[1], null]); if (r) { d.reais = r.map(v => Math.round(v * 10) / 10); d.reaisAprox = true; } } catch (e) { log('medidas: movimentos ' + d.programa + ': ' + e.message); }
+      return d;
+    }
+    const nome = String(d.perfil || '') + ' ' + String(d.descricao || '');
+    if (/\bPS[GAO]\s*-?\d|\bGUIA\b|\bARRUELA\b/i.test(nome)) { d.reais = d.medidas.slice(); return d; }
+    if (!txt) return d;
+    try { const r = reaisDoPrograma(txt, d.medidas); if (r) { d.reais = r.map(v => Math.round(v * 10) / 10); d.reaisAprox = true; } } catch (e) { log('medidas: movimentos ' + d.programa + ': ' + e.message); }
     return d;
   }
   async function consultar(pedido) {
@@ -189,11 +315,11 @@ function criarMedidas(opcoes) {
       if (!d.medidas) d.medidas = tresMedidas(op.descricao) || tresMedidas(d.desenho) || undefined;
       if (!d.perfil && op.descricao) d.perfil = String(op.descricao).replace(/\s*\(.*$/, '').trim();
       if (!op.programa && !d.medidas) d.erro = `A OP ${pedido.op} (item ${op.item || '?'}) ainda não tem programa nem medidas no cadastro. Fale com o Projeto.`;
-      return d;
+      return completarReais(d);
     }
     if (pedido.programa) {
       const d = await porPrograma(pedido.programa);
-      return d || { erro: `Não achei o programa ${n6(pedido.programa)} no Programas_CNC.` };
+      return d ? completarReais(d) : { erro: `Não achei o programa ${n6(pedido.programa)} no Programas_CNC.` };
     }
     return { erro: 'Informe a OP ou o programa.' };
   }
@@ -228,7 +354,8 @@ function criarMedidas(opcoes) {
       const dif = (r, n) => { const x = Math.round((r - n) * 1000) / 1000; return Math.abs(x) < 0.005 ? '(igual)' : '(' + fmt(Math.abs(x)) + (x > 0 ? ' maior' : ' menor') + ')'; };
       const [ri, re, rh] = d.reais, [ni, ne, nh] = d.medidas || [];
       if (d.medidas) L.push('Medida nominal (a da OP): ' + fmt(ni) + ' × ' + fmt(ne) + ' × ' + fmt(nh) + ' mm');
-      L.push('🔧 *Medida real da peça usinada* (com aperto/folga):');
+      L.push(d.reaisAprox ? '🔧 *Medida real da peça usinada* (com aperto/folga; tirada do programa antigo, pode variar uns décimos):'
+        : '🔧 *Medida real da peça usinada* (com aperto/folga):');
       L.push('• Furo (Ø interno): *' + fmt(ri) + ' mm*' + (d.medidas ? '  ' + dif(ri, ni) : ''));
       L.push('• Por fora (Ø externo): *' + fmt(re) + ' mm*' + (d.medidas ? '  ' + dif(re, ne) : ''));
       L.push('• Altura: *' + fmt(rh) + ' mm*' + (d.medidas ? '  ' + dif(rh, nh) : ''));
@@ -276,4 +403,4 @@ function criarMedidas(opcoes) {
   return { responder, consultar, entender, montar, lerCabecalho, AJUDA };
 }
 
-module.exports = { criarMedidas };
+module.exports = { criarMedidas, reaisDoPrograma, movimentosDoPrograma };

@@ -3,7 +3,7 @@
   "id": "2026-12-15",
   "data": "15/12/2026",
   "quando": "",
-  "versao": "5.287.0",
+  "versao": "5.288.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -11,6 +11,10 @@
     "sub": "muda o que vai para a máquina",
     "cor": "#d9480f",
     "itens": [
+     [
+      "PSE 22 — ativador com a T6D6",
+      "A parede de trás do degrau do ativador agora é feita com a <b>T6D6</b> (antes o bedame T8D8)."
+     ],
      [
       "PSE 22 (perfil novo, em teste)",
       "Conjunto de 3 peças: <b>ativador NBR</b> (número), <b>vedador</b> (A) e <b>arruela</b> (B, 2 por conjunto). Medidas do Mastor PS26B. O ativador tem 2 canais no interno: <b>confira o programa no simulador</b> antes de rodar."
@@ -31,6 +35,10 @@
     "sub": "",
     "cor": "#1c64b4",
     "itens": [
+     [
+      "PSE 22 — conjunto montado",
+      "Os 3 desenhos (ativador, vedador A e arruela B) mostram o <b>conjunto montado</b> no alojamento, com a peça do desenho em destaque."
+     ],
      [
       "Item avulso",
       "<b>VEDADOR 90 x 105 x 10 (47078)</b>, NBR, bucha 76 x 114: programa e desenho prontos. O externo sai com a <b>T7D17</b> seguindo o cordão arredondado (R2,75) inteiro, <b>sem o bedame T8D8</b>; interno T4D4 / T3D3 e corte com a faca T5D5."

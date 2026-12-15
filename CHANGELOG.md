@@ -5,6 +5,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.277.0 — PSA 108: externo já posiciona no Ø de início do faceamento (15/12/2026)
+- Usuário: "no externo ela posiciona no diâmetro e depois sobe para o desbaste no faceamento — se o operador errar o zero do Z
+  vai entrar dentro da peça". Antes: `G0 X(Ø ext) Z3` → `X(Ø ext + recuo)` → `Z0`. Agora: `G0 X(Ø do faceamento) Z3` → `Z0`
+  (Ø do faceamento = maior entre Ø ext e bucha + recuo). Só a PSA 108; o resto do programa igual.
+- Fazem o mesmo (ficaram como estavam, aguardando o usuário): Ciclo com chanfro, Ciclo SEM CHANFRO, PSA 108 C/ corte,
+  PSA 108 sem perda, Flange (PSA 108 A), PSA 110, PSA 111, PSG 101, PSG 103 e PSG 104.
 ## 5.276.0 — Corte com a T6D76: aproximação em Z6 no lugar do Z3 (15/12/2026)
 - Usuário: "na ferramenta D76 o Z3 de posicionamento aumentar para Z6 — em Z3 ao aproximar pega na peça, a ferramenta tem 3 mm".
   No bloco da T6D76 (secção > 22, todos os perfis que cortam com ela), o G0 de aproximação em Z (Z3) vai para Z6. Nos programas

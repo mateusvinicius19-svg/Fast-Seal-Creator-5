@@ -5,6 +5,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.288.1 — PSE 22: arruela da esquerda espelhada no conjunto montado (15/12/2026)
+- Usuário: "as duas arruelas, uma delas está montada errada". No conjunto montado (desenhos e cartão do perfil) as 2 arruelas ficam
+  espelhadas: chanfro do interno para a parede do alojamento e o R0,4 para o vedador, como no Mastor. Programas não mudam.
 ## 5.288.0 — PSE 22: parede de trás do ativador com a T6D6 e conjunto montado nos desenhos (15/12/2026)
 - Usuário: "a parte de trás faz com a T6D6 e não T8D8": o degrau de trás do ativador (NBR) sai numa seção OUTSIDE HAMMER GROOVE
   com a T6D6 (desce na parede, Ø do degrau, chanfro 0,3 até a face de trás), como o PSE 102 R. Sem o bedame T8D8 no ativador.

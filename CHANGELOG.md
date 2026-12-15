@@ -5,6 +5,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.283.0 — "JÁ EXISTE desenho": opção de SUBSTITUIR o programa/desenho existente (15/12/2026)
+- Usuário (PSR 102 25 x 28 x 4 x 6, 47061): "preciso salvar em cima do item que foi salvo, essa peça é especial, tive que ajustar
+  alguns parâmetros na mão". O aviso "JÁ EXISTE desenho com essas medidas" era um confirm (OK = novo / Cancelar = abrir o existente).
+  Agora é uma janela com 3 botões: ✏️ Substituir o 047061 (gravar em cima) — salva com o número existente, sem perguntar o número
+  e sem os "Já existe… Substituir?" do programa e do PDF (Cód. interno e "Quem desenhou?" continuam); ➕ Salvar programa NOVO; e
+  🔎 Não salvar e abrir o existente. Cancelar/Esc = não salva. Vale para todos os perfis com desenho. Nenhum programa gerado muda.
 ## 5.282.0 — 🔔 ARGUS pendente: botão 💾 Gravar (linha) e Gravar todos no ARGUS (15/12/2026)
 - Usuário: "veja para salvar esses que não foram salvos". Na lista 🔔 dos pedidos que não foram gravados, cada linha ganhou
   💾 Gravar e o topo 💾 Gravar todos no ARGUS: reenvia o pedido da fila `_PEDIDOS ARGUS` pelo mesmo caminho do Salvar do desenho

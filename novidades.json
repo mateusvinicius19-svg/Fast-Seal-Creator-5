@@ -3,7 +3,7 @@
   "id": "2026-12-15",
   "data": "15/12/2026",
   "quando": "",
-  "versao": "5.282.0",
+  "versao": "5.283.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -27,6 +27,10 @@
     "sub": "",
     "cor": "#2b8a3e",
     "itens": [
+     [
+      "Salvar em cima de um desenho que já existe",
+      "No aviso <b>JÁ EXISTE desenho com essas medidas</b> agora há 3 botões: <b>✏️ Substituir</b> (grava o programa e o desenho em cima do número que já existe — para peça especial ajustada à mão), <b>➕ Salvar NOVO</b> e <b>🔎 Abrir o existente</b>."
+     ],
      [
       "🔔 ARGUS pendente: gravar daqui",
       "Na lista dos itens que não foram gravados no ARGUS, cada linha tem <b>💾 Gravar</b> e o topo tem <b>💾 Gravar todos no ARGUS</b>: tenta gravar de novo sem abrir o desenho (com as mesmas perguntas do Salvar). O que não gravar mostra o motivo em vermelho."

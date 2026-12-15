@@ -5,6 +5,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.279.0 — Novidades em tempo real: a folha vem do novidades.json da main (15/12/2026)
+- Usuário: "nas novidades quero as atualizações em tempo real lá". A lista das 📰 Novidades saiu para `novidades.json` (raiz do
+  repositório); o Simulador busca na main do GitHub (raw, sem cache) ao abrir a janela e a cada 5 min — a bolinha vermelha acende
+  sozinha quando entra item novo, mesmo com o Simulador aberto. Sem internet usa a cópia guardada no próprio HTML.
+- A folha avisa quando o Simulador aberto é mais velho que a última versão da folha (fechar e abrir pelo atalho).
+- Folhas novas: 14/12 noite (5.275.0 PSG 101 Celeron, VEDADOR 47047) e 15/12 (5.276.0 T6D76 Z6, 5.277/5.278 externo no Ø do faceamento).
+- Regra no CLAUDE.md: toda alteração que o usuário/operador percebe entra no `novidades.json` no mesmo PR. Nenhum programa muda.
 ## 5.278.0 — Externo já posiciona no Ø de início do faceamento: PSA 108 C/ corte, sem perda, Flange, PSA 110, PSA 111, PSG 101/103/104 (15/12/2026)
 - Usuário: aplicar a regra da 5.277.0 (PSA 108) nos outros perfis que faziam o mesmo, "menos 1 e 2" (Ciclo com chanfro e Ciclo
   SEM CHANFRO, que ficam como estavam). `G0 X(Ø do faceamento) Z3` direto, sem o `G0 X(Ø ext)` + subir. Resto do programa igual.

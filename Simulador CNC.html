@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.277.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.278.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -4126,10 +4126,13 @@ GEN.psa108 = {
       p.tipoGen === "psa108" && Math.abs(p.bed - 1) > 1e-9 ? `;T8D8 (BEDAME)   CUTA 90 - NOSEA 90 - NOSEW ${String(+p.bed)} - R0   - F21` : ";T8D8 (BEDAME)   CUTA 90 - NOSEA 90 - NOSEW 1   - R0   - F21",   // 5.198.0: PSA 108 com bedame 1,5
       ";BUCHA " + buchaOf(p).txt, `;${N} PECA(S) POR CICLO - CHANFRO EXT ${fx3(cE)} X ${fx(aE, 0)} - INT ${fx3(cI)} X 30` + (IB !== I3 ? ` (TRAS X ${fx(p.angIB, 0)})` : ""), "G90", "G95", "G54", "G97 S" + c(S) + " M3", "N10", "G0 Z" + c(p.z0),
       // 5.277.0 (usuário 15/12/2026: "posiciona no diâmetro e depois sobe para o faceamento — se o operador errar o zero do Z entra
-      // dentro da peça"): PSA 108 já posiciona em G0 no Ø de início do faceamento (B7). Os outros perfis deste build ficam como estavam.
-      ...(so108 && !p.aco108
-        ? ["T7D7; (EXTERNO) PECA 1", "G0 X" + c(B7) + " Z" + c(p.zAp) + "; (DIAMETRO DE INICIO DO FACEAMENTO) PECA 1", "G91"]
-        : ["T7D7; (EXTERNO) PECA 1", "G0 X" + c(p.dext) + " Z" + c(p.zAp) + "; (DIAMETRO EXTERNO) PECA 1", "G91", "X" + c(B7 - p.dext)]),
+      // dentro da peça"): PSA 108 já posiciona em G0 no Ø de início do faceamento (B7).
+      // 5.278.0 (usuário 15/12/2026): o mesmo em todos os perfis deste build — PSA 108 C/ corte, sem perda, Flange, PSA 110, PSA 111,
+      // PSG 101/103/104 (os Ciclos com e SEM CHANFRO têm gerador próprio e ficam como estavam, a pedido).
+      // PSA 109 (posExtAntigo) mexe nas linhas depois da T7D7 pela posição e faceia com a T3D3 → começo como antes.
+      ...(p.posExtAntigo
+        ? ["T7D7; (EXTERNO) PECA 1", "G0 X" + c(p.dext) + " Z" + c(p.zAp) + "; (DIAMETRO EXTERNO) PECA 1", "G91", "X" + c(B7 - p.dext)]
+        : ["T7D7; (EXTERNO) PECA 1", "G0 X" + c(B7) + " Z" + c(p.zAp) + "; (DIAMETRO DE INICIO DO FACEAMENTO) PECA 1", "G91"]),
       "Z" + c(-p.zAp), "G1 X" + c(-B9) + " F" + gF(p.fExt), "G0 Z" + c(p.zAp), ...odSeq, "G1 Z" + c(-(p.zAp - prol))];
     for (let i = 1; i <= N; i++) L.push(";(INICIO PERFIL PEÇA " + i + ")", "G42 X" + c(E3) + " Z" + c(-E4), "Z" + c(-(p.h - 2 * cE)) + " ;(VALOR PARA ALTERAR NA ALTURA)", "X" + c(-E3) + " Z" + c(-E4), "; (FIM DO PERFIL PEÇA " + i + ")");
     // v5.21.16 (usuário 11/11): com bedame 2 o acabamento termina no MESMO Z do desbaste (fim da faixa do corte), sem degrau:
@@ -4719,7 +4722,7 @@ GEN.psa109 = {
   build(p){
     // 5.214.0 (usuário 08/12/2026, "recuo de no mínimo 70 mm para troca"): toda troca de ferramenta do PSA 109 em Z ≥ 70
     const zT = v => Math.max(70, Number(v) || 0);
-    const g = psa109Geom(p), q = Object.assign({}, p, { tipoGen: "psa108", soPSA108: false, zCont: false, n: 1, chE: g.cE, chI: g.cI, z0: zT(p.z0), zExt: zT(p.zExt), zInt: zT(p.zInt) });
+    const g = psa109Geom(p), q = Object.assign({}, p, { tipoGen: "psa108", soPSA108: false, zCont: false, n: 1, posExtAntigo: true, chE: g.cE, chI: g.cI, z0: zT(p.z0), zExt: zT(p.zExt), zInt: zT(p.zInt) });
     const L = GEN.psa108.build(q), c = g3, comp = (ARR_MAT[p.matA] || ARR_MAT.PU)[4];
     if (!p.nome) L[0] = `%PSA109 ${fx(p.dint, 3)}/${fx(p.dext, 3)}/${fx(p.h, 3)},MX,`;
     const prol = (q.bed - q.sobrep) / 2, aE = q.angE > 0 && q.angE < 90 ? q.angE : 45;
@@ -4791,7 +4794,7 @@ GEN.psa109 = {
     return L;
   },
   check(p){
-    const g = psa109Geom(p), q = Object.assign({}, p, { tipoGen: "psa108", soPSA108: false, zCont: false, n: 1, chE: g.cE, chI: g.cI }), m = [];
+    const g = psa109Geom(p), q = Object.assign({}, p, { tipoGen: "psa108", soPSA108: false, zCont: false, n: 1, posExtAntigo: true, chE: g.cE, chI: g.cI }), m = [];
     const base = GEN.psa108.check(q) || "";
     if (!(g.d > 0 && g.d < p.h / 2)) m.push("profundidade do canal tem que ficar entre 0 e a metade da altura");
     if (!(g.R > g.d)) m.push("raio da face tem que ser maior que a profundidade");

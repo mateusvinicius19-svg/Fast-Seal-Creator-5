@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.278.0 — Externo já posiciona no Ø de início do faceamento: PSA 108 C/ corte, sem perda, Flange, PSA 110, PSA 111, PSG 101/103/104 (15/12/2026)
+- Usuário: aplicar a regra da 5.277.0 (PSA 108) nos outros perfis que faziam o mesmo, "menos 1 e 2" (Ciclo com chanfro e Ciclo
+  SEM CHANFRO, que ficam como estavam). `G0 X(Ø do faceamento) Z3` direto, sem o `G0 X(Ø ext)` + subir. Resto do programa igual.
+- PSA 109 usa o mesmo gerador mas faceia com a T3D3 e ajusta as linhas da T7D7 pela posição: fica com o começo antigo (`posExtAntigo`).
 ## 5.277.0 — PSA 108: externo já posiciona no Ø de início do faceamento (15/12/2026)
 - Usuário: "no externo ela posiciona no diâmetro e depois sobe para o desbaste no faceamento — se o operador errar o zero do Z
   vai entrar dentro da peça". Antes: `G0 X(Ø ext) Z3` → `X(Ø ext + recuo)` → `Z0`. Agora: `G0 X(Ø do faceamento) Z3` → `Z0`

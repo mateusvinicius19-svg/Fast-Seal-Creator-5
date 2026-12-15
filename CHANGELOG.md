@@ -5,6 +5,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.280.0 — Aviso diário dos pedidos ARGUS que não foram gravados (15/12/2026)
+- Usuário: "criar um aviso para eu verificar uma vez ao dia sobre esses itens que não foram salvos" (ex.: 47052, "O perfil do
+  pedido difere do nome do PDF — nada gravado (pedido na fila para revisar)"). Uma vez por dia, depois de entrar (Administrador e
+  Programador), abre a janela 🔔 com os pedidos da fila `DESENHOS\_PEDIDOS ARGUS` que não estão no ARGUS: os que o Simulador não
+  gravou e os que o Kuru marcou com erro/conflito (data, item, programa, perfil, situação, motivo, PDF). Botão 🔔 ARGUS: N pendentes
+  no topo para ver a qualquer hora; confere de novo a cada 30 min (o aviso do dia seguinte aparece sozinho).
+- O pedido gravado na fila passa a levar `motivoSimulador` (o motivo de não ter gravado). Nenhum programa muda.
 ## 5.279.0 — Novidades em tempo real: a folha vem do novidades.json da main (15/12/2026)
 - Usuário: "nas novidades quero as atualizações em tempo real lá". A lista das 📰 Novidades saiu para `novidades.json` (raiz do
   repositório); o Simulador busca na main do GitHub (raw, sem cache) ao abrir a janela e a cada 5 min — a bolinha vermelha acende

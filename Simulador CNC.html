@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.279.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.280.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -354,6 +354,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
   <button class="btn" id="btnTheme" title="Tema claro / escuro">&#x1F319;</button>
   <button class="btn" id="btnNatal" title="Tema de Natal (liga/desliga)">&#x1F384;</button>
   <button class="btn soAdm" id="argusCfg" title="Conexão com o banco do ARGUS: com ela, salvar/imprimir o desenho grava o Anexo e o programa no item na hora">&#x1F50C; ARGUS</button>   <!-- 5.175.1: no topo (na janela do desenho o usuário não achou) -->
+  <button class="btn" id="pendBtn" style="display:none;background:#fff1e0;border-color:#e8a33d;color:#8a4b00" title="Pedidos do ARGUS que não foram gravados (fila _PEDIDOS ARGUS): clique para ver">&#x1F514; ARGUS pendente</button>   <!-- 5.280.0 -->
   <button class="btn" id="argusDesf" style="display:none" title="Volta o item do ARGUS para como estava antes desta gravação (Cód. interno digitado errado)">&#x21A9; Desfazer ARGUS</button>
   <button class="btn" id="btnUser" title="Usuário (vai no DESENHADO do carimbo) · trocar senha · cadastrar usuários">&#x1F464; Entrar</button>
   <label class="btn primary" title="Abrir arquivo do programa">
@@ -516,6 +517,13 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
   <div class="pvhint">Na janela de impressão confira o <b>Layout</b> (igual ao escolhido aqui) e <b>Escala: Padrão (100%)</b>. Para PDF, escolha <b>Salvar como PDF</b> no destino.</div>
 </div>
 
+<div class="modal" id="pendModal" style="z-index:10001"><div class="box" style="height:auto;width:min(980px,96vw);max-height:88vh;display:flex;flex-direction:column;gap:8px">
+  <div style="display:flex;align-items:center;gap:8px"><b style="font-size:16px">&#x1F514; Itens que NÃO foram gravados no ARGUS</b><span style="flex:1"></span>
+    <button class="btn" id="pendAtual" type="button">&#x21BB; Atualizar</button><button class="btn primary" id="pendFechar" type="button">Fechar</button></div>
+  <div class="note" id="pendNota"></div>
+  <div style="overflow:auto;border:1px solid var(--line);border-radius:8px"><table id="pendTab" style="border-collapse:collapse;width:100%;font-size:12.5px"></table></div>
+  <div class="note">Confira cada item no ARGUS (Catálogo de Itens): Anexo 1 = o PDF e Código do programa. Depois de resolver, salve o desenho de novo com o Cód. interno certo (grava e tira da lista) ou peça ao Kuru para descartar o pedido. Este aviso abre sozinho <b>uma vez por dia</b>.</div>
+</div></div>
 <div class="modal" id="argusModal" style="z-index:20">
   <div class="box" style="height:auto;width:min(520px,92vw)">
     <b>&#x1F50C; Conexão com o ARGUS</b>
@@ -6159,6 +6167,7 @@ async function pedidoArgus(dd, p, num, pdf, pitName){
   // preenche o programa nas OPs. Sem conexão configurada / sem servidor: só a fila, como antes.
   const dir = await argusDireto(rec);
   if (dir.gravado) rec.gravadoPeloSimulador = dir.gravado;
+  else if (dir.msg) rec.motivoSimulador = dir.msg.replace(/^ · /, "");   // 5.280.0: vai no aviso diário de pendências do ARGUS
   // anexo gravado com perfil/medidas diferentes (o usuário confirmou): o Kuru marcaria conflito de perfil, então o registro vai
   // direto para feitos\ (histórico) em vez da fila. Nesse caso o programa nas OPs não é preenchido pelo Kuru.
   if (dir.forcado){ rec.status = "feito"; await writeFile(await pd.getDirectoryHandle("feitos", { create: true }), `${cod}_${prog || "sem-programa"}_simulador.json`, new TextEncoder().encode(JSON.stringify(rec, null, 2))); return dir.msg + aviso; }
@@ -11076,6 +11085,53 @@ function userSet(name, tipo){
   const d = document.querySelector("#dwgFields [data-d=des]"); if (d && name){ d.value = name; const pv = document.querySelector("#pvSide [data-dd=des]"); if (pv) pv.value = name; try { saveForm(); } catch(e){} try { rerenderDrawing(); } catch(e){} }
   const b = $("btnUser"); if (b) b.textContent = name ? "👤 " + name : "👤 Entrar";
 }
+// ===== 5.280.0 (usuário 15/12/2026: "criar um aviso para eu verificar uma vez ao dia sobre esses itens que não foram salvos"):
+// pedidos da fila DESENHOS\_PEDIDOS ARGUS que o Simulador NÃO gravou no ARGUS (conflito de perfil/medidas, erro, sem conexão)
+// ou que o Kuru marcou com erro/conflito. Abre sozinho 1 vez por dia (Administrador e Programador) e fica o botão 🔔 no topo.
+const PEND_KEY = "fsc-pend-argus-dia";
+let pendLista = [];
+async function pendBuscar(){
+  const dd = await desDir(false, true); if (!dd) return null;
+  let pd; try { pd = await dd.getDirectoryHandle("_PEDIDOS ARGUS"); } catch(e){ return []; }
+  const L = [];
+  for await (const [n, h] of pd.entries()){
+    if (h.kind !== "file" || !/\.json$/i.test(n)) continue;
+    let r; try { r = JSON.parse(await (await h.getFile()).text()); } catch(e){ L.push({ arq: n, status: "ilegível", motivo: "arquivo do pedido não abre (" + e.message + ")" }); continue; }
+    const st = String(r.status || "pendente");
+    if (st === "feito" || st === "descartado") continue;
+    if (r.gravadoPeloSimulador && st === "pendente") continue;        // já está no ARGUS: o Kuru só preenche as OPs
+    L.push({ arq: n, item: r.item, programa: r.programa, perfil: r.perfil, criado: r.criado, status: st, pdf: r.anexo1,
+      motivo: r.erro || r.motivoSimulador || "não foi gravado no ARGUS pelo Simulador: aguardando o Kuru (ou conferir à mão)" });
+  }
+  return L.sort((a, b) => String(b.criado || "").localeCompare(String(a.criado || "")));
+}
+function pendRender(){
+  const esc = v => String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  const th = "padding:6px 8px;text-align:left;border-bottom:2px solid var(--line)", td = "padding:5px 8px;border-top:1px solid var(--line);vertical-align:top";
+  $("pendNota").innerHTML = pendLista.length ? `<b>${pendLista.length}</b> pedido(s) na fila sem gravar no ARGUS.` : "✔ Nenhum pedido pendente: tudo gravado no ARGUS.";
+  $("pendTab").innerHTML = `<tr><th style="${th}">Data</th><th style="${th}">Item</th><th style="${th}">Programa</th><th style="${th}">Perfil</th><th style="${th}">Situação</th><th style="${th}">Motivo</th><th style="${th}">PDF</th></tr>` +
+    pendLista.map(x => { const d = x.criado ? new Date(x.criado) : null;
+      return `<tr><td style="${td};white-space:nowrap">${d && !isNaN(d) ? d.toLocaleDateString("pt-BR") + " " + d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : ""}</td>` +
+        `<td style="${td}"><b>${esc(x.item)}</b></td><td style="${td}">${esc(x.programa)}</td><td style="${td}">${esc(x.perfil)}</td>` +
+        `<td style="${td}">${esc(x.status)}</td><td style="${td}">${esc(x.motivo)}</td><td style="${td};font-size:11px;word-break:break-all">${esc(String(x.pdf || "").split("\\").pop())}</td></tr>`; }).join("");
+}
+function pendBotao(){ const b = $("pendBtn"); const n = pendLista.length; b.style.display = n ? "" : "none"; b.innerHTML = `&#x1F514; ARGUS: ${n} pendente${n > 1 ? "s" : ""}`; }
+const pendPode = () => state.userTipo === "adm" || state.userTipo === "prog";
+async function pendChecar(abrirSeHoje){
+  if (!pendPode()){ $("pendBtn").style.display = "none"; return; }
+  let L; try { L = await pendBuscar(); } catch(e){ return; }
+  if (L === null) return;
+  pendLista = L; pendBotao(); if ($("pendModal").classList.contains("show")) pendRender();
+  const hoje = new Date().toLocaleDateString("pt-BR");
+  let visto = null; try { visto = localStorage.getItem(PEND_KEY); } catch(e){}
+  if (abrirSeHoje && L.length && visto !== hoje){ try { localStorage.setItem(PEND_KEY, hoje); } catch(e){} pendRender(); $("pendModal").classList.add("show"); }
+}
+$("pendBtn").onclick = () => { pendRender(); $("pendModal").classList.add("show"); pendChecar(false); };
+$("pendFechar").onclick = () => $("pendModal").classList.remove("show");
+$("pendAtual").onclick = () => { $("pendNota").textContent = "Atualizando…"; pendChecar(false); };
+{ const _t = tipoSet; tipoSet = function(tipo){ const r = _t.apply(this, arguments); setTimeout(() => pendChecar(true), 1500); return r; }; }
+setTimeout(() => pendChecar(true), 4000);
+setInterval(() => pendChecar(true), 30 * 60 * 1000);   // PC ligado de um dia para o outro: o aviso do dia seguinte aparece sozinho
 // ---- 🧰 Pastilhas (v5.68.0, usuário 17/11/2026): controle de estoque das pastilhas/insertos com baixa manual ----
 // Dados em W:\...\PROGRAMAÇÃO\PADRONIZAÇÃO\Arruela Padronizada\pastilhas.json (o mesmo para todos os computadores, pelo servidor,
 // igual ao usuarios.json); sem W: fica só neste computador (localStorage, com aviso). Cada operação relê o arquivo, aplica e grava

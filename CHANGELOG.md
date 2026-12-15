@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.276.0 — Corte com a T6D76: aproximação em Z6 no lugar do Z3 (15/12/2026)
+- Usuário: "na ferramenta D76 o Z3 de posicionamento aumentar para Z6 — em Z3 ao aproximar pega na peça, a ferramenta tem 3 mm".
+  No bloco da T6D76 (secção > 22, todos os perfis que cortam com ela), o G0 de aproximação em Z (Z3) vai para Z6. Nos programas
+  incrementais (arruelas, G91) o 1º Z depois do posicionamento desconta os 3 mm, para o corte sair no mesmo lugar. T8D8, T6D16 e
+  T5D5 não mudam.
 ## 5.275.2 — VEDADOR 47047: chanfro de trás do Ø92 no 1º lado e corte 30,5 escrito no desenho (14/12/2026)
 - Usuário: "esse chanfro o ideal é fazer no primeiro lado" e "no desenho não avisa quanto vai cortar maior a peça". O `047047.PIT`
   faz o chanfro 0,3 de trás do Ø92 já na posição final e segue no Ø91,4 até o corte (30,5); o `047047A.PIT` só faceia 0,5 e faz o

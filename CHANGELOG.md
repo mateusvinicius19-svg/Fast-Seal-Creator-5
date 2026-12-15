@@ -5,6 +5,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.284.0 — Substituir em TODOS os perfis (pelo histórico) e nos conjuntos (15/12/2026)
+- Usuário: "quero poder fazer isso em todos os perfis, poder sobrescrever". A janela de 5.283.0 (✏️ Substituir / ➕ NOVO / 🔎 abrir)
+  só aparecia quando havia DESENHO com as mesmas medidas. Agora, se não houver desenho (perfil sem desenho, ou desenho fora da pasta
+  DESENHOS), o 💾 Salvar procura no histórico de programas o mesmo perfil + medidas nominais + peças/ciclo e mostra a mesma janela
+  ("JÁ EXISTE programa com essas medidas", até 5 números). Conjuntos (PSH 110, PSE 102/104 (R), PSE 120, PSE 138, PSH 138…): ao
+  escolher Substituir na primeira peça, as peças A/B também gravam em cima sem perguntar de novo. Nenhum programa gerado muda.
 ## 5.283.0 — "JÁ EXISTE desenho": opção de SUBSTITUIR o programa/desenho existente (15/12/2026)
 - Usuário (PSR 102 25 x 28 x 4 x 6, 47061): "preciso salvar em cima do item que foi salvo, essa peça é especial, tive que ajustar
   alguns parâmetros na mão". O aviso "JÁ EXISTE desenho com essas medidas" era um confirm (OK = novo / Cancelar = abrir o existente).

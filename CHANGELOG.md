@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.286.0 — VEDADOR (90 X 105 X 10) 47078: programa e desenho avulsos (NBR, cordão R2,75 no externo) (15/12/2026)
+- Usuário: programa e desenho do item 47059 (programa 47078), NBR bucha 76 x 114, ferramentas T7D17 / T4D4 / T3D3 / T5D5.
+  `Programas avulsos/VEDADOR (90 X 105 X 10) 47078/` (item.js, STL, LEIA-ME): base do 🧊 Desenho do 3D com o externo trocado
+  pela T7D17 seguindo o cordão inteiro (G3 R3,15 no centro da ponta), sem o bedame T8D8. Nenhum perfil do Simulador muda.
 ## 5.285.0 — 🔔 ARGUS pendente: pesquisa por Cód. interno ou programa (15/12/2026)
 - Usuário (lista com 240 pendentes): "aqui quero poder pesquisar pelo cód interno ou programa". Campo 🔎 no topo da janela:
   número acha pelo item (Cód. interno) ou pelo programa, sem ligar para zeros à esquerda (47048 acha 047048); texto acha pelo

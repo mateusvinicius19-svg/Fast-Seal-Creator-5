@@ -110,7 +110,8 @@ function ArgusPerfil([string]$s) {
   # 5.251.1: sigla entre parênteses do modelo do ARGUS não conta -- "PSR-118 (DR)" = "PSR 118" do PDF
   $t = ($s -replace '\([^)]*\)', '').Trim(); if ($t) { $s = $t }
   $v = ($s.ToUpperInvariant() -replace '[^A-Z0-9]', '')
-  $m = @{ PSE108DP = 'PSE108'; DP = 'PSE108'; PSH129DH = 'PSH129'; DHPSH129 = 'PSH129'; DH = 'PSH129' }
+  # 5.281.0: PSA 108 C/ CORTE -- o PDF sai "PSA 108 C CORTE (...)", o pedido leva "PSA 108" (pasta) e o item no ARGUS e PSA 108
+  $m = @{ PSE108DP = 'PSE108'; DP = 'PSE108'; PSH129DH = 'PSH129'; DHPSH129 = 'PSH129'; DH = 'PSH129'; PSA108CCORTE = 'PSA108'; PSA108CORTE = 'PSA108' }
   if ($m.ContainsKey($v)) { return $m[$v] }; return $v
 }
 function ArgusMesmoCaminho($a, $b) {

@@ -3,7 +3,7 @@
   "id": "2026-12-15",
   "data": "15/12/2026",
   "quando": "",
-  "versao": "5.280.0",
+  "versao": "5.281.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -27,6 +27,10 @@
     "sub": "",
     "cor": "#2b8a3e",
     "itens": [
+     [
+      "PSA 108 C/ corte no ARGUS",
+      "Ao salvar o desenho da <b>PSA 108 C/ corte</b> com o Cód. interno, o Anexo e o programa voltam a <b>gravar no ARGUS</b> (antes parava em \"perfil do pedido difere do nome do PDF\"). Os itens que ficaram no 🔔 ARGUS pendente: salve o desenho de novo."
+     ],
      [
       "🔔 ARGUS pendente",
       "Uma vez por dia, ao entrar (Administrador e Programador), abre a lista dos <b>itens que NÃO foram gravados no ARGUS</b> (ex.: \"o perfil do pedido difere do nome do PDF\"), com item, programa, perfil e o <b>motivo</b>. O botão <b>🔔 ARGUS: N pendentes</b> no topo mostra a lista a qualquer hora. Resolvido no ARGUS, o item sai da lista."

@@ -5,6 +5,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.281.0 — PSA 108 C/ corte volta a gravar no ARGUS (15/12/2026)
+- Usuário: "veja o pq a psa 108 c corte não está salvando no argus". O PDF sai "PSA 108 C CORTE (… X … X …) nº", mas o pedido
+  leva o perfil da pasta ("PSA 108") e o item no ARGUS tem modelo PSA 108. O servidor (`argus\Argus.ps1`, `ArgusPerfil`) comparava
+  "PSA108CCORTE" com "PSA108" e parava em "O perfil do pedido difere do nome do PDF — nada gravado". Agora PSA 108 C CORTE (ou
+  C/ CORTE) conta como PSA 108, como o PSE 108 (DP) e o PSH 129 (DH). Pedidos parados: salvar o desenho de novo grava e tira da lista.
+- Nenhum programa nem desenho muda.
 ## 5.280.0 — Aviso diário dos pedidos ARGUS que não foram gravados (15/12/2026)
 - Usuário: "criar um aviso para eu verificar uma vez ao dia sobre esses itens que não foram salvos" (ex.: 47052, "O perfil do
   pedido difere do nome do PDF — nada gravado (pedido na fila para revisar)"). Uma vez por dia, depois de entrar (Administrador e

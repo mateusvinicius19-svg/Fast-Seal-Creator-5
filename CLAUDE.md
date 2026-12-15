@@ -57,7 +57,9 @@ merge na main que mexa no `Simulador CNC.html`:
 - Usuário do Windows tem espaço no nome (`C:\Users\jsl sbo`, TEMP vira `C:\Users\JSLSBO~1\...`): nos scripts não use
   `$env:TEMP` com `Expand-Archive`; use pastas em `LocalApplicationData` e `[IO.Compression.ZipFile]`.
 - Scripts `.ps1` rodam no Windows PowerShell 5.1: arquivo sem BOM é lido como ANSI — use só ASCII ou salve com BOM (UTF-8).
-- Esta sessão na nuvem não enxerga o W:. Para ver um programa, peça para o usuário colar o texto (🔎 Ver programa → ⧉ Copiar).
+- Pasta da rede (5.289.0): `pasta-rede.json` lista as pastas PROJETOS (I: primeiro, W: de reserva); servidor, abridor, ARGUS,
+  rotinas e módulos do Kuru usam a 1ª que tem `Programas_CNC` e `DESENHOS`. Não mude o banco do ARGUS (172.16.99.40).
+- Esta sessão na nuvem não enxerga a pasta da rede (I:/W:). Para ver um programa, peça para o usuário colar o texto (🔎 Ver programa → ⧉ Copiar).
 
 ## Onde está o quê
 - `Simulador CNC.html` — aplicativo inteiro (geradores, simulador, desenhos).

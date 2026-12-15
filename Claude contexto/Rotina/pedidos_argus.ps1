@@ -10,7 +10,8 @@
 #       (ex.: OP gerada pela rotina antes da v5.7.0). Sem -Pdf, acha o PDF em DESENHOS\<PERFIL>\<... NNNNN>\ pelo numero.
 param([string]$Feito = '', [string]$Erro = '', [string]$Motivo = '', [string]$Item = '', [string]$Programa = '', [string]$Pdf = '')
 $ErrorActionPreference = 'Stop'
-$Q = 'W:\Parts\PartsSeals\PROJETOS\DESENHOS\_PEDIDOS ARGUS'
+$RAIZ = 'W:\Parts\PartsSeals\PROJETOS'; $prRede = Join-Path $PSScriptRoot '..\..\Iniciar\pasta-rede.ps1'; if (Test-Path -LiteralPath $prRede) { try { . $prRede; $RAIZ = Get-RaizProjetos } catch {} }   # 5.289.0: pasta-rede.json (I: primeiro, W: de reserva)
+$Q = Join-Path $RAIZ 'DESENHOS\_PEDIDOS ARGUS'
 $F = Join-Path $Q 'feitos'
 $enc = New-Object Text.UTF8Encoding $false
 if ($Item) {

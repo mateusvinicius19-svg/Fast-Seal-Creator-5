@@ -5,10 +5,11 @@
 #                       "type":"psh106", "p":{"dint":12,"dext":25,"h":8}, "dwg":{"mat":"PU","qtd":"6"} }, ...]
 param([Parameter(Mandatory)][string]$Jobs, [string]$Data = (Get-Date).AddDays(1).ToString('dd-MM-yyyy'), [switch]$DryRun)
 $ErrorActionPreference = 'Stop'
-$PROG   = 'W:\Parts\PartsSeals\PROJETOS\Programas_CNC'
-$SIM    = 'W:\Parts\PartsSeals\PROJETOS\PROGRAMAÇÃO\PADRONIZAÇÃO\Arruela Padronizada\Simulador CNC.html'
+$RAIZ = 'W:\Parts\PartsSeals\PROJETOS'; $prRede = Join-Path $PSScriptRoot '..\..\Iniciar\pasta-rede.ps1'; if (Test-Path -LiteralPath $prRede) { try { . $prRede; $RAIZ = Get-RaizProjetos } catch {} }   # 5.289.0: pasta-rede.json (I: primeiro, W: de reserva)
+$PROG   = Join-Path $RAIZ 'Programas_CNC'
+$SIM    = Join-Path $RAIZ 'PROGRAMAÇÃO\PADRONIZAÇÃO\Arruela Padronizada\Simulador CNC.html'
 $ROT    = Split-Path -Parent $MyInvocation.MyCommand.Path
-$CONF   = 'W:\Parts\PartsSeals\PROJETOS\PROGRAMAÇÃO\Para conferir'
+$CONF   = Join-Path $RAIZ 'PROGRAMAÇÃO\Para conferir'
 $OUT    = Join-Path $CONF $Data
 $EDGE   = @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe", "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
 $WORK   = Join-Path $env:TEMP 'claude_rotina'
@@ -78,7 +79,7 @@ $hdrs = @{}
 [IO.File]::ReadAllLines($IDX, [Text.Encoding]::UTF8) | Select-Object -Skip 1 | ForEach-Object { $c = $_.Split("`t"); if ($c.Count -ge 3) { $hdrs[$c[0]] = $c[2] } }
 $byKey = @{}
 foreach ($e in $hdrs.GetEnumerator()) { foreach ($k in (Get-Key $e.Value)) { if (-not $byKey[$k]) { $byKey[$k] = @() }; $byKey[$k] += $e.Key } }
-. (Join-Path $ROT 'duplicados.ps1') -DupProg $PROG -DupDes 'W:\Parts\PartsSeals\PROJETOS\DESENHOS'   # Find-Dup (v5.1.0)
+. (Join-Path $ROT 'duplicados.ps1') -DupProg $PROG -DupDes (Join-Path $RAIZ 'DESENHOS')   # Find-Dup (v5.1.0)
 
 # ---------- 3. numeracao: PRIMEIRO numero livre a partir de $PROG_FLOOR (usuario 30/11/2026: "preencher essa lacuna de programas" ----------
 # a sequencia pulou de 046586 para 046670; agora preenche 046587-046669 e depois os vagos seguintes, igual ao nextFreeProg do Simulador).
@@ -96,7 +97,7 @@ function Get-FreeNum([int]$from) {
 # ---------- 4. gerar ----------
 # fila do ARGUS (mesmo formato do pedidoArgus() do Simulador e do pedidos_argus.ps1)
 function New-PedidoArgus([string]$item, [string]$prog, [string]$pdf, [string]$perfil) {
-  $q = 'W:\Parts\PartsSeals\PROJETOS\DESENHOS\_PEDIDOS ARGUS'; New-Item -ItemType Directory -Force $q | Out-Null
+  $q = Join-Path $RAIZ 'DESENHOS\_PEDIDOS ARGUS'; New-Item -ItemType Directory -Force $q | Out-Null
   $rec = [ordered]@{ item = $item; programa = $prog; anexo1 = $pdf; perfil = $perfil; criado = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ss.fffZ'); status = 'pendente' }
   [IO.File]::WriteAllText((Join-Path $q "$($item)_$prog.json"), ($rec | ConvertTo-Json), (New-Object Text.UTF8Encoding $false))
   return "Pedido ARGUS na fila: item $item (Anexo 1 + programa $prog). "
@@ -104,7 +105,7 @@ function New-PedidoArgus([string]$item, [string]$prog, [string]$pdf, [string]$pe
 $tmp = ConvertFrom-Json ([IO.File]::ReadAllText($Jobs, [Text.Encoding]::UTF8)); $jobsList = @(); foreach ($x in $tmp) { $jobsList += $x }
 # Destino (pedido do usuario 06/11/2026): pastas normais -> Programas_CNC (.PIT), Programas_CNC\MCS 500 (.txt), PROJETOS\DESENHOS (PDF).
 # Numero: antes de CADA programa rele a pasta e pega o primeiro numero livre (o usuario tambem salva ao mesmo tempo); nunca sobrescreve arquivo existente.
-$DES = 'W:\Parts\PartsSeals\PROJETOS\DESENHOS'
+$DES = Join-Path $RAIZ 'DESENHOS'
 $REL = Join-Path $ROT 'relatorios'
 if (-not $DryRun) { New-Item -ItemType Directory -Force $REL | Out-Null }
 $next = 0

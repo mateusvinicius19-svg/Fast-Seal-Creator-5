@@ -18,7 +18,7 @@ O usuário é programador CNC, fala português do Brasil e escreve "secção" (c
 
 ## 2. Como o usuário roda
 - **Abertura:** a cópia na Área de Trabalho do `Iniciar\Abrir Simulador.bat` roda o `Iniciar\atualizar.ps1`, que baixa **só a `main`** do GitHub para `%LOCALAPPDATA%\FastSealCreator\app-<commit>`. Em seguida, o `Iniciar\abrir.ps1` copia o HTML para o W:, liga o `Servidor Simulador.ps1` e abre http://localhost:8765. **O que não estiver na main não chega ao usuário.**
-- **Servidor:** o `Servidor Simulador.ps1` (PowerShell 5.1, HttpListener) grava direto em `W:\Parts\PartsSeals\PROJETOS`. No HTML, todo acesso ao W: passa por `srvFetch` / `srvUrl("read"|"write", caminho)`.
+- **Servidor:** o `Servidor Simulador.ps1` (PowerShell 5.1, HttpListener) grava direto na pasta PROJETOS da rede (5.289.0: a 1ª do `pasta-rede.json` que tem `Programas_CNC` e `DESENHOS`; I: primeiro, W: de reserva). No HTML, todo acesso ao W: passa por `srvFetch` / `srvUrl("read"|"write", caminho)`.
 - **Pastas no W::**
   - `Programas_CNC\` — cerca de 50 mil `.PIT`. O número do programa tem 6 dígitos (`046569.PIT`).
   - `Programas_CNC\MCS 500\` — o mesmo programa no formato MCS, sem zeros à esquerda (`46569.txt`).

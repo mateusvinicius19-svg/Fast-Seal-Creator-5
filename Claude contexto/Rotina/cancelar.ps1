@@ -4,8 +4,9 @@
 #      (mostra o que vai mover e pede S para confirmar)
 param([Parameter(Mandatory)][string]$Num, [Parameter(Mandatory)][string]$Dup)
 $ErrorActionPreference = 'Stop'
-$PROG = 'W:\Parts\PartsSeals\PROJETOS\Programas_CNC'
-$DES  = 'W:\Parts\PartsSeals\PROJETOS\DESENHOS'
+$RAIZ = 'W:\Parts\PartsSeals\PROJETOS'; $prRede = Join-Path $PSScriptRoot '..\..\Iniciar\pasta-rede.ps1'; if (Test-Path -LiteralPath $prRede) { try { . $prRede; $RAIZ = Get-RaizProjetos } catch {} }   # 5.289.0: pasta-rede.json (I: primeiro, W: de reserva)
+$PROG = Join-Path $RAIZ 'Programas_CNC'
+$DES  = Join-Path $RAIZ 'DESENHOS'
 $ROT  = Split-Path -Parent $MyInvocation.MyCommand.Path
 $n = [int]($Num -replace '\D', ''); $N6 = '{0:D6}' -f $n; $d = [int]($Dup -replace '\D', ''); $D6 = '{0:D6}' -f $d
 if (-not (Test-Path -LiteralPath (Join-Path $PROG "$D6.PIT"))) { throw "o programa original $D6.PIT nao existe em $PROG - confira o numero" }

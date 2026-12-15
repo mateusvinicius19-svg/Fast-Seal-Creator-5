@@ -1,0 +1,10 @@
+{
+  "_leia": "Onde fica a pasta PROJETOS na rede (5.289.0, usuario 15/12/2026: a W: migrou para a I:). O Simulador, o ARGUS, a rotina e os modulos do Kuru usam a PRIMEIRA desta lista que tem as pastas Programas_CNC e DESENHOS. A W: fica no fim, de reserva, para o PC que ainda nao tem a I:. Para mudar de pasta, mude so aqui.",
+  "raizes": [
+    "I:\\Parts\\PartsSeals\\PROJETOS",
+    "I:\\PartsSeals\\PROJETOS",
+    "I:\\PROJETOS",
+    "I:\\",
+    "W:\\Parts\\PartsSeals\\PROJETOS"
+  ]
+}

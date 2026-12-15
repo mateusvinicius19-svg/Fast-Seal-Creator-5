@@ -5,6 +5,14 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.289.0 — Pasta da rede: I: no lugar da W: (15/12/2026)
+- Usuário: "vai ser migrado a pasta W para a I"; "O pessoal do TI já liberou a pasta aí ... já fazer todas as mudanças para ela".
+- Novo `pasta-rede.json` (raiz do repositório): lista das pastas PROJETOS, I: primeiro e a W: no fim, de reserva. Servidor, abridor,
+  ARGUS, rotinas do `Claude contexto/Rotina` e os módulos do Kuru usam a PRIMEIRA que tem `Programas_CNC` e `DESENHOS`
+  (`Iniciar/pasta-rede.ps1` no PowerShell; `acharRaiz()` nos módulos do Kuru). Para mudar de pasta, mude só o `pasta-rede.json`.
+- O servidor responde a pasta no `/ping` (`raiz`); o `Abrir Simulador` religa o servidor se ele estiver noutra pasta. O HTML monta o
+  caminho do PDF que vai para o ARGUS (Anexo 1) a partir dessa pasta, e os textos da tela dizem "pasta da rede" em vez de "W:".
+- Não muda: o banco do ARGUS (172.16.99.40) e os pedidos/anexos antigos que apontam para a W:. Nenhum programa muda.
 ## 5.288.1 — PSE 22: arruela da esquerda espelhada no conjunto montado (15/12/2026)
 - Usuário: "as duas arruelas, uma delas está montada errada". No conjunto montado (desenhos e cartão do perfil) as 2 arruelas ficam
   espelhadas: chanfro do interno para a parede do alojamento e o R0,4 para o vedador, como no Mastor. Programas não mudam.

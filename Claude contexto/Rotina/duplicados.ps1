@@ -5,7 +5,9 @@
 #         2) nome das pastas de desenho: DESENHOS\<PERFIL>\<PERFIL> (a X b X c [X d]) NNNNN -> número do programa.
 # Resultado: JA EXISTE (certo) | VERIFICAR (provável, falta medida no cabeçalho e não há desenho p/ confirmar) | NOVO.
 # Uso sozinho:  duplicados.ps1 -JobsFile jobs_dd-MM-aaaa.json      (dentro do gerar.ps1 é carregado com ". duplicados.ps1")
-param([string]$JobsFile = '', [string]$DupProg = 'W:\Parts\PartsSeals\PROJETOS\Programas_CNC', [string]$DupDes = 'W:\Parts\PartsSeals\PROJETOS\DESENHOS')
+param([string]$JobsFile = '', [string]$DupProg = '', [string]$DupDes = '')
+if (-not $DupProg -or -not $DupDes) { $RAIZ = 'W:\Parts\PartsSeals\PROJETOS'; $prRede = Join-Path $PSScriptRoot '..\..\Iniciar\pasta-rede.ps1'; if (Test-Path -LiteralPath $prRede) { try { . $prRede; $RAIZ = Get-RaizProjetos } catch {} }   # 5.289.0: pasta-rede.json (I: primeiro, W: de reserva)
+  if (-not $DupProg) { $DupProg = Join-Path $RAIZ 'Programas_CNC' }; if (-not $DupDes) { $DupDes = Join-Path $RAIZ 'DESENHOS' } }
 $DUP_ROT = Split-Path -Parent $MyInvocation.MyCommand.Path
 $DUP_INV = [Globalization.CultureInfo]::InvariantCulture
 

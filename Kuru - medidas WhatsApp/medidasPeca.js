@@ -1,7 +1,7 @@
 'use strict';
 // Medidas da peca pelo WhatsApp (Kuru) — v5.258.0 (usuario 14/12/2026: "o pessoal do PCP que separa material precisa analisar a
 // OP e o desenho, porem nao tem muita nocao de desenho tecnico; criar algo junto ao bot para eles perguntarem as medidas").
-// Modulo isolado, SO LEITURA: usa so 'fs' e 'path' do Node. Nao grava nada no W: nem no ARGUS.
+// Modulo isolado, SO LEITURA: usa so 'fs' e 'path' do Node. Nao grava nada na pasta da rede nem no ARGUS.
 // O Kuru entrega, se quiser a consulta por OP, a funcao argus.lerOP(op) (rotina que ele ja tem com o ARGUS).
 // De onde vem cada coisa (nesta ordem):
 //   1. Programas_CNC\Historico Simulador CNC.csv  (programas salvos pelo Simulador: perfil, medidas, material, bucha, pecas/ciclo, PDF)
@@ -11,12 +11,27 @@ const fs = require('fs');
 const fsp = fs.promises;
 const path = require('path');
 
+// 5.289.0 (usuario 15/12/2026: a W: migrou para a I:): a pasta PROJETOS e a primeira desta lista que tem as pastas
+// Programas_CNC e DESENHOS (a mesma lista do pasta-rede.json do Simulador; se ele estiver na pasta de cima, vale o dele).
+// A W: fica no fim, de reserva. Quem passar pastaProjetos (ou as pastas) nas opcoes usa essas e nao procura.
+const RAIZES = ['I:\\Parts\\PartsSeals\\PROJETOS', 'I:\\PartsSeals\\PROJETOS', 'I:\\PROJETOS', 'I:\\', 'W:\\Parts\\PartsSeals\\PROJETOS'];
+function acharRaiz() {
+  let lista = RAIZES;
+  try {
+    const j = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'pasta-rede.json'), 'utf8').replace(/^\uFEFF/, ''));
+    if (Array.isArray(j.raizes) && j.raizes.length) lista = j.raizes;
+  } catch (e) { /* sem o arquivo: usa a lista daqui */ }
+  for (const r of lista) {
+    try { if (fs.existsSync(path.join(r, 'Programas_CNC')) && fs.existsSync(path.join(r, 'DESENHOS'))) return r; } catch (e) { /* proxima */ }
+  }
+  return lista[lista.length - 1];
+}
+
 const PADRAO = {
-  pastaProjetos: 'W:\\Parts\\PartsSeals\\PROJETOS',
-  pastaProgramas: 'W:\\Parts\\PartsSeals\\PROJETOS\\Programas_CNC',
+  // pastaProjetos e pastaProgramas: achadas por acharRaiz() quando nao vierem nas opcoes
   historico: 'Historico Simulador CNC.csv',
   reaisAntigos: 'Medidas reais.csv',   // 5.260.0: medida real dos programas salvos antes da 5.259.0
-  limiteMs: 20000,          // W: que nao responde em 20 s -> responde "tente de novo" em vez de deixar o bot esperando
+  limiteMs: 20000,          // rede que nao responde em 20 s -> responde "tente de novo" em vez de deixar o bot esperando
   listaMaxMs: 30 * 60000    // lista dos ~50 mil .PIT fica guardada 30 min (so usada quando NNNNNN.PIT nao existe)
 };
 
@@ -143,7 +158,8 @@ function reaisDoPrograma(txt, nom) {
 
 function criarMedidas(opcoes) {
   const cfg = Object.assign({}, PADRAO, opcoes || {});
-  if (opcoes && opcoes.pastaProjetos && !opcoes.pastaProgramas) cfg.pastaProgramas = path.join(cfg.pastaProjetos, 'Programas_CNC');
+  if (!cfg.pastaProjetos) cfg.pastaProjetos = acharRaiz();
+  if (!cfg.pastaProgramas) cfg.pastaProgramas = path.join(cfg.pastaProjetos, 'Programas_CNC');
   const argus = cfg.argus || {};
   const log = typeof cfg.log === 'function' ? cfg.log : () => {};
   let csvCache = null, listaCache = null, reaisCache = null;
@@ -154,7 +170,7 @@ function criarMedidas(opcoes) {
   const fmt = v => (Math.round(v * 1000) / 1000).toString().replace('.', ',');
   const existe = async f => { try { await fsp.access(f); return true; } catch (e) { return false; } };
   function comLimite(prom) {
-    let t; const lim = new Promise((_, rej) => { t = setTimeout(() => rej(new Error('W: nao respondeu')), cfg.limiteMs); });
+    let t; const lim = new Promise((_, rej) => { t = setTimeout(() => rej(new Error('a pasta da rede nao respondeu')), cfg.limiteMs); });
     return Promise.race([prom, lim]).finally(() => clearTimeout(t));
   }
   // .PIT e o CSV sao Windows-1252 (o Simulador grava assim)

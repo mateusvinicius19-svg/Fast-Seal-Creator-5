@@ -3,7 +3,7 @@
   "id": "2026-12-15",
   "data": "15/12/2026",
   "quando": "",
-  "versao": "5.288.1",
+  "versao": "5.289.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -51,6 +51,10 @@
     "sub": "",
     "cor": "#2b8a3e",
     "itens": [
+     [
+      "Pasta da rede: I: no lugar da W:",
+      "O Simulador agora grava na <b>I:</b> (pasta PROJETOS que o TI migrou da W:). Abra pelo <b>Abrir Simulador</b>. Se o PC ainda não tiver a I: com as pastas Programas_CNC e DESENHOS, ele continua na W:."
+     ],
      [
       "PSE 22: salvar e imprimir os 3",
       "Escolha o PSE 22 com o <b>ativador</b> e clique em 💾 Salvar: grava as 3 peças (número, A e B). Altura: digite a largura do alojamento <b>ou</b> a altura da peça (arruela + vedador + arruela)."

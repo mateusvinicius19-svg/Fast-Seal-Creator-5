@@ -110,12 +110,16 @@ try {
     $velhas | ForEach-Object { try { Remove-Item -LiteralPath $_.FullName -Recurse -Force -ErrorAction Stop } catch { Log "nao apaguei $($_.FullName) (em uso)" } }
     exit 0
   }
-  $w = Get-ChildItem 'W:\Parts\PartsSeals\PROJETOS\PROGRAMA*O\PADRONIZA*O\Arruela Padronizada\Simulador CNC.html' -ErrorAction SilentlyContinue | Select-Object -First 1
+  # 5.289.0: a copia na rede - I: primeiro, W: de reserva (mesma ordem do pasta-rede.json; aqui sem o projeto baixado)
+  $w = $null
+  foreach ($r in 'I:\Parts\PartsSeals\PROJETOS', 'I:\PartsSeals\PROJETOS', 'I:\PROJETOS', 'I:', 'W:\Parts\PartsSeals\PROJETOS') {
+    if (-not $w) { $w = Get-ChildItem "$r\PROGRAMA*O\PADRONIZA*O\Arruela Padronizada\Simulador CNC.html" -ErrorAction SilentlyContinue | Select-Object -First 1 }
+  }
   Write-Host ''
   Write-Host 'NAO CONSEGUI BAIXAR DO GITHUB. Motivos:' -ForegroundColor Red
   $erros | Select-Object -First 8 | ForEach-Object { Write-Host "  $_" -ForegroundColor Red }
   Write-Host "(lista completa em $log)"
-  if ($w) { Write-Host "Abrindo a copia do W: $($w.FullName)" -ForegroundColor Yellow; Start-Process $w.FullName }
+  if ($w) { Write-Host "Abrindo a copia da rede: $($w.FullName)" -ForegroundColor Yellow; Start-Process $w.FullName }
   exit 1
 } catch {
   Log "ERRO: $($_.Exception.Message)"

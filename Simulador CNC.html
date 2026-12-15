@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.288.1</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.289.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -392,7 +392,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
       <details class="params" id="buchaBox" style="display:none"><summary id="buchaSum">Buchas (tabela + adicionadas)</summary><div class="buchas" id="buchaList"></div><div class="fields soAdm"><label>Ø interno da bucha<input id="bNewI" type="text" inputmode="decimal"></label><label>Ø externo da bucha<input id="bNewO" type="text" inputmode="decimal"></label></div><button class="btn soAdm" id="bAdd" type="button">+ Adicionar bucha</button> <span class="note">Vermelha: a escolhida (a mais leve que serve, com 1 mm de folga). T = tarugo. Amarelas: adicionadas. ✕ remove. Mudanças ficam salvas neste computador.</span></details>
       <div class="genbar">
         <button class="btn primary" id="btnCopy" style="display:none">&#x29C9; Copiar</button>
-        <button class="btn" id="btnSave" title="Salva o Fagor (.PIT) no Programas_CNC e a versão convertida (.txt) no MCS 500">&#x1F4BE; Salvar Fagor + MCS 500</button><button class="btn" id="btnPrint110" style="display:none" title="PSH 110: imprime os 3 desenhos do conjunto (intermediária, base A e tampa B) com as medidas da tela">&#x1F5A8; Imprimir os 3</button><button class="btn" id="btnSaveDes" style="display:none" title="Grava SÓ o desenho (PDF) na pasta DESENHOS para um programa que já existe — não mexe no .PIT nem no MCS 500">&#x1F4D0; Salvar só o desenho</button><button class="btn" id="btnPreview" style="display:none" title="Ver o desenho desta peça antes de salvar (não salva nada e não pede o código)">&#x1F441; Ver desenho</button><button class="btn" id="btnCopyMcs" style="display:none" title="Copia a versão convertida para o MCS 500">&#x29C9; Copiar MCS</button><button class="btn" id="btnDirRoot" style="display:none" title="Pasta única W:\Parts\PartsSeals\PROJETOS (tem Programas_CNC, MCS 500 e DESENHOS): escolha uma vez; nos outros dias é só clicar e Permitir">&#x1F513; PROJETOS</button><button class="btn" id="btnDirProg" style="display:none" title="Escolher a pasta W:\Parts\PartsSeals\PROJETOS\Programas_CNC">&#x1F4C1; Programas_CNC</button><button class="btn" id="btnDirMcs" style="display:none" title="Escolher a pasta W:\Parts\PartsSeals\PROJETOS\Programas_CNC\MCS 500">&#x1F4C1; MCS 500</button><button class="btn" id="btnAlt" title="Abrir um programa do Programas_CNC pelo número e refazer com outra bucha (salva como NNNNNN BIxBO — o original não muda)">&#x270F;&#xFE0F; Alterar programa</button><button class="btn" id="btnVer" title="Digitar o número e ver o programa e as variantes (NNNNNN BIxBO...)">&#x1F50E; Ver programa</button><button class="btn" id="btnPast" title="Estoque de pastilhas: entrada, baixa e histórico">&#x1F9F0; Pastilhas</button><button class="btn" id="btnHist" title="Programas salvos pelo Simulador (Programas_CNC\Historico Simulador CNC.csv)">&#x1F4CB; Histórico</button><button class="btn soAdm" id="btnAltLog" title="Alterações que o Administrador fez à mão nos programas (Programas_CNC\Alteracoes do Administrador.txt): copia tudo para colar na conversa com o Claude">&#x1F4DD; Alterações</button><button class="btn" id="btnDirDes" title="Escolher a pasta W:\Parts\PartsSeals\PROJETOS\DESENHOS">&#x1F4C1; DESENHOS</button>
+        <button class="btn" id="btnSave" title="Salva o Fagor (.PIT) no Programas_CNC e a versão convertida (.txt) no MCS 500">&#x1F4BE; Salvar Fagor + MCS 500</button><button class="btn" id="btnPrint110" style="display:none" title="PSH 110: imprime os 3 desenhos do conjunto (intermediária, base A e tampa B) com as medidas da tela">&#x1F5A8; Imprimir os 3</button><button class="btn" id="btnSaveDes" style="display:none" title="Grava SÓ o desenho (PDF) na pasta DESENHOS para um programa que já existe — não mexe no .PIT nem no MCS 500">&#x1F4D0; Salvar só o desenho</button><button class="btn" id="btnPreview" style="display:none" title="Ver o desenho desta peça antes de salvar (não salva nada e não pede o código)">&#x1F441; Ver desenho</button><button class="btn" id="btnCopyMcs" style="display:none" title="Copia a versão convertida para o MCS 500">&#x29C9; Copiar MCS</button><button class="btn" id="btnDirRoot" style="display:none" title="Pasta única PROJETOS da rede (tem Programas_CNC, MCS 500 e DESENHOS): escolha uma vez; nos outros dias é só clicar e Permitir">&#x1F513; PROJETOS</button><button class="btn" id="btnDirProg" style="display:none" title="Escolher a pasta PROJETOS\Programas_CNC">&#x1F4C1; Programas_CNC</button><button class="btn" id="btnDirMcs" style="display:none" title="Escolher a pasta PROJETOS\Programas_CNC\MCS 500">&#x1F4C1; MCS 500</button><button class="btn" id="btnAlt" title="Abrir um programa do Programas_CNC pelo número e refazer com outra bucha (salva como NNNNNN BIxBO — o original não muda)">&#x270F;&#xFE0F; Alterar programa</button><button class="btn" id="btnVer" title="Digitar o número e ver o programa e as variantes (NNNNNN BIxBO...)">&#x1F50E; Ver programa</button><button class="btn" id="btnPast" title="Estoque de pastilhas: entrada, baixa e histórico">&#x1F9F0; Pastilhas</button><button class="btn" id="btnHist" title="Programas salvos pelo Simulador (Programas_CNC\Historico Simulador CNC.csv)">&#x1F4CB; Histórico</button><button class="btn soAdm" id="btnAltLog" title="Alterações que o Administrador fez à mão nos programas (Programas_CNC\Alteracoes do Administrador.txt): copia tudo para colar na conversa com o Claude">&#x1F4DD; Alterações</button><button class="btn" id="btnDirDes" title="Escolher a pasta PROJETOS\DESENHOS">&#x1F4C1; DESENHOS</button>
         <button class="btn" id="btnDraw" style="display:none">&#x1F4D0; Desenho</button>
         <button class="btn" id="btnProgDes" title="Desenho a partir do programa aberto/gerado: simula a usinagem e cota a peça que sobra (como o desenho do 3D).">&#x1F4D0; Desenho do programa</button><button class="btn" id="btn3D" title="Desenho a partir do Inventor: DXF do esboço do perfil (botão direito no esboço do Revolve → Exportar esboço como → DXF, medidas exatas) ou STL (Arquivo → Exportar → Formato CAD → STL, mm). Também dá para arrastar o arquivo para a tela.">&#x1F9CA; Desenho do 3D (Inventor)</button><input type="file" id="file3D" accept=".stl,.dxf" style="display:none">
         <span class="note" id="genMsg"></span>
@@ -510,7 +510,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
     <button class="btn" id="pvPrintBtn" title="Põe um print (ex.: o perfil cotado no Inventor) na folha, no lugar das vistas. Tire o print com Win+Shift+S e aperte Ctrl+V nesta tela — ou clique aqui">&#x1F5BC; Colar print (Ctrl+V)</button>
     <button class="btn" id="pvPrintDel" style="display:none" title="Tira o print e volta o desenho normal">&#x2715; Tirar print</button>
     <button class="btn" id="pvClose">Voltar</button>
-    <button class="btn" id="pvSave3D" style="display:none" title="Salva o PDF em W:\Parts\PartsSeals\PROJETOS\DESENHOS\<família>\<peça> <programa>\ (como os perfis padrão)">&#x1F4BE; Salvar no W:</button>
+    <button class="btn" id="pvSave3D" style="display:none" title="Salva o PDF na rede, em PROJETOS\DESENHOS\<família>\<peça> <programa>\ (como os perfis padrão)">&#x1F4BE; Salvar na rede</button>
     <button class="btn primary" id="pvPrint">&#x1F5A8; Imprimir / PDF</button>
   </div>
   <div class="pvbody"><div class="pvstage" id="pvStage"><div class="pvpage" id="pvPage"></div></div><aside class="pvside" id="pvSide"></aside></div>
@@ -530,7 +530,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
     <b>&#x1F50C; Conexão com o ARGUS</b>
     <div class="note">Com a conexão, salvar ou imprimir o desenho com o <b>Cód. interno</b> grava <b>na hora</b> no item do ARGUS o PDF
       (Anexo 1, ou Anexo 2 se o 1 já tiver outro PDF) e o Código do programa, com as mesmas conferências do Kuru. A senha fica
-      guardada cifrada no W: (pasta do Simulador): digitada uma vez, os outros PCs da empresa já usam. Nunca vai para o GitHub.</div>
+      guardada cifrada na pasta da rede (pasta do Simulador): digitada uma vez, os outros PCs da empresa já usam. Nunca vai para o GitHub.</div>
     <div class="fields" id="argusCampos">
       <label>Servidor<input data-a="host"></label>
       <label>Porta<input data-a="port" inputmode="numeric"></label>
@@ -5673,7 +5673,7 @@ async function docsOpen(){
   m.innerHTML = `<div style="background:#fff;border-radius:12px;max-width:640px;width:100%;padding:16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.35);color:#222;font:13px Segoe UI,Arial;display:grid;gap:10px">
     <div style="display:flex;align-items:center;gap:8px"><b style="font:700 16px Segoe UI,Arial;flex:1">📄 Documentos</b><button class="btn" id="docsFechar" type="button">Fechar</button></div>
     <div id="docsOut"><i>Abrindo a pasta…</i></div>
-    <div class="note">Os documentos azuis vêm com o Simulador (todos os PCs). Para pôr outro documento sem atualizar o Simulador, salve o arquivo em W:\\Parts\\PartsSeals\\PROJETOS\\PROGRAMAÇÃO\\PADRONIZAÇÃO\\Arruela Padronizada\\Documentos.</div></div>`;
+    <div class="note">Os documentos azuis vêm com o Simulador (todos os PCs). Para pôr outro documento sem atualizar o Simulador, salve o arquivo na rede, em PROJETOS\\PROGRAMAÇÃO\\PADRONIZAÇÃO\\Arruela Padronizada\\Documentos.</div></div>`;
   document.body.appendChild(m);
   m.onclick = e => { if (e.target === m) m.remove(); };
   $("docsFechar").onclick = () => m.remove();
@@ -5681,7 +5681,7 @@ async function docsOpen(){
   const L = []; if (dd) for await (const [n, h] of dd.entries()) if (h.kind === "file" && !/^~\$|^thumbs\.db$/i.test(n)) L.push(n);
   L.sort((a, b) => a.localeCompare(b, "pt-BR", { numeric: true }));
   const bi = DOCS_BUILTIN.map((d, i) => `<button type="button" class="hcard" data-bdoc="${i}" style="width:100%;margin-bottom:8px;padding:10px 14px"><span class="hic" style="width:38px;height:38px;font-size:19px">&#x1F4D8;</span><span><b style="font-size:14px">${esc(d.name)}</b><small>Faz parte do Simulador · abre para ler e imprimir / salvar em PDF</small></span></button>`).join("");
-  out.innerHTML = bi + (L.length ? `<div style="margin:8px 0 6px;font:700 12px Segoe UI,Arial;color:var(--muted);text-transform:uppercase">Pasta Documentos do W:</div>` : "") + L.map((n, i) => { const ext = (n.split(".").pop() || "").toLowerCase(), ic = ext === "pdf" ? "📕" : /png|jpe?g/.test(ext) ? "🖼️" : /xlsx?|csv/.test(ext) ? "📗" : /docx?/.test(ext) ? "📘" : "📄";
+  out.innerHTML = bi + (L.length ? `<div style="margin:8px 0 6px;font:700 12px Segoe UI,Arial;color:var(--muted);text-transform:uppercase">Pasta Documentos da rede</div>` : "") + L.map((n, i) => { const ext = (n.split(".").pop() || "").toLowerCase(), ic = ext === "pdf" ? "📕" : /png|jpe?g/.test(ext) ? "🖼️" : /xlsx?|csv/.test(ext) ? "📗" : /docx?/.test(ext) ? "📘" : "📄";
     return `<button type="button" class="hcard" data-doc="${i}" style="width:100%;margin-bottom:8px;padding:10px 14px"><span class="hic" style="width:38px;height:38px;font-size:19px">${ic}</span><span><b style="font-size:14px">${esc(n.replace(/\.[^.]+$/, ""))}</b><small>${esc(ext.toUpperCase())}</small></span></button>`; }).join("");
   out.querySelectorAll("[data-bdoc]").forEach(b => b.onclick = () => {
     const d = DOCS_BUILTIN[+b.dataset.bdoc], u = URL.createObjectURL(new Blob([d.html.split("{{LOGO}}").join(LOGO)], { type: "text/html" }));
@@ -6063,8 +6063,8 @@ async function srvFetch(url, opt = {}, gravar = false){
   catch(e){
     const falha = t => Object.assign(new Error(t), { srvFalha: true });   // srvFalha: quem "engole" erro (fileExists, nextFreeProg) repassa este
     if (ac.signal.aborted) throw falha(gravar
-      ? `O W: não confirmou a gravação em ${ms / 1000} s (rede lenta). Confira na pasta se o arquivo foi gravado antes de salvar de novo.`
-      : `O W: não respondeu em ${ms / 1000} s (rede lenta ou fora). Nada foi gravado — tente de novo.`);
+      ? `A pasta da rede não confirmou a gravação em ${ms / 1000} s (rede lenta). Confira na pasta se o arquivo foi gravado antes de salvar de novo.`
+      : `A pasta da rede não respondeu em ${ms / 1000} s (rede lenta ou fora). Nada foi gravado — tente de novo.`);
     srvVigia();
     throw falha(gravar
       ? "O servidor do Simulador caiu durante a gravação (está religando sozinho). Confira na pasta se gravou antes de salvar de novo."
@@ -6214,7 +6214,7 @@ async function pdfCompleto(sub, fd, p){
 }
 async function saveDrawingPdf(p, num, dd, keepIfExists, pitName, extra){
   if (!dd) return " · PDF não salvo (clique em 📁 DESENHOS e salve de novo)";
-  if (!(await isDesenhosDir(dd))) return ` · PDF NÃO salvo: a pasta escolhida em 📁 DESENHOS ("${dd.name}") não é a W:\\Parts\\PartsSeals\\PROJETOS\\DESENHOS — clique em 📁 DESENHOS e escolha a certa`;
+  if (!(await isDesenhosDir(dd))) return ` · PDF NÃO salvo: a pasta escolhida em 📁 DESENHOS ("${dd.name}") não é a pasta PROJETOS\\DESENHOS — clique em 📁 DESENHOS e escolha a certa`;
   const fp = document.querySelector("#dwgFields input[data-d=prog]"); if (fp) fp.value = String(num) + ((p.tipoGen === "psh110" || p.tipoGen === "pse22") && psh110Piece(p) !== "M" ? psh110Piece(p) : "") + (["pse102r","pse104r","pse102","pse104","pse120","pse138","psh138","pse300"].includes(p.tipoGen) && pse102rPiece(p) === "A" ? "A" : "");   // 5.103.0: + PSE 120 · 5.100.0: PSE 102 R anel com o A no carimbo   // 5.99.16: base / tampa com o A / B no carimbo
   const fam = await dd.getDirectoryHandle(desFam(p), { create: true });
   let fd = desenhoFolderName(p, num);
@@ -6245,7 +6245,10 @@ async function saveDrawingPdf(p, num, dd, keepIfExists, pitName, extra){
 // v5.6.0 (usuário 10/11/2026): com o "Cód. interno (item)" preenchido, ao salvar o desenho grava um pedido em
 // DESENHOS\_PEDIDOS ARGUS\<item>_<programa>.json. O Claude (rotina / "processar pedidos ARGUS") abre o item no
 // Kuru > Pargus > Catálogo de Itens, põe o PDF no Anexo 1 e o programa no Código do programa e salva (F9).
-const DESENHOS_W = "W:\\Parts\\PartsSeals\\PROJETOS\\DESENHOS";
+// 5.289.0 (usuário 15/12/2026: a W: migrou para a I:): a pasta DESENHOS vem do servidor (/ping → raiz, a 1ª pasta do
+// pasta-rede.json que existe neste PC). Sem servidor, fica a da W: (reserva). O ARGUS (Anexo 1) recebe este caminho.
+let DESENHOS_W = "W:\\Parts\\PartsSeals\\PROJETOS\\DESENHOS";
+if (SRV) fetch(SRV + "/ping", { cache: "no-store" }).then(r => r.json()).then(j => { if (j && typeof j.raiz === "string" && j.raiz) DESENHOS_W = j.raiz.replace(/\\+$/, "") + "\\DESENHOS"; }).catch(() => {});
 async function pedidoArgus(dd, p, num, pdf, pitName){
   const el = document.querySelector("#dwgFields [data-d=cod]"), cod = String(el ? el.value : "").trim();
   if (!cod) return " · sem Cód. interno: Anexo 1 do ARGUS não pedido";
@@ -6320,7 +6323,7 @@ async function argusAbrir(){
   try { const e = await argusPost("estado");
     document.querySelectorAll("#argusCampos [data-a]").forEach(el => { el.value = el.dataset.a === "senha" ? "" : (e[el.dataset.a] ?? ""); });
     argusListar();
-    msg.textContent = e.configurado ? `✔ Conectado (senha ${e.onde === "rede" ? "do W:, vale para todos os PCs" : "só deste PC"}): salvar/imprimir o desenho grava no ARGUS na hora. Para trocar, digite a nova senha.` : "Sem conexão: os pedidos só vão para a fila do Kuru. Digite a senha do banco do ARGUS.";
+    msg.textContent = e.configurado ? `✔ Conectado (senha ${e.onde === "rede" ? "da pasta da rede, vale para todos os PCs" : "só deste PC"}): salvar/imprimir o desenho grava no ARGUS na hora. Para trocar, digite a nova senha.` : "Sem conexão: os pedidos só vão para a fila do Kuru. Digite a senha do banco do ARGUS.";
   } catch(e){ msg.textContent = "⚠ " + e.message; }
 }
 $("argusCfg").onclick = argusAbrir;
@@ -6364,10 +6367,10 @@ $("argusSalvar").onclick = async () => {
   const b = {}; document.querySelectorAll("#argusCampos [data-a]").forEach(el => b[el.dataset.a] = el.value);
   const msg = $("argusMsg"); msg.textContent = "Testando a conexão…";
   try { const r = await argusPost("conexao", b); $("argusCampos").querySelector("[data-a=senha]").value = "";
-    argusBotao(); msg.textContent = r.ok ? "✔ Conectado e salvo" + (r.rede === "rede" ? " no W: (os outros PCs já usam)" : " só neste PC — ⚠ " + r.rede) + ". Salvar/imprimir o desenho agora grava no ARGUS na hora." : "⚠ " + r.erro; }
+    argusBotao(); msg.textContent = r.ok ? "✔ Conectado e salvo" + (r.rede === "rede" ? " na pasta da rede (os outros PCs já usam)" : " só neste PC — ⚠ " + r.rede) + ". Salvar/imprimir o desenho agora grava no ARGUS na hora." : "⚠ " + r.erro; }
   catch(e){ msg.textContent = "⚠ " + e.message; }
 };
-$("argusEsquecer").onclick = async () => { if (!confirm("Apagar a senha do ARGUS deste PC e do W:? TODOS os PCs voltam a mandar os pedidos só para a fila do Kuru.")) return;
+$("argusEsquecer").onclick = async () => { if (!confirm("Apagar a senha do ARGUS deste PC e da pasta da rede? TODOS os PCs voltam a mandar os pedidos só para a fila do Kuru.")) return;
   try { await argusPost("esquecer"); argusBotao(); $("argusMsg").textContent = "Senha apagada: os pedidos vão só para a fila do Kuru."; } catch(e){ $("argusMsg").textContent = "⚠ " + e.message; } };
 // nome do .PIT do programa "prog" no Programas_CNC: o que acabou de ser salvo, "NNNNNN.PIT" ou "NNNNNN <sufixo>.PIT".
 // Devolve "" se não existe e null se não deu para conferir (sem servidor e sem a pasta escolhida).
@@ -6674,7 +6677,7 @@ async function saveProgram0(auto){
   let mcsDir = null, mcsErr = "";
   try { mcsDir = await dir.getDirectoryHandle("MCS 500"); } catch(e){ mcsErr = e.name + ": " + e.message; }
   if (!mcsDir) mcsDir = await mcsDirPick(false, true);
-  if (!mcsDir){ $("genMsg").textContent = `Não achei a pasta "MCS 500" dentro de "${dir.name}" (${mcsErr}). Clique em 📁 MCS 500, escolha W:\\Parts\\PartsSeals\\PROJETOS\\Programas_CNC\\MCS 500 e salve de novo.`; $("genMsg").style.color = "#b2221f"; return; }
+  if (!mcsDir){ $("genMsg").textContent = `Não achei a pasta "MCS 500" dentro de "${dir.name}" (${mcsErr}). Clique em 📁 MCS 500, escolha a pasta PROJETOS\\Programas_CNC\\MCS 500 e salve de novo.`; $("genMsg").style.color = "#b2221f"; return; }
   const ex = [];
   if (await fileExists(dir, pitName)) ex.push(pitName + " (Programas_CNC)");
   if (await fileExists(mcsDir, mcsName)) ex.push(mcsName + " (MCS 500)");
@@ -6864,11 +6867,11 @@ async function saveDrawingOnly(){
 $("btnSaveDes").onclick = () => saveDrawingOnly();
 $("btnDirRoot").onclick = async () => {
   const msg = (t, bad) => { $("genMsg").textContent = t; $("genMsg").style.color = bad ? "#b2221f" : ""; };
-  if (SRV) return msg("🔒 Aberto pelo servidor: grava direto no W:\\Parts\\PartsSeals\\PROJETOS (Programas_CNC, MCS 500 e DESENHOS), sem pedir pasta.");
+  if (SRV) return msg("🔒 Aberto pelo servidor: grava direto na pasta PROJETOS da rede (Programas_CNC, MCS 500 e DESENHOS), sem pedir pasta.");
   if (!window.showDirectoryPicker) return msg("Este navegador não salva em pastas (use o Edge ou o Chrome).", true);
   if (await kvGet("dirProjetos")){ if (await rootDir(false)) return msg("🔓 Pastas liberadas: Programas_CNC, MCS 500 e DESENHOS (PROJETOS)."); }
   let h; try { h = await window.showDirectoryPicker({ id: "projetos", mode: "readwrite" }); } catch(e){ return msg("Pasta PROJETOS não escolhida.", true); }
-  if (!(await isProjetosDir(h))) return msg(`A pasta "${h.name}" não é a W:\Parts\PartsSeals\PROJETOS (não tem Programas_CNC e DESENHOS). Clique em 🔓 PROJETOS e escolha a certa.`, true);
+  if (!(await isProjetosDir(h))) return msg(`A pasta "${h.name}" não é a pasta PROJETOS (não tem Programas_CNC e DESENHOS). Clique em 🔓 PROJETOS e escolha a certa.`, true);
   await kvSet("dirProjetos", h); msg("🔓 PROJETOS lembrada. Nos próximos dias: clique em 🔓 PROJETOS (ou em Salvar) e Permitir — sem escolher pasta.");
 };
 // leva as buchas/ajustes guardados neste navegador para o endereço do servidor (localStorage é separado por endereço)
@@ -6876,7 +6879,7 @@ function srvOpen(){ const d = {}; for (let i = 0; i < localStorage.length; i++){
   window.open("http://localhost:8765/#import=" + encodeURIComponent(JSON.stringify(d)), "_blank"); }
 if (SRV){
   try { const m = /^#import=(.*)$/.exec(location.hash); if (m){ const d = JSON.parse(decodeURIComponent(m[1])); for (const [k, v] of Object.entries(d)) if (/^ps_/.test(k)) localStorage.setItem(k, v); history.replaceState(null, "", location.pathname); setTimeout(() => location.reload(), 50); } } catch(e){}
-  $("btnDirRoot").innerHTML = "&#x1F512; FIXO (servidor)"; $("btnDirRoot").title = "Aberto pelo servidor local: grava direto no W:\\Parts\\PartsSeals\\PROJETOS sem pedir pasta";
+  $("btnDirRoot").innerHTML = "&#x1F512; FIXO (servidor)"; $("btnDirRoot").title = "Aberto pelo servidor local: grava direto na pasta PROJETOS da rede sem pedir pasta";
 } else fetch("http://localhost:8765/ping").then(r => r.ok && r.json()).then(j => { if (!j || !j.ok) return;
   const b = document.createElement("button"); b.className = "btn"; b.innerHTML = "&#x1F512; Abrir FIXO"; b.title = "O servidor está ligado: abre o Simulador por ele (grava sem pedir pasta) e leva as buchas/ajustes deste navegador";
   b.onclick = srvOpen; $("btnDirRoot").after(b); }).catch(() => {});
@@ -6995,7 +6998,7 @@ function altRough(txt, bi, bo){
 async function altNotFound(dir, num){
   const n5 = num.replace(/^0+(?=\d)/, ""), reP = new RegExp("^0*" + n5 + "(?!\\d).*\\.pit$", "i");   // 5.117.1: "6728 CICLO 3 PÇ.PIT" (sem os zeros) também
   let mcs = null; try { mcs = await dir.getDirectoryHandle("MCS 500"); } catch(e){}
-  const pasta = `Pasta lembrada: "${dir.name}"` + (mcs ? "" : ` — não parece a Programas_CNC (não tem a subpasta MCS 500). Clique em 📁 Programas_CNC e escolha W:\\Parts\\PartsSeals\\PROJETOS\\Programas_CNC`);
+  const pasta = `Pasta lembrada: "${dir.name}"` + (mcs ? "" : ` — não parece a Programas_CNC (não tem a subpasta MCS 500). Clique em 📁 Programas_CNC e escolha a pasta PROJETOS\\Programas_CNC`);
   const vars = new Set();
   try { if (!VER_IDX) VER_IDX = await kvGet("verIdx"); if (VER_IDX) VER_IDX.P.filter(n => reP.test(n)).forEach(n => vars.add(n)); } catch(e){}
   try { const rows = await histRead(dir), h = rows[0] || [], fi = h.indexOf("Arquivo Fagor"); if (fi >= 0) rows.slice(1).forEach(r => { if (reP.test(r[fi] || "")) vars.add(r[fi]); }); } catch(e){}
@@ -7167,7 +7170,7 @@ $("btnVer").onclick = () => {   // janela abre na hora; a pasta é pedida no Bus
     out.innerHTML = "<i>Abrindo as pastas…</i>";
     try {
       const D = await verDirs(true);
-      if (!D.P) return out.innerHTML = "<span style='color:#b2221f'>Sem acesso à pasta Programas_CNC. Clique em 📁 Programas_CNC, escolha W:\\Parts\\PartsSeals\\PROJETOS\\Programas_CNC e tente de novo.</span>";
+      if (!D.P) return out.innerHTML = "<span style='color:#b2221f'>Sem acesso à pasta Programas_CNC. Clique em 📁 Programas_CNC, escolha a pasta PROJETOS\\Programas_CNC e tente de novo.</span>";
       await verSearch(n, D, out);
     } catch(err){ out.innerHTML = `<span style="color:#b2221f">Erro: ${esc(err.message || String(err))}</span>`; }
   };
@@ -7343,7 +7346,7 @@ async function ferrFotoSave(code, blob){
   const d = await ferrDir(true, false);
   if (d){ await writeFile(d, code + ".png", new Uint8Array(await blob.arrayBuffer())); FERR_URL[code] = URL.createObjectURL(blob); return "W"; }
   const url = await new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = no; fr.readAsDataURL(blob); });
-  try { localStorage.setItem("ps_ferrFoto_" + code, url); } catch(e){ throw new Error("foto grande demais para guardar neste PC (abra pelo Abrir Simulador para salvar no W:)"); }
+  try { localStorage.setItem("ps_ferrFoto_" + code, url); } catch(e){ throw new Error("foto grande demais para guardar neste PC (abra pelo Abrir Simulador para salvar na pasta da rede)"); }
   FERR_URL[code] = url; return "PC";
 }
 // v5.19.0: cópia em PNG de cada imagem da biblioteca para o desenho (o PDF só aceita imagem PNG/JPG)
@@ -7491,7 +7494,7 @@ function itemCard(it){
   return `<div class="ferrc" data-q="${esc(q)}" data-t="${it.cat}" style="border:1px solid #d5d9de;border-radius:10px;background:#fff;display:flex;gap:12px;padding:10px;align-items:flex-start">
     <div style="flex:1;min-width:0;font:12.5px Segoe UI,Arial;color:#333">
       <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><b style="font:700 15px Consolas,monospace;color:#b2221f">${esc(it.cod)}</b><b>${esc(it.desc)}</b><span class="kindtag">${ITENS_TIPOS[it.cat] || esc(it.cat || "")}</span>${it._ed ? `<span class="kindtag" style="background:#fff4d6;color:#8a5a00">${it._ed === "nova" ? "cadastrada" : "editada"}</span>` : ""}</div>
-      ${info ? `<div style="color:#666;margin:2px 0">${info}</div>` : ""}${it.obs ? `<div style="color:#555"><b>Obs.:</b> ${esc(it.obs)}</div>` : ""}${it.fonte ? `<div style="color:#999;font-size:11px">Fonte: W: ${esc(it.fonte)}</div>` : ""}</div>
+      ${info ? `<div style="color:#666;margin:2px 0">${info}</div>` : ""}${it.obs ? `<div style="color:#555"><b>Obs.:</b> ${esc(it.obs)}</div>` : ""}${it.fonte ? `<div style="color:#999;font-size:11px">Fonte: pasta da rede, ${esc(it.fonte)}</div>` : ""}</div>
     <button type="button" class="btn ferrEd" data-c="${esc(it.id)}" style="font-size:11px;padding:2px 8px;flex:none">&#x270F;&#xFE0F; Editar</button></div>`;
 }
 const TORRE_CAMPOS = [["c","Código (T = posição, D = corretor; ex.: T9D9)"],["alt","Código em outra posição (opcional, ex.: T2D42)"],["nome","Nome"],["corr","Nome na lista de corretores (CORRETORES FERRAMENTA.txt)"],["tipo","Tipo","sel"],["sup","Suporte (código)"],["pastilha","Pastilha / lâmina (código)"],["raio","Raio da ponta (mm)","num"],["min","Ø mínimo de trabalho (interno)","num"],["mat","Materiais"],["uso","Uso (onde entra)","area"],["obs","Observações","area"]];
@@ -7523,7 +7526,7 @@ function openFerr(sel, aba){
   const mark = c => { if (TIPOS[state.userTipo] && state.userTipo !== "adm") return; fsel = c; m.querySelectorAll(".ferrFoto").forEach(el => el.style.borderColor = el.dataset.c === c ? "#b2221f" : "transparent"); msg(`${c}: cole a foto agora (Ctrl+V) ou clique em 📷 Foto para escolher o arquivo.`); };
   const saveFoto = async (c, blob) => { if (soAdm("trocar a foto das ferramentas")) return; msg(`Salvando a foto da ${c}…`);
     try { const onde = await ferrFotoSave(c, blob); setImg(c, FERR_URL[c]); ferrRaster(c, FERR_URL[c]).then(() => { const ff = ferrInfo(c); if (ff && ff.alt) FERR_PNG[ff.alt] = FERR_PNG[c]; });
-      msg(onde === "W" ? `✔ Foto da ${c} salva em PROJETOS\\${FERR_DIR} — aparece em todos os computadores.` : `✔ Foto da ${c} guardada só neste computador (sem acesso à pasta PROJETOS — abra pelo Abrir Simulador para salvar no W:).`); }
+      msg(onde === "W" ? `✔ Foto da ${c} salva em PROJETOS\\${FERR_DIR} — aparece em todos os computadores.` : `✔ Foto da ${c} guardada só neste computador (sem acesso à pasta PROJETOS — abra pelo Abrir Simulador para salvar na pasta da rede).`); }
     catch(e){ msg("Não salvei a foto: " + e.message); } };
   const onPaste = e => {
     if (!document.body.contains(m)){ document.removeEventListener("paste", onPaste); return; }
@@ -7557,7 +7560,7 @@ function openFerr(sel, aba){
         ${rec && isBase && rec._ed ? `<button class="btn" type="button" id="ffReset">&#x21A9; Voltar ao original</button>` : ""}
         ${rec && (!isBase || !torre) ? `<button class="btn" type="button" id="ffDel" style="color:#b2221f">&#x1F5D1; Apagar</button>` : ""}</div></div>`;
     $("ferrForm").scrollIntoView({ block: "start" });
-    const done = (onde, txt) => { $("ferrForm").innerHTML = ""; render(); msg(`✔ ${txt} ` + (onde === "W" ? `Salvo em PROJETOS\\${FERR_DIR}\\${FERR_JSON} — vale em todos os computadores.` : "Guardado só neste computador (sem acesso à pasta PROJETOS — abra pelo Abrir Simulador para salvar no W:).")); };
+    const done = (onde, txt) => { $("ferrForm").innerHTML = ""; render(); msg(`✔ ${txt} ` + (onde === "W" ? `Salvo em PROJETOS\\${FERR_DIR}\\${FERR_JSON} — vale em todos os computadores.` : "Guardado só neste computador (sem acesso à pasta PROJETOS — abra pelo Abrir Simulador para salvar na pasta da rede).")); };
     const fail = e => { $("ffMsg").textContent = "Não salvei: " + (e && e.message || e); };
     $("ffCancel").onclick = () => { $("ferrForm").innerHTML = ""; msgPad(); };
     if ($("ffReset")) $("ffReset").onclick = () => ferrDataSave(torre ? "torre" : "itens", key, null).then(o => done(o, "Voltou ao original.")).catch(fail);
@@ -11098,7 +11101,7 @@ async function usersDir(){ try { let d = await rootDir(true); if (!d) return nul
 async function usersRead(){
   const d = await usersDir();
   if (d) try { const f = await (await d.getFileHandle(USERS_FILE)).getFile(), j = JSON.parse(await f.text()); if (Array.isArray(j.users)) { try { localStorage.setItem("ps_users", JSON.stringify(j)); } catch(e){} return { users: j.users, onW: true }; } }
-    catch(e){ if (!/NotFound/i.test(String(e && (e.name || e.message)))) throw new Error("não consegui ler " + USERS_FILE + " no W:: " + e.message); return { users: [], onW: true }; }
+    catch(e){ if (!/NotFound/i.test(String(e && (e.name || e.message)))) throw new Error("não consegui ler " + USERS_FILE + " na pasta da rede: " + e.message); return { users: [], onW: true }; }
   try { const j = JSON.parse(localStorage.getItem("ps_users") || "null"); if (j && Array.isArray(j.users)) return { users: j.users, onW: false }; } catch(e){}
   return { users: [], onW: false };
 }
@@ -11129,7 +11132,7 @@ const TIPO_NIVEL = { cons: 0, oper: 1, prog: 2, adm: 3 };
 const TIPO_TXT = { adm: "Faz tudo: programas, desenhos e os cadastros (usuários, ferramentas, buchas, ARGUS, pastilhas).",
   prog: "Cria programas novos, altera e salva programas e desenhos (e o ARGUS); dá baixa/entrada nas pastilhas. Não mexe nos cadastros.",
   oper: "Só altera programas que já existem (✏️ Alterar programa: Ø da bucha, bedame dos ciclos, peças por ciclo…) e salva com o mesmo número; dá baixa/entrada nas pastilhas. Não cria programa novo.",
-  cons: "Só olha: abre, simula, vê o desenho e imprime. Não grava nada no W: nem no ARGUS." };
+  cons: "Só olha: abre, simula, vê o desenho e imprime. Não grava nada na pasta da rede nem no ARGUS." };
 const userTipo = u => !u ? "" : TIPOS[u.tipo] ? u.tipo : (u.admin || u.nome === "MATEUS C.") ? "adm" : "prog";
 const QUEM = { adm: "o administrador", prog: "o programador ou o administrador", oper: "o operador, o programador ou o administrador" };
 function tipoBloq(precisa, oque){   // true = bloqueado (avisa). Sem login (rotina/testes automáticos) não bloqueia.
@@ -11351,7 +11354,7 @@ function pastNorm(j){ return { itens: Array.isArray(j && j.itens) ? j.itens : []
 async function pastRead(){
   const d = await usersDir();
   if (d) try { const f = await (await d.getFileHandle(PAST_FILE)).getFile(), j = JSON.parse(await f.text()); try { localStorage.setItem("ps_pastilhas", JSON.stringify(j)); } catch(e){} return { db: pastNorm(j), onW: true }; }
-    catch(e){ if (!/NotFound/i.test(String(e && (e.name || e.message)))) throw new Error("não consegui ler " + PAST_FILE + " no W:: " + e.message); return { db: pastNorm({}), onW: true }; }
+    catch(e){ if (!/NotFound/i.test(String(e && (e.name || e.message)))) throw new Error("não consegui ler " + PAST_FILE + " na pasta da rede: " + e.message); return { db: pastNorm({}), onW: true }; }
   try { return { db: pastNorm(JSON.parse(localStorage.getItem("ps_pastilhas") || "{}")), onW: false }; } catch(e){ return { db: pastNorm({}), onW: false }; }
 }
 // op(db) altera o db lido agora (relido do W: a cada operação); devolve texto de erro para cancelar
@@ -11408,7 +11411,7 @@ async function pastOpen(){
         <td style="white-space:nowrap;text-align:right"><button class="btn primary" data-a="baixa" data-i="${i}" type="button">Baixa</button> <button class="btn" data-a="entrada" data-i="${i}" type="button">Entrada</button> <button class="btn" data-a="editar" data-i="${i}" type="button" title="Editar / ajustar saldo">✎</button></td></tr>`).join("")
         || `<tr><td colspan="7"><i>${db.itens.length ? "Nada encontrado." : "Nenhuma pastilha cadastrada. Clique em ＋ Nova pastilha."}</i></td></tr>`) + `</table>`;
   }
-  async function load(){ try { ({ db, onW } = await pastRead()); render(); if (!onW) msg("Sem acesso ao W: (abra pelo Fast.bat): o estoque fica só neste computador."); } catch(e){ msg(e.message); } }
+  async function load(){ try { ({ db, onW } = await pastRead()); render(); if (!onW) msg("Sem acesso à pasta da rede (abra pelo Fast.bat): o estoque fica só neste computador."); } catch(e){ msg(e.message); } }
   // ok(db) monta a mensagem depois de gravar
   async function run(op, ok){ try { ({ db, onW } = await pastApply(op)); form.innerHTML = ""; render(); const t = ok(db); msg(t[0], t[1]); } catch(e){ msg(e.message); } }
   const mov = (d, it, tipo, qtd, extra = {}) => d.movs.push(Object.assign({ t: new Date().toISOString(), user: state.user || "", id: it.id, cod: it.cod, tipo, qtd }, extra));
@@ -11516,9 +11519,9 @@ async function loginShow(){
   if (!U.onW && !U.users.length){
     const pick = !SRV && window.showDirectoryPicker;
     const ov = loginCard(`<div style="font:700 17px 'Segoe UI',Arial;text-align:center">Entrar no Simulador</div>
-      <div style="color:#555;margin-top:6px;text-align:center">Os usuários ficam no W: (PADRONIZAÇÃO\\Arruela Padronizada\\${USERS_FILE}) e são os mesmos em qualquer computador.<br><br>
-      <b>Não encontrei o W: neste computador.</b><br>${SRV ? "Confira se o W: está conectado e clique em Tentar de novo." : pick ? "Clique abaixo e escolha a pasta W:\\Parts\\PartsSeals\\PROJETOS (ou Permitir, se ela já foi escolhida)." : "Abra o Simulador pelo atalho Abrir Simulador (Edge ou Chrome)."}</div>
-      ${pick ? `<button data-main id="lgPick" style="${BTN}">🔓 Ligar a pasta PROJETOS do W:</button>` : ""}
+      <div style="color:#555;margin-top:6px;text-align:center">Os usuários ficam na pasta da rede (PADRONIZAÇÃO\\Arruela Padronizada\\${USERS_FILE}) e são os mesmos em qualquer computador.<br><br>
+      <b>Não encontrei a pasta da rede neste computador.</b><br>${SRV ? "Confira se a pasta da rede está conectada e clique em Tentar de novo." : pick ? "Clique abaixo e escolha a pasta PROJETOS (ou Permitir, se ela já foi escolhida)." : "Abra o Simulador pelo atalho Abrir Simulador (Edge ou Chrome)."}</div>
+      ${pick ? `<button data-main id="lgPick" style="${BTN}">🔓 Ligar a pasta PROJETOS da rede</button>` : ""}
       <button ${pick ? "" : "data-main"} id="lgRetry" style="${BTN};background:#555">Tentar de novo</button>`);
     $("lgRetry").onclick = () => { ov.remove(); loginShow(); };
     if (pick) $("lgPick").onclick = async () => {
@@ -11535,7 +11538,7 @@ async function loginShow(){
   }
   if (!U.users.length){   // primeiro acesso: cria o administrador (no W:)
     const ov = loginCard(`<div style="font:700 17px 'Segoe UI',Arial;text-align:center">Primeiro acesso</div>
-      <div style="color:#555;margin-top:6px;text-align:center">Crie o administrador (ele cadastra os outros usuários).<br>Os usuários ficam no W: e valem em todos os computadores.</div>
+      <div style="color:#555;margin-top:6px;text-align:center">Crie o administrador (ele cadastra os outros usuários).<br>Os usuários ficam na pasta da rede e valem em todos os computadores.</div>
       <label style="${LBL}">Nome<input id="lgName" value="MATEUS C." style="${INP}"></label>
       <label style="${LBL}">Senha<input id="lgPw" data-pw type="text" autocomplete="off" spellcheck="false" style="${INP};-webkit-text-security:disc"></label>
       <label style="${LBL}">Repetir a senha<input id="lgPw2" data-pw type="text" autocomplete="off" spellcheck="false" style="${INP};-webkit-text-security:disc"></label>
@@ -11573,7 +11576,7 @@ async function userMenu(){
   const opts = t => Object.entries(TIPOS).map(([k, v]) => `<option value="${k}" ${k === t ? "selected" : ""}>${v}</option>`).join("");
   const nAdm = () => U.users.filter(u => userTipo(u) === "adm").length;
   const ask = async (name, txt) => { const a = prompt(txt + (name ? " — " + name : "") + ":"); if (a === null) return null; if (a.length < 4){ alert("Senha com pelo menos 4 caracteres."); return null; } if (prompt("Repita a senha:") !== a){ alert("As duas senhas não são iguais."); return null; } return a; };
-  const save = async (users, ok) => { try { if (!(await usersWrite(users))){ alert("Sem acesso ao W:: nada foi gravado. Os usuários ficam no W: (iguais em todos os computadores); ligue o W: e tente de novo."); return false; } if (ok) alert(ok); return true; } catch(e){ alert("Não consegui gravar: " + e.message); return false; } };
+  const save = async (users, ok) => { try { if (!(await usersWrite(users))){ alert("Sem acesso à pasta da rede: nada foi gravado. Os usuários ficam na pasta da rede (iguais em todos os computadores); conecte a pasta da rede e tente de novo."); return false; } if (ok) alert(ok); return true; } catch(e){ alert("Não consegui gravar: " + e.message); return false; } };
   const menu = () => {
     const ov = loginCard(`<div style="font:700 17px 'Segoe UI',Arial;text-align:center">👤 ${esc(state.user)}</div>
       <div style="text-align:center;margin-top:2px"><b style="color:#b2221f">${TIPOS[tp] || ""}</b></div>

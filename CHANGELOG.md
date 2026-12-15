@@ -5,6 +5,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.288.0 — PSE 22: parede de trás do ativador com a T6D6 e conjunto montado nos desenhos (15/12/2026)
+- Usuário: "a parte de trás faz com a T6D6 e não T8D8": o degrau de trás do ativador (NBR) sai numa seção OUTSIDE HAMMER GROOVE
+  com a T6D6 (desce na parede, Ø do degrau, chanfro 0,3 até a face de trás), como o PSE 102 R. Sem o bedame T8D8 no ativador.
+- Usuário: "nos desenhos quero um desenho dos 3 juntos igual temos no PSE 120 e PSE 138": os 3 desenhos (ativador, vedador A e
+  arruela B) mostram o CONJUNTO MONTADO no alojamento, com a peça do desenho em destaque e os materiais.
+- Só o PSE 22 muda; os outros 51 perfis geram o mesmo programa.
 ## 5.287.0 — PSE 22: perfil novo de 3 peças (ativador NBR + vedador + 2 arruelas), base Mastor PS26B (15/12/2026)
 - Usuário: "PSE 22 é composto por 3 itens… mesmo padrão do Chevron (PSH 110)… salvar os 3 de uma vez, 3 materiais… normal, A e B";
   "duas opções: todas as medidas de alojamento, ou os diâmetros do alojamento e a altura peça (arruela + vedador + arruela)".

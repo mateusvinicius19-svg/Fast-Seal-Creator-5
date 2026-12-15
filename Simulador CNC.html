@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.287.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.288.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -5444,6 +5444,18 @@ GEN.pse22 = { name: "PSE 22",
       let t = prog3DTexto(r).replace(/;PSE 22 ATIVADOR - PROGRAMA GERADO DO DESENHO DO 3D[^\n]*/, `;PSE 22 (PS26B-2) - ATIVADOR ${lab} - ALOJAMENTO ${f3(G.d)}/${f3(G.D)}/${f3(G.H)} - ALTURA PECA ${f3(G.hp)}`);
       const rpt = (p.rpt === "" || isNaN(p.rpt)) ? "0" : gen15(p.rpt);
       t = t.replace(/\(RPT N10,N20\)N0/, `(RPT N10,N20)N${rpt}`);
+      // usuário 15/12/2026: a parede de trás do degrau do ativador é feita com a T6D6 (canal martelo), não com o bedame T8D8.
+      // A T6D6 desce na parede (Z da parede), vai ao Ø do degrau e anda até a face de trás com o chanfro 0,3 do degrau (como o PSE 102 R).
+      const gi = t.indexOf(";( OUTSIDE GROOVE"), ci = t.indexOf(";( CUTTING");
+      if (gi > 0 && ci > gi){
+        const ini = t.lastIndexOf(";( ****", gi - 1), fim = t.lastIndexOf(";( ****", ci - 1), bloco = t.slice(ini, fim);
+        const xc = (bloco.match(/G0 X([\d.]+) Z3\.000/) || [, fx(Math.max(...[g.ringO + 10]), 3)])[1], xa = (bloco.match(/G0 X([\d.]+) Z-/g) || []).map(m => +m.match(/X([\d.]+)/)[1]).filter(v => v < +xc);
+        const xA = xa.length ? Math.max(...xa) : 2 * g.pl + 1, zw = -(g.Ls - g.wz), dS = 2 * g.st, L = g.Ls;
+        const T6 = [";( *********************** )", ";( OUTSIDE HAMMER GROOVE   )", ";( *********************** )", "G0 Z70", "T6D6", ";", ";", `G0 X${xc} Z3.000`, `G0 X${xc} Z${f3(zw)}`, `G0 X${f3(xA)} Z${f3(zw)}`,
+          `G1 X${f3(dS)} F0.050`, `G1 Z${f3(-(L - 0.3))}`, `G1 X${f3(dS - 0.6)} Z${f3(-L)}`, `G0 X${f3(xA)}`, `G0 X${xc}`, "G0 Z3.000", ""].join("\n");
+        t = t.slice(0, ini) + T6 + "\n" + t.slice(fim);
+        t = t.replace(/;ATENCAO: CANAL \/ PAREDE DE TRAS[^\n]*\n/, "").replace(/;ATENCAO: RAMPA DE MAIS DE 45 GRAUS[^\n]*\n/, "");
+      }
       return t.split("\n");
     }
     const q = Object.assign({}, p, { matR: mk }, k === "A" ? { bi: p.biV ?? "", bo: p.boV ?? "" } : { bi: p.biW ?? "", bo: p.boW ?? "" });
@@ -9142,6 +9154,25 @@ function drawingSVGCore(p){ // PSE 120 (usuário 16/11/2026): UM desenho só par
     g += `<text x="${X(Hh / 2)}" y="${yLo + 20}" class="vt" text-anchor="middle" style="font-size:12px">CONJUNTO MONTADO</text>` +
          `<text x="${X(Hh / 2)}" y="${yLo + 33}" class="n" text-anchor="middle">${p.tipoGen === "psh138" ? "haste" : "alojamento"} Ø${f2(d)} x Ø${f2(D)} x ${f2(Hh)}</text>` +
          `<text x="${X(Hh / 2)}" y="${yLo + 45}" class="n" text-anchor="middle">este desenho: ${A ? "anel de borracha (A)" : p.tipoGen === "pse300" ? "anel de PU" : "anel de teflon"}</text>`;
+  }
+  if (p.tipoGen === "pse22" && p.dAl !== undefined){   // PSE 22 (usuário 15/12/2026: "um desenho dos 3 juntos igual temos no PSE 120 e PSE 138"): conjunto montado no alojamento
+    const d = p.dAl, D = p.DAl, Hh = p.hAl, S = (D - d) / 2, k0 = pse22Piece(p), q0 = Object.assign({}, p, { dint: d, dext: D, h: Hh, hp: "" }), C = pse22Conjunto(q0), G = pse22Geom(q0);
+    const bw = PT ? (k0 === "M" ? 110 : 120) : 300, bh = PT ? 90 : 150, bx = PT ? (k0 === "M" ? 332 : 300) : 420, by = PT ? 78 : 55;   // ativador: o Corte A-A é mais largo   // em pé: no alto, entre o Corte A-A e a vista frontal
+    const rTop = G.ved.ringO / 2, r0 = G.at.ringI / 2 - 0.5, sc = Math.min(bw / Hh, bh / (rTop - r0 + 0.5)), yB = by + (bh + (rTop - r0) * sc) / 2, X = x => bx + x * sc, Y = r => yB - (r - r0) * sc;
+    let yLo = Y(d / 2);
+    for (const [prof, fill, k] of [[C.at, "#cfcfcf", "M"], [C.ved, "#e3cfc6", "A"], [C.a1, "#ecebe6", "B"], [C.a2, "#ecebe6", "B"]]){
+      for (const [, r] of prof) yLo = Math.max(yLo, Y(r));
+      g += `<path d="${prof.map(([z, r], i) => `${i ? "L" : "M"}${X(-z).toFixed(2)},${Y(r).toFixed(2)}`).join("")}Z" class="p" style="stroke-width:${k === k0 ? 1.6 : 0.8};fill:${fill}"/>`;
+    }
+    g += `<rect x="${X(0).toFixed(2)}" y="${Y(D / 2).toFixed(2)}" width="${(Hh * sc).toFixed(2)}" height="${(S * sc).toFixed(2)}" fill="none" stroke="#777" stroke-width="0.8" stroke-dasharray="4 3"/>`;
+    g += ext(X(0), Y(rTop) - 3, X(0), Y(rTop) - 16) + ext(X(Hh), Y(rTop) - 3, X(Hh), Y(rTop) - 16) + dimH(X(0), X(Hh), Y(rTop) - 12, "H " + f2(Hh));
+    { const lb = m => ringMatLabel({ matR: m });
+      if (PT) g += `<text x="${X(Hh / 2)}" y="${yLo + 70}" class="n" text-anchor="middle"${PT ? ' style="font-size:9px"' : ""}>vedador ${lb(p.matV || "PTFEBR")} · ativador ${lb(p.matM || "NBR")}</text><text x="${X(Hh / 2)}" y="${yLo + 82}" class="n" text-anchor="middle"${PT ? ' style="font-size:9px"' : ""}>2 arruelas ${lb(p.matW || "POM")}</text>`;
+      else g += `<text x="${X(Hh) + 6}" y="${Y(rTop) + 8}" class="n">vedador ${lb(p.matV || "PTFEBR")}</text><text x="${X(Hh) + 6}" y="${Y(G.arr.ringI / 2) + 4}" class="n">2 arruelas ${lb(p.matW || "POM")}</text>` +
+           `<text x="${X(Hh) + 6}" y="${Y(d / 2) + 2}" class="n">ativador ${lb(p.matM || "NBR")}</text>`; }
+    g += `<text x="${X(Hh / 2)}" y="${yLo + 20}" class="vt" text-anchor="middle" style="font-size:${PT ? 10 : 12}px">CONJUNTO MONTADO</text>` +
+         `<text x="${X(Hh / 2)}" y="${yLo + 33}" class="n" text-anchor="middle"${PT ? ' style="font-size:9px"' : ""}>alojamento Ø${f2(d)} x Ø${f2(D)} x ${f2(Hh)}</text><text x="${X(Hh / 2)}" y="${yLo + 45}" class="n" text-anchor="middle"${PT ? ' style="font-size:9px"' : ""}>altura da peça ${f2(xround(G.hp, 2))}</text>` +
+         `<text x="${X(Hh / 2)}" y="${yLo + 57}" class="n" text-anchor="middle"${PT ? ' style="font-size:9px"' : ""}>este desenho: ${({ M: "ativador (número)", A: "vedador (A)", B: "arruela (B)" })[k0]}</text>`;
   }
   if (p.tipoGen === "psh110t"){   // PSH 110 30° (usuário 14/11/2026): conjunto montado — base virada + n intermediárias + tampa, flanco com flanco
     const G = psh110tGeom(p), n = G.n, Lp = G.L, st = Lp - G.ovM, xB = n * st + Lp - G.ovF;   // a tampa recebe a última intermediária (entalhe da tampa)

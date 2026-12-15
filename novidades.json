@@ -3,7 +3,7 @@
   "id": "2026-12-15",
   "data": "15/12/2026",
   "quando": "",
-  "versao": "5.288.0",
+  "versao": "5.288.1",
   "grupos": [
    {
     "ic": "🔧",
@@ -37,7 +37,7 @@
     "itens": [
      [
       "PSE 22 — conjunto montado",
-      "Os 3 desenhos (ativador, vedador A e arruela B) mostram o <b>conjunto montado</b> no alojamento, com a peça do desenho em destaque."
+      "Os 3 desenhos (ativador, vedador A e arruela B) mostram o <b>conjunto montado</b> no alojamento, com a peça do desenho em destaque. As 2 arruelas ficam espelhadas: chanfro do interno para a parede, R0,4 para o vedador."
      ],
      [
       "Item avulso",

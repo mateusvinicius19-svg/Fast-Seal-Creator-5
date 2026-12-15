@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.288.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.288.1</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -5422,9 +5422,10 @@ function pse22DrawP(p){
   const { G, g } = pse22Part(p);
   return Object.assign({}, p, { dAl: G.d, DAl: G.D, hAl: G.H, dint: g.ringI, dext: g.ringO, h: g.Ls, mat: ringMatLabel({ matR: pse22MatKey(p) }) });
 }
-// conjunto montado no alojamento (z de 0 a −H): ativador, vedador e as 2 arruelas — para o cartão do perfil
+// conjunto montado no alojamento (z de 0 a −H): ativador, vedador e as 2 arruelas — para o cartão do perfil e o desenho.
+// As arruelas ficam espelhadas: chanfro do interno para a parede, R0,4 (frente da arruela) para o vedador (usuário 15/12/2026: "uma delas está montada errada")
 function pse22Conjunto(p){ const G = pse22Geom(p), sh = (P, z0) => P.map(([z, r]) => [z - z0, r]);
-  return { at: sh(pse22AtProfile(G.at), G.at.gap), ved: sh(pse22RingProfile(G.ved), G.ved.gap), a1: sh(pse22RingProfile(G.arr), G.arr.gap), a2: sh(pse22RingProfile(G.arr), G.H - G.arr.gap - G.arr.Ls) }; }
+  return { at: sh(pse22AtProfile(G.at), G.at.gap), ved: sh(pse22RingProfile(G.ved), G.ved.gap), a1: pse22RingProfile(G.arr).map(([z, r]) => [-G.arr.gap - G.arr.Ls - z, r]).reverse(), a2: sh(pse22RingProfile(G.arr), G.H - G.arr.gap - G.arr.Ls) }; }
 GEN.pse22 = { name: "PSE 22",
   main: [["peca","Peça do conjunto","M"],["dint","Ø do fundo do alojamento d (mm)",21],["dext","Ø do cilindro D (mm)",32],
          ["h","Largura do alojamento H (mm; vazio = pela altura da peça)",8.8],["hp","OU altura da peça: arruela + vedador + arruela (mm; vazio = pela largura H)",""],

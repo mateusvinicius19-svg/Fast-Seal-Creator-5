@@ -3,7 +3,7 @@
   "id": "2026-12-15",
   "data": "15/12/2026",
   "quando": "",
-  "versao": "5.284.0",
+  "versao": "5.285.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -27,6 +27,10 @@
     "sub": "",
     "cor": "#2b8a3e",
     "itens": [
+     [
+      "🔔 ARGUS pendente: pesquisar",
+      "Na lista dos itens não gravados no ARGUS tem um campo <b>🔎</b> para achar pelo <b>Cód. interno</b> ou pelo <b>número do programa</b> (47048 acha 047048). Com a pesquisa, <b>Gravar todos</b> grava só os que aparecem."
+     ],
      [
       "Substituir em todos os perfis",
       "O <b>✏️ Substituir</b> agora vale para <b>todos os perfis</b>: sem desenho com as mesmas medidas, o Salvar procura no <b>histórico</b> um programa com o mesmo perfil e medidas e oferece gravar em cima. Nos <b>conjuntos</b> (PSH 110, PSE 102/104/120/138…) as peças A/B também vão em cima."

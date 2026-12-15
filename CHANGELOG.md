@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.285.0 — 🔔 ARGUS pendente: pesquisa por Cód. interno ou programa (15/12/2026)
+- Usuário (lista com 240 pendentes): "aqui quero poder pesquisar pelo cód interno ou programa". Campo 🔎 no topo da janela:
+  número acha pelo item (Cód. interno) ou pelo programa, sem ligar para zeros à esquerda (47048 acha 047048); texto acha pelo
+  perfil ou nome do PDF. A nota mostra "N de 240 pedido(s) com …". Com filtro, 💾 Gravar todos grava só os filtrados.
+  Nenhum programa nem desenho muda.
 ## 5.284.0 — Substituir em TODOS os perfis (pelo histórico) e nos conjuntos (15/12/2026)
 - Usuário: "quero poder fazer isso em todos os perfis, poder sobrescrever". A janela de 5.283.0 (✏️ Substituir / ➕ NOVO / 🔎 abrir)
   só aparecia quando havia DESENHO com as mesmas medidas. Agora, se não houver desenho (perfil sem desenho, ou desenho fora da pasta

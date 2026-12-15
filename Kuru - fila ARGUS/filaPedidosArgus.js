@@ -9,10 +9,11 @@ const fs = require('fs');
 const fsp = fs.promises;
 const path = require('path');
 
-// 5.289.0 (usuario 15/12/2026: a W: migrou para a I:): a pasta PROJETOS e a primeira desta lista que tem as pastas
-// Programas_CNC e DESENHOS (a mesma lista do pasta-rede.json do Simulador; se ele estiver na pasta de cima, vale o dele).
-// A W: fica no fim, de reserva. Quem passar pastaProjetos (ou as pastas) nas opcoes usa essas e nao procura.
-const RAIZES = ['I:\\Parts\\PartsSeals\\PROJETOS', 'I:\\PartsSeals\\PROJETOS', 'I:\\PROJETOS', 'I:\\', 'W:\\Parts\\PartsSeals\\PROJETOS'];
+// 5.289.0 (usuario 15/12/2026: a W: saiu, agora e a I: = \\ad\projetos): a pasta PROJETOS e a primeira desta lista que tem as
+// pastas Programas_CNC e DESENHOS (a mesma lista do pasta-rede.json do Simulador; se ele estiver na pasta de cima, vale o dele).
+// Quem passar pastaProjetos (ou as pastas) nas opcoes usa essas e nao procura.
+const RAIZES = ['\\\\ad\\projetos\\Parts\\PartsSeals\\PROJETOS', '\\\\ad\\projetos\\PartsSeals\\PROJETOS', '\\\\ad\\projetos\\PROJETOS', '\\\\ad\\projetos',
+  'I:\\Parts\\PartsSeals\\PROJETOS', 'I:\\PartsSeals\\PROJETOS', 'I:\\PROJETOS', 'I:\\'];
 function acharRaiz() {
   let lista = RAIZES;
   try {
@@ -22,11 +23,11 @@ function acharRaiz() {
   for (const r of lista) {
     try { if (fs.existsSync(path.join(r, 'Programas_CNC')) && fs.existsSync(path.join(r, 'DESENHOS'))) return r; } catch (e) { /* proxima */ }
   }
-  return lista[lista.length - 1];
+  return lista[0];
 }
 
 const PADRAO = {
-  // pasta (DESENHOS\\_PEDIDOS ARGUS) e pastaProgramas (Programas_CNC): dentro da pasta PROJETOS achada por acharRaiz()
+  // pasta (SIMULADOR CNC\\ARGUS\\Pedidos; antes DESENHOS\\_PEDIDOS ARGUS) e pastaProgramas (Programas_CNC): dentro da pasta PROJETOS achada por acharRaiz()
   intervaloMs: 45000,      // varredura (o fs.watch em pasta de rede falha as vezes)
   esperaArquivoMs: 2000,   // arquivo mais novo que isso: o Simulador ainda pode estar escrevendo
   lockMaxMs: 5 * 60000,    // lock mais velho que isso = sobra de um travamento
@@ -38,7 +39,7 @@ function criarFila(opcoes) {
   const cfg = Object.assign({}, PADRAO, opcoes || {});
   if (!cfg.pasta || !cfg.pastaProgramas) {
     const raiz = cfg.pastaProjetos || acharRaiz();
-    if (!cfg.pasta) cfg.pasta = path.join(raiz, 'DESENHOS', '_PEDIDOS ARGUS');
+    if (!cfg.pasta) cfg.pasta = path.join(raiz, 'SIMULADOR CNC', 'ARGUS', 'Pedidos');
     if (!cfg.pastaProgramas) cfg.pastaProgramas = path.join(raiz, 'Programas_CNC');
   }
   const argus = cfg.argus;

@@ -48,25 +48,27 @@ merge na main que mexa no `Simulador CNC.html`:
 - `Iniciar\Abrir Simulador.bat` (cópia na Área de Trabalho) só baixa e roda `Iniciar\atualizar.ps1` da main (mude a lógica
   lá, não no .bat). O atualizador baixa a `main` para `%LOCALAPPDATA%\FastSealCreator\app-<commit>` (uma pasta por versão: a
   antiga pode estar em uso pelo servidor), roda `Iniciar\abrir.ps1`, que copia o
-  `Simulador CNC.html` para `W:\Parts\PartsSeals\PROJETOS\PROGRAMAÇÃO\PADRONIZAÇÃO\Arruela Padronizada`, religa o
+  `Simulador CNC.html` para `<PROJETOS>\SIMULADOR CNC\Programa` (5.289.0), religa o
   `Servidor Simulador.ps1` e abre `http://localhost:8765` (pastas fixas, não pede pasta). Log: `%LOCALAPPDATA%\FastSealCreator\log.txt`.
 - Servidor (5.87.0): o processo sem `-Filho` é o vigia que liga o servidor (`-Filho`) e o religa se cair (saída 0/2 = não religa);
-  o servidor atende até 16 pedidos ao mesmo tempo (RunspacePool). No Simulador todo acesso ao W: passa por `srvFetch`
+  o servidor atende até 16 pedidos ao mesmo tempo (RunspacePool). No Simulador todo acesso à pasta da rede passa por `srvFetch`
   (tempo-limite 20 s ler / 60 s gravar; erro com `srvFalha` não pode ser engolido como "não existe").
 - O usuário NÃO copia arquivos à mão: entregar = estar na `main`.
 - Usuário do Windows tem espaço no nome (`C:\Users\jsl sbo`, TEMP vira `C:\Users\JSLSBO~1\...`): nos scripts não use
   `$env:TEMP` com `Expand-Archive`; use pastas em `LocalApplicationData` e `[IO.Compression.ZipFile]`.
 - Scripts `.ps1` rodam no Windows PowerShell 5.1: arquivo sem BOM é lido como ANSI — use só ASCII ou salve com BOM (UTF-8).
-- Pasta da rede (5.289.0): `pasta-rede.json` lista as pastas PROJETOS (I: primeiro, W: de reserva); servidor, abridor, ARGUS,
-  rotinas e módulos do Kuru usam a 1ª que tem `Programas_CNC` e `DESENHOS`. Não mude o banco do ARGUS (172.16.99.40).
-- Esta sessão na nuvem não enxerga a pasta da rede (I:/W:). Para ver um programa, peça para o usuário colar o texto (🔎 Ver programa → ⧉ Copiar).
+- Pasta da rede (5.289.0, mudança definitiva): a W: saiu. `pasta-rede.json` lista as pastas PROJETOS (`\\ad\projetos` e depois I:);
+  servidor, abridor, ARGUS, rotinas e módulos do Kuru usam a 1ª que tem `Programas_CNC` e `DESENHOS`. O que é do Simulador fica em
+  `<PROJETOS>\SIMULADOR CNC` (Programa, Cadastros, Cadastros\Ferramentas, Historico, ARGUS, ARGUS\Pedidos, Documentos, Para conferir);
+  no HTML use `simDir([...])`, nos .ps1 `Get-PastasSimulador`. Não mude o banco do ARGUS (172.16.99.40).
+- Esta sessão na nuvem não enxerga a pasta da rede (I:). Para ver um programa, peça para o usuário colar o texto (🔎 Ver programa → ⧉ Copiar).
 
 ## Onde está o quê
 - `Simulador CNC.html` — aplicativo inteiro (geradores, simulador, desenhos).
 - `Servidor Simulador.ps1` — servidor local (pastas fixas; `-Rede` = celular).
 - `Iniciar/` — `Abrir Simulador.bat` e `abrir.ps1`.
 - `Claude contexto/` — regras de usinagem, catálogo de perfis, rotina em lote (`Rotina/*.ps1`).
-- `RODAR FILA DE PROGRAMAS.md` + `Kuru - fila ARGUS/` — guia e módulo testado para o Kuru aplicar a fila `_PEDIDOS ARGUS` no ARGUS.
+- `RODAR FILA DE PROGRAMAS.md` + `Kuru - fila ARGUS/` — guia e módulo testado para o Kuru aplicar a fila `SIMULADOR CNC\ARGUS\Pedidos` no ARGUS.
 - `Kuru - medidas WhatsApp/` — módulo (só leitura) para o Kuru responder no WhatsApp "medidas OP …/programa …" ao PCP (5.258.0); medida real (aperto/folga) = coluna "Medidas reais" do histórico (5.259.0); programas antigos em Programas_CNCMedidas reais.csv (5.260.0); antigos fora do histórico pelos movimentos do .PIT (5.261.0).
 - `Desenhos custom/`, `Desenhos avulsos/` — desenhos especiais na folha Parts Seals.
 - Idioma: português do Brasil; escrever "secção" (com ç) nos desenhos.

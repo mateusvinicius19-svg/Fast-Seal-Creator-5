@@ -5,18 +5,18 @@
 #                       "type":"psh106", "p":{"dint":12,"dext":25,"h":8}, "dwg":{"mat":"PU","qtd":"6"} }, ...]
 param([Parameter(Mandatory)][string]$Jobs, [string]$Data = (Get-Date).AddDays(1).ToString('dd-MM-yyyy'), [switch]$DryRun)
 $ErrorActionPreference = 'Stop'
-$RAIZ = 'W:\Parts\PartsSeals\PROJETOS'; $prRede = Join-Path $PSScriptRoot '..\..\Iniciar\pasta-rede.ps1'; if (Test-Path -LiteralPath $prRede) { try { . $prRede; $RAIZ = Get-RaizProjetos } catch {} }   # 5.289.0: pasta-rede.json (I: primeiro, W: de reserva)
+$RAIZ = 'I:\'; $prRede = Join-Path $PSScriptRoot '..\..\Iniciar\pasta-rede.ps1'; if (Test-Path -LiteralPath $prRede) { try { . $prRede; $RAIZ = Get-RaizProjetos } catch {} }   # 5.289.0: pasta-rede.json (\\ad\projetos e I:)
 $PROG   = Join-Path $RAIZ 'Programas_CNC'
-$SIM    = Join-Path $RAIZ 'PROGRAMAÇÃO\PADRONIZAÇÃO\Arruela Padronizada\Simulador CNC.html'
+$SIM    = Join-Path $RAIZ 'SIMULADOR CNC\Programa\Simulador CNC.html'
 $ROT    = Split-Path -Parent $MyInvocation.MyCommand.Path
-$CONF   = Join-Path $RAIZ 'PROGRAMAÇÃO\Para conferir'
+$CONF   = Join-Path $RAIZ 'SIMULADOR CNC\Para conferir'
 $OUT    = Join-Path $CONF $Data
 $EDGE   = @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe", "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
 $WORK   = Join-Path $env:TEMP 'claude_rotina'
 $cp1252 = [Text.Encoding]::GetEncoding(1252)
 New-Item -ItemType Directory -Force $WORK | Out-Null
 
-# ---------- 1. harness: Simulador atual do W: + script que gera e devolve tudo em JSON ----------
+# ---------- 1. harness: Simulador atual da pasta da rede + script que gera e devolve tudo em JSON ----------
 $inj = @'
 <script>
 (async function(){ const put = o => { const pre = document.createElement("pre"); pre.id = "HARNESS_OUT"; pre.textContent = "@@@" + JSON.stringify(o) + "@@@"; document.body.appendChild(pre); };
@@ -97,7 +97,7 @@ function Get-FreeNum([int]$from) {
 # ---------- 4. gerar ----------
 # fila do ARGUS (mesmo formato do pedidoArgus() do Simulador e do pedidos_argus.ps1)
 function New-PedidoArgus([string]$item, [string]$prog, [string]$pdf, [string]$perfil) {
-  $q = Join-Path $RAIZ 'DESENHOS\_PEDIDOS ARGUS'; New-Item -ItemType Directory -Force $q | Out-Null
+  $q = Join-Path $RAIZ 'SIMULADOR CNC\ARGUS\Pedidos'; New-Item -ItemType Directory -Force $q | Out-Null
   $rec = [ordered]@{ item = $item; programa = $prog; anexo1 = $pdf; perfil = $perfil; criado = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ss.fffZ'); status = 'pendente' }
   [IO.File]::WriteAllText((Join-Path $q "$($item)_$prog.json"), ($rec | ConvertTo-Json), (New-Object Text.UTF8Encoding $false))
   return "Pedido ARGUS na fila: item $item (Anexo 1 + programa $prog). "

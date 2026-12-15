@@ -110,9 +110,13 @@ try {
     $velhas | ForEach-Object { try { Remove-Item -LiteralPath $_.FullName -Recurse -Force -ErrorAction Stop } catch { Log "nao apaguei $($_.FullName) (em uso)" } }
     exit 0
   }
-  # 5.289.0: a copia na rede - I: primeiro, W: de reserva (mesma ordem do pasta-rede.json; aqui sem o projeto baixado)
+  # 5.289.0: a copia na rede, em PROJETOS\SIMULADOR CNC\Programa (mesma ordem do pasta-rede.json; aqui sem o projeto baixado).
+  # A W: saiu. Se o SIMULADOR CNC ainda nao existe, tenta o lugar antigo (Arruela Padronizada) na I:.
   $w = $null
-  foreach ($r in 'I:\Parts\PartsSeals\PROJETOS', 'I:\PartsSeals\PROJETOS', 'I:\PROJETOS', 'I:', 'W:\Parts\PartsSeals\PROJETOS') {
+  foreach ($r in '\\ad\projetos\Parts\PartsSeals\PROJETOS', '\\ad\projetos\PartsSeals\PROJETOS', '\\ad\projetos\PROJETOS', '\\ad\projetos', 'I:\Parts\PartsSeals\PROJETOS', 'I:\PartsSeals\PROJETOS', 'I:\PROJETOS', 'I:') {
+    if (-not $w) { $w = Get-Item -LiteralPath "$r\SIMULADOR CNC\Programa\Simulador CNC.html" -ErrorAction SilentlyContinue }
+  }
+  foreach ($r in '\\ad\projetos\Parts\PartsSeals\PROJETOS', '\\ad\projetos\PartsSeals\PROJETOS', '\\ad\projetos\PROJETOS', '\\ad\projetos', 'I:\Parts\PartsSeals\PROJETOS', 'I:\PartsSeals\PROJETOS', 'I:\PROJETOS', 'I:') {
     if (-not $w) { $w = Get-ChildItem "$r\PROGRAMA*O\PADRONIZA*O\Arruela Padronizada\Simulador CNC.html" -ErrorAction SilentlyContinue | Select-Object -First 1 }
   }
   Write-Host ''

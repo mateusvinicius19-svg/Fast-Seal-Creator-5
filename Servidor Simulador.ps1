@@ -1,7 +1,9 @@
 ﻿# Servidor local do Simulador CNC (v5.11.0) — deixa as pastas FIXAS: o Simulador aberto por http://localhost:8765
 # grava direto na pasta PROJETOS da rede (Programas_CNC, MCS 500, DESENHOS) sem o navegador pedir pasta/permissão.
-# 5.289.0 (usuário 15/12/2026: a W: migrou para a I:): a pasta sai do pasta-rede.json (Iniciar\pasta-rede.ps1) — a primeira
-# da lista que tem Programas_CNC e DESENHOS (I: primeiro, W: de reserva). O /ping diz qual ficou ("raiz").
+# 5.289.0 (usuário 15/12/2026: a W: migrou para a I: de vez): a pasta sai do pasta-rede.json (Iniciar\pasta-rede.ps1) — a
+# primeira da lista que tem Programas_CNC e DESENHOS (\\ad\projetos, depois I:). O /ping diz qual ficou ("raiz").
+# Os arquivos do Simulador ficam em PROJETOS\SIMULADOR CNC (Programa, Cadastros, Historico, ARGUS, Documentos, Para conferir);
+# ao ligar, copia uma vez (sem mover nem apagar) o que estava nos lugares antigos (Copiar-PastasAntigas).
 # Uso:
 #   powershell -ExecutionPolicy Bypass -File "Servidor Simulador.ps1" -Instalar   -> liga junto com o Windows + atalho na área de trabalho
 #   ... -Instalar -Rede  (PowerShell como ADMINISTRADOR) -> também no CELULAR, pelo Wi-Fi da empresa, com senha
@@ -14,10 +16,11 @@
 # outros) e se religa sozinho: o processo "vigia" liga o servidor (-Filho) e, se ele cair, liga de novo em 3 s.
 param([switch]$Instalar, [switch]$Desinstalar, [switch]$Rede, [int]$Porta = 8765, [switch]$Filho)
 $ErrorActionPreference = 'Stop'
-$ROOT = 'W:\Parts\PartsSeals\PROJETOS'
+$ROOT = 'I:\'
 $pr = Join-Path $PSScriptRoot 'Iniciar\pasta-rede.ps1'
 if (Test-Path -LiteralPath $pr) { try { . $pr; $ROOT = Get-RaizProjetos } catch { } }
-$SIM  = Join-Path $ROOT 'PROGRAMAÇÃO\PADRONIZAÇÃO\Arruela Padronizada\Simulador CNC.html'
+$SIM  = Join-Path $ROOT 'SIMULADOR CNC\Programa\Simulador CNC.html'
+if (-not $Instalar -and -not $Desinstalar) { try { [void](Copiar-PastasAntigas $ROOT) } catch { } }
 $me   = $MyInvocation.MyCommand.Path
 $lnk  = Join-Path ([Environment]::GetFolderPath('Startup')) 'Servidor Simulador CNC.lnk'
 $url  = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Simulador CNC (fixo).url'

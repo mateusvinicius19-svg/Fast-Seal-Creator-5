@@ -9,7 +9,7 @@ Gerador de programas CNC (Fagor .PIT e MCS 500) e desenhos PDF para vedações u
 - `Claude contexto/*.md` — regras de usinagem e notas técnicas.
 - Versão atual: ver `VERSION`; histórico em `CHANGELOG.md`.
 
-Pasta de trabalho: `PROGRAMAÇÃO\PADRONIZAÇÃO\Arruela Padronizada` dentro da pasta PROJETOS da rede (5.289.0: a pasta PROJETOS da rede vem do `pasta-rede.json`, I: primeiro e W: de reserva).
+Pasta de trabalho (5.289.0): `SIMULADOR CNC` dentro da pasta PROJETOS da rede (I: = `\\ad\projetos`; a W: saiu). Lá ficam `Programa`, `Cadastros`, `Cadastros\Ferramentas`, `Historico`, `ARGUS\Pedidos`, `Documentos` e `Para conferir`. `Programas_CNC`, `MCS 500` e `DESENHOS` não mudaram. A lista de onde procurar a pasta PROJETOS está no `pasta-rede.json`.
 
 ## Pastas fixas (servidor local)
 O navegador esquece a permissão das pastas ao fechar. Para não escolher pasta todo dia, rode uma vez no PC:

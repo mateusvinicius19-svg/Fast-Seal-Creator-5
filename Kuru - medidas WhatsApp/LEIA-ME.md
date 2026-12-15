@@ -17,7 +17,7 @@ Kuru: 📏 *Medidas – OP 12345*
 
       🧱 Separar: *tubo de POM (poliacetal) 110 × 130 mm* (furo 110, por fora 130)
       📦 Quantidade da OP: 50 pç
-      📄 Desenho: W:\Parts\PartsSeals\PROJETOS\DESENHOS\PSG 101\...\PSG 101 (120 X 125 X 14.9) 47003.pdf
+      📄 Desenho: I:\DESENHOS\PSG 101\...\PSG 101 (120 X 125 X 14.9) 47003.pdf
 ```
 
 Mensagens que o módulo entende (com ou sem acento e em maiúsculas ou minúsculas):
@@ -32,11 +32,11 @@ Mensagens que o módulo entende (com ou sem acento e em maiúsculas ou minúscul
 
 ## De onde vêm as medidas (só leitura)
 
-1. `Programas_CNC\Historico Simulador CNC.csv`: programas salvos pelo Simulador, com perfil, medidas, material, bucha,
+1. `SIMULADOR CNC\Historico\Historico Simulador CNC.csv` (desde a 5.289.0; se ainda não estiver lá, lê o antigo em `Programas_CNC`): programas salvos pelo Simulador, com perfil, medidas, material, bucha,
    peças por ciclo e PDF. Desde a v5.259.0 também traz a coluna **Medidas reais**, com a medida da peça usinada já com aperto
    ou folga. Na gaxeta PSH 106 100 × 120 × 12, por exemplo, a peça sai com 98,5 × 121,5 × 12. A resposta mostra a nominal
    (a da OP) e a real, dizendo quanto ficou maior ou menor.
-   Para os programas salvos **antes** da v5.259.0, a medida real está em `Programas_CNC\Medidas reais.csv`
+   Para os programas salvos **antes** da v5.259.0, a medida real está em `SIMULADOR CNC\Historico\Medidas reais.csv` (ou no antigo `Programas_CNC`)
    (`Programa;Medidas reais;Fonte`). São 871 programas, recalculados pelo Simulador em 14/12/2026 com os dados do formulário
    guardados no histórico. Ficaram de fora os perfis de conjunto e os programas salvos antes de a regra de aperto do perfil mudar.
    Programas antigos do Fast Seal e do MCS, que não estão no histórico (v5.261.0): a medida real sai dos **movimentos do `.PIT`**.
@@ -51,8 +51,8 @@ Mensagens que o módulo entende (com ou sem acento e em maiúsculas ou minúscul
    (`046198 164X205.PIT` = bucha 164 × 205). Isso cobre os programas antigos do Fast Seal.
 3. O que o ARGUS devolver da OP: descrição do item e caminho do Anexo 1 com `(d X D X h)`.
 
-O módulo **não grava nada**: nem no W:, nem no ARGUS. Ele usa só `fs` e `path` do Node e não importa nada do Kuru.
-Se o W: não responder em 20 s, a resposta é "tente de novo em 1 minuto", e o bot não fica travado.
+O módulo **não grava nada**: nem na pasta da rede (I:), nem no ARGUS. Ele usa só `fs` e `path` do Node e não importa nada do Kuru.
+Se a pasta da rede não responder em 20 s, a resposta é "tente de novo em 1 minuto", e o bot não fica travado.
 
 ## Arquivos
 
@@ -69,7 +69,7 @@ node --check medidasPeca.js
 node teste-medidas.js
 ```
 
-Para ver respostas reais lendo o W: (só leitura):
+Para ver respostas reais lendo a pasta da rede (só leitura):
 
 ```bash
 node teste-medidas.js --real 47003 "medidas programa 20000"
@@ -142,4 +142,4 @@ Se quiser, restrinja `contato` aos números do PCP.
 2. No WhatsApp, mandar `medidas programa 47003`. A resposta tem que trazer PSG 101, 120 / 125 / 14,9 e o tubo 110 × 130.
 3. Mandar `medidas OP <uma OP do dia>` e conferir com o desenho e o cadastro.
 4. Mandar `bom dia`: o módulo não pode responder.
-5. Desligar a rede (W: fora) e mandar `medidas programa 47003`. A resposta tem que ser "tente de novo", sem travar o Kuru.
+5. Desligar a rede (I: fora) e mandar `medidas programa 47003`. A resposta tem que ser "tente de novo", sem travar o Kuru.

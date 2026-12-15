@@ -1,28 +1,33 @@
 # Fast Seal Creator - chamado pelo "Abrir Simulador.bat" depois de baixar a versao mais nova do GitHub.
-# 1) copia o Simulador CNC.html para a pasta Arruela Padronizada na rede (se mudou) - o servidor serve o Simulador de la
-#    5.289.0: a pasta da rede sai do pasta-rede.json (Iniciar\pasta-rede.ps1): I: primeiro, W: de reserva.
+# 1) copia o Simulador CNC.html para PROJETOS\SIMULADOR CNC\Programa na rede (se mudou) - o servidor serve o Simulador de la
+#    5.289.0: a pasta da rede sai do pasta-rede.json (Iniciar\pasta-rede.ps1): \\ad\projetos, depois I:. A W: saiu.
+#    Na 1a vez, copia (sem mover nem apagar) os arquivos dos lugares antigos para o SIMULADOR CNC (Copiar-PastasAntigas).
 # 2) (re)liga o "Servidor Simulador.ps1" desta versao (pastas fixas, sem pedir pasta) e abre http://localhost:8765/
 # Arquivo so com ASCII (PowerShell 5.1).
 param([string]$App = (Split-Path -Parent $PSScriptRoot), [int]$Port = 8765)
 $ErrorActionPreference = 'Continue'
 $html = Join-Path $App 'Simulador CNC.html'
 $srv = Join-Path $App 'Servidor Simulador.ps1'
-$base = 'W:\Parts\PartsSeals\PROJETOS'
+$base = 'I:\'
 $pr = Join-Path $App 'Iniciar\pasta-rede.ps1'
 if (Test-Path -LiteralPath $pr) { try { . $pr; $base = Get-RaizProjetos } catch {} }
-if (-not (Test-Path -LiteralPath (Join-Path $base 'Programas_CNC'))) { Write-Host "ATENCAO: a pasta da rede nao esta acessivel ($base). Confira se a I: (ou a W:) esta conectada. O Simulador abre, mas nao grava na rede." -ForegroundColor Yellow }
+if (-not (Test-Path -LiteralPath (Join-Path $base 'Programas_CNC'))) { Write-Host "ATENCAO: a pasta da rede nao esta acessivel ($base). Confira se a I: (\\ad\projetos) esta acessivel neste PC. O Simulador abre, mas nao grava na rede." -ForegroundColor Yellow }
 else { Write-Host "Pasta da rede: $base" }
 
-# 1) copia para a pasta da rede (PROGRAMACAO\PADRONIZACAO tem acento: acha pelo coringa)
+# 1) prepara PROJETOS\SIMULADOR CNC (1a vez: copia os arquivos dos lugares antigos) e copia o Simulador para ...\Programa
 $alvo = $null
 try {
-  $dest = Get-ChildItem -LiteralPath $base -Directory -ErrorAction Stop | Where-Object { $_.Name -like 'PROGRAMA*O' } |
-    ForEach-Object { Get-ChildItem -LiteralPath $_.FullName -Directory | Where-Object { $_.Name -like 'PADRONIZA*O' } } |
-    ForEach-Object { Join-Path $_.FullName 'Arruela Padronizada' } | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+  $dest = $null
+  if (Test-Path -LiteralPath (Join-Path $base 'Programas_CNC')) {
+    try { $nc = Copiar-PastasAntigas $base; if ($nc) { Write-Host "Copiei $nc arquivo(s) dos lugares antigos para $base\SIMULADOR CNC (os originais continuam la)." } }
+    catch { Write-Host "Aviso: nao consegui preparar a pasta SIMULADOR CNC: $($_.Exception.Message)" -ForegroundColor Yellow }
+    $dest = (Get-PastasSimulador $base).Programa
+    if (-not (Test-Path -LiteralPath $dest)) { $dest = $null }
+  }
   if ($dest) {
     $alvo = Join-Path $dest 'Simulador CNC.html'
     $novo = (Get-FileHash -LiteralPath $html).Hash
-    # v5.95.0: nao le o arquivo inteiro do W: (1 s ou mais pela rede) quando tamanho e data batem com a ultima copia/conferencia
+    # v5.95.0: nao le o arquivo inteiro da rede (1 s ou mais pela rede) quando tamanho e data batem com a ultima copia/conferencia
     $marca = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'FastSealCreator\copia-w.txt'
     $fw = Get-Item -LiteralPath $alvo -ErrorAction SilentlyContinue
     $sinal = if ($fw) { "$($fw.Length)|$($fw.LastWriteTimeUtc.Ticks)" } else { '' }
@@ -32,7 +37,7 @@ try {
     if ($novo -ne $velho) { Copy-Item -LiteralPath $html -Destination $alvo -Force; Write-Host "Simulador atualizado na rede ($alvo)" }
     else { Write-Host 'A pasta da rede ja esta com a versao mais nova.' }
     try { $fw = Get-Item -LiteralPath $alvo; Set-Content -LiteralPath $marca "$novo|$($fw.Length)|$($fw.LastWriteTimeUtc.Ticks)" } catch {}
-  } else { Write-Host "Pasta Arruela Padronizada nao encontrada em $base (nao copiei)." -ForegroundColor Yellow }
+  } else { Write-Host "Pasta SIMULADOR CNC\Programa nao encontrada em $base (nao copiei)." -ForegroundColor Yellow }
 } catch { Write-Host "Nao consegui copiar para a pasta da rede: $($_.Exception.Message)" -ForegroundColor Yellow }
 
 # 2) servidor: desliga o que estiver rodando (guarda o -Rede do celular, se tinha) e liga o desta versao

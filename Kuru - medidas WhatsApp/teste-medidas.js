@@ -1,7 +1,7 @@
 'use strict';
-// Teste do medidasPeca.js com pasta temporaria e ARGUS de mentira (nao toca no W: nem no ARGUS).
+// Teste do medidasPeca.js com pasta temporaria e ARGUS de mentira (nao toca na pasta da rede nem no ARGUS).
 //   node teste-medidas.js            -> tem que terminar com TESTE OK
-//   node teste-medidas.js --real 47003 "medidas programa 20000"   -> so LE o W: de verdade e mostra a resposta
+//   node teste-medidas.js --real 47003 "medidas programa 20000"   -> so LE a pasta da rede de verdade e mostra a resposta
 const fs = require('fs'), os = require('os'), path = require('path'), assert = require('assert');
 const { criarMedidas } = require('./medidasPeca.js');
 
@@ -14,8 +14,10 @@ async function teste() {
   const raiz = fs.mkdtempSync(path.join(os.tmpdir(), 'medidas-'));
   const prog = path.join(raiz, 'Programas_CNC'); fs.mkdirSync(prog);
   const latin1 = s => Buffer.from(s, 'latin1');
-  // historico do Simulador (Windows-1252)
-  fs.writeFileSync(path.join(prog, 'Historico Simulador CNC.csv'), latin1([
+  // historico do Simulador (Windows-1252); 5.289.0: mora em SIMULADOR CNC\\Historico (o Medidas reais.csv fica no Programas_CNC
+  // para testar a reserva: arquivo que ainda nao foi copiado e lido do lugar antigo)
+  const hist = path.join(raiz, 'SIMULADOR CNC', 'Historico'); fs.mkdirSync(hist, { recursive: true });
+  fs.writeFileSync(path.join(hist, 'Historico Simulador CNC.csv'), latin1([
     'Data;Programa;Perfil;Nominais;Comentario;Pecas/ciclo;Custo peca (R$);Material;Bucha I;Bucha E;Maquina;Arquivo Fagor;Arquivo MCS;Desenho;Parametros;Medidas reais',
     '14-Dez-2026 07:08;047003 110X130;PSG 101;100.000/105.000/10.000;;1;1;POM (poliacetal);100.000;120.000;FAGOR 1;047003 110X130.PIT;;;',
     '14-Dez-2026 07:09;047003 110X130;PSG 101;120.000/125.000/14.900;;1;22,64;POM (poliacetal);110.000;130.000;FAGOR 1 / MCS 500;047003 110X130.PIT;47003 110X130.txt;DESENHOS\\PSG 101\\PSG 101 (120 X 125 X 14.9) 47003\\PSG 101 (120 X 125 X 14.9) 47003.pdf;"{""type"":""psg101""}";120.000/125.000/14.900',

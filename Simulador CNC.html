@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.282.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.283.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -6130,7 +6130,7 @@ async function saveDrawingPdf(p, num, dd, keepIfExists, pitName, extra){
   // ("… 46359.pdf"). Agora acha "<nome> - ….pdf" e, se substituir, grava em cima DELE (mesmo nome) — um PDF só por desenho.
   let fn = extra ? fd + " " + extra + ".pdf" : nm + ".pdf";
   if (!extra && !(await fileExists(sub, fn))) try { for await (const [n, h] of sub.entries()) if (h.kind === "file" && n.startsWith(nm + " - ") && /\.pdf$/i.test(n)){ fn = n; break; } } catch(e){}
-  if (await fileExists(sub, fn)){ if (keepIfExists) return " · desenho já existe (mantido)"; if (!confirm(`O desenho "${fn}" já existe. Substituir?`)) return " · PDF mantido"; }
+  if (await fileExists(sub, fn)){ if (keepIfExists) return " · desenho já existe (mantido)"; if (!state.sobreNum && !confirm(`O desenho "${fn}" já existe. Substituir?`)) return " · PDF mantido"; }
   await writeFile(sub, fn, await drawingPdfBytes(p));
   delete desListCache[desFam(p)];   // 5.99.6: a lista da família já vê o desenho novo (ciclo logo depois sugere o número dele)
   let ped = "";
@@ -6458,8 +6458,20 @@ function isoN(p){ if (String(p.tipoP || "") !== "dp" && p.tipoGen !== "dhr") ret
   const n = xround(Number(p.n) || 1, 0); return Math.max(1, Math.min(10, n)); }
 function cicloPcs(p){ if (p.tipoGen === "tarugo") return Math.max(1, Math.min(10, xround(p.n, 0))); if (p.tipoGen === "iso" || p.tipoGen === "dhr") return isoN(p); if (!isPSA(p.tipoGen)) return 0; return Math.max(1, Math.min(10, xround(p.n, 0), psaMaxN(p))); }
 // v5.87.0: W: sem resposta ou servidor desligado antes de gravar (procurando número, conferindo se já existe) → diz na tela, não fica parado em "Procurando…"
+// 5.283.0: janela com vários botões (o confirm só tem OK/Cancelar). Devolve a chave do botão; Esc/Cancelar/fora = null
+function escolhaDup(html, bts){ return new Promise(res => {
+  const m = document.createElement("div"); m.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:10000;display:flex;align-items:center;justify-content:center;padding:12px";
+  m.innerHTML = `<div style="background:#fff;color:#222;border-radius:12px;max-width:560px;width:100%;padding:18px 20px;box-shadow:0 10px 40px rgba(0,0,0,.35);font:14px Segoe UI,Arial">
+    <div style="margin-bottom:14px;line-height:1.45">${html}</div><div style="display:flex;flex-direction:column;gap:8px">${bts.map(([k, t, c]) =>
+    `<button type="button" data-k="${k}" style="padding:10px 12px;border:0;border-radius:8px;background:${c};color:#fff;font:600 14px Segoe UI,Arial;cursor:pointer;text-align:left">${t}</button>`).join("")}
+    <button type="button" data-k="" style="padding:8px 12px;border:1px solid #ccd;border-radius:8px;background:#fff;color:#333;font:14px Segoe UI,Arial;cursor:pointer">Cancelar</button></div></div>`;
+  const fim = k => { document.removeEventListener("keydown", kd, true); m.remove(); res(k || null); }, kd = e => { if (e.key === "Escape"){ e.stopPropagation(); fim(null); } };
+  m.onclick = e => { const b = e.target.closest("button"); if (b) fim(b.dataset.k); else if (e.target === m) fim(null); };
+  document.addEventListener("keydown", kd, true); document.body.appendChild(m); const b0 = m.querySelector("button"); if (b0) b0.focus();
+}); }
 async function saveProgram(auto){ try { return await saveProgram0(auto); } catch(e){ $("genMsg").textContent = "NÃO salvo: " + (e && e.message || e); $("genMsg").style.color = "#b2221f"; return false; } }
 async function saveProgram0(auto){
+  state.sobreNum = null;   // 5.283.0: "Substituir" só vale para este salvar
   // pastas primeiro (ainda dentro do clique); se nenhuma janela abriu, ainda dá para pedir a DESENHOS
   let dir = null, dd = null;
   if (auto){
@@ -6505,7 +6517,15 @@ async function saveProgram0(auto){
       // 5.98.12 (usuário 25/11/2026): ciclo de várias peças é feito DEPOIS do programa/desenho de 1 peça — usa o número dele, sem perguntar
       if (ex && nCiclo > 1 && !semchDes){ sug = ex.num; cicloDe = ex.num; }
       else if (ex){
-        if (!confirm(`JÁ EXISTE desenho com essas medidas:\n\n${L.map(x => "• " + x.name).join("\n")}\n\nOK = salvar um programa NOVO mesmo assim\nCancelar = não salvar e abrir o ${ex.num} existente`)){
+        // 5.283.0 (usuário 15/12/2026, PSR 102 47061: "preciso salvar em cima do item que foi salvo, essa peça é especial, tive que
+        // ajustar alguns parâmetros na mão"): 3 opções — SUBSTITUIR o existente (mesmo número, grava programa e desenho em cima),
+        // salvar NOVO, ou não salvar e abrir o existente
+        const nEx = String(ex.num).padStart(6, "0");
+        const op = await escolhaDup(`<b>JÁ EXISTE desenho com essas medidas:</b><br><br>${L.map(x => "• " + esc(x.name)).join("<br>")}`,
+          [["sub", `✏️ Substituir o ${nEx} (gravar em cima)`, "#d9480f"], ["novo", "➕ Salvar programa NOVO", "#1c7ed6"], ["abrir", `🔎 Não salvar e abrir o ${nEx}`, "#495057"]]);
+        if (op === "sub"){ forcedNum = nEx; state.sobreNum = nEx; }
+        else if (op !== "novo"){
+          if (op !== "abrir") return parar("salvar cancelado.");
           parar(`já existe o programa ${ex.num} com essas medidas (abrindo em 🔎 Ver programa).`);
           $("btnVer").click(); setTimeout(() => { const v = $("verNum"); if (v){ v.value = ex.num; $("verForm").requestSubmit(); } }, 50); return; }
       } else {
@@ -6546,7 +6566,7 @@ async function saveProgram0(auto){
   const ex = [];
   if (await fileExists(dir, pitName)) ex.push(pitName + " (Programas_CNC)");
   if (await fileExists(mcsDir, mcsName)) ex.push(mcsName + " (MCS 500)");
-  if (ex.length && !confirm("Já existe:\n" + ex.join("\n") + "\n\nSubstituir?")) return parar("já existe " + ex.join(" e ") + " e não foi substituído.");
+  if (ex.length && !state.sobreNum && !confirm("Já existe:\n" + ex.join("\n") + "\n\nSubstituir?")) return parar("já existe " + ex.join(" e ") + " e não foi substituído.");
   try {
     // 5.263.0 (usuário 14/12/2026: "ainda acho que está demorando"): a tela ficava em "Procurando o próximo número livre…" durante
     // toda a gravação (PDF, ARGUS, histórico) — agora diz em que passo está e, no fim, quanto tempo levou

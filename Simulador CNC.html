@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.281.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.282.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -519,10 +519,10 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 
 <div class="modal" id="pendModal" style="z-index:10001"><div class="box" style="height:auto;width:min(980px,96vw);max-height:88vh;display:flex;flex-direction:column;gap:8px">
   <div style="display:flex;align-items:center;gap:8px"><b style="font-size:16px">&#x1F514; Itens que NÃO foram gravados no ARGUS</b><span style="flex:1"></span>
-    <button class="btn" id="pendAtual" type="button">&#x21BB; Atualizar</button><button class="btn primary" id="pendFechar" type="button">Fechar</button></div>
+    <button class="btn" id="pendTodos" type="button" title="Tenta gravar de novo no ARGUS todos os pedidos da lista (mesmas perguntas do Salvar do desenho)">&#x1F4BE; Gravar todos no ARGUS</button><button class="btn" id="pendAtual" type="button">&#x21BB; Atualizar</button><button class="btn primary" id="pendFechar" type="button">Fechar</button></div>
   <div class="note" id="pendNota"></div>
   <div style="overflow:auto;border:1px solid var(--line);border-radius:8px"><table id="pendTab" style="border-collapse:collapse;width:100%;font-size:12.5px"></table></div>
-  <div class="note">Confira cada item no ARGUS (Catálogo de Itens): Anexo 1 = o PDF e Código do programa. Depois de resolver, salve o desenho de novo com o Cód. interno certo (grava e tira da lista) ou peça ao Kuru para descartar o pedido. Este aviso abre sozinho <b>uma vez por dia</b>.</div>
+  <div class="note">Confira cada item no ARGUS (Catálogo de Itens): Anexo 1 = o PDF e Código do programa. Depois de resolver, salve o desenho de novo com o Cód. interno certo (grava e tira da lista), use <b>💾 Gravar</b> na linha (ou Gravar todos) ou peça ao Kuru para descartar o pedido. Este aviso abre sozinho <b>uma vez por dia</b>.</div>
 </div></div>
 <div class="modal" id="argusModal" style="z-index:20">
   <div class="box" style="height:auto;width:min(520px,92vw)">
@@ -11109,11 +11109,13 @@ function pendRender(){
   const esc = v => String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;");
   const th = "padding:6px 8px;text-align:left;border-bottom:2px solid var(--line)", td = "padding:5px 8px;border-top:1px solid var(--line);vertical-align:top";
   $("pendNota").innerHTML = pendLista.length ? `<b>${pendLista.length}</b> pedido(s) na fila sem gravar no ARGUS.` : "✔ Nenhum pedido pendente: tudo gravado no ARGUS.";
-  $("pendTab").innerHTML = `<tr><th style="${th}">Data</th><th style="${th}">Item</th><th style="${th}">Programa</th><th style="${th}">Perfil</th><th style="${th}">Situação</th><th style="${th}">Motivo</th><th style="${th}">PDF</th></tr>` +
+  $("pendTab").innerHTML = `<tr><th style="${th}">Data</th><th style="${th}">Item</th><th style="${th}">Programa</th><th style="${th}">Perfil</th><th style="${th}">Situação</th><th style="${th}">Motivo</th><th style="${th}">PDF</th><th style="${th}"></th></tr>` +
     pendLista.map(x => { const d = x.criado ? new Date(x.criado) : null;
       return `<tr><td style="${td};white-space:nowrap">${d && !isNaN(d) ? d.toLocaleDateString("pt-BR") + " " + d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : ""}</td>` +
         `<td style="${td}"><b>${esc(x.item)}</b></td><td style="${td}">${esc(x.programa)}</td><td style="${td}">${esc(x.perfil)}</td>` +
-        `<td style="${td}">${esc(x.status)}</td><td style="${td}">${esc(x.motivo)}</td><td style="${td};font-size:11px;word-break:break-all">${esc(String(x.pdf || "").split("\\").pop())}</td></tr>`; }).join("");
+        `<td style="${td}">${esc(x.status)}</td><td style="${td}">${esc(x.motivo)}${x.res ? `<br><b style="color:${x.resOk ? "#2b8a3e" : "#b2221f"}">${esc(x.res)}</b>` : ""}</td><td style="${td};font-size:11px;word-break:break-all">${esc(String(x.pdf || "").split("\\").pop())}</td>` +
+        `<td style="${td}">${x.item && x.pdf ? `<button class="btn" type="button" data-pendg="${esc(x.arq)}" style="white-space:nowrap">&#x1F4BE; Gravar</button>` : ""}</td></tr>`; }).join("");
+  $("pendTab").querySelectorAll("[data-pendg]").forEach(b => b.onclick = () => pendGravar([b.dataset.pendg]));
 }
 function pendBotao(){ const b = $("pendBtn"); const n = pendLista.length; b.style.display = n ? "" : "none"; b.innerHTML = `&#x1F514; ARGUS: ${n} pendente${n > 1 ? "s" : ""}`; }
 const pendPode = () => state.userTipo === "adm" || state.userTipo === "prog";
@@ -11128,6 +11130,39 @@ async function pendChecar(abrirSeHoje){
 }
 $("pendBtn").onclick = () => { pendRender(); $("pendModal").classList.add("show"); pendChecar(false); };
 $("pendFechar").onclick = () => $("pendModal").classList.remove("show");
+// 5.282.0 (usuário 15/12/2026: "veja para salvar esses que não foram salvos"): 💾 Gravar (linha) / Gravar todos no ARGUS — reenvia o
+// pedido da fila pelo mesmo caminho do Salvar do desenho (argusDireto: conflito de programa/Anexo e perfil/medidas diferentes
+// PERGUNTAM antes). Gravou: o pedido fica "pendente" com gravadoPeloSimulador (o Kuru conclui e preenche as OPs) e sai da lista;
+// gravado com perfil/medidas diferentes (você confirmou): vira "feito", como no Salvar. Não gravou: o motivo novo fica no pedido.
+async function pendGravar(arqs){
+  if (!pendPode()) return;
+  if (!SRV) return alert("Abra o Simulador pelo atalho Abrir Simulador para gravar no ARGUS.");
+  const dd = await desDir(false, true); if (!dd) return alert("Sem acesso à pasta DESENHOS.");
+  const pd = await dd.getDirectoryHandle("_PEDIDOS ARGUS");
+  document.querySelectorAll("#pendModal button").forEach(b => b.disabled = true);
+  let ok = 0, nok = 0;
+  try {
+    for (const arq of arqs){
+      const x = pendLista.find(y => y.arq === arq); if (!x) continue;
+      $("pendNota").textContent = `Gravando item ${x.item} no ARGUS…`;
+      let rec; try { rec = JSON.parse(await (await (await pd.getFileHandle(arq)).getFile()).text()); }
+      catch(e){ x.res = "pedido não abre: " + e.message; x.resOk = false; nok++; pendRender(); continue; }
+      const dir = await argusDireto(rec);
+      const msg = String(dir.msg || "").replace(/^ · /, "");
+      if (dir.gravado){
+        rec.gravadoPeloSimulador = dir.gravado; delete rec.motivoSimulador;
+        if (dir.forcado) rec.status = "feito";
+        else if (rec.status !== "pendente"){ rec.statusAntes = rec.status; rec.status = "pendente"; delete rec.erro; }   // o Kuru acha o cadastro certo e conclui
+        x.res = msg || "✔ gravado"; x.resOk = true; ok++;
+      } else { if (msg) rec.motivoSimulador = msg; x.res = msg || "não gravou"; x.resOk = false; nok++; }
+      try { await writeFile(pd, arq, new TextEncoder().encode(JSON.stringify(rec, null, 2))); }
+      catch(e){ x.res += " · ⚠ o pedido na fila não foi atualizado: " + e.message; }
+      pendRender();
+    }
+  } finally { document.querySelectorAll("#pendModal button").forEach(b => b.disabled = false); }
+  $("pendNota").innerHTML = `Gravados: <b>${ok}</b> · não gravados: <b>${nok}</b> (motivo em vermelho em cada linha). Clique em ↻ Atualizar para tirar da lista os que foram gravados.`;
+}
+$("pendTodos").onclick = () => { const L = pendLista.filter(x => x.item && x.pdf).map(x => x.arq); if (!L.length) return alert("Nenhum pedido para gravar."); if (confirm(`Gravar no ARGUS os ${L.length} pedido(s) da lista?\n\nSe algum item já tiver outro programa/Anexo ou perfil/medidas diferentes, ele pergunta antes.`)) pendGravar(L); };
 $("pendAtual").onclick = () => { $("pendNota").textContent = "Atualizando…"; pendChecar(false); };
 { const _t = tipoSet; tipoSet = function(tipo){ const r = _t.apply(this, arguments); setTimeout(() => pendChecar(true), 1500); return r; }; }
 setTimeout(() => pendChecar(true), 4000);

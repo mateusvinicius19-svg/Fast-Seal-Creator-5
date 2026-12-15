@@ -5,6 +5,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.282.0 — 🔔 ARGUS pendente: botão 💾 Gravar (linha) e Gravar todos no ARGUS (15/12/2026)
+- Usuário: "veja para salvar esses que não foram salvos". Na lista 🔔 dos pedidos que não foram gravados, cada linha ganhou
+  💾 Gravar e o topo 💾 Gravar todos no ARGUS: reenvia o pedido da fila `_PEDIDOS ARGUS` pelo mesmo caminho do Salvar do desenho
+  (`argusDireto`: outro programa/Anexo e perfil/medidas diferentes perguntam antes). Gravou: o pedido fica com
+  `gravadoPeloSimulador` (status "pendente", o Kuru conclui e preenche as OPs) e sai da lista no ↻ Atualizar; não gravou: o
+  motivo novo aparece em vermelho na linha e fica no pedido. Administrador e Programador. Nenhum programa nem desenho muda.
 ## 5.281.0 — PSA 108 C/ corte volta a gravar no ARGUS (15/12/2026)
 - Usuário: "veja o pq a psa 108 c corte não está salvando no argus". O PDF sai "PSA 108 C CORTE (… X … X …) nº", mas o pedido
   leva o perfil da pasta ("PSA 108") e o item no ARGUS tem modelo PSA 108. O servidor (`argus\Argus.ps1`, `ArgusPerfil`) comparava

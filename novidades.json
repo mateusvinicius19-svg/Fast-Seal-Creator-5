@@ -3,7 +3,7 @@
   "id": "2026-12-15",
   "data": "15/12/2026",
   "quando": "",
-  "versao": "5.286.1",
+  "versao": "5.287.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -11,6 +11,10 @@
     "sub": "muda o que vai para a máquina",
     "cor": "#d9480f",
     "itens": [
+     [
+      "PSE 22 (perfil novo, em teste)",
+      "Conjunto de 3 peças: <b>ativador NBR</b> (número), <b>vedador</b> (A) e <b>arruela</b> (B, 2 por conjunto). Medidas do Mastor PS26B. O ativador tem 2 canais no interno: <b>confira o programa no simulador</b> antes de rodar."
+     ],
      [
       "Corte com a T6D76",
       "Na lâmina <b>T6D76</b> (secção acima de 22), a aproximação em Z passa de <b>Z3 para Z6</b>: a ferramenta tem 3 mm e em Z3 pegava na peça. O corte sai no mesmo lugar. T8D8, T6D16 e faca T5D5 não mudam."
@@ -39,6 +43,10 @@
     "sub": "",
     "cor": "#2b8a3e",
     "itens": [
+     [
+      "PSE 22: salvar e imprimir os 3",
+      "Escolha o PSE 22 com o <b>ativador</b> e clique em 💾 Salvar: grava as 3 peças (número, A e B). Altura: digite a largura do alojamento <b>ou</b> a altura da peça (arruela + vedador + arruela)."
+     ],
      [
       "🔔 ARGUS pendente: pesquisar",
       "Na lista dos itens não gravados no ARGUS tem um campo <b>🔎</b> para achar pelo <b>Cód. interno</b> ou pelo <b>número do programa</b> (47048 acha 047048). Com a pesquisa, <b>Gravar todos</b> grava só os que aparecem."

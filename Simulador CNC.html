@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.275.2</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.276.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -3364,6 +3364,23 @@ function generateCore(fromInput){
     lines = lines.map(l => { l = String(l).replace(cutRe, d76 ? "T6D76" : "T6D16").replace(/NOSEW [12](\s)/, "NOSEW " + bedW + "$1");
       return /^\s*G92\s*Z-?[\d.]+/i.test(l) ? l.replace(/(G92\s*Z)(-?[\d.]+)/i, (m, a, v) => a + (Number(v) + bedW - 1).toFixed((v.split(".")[1] || "").length || 1)) : l; });
     p.cutD16 = true;
+    // 5.276.0 (usuário 15/12/2026: "na D76 o Z3 de posicionamento aumentar para Z6 — em Z3 ao aproximar pega na peça, a ferramenta
+    // tem 3 mm"): dentro do bloco da T6D76, G0 de aproximação em Z (absoluto, 0 < Z < 6) vai para Z6; em G91 (arruelas) o 1º Z
+    // incremental depois desse posicionamento desconta a diferença, para o corte sair no mesmo lugar. Só a D76.
+    if (d76){ let inB = false, abs = true, adj = 0;
+      lines = lines.map(l => { l = String(l); const t = l.trim();
+        if (/^T\d+D\d+\b/.test(t)){ inB = /^T6D76\b/.test(t); adj = 0; return l; }
+        if (/^G92\b/.test(t)){ inB = false; adj = 0; }
+        if (/\bG90\b/.test(t)) abs = true; if (/\bG91\b/.test(t)) abs = false;
+        if (!inB) return l;
+        const mz = t.match(/(^|\s)Z(-?[\d.]+)/);
+        if (!mz || t.startsWith(";")) return l;
+        const z = Number(mz[2]);
+        if (abs && /^G0+\b/.test(t) && z > 0 && z < 6 - 1e-9){ adj = 6 - z; return l.replace(/(^|\s)Z-?[\d.]+/, (m, a) => a + "Z" + (mz[2].includes(".") ? (6).toFixed(mz[2].split(".")[1].length) : "6")); }
+        if (!abs && adj){ const nz = z - adj, d = (mz[2].split(".")[1] || "").length; adj = 0; return l.replace(/(^|\s)Z-?[\d.]+/, (m, a) => a + "Z" + nz.toFixed(Math.max(d, 1))); }
+        if (abs) adj = 0;
+        return l; });
+    }
   } else if (p.bedD16){ p.bed = p.bedOrig; delete p.bedD16; }
   // v5.92.0 (usuário 20-21/11/2026): PTFE (puro, +BR, +GR, +FV) com secção de 1 a 3 mm corta com a FACA T5D5 F0.22, não com o
   // bedame T8D8 (as linhas do corte trocam a ferramenta e o avanço; o resto do programa não muda)

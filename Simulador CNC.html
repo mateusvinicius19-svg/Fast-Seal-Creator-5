@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.283.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.284.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -6471,7 +6471,7 @@ function escolhaDup(html, bts){ return new Promise(res => {
 }); }
 async function saveProgram(auto){ try { return await saveProgram0(auto); } catch(e){ $("genMsg").textContent = "NÃO salvo: " + (e && e.message || e); $("genMsg").style.color = "#b2221f"; return false; } }
 async function saveProgram0(auto){
-  state.sobreNum = null;   // 5.283.0: "Substituir" só vale para este salvar
+  if (!(state.save110 && state.save110.num)) state.sobreNum = null;   // 5.283.0: "Substituir" só vale para este salvar (5.284.0: e para as outras peças do mesmo conjunto)
   // pastas primeiro (ainda dentro do clique); se nenhuma janela abriu, ainda dá para pedir a DESENHOS
   let dir = null, dd = null;
   if (auto){
@@ -6512,7 +6512,20 @@ async function saveProgram0(auto){
     if (r){ cicloDe = (r[iP].match(/^\d+/) || [""])[0]; sug = cicloDe; }
   } catch(e){}
   // já existe desenho com as mesmas medidas (pasta DESENHOS): pergunta antes de criar número novo (usuário 17/11/2026)
-  if (!cicloDe && (!auto && !state.alterNum && !p110 || p110 === "M")){ let L = null; try { L = await desDupes(state.genParams); } catch(e){}
+  if (!cicloDe && (!auto && !state.alterNum && !p110 || p110 === "M")){ let L = null, tipoDup = "desenho"; try { L = await desDupes(state.genParams); } catch(e){}
+    // 5.284.0 (usuário 15/12/2026: "quero poder fazer isso em todos os perfis, poder sobrescrever"): sem desenho com essas medidas
+    // (perfil sem desenho, ou desenho que não está na pasta DESENHOS) → procura no histórico um programa com o MESMO perfil,
+    // medidas nominais e peças/ciclo, e oferece as mesmas 3 opções (Substituir / NOVO / abrir)
+    if ((!L || !L.length) && dir && state.genParams) try {
+      const rows = await histRead(dir), hd = rows[0] || [], iP = hd.indexOf("Programa"), iF = hd.indexOf("Perfil"), iN = hd.indexOf("Nominais"), iC = hd.indexOf("Pecas/ciclo");
+      const me = histRecord(state.genParams, state.genType || "", "", "x.PIT", "x.txt", ""), vis = new Set(), H = [];
+      if (iP >= 0 && iF >= 0 && iN >= 0) for (const r of rows.slice(1).reverse()){
+        if (String(r[iF] || "").trim() !== me["Perfil"] || r[iN] !== me["Nominais"] || iC >= 0 && String(r[iC] || "").trim() !== me["Pecas/ciclo"]) continue;
+        const nn = (String(r[iP] || "").match(/^\d+/) || [""])[0]; if (!nn || vis.has(nn)) continue;
+        vis.add(nn); H.push({ name: `${r[iP]} — ${r[iF]} (${r[iN]})`, num: nn });
+      }
+      if (H.length){ L = H.slice(0, 5); tipoDup = "programa"; }
+    } catch(e){ if (e && e.srvFalha) throw e; }
     if (L && L.length){ const ex = L.find(x => x.num);
       // 5.98.12 (usuário 25/11/2026): ciclo de várias peças é feito DEPOIS do programa/desenho de 1 peça — usa o número dele, sem perguntar
       if (ex && nCiclo > 1 && !semchDes){ sug = ex.num; cicloDe = ex.num; }
@@ -6521,7 +6534,7 @@ async function saveProgram0(auto){
         // ajustar alguns parâmetros na mão"): 3 opções — SUBSTITUIR o existente (mesmo número, grava programa e desenho em cima),
         // salvar NOVO, ou não salvar e abrir o existente
         const nEx = String(ex.num).padStart(6, "0");
-        const op = await escolhaDup(`<b>JÁ EXISTE desenho com essas medidas:</b><br><br>${L.map(x => "• " + esc(x.name)).join("<br>")}`,
+        const op = await escolhaDup(`<b>JÁ EXISTE ${tipoDup} com essas medidas:</b><br><br>${L.map(x => "• " + esc(x.name)).join("<br>")}`,
           [["sub", `✏️ Substituir o ${nEx} (gravar em cima)`, "#d9480f"], ["novo", "➕ Salvar programa NOVO", "#1c7ed6"], ["abrir", `🔎 Não salvar e abrir o ${nEx}`, "#495057"]]);
         if (op === "sub"){ forcedNum = nEx; state.sobreNum = nEx; }
         else if (op !== "novo"){
@@ -6635,7 +6648,7 @@ async function save110Conjunto(){
       if (!ok){ num = null; break; }
     }
   } finally {
-    state.save110 = null;
+    state.save110 = null; state.sobreNum = null;
     if (res.length){ gen110("M"); const t = res.join("  ‖  "), bad = /NÃO salvo|não salvo/.test(t);
       setTimeout(() => { $("genMsg").textContent = t; $("genMsg").style.color = bad ? "#b2221f" : ""; }, 300); }   // depois da mensagem do gerar
     else gen110(k0);
@@ -6669,7 +6682,7 @@ async function save138Conjunto(){
     res.push(ok ? $("genMsg").textContent : `${r102 ? "anel" : c102 ? "calço" : "anel de borracha"} ${num}A ${$("genMsg").textContent} → escolha "${(c102 ? PSE102R_PECAS : PSE138_PECAS).A}" em Peça do conjunto e clique em 💾 Salvar para gravar só ele`);
     if (!ok) num = null;
   } finally {
-    state.save110 = null;
+    state.save110 = null; state.sobreNum = null;
     if (res.length){ gen110("U"); const t = res.join("  ‖  "), bad = /NÃO salvo|não salvo/.test(t);
       setTimeout(() => { $("genMsg").textContent = t; $("genMsg").style.color = bad ? "#b2221f" : ""; }, 300); }
     else gen110("U");

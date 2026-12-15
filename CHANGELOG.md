@@ -5,6 +5,14 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.287.0 — PSE 22: perfil novo de 3 peças (ativador NBR + vedador + 2 arruelas), base Mastor PS26B (15/12/2026)
+- Usuário: "PSE 22 é composto por 3 itens… mesmo padrão do Chevron (PSH 110)… salvar os 3 de uma vez, 3 materiais… normal, A e B";
+  "duas opções: todas as medidas de alojamento, ou os diâmetros do alojamento e a altura peça (arruela + vedador + arruela)".
+- Peças como o 047056: número = ATIVADOR NBR (PS26B-2, 2 canais no interno; programa pelo gerador do desenho, MCS ao salvar),
+  A = VEDADOR (PS26B-1, PTFE+BR padrão), B = ARRUELA (PS26B-3, POM padrão, 2 por conjunto). 💾 Salvar com o ativador grava as 3
+  (save110Conjunto, como o PSH 110), ARGUS só do ativador; 🖨 Imprimir os 3.
+- Altura: H do alojamento OU altura da peça (H = altura da peça + 0,15·s). Regras do Mastor em `Claude contexto/pse22-parametros.md`
+  (20 medidas); vedador e arruela conferem com 047056A / 047056B. Perfil EM TESTE. Os outros 51 perfis geram o mesmo programa.
 ## 5.286.1 — Novidades: folha de 15/12 (tarde) (15/12/2026)
 - PDF da tarde (desde a folha da manhã, v5.282.0): 5.283/5.284 Substituir (todos os perfis e conjuntos), 5.285 pesquisa no
   🔔 ARGUS pendente e 5.286 VEDADOR 47078. O item do 47078 entrou na folha do dia do `novidades.json` e a cópia `NOVIDADES` do

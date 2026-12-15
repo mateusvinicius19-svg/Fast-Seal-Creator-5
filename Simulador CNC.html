@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.276.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.277.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -4125,8 +4125,12 @@ GEN.psa108 = {
       brk ? `;T2D31 (BROCA D${gen15(p.dint)}) - INTERNO SO COM A BROCA, SEM CHANFRO INTERNO` : ";T4D4 (INTERNO)   CUTA 93 - NOSEA 55 - NOSEW 7   - R0.4 - F5",
       p.tipoGen === "psa108" && Math.abs(p.bed - 1) > 1e-9 ? `;T8D8 (BEDAME)   CUTA 90 - NOSEA 90 - NOSEW ${String(+p.bed)} - R0   - F21` : ";T8D8 (BEDAME)   CUTA 90 - NOSEA 90 - NOSEW 1   - R0   - F21",   // 5.198.0: PSA 108 com bedame 1,5
       ";BUCHA " + buchaOf(p).txt, `;${N} PECA(S) POR CICLO - CHANFRO EXT ${fx3(cE)} X ${fx(aE, 0)} - INT ${fx3(cI)} X 30` + (IB !== I3 ? ` (TRAS X ${fx(p.angIB, 0)})` : ""), "G90", "G95", "G54", "G97 S" + c(S) + " M3", "N10", "G0 Z" + c(p.z0),
-      "T7D7; (EXTERNO) PECA 1", "G0 X" + c(p.dext) + " Z" + c(p.zAp) + "; (DIAMETRO EXTERNO) PECA 1", "G91",
-      "X" + c(B7 - p.dext), "Z" + c(-p.zAp), "G1 X" + c(-B9) + " F" + gF(p.fExt), "G0 Z" + c(p.zAp), ...odSeq, "G1 Z" + c(-(p.zAp - prol))];
+      // 5.277.0 (usuário 15/12/2026: "posiciona no diâmetro e depois sobe para o faceamento — se o operador errar o zero do Z entra
+      // dentro da peça"): PSA 108 já posiciona em G0 no Ø de início do faceamento (B7). Os outros perfis deste build ficam como estavam.
+      ...(so108 && !p.aco108
+        ? ["T7D7; (EXTERNO) PECA 1", "G0 X" + c(B7) + " Z" + c(p.zAp) + "; (DIAMETRO DE INICIO DO FACEAMENTO) PECA 1", "G91"]
+        : ["T7D7; (EXTERNO) PECA 1", "G0 X" + c(p.dext) + " Z" + c(p.zAp) + "; (DIAMETRO EXTERNO) PECA 1", "G91", "X" + c(B7 - p.dext)]),
+      "Z" + c(-p.zAp), "G1 X" + c(-B9) + " F" + gF(p.fExt), "G0 Z" + c(p.zAp), ...odSeq, "G1 Z" + c(-(p.zAp - prol))];
     for (let i = 1; i <= N; i++) L.push(";(INICIO PERFIL PEÇA " + i + ")", "G42 X" + c(E3) + " Z" + c(-E4), "Z" + c(-(p.h - 2 * cE)) + " ;(VALOR PARA ALTERAR NA ALTURA)", "X" + c(-E3) + " Z" + c(-E4), "; (FIM DO PERFIL PEÇA " + i + ")");
     // v5.21.16 (usuário 11/11): com bedame 2 o acabamento termina no MESMO Z do desbaste (fim da faixa do corte), sem degrau:
     // paralelo no fundo do chanfro = meio bedame + sobreposição → fim em −(N × B6 + sobreposição), 0,1 antes da peça seguinte

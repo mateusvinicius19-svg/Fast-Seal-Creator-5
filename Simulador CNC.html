@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.278.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.279.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -5623,7 +5623,8 @@ function zfPassos(T, D, int){
     { tt: "Encoste na face e digite Z 0", tx: `Com o G54 ativo, encoste a ponta da ${nm} de leve na face que o programa deixou em Z0 e digite Z 0 no D${D} (com papel, a espessura dele, ex.: Z 0.05). ${int ? " Recue em Z para sair do furo." : ""}`, dur: 6500, tool: "Z", spin: 1, mode: "CALIBRAÇÃO", type: { s: "Z 0", a: .45, b: .7, k: "Z" },
       kf: int ? [{ t: 0, d: dm, z: 5 }, { t: .3, d: 34, z: 2 }, { t: .45, d: 34, z: 0 }, { t: .85, d: 34, z: 0 }, { t: 1, d: 34, z: 8 }] : [{ t: 0, d: dm, z: 5 }, { t: .25, d: 46, z: 2 }, { t: .4, d: 46, z: 0 }, { t: .82, d: 46, z: 0 }, { t: .9, d: 46, z: 4 }, { t: 1, d: 80, z: 30 }] },
     { tt: "Confira no MDI", tx: `Mande T${T} D${D} e G0 ${oks} Z2: a ponta tem que parar a 2 mm da face e a tela mostrar ${oks.slice(1)}.000 / 2.000. Se bateu, a ${nm} está zerada; agora confira a primeira peça.`, dur: 7000, tool: "Z", spin: 0, mode: "MDI", tgt: [ok, 2], type: { s: `T${T} D${D}  G0 ${oks} Z2`, a: 0, b: .35 },
-      kf: int ? [{ t: 0, d: 34, z: 8 }, { t: .4, d: 34, z: 8 }, { t: .85, d: ok, z: 2 }, { t: 1, d: ok, z: 2 }] : [{ t: 0, d: 80, z: 30 }, { t: .4, d: 80, z: 30 }, { t: .85, d: ok, z: 2 }, { t: 1, d: ok, z: 2 }] },
+      kf: int ? [{ t: 0, d: 34, z: 8 }, { t: .4, d: 34, z: 8 }, { t: .85, d: ok, z: 2 }, { t: 1, d: ok, z: 2 }] : [{ t: 0, d: 80, z: 30 }, { t: .4, d: 80, z: 30 }, { t: .85, d: ok, z: 2 }, { t: 1, d: ok, z: 2 }] }
+,
     { tt: "Primeira peça: medida, acabamento e rebarba", tx: `Rode o programa e confira a primeira peça antes de seguir: as medidas do desenho, o acabamento (liso, sem risco nem marca de vibração) e se ficou rebarba nos cantos, nos chanfros e no corte. Rebarba ou acabamento ruim é sinal de pastilha gasta ou lascada, ou ferramenta mal zerada: pare e corrija antes de fazer o lote.`, dur: 8000, tool: "Z", spin: 0, mode: "AUTOMÁTICO", chk: ["Medidas do desenho", "Acabamento liso, sem vibração", "Sem rebarba (cantos, chanfros, corte)"],
       kf: [{ t: 0, d: ok, z: 2 }, { t: .3, d: pk, z: 30 }, { t: 1, d: pk, z: 30 }] }
   ];
@@ -11399,6 +11400,7 @@ document.addEventListener("change", e => { const d = e.target.dataset || {}; if 
     <div style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid #e3e6ea;font:13px Segoe UI,Arial;color:#222">
       <b style="font:700 15px Segoe UI,Arial;color:#1d2733">&#x1F4F0; Novidades do Simulador</b>
       <select id="novSel" style="padding:5px 6px;border:1px solid #ccd;border-radius:6px"></select>
+      <span id="novSt" style="font-size:12px;color:#6b7785" title="A folha vem do GitHub (main) ao abrir e a cada 5 min"></span>
       <span style="flex:1"></span>
       <button class="btn" id="novPrint" type="button" title="Imprimir a folha ou escolher &quot;Salvar como PDF&quot; na impressora">&#x1F5A8; Imprimir / PDF</button>
       <button class="btn" id="novClose" type="button">Fechar</button>
@@ -11410,96 +11412,566 @@ document.addEventListener("change", e => { const d = e.target.dataset || {}; if 
 // ===== 5.217.0 (usuário 08/12/2026: "faz uma folha bonitinha em PDF ... já acrescenta para termos no Simulador sobre as
 // atualizações"): botão 📰 Novidades no topo — folha A4 com o que mudou (para os operadores), imprimir / salvar PDF.
 // Nova folha = novo item NO COMEÇO do NOVIDADES (o mais novo primeiro). Bolinha vermelha no botão até abrir a folha da versão nova.
+// 5.279.0 (usuário 15/12/2026: "nas novidades quero as atualizações em tempo real lá"): a lista vem do novidades.json da main
+// no GitHub ao abrir e a cada 5 min (bolinha); esta cópia só vale sem internet. Toda alteração entra no novidades.json.
+const NOV_URL = "https://raw.githubusercontent.com/mateusvinicius19-svg/Fast-Seal-Creator-5/main/novidades.json";
 const NOVIDADES = [
-  { id: "2026-12-14-tarde", data: "14/12/2026", quando: "tarde", versao: "5.274.1", grupos: [
-    { ic: "🔧", t: "Programas", sub: "muda o que vai para a máquina", cor: "#d9480f", itens: [
-      ["PSA 108 e Ciclo várias peças SEM CHANFRO — PU do tarugo", "Em <b>PU saindo de tarugo</b> (bucha Ø0), o interno agora é feito <b>como na PSH 106</b>: 1º passe a <b>Ø13</b>, depois +8 no Ø, e o acabamento sai com a <b>T1D45</b> (antes começava em Ø6,3 e saía com a <b>T4D14</b>). PU de tubo, outros materiais e os outros perfis não mudam."] ] } ] },
-  { id: "2026-12-14-manha", data: "14/12/2026", quando: "manhã", versao: "5.272.1", grupos: [
-    { ic: "🖥", t: "Telas e botões", sub: "", cor: "#2b8a3e", itens: [
-      ["💾 Salvar mais rápido", "Não fica mais <b>parado em \"Procurando o próximo número livre…\"</b>: o número sai na hora (antes podia levar 5 a 9 s). Durante a gravação a tela mostra <b>o que está gravando</b> (programa, desenho, ARGUS, histórico) e no fim <b>quanto tempo levou</b>. O programa não muda."],
-      ["▶ Zerar ferramentas (novo)", "Cartão novo na tela inicial com o <b>passo a passo animado</b> de zerar <b>só a ferramenta que trocou</b>: chamar o programa e deixar facear (Z pelo <b>G54</b>), passar leve no Ø ou no furo, medir, digitar o X, encostar na face com Z0 e conferir no MDI. Inclui <b>conferir acabamento e rebarba</b> antes de zerar e na <b>primeira peça</b> (medidas, risco/vibração, rebarba nos cantos e chanfros)."],
-      ["🏭 Moldagem", "O <b>FLANGE</b> saiu das Arruelas e ficou numa aba própria, <b>MOLDAGEM</b> (cartão novo na tela inicial). No formulário, o botão <b>▶ Como é a moldagem</b> mostra a animação: eixo e camisa, flange embaixo, material, flange em cima, <b>prensa, vira o conjunto e prensa do outro lado</b> até a bucha descer até o fim."],
-      ["Medidas pelo WhatsApp", "O PCP pode perguntar ao Kuru <b>\"medidas OP 12345\"</b> ou <b>\"medidas programa 46198\"</b>: ele responde furo, Ø externo, altura, tubo/barra para separar e o desenho, e também a <b>medida real da peça usinada</b> (com aperto/folga; ex.: PSH 106 100 x 120 x 12 sai 98,5 x 121,5 x 12), inclusive de programas antigos."] ] } ] },
-  { id: "2026-12-12-tarde", data: "12/12/2026", quando: "tarde", versao: "5.257.5", grupos: [
-    { ic: "🔧", t: "Programas", sub: "muda o que vai para a máquina", cor: "#d9480f", itens: [
-      ["PSA 108 — broca", "Campo novo <b>\"Furar o interno com broca T2D31\"</b> (começa em Não). Com <b>Sim</b>, o interno é <b>furado com a broca T2D31</b> (corretor D31, na medida do interno), mesma rotação e <b>avanço F.14</b>, sem desbaste e chanfros internos. Só no PSA 108."],
-      ["Teflon abaixo de Ø20", "Em todos os perfis de <b>Teflon</b> com interno <b>menor que Ø20</b>, a ferramenta interna <b>recua só 1 mm abaixo do Ø</b> ao sair (ex.: Ø int. 14 → <b>X13</b>, antes X10). Ø20 ou mais e outros materiais não mudam."],
-      ["PSH 129", "Com Ø interno <b>menor que 20</b>, a <b>T2D45 recua só 1 mm</b> abaixo do Ø interno ao sair do lábio (14 x 17,8: <b>X13</b>, antes X10), em qualquer material. De 20 para cima, igual a antes."],
-      ["PSE 102 R", "O anel (peça A) usa a <b>bucha dele</b> (antes pegava a bucha digitada da gaxeta). Com bucha automática, nada muda."] ] },
-    { ic: "📐", t: "Desenhos", sub: "", cor: "#1c64b4", itens: [
-      ["Desenho do 3D (Inventor)", "Peças com <b>Ø externo acima de 100</b> saem com o <b>CORTE A-A só com a metade de cima</b>, no dobro do tamanho, como já era nos perfis. Até Ø100 (com isométrica) não muda."],
-      ["Itens avulsos", "Feitos e gravados no W: e no ARGUS: <b>PSH 130 E 137 x 150,6 x 7,2 (26383)</b>, com <b>canal dos dois lados</b> (usinagem em 2 lados), Ø ±0,1 e altura −0,1; e <b>PSH E 23,5 x 35 x 6,1 (46996)</b>, programa + desenho com <b>canal frontal</b> pela T2D86."] ] },
-    { ic: "🖥", t: "Telas e botões", sub: "", cor: "#2b8a3e", itens: [
-      ["PSE 102 R", "Agora dá para digitar a <b>bucha dos dois materiais</b> (gaxeta e anel; vazio = automática) e o <b>💾 Salvar grava as duas peças</b> de uma vez (número e número + A), igual ao PSE 102 / 104. Tem também <b>🖨 Imprimir os 2</b>."],
-      ["ARGUS", "Modelo com sigla entre parênteses (ex.: <b>PSR-118 (DR)</b>) <b>não dá mais aviso</b> de perfil diferente. A pergunta de gravar o PDF mostra também as <b>medidas da peça</b> (aba Part Seals)."],
-      ["Administrador", "Não aparece mais a <b>faixa laranja de ATENÇÃO</b> ao abrir perfil em teste (a etiqueta EM TESTE continua). Programa salvo depois de <b>editado à mão</b> pergunta <b>\"Por que alterou?\"</b> e fica registrado; botão <b>📝 Alterações</b> copia o registro."] ] } ] },
-  { id: "2026-12-11-manha", data: "11/12/2026", quando: "manhã", versao: "5.250.1", grupos: [
-    { ic: "🔧", t: "Programas", sub: "muda o que vai para a máquina", cor: "#d9480f", itens: [
-      ["PSE 300", "Anel de PU: o <b>chanfro interno de trás passa a 30°</b> (era 45°) — em medidas finas a ferramenta <b>não entra mais quase cortando a peça</b> no interno (ex.: 18,4 x 25,4: 0,35 em vez de 0,6). Com <b>bucha de tarugo</b>, o interno agora faz os <b>passes de desbaste</b> antes do acabamento (antes ia direto para o acabamento)."] ] },
-    { ic: "🖥", t: "Telas e botões", sub: "", cor: "#2b8a3e", itens: [
-      ["Bucha da 2ª peça", "Nos perfis de 2 peças (<b>PSE 300</b>, <b>PSE 102</b>, <b>PSE 104</b>, <b>PSE 138</b> e <b>PSH 138</b>), a bucha da 2ª peça (borracha / calço) <b>não fica mais com a última medida digitada</b>: ao fechar ou trocar de perfil ela <b>volta vazia = automática</b>, igual à bucha da peça principal. O programa não muda."] ] } ] },
-  { id: "2026-12-10-tarde", data: "10/12/2026", quando: "tarde", versao: "5.247.1", grupos: [
-    { ic: "🔧", t: "Programas", sub: "muda o que vai para a máquina", cor: "#d9480f", itens: [
-      ["PSE 300 (novo)", "Pistão de <b>2 peças</b> (Fast Seal PS20I): o número é o <b>anel de PU</b> por fora, com o externo <b>abaulado</b>, e número + A é o <b>anel de borracha (NBR)</b> por dentro. Um 💾 Salvar grava os dois programas e os 2 desenhos. A borracha faz o <b>chanfro interno de trás a 30°</b> (a ferramenta não faz 45° nas costas). <b>Perfil em teste: confira a primeira peça.</b>"] ] },
-    { ic: "📐", t: "Desenhos", sub: "", cor: "#1c64b4", itens: [
-      ["FLANGE (novo)", "Arruela de <b>aço, só desenho</b> (sem programa): digite o <b>Ø do eixo e da camisa do molde</b> e a altura da peça; o Simulador dá uma <b>folga leve</b> para entrar deslizando (0,1 no Ø até Ø70, um pouco mais acima). A folha mostra a <b>montagem no molde em pé</b> (eixo, flange e camisa com as folgas). Pasta <b>DESENHOS / FLANGE</b>."] ] },
-    { ic: "🖥", t: "Telas e botões", sub: "", cor: "#2b8a3e", itens: [
-      ["PSE 300", "Os campos de bucha já mostram a <b>bucha que o programa vai usar</b> (ex.: PU 74 x 94, borracha 56 x 104). Sem bucha na tabela aparece <b>\"sob medida (digite)\"</b>."],
-      ["FLANGE", "No formulário, uma <b>imagem do flange entre a camisa e o eixo</b> do molde mostra o que é cada medida."],
-      ["📄 Documentos", "POP novo: <b>POP-PS-004 — Como desenhar uma gaxeta no Inventor</b> (aperto, folga, canal, chanfros, exemplo 50 x 60 x 6), com botão Imprimir / PDF."] ] } ] },
-  { id: "2026-12-10-manha-2", data: "10/12/2026", quando: "manhã", versao: "5.240.1", grupos: [
-    { ic: "🔧", t: "Programas", sub: "muda o que vai para a máquina", cor: "#d9480f", itens: [
-      ["Arruelas — corte", "O corte desce só até <b>Ø interno − 2</b> (ex.: Ø 52 → <b>X50</b>, antes X49,3). O faceamento não muda. Vale para PSA 108, 108 C/ CORTE, sem perda, PSA 109, 110, 111 e os Ciclos. Guias PSG não mudam."],
-      ["PSH 129", "Chanfro externo padrão pela secção: <b>até 2,65 → 0,2 · até 4 → 0,3 · acima de 4 → 0,5</b> (antes 0,3 até 2,65 e 0,5 acima). Valor digitado continua valendo."] ] },
-    { ic: "📐", t: "Desenhos", sub: "", cor: "#1c64b4", itens: [
-      ["CORTE A-A", "Mostra <b>só a metade de cima</b> da linha de centro, com o <b>dobro do tamanho</b>. A cota de Ø tem uma seta só e continua com o Ø inteiro. Melhor para enxergar peças de Ø grande."],
-      ["Folha em pé", "<b>Vista frontal ao lado do CORTE A-A</b> e o <b>DETALHE B grande embaixo</b>, na largura da folha (secção baixa e comprida fica cerca de 3x maior)."],
-      ["Desenho do 3D (Inventor)", "Botão <b>✏️ Cotas do desenho</b>: em cada cota dá para pôr a <b>medida nominal</b> (ex.: 5,5 no lugar de 5,445), <b>tolerância</b> ou <b>esconder</b>, e escrever observações (ex.: ROSCA M6). As medidas vão para o carimbo e o nome do PDF. <b>Peça maciça</b> sai com o corte inteiro e a <b>ponta da broca 120°</b>."] ] },
-    { ic: "🖥", t: "Telas e botões", sub: "", cor: "#2b8a3e", itens: [
-      ["PDF COMPLETO", "Itens com mais de um desenho (PSH 110, PSE 102/104, PSE 120, PSE 138, PSH 138): além do PDF de cada peça, a pasta ganha <b>COMPLETO</b> com <b>todas as folhas num PDF só</b>, que vai como <b>Anexo 1 do ARGUS</b>."] ] } ] },
-  { id: "2026-12-10-manha", data: "10/12/2026", quando: "manhã", versao: "5.233.3", grupos: [
-    { ic: "🔧", t: "Programas", sub: "muda o que vai para a máquina", cor: "#d9480f", itens: [
-      ["PSG 104", "Recuo em Z no <b>início</b> e <b>depois do interno</b> (troca para o bedame) agora em <b>Z70</b> (antes Z50), igual ao recuo do externo. Celeron continua em Z100. PSG 101, PSG 103 e PSA não mudam."] ] },
-    { ic: "🖥", t: "Telas e botões", sub: "", cor: "#2b8a3e", itens: [
-      ["Nome do programa de ciclo", "Com bedame <b>diferente de 1</b>, o ciclo salva com a espessura no nome: <b>046136 CICLO 4 PÇ BEDAME 1.5</b>. Com bedame 1 (padrão), igual a antes: <b>046136 CICLO 4 PÇ</b>. Vale no 💾 Salvar e no ✏️ Alterar."],
-      ["✏️ Alterar programa", "Programa de ciclo com <b>só a bucha trocada</b> agora sai certo: continua com as peças por ciclo e salva como <b>046136 CICLO 4 PÇ 9X60</b> (antes perdia o CICLO e saía com 1 peça)."],
-      ["PSO 109 no ARGUS", "Ao salvar, o PSO 109 <b>grava no ARGUS</b> normalmente (antes dava \"O nome do PDF não confirma as medidas\" e não gravava). Programa e desenho não mudam."] ] } ] },
-  { id: "2026-12-09-manha", data: "09/12/2026", quando: "manhã", versao: "5.232.1", grupos: [
-    { ic: "🔧", t: "Programas", sub: "muda o que vai para a máquina", cor: "#d9480f", itens: [
-      ["PSA 108", "Bucha com <b>só um Ø digitado</b> (só o interno ou só o externo) agora funciona: o outro Ø vem da <b>tabela de buchas</b> (a mais justa, com 1 mm de folga). Com os dois Ø ou nenhum, igual a antes. Na saída do externo, depois do chanfro de trás, a ferramenta <b>sobe até o Ø externo + recuo</b> antes de voltar em Z: <b>não passa mais rente à peça</b> (importante com bedame grosso). Os outros perfis não mudam."] ] },
-    { ic: "🖥", t: "Telas e botões", sub: "", cor: "#2b8a3e", itens: [
-      ["Abas de item", "<b>Vários itens abertos ao mesmo tempo</b>, como as janelas do Mastor: <b>➕</b> abre uma aba nova, clicar na aba volta ao item como estava, <b>✕</b> fecha (o que não foi salvo nela se perde). Até 8 abas."],
-      ["Tipos de usuário", "Cada usuário tem um tipo: <b>Administrador</b> (tudo), <b>Programador</b> (cria e altera programas), <b>Operador</b> (só altera programas que já existem) e <b>Consulta</b> (só olha e imprime). <b>Cada um vê só os botões que pode usar.</b>"],
-      ["✏️ Alterar programa", "Digite o número → <b>🔎 Buscar</b> → aparecem só a <b>bucha (Ø int. / Ø ext.)</b>, as <b>peças por ciclo</b> e a <b>espessura do bedame</b>, já com os valores salvos. Mude e clique em <b>Refazer e salvar</b>. A janela mostra o nome certo do perfil (ex.: PSE 108 (DP))."],
-      ["📄 Documentos", "POPs novos: <b>POP-PS-002 — Alteração da bucha</b> e <b>POP-PS-003 — Alteração das peças por ciclo e do bedame</b>, com as telas passo a passo e botão Imprimir / PDF."] ] } ] },
-  { id: "2026-12-08-tarde", data: "08/12/2026", quando: "tarde", versao: "5.224.3", grupos: [
-    { ic: "🔧", t: "Programas", sub: "muda o que vai para a máquina", cor: "#d9480f", itens: [
-      ["Secção acima de 22 mm", "Corte com a lâmina <b>T6D76 (3,2 mm)</b> no lugar do bedame, em todos os perfis: <b>3,2 entre as peças</b> e G92 sobe 2,2. <b>PU, NBR e Viton não mudam</b> (faca T5D5)."],
-      ["PSA 108 / PSG 101", "Toda troca de ferramenta com <b>recuo mínimo Z70</b> (antes Z50). Valor maior digitado nos parâmetros continua valendo."],
-      ["Ciclo SEM CHANFRO", "Externo e interno descem <b>num G1 só</b> até o fim de todas as peças: a máquina <b>não para mais</b> em cada peça. O corte segue peça por peça."],
-      ["PSH 110", "Face reta da frente da intermediária com o <b>dobro de largura</b> (≈ 1,0 a 1,4 mm). O entalhe fica mais estreito e raso e as <b>alturas da base, intermediária e tampa mudam</b> para o conjunto fechar. PSH 110 30° não muda."] ] },
-    { ic: "📐", t: "Desenhos", sub: "", cor: "#1c64b4", itens: [
-      ["Isométrica com corte", "A fenda do corte agora sai <b>escura</b>, como um vão atravessando a peça (reto ou inclinado). PSG 101 / 103 / 104 e PSA 108 C/ CORTE."] ] },
-    { ic: "🖥", t: "Telas e botões", sub: "", cor: "#2b8a3e", itens: [
-      ["PSO 109", "Ao salvar <b>não aparece mais \"bucha especial\"</b>: salva com o número normal."],
-      ["PSH 129", "No Teflon / PEEK <b>não pede mais para digitar a bucha</b>: a automática já vale. O aviso só aparece em material sem bucha automática (POM, PEAD, Celeron…)."] ] } ] },
-  { id: "2026-12-08", data: "08/12/2026", quando: "manhã", versao: "5.218.0", grupos: [
-    { ic: "🔧", t: "Programas", sub: "muda o que vai para a máquina", cor: "#d9480f", itens: [
-      ["Teflon / PEEK", "Corte com a faca <b>T5D5 só até 2 mm de secção</b>; acima de 2 mm, bedame <b>T8D8</b>. O PSA 108 continua com a faca até 3 mm. PU, NBR e outros materiais não mudam."],
-      ["PEEK", "O material <b>PEKK passou a se chamar PEEK</b> (lista, programa <i>;MATERIAL: PEEK</i> e desenho). Mesmas ferramentas."],
-      ["PSE 138", "Anel de Teflon <b>sem sobra em Z</b>: o G92 deixa só 0,2 de face (antes quase 0,8). Externo e interno param logo depois do bedame e <b>não entram na peça seguinte</b>."],
-      ["PSA 109", "A T4D4 e a T7D7 vão <b>direto ao desbaste e ao perfil</b>, sem descer em G0 até o interno (também no NBR/Viton com desbaste externo). Trocas de ferramenta com <b>recuo mínimo Z70</b>."],
-      ["PSR 211", "<b>Mais aperto no externo</b>, pelo Ø: 0,8 até Ø20 · 1,0 até Ø50 · 1,5 até Ø250 · 2,0 até Ø400 · 3,0 acima. Valor digitado no campo continua valendo. PSR 212 não muda."] ] },
-    { ic: "📐", t: "Desenhos", sub: "", cor: "#1c64b4", itens: [
-      ["PSG 104", "Campo novo <b>Rosca no interno</b> (ex.: M30 x 1,5): filetes no corte, no detalhe e na isométrica. Só no desenho; o programa não muda."],
-      ["Desenho do 3D", "Peça com <b>furo radial</b> sai certa e com o furo desenhado (Ø, posição, PASSANTE), também na isométrica e dos dois lados."],
-      ["PSE 138 / PSH 138", "O texto <b>CONJUNTO MONTADO</b> desceu e não fica mais em cima da peça."] ] },
-    { ic: "🖥", t: "Telas e botões", sub: "", cor: "#2b8a3e", itens: [
-      ["Colar print", "Tire o print (<b>Win+Shift+S</b>) e aperte <b>Ctrl+V</b> na janela do desenho ou na Visualizar impressão: sai na impressão e no PDF. <b>✕ Tirar print</b> volta ao desenho normal."],
-      ["Inventor", "<b>📦 3D p/ Inventor (STEP)</b> = a peça como sólido · <b>📏 Linhas p/ Inventor (DXF)</b> = só as linhas da secção, para cotar no esboço."],
-      ["PSH 129", "C, D e Descrição <b>voltam ao padrão</b> em cada peça nova (antes ficavam com os da peça anterior)."],
-      ["PSE 138", "Ao salvar o conjunto <b>não aparece mais o aviso falso</b> “JÁ EXISTE desenho” com o próprio número."],
-      ["Novidades", "Botão <b>📰 Novidades</b> no topo do Simulador: mostra esta folha, para imprimir ou salvar em PDF."] ] } ] }
+ {
+  "id": "2026-12-15",
+  "data": "15/12/2026",
+  "quando": "",
+  "versao": "5.279.0",
+  "grupos": [
+   {
+    "ic": "🔧",
+    "t": "Programas",
+    "sub": "muda o que vai para a máquina",
+    "cor": "#d9480f",
+    "itens": [
+     [
+      "Corte com a T6D76",
+      "Na lâmina <b>T6D76</b> (secção acima de 22), a aproximação em Z passa de <b>Z3 para Z6</b>: a ferramenta tem 3 mm e em Z3 pegava na peça. O corte sai no mesmo lugar. T8D8, T6D16 e faca T5D5 não mudam."
+     ],
+     [
+      "Arruelas e guias — externo",
+      "O externo já vai em G0 <b>direto ao Ø onde começa o faceamento</b> (<i>G0 X… Z3</i> → <i>Z0</i>). Antes parava no Ø da peça e subia depois: se o zero do Z estivesse errado, <b>entrava na peça</b>. Vale para <b>PSA 108, PSA 108 C/ corte, sem perda, Flange, PSA 110, PSA 111, PSG 101, PSG 103 e PSG 104</b>. Ciclos com/sem chanfro e PSA 109 não mudam."
+     ]
+    ]
+   },
+   {
+    "ic": "🖥",
+    "t": "Telas e botões",
+    "sub": "",
+    "cor": "#2b8a3e",
+    "itens": [
+     [
+      "📰 Novidades em tempo real",
+      "Esta folha agora vem <b>direto do GitHub</b> cada vez que é aberta: cada alteração aparece aqui <b>assim que entra</b>, mesmo com o Simulador aberto. A bolinha vermelha acende sozinha (confere a cada 5 min). Se a versão aberta for mais velha, a folha avisa para fechar e abrir de novo."
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "2026-12-14-noite",
+  "data": "14/12/2026",
+  "quando": "noite",
+  "versao": "5.275.2",
+  "grupos": [
+   {
+    "ic": "🔧",
+    "t": "Programas",
+    "sub": "muda o que vai para a máquina",
+    "cor": "#d9480f",
+    "itens": [
+     [
+      "PSG 101 em Celeron",
+      "Com interno <b>abaixo de Ø22</b> (ex.: bucha 10x40), o interno todo sai com a <b>T4D4</b> (a T2D64 só entra de Ø22 para cima). O interno vai <b>direto ao Ø do 1º desbaste</b>, sem posicionar no Ø da peça antes."
+     ]
+    ]
+   },
+   {
+    "ic": "📐",
+    "t": "Desenhos",
+    "sub": "",
+    "cor": "#1c64b4",
+    "itens": [
+     [
+      "Item avulso",
+      "<b>VEDADOR 26 x 92 x 30 (47047)</b>, POM, em 2 lados: lado 1 corta com <b>30,5</b> (0,5 a mais para facear no 2º lado, escrito no desenho) e já faz o chanfro de trás do Ø92; lado 2 faceia e faz o Ø47 x 16."
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "2026-12-14-tarde",
+  "data": "14/12/2026",
+  "quando": "tarde",
+  "versao": "5.274.1",
+  "grupos": [
+   {
+    "ic": "🔧",
+    "t": "Programas",
+    "sub": "muda o que vai para a máquina",
+    "cor": "#d9480f",
+    "itens": [
+     [
+      "PSA 108 e Ciclo várias peças SEM CHANFRO — PU do tarugo",
+      "Em <b>PU saindo de tarugo</b> (bucha Ø0), o interno agora é feito <b>como na PSH 106</b>: 1º passe a <b>Ø13</b>, depois +8 no Ø, e o acabamento sai com a <b>T1D45</b> (antes começava em Ø6,3 e saía com a <b>T4D14</b>). PU de tubo, outros materiais e os outros perfis não mudam."
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "2026-12-14-manha",
+  "data": "14/12/2026",
+  "quando": "manhã",
+  "versao": "5.272.1",
+  "grupos": [
+   {
+    "ic": "🖥",
+    "t": "Telas e botões",
+    "sub": "",
+    "cor": "#2b8a3e",
+    "itens": [
+     [
+      "💾 Salvar mais rápido",
+      "Não fica mais <b>parado em \"Procurando o próximo número livre…\"</b>: o número sai na hora (antes podia levar 5 a 9 s). Durante a gravação a tela mostra <b>o que está gravando</b> (programa, desenho, ARGUS, histórico) e no fim <b>quanto tempo levou</b>. O programa não muda."
+     ],
+     [
+      "▶ Zerar ferramentas (novo)",
+      "Cartão novo na tela inicial com o <b>passo a passo animado</b> de zerar <b>só a ferramenta que trocou</b>: chamar o programa e deixar facear (Z pelo <b>G54</b>), passar leve no Ø ou no furo, medir, digitar o X, encostar na face com Z0 e conferir no MDI. Inclui <b>conferir acabamento e rebarba</b> antes de zerar e na <b>primeira peça</b> (medidas, risco/vibração, rebarba nos cantos e chanfros)."
+     ],
+     [
+      "🏭 Moldagem",
+      "O <b>FLANGE</b> saiu das Arruelas e ficou numa aba própria, <b>MOLDAGEM</b> (cartão novo na tela inicial). No formulário, o botão <b>▶ Como é a moldagem</b> mostra a animação: eixo e camisa, flange embaixo, material, flange em cima, <b>prensa, vira o conjunto e prensa do outro lado</b> até a bucha descer até o fim."
+     ],
+     [
+      "Medidas pelo WhatsApp",
+      "O PCP pode perguntar ao Kuru <b>\"medidas OP 12345\"</b> ou <b>\"medidas programa 46198\"</b>: ele responde furo, Ø externo, altura, tubo/barra para separar e o desenho, e também a <b>medida real da peça usinada</b> (com aperto/folga; ex.: PSH 106 100 x 120 x 12 sai 98,5 x 121,5 x 12), inclusive de programas antigos."
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "2026-12-12-tarde",
+  "data": "12/12/2026",
+  "quando": "tarde",
+  "versao": "5.257.5",
+  "grupos": [
+   {
+    "ic": "🔧",
+    "t": "Programas",
+    "sub": "muda o que vai para a máquina",
+    "cor": "#d9480f",
+    "itens": [
+     [
+      "PSA 108 — broca",
+      "Campo novo <b>\"Furar o interno com broca T2D31\"</b> (começa em Não). Com <b>Sim</b>, o interno é <b>furado com a broca T2D31</b> (corretor D31, na medida do interno), mesma rotação e <b>avanço F.14</b>, sem desbaste e chanfros internos. Só no PSA 108."
+     ],
+     [
+      "Teflon abaixo de Ø20",
+      "Em todos os perfis de <b>Teflon</b> com interno <b>menor que Ø20</b>, a ferramenta interna <b>recua só 1 mm abaixo do Ø</b> ao sair (ex.: Ø int. 14 → <b>X13</b>, antes X10). Ø20 ou mais e outros materiais não mudam."
+     ],
+     [
+      "PSH 129",
+      "Com Ø interno <b>menor que 20</b>, a <b>T2D45 recua só 1 mm</b> abaixo do Ø interno ao sair do lábio (14 x 17,8: <b>X13</b>, antes X10), em qualquer material. De 20 para cima, igual a antes."
+     ],
+     [
+      "PSE 102 R",
+      "O anel (peça A) usa a <b>bucha dele</b> (antes pegava a bucha digitada da gaxeta). Com bucha automática, nada muda."
+     ]
+    ]
+   },
+   {
+    "ic": "📐",
+    "t": "Desenhos",
+    "sub": "",
+    "cor": "#1c64b4",
+    "itens": [
+     [
+      "Desenho do 3D (Inventor)",
+      "Peças com <b>Ø externo acima de 100</b> saem com o <b>CORTE A-A só com a metade de cima</b>, no dobro do tamanho, como já era nos perfis. Até Ø100 (com isométrica) não muda."
+     ],
+     [
+      "Itens avulsos",
+      "Feitos e gravados no W: e no ARGUS: <b>PSH 130 E 137 x 150,6 x 7,2 (26383)</b>, com <b>canal dos dois lados</b> (usinagem em 2 lados), Ø ±0,1 e altura −0,1; e <b>PSH E 23,5 x 35 x 6,1 (46996)</b>, programa + desenho com <b>canal frontal</b> pela T2D86."
+     ]
+    ]
+   },
+   {
+    "ic": "🖥",
+    "t": "Telas e botões",
+    "sub": "",
+    "cor": "#2b8a3e",
+    "itens": [
+     [
+      "PSE 102 R",
+      "Agora dá para digitar a <b>bucha dos dois materiais</b> (gaxeta e anel; vazio = automática) e o <b>💾 Salvar grava as duas peças</b> de uma vez (número e número + A), igual ao PSE 102 / 104. Tem também <b>🖨 Imprimir os 2</b>."
+     ],
+     [
+      "ARGUS",
+      "Modelo com sigla entre parênteses (ex.: <b>PSR-118 (DR)</b>) <b>não dá mais aviso</b> de perfil diferente. A pergunta de gravar o PDF mostra também as <b>medidas da peça</b> (aba Part Seals)."
+     ],
+     [
+      "Administrador",
+      "Não aparece mais a <b>faixa laranja de ATENÇÃO</b> ao abrir perfil em teste (a etiqueta EM TESTE continua). Programa salvo depois de <b>editado à mão</b> pergunta <b>\"Por que alterou?\"</b> e fica registrado; botão <b>📝 Alterações</b> copia o registro."
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "2026-12-11-manha",
+  "data": "11/12/2026",
+  "quando": "manhã",
+  "versao": "5.250.1",
+  "grupos": [
+   {
+    "ic": "🔧",
+    "t": "Programas",
+    "sub": "muda o que vai para a máquina",
+    "cor": "#d9480f",
+    "itens": [
+     [
+      "PSE 300",
+      "Anel de PU: o <b>chanfro interno de trás passa a 30°</b> (era 45°) — em medidas finas a ferramenta <b>não entra mais quase cortando a peça</b> no interno (ex.: 18,4 x 25,4: 0,35 em vez de 0,6). Com <b>bucha de tarugo</b>, o interno agora faz os <b>passes de desbaste</b> antes do acabamento (antes ia direto para o acabamento)."
+     ]
+    ]
+   },
+   {
+    "ic": "🖥",
+    "t": "Telas e botões",
+    "sub": "",
+    "cor": "#2b8a3e",
+    "itens": [
+     [
+      "Bucha da 2ª peça",
+      "Nos perfis de 2 peças (<b>PSE 300</b>, <b>PSE 102</b>, <b>PSE 104</b>, <b>PSE 138</b> e <b>PSH 138</b>), a bucha da 2ª peça (borracha / calço) <b>não fica mais com a última medida digitada</b>: ao fechar ou trocar de perfil ela <b>volta vazia = automática</b>, igual à bucha da peça principal. O programa não muda."
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "2026-12-10-tarde",
+  "data": "10/12/2026",
+  "quando": "tarde",
+  "versao": "5.247.1",
+  "grupos": [
+   {
+    "ic": "🔧",
+    "t": "Programas",
+    "sub": "muda o que vai para a máquina",
+    "cor": "#d9480f",
+    "itens": [
+     [
+      "PSE 300 (novo)",
+      "Pistão de <b>2 peças</b> (Fast Seal PS20I): o número é o <b>anel de PU</b> por fora, com o externo <b>abaulado</b>, e número + A é o <b>anel de borracha (NBR)</b> por dentro. Um 💾 Salvar grava os dois programas e os 2 desenhos. A borracha faz o <b>chanfro interno de trás a 30°</b> (a ferramenta não faz 45° nas costas). <b>Perfil em teste: confira a primeira peça.</b>"
+     ]
+    ]
+   },
+   {
+    "ic": "📐",
+    "t": "Desenhos",
+    "sub": "",
+    "cor": "#1c64b4",
+    "itens": [
+     [
+      "FLANGE (novo)",
+      "Arruela de <b>aço, só desenho</b> (sem programa): digite o <b>Ø do eixo e da camisa do molde</b> e a altura da peça; o Simulador dá uma <b>folga leve</b> para entrar deslizando (0,1 no Ø até Ø70, um pouco mais acima). A folha mostra a <b>montagem no molde em pé</b> (eixo, flange e camisa com as folgas). Pasta <b>DESENHOS / FLANGE</b>."
+     ]
+    ]
+   },
+   {
+    "ic": "🖥",
+    "t": "Telas e botões",
+    "sub": "",
+    "cor": "#2b8a3e",
+    "itens": [
+     [
+      "PSE 300",
+      "Os campos de bucha já mostram a <b>bucha que o programa vai usar</b> (ex.: PU 74 x 94, borracha 56 x 104). Sem bucha na tabela aparece <b>\"sob medida (digite)\"</b>."
+     ],
+     [
+      "FLANGE",
+      "No formulário, uma <b>imagem do flange entre a camisa e o eixo</b> do molde mostra o que é cada medida."
+     ],
+     [
+      "📄 Documentos",
+      "POP novo: <b>POP-PS-004 — Como desenhar uma gaxeta no Inventor</b> (aperto, folga, canal, chanfros, exemplo 50 x 60 x 6), com botão Imprimir / PDF."
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "2026-12-10-manha-2",
+  "data": "10/12/2026",
+  "quando": "manhã",
+  "versao": "5.240.1",
+  "grupos": [
+   {
+    "ic": "🔧",
+    "t": "Programas",
+    "sub": "muda o que vai para a máquina",
+    "cor": "#d9480f",
+    "itens": [
+     [
+      "Arruelas — corte",
+      "O corte desce só até <b>Ø interno − 2</b> (ex.: Ø 52 → <b>X50</b>, antes X49,3). O faceamento não muda. Vale para PSA 108, 108 C/ CORTE, sem perda, PSA 109, 110, 111 e os Ciclos. Guias PSG não mudam."
+     ],
+     [
+      "PSH 129",
+      "Chanfro externo padrão pela secção: <b>até 2,65 → 0,2 · até 4 → 0,3 · acima de 4 → 0,5</b> (antes 0,3 até 2,65 e 0,5 acima). Valor digitado continua valendo."
+     ]
+    ]
+   },
+   {
+    "ic": "📐",
+    "t": "Desenhos",
+    "sub": "",
+    "cor": "#1c64b4",
+    "itens": [
+     [
+      "CORTE A-A",
+      "Mostra <b>só a metade de cima</b> da linha de centro, com o <b>dobro do tamanho</b>. A cota de Ø tem uma seta só e continua com o Ø inteiro. Melhor para enxergar peças de Ø grande."
+     ],
+     [
+      "Folha em pé",
+      "<b>Vista frontal ao lado do CORTE A-A</b> e o <b>DETALHE B grande embaixo</b>, na largura da folha (secção baixa e comprida fica cerca de 3x maior)."
+     ],
+     [
+      "Desenho do 3D (Inventor)",
+      "Botão <b>✏️ Cotas do desenho</b>: em cada cota dá para pôr a <b>medida nominal</b> (ex.: 5,5 no lugar de 5,445), <b>tolerância</b> ou <b>esconder</b>, e escrever observações (ex.: ROSCA M6). As medidas vão para o carimbo e o nome do PDF. <b>Peça maciça</b> sai com o corte inteiro e a <b>ponta da broca 120°</b>."
+     ]
+    ]
+   },
+   {
+    "ic": "🖥",
+    "t": "Telas e botões",
+    "sub": "",
+    "cor": "#2b8a3e",
+    "itens": [
+     [
+      "PDF COMPLETO",
+      "Itens com mais de um desenho (PSH 110, PSE 102/104, PSE 120, PSE 138, PSH 138): além do PDF de cada peça, a pasta ganha <b>COMPLETO</b> com <b>todas as folhas num PDF só</b>, que vai como <b>Anexo 1 do ARGUS</b>."
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "2026-12-10-manha",
+  "data": "10/12/2026",
+  "quando": "manhã",
+  "versao": "5.233.3",
+  "grupos": [
+   {
+    "ic": "🔧",
+    "t": "Programas",
+    "sub": "muda o que vai para a máquina",
+    "cor": "#d9480f",
+    "itens": [
+     [
+      "PSG 104",
+      "Recuo em Z no <b>início</b> e <b>depois do interno</b> (troca para o bedame) agora em <b>Z70</b> (antes Z50), igual ao recuo do externo. Celeron continua em Z100. PSG 101, PSG 103 e PSA não mudam."
+     ]
+    ]
+   },
+   {
+    "ic": "🖥",
+    "t": "Telas e botões",
+    "sub": "",
+    "cor": "#2b8a3e",
+    "itens": [
+     [
+      "Nome do programa de ciclo",
+      "Com bedame <b>diferente de 1</b>, o ciclo salva com a espessura no nome: <b>046136 CICLO 4 PÇ BEDAME 1.5</b>. Com bedame 1 (padrão), igual a antes: <b>046136 CICLO 4 PÇ</b>. Vale no 💾 Salvar e no ✏️ Alterar."
+     ],
+     [
+      "✏️ Alterar programa",
+      "Programa de ciclo com <b>só a bucha trocada</b> agora sai certo: continua com as peças por ciclo e salva como <b>046136 CICLO 4 PÇ 9X60</b> (antes perdia o CICLO e saía com 1 peça)."
+     ],
+     [
+      "PSO 109 no ARGUS",
+      "Ao salvar, o PSO 109 <b>grava no ARGUS</b> normalmente (antes dava \"O nome do PDF não confirma as medidas\" e não gravava). Programa e desenho não mudam."
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "2026-12-09-manha",
+  "data": "09/12/2026",
+  "quando": "manhã",
+  "versao": "5.232.1",
+  "grupos": [
+   {
+    "ic": "🔧",
+    "t": "Programas",
+    "sub": "muda o que vai para a máquina",
+    "cor": "#d9480f",
+    "itens": [
+     [
+      "PSA 108",
+      "Bucha com <b>só um Ø digitado</b> (só o interno ou só o externo) agora funciona: o outro Ø vem da <b>tabela de buchas</b> (a mais justa, com 1 mm de folga). Com os dois Ø ou nenhum, igual a antes. Na saída do externo, depois do chanfro de trás, a ferramenta <b>sobe até o Ø externo + recuo</b> antes de voltar em Z: <b>não passa mais rente à peça</b> (importante com bedame grosso). Os outros perfis não mudam."
+     ]
+    ]
+   },
+   {
+    "ic": "🖥",
+    "t": "Telas e botões",
+    "sub": "",
+    "cor": "#2b8a3e",
+    "itens": [
+     [
+      "Abas de item",
+      "<b>Vários itens abertos ao mesmo tempo</b>, como as janelas do Mastor: <b>➕</b> abre uma aba nova, clicar na aba volta ao item como estava, <b>✕</b> fecha (o que não foi salvo nela se perde). Até 8 abas."
+     ],
+     [
+      "Tipos de usuário",
+      "Cada usuário tem um tipo: <b>Administrador</b> (tudo), <b>Programador</b> (cria e altera programas), <b>Operador</b> (só altera programas que já existem) e <b>Consulta</b> (só olha e imprime). <b>Cada um vê só os botões que pode usar.</b>"
+     ],
+     [
+      "✏️ Alterar programa",
+      "Digite o número → <b>🔎 Buscar</b> → aparecem só a <b>bucha (Ø int. / Ø ext.)</b>, as <b>peças por ciclo</b> e a <b>espessura do bedame</b>, já com os valores salvos. Mude e clique em <b>Refazer e salvar</b>. A janela mostra o nome certo do perfil (ex.: PSE 108 (DP))."
+     ],
+     [
+      "📄 Documentos",
+      "POPs novos: <b>POP-PS-002 — Alteração da bucha</b> e <b>POP-PS-003 — Alteração das peças por ciclo e do bedame</b>, com as telas passo a passo e botão Imprimir / PDF."
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "2026-12-08-tarde",
+  "data": "08/12/2026",
+  "quando": "tarde",
+  "versao": "5.224.3",
+  "grupos": [
+   {
+    "ic": "🔧",
+    "t": "Programas",
+    "sub": "muda o que vai para a máquina",
+    "cor": "#d9480f",
+    "itens": [
+     [
+      "Secção acima de 22 mm",
+      "Corte com a lâmina <b>T6D76 (3,2 mm)</b> no lugar do bedame, em todos os perfis: <b>3,2 entre as peças</b> e G92 sobe 2,2. <b>PU, NBR e Viton não mudam</b> (faca T5D5)."
+     ],
+     [
+      "PSA 108 / PSG 101",
+      "Toda troca de ferramenta com <b>recuo mínimo Z70</b> (antes Z50). Valor maior digitado nos parâmetros continua valendo."
+     ],
+     [
+      "Ciclo SEM CHANFRO",
+      "Externo e interno descem <b>num G1 só</b> até o fim de todas as peças: a máquina <b>não para mais</b> em cada peça. O corte segue peça por peça."
+     ],
+     [
+      "PSH 110",
+      "Face reta da frente da intermediária com o <b>dobro de largura</b> (≈ 1,0 a 1,4 mm). O entalhe fica mais estreito e raso e as <b>alturas da base, intermediária e tampa mudam</b> para o conjunto fechar. PSH 110 30° não muda."
+     ]
+    ]
+   },
+   {
+    "ic": "📐",
+    "t": "Desenhos",
+    "sub": "",
+    "cor": "#1c64b4",
+    "itens": [
+     [
+      "Isométrica com corte",
+      "A fenda do corte agora sai <b>escura</b>, como um vão atravessando a peça (reto ou inclinado). PSG 101 / 103 / 104 e PSA 108 C/ CORTE."
+     ]
+    ]
+   },
+   {
+    "ic": "🖥",
+    "t": "Telas e botões",
+    "sub": "",
+    "cor": "#2b8a3e",
+    "itens": [
+     [
+      "PSO 109",
+      "Ao salvar <b>não aparece mais \"bucha especial\"</b>: salva com o número normal."
+     ],
+     [
+      "PSH 129",
+      "No Teflon / PEEK <b>não pede mais para digitar a bucha</b>: a automática já vale. O aviso só aparece em material sem bucha automática (POM, PEAD, Celeron…)."
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "2026-12-08",
+  "data": "08/12/2026",
+  "quando": "manhã",
+  "versao": "5.218.0",
+  "grupos": [
+   {
+    "ic": "🔧",
+    "t": "Programas",
+    "sub": "muda o que vai para a máquina",
+    "cor": "#d9480f",
+    "itens": [
+     [
+      "Teflon / PEEK",
+      "Corte com a faca <b>T5D5 só até 2 mm de secção</b>; acima de 2 mm, bedame <b>T8D8</b>. O PSA 108 continua com a faca até 3 mm. PU, NBR e outros materiais não mudam."
+     ],
+     [
+      "PEEK",
+      "O material <b>PEKK passou a se chamar PEEK</b> (lista, programa <i>;MATERIAL: PEEK</i> e desenho). Mesmas ferramentas."
+     ],
+     [
+      "PSE 138",
+      "Anel de Teflon <b>sem sobra em Z</b>: o G92 deixa só 0,2 de face (antes quase 0,8). Externo e interno param logo depois do bedame e <b>não entram na peça seguinte</b>."
+     ],
+     [
+      "PSA 109",
+      "A T4D4 e a T7D7 vão <b>direto ao desbaste e ao perfil</b>, sem descer em G0 até o interno (também no NBR/Viton com desbaste externo). Trocas de ferramenta com <b>recuo mínimo Z70</b>."
+     ],
+     [
+      "PSR 211",
+      "<b>Mais aperto no externo</b>, pelo Ø: 0,8 até Ø20 · 1,0 até Ø50 · 1,5 até Ø250 · 2,0 até Ø400 · 3,0 acima. Valor digitado no campo continua valendo. PSR 212 não muda."
+     ]
+    ]
+   },
+   {
+    "ic": "📐",
+    "t": "Desenhos",
+    "sub": "",
+    "cor": "#1c64b4",
+    "itens": [
+     [
+      "PSG 104",
+      "Campo novo <b>Rosca no interno</b> (ex.: M30 x 1,5): filetes no corte, no detalhe e na isométrica. Só no desenho; o programa não muda."
+     ],
+     [
+      "Desenho do 3D",
+      "Peça com <b>furo radial</b> sai certa e com o furo desenhado (Ø, posição, PASSANTE), também na isométrica e dos dois lados."
+     ],
+     [
+      "PSE 138 / PSH 138",
+      "O texto <b>CONJUNTO MONTADO</b> desceu e não fica mais em cima da peça."
+     ]
+    ]
+   },
+   {
+    "ic": "🖥",
+    "t": "Telas e botões",
+    "sub": "",
+    "cor": "#2b8a3e",
+    "itens": [
+     [
+      "Colar print",
+      "Tire o print (<b>Win+Shift+S</b>) e aperte <b>Ctrl+V</b> na janela do desenho ou na Visualizar impressão: sai na impressão e no PDF. <b>✕ Tirar print</b> volta ao desenho normal."
+     ],
+     [
+      "Inventor",
+      "<b>📦 3D p/ Inventor (STEP)</b> = a peça como sólido · <b>📏 Linhas p/ Inventor (DXF)</b> = só as linhas da secção, para cotar no esboço."
+     ],
+     [
+      "PSH 129",
+      "C, D e Descrição <b>voltam ao padrão</b> em cada peça nova (antes ficavam com os da peça anterior)."
+     ],
+     [
+      "PSE 138",
+      "Ao salvar o conjunto <b>não aparece mais o aviso falso</b> “JÁ EXISTE desenho” com o próprio número."
+     ],
+     [
+      "Novidades",
+      "Botão <b>📰 Novidades</b> no topo do Simulador: mostra esta folha, para imprimir ou salvar em PDF."
+     ]
+    ]
+   }
+  ]
+ }
 ];
 function novidadesHTML(n){
   const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
@@ -11525,19 +11997,44 @@ h2 small{font:400 9.5pt "Segoe UI",Arial;color:#6b7785}.ic{font-size:13pt}
 footer{position:absolute;left:14mm;right:14mm;bottom:6mm;display:flex;justify-content:space-between;font-size:8.6pt;color:#7a8592;border-top:1px solid #e1e6ec;padding-top:2mm}
 </style></head><body><div class="pg">
 <header><div class="logo">PS</div><div><h1>Novidades do Simulador CNC</h1><div class="sb">${esc(n.data)}${n.quando ? " · " + esc(n.quando) : ""} <b>v${esc(n.versao)}</b></div></div></header>
-<div class="aviso">🔄 <b>Para atualizar:</b> feche o Simulador e abra de novo pelo atalho <b>Abrir Simulador</b>. A versão aparece no topo, ao lado do nome.</div>
+${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">⚠ O Simulador aberto é a <b>v${esc(n.aberto)}</b> e já existe a <b>v${esc(n.versao)}</b>: <b>feche e abra de novo</b> pelo atalho <b>Abrir Simulador</b> para usar as mudanças desta folha.</div>` : `<div class="aviso">🔄 <b>Para atualizar:</b> feche o Simulador e abra de novo pelo atalho <b>Abrir Simulador</b>. A versão aparece no topo, ao lado do nome.</div>`}
 <main>${n.grupos.map(grp).join("")}</main>
 <footer><span>Perfis que não estão nesta folha geram o mesmo programa de antes.</span><span>Parts Seals · Simulador CNC</span></footer>
 </div></body></html>`;
 }
 (function(){
-  const box = $("novBox"), sel = $("novSel"), fr = $("novFrame"), dot = $("novDot"), KEY = "fsc-novidades-visto";
+  const box = $("novBox"), sel = $("novSel"), fr = $("novFrame"), dot = $("novDot"), st = $("novSt"), KEY = "fsc-novidades-visto";
+  let lista = NOVIDADES, assin = "";
+  const marca = () => lista.length ? lista[0].id + "@" + lista[0].versao : "";       // folha do dia ganha itens: muda a versão → bolinha
   const visto = () => { try { return localStorage.getItem(KEY); } catch(e){ return null; } };
-  if (NOVIDADES.length && visto() !== NOVIDADES[0].id) dot.style.display = "block";
-  sel.innerHTML = NOVIDADES.map((n, i) => `<option value="${i}">${n.data}${n.quando ? " · " + n.quando : ""} (v${n.versao})</option>`).join("");
-  const show = () => { fr.srcdoc = novidadesHTML(NOVIDADES[+sel.value || 0]); };
+  const aberto = () => ((($("appVer") || {}).textContent) || "").replace(/^v/, "").trim();
+  const vnum = v => String(v || "").split(".").reduce((a, x) => a * 1000 + (+x || 0), 0);
+  const bolinha = () => { if (lista.length && visto() !== marca() && box.style.display !== "flex") dot.style.display = "block"; };
+  const preencher = () => {
+    const i = Math.min(+sel.value || 0, lista.length - 1);
+    sel.innerHTML = lista.map((n, k) => `<option value="${k}">${n.data}${n.quando ? " · " + n.quando : ""} (v${n.versao})</option>`).join("");
+    sel.value = String(Math.max(i, 0)); };
+  const show = () => { const n = lista[+sel.value || 0]; if (!n) return;
+    fr.srcdoc = novidadesHTML(Object.assign({}, n, { aberto: aberto(), velho: +sel.value === 0 && vnum(n.versao) > vnum(aberto()) })); };
+  async function buscar(){
+    try {
+      const r = await fetch(NOV_URL + "?t=" + Date.now(), { cache: "no-store" });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const j = await r.json();
+      if (!Array.isArray(j) || !j.length || !j[0].grupos) throw new Error("lista vazia");
+      const s = JSON.stringify(j), mudou = s !== assin;
+      lista = j; assin = s;
+      st.textContent = "✔ atualizado agora (" + new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) + ")"; st.style.color = "#2b8a3e";
+      return mudou;
+    } catch(e) {
+      st.textContent = "sem conexão com o GitHub: lista guardada nesta versão"; st.style.color = "#b06000";
+      return false; } }
+  preencher(); bolinha();
+  const atualizar = async () => { if (await buscar()) { preencher(); if (box.style.display === "flex") { show(); try { localStorage.setItem(KEY, marca()); } catch(e){} } else bolinha(); } };
+  atualizar(); setInterval(atualizar, 5 * 60 * 1000);
   sel.onchange = show;
-  $("btnNovid").onclick = () => { sel.value = "0"; show(); box.style.display = "flex"; dot.style.display = "none"; try { localStorage.setItem(KEY, NOVIDADES[0].id); } catch(e){} };
+  $("btnNovid").onclick = () => { sel.value = "0"; show(); box.style.display = "flex"; dot.style.display = "none"; try { localStorage.setItem(KEY, marca()); } catch(e){}
+    st.textContent = "buscando…"; st.style.color = "#6b7785"; atualizar(); };
   $("novClose").onclick = () => { box.style.display = "none"; };
   box.addEventListener("click", e => { if (e.target === box) box.style.display = "none"; });
   $("novPrint").onclick = () => { try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch(e){ alert("Não deu para imprimir: " + e.message); } };

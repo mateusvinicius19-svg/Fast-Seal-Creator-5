@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.286.1 — Novidades: folha de 15/12 (tarde) (15/12/2026)
+- PDF da tarde (desde a folha da manhã, v5.282.0): 5.283/5.284 Substituir (todos os perfis e conjuntos), 5.285 pesquisa no
+  🔔 ARGUS pendente e 5.286 VEDADOR 47078. O item do 47078 entrou na folha do dia do `novidades.json` e a cópia `NOVIDADES` do
+  Simulador (sem internet) ficou igual ao `novidades.json`. Nenhum programa muda.
 ## 5.286.0 — VEDADOR (90 X 105 X 10) 47078: programa e desenho avulsos (NBR, cordão R2,75 no externo) (15/12/2026)
 - Usuário: programa e desenho do item 47059 (programa 47078), NBR bucha 76 x 114, ferramentas T7D17 / T4D4 / T3D3 / T5D5.
   `Programas avulsos/VEDADOR (90 X 105 X 10) 47078/` (item.js, STL, LEIA-ME): base do 🧊 Desenho do 3D com o externo trocado

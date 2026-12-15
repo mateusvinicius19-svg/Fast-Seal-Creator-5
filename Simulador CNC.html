@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.284.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.285.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -519,6 +519,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 
 <div class="modal" id="pendModal" style="z-index:10001"><div class="box" style="height:auto;width:min(980px,96vw);max-height:88vh;display:flex;flex-direction:column;gap:8px">
   <div style="display:flex;align-items:center;gap:8px"><b style="font-size:16px">&#x1F514; Itens que NÃO foram gravados no ARGUS</b><span style="flex:1"></span>
+    <input id="pendBusca" type="search" placeholder="&#x1F50E; Cód. interno ou programa" title="Filtra pelo Cód. interno (item) ou pelo número do programa (zeros à esquerda não importam). Também acha pelo perfil ou nome do PDF." style="width:210px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;font-size:13px">
     <button class="btn" id="pendTodos" type="button" title="Tenta gravar de novo no ARGUS todos os pedidos da lista (mesmas perguntas do Salvar do desenho)">&#x1F4BE; Gravar todos no ARGUS</button><button class="btn" id="pendAtual" type="button">&#x21BB; Atualizar</button><button class="btn primary" id="pendFechar" type="button">Fechar</button></div>
   <div class="note" id="pendNota"></div>
   <div style="overflow:auto;border:1px solid var(--line);border-radius:8px"><table id="pendTab" style="border-collapse:collapse;width:100%;font-size:12.5px"></table></div>
@@ -11141,15 +11142,27 @@ async function pendBuscar(){
 function pendRender(){
   const esc = v => String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;");
   const th = "padding:6px 8px;text-align:left;border-bottom:2px solid var(--line)", td = "padding:5px 8px;border-top:1px solid var(--line);vertical-align:top";
-  $("pendNota").innerHTML = pendLista.length ? `<b>${pendLista.length}</b> pedido(s) na fila sem gravar no ARGUS.` : "✔ Nenhum pedido pendente: tudo gravado no ARGUS.";
+  const V = pendVisiveis(), q = pendQ();
+  $("pendNota").innerHTML = !pendLista.length ? "✔ Nenhum pedido pendente: tudo gravado no ARGUS."
+    : q ? `<b>${V.length}</b> de ${pendLista.length} pedido(s) com "${esc(q)}"${V.length ? "" : " — nenhum: confira o número (ou já foi gravado no ARGUS)"}.` : `<b>${pendLista.length}</b> pedido(s) na fila sem gravar no ARGUS.`;
   $("pendTab").innerHTML = `<tr><th style="${th}">Data</th><th style="${th}">Item</th><th style="${th}">Programa</th><th style="${th}">Perfil</th><th style="${th}">Situação</th><th style="${th}">Motivo</th><th style="${th}">PDF</th><th style="${th}"></th></tr>` +
-    pendLista.map(x => { const d = x.criado ? new Date(x.criado) : null;
+    V.map(x => { const d = x.criado ? new Date(x.criado) : null;
       return `<tr><td style="${td};white-space:nowrap">${d && !isNaN(d) ? d.toLocaleDateString("pt-BR") + " " + d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : ""}</td>` +
         `<td style="${td}"><b>${esc(x.item)}</b></td><td style="${td}">${esc(x.programa)}</td><td style="${td}">${esc(x.perfil)}</td>` +
         `<td style="${td}">${esc(x.status)}</td><td style="${td}">${esc(x.motivo)}${x.res ? `<br><b style="color:${x.resOk ? "#2b8a3e" : "#b2221f"}">${esc(x.res)}</b>` : ""}</td><td style="${td};font-size:11px;word-break:break-all">${esc(String(x.pdf || "").split("\\").pop())}</td>` +
         `<td style="${td}">${x.item && x.pdf ? `<button class="btn" type="button" data-pendg="${esc(x.arq)}" style="white-space:nowrap">&#x1F4BE; Gravar</button>` : ""}</td></tr>`; }).join("");
   $("pendTab").querySelectorAll("[data-pendg]").forEach(b => b.onclick = () => pendGravar([b.dataset.pendg]));
 }
+// 5.285.0 (usuário 15/12/2026: "aqui quero poder pesquisar pelo cód interno ou programa"): campo 🔎 no topo da lista —
+// número: acha pelo item ou pelo programa (sem os zeros à esquerda: 47048 acha 047048); texto: perfil ou nome do PDF
+const pendQ = () => String(($("pendBusca") || {}).value || "").trim();
+function pendVisiveis(){
+  const q = pendQ(); if (!q) return pendLista;
+  const z = v => String(v == null ? "" : v).replace(/\D/g, "").replace(/^0+(?=\d)/, "");
+  if (/^\d+$/.test(q)){ const n = z(q); return pendLista.filter(x => z(x.item).includes(n) || z(x.programa).includes(n)); }
+  const t = q.toLowerCase(); return pendLista.filter(x => [x.item, x.programa, x.perfil, String(x.pdf || "").split("\\").pop()].some(v => String(v == null ? "" : v).toLowerCase().includes(t)));
+}
+$("pendBusca").oninput = () => pendRender();
 function pendBotao(){ const b = $("pendBtn"); const n = pendLista.length; b.style.display = n ? "" : "none"; b.innerHTML = `&#x1F514; ARGUS: ${n} pendente${n > 1 ? "s" : ""}`; }
 const pendPode = () => state.userTipo === "adm" || state.userTipo === "prog";
 async function pendChecar(abrirSeHoje){
@@ -11195,7 +11208,7 @@ async function pendGravar(arqs){
   } finally { document.querySelectorAll("#pendModal button").forEach(b => b.disabled = false); }
   $("pendNota").innerHTML = `Gravados: <b>${ok}</b> · não gravados: <b>${nok}</b> (motivo em vermelho em cada linha). Clique em ↻ Atualizar para tirar da lista os que foram gravados.`;
 }
-$("pendTodos").onclick = () => { const L = pendLista.filter(x => x.item && x.pdf).map(x => x.arq); if (!L.length) return alert("Nenhum pedido para gravar."); if (confirm(`Gravar no ARGUS os ${L.length} pedido(s) da lista?\n\nSe algum item já tiver outro programa/Anexo ou perfil/medidas diferentes, ele pergunta antes.`)) pendGravar(L); };
+$("pendTodos").onclick = () => { const L = pendVisiveis().filter(x => x.item && x.pdf).map(x => x.arq); if (!L.length) return alert("Nenhum pedido para gravar."); if (confirm(`Gravar no ARGUS os ${L.length} pedido(s) ${pendQ() ? "filtrados" : "da lista"}?\n\nSe algum item já tiver outro programa/Anexo ou perfil/medidas diferentes, ele pergunta antes.`)) pendGravar(L); };
 $("pendAtual").onclick = () => { $("pendNota").textContent = "Atualizando…"; pendChecar(false); };
 { const _t = tipoSet; tipoSet = function(tipo){ const r = _t.apply(this, arguments); setTimeout(() => pendChecar(true), 1500); return r; }; }
 setTimeout(() => pendChecar(true), 4000);

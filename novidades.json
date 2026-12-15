@@ -3,7 +3,7 @@
   "id": "2026-12-15",
   "data": "15/12/2026",
   "quando": "",
-  "versao": "5.285.0",
+  "versao": "5.286.1",
   "grupos": [
    {
     "ic": "🔧",
@@ -18,6 +18,18 @@
      [
       "Arruelas e guias — externo",
       "O externo já vai em G0 <b>direto ao Ø onde começa o faceamento</b> (<i>G0 X… Z3</i> → <i>Z0</i>). Antes parava no Ø da peça e subia depois: se o zero do Z estivesse errado, <b>entrava na peça</b>. Vale para <b>PSA 108, PSA 108 C/ corte, sem perda, Flange, PSA 110, PSA 111, PSG 101, PSG 103 e PSG 104</b>. Ciclos com/sem chanfro e PSA 109 não mudam."
+     ]
+    ]
+   },
+   {
+    "ic": "📐",
+    "t": "Desenhos",
+    "sub": "",
+    "cor": "#1c64b4",
+    "itens": [
+     [
+      "Item avulso",
+      "<b>VEDADOR 90 x 105 x 10 (47078)</b>, NBR, bucha 76 x 114: programa e desenho prontos. O externo sai com a <b>T7D17</b> seguindo o cordão arredondado (R2,75) inteiro, <b>sem o bedame T8D8</b>; interno T4D4 / T3D3 e corte com a faca T5D5."
      ]
     ]
    },

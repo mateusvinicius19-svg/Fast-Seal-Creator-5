@@ -6008,6 +6008,7 @@ function homeShow(){
       ${card("past", "&#x1F9F0;", "Pastilhas", "Estoque, entrada e baixa")}
       ${card("abrir", "&#x1F4C2;", "Abrir arquivo", "Simular um .PIT / .txt do computador")}
       ${card("des3d", "&#x1F9CA;", "Desenho do 3D (Inventor)", "DXF do esboço ou STL do Inventor → desenho em PDF (ou arraste o arquivo para a tela)")}
+      ${card("mesa", "&#x270F;&#xFE0F;", "Mesa de desenho", "Desenhar a peça: perfil 2D + 3D → desenho em PDF, programa, STL e DXF")}
       ${card("progdes", "&#x1F4D0;", "Desenho do programa", "Desenho a partir de um programa aberto ou colado")}
       ${card("hist", "&#x1F5C2;&#xFE0F;", "Histórico", "Programas salvos pelo Simulador")}
       ${card("ferr", "&#x1F527;", "Ferramentas", "Cadastro das ferramentas e pastilhas de cada T")}
@@ -6046,6 +6047,7 @@ function homeShow(){
     if (k === "novo") openProfPicker(); else if (k === "ver") $("btnVer").click(); else if (k === "alt") $("btnAlt").click();
     else if (k === "past") pastOpen(); else if (k === "abrir") $("file").click(); else if (k === "colar") $("btnPaste").click();
     else if (k === "des3d") $("file3D").click();   // 5.183.0 (usuário: "precisa ser na tela inicial, não dentro de um perfil")
+    else if (k === "mesa") mesaAbrir();   // 5.298.0: Mesa de desenho (2D + 3D)
     else if (k === "progdes") $("btnProgDes").click(); else if (k === "hist") $("btnHist").click(); else if (k === "ferr" && $("btnFerr")) $("btnFerr").click(); else if (k === "docs") docsOpen(); else if (k === "rpm") rpmOpen(); else if (k === "mold") chooseProf("psa108a"); else if (k === "zerar") zerarFerrAbrir();
   });
 }
@@ -10961,6 +10963,7 @@ function peca3DTela(){
     <div class="genbar">
       <button class="btn primary" type="button" id="peca3DSalvar" title="Abre a janela de dados (família, programa, cód. interno, material, desenhado) e salva o programa (.PIT + MCS 500), o desenho em PDF e o ARGUS">&#x1F4BE; Salvar programa + desenho</button>
       <button class="btn" type="button" id="peca3DVer" title="Ver o desenho da peça (cotas) antes de salvar — não salva nada">&#x1F441; Ver desenho</button>
+      <button class="btn" type="button" id="peca3DMesa" title="Abrir esta peça na Mesa de desenho para mudar o perfil (pontos, chanfros, raios)">&#x270F;&#xFE0F; Alterar na Mesa</button>
       <button class="btn" type="button" id="peca3DSai" title="Voltar ao formulário dos perfis">&#x2B05; Voltar aos perfis</button>
     </div>`;
   let tm; box.querySelectorAll("[data-g3]").forEach(el => el.addEventListener(el.tagName === "SELECT" ? "change" : "input", () => { clearTimeout(tm); tm = setTimeout(peca3DGerar, 300); }));
@@ -10971,6 +10974,7 @@ function peca3DTela(){
   };
   $("peca3DVer").onclick = () => { state.genParams = s.p; openPreview(); };
   $("peca3DSai").onclick = () => { peca3DSair(); buildForm(); };
+  $("peca3DMesa").onclick = () => { state.genParams = s.p; mesaEditarTela(); };
 }
 // gera o programa com o que está na tela e mostra no simulador (não salva nada)
 function peca3DGerar(){
@@ -11292,7 +11296,7 @@ function podeSalvarProg(){
 }
 { const st = document.createElement("style"), sel = (tps, s) => tps.flatMap(t => s.map(x => `body.tp-${t} ${x}`)).join(",");
   st.textContent = sel(["prog", "oper", "cons"], [".soAdm", "#buchaList a[data-rm]", "#buchaList a[data-restore]", ".ferrEd", ".ferrPick", "#pastOut button[data-a=editar]"]) + "{display:none!important}"
-    + sel(["oper", "cons"], ['.hcard[data-h="novo"]', '.hcard[data-h="des3d"]', "#peca3DSalvar", "#home .hsec", "#home .hfam", "#home .hprofs", "#btnProf", "#btn3D", '.step[data-step="perfil"]']) + "{display:none!important}"
+    + sel(["oper", "cons"], ['.hcard[data-h="novo"]', '.hcard[data-h="des3d"]', '.hcard[data-h="mesa"]', "#btnMesa", "#peca3DMesa", "#peca3DSalvar", "#home .hsec", "#home .hfam", "#home .hprofs", "#btnProf", "#btn3D", '.step[data-step="perfil"]']) + "{display:none!important}"
     + sel(["cons"], ["#btnSave", "#btnSaveDes", "#pvSave3D", "#btnAlt", '.hcard[data-h="alt"]', "#argusDesf", "#pastOut button[data-a=baixa]", "#pastOut button[data-a=entrada]", "#btnCopyMcs", '.step[data-step="salvar"]']) + "{display:none!important}"
     + "body.tp-oper:not(.alterando) #btnSave,body.tp-oper:not(.alterando) .step[data-step=salvar]{display:none!important}";   // 5.228.0: Operador vê o Salvar só no Alterar programa
   document.head.appendChild(st); }
@@ -12486,6 +12490,472 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
   $("novClose").onclick = () => { box.style.display = "none"; };
   box.addEventListener("click", e => { if (e.target === box) box.style.display = "none"; });
   $("novPrint").onclick = () => { try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch(e){ alert("Não deu para imprimir: " + e.message); } };
+})();
+</script>
+<script>
+// ---- 5.298.0 (usuário 16/12/2026: "no simulador conseguiríamos fazer um local dedicado para fazer desenho 2D e 3D?" → "tudo, por etapas")
+// MESA DE DESENHO: o usuário desenha o MEIO-PERFIL da peça (secção, como no esboço do Revolve do Inventor) com pontos, chanfros e
+// raios; o 3D sai na hora por revolução. Daqui: folha de desenho / PDF e programa pelo mesmo caminho do "Desenho do 3D"
+// (rev3DParams → peca3DEntrar: Salvar programa + desenho), exporta STL (mm, eixo em Z) e DXF do perfil (abre de volta no 🧊).
+// Coordenadas: a = comprimento (0 = face da esquerda), r = raio (o usuário vê/digita Ø = 2r). Não muda nada dos perfis padrão.
+(function(){
+  const KP = "fsc_mesa_projetos", KA = "fsc_mesa_atual";
+  const M = { pts: [], nome: "", sel: -1, undo: [], redo: [], vw: null, yaw: -0.55, pitch: 0.42, corte: true, grade: 0.1, cota: true };
+  const num = s => { const v = parseFloat(String(s == null ? "" : s).trim().replace(",", ".")); return isFinite(v) ? v : null; };
+  const f3 = v => typeof fv3 === "function" ? fv3(v) : String(Math.round(v * 1000) / 1000).replace(".", ",");
+  const rd4 = v => Math.round(v * 1e4) / 1e4;
+  const area = P => { let A = 0; for (let i = 0; i < P.length; i++){ const p = P[i], q = P[(i + 1) % P.length]; A += p[0] * q[1] - q[0] * p[1]; } return A / 2; };
+
+  // ---------- geometria: vértices com chanfro / raio → contorno (pontos) + segmentos (para o DXF) ----------
+  function expandir(V){
+    const n = V.length, out = [], segs = [];
+    if (n < 3) return { poly: V.map(v => [v.a, v.r]), arcs: [] };
+    const mod = V.map(v => (v.ch > 0) || (v.rd > 0)), cs = [];
+    for (let i = 0; i < n; i++){
+      const v = V[i], p = V[(i + n - 1) % n], q = V[(i + 1) % n];
+      const d1 = [p.a - v.a, p.r - v.r], d2 = [q.a - v.a, q.r - v.r], l1 = Math.hypot(...d1), l2 = Math.hypot(...d2);
+      const base = { pin: [v.a, v.r], pout: [v.a, v.r], arc: null };
+      if (!mod[i] || l1 < 1e-9 || l2 < 1e-9){ cs.push(base); continue; }
+      const u1 = [d1[0] / l1, d1[1] / l1], u2 = [d2[0] / l2, d2[1] / l2], th = Math.acos(Math.max(-1, Math.min(1, u1[0] * u2[0] + u1[1] * u2[1])));
+      if (th < 1e-3 || th > Math.PI - 1e-3){ cs.push(base); continue; }
+      const lim1 = l1 * (mod[(i + n - 1) % n] ? 0.5 : 0.999), lim2 = l2 * (mod[(i + 1) % n] ? 0.5 : 0.999);
+      if (v.ch > 0){ const t = Math.min(v.ch, lim1, lim2); cs.push({ pin: [v.a + u1[0] * t, v.r + u1[1] * t], pout: [v.a + u2[0] * t, v.r + u2[1] * t], arc: null }); continue; }
+      let t = v.rd / Math.tan(th / 2); t = Math.min(t, lim1, lim2); const R = t * Math.tan(th / 2);
+      const bl = Math.hypot(u1[0] + u2[0], u1[1] + u2[1]), bis = [(u1[0] + u2[0]) / bl, (u1[1] + u2[1]) / bl], dc = R / Math.sin(th / 2);
+      const c = [v.a + bis[0] * dc, v.r + bis[1] * dc], T1 = [v.a + u1[0] * t, v.r + u1[1] * t], T2 = [v.a + u2[0] * t, v.r + u2[1] * t];
+      const a0 = Math.atan2(T1[1] - c[1], T1[0] - c[0]); let da = Math.atan2(T2[1] - c[1], T2[0] - c[0]) - a0;
+      while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
+      // facetas: ≤ 15° e ≤ 2 mm cada (o desenho do 3D reconhece o raio por facetas curtas com a mesma curvatura)
+      const k = Math.max(3, Math.ceil(Math.abs(da) / 0.26), Math.ceil(R * Math.abs(da) / 2)), pts = [];
+      for (let j = 1; j < k; j++){ const an = a0 + da * j / k; pts.push([c[0] + R * Math.cos(an), c[1] + R * Math.sin(an)]); }
+      cs.push({ pin: T1, pout: T2, arc: { c, R, a0, da, pts } });
+    }
+    const arcs = [];
+    for (const c of cs){
+      out.push(c.pin);
+      if (c.arc){ c.arc.pts.forEach(p => out.push(p)); arcs.push(c.arc); }
+      if (Math.hypot(c.pout[0] - c.pin[0], c.pout[1] - c.pin[1]) > 1e-9) out.push(c.pout);
+    }
+    return { poly: out.map(([a, r]) => [rd4(a), Math.abs(r) < 5e-5 ? 0 : rd4(r)]), arcs };
+  }
+  // contorno que se cruza / sobre o eixo / medidas
+  function validar(){
+    const V = M.pts;
+    if (V.length < 3) return { erro: "O perfil precisa de pelo menos 3 pontos." };
+    const { poly, arcs } = expandir(V);
+    if (poly.some(q => q[1] < -1e-6)) return { erro: "Tem ponto abaixo do eixo (Ø negativo). O perfil é só a metade de cima da peça (raio ≥ 0).", poly };
+    if (Math.abs(area(poly)) < 1e-6) return { erro: "O perfil não tem área (pontos em linha).", poly };
+    const n = poly.length, cruza = (p, q, r, s) => { const d = (q[0] - p[0]) * (s[1] - r[1]) - (q[1] - p[1]) * (s[0] - r[0]); if (Math.abs(d) < 1e-12) return false;
+      const t = ((r[0] - p[0]) * (s[1] - r[1]) - (r[1] - p[1]) * (s[0] - r[0])) / d, u = ((r[0] - p[0]) * (q[1] - p[1]) - (r[1] - p[1]) * (q[0] - p[0])) / d;
+      return t > 1e-7 && t < 1 - 1e-7 && u > 1e-7 && u < 1 - 1e-7; };
+    for (let i = 0; i < n; i++) for (let j = i + 2; j < n; j++){ if (i === 0 && j === n - 1) continue;
+      if (cruza(poly[i], poly[(i + 1) % n], poly[j], poly[(j + 1) % n])) return { erro: "O contorno se cruza — confira a ordem dos pontos (siga a volta da peça) e os chanfros / raios.", poly }; }
+    let P = poly.slice(); if (area(P) < 0) P.reverse();
+    const a0 = Math.min(...P.map(q => q[0])); P = P.map(([a, r]) => [rd4(a - a0), r]);
+    // tira pontos no meio de retas (o desenho cota só os cantos de verdade)
+    P = P.filter((q, i) => { const p = P[(i + P.length - 1) % P.length], s = P[(i + 1) % P.length];
+      return Math.abs((q[0] - p[0]) * (s[1] - p[1]) - (q[1] - p[1]) * (s[0] - p[0])) > 1e-9; });
+    const L = rd4(Math.max(...P.map(q => q[0])));
+    return { poly: P, L, arcs, a0, rmin: Math.min(...P.map(q => q[1])), rmax: Math.max(...P.map(q => q[1])) };
+  }
+  // contorno de pontos (STL / DXF / perfil da tela) → vértices; raios em facetas viram 1 vértice com raio
+  function juntarRaios(poly){
+    const n = poly.length; if (n < 6) return poly.map(([a, r]) => ({ a, r, ch: 0, rd: 0 }));
+    const E = poly.map((p, i) => { const q = poly[(i + 1) % n], da = q[0] - p[0], dr = q[1] - p[1]; return { da, dr, len: Math.hypot(da, dr), hor: Math.abs(dr) < 1e-6, ver: Math.abs(da) < 1e-6 }; });
+    const curta = e => !e.hor && !e.ver && e.len < 3 && e.len > 1e-9;
+    const turn = (a, b) => Math.asin(Math.max(-1, Math.min(1, (a.da * b.dr - a.dr * b.da) / (a.len * b.len))));
+    let s0 = -1; for (let i = 0; i < n; i++) if (!curta(E[i])){ s0 = i; break; }
+    if (s0 < 0) return poly.map(([a, r]) => ({ a, r, ch: 0, rd: 0 }));
+    const res = []; const lin = (p, d, q, e) => { const den = d[0] * e[1] - d[1] * e[0]; if (Math.abs(den) < 1e-12) return null; const t = ((q[0] - p[0]) * e[1] - (q[1] - p[1]) * e[0]) / den; return [p[0] + d[0] * t, p[1] + d[1] * t]; };
+    let t = 0;
+    while (t < n){ const i = (s0 + t) % n;
+      // corrida de facetas curtas com a mesma curvatura a partir da aresta i
+      let k = 0;
+      if (curta(E[i])){ k = 1; let t0 = null;
+        while (t + k < n && curta(E[(i + k) % n])){ const a = turn(E[(i + k - 1) % n], E[(i + k) % n]);
+          if (Math.abs(a) < 1e-3 || Math.abs(a) > 0.6 || (t0 !== null && Math.sign(a) !== Math.sign(t0))) break;
+          if (E[(i + k) % n].len > 1.8 * E[(i + k - 1) % n].len || E[(i + k) % n].len < E[(i + k - 1) % n].len / 1.8) break;
+          t0 = a; k++; } }
+      if (k >= 3){
+        const A = poly[i], B = poly[(i + k) % n], Mm = poly[(i + (k >> 1)) % n], ep = E[(i + n - 1) % n], en = E[(i + k) % n];
+        const C = lin(A, [ep.da, ep.dr], B, [en.da, en.dr]);
+        const d = 2 * (A[0] * (Mm[1] - B[1]) + Mm[0] * (B[1] - A[1]) + B[0] * (A[1] - Mm[1]));
+        if (C && Math.abs(d) > 1e-12 && !curta(ep) && !curta(en)){
+          const ux = ((A[0] ** 2 + A[1] ** 2) * (Mm[1] - B[1]) + (Mm[0] ** 2 + Mm[1] ** 2) * (B[1] - A[1]) + (B[0] ** 2 + B[1] ** 2) * (A[1] - Mm[1])) / d;
+          const uy = ((A[0] ** 2 + A[1] ** 2) * (B[0] - Mm[0]) + (Mm[0] ** 2 + Mm[1] ** 2) * (A[0] - B[0]) + (B[0] ** 2 + B[1] ** 2) * (Mm[0] - A[0])) / d;
+          const R = Math.hypot(A[0] - ux, A[1] - uy), tA = Math.hypot(C[0] - A[0], C[1] - A[1]), tB = Math.hypot(C[0] - B[0], C[1] - B[1]);
+          if (Math.abs(tA - tB) < 0.1 * Math.max(tA, tB) + 0.01 && R < 500){
+            res.push({ a: rd4(C[0]), r: rd4(C[1]), ch: 0, rd: Math.abs(R * 100 - Math.round(R * 100)) < 0.3 ? Math.round(R * 100) / 100 : Math.round(R * 1000) / 1000 });   // facetas do STL: 1,999 → 2
+            if (t + k >= n && res.length > 1) res.shift();   // o fim do arco é o 1º ponto da lista (volta fechada): sai
+            t += k + 1;   // o ponto B (fim do arco) também sai
+            continue; } }
+      }
+      res.push({ a: poly[i][0], r: poly[i][1], ch: 0, rd: 0 }); t++; }
+    let V = res.filter((v, i) => { const w = res[(i + res.length - 1) % res.length]; return res.length < 4 || Math.hypot(v.a - w.a, v.r - w.r) > 1e-6; });
+    // chanfro 45° entre uma reta em Z e uma em Ø (canto reto) → 1 vértice com chanfro
+    const ax = (u, w) => Math.abs(u.a - w.a) < 1e-6 ? "v" : Math.abs(u.r - w.r) < 1e-6 ? "h" : "";
+    for (let j = 0; V.length > 4 && j < V.length; j++){ const m = V.length, p0 = V[(j + m - 1) % m], p1 = V[j], p2 = V[(j + 1) % m], p3 = V[(j + 2) % m];
+      const da = p2.a - p1.a, dr = p2.r - p1.r, e1 = ax(p0, p1), e2 = ax(p2, p3);
+      if (p1.rd || p1.ch || p2.rd || p2.ch || !e1 || !e2 || e1 === e2 || Math.abs(Math.abs(da) - Math.abs(dr)) > 1e-3 || Math.abs(da) < 1e-6 || Math.abs(da) > 5) continue;
+      const C = e1 === "h" ? { a: p2.a, r: p1.r } : { a: p1.a, r: p2.r };
+      V.splice(j, 2, { a: rd4(C.a), r: rd4(C.r), ch: Math.round(Math.abs(da) * 1000) / 1000, rd: 0 }); if (j === m - 1) V.shift(); }
+    return V;
+  }
+  const deP = poly => { let P = poly.map(q => [q[0], q[1]]); if (area(P) < 0) P.reverse(); const a0 = Math.min(...P.map(q => q[0])); return P.map(([a, r]) => [rd4(a - a0), rd4(r)]); };
+
+  // ---------- estado / desfazer ----------
+  const snap = () => { M.undo.push(JSON.stringify({ pts: M.pts, nome: M.nome })); if (M.undo.length > 200) M.undo.shift(); M.redo = []; };
+  const guardar = () => { try { localStorage.setItem(KA, JSON.stringify({ pts: M.pts, nome: M.nome })); } catch(e){} };
+  const restaurar = (pilha, outra) => { if (!pilha.length) return; outra.push(JSON.stringify({ pts: M.pts, nome: M.nome })); const o = JSON.parse(pilha.pop()); M.pts = o.pts; M.nome = o.nome; M.sel = Math.min(M.sel, M.pts.length - 1); tudo(true); };
+  const retang = (di, de, L) => [{ a: 0, r: di / 2, ch: 0, rd: 0 }, { a: L, r: di / 2, ch: 0, rd: 0 }, { a: L, r: de / 2, ch: 0, rd: 0 }, { a: 0, r: de / 2, ch: 0, rd: 0 }];
+  function carregar(pts, nome, zoom = true){ snap(); M.pts = pts.map(v => ({ a: rd4(+v.a), r: rd4(+v.r), ch: +v.ch || 0, rd: +v.rd || 0 })); if (nome !== undefined) M.nome = nome; M.sel = -1; if (zoom) M.vw = null; tudo(true); }
+
+  // ---------- janela ----------
+  function janela(){
+    let m = $("mesaModal"); if (m) return m;
+    const st = document.createElement("style");
+    st.textContent = `#mesaModal{position:fixed;inset:0;z-index:9000;background:var(--bg);display:none;flex-direction:column;font:13px "Segoe UI",Arial,sans-serif;color:var(--text)}
+#mesaModal .mbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--card)}
+#mesaModal .mbar .sep{width:1px;height:24px;background:var(--line);margin:0 2px}
+#mesaModal input,#mesaModal select{font:13px "Segoe UI",Arial;padding:5px 7px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--text)}
+#mesaModal .mbody{flex:1;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);gap:8px;padding:8px;min-height:0}
+#mesaModal .mpane{background:var(--card);border:1px solid var(--line);border-radius:10px;position:relative;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+#mesaModal .mtit{font-weight:700;padding:6px 10px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#mesaModal .mtit small{font-weight:400;color:var(--muted)}
+#mesa2D{flex:1;display:block;width:100%;min-height:0;touch-action:none;cursor:crosshair;user-select:none}
+#mesa3D{flex:1;display:block;width:100%;min-height:0;cursor:grab;touch-action:none}
+#mesaTab{overflow:auto;max-height:42vh}
+#mesaTab table{border-collapse:collapse;width:100%}
+#mesaTab th{position:sticky;top:0;background:var(--card);font-weight:600;color:var(--muted);text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}
+#mesaTab td{padding:2px 4px;border-bottom:1px solid var(--line)}
+#mesaTab td input{width:72px;padding:3px 5px}
+#mesaTab tr.on td{background:var(--accent-bg)}
+#mesaTab button{border:0;background:none;cursor:pointer;color:var(--muted);font-size:14px}
+#mesaInfo{padding:6px 10px;border-top:1px solid var(--line);color:var(--muted);min-height:18px}
+#mesaInfo b{color:var(--text)} #mesaInfo .err{color:#b2221f;font-weight:600}
+#mesaPos{position:absolute;right:8px;bottom:6px;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 6px;color:var(--muted);pointer-events:none}
+#mesaNovo{position:absolute;z-index:2;top:46px;left:10px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;box-shadow:0 8px 24px rgba(0,0,0,.18);display:none;gap:8px;flex-direction:column}
+#mesaNovo label{display:flex;justify-content:space-between;gap:10px;align-items:center}
+#mesaNovo input{width:90px}
+@media (max-width:900px){#mesaModal .mbody{grid-template-columns:1fr;grid-template-rows:55vh auto}}`;
+    document.head.appendChild(st);
+    m = document.createElement("div"); m.id = "mesaModal";
+    m.innerHTML = `<div class="mbar">
+      <b style="font-size:15px">&#x270F;&#xFE0F; Mesa de desenho</b>
+      <input id="mesaNome" placeholder="Nome / descrição da peça" style="width:230px" title="Vai no desenho como descrição (ex.: RASPADOR ESPECIAL)">
+      <span class="sep"></span>
+      <button class="btn" id="mesaBNovo" title="Começar uma peça nova: Ø interno, Ø externo e comprimento (um anel retangular para ir ajustando)">&#x2795; Nova</button>
+      <button class="btn" id="mesaBTela" title="Trazer o perfil que está na tela (perfil gerado ou desenho do 3D) para alterar aqui">&#x21A9;&#xFE0F; Perfil da tela</button>
+      <button class="btn" id="mesaBArq" title="Abrir STL ou DXF do perfil (Inventor) para alterar aqui">&#x1F4C2; Abrir STL / DXF</button>
+      <select id="mesaSalvos" title="Peças salvas nesta Mesa (neste computador)"><option value="">Peças salvas…</option></select>
+      <button class="btn" id="mesaBSalvar" title="Guardar esta peça na lista de peças salvas (neste computador)">&#x1F4BE; Guardar</button>
+      <span class="sep"></span>
+      <button class="btn" id="mesaBDesf" title="Desfazer (Ctrl+Z)">&#x21B6;</button><button class="btn" id="mesaBRef" title="Refazer (Ctrl+Y)">&#x21B7;</button>
+      <button class="btn" id="mesaBVirar" title="Virar a peça (esquerda ↔ direita)">&#x21C4; Virar</button>
+      <label title="Passo do arraste dos pontos com o mouse (segure Alt para soltar)">Passo <select id="mesaGrade"><option>0.01</option><option>0.05</option><option selected>0.1</option><option>0.5</option><option>1</option></select></label>
+      <span class="sep"></span>
+      <button class="btn" id="mesaBStl" title="Baixar o 3D em STL (mm, eixo da peça em Z) — abre no Inventor">&#x2B07;&#xFE0F; STL</button>
+      <button class="btn" id="mesaBDxf" title="Baixar o perfil em DXF (mm; raios como ARC)">&#x2B07;&#xFE0F; DXF</button>
+      <span style="flex:1"></span>
+      <button class="btn primary" id="mesaBIr" title="Faz a folha de desenho com as cotas (PDF) e abre a tela de Salvar programa + desenho, como no Desenho do 3D">&#x1F4D0; Fazer desenho + programa</button>
+      <button class="btn" id="mesaBFechar" title="Fechar (a peça fica guardada para a próxima vez)">&#x2715;</button>
+      <input type="file" id="mesaArq" accept=".stl,.dxf" style="display:none">
+      <div id="mesaNovo"><b>Peça nova (anel retangular)</b>
+        <label>Ø interno <input id="mesaNdi" inputmode="decimal" placeholder="0 = maciça"></label>
+        <label>Ø externo <input id="mesaNde" inputmode="decimal"></label>
+        <label>Comprimento <input id="mesaNL" inputmode="decimal"></label>
+        <div style="display:flex;gap:6px;justify-content:flex-end"><button class="btn" id="mesaNCanc">Cancelar</button><button class="btn primary" id="mesaNOk">Criar</button></div></div>
+    </div>
+    <div class="mbody">
+      <div class="mpane"><div class="mtit">Perfil 2D (meia secção) <small>arraste os pontos · duplo clique numa linha = ponto novo · Delete apaga o ponto · roda do mouse = zoom · arraste o fundo = mover · duplo clique no fundo = enquadrar</small></div>
+        <svg id="mesa2D"></svg><div id="mesaPos"></div><div id="mesaInfo"></div></div>
+      <div style="display:grid;grid-template-rows:minmax(220px,1fr) auto;gap:8px;min-height:0">
+        <div class="mpane"><div class="mtit">3D <small>arraste para girar</small><span style="flex:1"></span><label style="font-weight:400"><input type="checkbox" id="mesaCorte" checked> corte ¼</label></div><canvas id="mesa3D"></canvas></div>
+        <div class="mpane"><div class="mtit">Pontos <small>Z = da face da esquerda · chanfro 45° (tamanho do lado) · raio no canto</small></div><div id="mesaTab"></div></div>
+      </div>
+    </div>`;
+    document.body.appendChild(m);
+    ligar(); return m;
+  }
+
+  // ---------- desenho 2D ----------
+  function enquadrar(){
+    const svg = $("mesa2D"), W = svg.clientWidth || 800, H = svg.clientHeight || 500, P = M.pts;
+    if (!P.length){ M.vw = { cx: 10, cy: 10, s: 20 }; return; }
+    const a0 = Math.min(...P.map(v => v.a)), a1 = Math.max(...P.map(v => v.a)), r0 = Math.min(...P.map(v => v.r)), r1 = Math.max(...P.map(v => v.r));
+    const s = Math.min((W - 90) / Math.max(1e-3, a1 - a0), (H - 70) / Math.max(1e-3, r1 - r0));
+    M.vw = { cx: (a0 + a1) / 2, cy: (r0 + r1) / 2, s: Math.max(0.5, Math.min(s, 4000)) };
+  }
+  const X = a => { const svg = $("mesa2D"); return (svg.clientWidth || 800) / 2 + (a - M.vw.cx) * M.vw.s; };
+  const Y = r => { const svg = $("mesa2D"); return (svg.clientHeight || 500) / 2 - (r - M.vw.cy) * M.vw.s; };
+  const inv = (x, y) => { const svg = $("mesa2D"); return [M.vw.cx + (x - (svg.clientWidth || 800) / 2) / M.vw.s, M.vw.cy - (y - (svg.clientHeight || 500) / 2) / M.vw.s]; };
+  function desenhar2D(){
+    const svg = $("mesa2D"); if (!svg) return; if (!M.vw) enquadrar();
+    const W = svg.clientWidth || 800, H = svg.clientHeight || 500, s = M.vw.s, o = [];
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const [aL, rT] = inv(0, 0), [aR, rB] = inv(W, H);
+    let g = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100].find(x => x * s >= 14) || 100;
+    o.push(`<defs><pattern id="mesaHach" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#5b7fa6" stroke-width="1" opacity=".55"/></pattern></defs>`);
+    for (let a = Math.ceil(aL / g) * g; a <= aR; a += g){ const k = Math.round(a / g), x = X(a).toFixed(1); o.push(`<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="var(--line)" stroke-width="${k % 5 ? 0.5 : 1}" opacity="${k % 5 ? 0.6 : 1}"/>`); }
+    for (let r = Math.ceil(rB / g) * g; r <= rT; r += g){ const k = Math.round(r / g), y = Y(r).toFixed(1); o.push(`<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="var(--line)" stroke-width="${k % 5 ? 0.5 : 1}" opacity="${k % 5 ? 0.6 : 1}"/>`); }
+    if (Y(0) > -2 && Y(0) < H + 2) o.push(`<line x1="0" y1="${Y(0)}" x2="${W}" y2="${Y(0)}" stroke="#b2221f" stroke-width="1" stroke-dasharray="14 3 2 3"/><text x="6" y="${Y(0) - 4}" fill="#b2221f" font-size="11">eixo da peça</text>`);
+    o.push(`<text x="${W - 6}" y="14" text-anchor="end" fill="var(--muted)" font-size="11">grade ${f3(g)} mm</text>`);
+    const P = M.pts, ok = P.length >= 3 ? validar() : { erro: "" };
+    if (P.length >= 3){
+      const ex = expandir(P).poly;
+      o.push(`<polygon points="${P.map(v => X(v.a).toFixed(1) + "," + Y(v.r).toFixed(1)).join(" ")}" fill="none" stroke="var(--muted)" stroke-width="0.8" stroke-dasharray="3 3"/>`);
+      o.push(`<polygon points="${ex.map(q => X(q[0]).toFixed(1) + "," + Y(q[1]).toFixed(1)).join(" ")}" fill="url(#mesaHach)" stroke="${ok.erro ? "#b2221f" : "#1f3b5c"}" stroke-width="1.8" stroke-linejoin="round"/>`);
+      // cotas de cada lado do ponto escolhido (comprimento e ângulo)
+      if (M.sel >= 0 && P[M.sel]){ const v = P[M.sel];
+        [P[(M.sel + P.length - 1) % P.length], P[(M.sel + 1) % P.length]].forEach(w => { const l = Math.hypot(w.a - v.a, w.r - v.r); if (l < 1e-6) return;
+          const mx = (X(v.a) + X(w.a)) / 2, my = (Y(v.r) + Y(w.r)) / 2, ang = Math.abs(Math.atan2(w.r - v.r, w.a - v.a) * 180 / Math.PI);
+          const t = Math.abs(w.r - v.r) < 1e-6 || Math.abs(w.a - v.a) < 1e-6 ? f3(l) : `${f3(l)} · ${f3(Math.round((ang > 90 ? 180 - ang : ang) * 100) / 100)}°`;
+          o.push(`<text x="${mx}" y="${my - 6}" text-anchor="middle" font-size="12" font-weight="700" fill="#0f6f7a" stroke="var(--card)" stroke-width="3" paint-order="stroke">${t}</text>`); }); }
+      // linhas de toque (duplo clique = ponto novo)
+      P.forEach((v, i) => { const w = P[(i + 1) % P.length]; o.push(`<line data-e="${i}" x1="${X(v.a)}" y1="${Y(v.r)}" x2="${X(w.a)}" y2="${Y(w.r)}" stroke="transparent" stroke-width="12" style="cursor:copy"/>`); });
+    } else P.forEach((v, i) => { if (i) o.push(`<line x1="${X(P[i - 1].a)}" y1="${Y(P[i - 1].r)}" x2="${X(v.a)}" y2="${Y(v.r)}" stroke="#1f3b5c" stroke-width="1.5"/>`); });
+    P.forEach((v, i) => { const x = X(v.a), y = Y(v.r), on = i === M.sel;
+      const tag = v.ch > 0 ? `C${f3(v.ch)}` : v.rd > 0 ? `R${f3(v.rd)}` : "";
+      o.push(`<circle data-v="${i}" cx="${x}" cy="${y}" r="${on ? 7 : 5.5}" fill="${on ? "#0f6f7a" : "var(--card)"}" stroke="#0f6f7a" stroke-width="2" style="cursor:move"/>`);
+      o.push(`<text x="${x + 8}" y="${y - 7}" font-size="10" fill="var(--muted)" pointer-events="none">${i + 1}${tag ? " · " + tag : ""}</text>`); });
+    svg.innerHTML = o.join("");
+    // informação: medidas totais e erro
+    const inf = $("mesaInfo");
+    if (P.length < 3) inf.innerHTML = `Comece com <b>➕ Nova</b>, traga o <b>Perfil da tela</b> ou abra um STL / DXF.`;
+    else if (ok.erro) inf.innerHTML = `<span class="err">⚠ ${esc(ok.erro)}</span>`;
+    else inf.innerHTML = `<b>${ok.rmin < 1e-6 ? "Maciça" : "Ø " + f3(2 * ok.rmin)}</b> x <b>Ø ${f3(2 * ok.rmax)}</b> x <b>${f3(ok.L)}</b> &nbsp;·&nbsp; ${P.length} pontos${ok.arcs.length ? ` · ${ok.arcs.length} raio${ok.arcs.length > 1 ? "s" : ""}` : ""}`;
+  }
+
+  // ---------- tabela dos pontos ----------
+  function tabela(){
+    const t = $("mesaTab"); if (!t) return;
+    const inp = (i, k, v) => `<input data-i="${i}" data-k="${k}" inputmode="decimal" value="${v === "" ? "" : f3(v)}">`;
+    t.innerHTML = `<table><tr><th>#</th><th>Z</th><th>Ø</th><th>Chanfro</th><th>Raio</th><th></th></tr>${M.pts.map((v, i) =>
+      `<tr data-row="${i}" class="${i === M.sel ? "on" : ""}"><td>${i + 1}</td><td>${inp(i, "a", v.a)}</td><td>${inp(i, "d", 2 * v.r)}</td><td>${inp(i, "ch", v.ch || "")}</td><td>${inp(i, "rd", v.rd || "")}</td>
+      <td style="white-space:nowrap"><button data-add="${i}" title="Ponto novo depois deste (no meio do lado)">＋</button><button data-del="${i}" title="Apagar o ponto">✕</button></td></tr>`).join("")}</table>`;
+  }
+  function tudo(tab){ desenhar2D(); desenhar3D(); if (tab) tabela(); const n = $("mesaNome"); if (n && document.activeElement !== n) n.value = M.nome || ""; guardar(); }
+  function escolher(i){ M.sel = i; desenhar2D(); $("mesaTab").querySelectorAll("tr[data-row]").forEach(r => r.classList.toggle("on", +r.dataset.row === i));
+    const r = $("mesaTab").querySelector(`tr[data-row="${i}"]`); if (r) r.scrollIntoView({ block: "nearest" }); }
+  function inserir(i, pt){ const P = M.pts, v = P[i], w = P[(i + 1) % P.length]; snap();
+    P.splice(i + 1, 0, { a: rd4(pt ? pt[0] : (v.a + w.a) / 2), r: rd4(pt ? pt[1] : (v.r + w.r) / 2), ch: 0, rd: 0 }); M.sel = i + 1; tudo(true); }
+  function apagar(i){ if (M.pts.length <= 3) return alert("O perfil precisa de pelo menos 3 pontos."); snap(); M.pts.splice(i, 1); M.sel = Math.min(i, M.pts.length - 1); tudo(true); }
+
+  // ---------- 3D (revolução, sombreado simples, pintor) ----------
+  function desenhar3D(rapido){
+    const cv = $("mesa3D"); if (!cv) return;
+    const dpr = window.devicePixelRatio || 1, W = cv.clientWidth || 400, H = cv.clientHeight || 300;
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)){ cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    if (M.pts.length < 3) return;
+    const ok = validar(); if (ok.erro){ g.fillStyle = "#b2221f"; g.font = "13px Segoe UI"; g.fillText("Arrume o perfil para ver o 3D", 12, 22); return; }
+    const P = ok.poly, L = ok.L, R = ok.rmax, N = rapido ? 36 : 72, corte = M.corte, f0 = 0, f1 = corte ? 1.5 * Math.PI : 2 * Math.PI;
+    const cy = Math.cos(M.yaw), sy = Math.sin(M.yaw), cp = Math.cos(M.pitch), sp = Math.sin(M.pitch);
+    const rot = (x, y, z) => { const x1 = x * cy - z * sy, z1 = x * sy + z * cy; return [x1, y * cp - z1 * sp, y * sp + z1 * cp]; };
+    const s = 0.8 * Math.min(W, H) / Math.max(1e-3, Math.hypot(L, 2 * R)), ox = W / 2, oy = H / 2;
+    const pr = q => [ox + q[0] * s, oy - q[1] * s];
+    const luz = (() => { const l = [-0.4, 0.6, 0.7], n = Math.hypot(...l); return l.map(v => v / n); })();
+    const faces = [];
+    const pt = (a, r, f) => rot(a - L / 2, r * Math.cos(f), r * Math.sin(f));
+    const nSeg = corte ? Math.round(N * 0.75) : N;
+    for (let i = 0; i < P.length; i++){ const p = P[i], q = P[(i + 1) % P.length], da = q[0] - p[0], dr = q[1] - p[1];
+      if (Math.hypot(da, dr) < 1e-9) continue; const na = dr, nr = -da;   // normal para fora (contorno com área positiva)
+      for (let j = 0; j < nSeg; j++){ const fa = f0 + (f1 - f0) * j / nSeg, fb = f0 + (f1 - f0) * (j + 1) / nSeg, fm = (fa + fb) / 2;
+        const n = rot(na, nr * Math.cos(fm), nr * Math.sin(fm)), nl = Math.hypot(...n) || 1; if (n[2] / nl < -1e-3) continue;
+        const v = [pt(p[0], p[1], fa), pt(q[0], q[1], fa), pt(q[0], q[1], fb), pt(p[0], p[1], fb)];
+        faces.push({ v, z: (v[0][2] + v[1][2] + v[2][2] + v[3][2]) / 4, sh: (n[0] * luz[0] + n[1] * luz[1] + n[2] * luz[2]) / nl, cor: 0 }); } }
+    if (corte) [[f0, -1], [f1, 1]].forEach(([f, sg]) => { const n = rot(0, -Math.sin(f) * sg, Math.cos(f) * sg); if (n[2] < -1e-3) return;
+      const v = P.map(q => pt(q[0], q[1], f)); faces.push({ v, z: v.reduce((t, q) => t + q[2], 0) / v.length, sh: n[0] * luz[0] + n[1] * luz[1] + n[2] * luz[2], cor: 1 }); });
+    faces.sort((a, b) => a.z - b.z);
+    for (const fc of faces){ const k = 0.38 + 0.62 * Math.max(0, fc.sh);
+      g.beginPath(); fc.v.forEach((q, i) => { const [x, y] = pr(q); if (i) g.lineTo(x, y); else g.moveTo(x, y); }); g.closePath();
+      g.fillStyle = fc.cor ? `rgb(${Math.round(214 * k + 30)},${Math.round(120 * k + 25)},${Math.round(80 * k + 20)})` : `rgb(${Math.round(150 * k + 40)},${Math.round(170 * k + 45)},${Math.round(192 * k + 50)})`;
+      g.fill(); g.strokeStyle = g.fillStyle; g.lineWidth = 0.6; g.stroke(); }
+    // contorno da secção do corte
+    if (corte) [f0, f1].forEach(f => { g.beginPath(); P.forEach((q, i) => { const [x, y] = pr(pt(q[0], q[1], f)); if (i) g.lineTo(x, y); else g.moveTo(x, y); }); g.closePath(); g.strokeStyle = "rgba(60,30,20,.7)"; g.lineWidth = 1; g.stroke(); });
+  }
+
+  // ---------- STL / DXF ----------
+  function baixar(nome, dados, tipo){ const b = new Blob([dados], { type: tipo }), u = URL.createObjectURL(b), a = document.createElement("a"); a.href = u; a.download = nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }
+  const nomeArq = () => (M.nome || "PECA").trim().replace(/[\\/:*?"<>|]+/g, "-").slice(0, 80) || "PECA";
+  function stl(){
+    const ok = validar(); if (ok.erro) return alert(ok.erro);
+    const P = ok.poly, N = 128, tris = [];
+    for (let i = 0; i < P.length; i++){ const p = P[i], q = P[(i + 1) % P.length], na = q[1] - p[1], nr = -(q[0] - p[0]);
+      for (let j = 0; j < N; j++){ const fa = 2 * Math.PI * j / N, fb = 2 * Math.PI * (j + 1) / N;
+        const V = (a, r, f) => [r * Math.cos(f), r * Math.sin(f), a];
+        const A = V(p[0], p[1], fa), B = V(q[0], q[1], fa), C = V(q[0], q[1], fb), D = V(p[0], p[1], fb), fm = (fa + fb) / 2;
+        const nn = [nr * Math.cos(fm), nr * Math.sin(fm), na];
+        [[A, B, C], [A, C, D]].forEach(t => { const u = [t[1][0] - t[0][0], t[1][1] - t[0][1], t[1][2] - t[0][2]], w = [t[2][0] - t[0][0], t[2][1] - t[0][1], t[2][2] - t[0][2]];
+          let c = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]; const l = Math.hypot(...c); if (l < 1e-12) return;
+          c = c.map(x => x / l); if (c[0] * nn[0] + c[1] * nn[1] + c[2] * nn[2] < 0){ tris.push([c.map(x => -x), t[0], t[2], t[1]]); } else tris.push([c, t[0], t[1], t[2]]); }); } }
+    const buf = new ArrayBuffer(84 + 50 * tris.length), dv = new DataView(buf);
+    const cab = "Fast Seal Creator - Mesa de desenho - mm"; for (let i = 0; i < cab.length; i++) dv.setUint8(i, cab.charCodeAt(i));
+    dv.setUint32(80, tris.length, true); let o = 84;
+    for (const t of tris){ for (const v of t){ dv.setFloat32(o, v[0], true); dv.setFloat32(o + 4, v[1], true); dv.setFloat32(o + 8, v[2], true); o += 12; } o += 2; }
+    baixar(nomeArq() + ".stl", buf, "model/stl");
+  }
+  function dxf(){
+    const ok = validar(); if (ok.erro) return alert(ok.erro);
+    // segmentos do contorno: retas entre os pontos, raios como ARC (desloca para a face da esquerda em Z = 0)
+    const a0 = ok.a0, ex = expandir(M.pts), poly = ex.poly.map(([a, r]) => [a - a0, r]), arcPts = new Set(), ent = [];
+    ex.arcs.forEach(A => { const ini = [A.c[0] + A.R * Math.cos(A.a0) - a0, A.c[1] + A.R * Math.sin(A.a0)];
+      const i0 = poly.findIndex(q => Math.hypot(q[0] - ini[0], q[1] - ini[1]) < 2e-4); if (i0 < 0) return;
+      for (let j = 1; j <= A.pts.length + 1; j++) arcPts.add((i0 + j - 1) % poly.length + ":" + (i0 + j) % poly.length);   // facetas do arco: não viram LINE
+      const d1 = A.a0 * 180 / Math.PI, d2 = (A.a0 + A.da) * 180 / Math.PI;
+      ent.push(["ARC", 10, A.c[0] - a0, 20, A.c[1], 30, 0, 40, A.R, 50, A.da > 0 ? d1 : d2, 51, A.da > 0 ? d2 : d1]); });
+    for (let i = 0; i < poly.length; i++){ const j = (i + 1) % poly.length; if (arcPts.has(i + ":" + j)) continue; const p = poly[i], q = poly[j];
+      if (Math.hypot(q[0] - p[0], q[1] - p[1]) < 1e-9) continue; ent.push(["LINE", 10, p[0], 20, p[1], 30, 0, 11, q[0], 21, q[1], 31, 0]); }
+    const fx6 = v => (Math.round(v * 1e6) / 1e6).toString();
+    const out = ["0", "SECTION", "2", "HEADER", "9", "$INSUNITS", "70", "4", "0", "ENDSEC", "0", "SECTION", "2", "ENTITIES"];
+    for (const e of ent){ out.push("0", e[0], "8", "PERFIL"); for (let i = 1; i < e.length; i += 2) out.push(String(e[i]), fx6(e[i + 1])); }
+    out.push("0", "ENDSEC", "0", "EOF");
+    baixar(nomeArq() + ".dxf", out.join("\r\n") + "\r\n", "application/dxf");
+  }
+
+  // ---------- trazer perfis ----------
+  function daTela(){
+    const p = state.genParams;
+    if (!p) return alert("Não tem perfil na tela. Gere um perfil (➕ Novo programa) ou abra um desenho do 3D primeiro.");
+    if (p.mesaPts) return carregar(p.mesaPts, p.desc || M.nome);
+    // contorno do perfil (como no desenho: PSE 138 / PSE 22 / PSH 110 com as medidas da peça escolhida); sem contorno pronto
+    // (ex.: arruelas do ciclo) = a peça que sobra do programa aberto (como o 📐 Desenho do programa: frente Z0 à direita)
+    let poly = null;
+    try { let q = p; if (is138(q.tipoGen)) q = pse138DrawP(q); if (q.tipoGen === "pse22") q = pse22DrawP(q); if (q.tipoGen === "psh110") q = psh110DrawP(q); if (q.tipoGen === "psh110t") q = psh110tDrawP(q);
+      const pr = profileOf(q); if (pr && pr.length >= 3 && pr.every(v => isFinite(v[0]) && isFinite(v[1]))) poly = deP(pr.map(([z, r]) => [-z, r])); } catch(e){ poly = null; }
+    if (!poly && state.moves && state.moves.length){ try { const ps = progSection(state.moves, state.tube); poly = deP(ps.poly.map(([a, r]) => [ps.L - a, r])); } catch(e){ poly = null; } }
+    if (!poly) return alert("Não consegui o contorno deste perfil. Gere o programa primeiro (ou use o 📐 Desenho do programa e depois ✏️ Alterar na Mesa).");
+    const nome = p.from3D ? String(p.desc || p.from3D) : String(p.desc || ($("genType") && $("genType").selectedOptions[0] ? $("genType").selectedOptions[0].textContent : "") || "PEÇA");
+    carregar(juntarRaios(poly), nome.toUpperCase());
+  }
+  async function deArquivo(file){
+    try {
+      const name = file.name || "";
+      if (!/\.(stl|dxf)$/i.test(name)) throw new Error(`"${name}" não é STL nem DXF.`);
+      const { poly } = /\.dxf$/i.test(name) ? dxfProfile(await file.text()) : rev3DSection(stlParse(await file.arrayBuffer()));
+      carregar(juntarRaios(deP(poly)), name.replace(/\.(stl|dxf)$/i, "").replace(/\s*\(.*$/, "").toUpperCase());
+    } catch(e){ alert("Não consegui ler o arquivo: " + (e && e.message || e)); }
+  }
+
+  // ---------- peças salvas ----------
+  const projetos = () => { try { return JSON.parse(localStorage.getItem(KP) || "{}"); } catch(e){ return {}; } };
+  function listaSalvos(){ const s = $("mesaSalvos"), P = projetos(), ks = Object.keys(P).sort((a, b) => (P[b].data || "").localeCompare(P[a].data || ""));
+    s.innerHTML = `<option value="">Peças salvas (${ks.length})…</option>` + ks.map(k => `<option value="${esc(k)}">${esc(k)}</option>`).join("") + (ks.length ? `<option value="__del">🗑 Apagar uma peça salva…</option>` : ""); }
+  function salvar(){ const nome = (M.nome || "").trim() || prompt("Nome da peça para guardar:", "");
+    if (!nome) return; if (M.pts.length < 3) return alert("Desenhe a peça primeiro.");
+    const P = projetos(); if (P[nome] && !confirm(`Já tem uma peça "${nome}" guardada. Trocar pela de agora?`)) return;
+    P[nome] = { pts: M.pts, data: new Date().toISOString() }; try { localStorage.setItem(KP, JSON.stringify(P)); } catch(e){ return alert("Não deu para guardar: " + e.message); }
+    M.nome = nome; $("mesaNome").value = nome; listaSalvos(); guardar(); }
+
+  // ---------- eventos ----------
+  function ligar(){
+    const svg = $("mesa2D"), cv = $("mesa3D");
+    $("mesaNome").oninput = e => { M.nome = e.target.value; guardar(); };
+    $("mesaBNovo").onclick = () => { const b = $("mesaNovo"); b.style.display = b.style.display === "flex" ? "none" : "flex"; $("mesaNde").focus(); };
+    $("mesaNCanc").onclick = () => $("mesaNovo").style.display = "none";
+    $("mesaNOk").onclick = () => { const di = num($("mesaNdi").value) || 0, de = num($("mesaNde").value), L = num($("mesaNL").value);
+      if (!(de > 0) || !(L > 0) || di < 0 || di >= de) return alert("Preencha Ø externo e comprimento (Ø interno menor que o externo; 0 = maciça).");
+      $("mesaNovo").style.display = "none"; carregar(retang(di, de, L), M.nome || ""); };
+    $("mesaNovo").addEventListener("keydown", e => { if (e.key === "Enter") $("mesaNOk").click(); });
+    $("mesaBTela").onclick = daTela;
+    $("mesaBArq").onclick = () => $("mesaArq").click();
+    $("mesaArq").onchange = e => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f) deArquivo(f); };
+    $("mesaSalvos").onchange = e => { const k = e.target.value; e.target.value = ""; if (!k) return; const P = projetos();
+      if (k === "__del"){ const ks = Object.keys(P), q = prompt("Nome da peça para apagar:\n" + ks.join("\n")); if (q && P[q] && confirm(`Apagar "${q}" das peças salvas?`)){ delete P[q]; localStorage.setItem(KP, JSON.stringify(P)); listaSalvos(); } return; }
+      if (P[k]) carregar(P[k].pts, k); };
+    $("mesaBSalvar").onclick = salvar;
+    $("mesaBDesf").onclick = () => restaurar(M.undo, M.redo);
+    $("mesaBRef").onclick = () => restaurar(M.redo, M.undo);
+    $("mesaBVirar").onclick = () => { if (M.pts.length < 3) return; const L = Math.max(...M.pts.map(v => v.a)), a0 = Math.min(...M.pts.map(v => v.a)); carregar(M.pts.map(v => Object.assign({}, v, { a: rd4(L + a0 - v.a) })).reverse(), undefined, false); };
+    $("mesaGrade").onchange = e => { M.grade = num(e.target.value) || 0.1; };
+    $("mesaCorte").onchange = e => { M.corte = e.target.checked; desenhar3D(); };
+    $("mesaBStl").onclick = stl; $("mesaBDxf").onclick = dxf;
+    $("mesaBIr").onclick = enviar;
+    $("mesaBFechar").onclick = fechar;
+    // tabela
+    const tab = $("mesaTab");
+    tab.addEventListener("change", e => { const t = e.target; if (!t.dataset || t.dataset.i === undefined) return; const i = +t.dataset.i, k = t.dataset.k, v = num(t.value), p = M.pts[i]; if (!p) return;
+      if (k === "a"){ if (v === null) return tabela(); snap(); p.a = rd4(v); }
+      else if (k === "d"){ if (v === null || v < 0) return tabela(); snap(); p.r = rd4(v / 2); }
+      else { snap(); p[k] = v && v > 0 ? v : 0; if (p[k] > 0) p[k === "ch" ? "rd" : "ch"] = 0; }   // chanfro OU raio no canto
+      M.sel = i; tudo(true); });
+    tab.addEventListener("focusin", e => { const t = e.target; if (t.dataset && t.dataset.i !== undefined && +t.dataset.i !== M.sel){ M.sel = +t.dataset.i; desenhar2D(); tab.querySelectorAll("tr[data-row]").forEach(r => r.classList.toggle("on", +r.dataset.row === M.sel)); } });
+    tab.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.tagName === "INPUT"){ e.target.dispatchEvent(new Event("change", { bubbles: true })); } });
+    tab.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.del !== undefined) apagar(+b.dataset.del); else if (b.dataset.add !== undefined) inserir(+b.dataset.add); });
+    // 2D: arrastar ponto / mover / zoom
+    let drag = null;
+    const pos = e => { const r = svg.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    svg.addEventListener("pointerdown", e => { const t = e.target, [x, y] = pos(e);
+      if (t.dataset && t.dataset.v !== undefined){ const i = +t.dataset.v; escolher(i); drag = { tipo: "v", i, ini: [x, y], mexeu: false }; }
+      else drag = { tipo: "pan", ini: [x, y], cx: M.vw.cx, cy: M.vw.cy };
+      svg.setPointerCapture(e.pointerId); });
+    svg.addEventListener("pointermove", e => { const [x, y] = pos(e), [a, r] = inv(x, y);
+      $("mesaPos").textContent = `Z ${f3(Math.round(a * 1000) / 1000)} · Ø ${f3(Math.round(2 * r * 1000) / 1000)}`;
+      if (!drag) return;
+      if (drag.tipo === "pan"){ M.vw.cx = drag.cx - (x - drag.ini[0]) / M.vw.s; M.vw.cy = drag.cy + (y - drag.ini[1]) / M.vw.s; desenhar2D(); return; }
+      if (!drag.mexeu){ if (Math.hypot(x - drag.ini[0], y - drag.ini[1]) < 3) return; snap(); drag.mexeu = true; }
+      const g = e.altKey ? 0.001 : M.grade, p = M.pts[drag.i];
+      let na = Math.round(a / g) * g, nr = Math.max(0, Math.round(r / g) * g);
+      // encaixa no Z / Ø de outro ponto (alinha retas) quando passa perto
+      const tol = 6 / M.vw.s; M.pts.forEach((w, j) => { if (j === drag.i) return; if (Math.abs(w.a - a) < tol) na = w.a; if (Math.abs(w.r - r) < tol) nr = w.r; });
+      p.a = rd4(na); p.r = rd4(nr); desenhar2D(); desenhar3D(true); });
+    svg.addEventListener("pointerup", () => { if (drag && drag.tipo === "v" && drag.mexeu) tudo(true); drag = null; });
+    svg.addEventListener("dblclick", e => { const t = e.target, [x, y] = pos(e);
+      if (t.dataset && t.dataset.e !== undefined){ const [a, r] = inv(x, y), g = M.grade; inserir(+t.dataset.e, [Math.round(a / g) * g, Math.max(0, Math.round(r / g) * g)]); }
+      else if (!(t.dataset && t.dataset.v !== undefined)){ M.vw = null; desenhar2D(); } });
+    svg.addEventListener("wheel", e => { e.preventDefault(); const [x, y] = pos(e), [a, r] = inv(x, y), k = Math.exp(-e.deltaY * 0.0015);
+      M.vw.s = Math.max(0.2, Math.min(M.vw.s * k, 20000)); const [a2, r2] = inv(x, y); M.vw.cx += a - a2; M.vw.cy += r - r2; desenhar2D(); }, { passive: false });
+    // 3D: girar
+    let rodar = null;
+    cv.addEventListener("pointerdown", e => { rodar = { x: e.clientX, y: e.clientY, yaw: M.yaw, pitch: M.pitch }; cv.setPointerCapture(e.pointerId); cv.style.cursor = "grabbing"; });
+    cv.addEventListener("pointermove", e => { if (!rodar) return; M.yaw = rodar.yaw + (e.clientX - rodar.x) * 0.01; M.pitch = Math.max(-1.5, Math.min(1.5, rodar.pitch + (e.clientY - rodar.y) * 0.01)); desenhar3D(true); });
+    cv.addEventListener("pointerup", () => { rodar = null; cv.style.cursor = ""; desenhar3D(); });
+    // teclado (só com a Mesa aberta e fora dos campos)
+    document.addEventListener("keydown", e => { const m = $("mesaModal"); if (!m || m.style.display !== "flex") return;
+      const campo = /^(INPUT|SELECT|TEXTAREA)$/.test((e.target || {}).tagName || "");
+      if ((e.ctrlKey || e.metaKey) && !campo && (e.key === "z" || e.key === "Z")){ e.preventDefault(); restaurar(M.undo, M.redo); }
+      else if ((e.ctrlKey || e.metaKey) && !campo && (e.key === "y" || e.key === "Y")){ e.preventDefault(); restaurar(M.redo, M.undo); }
+      else if (!campo && (e.key === "Delete" || e.key === "Backspace") && M.sel >= 0){ e.preventDefault(); apagar(M.sel); }
+      else if (!campo && M.sel >= 0 && /^Arrow/.test(e.key)){ e.preventDefault(); snap(); const p = M.pts[M.sel], g = e.shiftKey ? 1 : M.grade;
+        if (e.key === "ArrowLeft") p.a = rd4(p.a - g); if (e.key === "ArrowRight") p.a = rd4(p.a + g); if (e.key === "ArrowUp") p.r = rd4(p.r + g); if (e.key === "ArrowDown") p.r = rd4(Math.max(0, p.r - g)); tudo(true); }
+    }, true);
+    window.addEventListener("resize", () => { const m = $("mesaModal"); if (m && m.style.display === "flex"){ desenhar2D(); desenhar3D(); } });
+  }
+
+  // ---------- desenho + programa (mesmo caminho do Desenho do 3D) ----------
+  function enviar(){
+    const ok = validar(); if (ok.erro) return alert(ok.erro);
+    if (!(ok.L > 0)) return alert("A peça não tem comprimento.");
+    const nome = (M.nome || "").trim().toUpperCase() || "PEÇA";
+    fechar(); try { homeHide(); } catch(e){}
+    try {
+      errHide();
+      state.genParams = rev3DParams(nome, ok.poly, ok.L, "na Mesa de desenho");
+      // o desenho do 3D não cota chanfros e raios (padrão aprovado 5.184.0): vão nas observações embaixo da secção (dá para mudar lá)
+      if (!String(state.genParams.notas3D || "").trim()){ const L = [], vs = k => [...new Set(M.pts.filter(v => v[k] > 0).map(v => v[k]))].sort((x, y) => y - x);
+        vs("ch").forEach(c => { const n = M.pts.filter(v => v.ch === c).length; L.push(`CHANFRO ${f3(c)} x 45°${n > 1 ? ` (${n}x)` : ""}`); });
+        vs("rd").forEach(r => { const n = M.pts.filter(v => v.rd === r).length; L.push(`R${f3(r)}${n > 1 ? ` (${n}x)` : ""}`); });
+        if (L.length) state.genParams.notas3D = L.join("\n"); }
+      Object.defineProperty(state.genParams, "mesaPts", { value: JSON.parse(JSON.stringify(M.pts)), enumerable: false, configurable: true });
+      state.gerar3D = null; peca3DEntrar(); openPreview();
+      $("genMsg").textContent = `Desenho da Mesa: ${state.genParams.customNotes}. Confira as cotas; "Imprimir / PDF" salva o PDF.`; $("genMsg").style.color = "";
+    } catch(e){ errShow("Erro ao fazer o desenho da Mesa", e); }
+  }
+  function abrir(o){
+    const m = janela(); m.style.display = "flex"; try { errHide(); } catch(e){}
+    if (o && o.pts) carregar(o.pts, o.nome);
+    else if (!M.pts.length){ try { const s = JSON.parse(localStorage.getItem(KA) || "null"); if (s && s.pts && s.pts.length >= 3){ M.pts = s.pts; M.nome = s.nome || ""; } } catch(e){} }
+    listaSalvos(); $("mesaCorte").checked = M.corte;
+    requestAnimationFrame(() => { if (!M.vw) enquadrar(); tudo(true); });
+  }
+  function fechar(){ const m = $("mesaModal"); if (m) m.style.display = "none"; guardar(); }
+  // abre a Mesa com a peça do desenho do 3D / Mesa que está na tela
+  function editarTela(){ abrir(); daTela(); }
+  window.mesaAbrir = abrir; window.mesaEditarTela = editarTela;
+  window.mesaGeo = { expandir, validar, juntarRaios, deP, M };   // testes
+  // botão ao lado do 🧊 Desenho do 3D
+  const b3 = $("btn3D");
+  if (b3 && !$("btnMesa")){ const b = document.createElement("button"); b.className = "btn"; b.id = "btnMesa"; b.title = "Desenhar uma peça (perfil 2D + 3D) e fazer o desenho em PDF e o programa"; b.innerHTML = "&#x270F;&#xFE0F; Mesa de desenho"; b.onclick = () => abrir(); b3.after(b); }
 })();
 </script>
 </body>

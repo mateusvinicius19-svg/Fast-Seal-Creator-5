@@ -5,6 +5,17 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.310.0 — Mesa de desenho: Linha como no Sketch do Inventor (16/12/2026)
+- Usuário: "acessar o Inventor e ver como funciona o sketch para deixar o mais próximo" (olhei o Inventor 2026 dele e ele
+  escolheu os 5 primeiros itens):
+  1. comprimento / ângulo digitado na caixinha vira cota no desenho (linha de cota com setas; ângulo com arco), como no Inventor;
+  2. da 2ª linha em diante o ângulo é entre a linha anterior e a nova (180 = reta, 90 = esquadro; lado = o do mouse), com o
+     arco tracejado mostrando o ângulo; a 1ª linha continua com o ângulo do eixo Z;
+  3. arrastar a partir do último ponto com a Linha = arco tangente à linha anterior (até meia volta);
+  4. 1º ponto: caixinhas Z e X Ø junto do mouse (aceita o menos);
+  5. clicar de novo no último ponto termina a sequência (igual ao Esc).
+- Peça aberta guarda o arco pelo lado de quem anda e converte para + fora / − dentro ao fechar (fechar, ⛓ Juntar, apagar linha
+  e pedaço invertido mantêm o mesmo arco). Perfis padrão e programas não mudam.
 ## 5.309.0 — Mesa de desenho: ferramenta Chanfro (2D Chamfer do Inventor) e Voltar ao Simulador (16/12/2026)
 - Usuário (foto do 2D Chamfer do Inventor): "clicar no ponto e fazer um chanfro". Botão ◺ Chanfro (tecla C) com barra:
   Distância igual (mesma nos dois lados, qualquer ângulo de canto), Distância e ângulo (distância no lado do Z, ângulo com

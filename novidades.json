@@ -3,7 +3,7 @@
   "id": "2026-12-16",
   "data": "16/12/2026",
   "quando": "",
-  "versao": "5.309.0",
+  "versao": "5.310.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -59,6 +59,10 @@
     "sub": "",
     "cor": "#1c64b4",
     "itens": [
+     [
+      "✏️ Mesa de desenho mais parecida com o Sketch do Inventor",
+      "Na Linha: o comprimento / ângulo digitado na caixinha fica <b>cotado</b> no desenho (linha de cota com setas); da 2ª linha em diante o ângulo é <b>entre a linha anterior e a nova</b> (180 = segue reta, 90 = esquadro); <b>arraste a partir do último ponto</b> = arco tangente; <b>clique de novo no último ponto</b> = termina a sequência; no 1º ponto aparecem as caixinhas <b>Z</b> e <b>X Ø</b> junto do mouse (digite e Enter)."
+     ],
      [
       "✏️ Mesa de desenho: ferramenta Chanfro (como no Inventor) e Voltar ao Simulador",
       "Botão <b>◺ Chanfro</b> (tecla C): escolha <b>Distância igual</b>, <b>Distância e ângulo</b> ou <b>Duas distâncias</b> e clique nos cantos da peça (distância 0 tira o chanfro). Botão <b>⬅ Voltar ao Simulador</b> no canto de cima da Mesa."

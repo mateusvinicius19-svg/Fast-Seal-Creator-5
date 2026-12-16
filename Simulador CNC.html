@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.317.1</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.317.2</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -11109,10 +11109,25 @@ async function save3DDrawing(fromPrint){
   } catch(e){ errShow("Erro ao salvar o " + tit.toLowerCase(), e); return false; }
 }
 $("pvSave3D").onclick = () => save3DDrawing(false);
+// 5.317.2 (usuário 16/12/2026: "o perfil sai inteiro branco só com as linhas de contorno"): todo desenho tem <pattern id="hatch">;
+// com a janela Desenho fechada (display:none) o desenho dela continua na página ANTES da visualização, e o Chrome / Edge usam a hachura
+// dessa cópia escondida = secção e vista sem hachura (branca) na tela e na impressão. Tira as cópias escondidas (a janela Desenho
+// redesenha quando abre de novo).
+function desenhoOcultoLimpa(){
+  document.querySelectorAll('pattern[id="hatch"]').forEach(pt => { const sv = pt.closest("svg"); if (!sv || $("pvStage").contains(sv)) return;
+    if (!sv.getClientRects().length) sv.remove(); });
+}
+// na impressão só a visualização aparece (o resto fica display:none): tira da página, durante a impressão, os outros desenhos
+// (janela Desenho), senão a hachura da folha impressa vem da cópia escondida e sai branca; volta tudo depois de imprimir
+let desenhoTirados = [];
+window.addEventListener("beforeprint", () => { if (!document.body.classList.contains("pvopen")) return;
+  document.querySelectorAll('pattern[id="hatch"]').forEach(pt => { const sv = pt.closest("svg"); if (!sv || $("pvStage").contains(sv)) return;
+    desenhoTirados.push([sv, sv.parentNode, sv.nextSibling]); sv.remove(); }); });
+window.addEventListener("afterprint", () => { desenhoTirados.forEach(([sv, pai, prox]) => { try { pai.insertBefore(sv, prox && prox.parentNode === pai ? prox : null); } catch(e){} }); desenhoTirados = []; });
 function openPreview(){
   if (!state.genParams) return;
   $("pvPage").innerHTML = drawingSVG(state.genParams);
-  pvZoom = 1; $("pvModal").classList.add("show"); buildPvSide(); pvLayout(); dwgPrintBtns();
+  pvZoom = 1; $("pvModal").classList.add("show"); desenhoOcultoLimpa(); buildPvSide(); pvLayout(); dwgPrintBtns();
   $("pvSave3D").style.display = state.genParams.from3D || state.genParams.fromProg ? "" : "none";   // v5.54.0: desenho do 3D salva no W: (v5.71.0: e o do programa)
   cmBotoes();
 }
@@ -11127,7 +11142,7 @@ state.orient = state.orient || "portrait";
 function rerenderDrawing(){
   if (!state.genParams) return;
   if ($("dwgModal").classList.contains("show")) $("dwgSheet").innerHTML = drawingSVG(state.genParams);
-  if ($("pvModal").classList.contains("show")) { $("pvPage").innerHTML = drawingSVG(state.genParams); pvLayout(); }
+  if ($("pvModal").classList.contains("show")) { $("pvPage").innerHTML = drawingSVG(state.genParams); pvLayout(); desenhoOcultoLimpa(); }
 }
 function setOrient(v){ state.orient = v; $("pvOrient").value = v; $("dwgOrient").value = v; rerenderDrawing(); }
 function renderBuchas(){

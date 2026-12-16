@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.299.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.300.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -12719,7 +12719,7 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
         <div id="mesaInfo"></div></div>
       <div style="display:grid;grid-template-rows:minmax(220px,1fr) auto;gap:8px;min-height:0">
         <div class="mpane"><div class="mtit">3D <small>arraste para girar</small><span style="flex:1"></span><label style="font-weight:400"><input type="checkbox" id="mesaCorte" checked> corte ¼</label></div><canvas id="mesa3D"></canvas></div>
-        <div class="mpane"><div class="mtit">Pontos <small>Z = da face da esquerda · chanfro 45° (tamanho do lado) · raio no canto</small></div><div id="mesaTab"></div></div>
+        <div class="mpane"><div class="mtit">Pontos <small>Z = comprimento (Z0 na face da esquerda) · X = diâmetro · chanfro 45° (tamanho do lado) · raio no canto</small></div><div id="mesaTab"></div></div>
       </div>
     </div>`;
     document.body.appendChild(m);
@@ -12748,7 +12748,16 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
     o.push(`<defs><pattern id="mesaHach" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#5b7fa6" stroke-width="1" opacity=".55"/></pattern></defs>`);
     for (let a = Math.ceil(aL / g) * g; a <= aR; a += g){ const k = Math.round(a / g), x = X(a).toFixed(1); o.push(`<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="var(--line)" stroke-width="${k % 5 ? 0.5 : 1}" opacity="${k % 5 ? 0.6 : 1}"/>`); }
     for (let r = Math.ceil(rB / g) * g; r <= rT; r += g){ const k = Math.round(r / g), y = Y(r).toFixed(1); o.push(`<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="var(--line)" stroke-width="${k % 5 ? 0.5 : 1}" opacity="${k % 5 ? 0.6 : 1}"/>`); }
-    if (Y(0) > -2 && Y(0) < H + 2) o.push(`<line x1="0" y1="${Y(0)}" x2="${W}" y2="${Y(0)}" stroke="#b2221f" stroke-width="1" stroke-dasharray="14 3 2 3"/><text x="6" y="${Y(0) - 4}" fill="#b2221f" font-size="11">eixo da peça</text>`);
+    // 5.300.0 (usuário 16/12/2026: "coloca eixo X e Z"): eixos do torno — Z = eixo da peça (comprimento, para a direita), X = Ø
+    // (para cima); origem Z0 / X0 no centro da face da esquerda (Z da tabela = 0). Quando os eixos saem da tela fica o trio no canto.
+    { const cZ = "#c92a2a", cX = "#2b8a3e", y0 = Y(0), x0 = X(0), vY = y0 > -2 && y0 < H + 2, vX = x0 > -2 && x0 < W + 2;
+      const seta = (x, y, dx, dy, c) => { const px = -dy, py = dx; return `<polygon points="${x},${y} ${x - 9 * dx + 4 * px},${y - 9 * dy + 4 * py} ${x - 9 * dx - 4 * px},${y - 9 * dy - 4 * py}" fill="${c}"/>`; };
+      const tx = (x, y, t, c, an) => `<text x="${x}" y="${y}" fill="${c}" font-size="13" font-weight="700" text-anchor="${an || "start"}" stroke="var(--card)" stroke-width="3" paint-order="stroke" pointer-events="none">${t}</text>`;
+      if (vY) o.push(`<line x1="0" y1="${y0}" x2="${W}" y2="${y0}" stroke="${cZ}" stroke-width="1.2" stroke-dasharray="14 3 2 3" pointer-events="none"/>`, seta(W - 3, y0, 1, 0, cZ), tx(W - 8, y0 - 7, "Z", cZ, "end"), `<text x="${W - 8}" y="${y0 + 15}" text-anchor="end" fill="${cZ}" font-size="11" pointer-events="none">eixo da peça</text>`);
+      if (vX) o.push(`<line x1="${x0}" y1="0" x2="${x0}" y2="${H}" stroke="${cX}" stroke-width="1.2" stroke-dasharray="14 3 2 3" pointer-events="none"/>`, seta(x0, 3, 0, -1, cX), tx(x0 + 7, 16, "X (Ø)", cX));
+      if (vY && vX) o.push(`<circle cx="${x0}" cy="${y0}" r="4" fill="none" stroke="var(--text)" stroke-width="1.5" pointer-events="none"/>`, tx(x0 - 6, y0 + 16, "0", "var(--text)", "end"));
+      if (!vY || !vX){ const bx = 16, by = H - 16;   // trio no canto de baixo
+        o.push(`<g pointer-events="none"><line x1="${bx}" y1="${by}" x2="${bx + 34}" y2="${by}" stroke="${cZ}" stroke-width="2"/>${seta(bx + 40, by, 1, 0, cZ)}${tx(bx + 44, by + 4, "Z", cZ)}<line x1="${bx}" y1="${by}" x2="${bx}" y2="${by - 34}" stroke="${cX}" stroke-width="2"/>${seta(bx, by - 40, 0, -1, cX)}${tx(bx + 5, by - 38, "X", cX)}</g>`); } }
     o.push(`<text x="${W - 6}" y="14" text-anchor="end" fill="var(--muted)" font-size="11">grade ${f3(g)} mm</text>`);
     const P = M.pts, fechado = P.length >= 3 && !M.aberto, ok = fechado ? validar() : { erro: "" };
     const etq = (x, y, t, s, cor) => `<text${s !== undefined ? ` data-s="${s}"` : ""} x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="${cor || "#0f6f7a"}" stroke="var(--card)" stroke-width="3" paint-order="stroke">${t}</text>`;
@@ -12809,7 +12818,7 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
   function tabela(){
     const t = $("mesaTab"); if (!t) return;
     const inp = (i, k, v) => `<input data-i="${i}" data-k="${k}" inputmode="decimal" value="${v === "" ? "" : f3(v)}">`;
-    t.innerHTML = `<table><tr><th>#</th><th>Z</th><th>Ø</th><th>Chanfro</th><th>Raio</th><th title="Segmento deste ponto até o próximo em arco: raio (+ = curva para fora da peça, − = para dentro / canal; vazio = reta)">Arco até o próx.</th><th></th></tr>${M.pts.map((v, i) =>
+    t.innerHTML = `<table><tr><th>#</th><th title="Z: comprimento, da face da esquerda (Z0)">Z</th><th title="X: diâmetro (Ø), como no torno">X (Ø)</th><th>Chanfro</th><th>Raio</th><th title="Segmento deste ponto até o próximo em arco: raio (+ = curva para fora da peça, − = para dentro / canal; vazio = reta)">Arco até o próx.</th><th></th></tr>${M.pts.map((v, i) =>
       `<tr data-row="${i}" class="${i === M.sel ? "on" : ""}"><td>${i + 1}</td><td>${inp(i, "a", v.a)}</td><td>${inp(i, "d", 2 * v.r)}</td><td>${inp(i, "ch", v.ch || "")}</td><td>${inp(i, "rd", v.rd || "")}</td><td>${inp(i, "ar", v.ar || "")}</td>
       <td style="white-space:nowrap"><button data-add="${i}" title="Ponto novo depois deste (no meio do lado)">＋</button><button data-del="${i}" title="Apagar o ponto">✕</button></td></tr>`).join("")}</table>`;
   }
@@ -13081,7 +13090,7 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
       else drag = { tipo: "pan", ini: [x, y], cx: M.vw.cx, cy: M.vw.cy, fundo: true };
       svg.setPointerCapture(e.pointerId); });
     svg.addEventListener("pointermove", e => { const [x, y] = pos(e), [a, r] = inv(x, y);
-      $("mesaPos").textContent = `Z ${f3(Math.round(a * 1000) / 1000)} · Ø ${f3(Math.round(2 * r * 1000) / 1000)}`;
+      $("mesaPos").textContent = `Z ${f3(Math.round(a * 1000) / 1000)} · X (Ø) ${f3(Math.round(2 * r * 1000) / 1000)}`;
       if (M.modo === "linha" && !(drag && drag.mexeu)){ M.cursor = encaixeLinha(a, r, e.altKey); desenhar2D(); }
       if (!drag) return;
       if (drag.tipo === "pan"){ if (!drag.mexeu && Math.hypot(x - drag.ini[0], y - drag.ini[1]) < 4) return; drag.mexeu = true;

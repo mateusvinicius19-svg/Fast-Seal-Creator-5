@@ -5,6 +5,17 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.299.0 — Mesa de desenho: linhas, ângulos e raios como no Inventor (16/12/2026)
+- Usuário: "quero poder fazer linhas, ângulos e raios para desenhar o perfil igual no Inventor". Ferramentas na Mesa (✏️):
+  ╱ Linha (L): clique os pontos ou digite comprimento + ângulo (0° → · 90° ↑) e Enter; encaixa na grade, na horizontal / vertical
+  (até 4°), no Z / Ø dos outros pontos e nos pontos (Alt = solto); clique no 1º ponto ou Esc fecha; Delete tira o último ponto.
+  ◠ Arco (A): clique numa linha e ela vira arco; arraste o quadradinho do meio ou digite o raio, para fora ou para dentro (canal).
+- Cotas na tela (comprimento · ângulo com o eixo, R do arco); clique numa linha ou cota para abrir o segmento: reta / arco,
+  comprimento, ângulo, raio e lado. "Esticar" (ligado): o que está além do fim do segmento anda junto (fundo 12 → 15: o lado
+  direito anda e a linha de cima estica). Coluna "Arco até o próx." na tabela (+ fora, − dentro).
+- STL / DXF / perfil da tela: raio que não é canto (canal em raio, lóbulo) vira segmento em arco; DXF sai com ARC. Arcos com
+  facetas de 6° / 1 mm (eram 15° / 2 mm). Linha que volta por cima dela mesma avisa. Vista do 2D presa no canto (não pula).
+  Perfis padrão e programas não mudam.
 ## 5.298.0 — Mesa de desenho: perfil 2D + 3D (16/12/2026)
 - Usuário: "no simulador conseguiríamos fazer um local dedicado para fazer desenho 2D e 3D?" → "tudo, por etapas". Botão ✏️ Mesa de desenho
   (tela inicial e ao lado do 🧊): o meio-perfil da peça (secção, como o esboço do Revolve) com pontos arrastáveis / tabela (Z, Ø, chanfro

@@ -3,7 +3,7 @@
   "id": "2026-12-16",
   "data": "16/12/2026",
   "quando": "",
-  "versao": "5.294.0",
+  "versao": "5.295.1",
   "grupos": [
    {
     "ic": "🔧",
@@ -50,6 +50,18 @@
      [
       "PSE 22 — ativador",
       "No interno a T4D4 recua só <b>1 mm</b> abaixo do Ø do passe (antes voltava até o Ø da bucha)."
+     ]
+    ]
+   },
+   {
+    "ic": "📐",
+    "t": "Desenhos",
+    "sub": "",
+    "cor": "#1c64b4",
+    "itens": [
+     [
+      "PSE 22 — ferramentas no desenho",
+      "Cada desenho (ativador, vedador, arruela) mostra <b>só as ferramentas daquela peça</b>."
      ]
     ]
    }

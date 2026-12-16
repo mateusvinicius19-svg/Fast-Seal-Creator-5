@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.292.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.293.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -5492,6 +5492,26 @@ function pse22ExtFix(lines, Lp){
         cuts.push({ from: aEnd + 1, to: P.i, rep: [`G0 X${f3(xs)} Z${f3(zr)}`, `G0 X${f3(xs)} Z${f3(P.z)}`, `G1 X${f3(P.x)} Z${f3(P.z)}${fm ? " " + fm : ""}`] }); }
       for (const c of cuts.reverse()) L.splice(c.from, c.to - c.from + 1, ...c.rep);
     } }
+  // (5) 5.293.0 (usuário 16/12/2026, 150 x 170 x 19,5: "no acabamento, na parte de trás, está entrando para dentro do rebaixo e voltando"):
+  //     no externo tira os pontos G1 que descem abaixo do Ø seguinte e voltam (mínimo local pequeno, < 0,6 no Ø) — rugas do contorno
+  { const r = sec("OUTSIDE"); if (r){ let mudou = true;
+      while (mudou){ mudou = false;
+        for (let i = r[0] + 1; i < r[1] - 1; i++){ const m = L[i].trim().match(/^G1\s+X([\d.]+)\s+Z(-?[\d.]+)(\s+F[\d.]+)?$/); if (!m) continue;
+          let a = i - 1; while (a > r[0] && !/^G0?[0-3]\s/.test(L[a].trim())) a--; const b = i + 1;
+          const pa = L[a].trim().match(/^G0?[123]\s+X([\d.]+)\s+Z(-?[\d.]+)/), pb = L[b].trim().match(/^G1\s+X([\d.]+)\s+Z(-?[\d.]+)/);
+          if (!pa || !pb) continue; const x = +m[1], xa = +pa[1], xb = +pb[1];
+          if (x < xa - 1e-6 && x < xb - 1e-6 && xb - x < 0.6 && +pb[2] <= +pa[2] + 1e-6){ if (m[3] && !/F[\d.]/.test(L[b])) L[b] = L[b] + m[3]; L.splice(i, 1); r[1]--; mudou = true; break; }
+          // ponto que volta em Z (vai para a frente) logo depois de outro: fica só o mais para trás
+          const za = +pa[2], z = +m[2]; if (/^G1/.test(L[a].trim()) && z > za + 1e-6 && Math.abs(x - xa) < 0.2){ if (m[3] && !/F[\d.]/.test(L[b])) L[b] = L[b] + m[3]; L.splice(i, 1); r[1]--; mudou = true; break; }
+        } } } }
+  // (6) 5.293.0 (usuário 16/12/2026: "o passe antes do acabamento… na face da frente o Z está igual, está repassando na mesma medida"):
+  //     no contorno de desbaste a parte da frente (do chanfro da frente até o começo do platô) fica 0,3 mm para a frente em Z — sobra 0,3 para o acabamento na face
+  { const r = sec("OUTSIDE"); if (r){ const fi = L.findIndex((l, j) => j > r[0] && j < r[1] && /^;\(\s*FINISH\s*\)/.test(l.trim())), end = fi > 0 ? fi : r[1];
+      for (let i = r[0]; i < end; i++){ const e = L[i].trim().match(/^G1\s+X([\d.]+)\s+Z([\d.]+)\s+F1\.000$/); if (!e || !(+e[2] > 0)) continue;   // entrada do contorno (vem da frente)
+        const pts = []; for (let k = i + 1; k < end && /^G0?[123]\s/.test(L[k].trim()); k++){ const m = L[k].trim().match(/X([\d.]+)\s+Z(-?[\d.]+)/); if (m) pts.push({ k, x: +m[1], z: +m[2] }); }
+        if (pts.length < 4) continue; const xMax = Math.max(...pts.map(q => q.x)), kMax = pts.find(q => q.x >= xMax - 1e-6).k;
+        for (const q of pts){ if (q.k > kMax) break; L[q.k] = L[q.k].replace(/Z(-?[\d.]+)/, "Z" + f3(Math.min(q.z + 0.3, 0))); }
+      } } }
   return L.filter((l, i) => !(i && l === L[i - 1] && /^G0 /.test(l)));
 }
 // PSE 22 vedador / arruela (usuário 16/12/2026: "se for facear, já vou fazer o externo com a mesma ferramenta, não precisa nem de

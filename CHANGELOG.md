@@ -5,6 +5,15 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.317.2 — Desenho: secção e vista frontal sem hachura (brancas) (16/12/2026)
+- Usuário: "os desenhos estão saindo sem as linhas no perfil … o perfil sai inteiro branco só com as linhas de contorno" (todos
+  os perfis). Causa: todo desenho tem `<pattern id="hatch">`; a janela Desenho guarda uma cópia do desenho, que fica na página
+  antes da visualização. Com essa cópia escondida (janela Desenho fechada, ou na impressão, que esconde tudo menos a folha), o
+  Chrome / Edge usavam a hachura dela e a secção saía branca. Vinha de antes (a 5.314.0 já fazia), e a Mesa → desenho padrão
+  (5.317.0) caía sempre nesse caso.
+- `desenhoOcultoLimpa` (ao abrir / redesenhar a visualização tira os desenhos escondidos fora dela; a janela Desenho redesenha
+  quando abre) e `beforeprint` / `afterprint` (na impressão tira os outros desenhos e põe de volta depois).
+- O desenho em si (linhas, cotas, PDF salvo no W:) não muda; programas sem mudança.
 ## 5.317.1 — Novidades: folha de 16/12 (tarde) (16/12/2026)
 - Folha Novidades da tarde com as mudanças 5.311.0 a 5.317.0 (rotação ≥ 400 mm, tolerância PSA 108, desenho do programa, Mesa,
   cota de ângulo, ARGUS acima de 440 mm).

@@ -5,6 +5,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.317.1 — Novidades: folha de 16/12 (tarde) (16/12/2026)
+- Folha Novidades da tarde com as mudanças 5.311.0 a 5.317.0 (rotação ≥ 400 mm, tolerância PSA 108, desenho do programa, Mesa,
+  cota de ângulo, ARGUS acima de 440 mm).
 ## 5.317.0 — Mesa de desenho: peça de um perfil sai no desenho padrão do perfil (16/12/2026)
 - Usuário: "quero que o desenho que venha seja o mesmo gerado pelo simulador" (escolheu: a Mesa sai com o desenho do perfil).
   Peça trazida para a Mesa de um perfil padrão (↩️ Perfil da tela ou ➕ Nova → De um perfil): o 📐 Fazer desenho + programa abre

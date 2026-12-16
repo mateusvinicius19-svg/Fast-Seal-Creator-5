@@ -5,6 +5,18 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.301.0 — Mesa de desenho: ponto a ponto (incremental), Z0 na face, chanfro com ângulo (16/12/2026)
+- Usuário: "pq está com o nome de FLANGE?": o ↩️ Perfil da tela punha o nome do perfil da tela (ex.: FLANGE) como nome da peça.
+  Agora o nome é só o digitado (o do 3D / Mesa continua); ➕ Nova limpa o nome.
+- "A face da peça quero em Z0": Z0 na face da DIREITA (frente da usinagem, como no programa), Z negativo para dentro; a Mesa
+  mantém a face em Z0 a cada mudança. STL / DXF baixados continuam de 0 a L (o Inventor não muda).
+- "Ao criar nova poder ir selecionando os pontos tipo linguagem incremental ou de um perfil já existente": ➕ Nova com 3 abas:
+  Ponto a ponto (ponto de partida Z / X, Linha ligada), Anel retangular e De um perfil (lista dos perfis + os campos do perfil;
+  o formulário do Simulador vai para esse perfil e o contorno vem para a Mesa). Barra da Linha: Incremental (ΔZ, ΔX no Ø),
+  Absoluto (Z, X) e Polar (comprimento, ângulo) + Enter; dá para começar digitando o 1º ponto no Absoluto.
+- "Chanfros com comprimento e ângulo": coluna Âng. (vazio = 45°); comprimento no lado do Z e ângulo com o eixo Z; observação
+  do desenho "CHANFRO 1 x 30°"; STL / DXF reconhecem chanfros de 10° a 80° (também em peça de 4 pontos). Perfis padrão e
+  programas não mudam.
 ## 5.300.0 — Mesa de desenho: eixos Z e X (16/12/2026)
 - Usuário: "coloca eixo X e Z". No 2D da Mesa: eixo Z (vermelho, traço-ponto, seta para a direita) no eixo da peça e eixo X (Ø)
   (verde, seta para cima) na face da esquerda, origem 0 no cruzamento; quando um eixo sai da tela aparece o trio Z / X no canto de

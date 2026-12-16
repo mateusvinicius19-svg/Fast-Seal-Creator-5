@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.300.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.301.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -12497,7 +12497,7 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
 // MESA DE DESENHO: o usuário desenha o MEIO-PERFIL da peça (secção, como no esboço do Revolve do Inventor) com pontos, chanfros e
 // raios; o 3D sai na hora por revolução. Daqui: folha de desenho / PDF e programa pelo mesmo caminho do "Desenho do 3D"
 // (rev3DParams → peca3DEntrar: Salvar programa + desenho), exporta STL (mm, eixo em Z) e DXF do perfil (abre de volta no 🧊).
-// Coordenadas: a = comprimento (0 = face da esquerda), r = raio (o usuário vê/digita Ø = 2r). Não muda nada dos perfis padrão.
+// Coordenadas: a = comprimento (5.301.0: 0 = face da DIREITA, Z negativo para dentro da peça), r = raio (o usuário vê/digita Ø = 2r). Não muda nada dos perfis padrão.
 (function(){
   const KP = "fsc_mesa_projetos", KA = "fsc_mesa_atual";
   // 5.299.0 (usuário 16/12/2026: "quero poder fazer linhas, ângulos e raios para desenhar o perfil igual no Inventor"): modo de
@@ -12537,7 +12537,13 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
       const u1 = [d1[0] / l1, d1[1] / l1], u2 = [d2[0] / l2, d2[1] / l2], th = Math.acos(Math.max(-1, Math.min(1, u1[0] * u2[0] + u1[1] * u2[1])));
       if (th < 1e-3 || th > Math.PI - 1e-3){ cs.push(base); continue; }
       const lim1 = l1 * (mod[(i + n - 1) % n] ? 0.5 : 0.999), lim2 = l2 * (mod[(i + 1) % n] ? 0.5 : 0.999);
-      if (v.ch > 0){ const t = Math.min(v.ch, lim1, lim2); cs.push({ pin: [v.a + u1[0] * t, v.r + u1[1] * t], pout: [v.a + u2[0] * t, v.r + u2[1] * t], arc: null }); continue; }
+      if (v.ch > 0){
+        // 5.301.0 (usuário: "chanfros que tenham comprimento e ângulo"): comprimento no lado mais deitado (o do Z) e ângulo com esse
+        // lado (= com o eixo quando ele é reto em Z). O outro lado sai do triângulo: d = c·sen φ / sen(θ + φ) (90° → c·tg φ). 45° = igual.
+        const phi = (v.cha > 0 && v.cha < 90 ? v.cha : 45) * Math.PI / 180, zPrim = Math.abs(u1[0]) >= Math.abs(u2[0]);
+        let c = v.ch, d = Math.sin(th + phi) > 1e-6 ? c * Math.sin(phi) / Math.sin(th + phi) : c;
+        let t1 = zPrim ? c : d, t2 = zPrim ? d : c; const k = Math.min(1, lim1 / t1, lim2 / t2); t1 *= k; t2 *= k;
+        cs.push({ pin: [v.a + u1[0] * t1, v.r + u1[1] * t1], pout: [v.a + u2[0] * t2, v.r + u2[1] * t2], arc: null }); continue; }
       let t = v.rd / Math.tan(th / 2); t = Math.min(t, lim1, lim2); const R = t * Math.tan(th / 2);
       const bl = Math.hypot(u1[0] + u2[0], u1[1] + u2[1]), bis = [(u1[0] + u2[0]) / bl, (u1[1] + u2[1]) / bl], dc = R / Math.sin(th / 2);
       const c = [v.a + bis[0] * dc, v.r + bis[1] * dc], T1 = [v.a + u1[0] * t, v.r + u1[1] * t], T2 = [v.a + u2[0] * t, v.r + u2[1] * t];
@@ -12587,12 +12593,12 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
   }
   // contorno de pontos (STL / DXF / perfil da tela) → vértices; raios em facetas viram 1 vértice com raio
   function juntarRaios(poly){
-    const n = poly.length; if (n < 6) return poly.map(([a, r]) => ({ a, r, ch: 0, rd: 0 }));
+    const n = poly.length; if (n < 6) return chanfros(poly.map(([a, r]) => ({ a, r, ch: 0, rd: 0 })));   // 5.301.0: peça pequena também acha o chanfro
     const E = poly.map((p, i) => { const q = poly[(i + 1) % n], da = q[0] - p[0], dr = q[1] - p[1]; return { da, dr, len: Math.hypot(da, dr), hor: Math.abs(dr) < 1e-6, ver: Math.abs(da) < 1e-6 }; });
     const curta = e => !e.hor && !e.ver && e.len < 3 && e.len > 1e-9;
     const turn = (a, b) => Math.asin(Math.max(-1, Math.min(1, (a.da * b.dr - a.dr * b.da) / (a.len * b.len))));
     let s0 = -1; for (let i = 0; i < n; i++) if (!curta(E[i])){ s0 = i; break; }
-    if (s0 < 0) return poly.map(([a, r]) => ({ a, r, ch: 0, rd: 0 }));
+    if (s0 < 0) return chanfros(poly.map(([a, r]) => ({ a, r, ch: 0, rd: 0 })));
     const res = []; const lin = (p, d, q, e) => { const den = d[0] * e[1] - d[1] * e[0]; if (Math.abs(den) < 1e-12) return null; const t = ((q[0] - p[0]) * e[1] - (q[1] - p[1]) * e[0]) / den; return [p[0] + d[0] * t, p[1] + d[1] * t]; };
     let t = 0;
     while (t < n){ const i = (s0 + t) % n;
@@ -12623,24 +12629,34 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
       }
       res.push({ a: poly[i][0], r: poly[i][1], ch: 0, rd: 0 }); t++; }
     let V = res.filter((v, i) => { const w = res[(i + res.length - 1) % res.length]; return res.length < 4 || Math.hypot(v.a - w.a, v.r - w.r) > 1e-6; });
-    // chanfro 45° entre uma reta em Z e uma em Ø (canto reto) → 1 vértice com chanfro
+    return chanfros(V);
+  }
+  // chanfro entre uma reta em Z e uma em Ø (canto reto) → 1 vértice com chanfro: comprimento no Z e ângulo com o eixo
+    // (5.301.0: qualquer ângulo de 10° a 80°, até 5 mm; era só 45°)
+  function chanfros(V){
     const ax = (u, w) => Math.abs(u.a - w.a) < 1e-6 ? "v" : Math.abs(u.r - w.r) < 1e-6 ? "h" : "";
     for (let j = 0; V.length > 4 && j < V.length; j++){ const m = V.length, p0 = V[(j + m - 1) % m], p1 = V[j], p2 = V[(j + 1) % m], p3 = V[(j + 2) % m];
-      const da = p2.a - p1.a, dr = p2.r - p1.r, e1 = ax(p0, p1), e2 = ax(p2, p3);
-      if (p1.rd || p1.ch || p2.rd || p2.ch || p0.ar || p1.ar || p2.ar || !e1 || !e2 || e1 === e2 || Math.abs(Math.abs(da) - Math.abs(dr)) > 1e-3 || Math.abs(da) < 1e-6 || Math.abs(da) > 5) continue;
-      const C = e1 === "h" ? { a: p2.a, r: p1.r } : { a: p1.a, r: p2.r };
-      V.splice(j, 2, { a: rd4(C.a), r: rd4(C.r), ch: Math.round(Math.abs(da) * 1000) / 1000, rd: 0 }); if (j === m - 1) V.shift(); }
+      const da = p2.a - p1.a, dr = p2.r - p1.r, e1 = ax(p0, p1), e2 = ax(p2, p3), ang = Math.atan2(Math.abs(dr), Math.abs(da)) * 180 / Math.PI;
+      if (p1.rd || p1.ch || p2.rd || p2.ch || p0.ar || p1.ar || p2.ar || !e1 || !e2 || e1 === e2 || ang < 10 || ang > 80 || Math.abs(da) < 1e-6 || Math.abs(da) > 5 || Math.abs(dr) > 5) continue;
+      const C = e1 === "h" ? { a: p2.a, r: p1.r } : { a: p1.a, r: p2.r }, g = Math.round(ang * 10) / 10;   // décimo de grau (o STL é float: 29,98 → 30)
+      V.splice(j, 2, { a: rd4(C.a), r: rd4(C.r), ch: Math.round(Math.abs(da) * 1000) / 1000, cha: Math.abs(g - 45) < 0.05 ? 0 : g, rd: 0 }); if (j === m - 1) V.shift(); }
     return V;
   }
-  const deP = poly => { let P = poly.map(q => [q[0], q[1]]); if (area(P) < 0) P.reverse(); const a0 = Math.min(...P.map(q => q[0])); return P.map(([a, r]) => [rd4(a - a0), rd4(r)]); };
+  // 5.301.0 (usuário: "a face da peça quero em Z0"): Z0 na face da DIREITA (a frente da usinagem, como no programa) e Z negativo
+  // para dentro da peça
+  const deP = poly => { let P = poly.map(q => [q[0], q[1]]); if (area(P) < 0) P.reverse(); const a1 = Math.max(...P.map(q => q[0])); return P.map(([a, r]) => [rd4(a - a1), rd4(r)]); };
+  // leva a face da direita para Z0 sem mexer no desenho na tela (a vista anda junto; só os eixos mudam de lugar)
+  function faceZ0(){ if (!M.pts.length) return; const d = -Math.max(...M.pts.map(v => v.a)); if (Math.abs(d) < 1e-9) return;
+    M.pts.forEach(v => { v.a = rd4(v.a + d); }); if (M.vw) M.vw.cx += d; }
 
   // ---------- estado / desfazer ----------
   const foto = () => JSON.stringify({ pts: M.pts, nome: M.nome, aberto: M.aberto });
   const snap = () => { M.undo.push(foto()); if (M.undo.length > 200) M.undo.shift(); M.redo = []; };
   const guardar = () => { try { if (!M.aberto) localStorage.setItem(KA, JSON.stringify({ pts: M.pts, nome: M.nome })); } catch(e){} };
   const restaurar = (pilha, outra) => { if (!pilha.length) return; outra.push(foto()); const o = JSON.parse(pilha.pop()); M.pts = o.pts; M.nome = o.nome; M.aberto = !!o.aberto; M.sel = Math.min(M.sel, M.pts.length - 1); M.selSeg = -1; tudo(true); };
-  const retang = (di, de, L) => [{ a: 0, r: di / 2, ch: 0, rd: 0 }, { a: L, r: di / 2, ch: 0, rd: 0 }, { a: L, r: de / 2, ch: 0, rd: 0 }, { a: 0, r: de / 2, ch: 0, rd: 0 }];
-  function carregar(pts, nome, zoom = true){ snap(); M.pts = pts.map(v => ({ a: rd4(+v.a), r: rd4(+v.r), ch: +v.ch || 0, rd: +v.rd || 0, ar: +v.ar || 0 })); if (nome !== undefined) M.nome = nome; M.sel = -1; M.selSeg = -1; M.aberto = false; if (zoom) M.vw = null; tudo(true); }
+  const retang = (di, de, L) => [{ a: -L, r: di / 2, ch: 0, rd: 0 }, { a: 0, r: di / 2, ch: 0, rd: 0 }, { a: 0, r: de / 2, ch: 0, rd: 0 }, { a: -L, r: de / 2, ch: 0, rd: 0 }];
+  function carregar(pts, nome, zoom = true){ snap(); M.pts = pts.map(v => ({ a: rd4(+v.a), r: rd4(+v.r), ch: +v.ch || 0, cha: +v.cha || 0, rd: +v.rd || 0, ar: +v.ar || 0 })); faceZ0();
+    if (nome !== undefined) M.nome = nome; M.sel = -1; M.selSeg = -1; M.aberto = false; if (zoom) M.vw = null; tudo(true); }
 
   // ---------- janela ----------
   function janela(){
@@ -12668,7 +12684,12 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
 #mesaPos{position:absolute;right:8px;bottom:6px;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 6px;color:var(--muted);pointer-events:none}
 #mesaNovo{position:absolute;z-index:2;top:46px;left:10px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;box-shadow:0 8px 24px rgba(0,0,0,.18);display:none;gap:8px;flex-direction:column}
 #mesaNovo label{display:flex;justify-content:space-between;gap:10px;align-items:center}
-#mesaNovo input{width:90px}
+#mesaNovo input,#mesaNovo select{width:110px}
+#mesaNovo{width:380px;max-height:calc(100vh - 120px);overflow:auto} #mesaNovo [hidden]{display:none!important} #mesaNovo small{color:var(--muted)}
+#mesaNovo .nvTabs{display:flex;gap:4px;flex-wrap:wrap} #mesaNovo .nvTabs button{flex:1;padding:5px 6px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--text);cursor:pointer;font:600 12px Segoe UI,Arial}
+#mesaNovo .nvTabs button.on{border-color:#b2221f;background:var(--accent-bg);color:#b2221f} #mesaNovo [data-nvp]{display:flex;flex-direction:column;gap:6px}
+#mesaNovo #mesaNpf{width:230px} #mesaNpfCampos label{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:12px} #mesaNpfCampos input,#mesaNpfCampos select{width:120px}
+#mesaCx .cxg{display:inline-flex;gap:6px;align-items:center;padding:2px 6px;border:1px solid var(--line);border-radius:7px} #mesaCx .cxg>b{font-size:11px;color:var(--muted)}
 #mesaModal .mmodo.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 #mesaCx,#mesaSeg{display:none;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:6px 10px;border-top:1px solid var(--line);background:var(--accent-bg)}
 #mesaCx input,#mesaSeg input{width:78px;padding:3px 6px} #mesaSeg select{padding:3px 6px}
@@ -12702,24 +12723,32 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
       <button class="btn primary" id="mesaBIr" title="Faz a folha de desenho com as cotas (PDF) e abre a tela de Salvar programa + desenho, como no Desenho do 3D">&#x1F4D0; Fazer desenho + programa</button>
       <button class="btn" id="mesaBFechar" title="Fechar (a peça fica guardada para a próxima vez)">&#x2715;</button>
       <input type="file" id="mesaArq" accept=".stl,.dxf" style="display:none">
-      <div id="mesaNovo"><b>Peça nova (anel retangular)</b>
+      <div id="mesaNovo"><b>Peça nova</b>
+        <div class="nvTabs"><button type="button" data-nv="pp" class="on" title="Desenhar ponto a ponto digitando as medidas (incremental ΔZ / ΔX, absoluto Z / X ou comprimento e ângulo)">&#x270F;&#xFE0F; Ponto a ponto</button><button type="button" data-nv="anel">&#x25AD; Anel retangular</button><button type="button" data-nv="perfil" title="Começar de um perfil do Simulador (PSE, PSH, PSA…) com as medidas da peça">&#x1F4CB; De um perfil</button></div>
+        <div data-nvp="pp"><small>Ponto de partida (Z0 = face da peça; vazio = clicar no desenho). Depois vá colocando ponto por ponto: <b>incremental</b> (ΔZ e ΔX no Ø, quanto anda do último ponto), <b>absoluto</b> (Z e X) ou <b>comprimento e ângulo</b> + Enter. Clique no 1º ponto ou Esc fecha.</small>
+          <label>Z <input id="mesaNpZ" inputmode="decimal" placeholder="0"></label>
+          <label>X (Ø) <input id="mesaNpX" inputmode="decimal" placeholder="ex.: 40"></label></div>
+        <div data-nvp="anel" hidden>
         <label>Ø interno <input id="mesaNdi" inputmode="decimal" placeholder="0 = maciça"></label>
         <label>Ø externo <input id="mesaNde" inputmode="decimal"></label>
-        <label>Comprimento <input id="mesaNL" inputmode="decimal"></label>
+        <label>Comprimento <input id="mesaNL" inputmode="decimal"></label></div>
+        <div data-nvp="perfil" hidden><label>Perfil <select id="mesaNpf"></select></label><div id="mesaNpfCampos"></div>
+          <small>As medidas vão também para o formulário do perfil (o perfil da tela passa a ser este); o contorno vem para a Mesa para mudar.</small></div>
         <div style="display:flex;gap:6px;justify-content:flex-end"><button class="btn" id="mesaNCanc">Cancelar</button><button class="btn primary" id="mesaNOk">Criar</button></div></div>
     </div>
     <div class="mbody">
       <div class="mpane"><div class="mtit">Perfil 2D (meia secção) <small>arraste os pontos · clique numa linha ou cota = muda comprimento / ângulo / raio · duplo clique numa linha = ponto novo · Delete apaga o ponto · roda = zoom · arraste o fundo = mover · duplo clique no fundo = enquadrar</small></div>
         <svg id="mesa2D"></svg><div id="mesaPos"></div>
         <div id="mesaCx"><b>&#x2571; Linha</b> <small id="mesaCxMsg">clique o ponto de partida</small>
-          <label>Comprimento <input id="mesaCxL" inputmode="decimal"></label>
-          <label>Ângulo <input id="mesaCxA" inputmode="decimal" placeholder="do mouse">°</label>
-          <small>0° = &#x2192; · 90° = &#x2191; · 180° = &#x2190; · 270° = &#x2193; · Enter = colocar · clique no 1º ponto ou Esc = fechar · Alt = sem encaixe</small></div>
+          <span class="cxg" title="Incremental (como G91): quanto o ponto anda a partir do último. ΔZ + = para a direita, − = para a esquerda; ΔX no diâmetro, + = sobe, − = desce"><b>Incremental</b><label>ΔZ <input id="mesaCxW" inputmode="decimal"></label><label>ΔX (Ø) <input id="mesaCxU" inputmode="decimal"></label></span>
+          <span class="cxg" title="Absoluto (como G90): Z do ponto (Z0 = face da peça, para dentro negativo) e X no diâmetro. Vazio = o mesmo do último ponto"><b>Absoluto</b><label>Z <input id="mesaCxZ" inputmode="decimal"></label><label>X (Ø) <input id="mesaCxX" inputmode="decimal"></label></span>
+          <span class="cxg" title="Comprimento da linha e direção: 0° = → · 90° = ↑ · 180° = ← · 270° = ↓ (vazio = para onde está o mouse)"><b>Polar</b><label>Comprimento <input id="mesaCxL" inputmode="decimal"></label><label>Ângulo <input id="mesaCxA" inputmode="decimal" placeholder="do mouse">°</label></span>
+          <small>Enter = colocar o ponto (preencha um grupo) · Tab = próximo campo · clique no 1º ponto ou Esc = fechar · Delete = tira o último · Alt = sem encaixe</small></div>
         <div id="mesaSeg"></div>
         <div id="mesaInfo"></div></div>
       <div style="display:grid;grid-template-rows:minmax(220px,1fr) auto;gap:8px;min-height:0">
         <div class="mpane"><div class="mtit">3D <small>arraste para girar</small><span style="flex:1"></span><label style="font-weight:400"><input type="checkbox" id="mesaCorte" checked> corte ¼</label></div><canvas id="mesa3D"></canvas></div>
-        <div class="mpane"><div class="mtit">Pontos <small>Z = comprimento (Z0 na face da esquerda) · X = diâmetro · chanfro 45° (tamanho do lado) · raio no canto</small></div><div id="mesaTab"></div></div>
+        <div class="mpane"><div class="mtit">Pontos <small>Z = comprimento (Z0 na face da peça, à direita) · X = diâmetro · chanfro: comprimento no Z e ângulo (vazio = 45°) · raio no canto</small></div><div id="mesaTab"></div></div>
       </div>
     </div>`;
     document.body.appendChild(m);
@@ -12749,12 +12778,12 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
     for (let a = Math.ceil(aL / g) * g; a <= aR; a += g){ const k = Math.round(a / g), x = X(a).toFixed(1); o.push(`<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="var(--line)" stroke-width="${k % 5 ? 0.5 : 1}" opacity="${k % 5 ? 0.6 : 1}"/>`); }
     for (let r = Math.ceil(rB / g) * g; r <= rT; r += g){ const k = Math.round(r / g), y = Y(r).toFixed(1); o.push(`<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="var(--line)" stroke-width="${k % 5 ? 0.5 : 1}" opacity="${k % 5 ? 0.6 : 1}"/>`); }
     // 5.300.0 (usuário 16/12/2026: "coloca eixo X e Z"): eixos do torno — Z = eixo da peça (comprimento, para a direita), X = Ø
-    // (para cima); origem Z0 / X0 no centro da face da esquerda (Z da tabela = 0). Quando os eixos saem da tela fica o trio no canto.
+    // (para cima); origem Z0 / X0 no centro da face da peça (5.301.0: face da DIREITA, Z da tabela = 0). Quando os eixos saem da tela fica o trio no canto.
     { const cZ = "#c92a2a", cX = "#2b8a3e", y0 = Y(0), x0 = X(0), vY = y0 > -2 && y0 < H + 2, vX = x0 > -2 && x0 < W + 2;
       const seta = (x, y, dx, dy, c) => { const px = -dy, py = dx; return `<polygon points="${x},${y} ${x - 9 * dx + 4 * px},${y - 9 * dy + 4 * py} ${x - 9 * dx - 4 * px},${y - 9 * dy - 4 * py}" fill="${c}"/>`; };
       const tx = (x, y, t, c, an) => `<text x="${x}" y="${y}" fill="${c}" font-size="13" font-weight="700" text-anchor="${an || "start"}" stroke="var(--card)" stroke-width="3" paint-order="stroke" pointer-events="none">${t}</text>`;
       if (vY) o.push(`<line x1="0" y1="${y0}" x2="${W}" y2="${y0}" stroke="${cZ}" stroke-width="1.2" stroke-dasharray="14 3 2 3" pointer-events="none"/>`, seta(W - 3, y0, 1, 0, cZ), tx(W - 8, y0 - 7, "Z", cZ, "end"), `<text x="${W - 8}" y="${y0 + 15}" text-anchor="end" fill="${cZ}" font-size="11" pointer-events="none">eixo da peça</text>`);
-      if (vX) o.push(`<line x1="${x0}" y1="0" x2="${x0}" y2="${H}" stroke="${cX}" stroke-width="1.2" stroke-dasharray="14 3 2 3" pointer-events="none"/>`, seta(x0, 3, 0, -1, cX), tx(x0 + 7, 16, "X (Ø)", cX));
+      if (vX) o.push(`<line x1="${x0}" y1="0" x2="${x0}" y2="${H}" stroke="${cX}" stroke-width="1.2" stroke-dasharray="14 3 2 3" pointer-events="none"/>`, seta(x0, 3, 0, -1, cX), (x0 > W - 70 ? tx(x0 - 7, 16, "X (Ø)", cX, "end") : tx(x0 + 7, 16, "X (Ø)", cX)));
       if (vY && vX) o.push(`<circle cx="${x0}" cy="${y0}" r="4" fill="none" stroke="var(--text)" stroke-width="1.5" pointer-events="none"/>`, tx(x0 - 6, y0 + 16, "0", "var(--text)", "end"));
       if (!vY || !vX){ const bx = 16, by = H - 16;   // trio no canto de baixo
         o.push(`<g pointer-events="none"><line x1="${bx}" y1="${by}" x2="${bx + 34}" y2="${by}" stroke="${cZ}" stroke-width="2"/>${seta(bx + 40, by, 1, 0, cZ)}${tx(bx + 44, by + 4, "Z", cZ)}<line x1="${bx}" y1="${by}" x2="${bx}" y2="${by - 34}" stroke="${cX}" stroke-width="2"/>${seta(bx, by - 40, 0, -1, cX)}${tx(bx + 5, by - 38, "X", cX)}</g>`); } }
@@ -12818,11 +12847,11 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
   function tabela(){
     const t = $("mesaTab"); if (!t) return;
     const inp = (i, k, v) => `<input data-i="${i}" data-k="${k}" inputmode="decimal" value="${v === "" ? "" : f3(v)}">`;
-    t.innerHTML = `<table><tr><th>#</th><th title="Z: comprimento, da face da esquerda (Z0)">Z</th><th title="X: diâmetro (Ø), como no torno">X (Ø)</th><th>Chanfro</th><th>Raio</th><th title="Segmento deste ponto até o próximo em arco: raio (+ = curva para fora da peça, − = para dentro / canal; vazio = reta)">Arco até o próx.</th><th></th></tr>${M.pts.map((v, i) =>
-      `<tr data-row="${i}" class="${i === M.sel ? "on" : ""}"><td>${i + 1}</td><td>${inp(i, "a", v.a)}</td><td>${inp(i, "d", 2 * v.r)}</td><td>${inp(i, "ch", v.ch || "")}</td><td>${inp(i, "rd", v.rd || "")}</td><td>${inp(i, "ar", v.ar || "")}</td>
+    t.innerHTML = `<table><tr><th>#</th><th title="Z: comprimento; Z0 = face da peça (direita), para dentro da peça é negativo">Z</th><th title="X: diâmetro (Ø), como no torno">X (Ø)</th><th title="Chanfro: comprimento no Z (no lado mais deitado)">Chanfro</th><th title="Ângulo do chanfro com o eixo Z (vazio = 45°; ex.: 30 = mais deitado, 60 = mais em pé)">Âng.</th><th>Raio</th><th title="Segmento deste ponto até o próximo em arco: raio (+ = curva para fora da peça, − = para dentro / canal; vazio = reta)">Arco até o próx.</th><th></th></tr>${M.pts.map((v, i) =>
+      `<tr data-row="${i}" class="${i === M.sel ? "on" : ""}"><td>${i + 1}</td><td>${inp(i, "a", v.a)}</td><td>${inp(i, "d", 2 * v.r)}</td><td>${inp(i, "ch", v.ch || "")}</td><td>${v.ch ? `<input data-i="${i}" data-k="cha" inputmode="decimal" placeholder="45" value="${v.cha ? f3(v.cha) : ""}">` : ""}</td><td>${inp(i, "rd", v.rd || "")}</td><td>${inp(i, "ar", v.ar || "")}</td>
       <td style="white-space:nowrap"><button data-add="${i}" title="Ponto novo depois deste (no meio do lado)">＋</button><button data-del="${i}" title="Apagar o ponto">✕</button></td></tr>`).join("")}</table>`;
   }
-  function tudo(tab){ desenhar2D(); desenhar3D(); if (tab) tabela(); painelSeg(); const n = $("mesaNome"); if (n && document.activeElement !== n) n.value = M.nome || ""; guardar(); }
+  function tudo(tab){ if (!M.aberto) faceZ0(); desenhar2D(); desenhar3D(); if (tab) tabela(); painelSeg(); const n = $("mesaNome"); if (n && document.activeElement !== n) n.value = M.nome || ""; guardar(); }
   function escolher(i){ M.sel = i; M.selSeg = -1; desenhar2D(); painelSeg(); $("mesaTab").querySelectorAll("tr[data-row]").forEach(r => r.classList.toggle("on", +r.dataset.row === i));
     const r = $("mesaTab").querySelector(`tr[data-row="${i}"]`); if (r) r.scrollIntoView({ block: "nearest" }); }
   function inserir(i, pt){ const P = M.pts, v = P[i], w = P[(i + 1) % P.length]; snap();
@@ -12909,15 +12938,26 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
     if (P.length >= 3 && Math.hypot(q[0] - P[0].a, q[1] - P[0].r) < 1e-6){ snap(); M.aberto = false; msgLinha(); modo("sel"); tudo(true); return; }   // fechou no 1º ponto
     snap(); P.push({ a: rd4(q[0]), r: rd4(q[1]), ch: 0, rd: 0, ar: 0 }); msgLinha(); tudo(true);
   }
+  // 5.301.0 (usuário: "ir selecionando os pontos tipo linguagem incremental e colocando as medidas"): incremental (ΔZ / ΔX no Ø),
+  // absoluto (Z / X) ou polar (comprimento / ângulo) — o grupo preenchido manda, nessa ordem: absoluto, incremental, polar
+  const CX = ["mesaCxW", "mesaCxU", "mesaCxZ", "mesaCxX", "mesaCxL", "mesaCxA"];
   function digitadoLinha(){
-    const L = num($("mesaCxL").value), A0 = num($("mesaCxA").value), P = M.pts;
-    if (!M.aberto || !P.length){ alert("Clique primeiro o ponto de partida no desenho."); return; }
-    if (!(L > 0)) return;
-    const u = P[P.length - 1]; let A = A0;
-    if (A === null) A = M.cursor ? Math.atan2(M.cursor[1] - u.r, M.cursor[0] - u.a) * 180 / Math.PI : 0;
-    const q = [rd4(u.a + L * Math.cos(A * Math.PI / 180)), rd4(u.r + L * Math.sin(A * Math.PI / 180))];
-    $("mesaCxL").value = ""; $("mesaCxA").value = "";
-    pontoLinha(P.length >= 3 && Math.hypot(q[0] - P[0].a, q[1] - P[0].r) < 1e-4 ? [P[0].a, P[0].r] : q); $("mesaCxL").focus();
+    const g = id => num($(id).value), W = g("mesaCxW"), U = g("mesaCxU"), Z = g("mesaCxZ"), Xd = g("mesaCxX"), L = g("mesaCxL"), A0 = g("mesaCxA"), P = M.pts;
+    const foco = document.activeElement && CX.includes(document.activeElement.id) ? document.activeElement.id : (M.cxUlt || "mesaCxW");
+    const limpa = () => { CX.forEach(id => { $(id).value = ""; }); M.cxUlt = /Cx[WU]/.test(foco) ? "mesaCxW" : /Cx[ZX]/.test(foco) ? "mesaCxZ" : "mesaCxL"; };
+    if (!M.aberto || !P.length){
+      if (Z === null && Xd === null){ alert("Clique o ponto de partida no desenho ou digite o Z e o X (Ø) dele no Absoluto e Enter."); return; }
+      limpa(); pontoLinha([rd4(Z ?? 0), rd4(Math.max(0, (Xd ?? 0) / 2))]); $(M.cxUlt === "mesaCxZ" ? "mesaCxW" : M.cxUlt).focus(); return; }
+    const u = P[P.length - 1]; let q;
+    if (Z !== null || Xd !== null) q = [Z ?? u.a, Xd !== null ? Xd / 2 : u.r];
+    else if (W !== null || U !== null) q = [u.a + (W || 0), u.r + (U || 0) / 2];
+    else { if (!(L > 0)) return; let A = A0;
+      if (A === null) A = M.cursor ? Math.atan2(M.cursor[1] - u.r, M.cursor[0] - u.a) * 180 / Math.PI : 0;
+      q = [u.a + L * Math.cos(A * Math.PI / 180), u.r + L * Math.sin(A * Math.PI / 180)]; }
+    q = [rd4(q[0]), rd4(Math.max(0, q[1]))];
+    if (q[1] < 0 || Math.hypot(q[0] - u.a, q[1] - u.r) < 1e-6) return;
+    limpa(); pontoLinha(P.length >= 3 && Math.hypot(q[0] - P[0].a, q[1] - P[0].r) < 1e-4 ? [P[0].a, P[0].r] : q);
+    if (M.aberto) $(M.cxUlt).focus();
   }
   // Esc / trocar de ferramenta: com 3+ pontos fecha ligando ao 1º; com menos, desiste da linha
   function fecharLinha(){ if (!M.aberto) return;
@@ -13013,7 +13053,8 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
     if (!poly && state.moves && state.moves.length){ try { const ps = progSection(state.moves, state.tube); poly = deP(ps.poly.map(([a, r]) => [ps.L - a, r])); } catch(e){ poly = null; } }
     if (!poly) return alert("Não consegui o contorno deste perfil. Gere o programa primeiro (ou use o 📐 Desenho do programa e depois ✏️ Alterar na Mesa).");
     const nome = p.from3D ? String(p.desc || p.from3D) : String(p.desc || ($("genType") && $("genType").selectedOptions[0] ? $("genType").selectedOptions[0].textContent : "") || "PEÇA");
-    carregar(juntarRaios(poly), nome.toUpperCase());
+    // 5.301.0 (usuário: "pq está com o nome de FLANGE?"): o nome do perfil da tela não vira o nome da peça (só o do 3D / Mesa)
+    carregar(juntarRaios(poly), p.from3D ? nome.toUpperCase() : undefined);
   }
   async function deArquivo(file){
     try {
@@ -13038,11 +13079,35 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
   function ligar(){
     const svg = $("mesa2D"), cv = $("mesa3D");
     $("mesaNome").oninput = e => { M.nome = e.target.value; guardar(); };
-    $("mesaBNovo").onclick = () => { const b = $("mesaNovo"); b.style.display = b.style.display === "flex" ? "none" : "flex"; $("mesaNde").focus(); };
+    const nvAba = t => { M.nv = t; $("mesaNovo").querySelectorAll("[data-nv]").forEach(b => b.classList.toggle("on", b.dataset.nv === t));
+      $("mesaNovo").querySelectorAll("[data-nvp]").forEach(d => { d.hidden = d.dataset.nvp !== t; });
+      if (t === "perfil" && !$("mesaNpf").options.length){   // lista dos perfis (os mesmos grupos da janela Escolha o perfil)
+        try { $("mesaNpf").innerHTML = `<option value="">Escolha…</option>` + catGroups().map(([gn, list]) => `<optgroup label="${esc(gn)}">${list.filter(t => GEN[t] || t === "dp" || t === "pse142").map(t => `<option value="${t}">${esc((PROF_CARD_NAME[t] || profOptText(t)))}</option>`).join("")}</optgroup>`).join(""); }
+        catch(e){ $("mesaNpf").innerHTML = [...$("genType").options].map(o => `<option value="${o.value}">${esc(o.textContent)}</option>`).join(""); } }
+      const f = $("mesaNovo").querySelector(`[data-nvp="${t}"] input, [data-nvp="${t}"] select`); if (f) f.focus(); };
+    $("mesaNovo").querySelectorAll("[data-nv]").forEach(b => b.onclick = () => nvAba(b.dataset.nv));
+    // perfil escolhido: o formulário do Simulador vai para esse perfil e os campos dele aparecem aqui (cópia; o Criar devolve os valores)
+    $("mesaNpf").onchange = () => { const t = $("mesaNpf").value, c = $("mesaNpfCampos"); c.innerHTML = ""; if (!t) return;
+      try { chooseProf(t); } catch(e){ $("genType").value = t; $("genType").onchange(); }
+      $("genMain").querySelectorAll("label").forEach(l => { const el = l.querySelector("[data-k]"); if (!el || el.dataset.k === "ordIE") return;
+        const k = l.cloneNode(true), e2 = k.querySelector("[data-k]"); e2.dataset.mk = e2.dataset.k; e2.removeAttribute("data-k"); e2.removeAttribute("id"); e2.value = el.value; e2.style.width = ""; c.appendChild(k); }); };
+    $("mesaBNovo").onclick = () => { const b = $("mesaNovo"), abre = b.style.display !== "flex"; b.style.display = abre ? "flex" : "none"; if (abre) nvAba(M.nv || "pp"); };
     $("mesaNCanc").onclick = () => $("mesaNovo").style.display = "none";
-    $("mesaNOk").onclick = () => { const di = num($("mesaNdi").value) || 0, de = num($("mesaNde").value), L = num($("mesaNL").value);
+    $("mesaNOk").onclick = () => { if ((M.nv || "pp") === "pp") return novoPP(); if (M.nv === "perfil") return novoPerfil();
+      const di = num($("mesaNdi").value) || 0, de = num($("mesaNde").value), L = num($("mesaNL").value);
       if (!(de > 0) || !(L > 0) || di < 0 || di >= de) return alert("Preencha Ø externo e comprimento (Ø interno menor que o externo; 0 = maciça).");
-      $("mesaNovo").style.display = "none"; carregar(retang(di, de, L), M.nome || ""); };
+      $("mesaNovo").style.display = "none"; M.nome = ""; carregar(retang(di, de, L), ""); };
+    // ponto a ponto: perfil vazio, Linha ligada; com Z / X digitados o 1º ponto já entra
+    function novoPP(){ const z = num($("mesaNpZ").value), x = num($("mesaNpX").value);
+      $("mesaNovo").style.display = "none"; snap(); M.antes = foto(); M.pts = []; M.nome = ""; M.aberto = false; M.sel = -1; M.selSeg = -1; M.vw = null; enquadrar();
+      if (x !== null){ const s = M.vw.s, W = $("mesa2D").clientWidth || 800, H = $("mesa2D").clientHeight || 500;   // ponto de partida no meio da tela
+        M.vw.cx = (z ?? 0) - W * 0.6 / s; M.vw.cy = x / 2 + H * 0.5 / s; }
+      modo("linha"); if (x !== null) pontoLinha([rd4(z ?? 0), rd4(Math.max(0, x / 2))]); M.cxUlt = "mesaCxW"; $("mesaCxW").focus(); }
+    function novoPerfil(){ const t = $("mesaNpf").value; if (!t) return alert("Escolha o perfil.");
+      $("mesaNpfCampos").querySelectorAll("[data-mk]").forEach(e => { const o = $("genMain").querySelector(`[data-k="${e.dataset.mk}"]`); if (o){ o.value = e.value; } });
+      try { generate(true); } catch(e){}
+      if (!state.genParams || state.genParams.tipoGen === undefined){ alert("O perfil não gerou: confira as medidas."); return; }
+      $("mesaNovo").style.display = "none"; M.nome = ""; daTela(); }
     $("mesaNovo").addEventListener("keydown", e => { if (e.key === "Enter") $("mesaNOk").click(); });
     $("mesaBTela").onclick = daTela;
     $("mesaBArq").onclick = () => $("mesaArq").click();
@@ -13059,8 +13124,8 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
       carregar(R, undefined, false); };
     document.querySelectorAll("#mesaModal .mmodo").forEach(b => b.onclick = () => modo(b.dataset.modo));
     $("mesaCotas").onchange = e => { M.cotas = e.target.checked; desenhar2D(); };
-    $("mesaCxL").addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); digitadoLinha(); } else if (e.key === "Escape"){ e.preventDefault(); e.target.blur(); modo("sel"); } });
-    $("mesaCxA").addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); digitadoLinha(); } else if (e.key === "Escape"){ e.preventDefault(); e.target.blur(); modo("sel"); } });
+    $("mesaCx").addEventListener("keydown", e => { if (e.target.tagName !== "INPUT") return;
+      if (e.key === "Enter"){ e.preventDefault(); digitadoLinha(); } else if (e.key === "Escape"){ e.preventDefault(); e.target.blur(); modo("sel"); } });
     $("mesaGrade").onchange = e => { M.grade = num(e.target.value) || 0.1; };
     $("mesaCorte").onchange = e => { M.corte = e.target.checked; desenhar3D(); };
     $("mesaBStl").onclick = stl; $("mesaBDxf").onclick = dxf;
@@ -13071,7 +13136,8 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
     tab.addEventListener("change", e => { const t = e.target; if (!t.dataset || t.dataset.i === undefined) return; const i = +t.dataset.i, k = t.dataset.k, v = num(t.value), p = M.pts[i]; if (!p) return;
       if (k === "a"){ if (v === null) return tabela(); snap(); p.a = rd4(v); }
       else if (k === "d"){ if (v === null || v < 0) return tabela(); snap(); p.r = rd4(v / 2); }
-      else if (k === "ar"){ snap(); p.ar = v ? rd4(v) : 0; }   // arco até o próximo ponto (+ fora, − dentro)
+      else if (k === "ar"){ snap(); p.ar = v ? rd4(v) : 0; }
+      else if (k === "cha"){ if (v !== null && !(v > 0 && v < 90)) { alert("Ângulo do chanfro: entre 0° e 90° (vazio = 45°)."); return tabela(); } snap(); p.cha = v && Math.abs(v - 45) > 1e-9 ? v : 0; }   // arco até o próximo ponto (+ fora, − dentro)
       else { snap(); p[k] = v && v > 0 ? v : 0; if (p[k] > 0) p[k === "ch" ? "rd" : "ch"] = 0; }   // chanfro OU raio no canto
       M.sel = i; tudo(true); });
     tab.addEventListener("focusin", e => { const t = e.target; if (t.dataset && t.dataset.i !== undefined && +t.dataset.i !== M.sel){ M.sel = +t.dataset.i; desenhar2D(); tab.querySelectorAll("tr[data-row]").forEach(r => r.classList.toggle("on", +r.dataset.row === M.sel)); } });
@@ -13127,7 +13193,7 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
       const campo = /^(INPUT|SELECT|TEXTAREA)$/.test((e.target || {}).tagName || "");
       // 5.299.0: ferramentas pelo teclado (L = linha, A = arco, Esc = selecionar / fecha a linha); na Linha, número digitado vai no comprimento
       if (!campo && !e.ctrlKey && !e.metaKey && !e.altKey){
-        if (M.modo === "linha" && M.aberto && /^[0-9.,]$/.test(e.key)){ e.preventDefault(); const c = $("mesaCxL"); c.value += e.key; c.focus(); return; }
+        if (M.modo === "linha" && M.aberto && /^[0-9.,]$/.test(e.key)){ e.preventDefault(); const c = $(M.cxUlt || "mesaCxW"); c.value += e.key; c.focus(); return; }
         if (e.key === "l" || e.key === "L"){ e.preventDefault(); modo("linha"); return; }
         if (e.key === "a" || e.key === "A"){ e.preventDefault(); modo("arco"); return; }
         if (e.key === "Escape"){ e.preventDefault(); if (M.modo !== "sel") modo("sel"); else { M.sel = -1; M.selSeg = -1; tudo(true); } return; } }
@@ -13152,7 +13218,8 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
       state.genParams = rev3DParams(nome, ok.poly, ok.L, "na Mesa de desenho");
       // o desenho do 3D não cota chanfros e raios (padrão aprovado 5.184.0): vão nas observações embaixo da secção (dá para mudar lá)
       if (!String(state.genParams.notas3D || "").trim()){ const L = [], vs = k => [...new Set(M.pts.filter(v => v[k] > 0).map(v => v[k]))].sort((x, y) => y - x);
-        vs("ch").forEach(c => { const n = M.pts.filter(v => v.ch === c).length; L.push(`CHANFRO ${f3(c)} x 45°${n > 1 ? ` (${n}x)` : ""}`); });
+        { const cs = M.pts.filter(v => v.ch > 0 && !v.ar).map(v => `CHANFRO ${f3(v.ch)} x ${f3(v.cha || 45)}°`), u = [...new Set(cs)];   // 5.301.0: com o ângulo
+          u.forEach(c => { const n = cs.filter(q => q === c).length; L.push(c + (n > 1 ? ` (${n}x)` : "")); }); }
         const rs = M.pts.flatMap(v => [v.rd > 0 ? v.rd : 0, v.ar ? Math.abs(v.ar) : 0]).filter(r => r > 0);   // raio no canto e segmento em arco
         [...new Set(rs)].sort((x, y) => y - x).forEach(r => { const n = rs.filter(q => q === r).length; L.push(`R${f3(r)}${n > 1 ? ` (${n}x)` : ""}`); });
         if (L.length) state.genParams.notas3D = L.join("\n"); }

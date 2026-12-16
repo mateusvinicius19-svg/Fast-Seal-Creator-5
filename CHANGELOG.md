@@ -5,6 +5,15 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.290.0 — PSE 22: ajustes do ativador (externo e interno) e face + externo juntos no vedador e na arruela (16/12/2026)
+- Ativador, usuário: "com a T6D6 precisa ter pelo menos 2 mm o Z a mais, igual a gente já faz em outros perfis": desbaste e acabamento do
+  externo e a T6D6 vão até 2 mm além da face de trás (como o PSR 211 / 212).
+- Ativador, usuário: "passes que estão repassando… só fazer a parte de trás sem repassar a parte da frente": o 2º passe de contorno começa
+  onde se separa do anterior (G0 acima, desce em Z e segue só a parte de trás).
+- Ativador, usuário: "posiciona muito perto da peça no externo, quero em Z3": entrada do contorno em Z3 (era Z0,58).
+- Ativador, usuário: "no passe de acabamento do interno aumenta um pouquinho o recuo": recuo do acabamento 2 mm (no Ø) abaixo do menor Ø.
+- Vedador e arruela, usuário: "se for facear, já faz o externo com a mesma ferramenta, sem afastamento": T7D7 faceia e segue direto no
+  externo (sem G0 Z70 e sem chamar a ferramenta de novo). Só o PSE 22 muda.
 ## 5.289.0 — PSE 22: vedador e arruela com face → externo → interno → corte; recuo curto no interno do ativador (16/12/2026)
 - Usuário: "nosso padrão: primeiro a face, depois o externo… face, externo, interno e cortar… a arruela (B) faz o interno primeiro, não pode".
   O anel sai do gerador com o interno antes; agora o PSE 22 vira externo primeiro (o interno só vem antes quando sobra menos de 2 mm no

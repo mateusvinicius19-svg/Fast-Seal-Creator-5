@@ -3,7 +3,7 @@
   "id": "2026-12-16",
   "data": "16/12/2026",
   "quando": "",
-  "versao": "5.289.0",
+  "versao": "5.290.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -11,6 +11,18 @@
     "sub": "muda o que vai para a máquina",
     "cor": "#d9480f",
     "itens": [
+     [
+      "PSE 22 — ativador, externo",
+      "T7D7 e T6D6 vão <b>2 mm além</b> da face de trás; o 2º passe de contorno faz <b>só a parte de trás</b>; entrada em <b>Z3</b>."
+     ],
+     [
+      "PSE 22 — ativador, interno",
+      "No acabamento a T4D4 recua <b>2 mm</b> (no Ø) da peça, para não encostar com folga da máquina."
+     ],
+     [
+      "PSE 22 — vedador e arruela",
+      "A T7D7 <b>faceia e já faz o externo</b>, sem afastar e sem chamar a ferramenta de novo."
+     ],
      [
       "PSE 22 — vedador (A) e arruela (B)",
       "Agora na ordem de sempre: <b>face → externo → interno → corte</b> (antes fazia o interno primeiro)."

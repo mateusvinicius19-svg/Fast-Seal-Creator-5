@@ -5,13 +5,17 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
-## 5.307.0 — Mesa de desenho: caixa e clique marcam LINHAS, Delete apaga (também com a peça aberta) (16/12/2026)
+## 5.308.0 — Mesa de desenho: caixa e clique marcam LINHAS, Delete apaga (também com a peça aberta) (16/12/2026)
 - Usuário: "não estou conseguindo selecionar e apagar". Causas: a caixa do botão direito só funcionava com a peça fechada
   (desenhando, com pedaços abertos, não fazia nada), marcava só pontos inteiros dentro, e desenhando o Delete tirava o último
   ponto. Agora: caixa marca linhas (esquerda → direita: inteiras dentro; direita → esquerda: que tocam; Shift soma), em
   laranja; clique numa linha também; Delete apaga as linhas marcadas antes de qualquer outra coisa; o clique no desenho tira
   o foco dos campos (o Delete não vai para o nome). Peça fechada com linha apagada abre em pedaços (Linha ligada; ⛓ Juntar
   fecha mantendo chanfros, raios e arcos; pedaço invertido leva o arco junto). Perfis padrão e programas não mudam.
+## 5.307.0 — Documentos: POP-PS-005 Kuru Alterar programa (16/12/2026)
+- Usuário: "salvar no simulador". 📄 Documentos ganha o POP-PS-005 — Kuru: Alterar programa (bucha e bedame): como o
+  operador usa o popup da tela das máquinas, botão para testar o popup e os 3 arquivos para o responsável do Kuru baixar
+  (alterarPrograma.js, exemplo.html, LEIA-ME.md). Perfis e programas não mudam.
 ## 5.306.0 — Botão ✏️ Peça nova na Mesa de desenho na tela do perfil (16/12/2026)
 - Usuário: "uma opção para iniciar a peça e depois continuar, igual ao de iniciar uma nova que temos no perfil" (botão na tela
   do perfil). Embaixo do 🖼 Escolher pela imagem: ✏️ Peça nova na Mesa de desenho → abre a Mesa na ➕ Nova (ponto a ponto).

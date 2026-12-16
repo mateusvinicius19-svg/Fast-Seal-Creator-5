@@ -3,7 +3,7 @@
   "id": "2026-12-16",
   "data": "16/12/2026",
   "quando": "",
-  "versao": "5.307.0",
+  "versao": "5.308.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -114,6 +114,10 @@
      [
       "Alterar programa pelo Kuru",
       "Na tela das máquinas do Kuru, o botão <b>ALTERAR PROGRAMA</b> abre <b>Alterar bucha</b> ou <b>Alterar bedame</b>: digite o número e os valores novos e o Simulador abre já no ✏️ Alterar programa, com os valores em amarelo. Confira e clique em <b>Refazer e salvar</b>."
+     ],
+     [
+      "📄 Documentos — POP-PS-005",
+      "Explica o <b>Alterar programa pelo Kuru</b>: dá para testar o popup e baixar os arquivos para o responsável do Kuru."
      ]
     ]
    }

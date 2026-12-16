@@ -3,7 +3,7 @@
   "id": "2026-12-16",
   "data": "16/12/2026",
   "quando": "",
-  "versao": "5.301.0",
+  "versao": "5.302.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -59,6 +59,10 @@
     "sub": "",
     "cor": "#1c64b4",
     "itens": [
+     [
+      "✏️ Mesa de desenho: comprimento junto do mouse (como no Inventor)",
+      "Na ╱ Linha aparece uma caixinha junto do mouse com o <b>comprimento</b> e o <b>ângulo</b>. Aponte o mouse para onde a linha vai, <b>digite o comprimento</b> e Enter: a linha sai com essa medida na direção do mouse (encaixa na horizontal e na vertical). <b>Tab</b> = digitar o ângulo; <b>Esc</b> = limpar."
+     ],
      [
       "✏️ Mesa de desenho: ponto a ponto, Z0 na face e chanfro com ângulo",
       "<b>➕ Nova</b> tem 3 jeitos: <b>ponto a ponto</b> (digite o ponto de partida e vá colocando as medidas: <b>incremental</b> ΔZ / ΔX no Ø, <b>absoluto</b> Z / X ou comprimento e ângulo + Enter), <b>anel retangular</b> ou <b>de um perfil</b> do Simulador (PSE, PSH, PSA… com as medidas). <b>Z0 é a face da peça</b> (à direita) e Z negativo para dentro. Chanfro com <b>comprimento e ângulo</b> (coluna Âng.; vazio = 45°), vai nas observações do desenho (ex.: CHANFRO 1 x 30°)."

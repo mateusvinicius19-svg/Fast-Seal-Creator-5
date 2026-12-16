@@ -3,7 +3,7 @@
   "id": "2026-12-16",
   "data": "16/12/2026",
   "quando": "",
-  "versao": "5.302.0",
+  "versao": "5.303.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -59,6 +59,10 @@
     "sub": "",
     "cor": "#1c64b4",
     "itens": [
+     [
+      "✏️ Mesa de desenho: desenhar em pedaços e juntar depois",
+      "Na ╱ Linha, <b>Esc</b> para o pedaço sem fechar o perfil. Clique em outro lugar para começar outro pedaço, ou numa <b>ponta laranja</b> para continuar dali. Chegando na ponta de outro pedaço, eles se emendam. No fim, <b>⛓ Juntar</b> (ou Esc de novo) liga os pedaços pela ponta mais perto e fecha o perfil."
+     ],
      [
       "✏️ Mesa de desenho: comprimento junto do mouse (como no Inventor)",
       "Na ╱ Linha aparece uma caixinha junto do mouse com o <b>comprimento</b> e o <b>ângulo</b>. Aponte o mouse para onde a linha vai, <b>digite o comprimento</b> e Enter: a linha sai com essa medida na direção do mouse (encaixa na horizontal e na vertical). <b>Tab</b> = digitar o ângulo; <b>Esc</b> = limpar."

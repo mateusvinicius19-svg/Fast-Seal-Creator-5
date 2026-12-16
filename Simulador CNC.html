@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.302.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.303.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -12569,7 +12569,7 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
   // contorno que se cruza / sobre o eixo / medidas
   function validar(){
     const V = M.pts;
-    if (M.aberto) return { erro: "Perfil aberto: continue a linha e clique no 1º ponto para fechar (Esc fecha ligando ao 1º ponto)." };
+    if (M.aberto) return { erro: "Perfil aberto: continue a linha e clique no 1º ponto para fechar, ou ⛓ Juntar." };
     if (V.length < 3) return { erro: "O perfil precisa de pelo menos 3 pontos." };
     const { poly, arcs } = expandir(V);
     if (poly.some(q => q[1] < -1e-6)) return { erro: "Tem ponto abaixo do eixo (Ø negativo). O perfil é só a metade de cima da peça (raio ≥ 0).", poly };
@@ -12650,13 +12650,13 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
     M.pts.forEach(v => { v.a = rd4(v.a + d); }); if (M.vw) M.vw.cx += d; }
 
   // ---------- estado / desfazer ----------
-  const foto = () => JSON.stringify({ pts: M.pts, nome: M.nome, aberto: M.aberto });
+  const foto = () => JSON.stringify({ pts: M.pts, nome: M.nome, aberto: M.aberto, ped: M.ped || [] });
   const snap = () => { M.undo.push(foto()); if (M.undo.length > 200) M.undo.shift(); M.redo = []; };
   const guardar = () => { try { if (!M.aberto) localStorage.setItem(KA, JSON.stringify({ pts: M.pts, nome: M.nome })); } catch(e){} };
-  const restaurar = (pilha, outra) => { if (!pilha.length) return; outra.push(foto()); const o = JSON.parse(pilha.pop()); M.pts = o.pts; M.nome = o.nome; M.aberto = !!o.aberto; M.sel = Math.min(M.sel, M.pts.length - 1); M.selSeg = -1; tudo(true); };
+  const restaurar = (pilha, outra) => { if (!pilha.length) return; outra.push(foto()); const o = JSON.parse(pilha.pop()); M.pts = o.pts; M.nome = o.nome; M.aberto = !!o.aberto; M.ped = o.ped || []; M.sel = Math.min(M.sel, M.pts.length - 1); M.selSeg = -1; tudo(true); };
   const retang = (di, de, L) => [{ a: -L, r: di / 2, ch: 0, rd: 0 }, { a: 0, r: di / 2, ch: 0, rd: 0 }, { a: 0, r: de / 2, ch: 0, rd: 0 }, { a: -L, r: de / 2, ch: 0, rd: 0 }];
   function carregar(pts, nome, zoom = true){ snap(); M.pts = pts.map(v => ({ a: rd4(+v.a), r: rd4(+v.r), ch: +v.ch || 0, cha: +v.cha || 0, rd: +v.rd || 0, ar: +v.ar || 0 })); faceZ0();
-    if (nome !== undefined) M.nome = nome; M.sel = -1; M.selSeg = -1; M.aberto = false; if (zoom) M.vw = null; tudo(true); }
+    if (nome !== undefined) M.nome = nome; M.sel = -1; M.selSeg = -1; M.aberto = false; M.ped = []; if (zoom) M.vw = null; tudo(true); }
 
   // ---------- janela ----------
   function janela(){
@@ -12748,7 +12748,8 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
           <span class="cxg" title="Incremental (como G91): quanto o ponto anda a partir do último. ΔZ + = para a direita, − = para a esquerda; ΔX no diâmetro, + = sobe, − = desce"><b>Incremental</b><label>ΔZ <input id="mesaCxW" inputmode="decimal"></label><label>ΔX (Ø) <input id="mesaCxU" inputmode="decimal"></label></span>
           <span class="cxg" title="Absoluto (como G90): Z do ponto (Z0 = face da peça, para dentro negativo) e X no diâmetro. Vazio = o mesmo do último ponto"><b>Absoluto</b><label>Z <input id="mesaCxZ" inputmode="decimal"></label><label>X (Ø) <input id="mesaCxX" inputmode="decimal"></label></span>
           <span class="cxg" title="Comprimento da linha e direção: 0° = → · 90° = ↑ · 180° = ← · 270° = ↓ (vazio = para onde está o mouse)"><b>Polar</b><label>Comprimento <input id="mesaCxL" inputmode="decimal"></label><label>Ângulo <input id="mesaCxA" inputmode="decimal" placeholder="do mouse">°</label></span>
-          <small>Enter = colocar o ponto (preencha um grupo) · Tab = próximo campo · clique no 1º ponto ou Esc = fechar · Delete = tira o último · Alt = sem encaixe</small></div>
+          <button class="btn" type="button" id="mesaJuntar" title="Liga os pedaços abertos pela ponta mais perto (linha reta) e fecha o perfil">&#x26D3;&#xFE0F; Juntar</button>
+          <small>Esc = parar o pedaço (depois clique numa ponta para continuar ou em outro lugar para outro pedaço) · Enter = colocar o ponto (preencha um grupo) · Tab = próximo campo · clique no 1º ponto ou Esc = fechar · Delete = tira o último · Alt = sem encaixe</small></div>
         <div id="mesaSeg"></div>
         <div id="mesaInfo"></div></div>
       <div style="display:grid;grid-template-rows:minmax(220px,1fr) auto;gap:8px;min-height:0">
@@ -12762,7 +12763,7 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
 
   // ---------- desenho 2D ----------
   function enquadrar(){
-    const svg = $("mesa2D"), W = svg.clientWidth || 800, H = svg.clientHeight || 500, P = M.pts;
+    const svg = $("mesa2D"), W = svg.clientWidth || 800, H = svg.clientHeight || 500, P = M.pts.concat(...(M.ped || []));   // 5.303.0: com os pedaços abertos
     // vista presa no canto de cima à esquerda (cx = Z da borda esquerda, cy = raio da borda de cima): a barra da Linha / do
     // segmento muda a altura da área e o desenho não pode pular
     if (!P.length){ M.vw = { cx: 10 - W / 40, cy: 10 + H / 40, s: 20 }; return; }
@@ -12824,6 +12825,11 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
       if (M.modo !== "linha") EX.segs.forEach((sg, i) => { if (!sg.arc || !P[i].ar) return; const x = X(sg.arc.mid[0]), y = Y(sg.arc.mid[1]);
         o.push(`<rect data-m="${i}" x="${x - 5}" y="${y - 5}" width="10" height="10" fill="${i === M.selSeg ? "#e8590c" : "var(--card)"}" stroke="#e8590c" stroke-width="2" style="cursor:move"/>`); });
     } else {
+      // 5.303.0: pedaços parados (Esc): linha cheia, pontas em laranja (clique numa ponta = continua dali)
+      (M.ped || []).forEach(C => { C.forEach((v, i) => { if (i) o.push(`<line x1="${X(C[i - 1].a)}" y1="${Y(C[i - 1].r)}" x2="${X(v.a)}" y2="${Y(v.r)}" stroke="#1f3b5c" stroke-width="1.8"/>`); });
+        if (M.cotas) C.forEach((v, i) => { if (!i) return; const u = C[i - 1], l = Math.hypot(v.a - u.a, v.r - u.r); if (l > 1e-6) o.push(etq((X(u.a) + X(v.a)) / 2, (Y(u.r) + Y(v.r)) / 2 - 7, f3(Math.round(l * 1000) / 1000))); });
+        [C[0], C[C.length - 1]].forEach(v => o.push(`<circle cx="${X(v.a)}" cy="${Y(v.r)}" r="5.5" fill="var(--card)" stroke="#e8590c" stroke-width="2" pointer-events="none"/>`));
+        C.slice(1, -1).forEach(v => o.push(`<circle cx="${X(v.a)}" cy="${Y(v.r)}" r="3" fill="#1f3b5c" pointer-events="none"/>`)); });
       P.forEach((v, i) => { if (i) o.push(`<line x1="${X(P[i - 1].a)}" y1="${Y(P[i - 1].r)}" x2="${X(v.a)}" y2="${Y(v.r)}" stroke="#1f3b5c" stroke-width="1.8"/>`); });
       if (M.cotas) P.forEach((v, i) => { if (!i) return; const u = P[i - 1], l = Math.hypot(v.a - u.a, v.r - u.r); if (l < 1e-6) return;
         o.push(etq((X(u.a) + X(v.a)) / 2, (Y(u.r) + Y(v.r)) / 2 - 7, f3(Math.round(l * 1000) / 1000))); });
@@ -12843,7 +12849,7 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
     svg.innerHTML = o.join("");
     // informação: medidas totais e erro
     const inf = $("mesaInfo");
-    if (M.aberto) inf.innerHTML = `<b>Desenhando</b> · ${P.length} ponto${P.length > 1 ? "s" : ""} · clique no 1º ponto (laranja) para fechar o perfil`;
+    if (M.aberto) inf.innerHTML = !P.length ? `<b>Pedaços abertos: ${(M.ped || []).length}</b> · clique numa ponta laranja para continuar ou em outro lugar para começar outro pedaço · <b>⛓ Juntar</b> (ou Esc) fecha o perfil` : `<b>Desenhando</b> · ${P.length} ponto${P.length > 1 ? "s" : ""}${(M.ped || []).length ? ` · ${M.ped.length} pedaço${M.ped.length > 1 ? "s" : ""} parado${M.ped.length > 1 ? "s" : ""}` : ""} · Esc = parar este pedaço · clique no 1º ponto para fechar`;
     else if (P.length < 3) inf.innerHTML = `Comece com <b>➕ Nova</b>, desenhe com a <b>╱ Linha</b>, traga o <b>Perfil da tela</b> ou abra um STL / DXF.`;
     else if (ok.erro) inf.innerHTML = `<span class="err">⚠ ${esc(ok.erro)}</span>`;
     else inf.innerHTML = `<b>${ok.rmin < 1e-6 ? "Maciça" : "Ø " + f3(2 * ok.rmin)}</b> x <b>Ø ${f3(2 * ok.rmax)}</b> x <b>${f3(ok.L)}</b> &nbsp;·&nbsp; ${P.length} pontos${ok.arcs.length ? ` · ${ok.arcs.length} raio${ok.arcs.length > 1 ? "s" : ""}` : ""}`;
@@ -12925,11 +12931,11 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
   function msgLinha(){ const e = $("mesaCxMsg"); if (e) e.textContent = !M.aberto ? (M.pts.length >= 3 ? "clique o ponto de partida (começa um perfil novo; o atual fica no ↶ Desfazer)" : "clique o ponto de partida") : `ponto ${M.pts.length + 1}: clique ou digite comprimento e ângulo`; }
   // encaixes: ponto existente, grade, horizontal / vertical (até 4°) e alinhado com o Z / Ø de outro ponto
   function encaixeLinha(a, r, solto){
-    const P = M.pts, tolP = 9 / M.vw.s;
+    const P = M.pts.concat(...(M.ped || [])), tolP = 9 / M.vw.s;
     for (let k = 0; k < P.length; k++) if (Math.hypot(P[k].a - a, P[k].r - r) < tolP) return [P[k].a, P[k].r];
     if (solto) return [rd4(a), rd4(Math.max(0, r))];
     const g = M.grade; let na = Math.round(a / g) * g, nr = Math.round(r / g) * g;
-    const u = M.aberto && P.length ? P[P.length - 1] : null;
+    const u = M.aberto && M.pts.length ? M.pts[M.pts.length - 1] : null;
     if (u){ const dx = a - u.a, dy = r - u.r, ang = Math.abs(Math.atan2(dy, dx) * 180 / Math.PI);
       if (Math.min(ang, 180 - ang) < 4) nr = u.r; else if (Math.abs(ang - 90) < 4) na = u.a; }
     const tol = 6 / M.vw.s; P.forEach(w => { if (u && w === u) return; if (Math.abs(w.a - a) < tol) na = w.a; if (Math.abs(w.r - r) < tol) nr = w.r; });
@@ -12960,13 +12966,36 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
     // o ponto novo saiu da tela: enquadra de novo (o comprimento digitado pode passar da área visível)
     const v = M.pts[M.pts.length - 1], svg = $("mesa2D"), W = svg.clientWidth || 800, H = svg.clientHeight || 500;
     if (v && M.vw){ const x = (v.a - M.vw.cx) * M.vw.s, y = (M.vw.cy - v.r) * M.vw.s; if (x < 20 || y < 20 || x > W - 20 || y > H - 20){ M.vw = null; enquadrar(); M.vw.s *= 0.8; tudo(false); } } }
+  // 5.303.0 (usuário: "dar Esc e continuar o perfil em outro ponto e só depois juntar"): pedaços abertos em M.ped
+  const igual = (v, q) => v && Math.hypot(v.a - q[0], v.r - q[1]) < 1e-6;
+  const pontaDe = q => { const L = M.ped || []; for (let k = 0; k < L.length; k++){ const C = L[k]; if (igual(C[C.length - 1], q)) return { k, fim: true }; if (igual(C[0], q)) return { k, fim: false }; } return null; };
+  function pararPedaco(){ if (!M.aberto) return; snap(); M.ped = M.ped || []; if (M.pts.length >= 2) M.ped.push(M.pts); M.pts = []; dinLimpa(); msgLinha(); tudo(true); }
+  // liga os pedaços pela ponta mais perto (linha reta entre eles) e fecha o perfil
+  function juntar(){ if (!M.aberto) return;
+    const L = (M.ped || []).map(C => C.slice()); if (M.pts.length >= 2) L.push(M.pts.slice());
+    if (!L.length || L.reduce((n, C) => n + C.length, 0) < 3){ fecharLinha(); return; }
+    let R = L.shift(); while (L.length){ const e = R[R.length - 1]; let best = null;
+      L.forEach((C, k) => { [false, true].forEach(inv => { const p = inv ? C[C.length - 1] : C[0], d = Math.hypot(p.a - e.a, p.r - e.r); if (!best || d < best.d) best = { k, inv, d }; }); });
+      let C = L.splice(best.k, 1)[0]; if (best.inv) C = C.reverse(); if (igual(C[0], [e.a, e.r])) C = C.slice(1); R = R.concat(C); }
+    if (R.length > 3 && igual(R[R.length - 1], [R[0].a, R[0].r])) R.pop();
+    R = R.filter((v, i) => !igual(R[(i + R.length - 1) % R.length], [v.a, v.r]) || R.length < 2);
+    snap(); M.pts = R.map(v => ({ a: v.a, r: v.r, ch: 0, rd: 0, ar: 0 })); M.ped = []; M.aberto = false; dinLimpa(); msgLinha(); modo("sel"); tudo(true); }
   function pontoLinha(q){
     const P = M.pts;
+    if (M.aberto && !P.length){   // sem pedaço ativo: ponta de um pedaço = continua dali; senão começa outro pedaço
+      const pt = pontaDe(q); snap();
+      if (pt){ let C = M.ped.splice(pt.k, 1)[0]; if (!pt.fim) C = C.reverse(); M.pts = C; }
+      else M.pts = [{ a: rd4(q[0]), r: rd4(q[1]), ch: 0, rd: 0, ar: 0 }];
+      msgLinha(); tudo(true); return; }
     if (!M.aberto){
       if (P.length >= 3 && !confirm("Começar um perfil novo desenhando com a Linha?\nO perfil atual fica no ↶ Desfazer (e nas Peças salvas, se guardou).")) return;
       M.antes = foto(); snap(); M.pts = [{ a: q[0], r: q[1], ch: 0, rd: 0, ar: 0 }]; M.aberto = true; M.sel = -1; M.selSeg = -1; msgLinha(); tudo(true); return; }
     const u = P[P.length - 1]; if (Math.hypot(q[0] - u.a, q[1] - u.r) < 1e-6) return;
-    if (P.length >= 3 && Math.hypot(q[0] - P[0].a, q[1] - P[0].r) < 1e-6){ snap(); M.aberto = false; msgLinha(); modo("sel"); tudo(true); return; }   // fechou no 1º ponto
+    if (P.length >= 3 && Math.hypot(q[0] - P[0].a, q[1] - P[0].r) < 1e-6 && !(M.ped || []).length){ snap(); M.aberto = false; msgLinha(); modo("sel"); tudo(true); return; }   // fechou no 1º ponto
+    { const pt = pontaDe(q); if (pt){ snap(); let C = M.ped.splice(pt.k, 1)[0]; if (pt.fim) C = C.reverse();   // chegou na ponta de outro pedaço: emenda
+      M.pts = P.concat(C.map(v => Object.assign({}, v)));
+      if (!M.ped.length && M.pts.length >= 3 && igual(M.pts[M.pts.length - 1], [M.pts[0].a, M.pts[0].r])){ M.pts.pop(); M.aberto = false; msgLinha(); modo("sel"); tudo(true); return; }
+      msgLinha(); tudo(true); return; } }
     snap(); P.push({ a: rd4(q[0]), r: rd4(q[1]), ch: 0, rd: 0, ar: 0 }); msgLinha(); tudo(true);
   }
   // 5.301.0 (usuário: "ir selecionando os pontos tipo linguagem incremental e colocando as medidas"): incremental (ΔZ / ΔX no Ø),
@@ -12992,6 +13021,7 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
   }
   // Esc / trocar de ferramenta: com 3+ pontos fecha ligando ao 1º; com menos, desiste da linha
   function fecharLinha(){ if (!M.aberto) return;
+    if ((M.ped || []).length){ juntar(); return; }
     if (M.pts.length >= 3){ snap(); M.aberto = false; }
     else { const o = JSON.parse(M.antes || '{"pts":[]}'); M.pts = o.pts || []; M.aberto = false; M.sel = -1; }
     msgLinha(); tudo(true); }
@@ -13160,10 +13190,11 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
       el.addEventListener("focus", () => el.select());
       el.addEventListener("keydown", e => { e.stopPropagation();
         if (e.key === "Enter"){ e.preventDefault(); dinColocar(); }
-        else if (e.key === "Escape"){ e.preventDefault(); if ($("mesaDinL").dataset.dig || $("mesaDinA").dataset.dig){ dinLimpa(); el.blur(); desenhar2D(); } else { el.blur(); modo("sel"); } }
+        else if (e.key === "Escape"){ e.preventDefault(); if ($("mesaDinL").dataset.dig || $("mesaDinA").dataset.dig){ dinLimpa(); el.blur(); desenhar2D(); } else { el.blur(); if (M.aberto && M.pts.length) pararPedaco(); else modo("sel"); } }
         else if (e.key === "Tab"){ e.preventDefault(); const o = $(id === "mesaDinL" ? "mesaDinA" : "mesaDinL"); o.focus(); } }); });
+    $("mesaJuntar").onclick = () => juntar();
     $("mesaCx").addEventListener("keydown", e => { if (e.target.tagName !== "INPUT") return;
-      if (e.key === "Enter"){ e.preventDefault(); digitadoLinha(); } else if (e.key === "Escape"){ e.preventDefault(); e.target.blur(); modo("sel"); } });
+      if (e.key === "Enter"){ e.preventDefault(); digitadoLinha(); } else if (e.key === "Escape"){ e.preventDefault(); e.target.blur(); if (M.aberto && M.pts.length) pararPedaco(); else modo("sel"); } });
     $("mesaGrade").onchange = e => { M.grade = num(e.target.value) || 0.1; };
     $("mesaCorte").onchange = e => { M.corte = e.target.checked; desenhar3D(); };
     $("mesaBStl").onclick = stl; $("mesaBDxf").onclick = dxf;
@@ -13234,10 +13265,10 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
         if (M.modo === "linha" && M.aberto && /^[0-9.,]$/.test(e.key)){ e.preventDefault(); const c = $("mesaDinL"); c.focus(); c.value = e.key; c.dataset.dig = "1"; c.setSelectionRange(1, 1); desenhar2D(); return; }   // foco antes (o focus seleciona tudo)
         if (e.key === "l" || e.key === "L"){ e.preventDefault(); modo("linha"); return; }
         if (e.key === "a" || e.key === "A"){ e.preventDefault(); modo("arco"); return; }
-        if (e.key === "Escape"){ e.preventDefault(); if (M.modo !== "sel") modo("sel"); else { M.sel = -1; M.selSeg = -1; tudo(true); } return; } }
+        if (e.key === "Escape"){ e.preventDefault(); if (M.modo === "linha" && M.aberto && M.pts.length) pararPedaco(); else if (M.modo !== "sel") modo("sel"); else { M.sel = -1; M.selSeg = -1; tudo(true); } return; } }
       if ((e.ctrlKey || e.metaKey) && !campo && (e.key === "z" || e.key === "Z")){ e.preventDefault(); restaurar(M.undo, M.redo); }
       else if ((e.ctrlKey || e.metaKey) && !campo && (e.key === "y" || e.key === "Y")){ e.preventDefault(); restaurar(M.redo, M.undo); }
-      else if (!campo && (e.key === "Delete" || e.key === "Backspace") && M.aberto && M.pts.length){ e.preventDefault(); snap(); M.pts.pop(); if (!M.pts.length) M.aberto = false; msgLinha(); tudo(true); }   // desenhando: tira o último ponto
+      else if (!campo && (e.key === "Delete" || e.key === "Backspace") && M.aberto && (M.pts.length || (M.ped || []).length)){ e.preventDefault(); snap(); if (!M.pts.length) M.pts = M.ped.pop(); M.pts.pop(); if (!M.pts.length && !(M.ped || []).length) M.aberto = false; msgLinha(); tudo(true); }   // desenhando: tira o último ponto
       else if (!campo && (e.key === "Delete" || e.key === "Backspace") && M.sel >= 0){ e.preventDefault(); apagar(M.sel); }
       else if (!campo && M.sel >= 0 && /^Arrow/.test(e.key)){ e.preventDefault(); snap(); const p = M.pts[M.sel], g = e.shiftKey ? 1 : M.grade;
         if (e.key === "ArrowLeft") p.a = rd4(p.a - g); if (e.key === "ArrowRight") p.a = rd4(p.a + g); if (e.key === "ArrowUp") p.r = rd4(p.r + g); if (e.key === "ArrowDown") p.r = rd4(Math.max(0, p.r - g)); tudo(true); }

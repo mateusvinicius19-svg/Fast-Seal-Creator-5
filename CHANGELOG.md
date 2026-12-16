@@ -5,6 +5,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.303.0 — Mesa de desenho: desenhar em pedaços e juntar depois (16/12/2026)
+- Usuário: "quero poder dar Esc e continuar o perfil em outro ponto e só depois juntar o perfil". Na ╱ Linha, Esc para o pedaço
+  (o perfil continua aberto); clique em outro lugar = pedaço novo; clique numa ponta (laranja) = continua aquele pedaço; chegar
+  na ponta de outro pedaço emenda os dois; ⛓ Juntar (ou Esc de novo / trocar de ferramenta) liga os pedaços pela ponta mais
+  perto com linha reta e fecha. Encaixe nos pontos dos pedaços, Delete volta ao último pedaço, ↶ Desfazer com os pedaços.
+  Perfis padrão e programas não mudam.
 ## 5.302.0 — Mesa de desenho: comprimento digitado na direção do mouse (16/12/2026)
 - Usuário (foto do esboço do Inventor): "seguir o ângulo que deixo no mouse e digitar o comprimento". Na ╱ Linha, caixinha
   junto do mouse com o comprimento e o ângulo ao vivo; número digitado vai nela e a linha fica com esse comprimento na direção

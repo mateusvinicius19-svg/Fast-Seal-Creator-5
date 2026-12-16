@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.310.1</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.311.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -10056,8 +10056,16 @@ function rev3DViews(M){
     // do 3D"): o desenho do 3D segue o padrão aprovado em 19/11 (VEDADOR 46310 / 46707, NBR 10126): TODOS os Ø só no CORTE A-A
     // (os do lado de trás à esquerda, os da frente à direita, o menor perto da peça); SECÇÃO ampliada só com o contorno, a largura,
     // as alturas em cota corrida (detalhes de fora em cima, de dentro embaixo) e a "Secção" — sem Ø, chanfros, raios nem ângulos.
-    // O desenho do programa (p.tolFrom) não muda.
-    const D3 = (!!p.from3D || p.tipoGen === "tarugo") && p.tolFrom === undefined && !p.fromProg;   // 5.191.0: TARUGO no mesmo padrão
+    // O desenho do programa (p.tolFrom) não mudava (até 5.311.0).
+    // 5.311.0 (usuário 16/12/2026, desenho 250 x 257,4 x 11 com Ø na secção, chanfro e ângulos: "tínhamos mudado o padrão de cota"):
+    // o DESENHO DO PROGRAMA (p.tolFrom) também sai no padrão aprovado, com as tolerâncias do perfil escolhido no Ø ext., Ø int.,
+    // altura e secção (tolP). O desenho padrão do perfil (PSE 108 / lábio), quando escolhido, não passa por aqui.
+    const PROGD = !!p.from3D && p.tolFrom !== undefined && !!p.fromProg;
+    const D3 = (!!p.from3D || p.tipoGen === "tarugo") && (p.tolFrom === undefined && !p.fromProg || PROGD);   // 5.191.0: TARUGO no mesmo padrão
+    const tolP = key => { if (!PROGD) return null; const dd = key.startsWith("D:") ? Number(key.slice(2)) / 2 : null;
+      if (dd !== null && p.tolD && p.tolD[dd.toFixed(3)]) return p.tolD[dd.toFixed(3)];
+      if (key === "L") return [p.thS, p.thI]; if (key === "S") return p.tolSec || null;
+      if (dd !== null && Math.abs(dd - rmax) < 1e-3) return [p.teS, p.teI]; if (dd !== null && Math.abs(dd - rmin) < 1e-3) return [p.tiS, p.tiI]; return null; };
     const faceGr = [];   // 5.184.0: canais abertos nas faces (Ø das bordas vão para o corte; profundidade na secção)
     // 5.236.0 (usuário 10/12/2026: "a maioria que tenho feito estou tendo que mandar para você para poder corrigir" — desenho do 3D é
     // sempre peça fora do padrão): cada cota do desenho do 3D tem uma chave; p.cotas3D[chave] = { v: valor digitado (nominal no lugar
@@ -10067,7 +10075,8 @@ function rev3DViews(M){
       if (!CL.some(c => c.key === key)) CL.push({ key, nome, auto });
       if (a.hide) return null;
       const val = a.v !== undefined && String(a.v).trim() !== "" ? String(a.v).trim().replace(".", ",") : auto;
-      return tolMk(pre + val, a.ts, a.ti); };
+      const tp = tolP(key) || [];
+      return tolMk(pre + val, a.ts !== undefined ? a.ts : tp[0], a.ti !== undefined ? a.ti : tp[1]); };
     let g = "";
     const arr = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="d" marker-start="url(#a)" marker-end="url(#a)"/>`;
     const ext = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="e"/>`;

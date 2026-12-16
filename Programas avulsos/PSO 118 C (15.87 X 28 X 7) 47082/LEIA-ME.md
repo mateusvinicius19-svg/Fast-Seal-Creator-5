@@ -18,13 +18,13 @@ Secção tirada do DXF do Inventor (`W:\...\DESENHOS\PSO 118 C\PSO 118 C (15.87 
 
 **Lado 1 (`047082`)**, Z0 = face da frente, raio 0,4 compensado nas coordenadas, S2000 M3:
 T7D7 face (X34 → X10) → T7D7 Ø29 até Z −8,5 (corte + lâmina), acabamento (cone da face, degrau, chanfro 0,4, Ø28 até Z −8,4) →
-T4D4 entra no Ø15 até Z −8,5, sai no Ø14,5; acabamento chanfro 0,4 x 45° + Ø16,65 → **T2D74 em M4**: G0 X15,5 Z3, G1 até Z −3,
+T4D4 entra no Ø15 até Z −8,5, sai no Ø14,5; acabamento chanfro 0,4 x 45° + Ø16,65 + **chanfro 0,4 x 30° de trás** (Z −6,6 a −7, segue a 30° até Z −8; usuário 16/12: "ele faz no primeiro lado", 5.297.3), recua no Ø15,65 → **T2D74 em M4**: G0 X15,5 Z3, G1 até Z −3,
 mergulhos em Z −3 / −2,5 / −3,5 até X18,43 (F0,05) e passe no fundo; sai em G1 até Z3; volta para M3 → T8D8 corta em **Z −7,5**
 (0,5 para facear no lado 2). G92 Z23,65 (RPT).
 
 **Lado 2 (`047082A`)**, peça virada, Z0 = ponta da face de trás (peça chega com 7,5) — **só a face** (usuário 16/12/2026:
 "no segundo lado quero apenas a face", 5.297.2): T7D7 faceia 0,5 (X32 → X15) e faz o cone, o degrau e o chanfro 0,4 do Ø28.
-Sem T4D4: o chanfro 0,4 x 30° da boca do furo (que está no 3D) não é mais feito.
+Sem T4D4: o chanfro 0,4 x 30° da boca do furo sai no lado 1.
 
 **Desenho** (`des47082()`): padrão do 🧊 Desenho do 3D, face da frente à direita, ±0,1 em tudo (o usuário não deu tolerância);
 carimbo Ø15,87 x Ø28 x 7 (medida do item), furo Ø16,65 cotado no corte A-A; obs. USINAGEM EM 2 LADOS; nota "TARUGO Ø30 · 1º LADO:

@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.290.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.291.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -5468,6 +5468,11 @@ function pse22ExtFix(lines, Lp){
   // (2) entrada em Z3
   { const r = sec("OUTSIDE"); if (r) for (let i = r[0]; i < r[1]; i++){ const l = L[i].trim(), m = l.match(/^G0\s+X([\d.]+)\s+Z([\d.]+)$/);
       if (m && +m[2] > 0 && +m[2] < 3) L[i] = `G0 X${m[1]} Z3.000`; } }
+  // (4) 5.291.0 (usuário 16/12/2026: "posiciona em cima e vem em G1 andando… mantém igual está no acabamento: posiciona em G0 em Z3 e
+  //     inicia em G1"): G0 X(início) Z3 → G1 até o início F1.000 → o passe segue com o avanço dele
+  { const r = sec("OUTSIDE"); if (r) for (let i = r[0]; i < r[1] - 1; i++){ const a = L[i].trim().match(/^G0\s+X([\d.]+)\s+Z3\.000$/), b = L[i + 1].trim().match(/^G1\s+X([\d.]+)\s+Z([\d.]+)\s+F([\d.]+)$/);
+      if (a && b && Math.abs(+a[1] - +b[1]) > 0.01 && +b[2] > 0){ L.splice(i, 2, `G0 X${b[1]} Z3.000`, `G1 X${b[1]} Z${b[2]} F1.000`);
+        if (/^G0?[123]\s/.test(L[i + 2].trim()) && !/F[\d.]/.test(L[i + 2])) L[i + 2] = L[i + 2].replace(/\s*$/, " F" + b[3]); } } }
   // (3) passes de contorno repetidos na frente
   { const r = sec("OUTSIDE"); if (r){
       const fi = L.findIndex((l, j) => j > r[0] && j < r[1] && /^;\(\s*FINISH\s*\)/.test(l.trim())), end = fi > 0 ? fi : r[1];
@@ -5481,10 +5486,11 @@ function pse22ExtFix(lines, Lp){
         let n = 0; while (n < A.pts.length && n < B.pts.length && Math.abs(A.pts[n].x - B.pts[n].x) < 0.03 && Math.abs(A.pts[n].z - B.pts[n].z) < 0.03) n++;
         if (n < 3 || n >= B.pts.length) continue;
         const P = B.pts[n - 1], xs = Math.max(...B.pts.slice(0, n).map(q => q.x)) + 2, fm = (L.slice(B.pts[0].i, B.pts[n - 1].i + 1).join(" ").match(/F(\d*\.?\d+)/g) || []).pop();
-        cuts.push({ from: B.pts[0].i, to: P.i, rep: [`G0 X${f3(xs)} Z3.000`, `G0 X${f3(xs)} Z${f3(P.z)}`, `G1 X${f3(P.x)} Z${f3(P.z)}${fm ? " " + fm : ""}`] }); }
-      for (const c of cuts.reverse()){ let a = c.from; while (a > 0 && /^G0\s+X[\d.]+\s+Z3\.000$/.test(L[a - 1].trim()) && !/^G0\s+X[\d.]+\s+Z3\.000$/.test(L[a - 2].trim()) === false) a--;
-        if (/^G0\s+X[\d.]+\s+Z3\.000$/.test(L[c.from - 1].trim())) a = c.from - 1;
-        L.splice(a, c.to - a + 1, ...c.rep); }
+        // 5.291.0 (usuário 16/12/2026: "sai em G0 lá para fora, Z3, e entra de volta… queria esse passe sem ter que sair"): do fim do passe
+        // anterior vai em G0 para fora só no X (no Z do recuo, além da peça), sobe em Z por cima do trecho já feito e começa a parte de trás
+        const aEnd = A.pts[A.pts.length - 1].i, zr = nZ(L[aEnd + 1] || "") ?? A.pts[A.pts.length - 1].z;
+        cuts.push({ from: aEnd + 1, to: P.i, rep: [`G0 X${f3(xs)} Z${f3(zr)}`, `G0 X${f3(xs)} Z${f3(P.z)}`, `G1 X${f3(P.x)} Z${f3(P.z)}${fm ? " " + fm : ""}`] }); }
+      for (const c of cuts.reverse()) L.splice(c.from, c.to - c.from + 1, ...c.rep);
     } }
   return L.filter((l, i) => !(i && l === L[i - 1] && /^G0 /.test(l)));
 }

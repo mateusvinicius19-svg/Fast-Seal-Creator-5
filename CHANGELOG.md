@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.297.1 — PSO 118 C (15.87 X 28 X 7) 47082: programa em 2 lados e desenho avulsos (PTFE) (16/12/2026)
+- Usuário: programa e desenho, Teflon puro Ø30, 2 lados; T7D7, T4D4 (entra no Ø15, sai no Ø14,5 + acabamento), T2D74 bedame interno
+  1 mm em M4 para o canal do O-ring (posiciona em X15,5 Z3 e entra em G1), T8D8. Cód. interno 47015.
+- `Programas avulsos/PSO 118 C (15.87 X 28 X 7) 47082/` (item.js + LEIA-ME): 047082 / 047082A, PDF e ARGUS gravados no W:.
+  Simulador só mudou o número da versão.
 ## 5.297.0 — PSE 22: desenho do ativador com a secção menor (16/12/2026)
 - Usuário: "acrescenta a secção menor também": cota vertical à esquerda do Detalhe B, do Ø interno até o Ø do degrau
   (21 x 32 x 8,8: Secção menor 2,20, com a Secção 3,75). Programas não mudam.

@@ -5,6 +5,8 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.295.1 — Novidades: item do 5.295.0 (ferramentas do desenho do PSE 22) que ficou de fora do novidades.json (16/12/2026)
+
 ## 5.295.0 — PSE 22: cada desenho mostra só as ferramentas da sua peça (16/12/2026)
 - Usuário: "na geração de desenho, igual a parte da arruela, está com toda a configuração de ferramenta de todas… deixar só o que vai usar
   para a peça em específico": no PSE 22 o quadro FERRAMENTAS do desenho vem do programa da peça do desenho (ativador T3D3 · T7D7 · T4D4 ·

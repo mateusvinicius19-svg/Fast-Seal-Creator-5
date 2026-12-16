@@ -5,6 +5,14 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.316.0 — Folha do desenho: cota de ângulo à mão (16/12/2026)
+- Usuário: "quero cotar ângulos". Na Visualizar impressão do desenho da Mesa / 🧊 3D, botão ∠ Cota de ângulo: clique no vértice,
+  num ponto da 1ª linha, num ponto da 2ª linha e onde fica o arco; o lado do mouse escolhe qual dos ângulos entre as duas retas
+  (ex.: 30° do chanfro ou os 150° do lado de dentro), como no Inventor. O ângulo medido na folha já vem no texto (dá para mudar,
+  ex.: 30° ±1°). Arco com setas, linha de chamada quando o arco passa da linha; vai no PDF e na impressão (`cmAngGeo`, k "g").
+- Encaixe das cotas manuais só na peça: as linhas de cota vermelhas (`.d` / `.e`) não puxam mais o clique (a ponta da linha de
+  chamada a 4 mm do canto tirava o ângulo de 30° para 31,1°).
+- Perfis padrão, desenhos padrão e programas: sem mudança.
 ## 5.315.0 — Mesa de desenho: cotas à mão na folha do desenho (16/12/2026)
 - Usuário: "na mesa de desenho quero poder abrir o desenho e acrescentar cotas manual … no próprio desenho que sai colocar à mão
   as cotas que preciso". Na Visualizar impressão do desenho da Mesa / 🧊 Desenho do 3D (from3D, não o do programa):

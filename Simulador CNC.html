@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.317.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.317.1</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -12056,6 +12056,20 @@ document.addEventListener("change", e => { const d = e.target.dataset || {}; if 
 // no GitHub ao abrir e a cada 5 min (bolinha); esta cópia só vale sem internet. Toda alteração entra no novidades.json.
 const NOV_URL = "https://raw.githubusercontent.com/mateusvinicius19-svg/Fast-Seal-Creator-5/main/novidades.json";
 const NOVIDADES = [
+ { id: "2026-12-16-tarde", data: "16/12/2026", quando: "tarde", versao: "5.317.1", grupos: [
+  { ic: "🔧", t: "Programas", sub: "muda o que vai para a máquina", cor: "#d9480f", itens: [
+   ["Rotação acima de 400 mm", "Peça com <b>Ø de 400 mm ou mais</b> sai com <b>S400</b> (antes S500), quando o campo Rotação S está vazio. Abaixo de 400 mm <b>não muda</b>."]
+  ] },
+  { ic: "📐", t: "Desenhos", sub: "", cor: "#1c64b4", itens: [
+   ["PSA 108 — tolerância dos Ø", "Ø acima de 80 até 150 mm: <b>± 0,35</b>; acima de 150 até 300: <b>± 0,5</b>; acima de 300: <b>± 0,82</b>. Até 80 mm continua igual. Vale para PSA 108, C/ CORTE e SEM PERDA."],
+   ["📐 Desenho do programa", "Agora no <b>padrão de cotas aprovado</b>: todos os <b>Ø no corte A-A</b>, secção só com as alturas, com as <b>tolerâncias do perfil</b>."],
+   ["Mesa — peça de um perfil", "Peça trazida de um perfil para a ✏️ Mesa sai com o <b>mesmo desenho do Simulador</b> (mesmas medidas e tolerâncias). Se o contorno foi mudado, pergunta: <b>OK = desenho da Mesa</b> · Cancelar = desenho padrão."],
+   ["Folha do desenho — cota de ângulo", "Botão <b>∠ Cota de ângulo</b>: clique no vértice, nas 2 linhas e onde fica o arco; o lado do mouse escolhe o ângulo (ex.: 30° ou 150°). Vai no PDF e na impressão."]
+  ] },
+  { ic: "🖥", t: "Telas e botões", sub: "", cor: "#2b8a3e", itens: [
+   ["ARGUS — peça acima de 440 mm", "Peça <b>acima de 440 mm</b> é feita no <b>convencional</b>: o 💾 Salvar grava no ARGUS <b>só o desenho</b>, sem o código do programa."]
+  ] }
+ ] },
  { id: "2026-12-16-manha", data: "16/12/2026", quando: "manhã", versao: "5.310.1", grupos: [
   { ic: "🔧", t: "Programas", sub: "muda o que vai para a máquina", cor: "#d9480f", itens: [
    ["PSE 22 (perfil novo, em teste)", "Conjunto de 3 peças: <b>ativador NBR</b> (número), <b>vedador</b> (A) e <b>arruela</b> (B, 2 por conjunto), medidas do Mastor PS26B. <b>Confira o programa no simulador</b> antes de rodar."],

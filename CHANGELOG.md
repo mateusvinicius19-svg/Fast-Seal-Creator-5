@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.318.1 — Textos da tela: "pasta da rede (I:)" no lugar de "W:" (16/12/2026)
+- Usuário: "alterar pastas do simulador do W para I". As pastas já eram a I: desde a 5.318.0; sobravam textos falando "W:":
+  manual embutido (POP), aviso da pasta DESENHOS errada (agora mostra o caminho de verdade, `DESENHOS_W`), cadastro de
+  ferramentas, ajuda da Mesa de desenho e o que o Kuru grava. Nenhum programa muda.
 ## 5.318.0 — Pasta da rede: I: no lugar da W:, pastas do Simulador organizadas (16/12/2026)
 - Usuário: "vai ser migrado a pasta W para a I"; "O pessoal do TI já liberou a pasta"; "Já quero com essa mudança a gente unificar
   essa parte de pastas ... será uma mudança definitiva".

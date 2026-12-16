@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.295.0 — PSE 22: cada desenho mostra só as ferramentas da sua peça (16/12/2026)
+- Usuário: "na geração de desenho, igual a parte da arruela, está com toda a configuração de ferramenta de todas… deixar só o que vai usar
+  para a peça em específico": no PSE 22 o quadro FERRAMENTAS do desenho vem do programa da peça do desenho (ativador T3D3 · T7D7 · T4D4 ·
+  T6D6 · T5D5; vedador e arruela T7D7 · T4D4 · T8D8), não do programa que está na tela — vale no 🖨 Imprimir os 3 e no 💾 Salvar. Só o PSE 22 muda.
 ## 5.294.0 — PSE 22: arruela com o dobro de repetições e sem passe vazio na bucha (16/12/2026)
 - Usuário: "na arruela (B) o número de repetições se dobra, porque em vez de uma vão ser duas peças para o jogo": o RPT da arruela sai
   2 × o número digitado (os outros dois continuam com o número digitado).

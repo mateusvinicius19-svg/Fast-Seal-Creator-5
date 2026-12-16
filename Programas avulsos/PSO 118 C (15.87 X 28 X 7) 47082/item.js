@@ -7,8 +7,8 @@
 //   furo Ø16,65; chanfro 0,4 x 45° na frente (Ø17,45) e 0,4 x 30° atrás (Ø17,112); canal do O-ring 1,78 Ø18,43 de a = 2,5 a 4,5
 //   faces em cone: da boca do furo (a = 0 / a = 7) até o Ø23,876 recuado 0,5; degrau até Ø27,2; chanfro 0,4 até o Ø28 (a = 0,9 a 6,1)
 // LADO 1 (047082): Z0 = face da frente; face, cone, Ø28, furo, canal e corte em 7,5 (0,5 para facear no lado 2).
-// LADO 2 (047082A): peça virada, Z0 = ponta da face de trás (peça chega com 7,5); faceia 0,5, cone/degrau/chanfro 0,4 de fora e
-//   chanfro 30° do furo.
+// LADO 2 (047082A): peça virada, Z0 = ponta da face de trás (peça chega com 7,5); SÓ A FACE com a T7D7 (usuário 16/12/2026:
+//   "no segundo lado quero apenas a face"): faceia 0,5 e faz o cone, o degrau e o chanfro 0,4 do Ø28. Sem T4D4 (o chanfro 30° do furo saiu).
 // Roda dentro do Simulador CNC.html (usa tipPath, tipLines, extendStart, fagorToMcs, rev3DParams...): prog47082() e des47082().
 (function(){
   window.ITEM47082 = {
@@ -70,7 +70,7 @@ window.prog47082 = function(){
   // =================== LADO 2 ===================
   // peça virada (presa pelo Ø28), Z0 = ponta da face de trás (boca do furo, chanfro 30°); a peça chega com 7,5 (face bruta em Z +0,5)
   const A = [`%PSO118C ${f3(D_INT)}/${f3(D_EXT)}/${f3(H)} L2,MX,`, ";PSO 118 C (15.87 X 28 X 7) 47082A - LADO 2 - Z0 = PONTA DA FACE DE TRAS (PECA CHEGA COM 7.5)",
-    ";MATERIAL: PTFE PURO", ...tools, `;FACEIA ${f3(SOBRA)} - CONE DA FACE - DEGRAU - CHANFRO 0.4 DO D28 - CHANFRO 30 GRAUS DO FURO`, `;DATE OF FILE: ${date}`, "G90", "G95", "G54", "G97 S2000 M3", ""];
+    ";MATERIAL: PTFE PURO", tools[0], `;SO A FACE: FACEIA ${f3(SOBRA)} - CONE DA FACE - DEGRAU - CHANFRO 0.4 DO D28`, `;DATE OF FILE: ${date}`, "G90", "G95", "G54", "G97 S2000 M3", ""];
   // ---- faceamento (T7D7): 0,5 em um passe, do Ø32 até dentro do furo ----
   A.push(...sec("FACING"), "G0 Z70", "T7D7", `G0 X${f3(D_EXT + 4)} Z${f3(SOBRA + 0.5)}`, `G1 X${f3(D_EXT + 4)} Z0.000 F0.150`, "G1 X15.000 Z0.000", "G0 X15.000 Z1.000", "");
   // ---- externo (T7D7): cone da face (Ø17,112 → Ø23,876 em 0,5), degrau, chanfro 0,4 até o Ø28 (já pronto do lado 1) ----
@@ -79,12 +79,7 @@ window.prog47082 = function(){
   const po2 = tipPath(extendStart(out2, 0.2), r, "right", [-r, -r]), lo2 = po2[po2.length - 1].p;
   A.push(";( FINISH )", `G0 X${f3(2 * po2[0].p[1])} Z3.000`, `G1 X${f3(2 * po2[0].p[1])} Z${f3(po2[0].p[0])} F0.150`, ...tipLines(po2, r, "0.130"),
          `G1 X${f3(2 * lo2[1] + 1)}`, `G0 X${f3(D_EXT + 4)} Z${f3(lo2[0] + 0.2)}`, `G0 X${f3(D_EXT + 4)} Z5.000`, "");
-  // ---- interno (T4D4): chanfro 0,4 x 30° da boca do furo (o Ø16,65 já vem do lado 1) ----
-  A.push(...sec("INSIDE"), "G0 Z70", "T4D4", ";", ";");
-  const in2 = [[0, 8.556], [-0.4, 8.325], [-1.5, 8.325]];
-  const p2 = tipPath(extendStart(in2, 1.0), r, "left", [-r, r]), l2 = p2[p2.length - 1].p;
-  A.push(";( FINISH )", `G0 X${f3(2 * p2[0].p[1])} Z3.000`, `G1 X${f3(2 * p2[0].p[1])} Z${f3(p2[0].p[0])} F0.100`, ...tipLines(p2, r, "0.100"),
-         `G1 X${f3(2 * l2[1] - 1)}`, `G0 X${f3(2 * l2[1] - 1)} Z5.000`, "G0 Z100", "G00 X250 Z250", "M05", "M30");
+  A.push("G0 Z100", "G00 X250 Z250", "M05", "M30");
 
   const o = {};
   for (const [k, P] of [["", L], ["A", A]]){ const pit = dd(P).join("\n"), mcs = fagorToMcs(pit); o["pit" + k] = pit; o["mcs" + k] = typeof mcs === "string" ? mcs : JSON.stringify(mcs); }
@@ -99,7 +94,7 @@ window.des47082 = function(){
   // a T2D74 não está na lista de corretores: o ferrInfo acha a T4D74 (mesmo D74, "Bedame 0,8"). Ao gerar o PDF trocar o nome:
   // const fi = ferrInfo; ferrInfo = c => c === "T2D74" ? { c, nome: "Bedame interno 1 mm" } : fi(c); ... drawingPdfBytes(q) ...; ferrInfo = fi;
   q.customTools = ["T7D7", "T4D4", "T2D74", "T8D8"];
-  q.notas3D = `TARUGO Ø${fv3(I.tO)} · 1º LADO: CORTAR COM ${fv3(I.H + I.SOBRA)} (${fv3(I.SOBRA)} A MAIS PARA FACEAR NO 2º LADO)\n2º LADO: FACEAR ${fv3(I.SOBRA)}, CONE DA FACE E CHANFRO 30° DO FURO`;
+  q.notas3D = `TARUGO Ø${fv3(I.tO)} · 1º LADO: CORTAR COM ${fv3(I.H + I.SOBRA)} (${fv3(I.SOBRA)} A MAIS PARA FACEAR NO 2º LADO)\n2º LADO: SÓ A FACE (FACEAR ${fv3(I.SOBRA)}, CONE, DEGRAU E CHANFRO 0,4 DO Ø28)`;
   drawingSVG(q);
   for (const c of (q.cotasM.cotas || [])) q.cotas3D[c.key] = { ts: "+0,1", ti: "-0,1" };
   return q;

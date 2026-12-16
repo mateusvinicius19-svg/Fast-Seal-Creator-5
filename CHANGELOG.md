@@ -5,6 +5,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.309.0 — Mesa de desenho: ferramenta Chanfro (2D Chamfer do Inventor) e Voltar ao Simulador (16/12/2026)
+- Usuário (foto do 2D Chamfer do Inventor): "clicar no ponto e fazer um chanfro". Botão ◺ Chanfro (tecla C) com barra:
+  Distância igual (mesma nos dois lados, qualquer ângulo de canto), Distância e ângulo (distância no lado do Z, ângulo com
+  esse lado) e Duas distâncias (1 no Z, 2 no X / Ø); clique no canto aplica; distância 0 tira. Grava ch + cha do ponto.
+- "Quando entra no desenho não tem opção para voltar ao Simulador": botão ⬅ Voltar ao Simulador no começo da barra da Mesa
+  (a peça fica guardada). Perfis padrão e programas não mudam.
 ## 5.308.0 — Mesa de desenho: caixa e clique marcam LINHAS, Delete apaga (também com a peça aberta) (16/12/2026)
 - Usuário: "não estou conseguindo selecionar e apagar". Causas: a caixa do botão direito só funcionava com a peça fechada
   (desenhando, com pedaços abertos, não fazia nada), marcava só pontos inteiros dentro, e desenhando o Delete tirava o último

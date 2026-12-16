@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.307.0 — Documentos: POP-PS-005 Kuru Alterar programa (16/12/2026)
+- Usuário: "salvar no simulador". 📄 Documentos ganha o POP-PS-005 — Kuru: Alterar programa (bucha e bedame): como o
+  operador usa o popup da tela das máquinas, botão para testar o popup e os 3 arquivos para o responsável do Kuru baixar
+  (alterarPrograma.js, exemplo.html, LEIA-ME.md). Perfis e programas não mudam.
 ## 5.306.0 — Botão ✏️ Peça nova na Mesa de desenho na tela do perfil (16/12/2026)
 - Usuário: "uma opção para iniciar a peça e depois continuar, igual ao de iniciar uma nova que temos no perfil" (botão na tela
   do perfil). Embaixo do 🖼 Escolher pela imagem: ✏️ Peça nova na Mesa de desenho → abre a Mesa na ➕ Nova (ponto a ponto).

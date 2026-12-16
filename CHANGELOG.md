@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.314.0 — PSA 108: tolerância dos diâmetros acima de 80 mm (16/12/2026)
+- Usuário: Ø acima de 80 até 150 mm ± 0,35; acima de 150 até 300 mm ± 0,5; acima de 300 mm ± 0,82 (antes ± 0,20 / 0,27 / 0,33).
+  Até 30 mm ± 0,07 e até 80 mm ± 0,13 continuam. Tabela nova `PSA108_DIA_TOL` com os valores finais do desenho (sem o × 2/3),
+  só para PSA 108, PSA 108 C/ CORTE e PSA 108 SEM PERDA, quando o campo de tolerância está vazio.
+- PSA 109/110/111, PSG 101/103/104 e FLANGE: sem mudança (continuam na `PSA_DIA_TOL` × 2/3).
 ## 5.313.0 — ARGUS: peça acima de 440 mm grava só o desenho (16/12/2026)
 - Usuário (fila ARGUS pendente, item 47075 / PSA 108 516,4 x 525 x 1,97, "O vínculo atual do programa está incompleto no
   ARGUS"): "peças acima de 440 mm é feito no convencional, por isso fica o conflito; não temos máquina CNC para usinar".

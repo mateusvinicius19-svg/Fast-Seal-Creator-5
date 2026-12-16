@@ -3,7 +3,7 @@
   "id": "2026-12-16",
   "data": "16/12/2026",
   "quando": "",
-  "versao": "5.296.0",
+  "versao": "5.297.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -61,7 +61,7 @@
     "itens": [
      [
       "PSE 22 — ativador",
-      "O desenho mostra a <b>altura menor h</b> (largura do meio, de parede a parede do degrau)."
+      "O desenho mostra a <b>altura menor h</b> (largura do meio) e a <b>secção menor</b> (do Ø interno ao degrau)."
      ],
      [
       "PSE 22 — ferramentas no desenho",

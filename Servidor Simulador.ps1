@@ -1,5 +1,9 @@
 ﻿# Servidor local do Simulador CNC (v5.11.0) — deixa as pastas FIXAS: o Simulador aberto por http://localhost:8765
-# grava direto em W:\Parts\PartsSeals\PROJETOS (Programas_CNC, MCS 500, DESENHOS) sem o navegador pedir pasta/permissão.
+# grava direto na pasta PROJETOS da rede (Programas_CNC, MCS 500, DESENHOS) sem o navegador pedir pasta/permissão.
+# 5.318.0 (usuário 15/12/2026: a W: migrou para a I: de vez): a pasta sai do pasta-rede.json (Iniciar\pasta-rede.ps1) — a
+# primeira da lista que tem Programas_CNC e DESENHOS (\\ad\projetos, depois I:). O /ping diz qual ficou ("raiz").
+# Os arquivos do Simulador ficam em PROJETOS\SIMULADOR CNC (Programa, Cadastros, Historico, ARGUS, Documentos, Para conferir);
+# ao ligar, copia uma vez (sem mover nem apagar) o que estava nos lugares antigos (Copiar-PastasAntigas).
 # Uso:
 #   powershell -ExecutionPolicy Bypass -File "Servidor Simulador.ps1" -Instalar   -> liga junto com o Windows + atalho na área de trabalho
 #   ... -Instalar -Rede  (PowerShell como ADMINISTRADOR) -> também no CELULAR, pelo Wi-Fi da empresa, com senha
@@ -12,8 +16,11 @@
 # outros) e se religa sozinho: o processo "vigia" liga o servidor (-Filho) e, se ele cair, liga de novo em 3 s.
 param([switch]$Instalar, [switch]$Desinstalar, [switch]$Rede, [int]$Porta = 8765, [switch]$Filho)
 $ErrorActionPreference = 'Stop'
-$ROOT = 'W:\Parts\PartsSeals\PROJETOS'
-$SIM  = Join-Path $ROOT 'PROGRAMAÇÃO\PADRONIZAÇÃO\Arruela Padronizada\Simulador CNC.html'
+$ROOT = 'I:\'
+$pr = Join-Path $PSScriptRoot 'Iniciar\pasta-rede.ps1'
+if (Test-Path -LiteralPath $pr) { try { . $pr; $ROOT = Get-RaizProjetos } catch { } }
+$SIM  = Join-Path $ROOT 'SIMULADOR CNC\Programa\Simulador CNC.html'
+if (-not $Instalar -and -not $Desinstalar) { try { [void](Copiar-PastasAntigas $ROOT) } catch { } }
 $me   = $MyInvocation.MyCommand.Path
 $lnk  = Join-Path ([Environment]::GetFolderPath('Startup')) 'Servidor Simulador CNC.lnk'
 $url  = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Simulador CNC (fixo).url'
@@ -91,7 +98,7 @@ function Full([string]$rel) {
   $rel = $rel.Replace('/', '\').Trim('\')
   if ($rel -match '(^|\\)\.\.?(\\|$)' -or $rel.Contains(':') -or $rel.IndexOfAny([IO.Path]::GetInvalidPathChars()) -ge 0) { throw "caminho invalido: $rel" }
   $f = [IO.Path]::GetFullPath([IO.Path]::Combine($ROOT, $rel))
-  if (-not ($f.Equals($ROOT, 'OrdinalIgnoreCase') -or $f.StartsWith($ROOT + '\', 'OrdinalIgnoreCase'))) { throw "fora de PROJETOS: $rel" }
+  if (-not ($f.Equals($ROOT, 'OrdinalIgnoreCase') -or $f.StartsWith($ROOT.TrimEnd('\') + '\', 'OrdinalIgnoreCase'))) { throw "fora de PROJETOS: $rel" }   # TrimEnd: raiz do disco (I:\)
   return $f
 }
 
@@ -125,7 +132,7 @@ function Atender($ctx) {
       $ck = $q.Cookies['simk']
       if (-not $KEY -or -not $ck -or $ck.Value -ne $KEY) { SendText $ctx 401 'Sem senha. Abra no celular o link do arquivo "Simulador no celular.txt" da area de trabalho do PC.'; return }
     }
-    if ($path -eq '/ping') { $ctx.Response.Headers['Access-Control-Allow-Origin'] = '*'; SendText $ctx 200 '{"ok":true}' 'application/json'; return }
+    if ($path -eq '/ping') { $ctx.Response.Headers['Access-Control-Allow-Origin'] = '*'; SendText $ctx 200 ('{"ok":true,"raiz":' + (JStr $ROOT) + '}') 'application/json'; return }
     if ($path -eq '/' -or $path -eq '/index.html') {
       $sf = SimArquivo
       if (-not $sf) { SendText $ctx 404 "Simulador nao encontrado: $SIM"; return }
@@ -284,7 +291,7 @@ while ($l.IsListening) {
   $ctx = $t.Result
   # /ping do proprio PC responde aqui mesmo (nao passa pelo W:): o "Abrir Simulador" e o aviso da tela sempre tem resposta
   if ($ctx.Request.Url.AbsolutePath -eq '/ping' -and $ctx.Request.IsLocal -and $ctx.Request.Url.Host -in 'localhost', '127.0.0.1') {
-    try { $ctx.Response.Headers['Access-Control-Allow-Origin'] = '*'; SendText $ctx 200 '{"ok":true}' 'application/json' } catch {}
+    try { $ctx.Response.Headers['Access-Control-Allow-Origin'] = '*'; SendText $ctx 200 ('{"ok":true,"raiz":' + (JStr $ROOT) + '}') 'application/json' } catch {}
     continue
   }
   $ps = [PowerShell]::Create(); $ps.RunspacePool = $pool

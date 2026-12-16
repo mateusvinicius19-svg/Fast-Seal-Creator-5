@@ -98,7 +98,7 @@ Depois, "Confirmar troca" (`reprocessar(nome, true)`) grava o Anexo 1 também e 
 | Arquivo | O que é |
 |---|---|
 | `filaPedidosArgus.js` | O módulo. **Copiar o arquivo inteiro, sem editar.** |
-| `teste-fila.js` | Teste automático com pasta temporária e ARGUS de mentira; não toca no W: nem no ARGUS. |
+| `teste-fila.js` | Teste automático com pasta temporária e ARGUS de mentira; não toca na pasta da rede nem no ARGUS. |
 
 Baixe os arquivos pelo GitHub com **Download raw** (não copie do navegador pedaço por pedaço). Assim não entra caractere
 errado nem falta linha.
@@ -120,7 +120,7 @@ Precisa de Node 16 ou mais novo (o Electron do Kuru já traz).
 
 ## 3. A fila (o que o Simulador grava)
 
-- Pasta: `W:\Parts\PartsSeals\PROJETOS\DESENHOS\_PEDIDOS ARGUS\`
+- Pasta: `<PROJETOS>\SIMULADOR CNC\ARGUS\Pedidos\` (5.318.0: antes `DESENHOS\_PEDIDOS ARGUS`; PROJETOS na I: = `\\ad\projetos`, ver `pasta-rede.json`)
 - Um arquivo por pedido: `<item>_<programa>.json` (UTF-8, às vezes com BOM; o módulo aceita os dois).
   Se o mesmo item e programa forem salvos de novo, o arquivo é sobrescrito.
 - Quem grava: o Simulador (`pedidoArgus()` em `Simulador CNC.html`), a rotina em lote (`Claude contexto\Rotina\gerar.ps1`) e
@@ -130,7 +130,7 @@ Precisa de Node 16 ou mais novo (o Electron do Kuru já traz).
 {
   "item": "46110",
   "programa": "046198",
-  "anexo1": "W:\\Parts\\PartsSeals\\PROJETOS\\DESENHOS\\PSA 108\\PSA 108 (170.4 X 176 X 1.3) 46198\\PSA 108 (170.4 X 176 X 1.3) 46198.pdf",
+  "anexo1": "I:\\DESENHOS\\PSA 108\\PSA 108 (170.4 X 176 X 1.3) 46198\\PSA 108 (170.4 X 176 X 1.3) 46198.pdf",
   "perfil": "PSA 108",
   "criado": "2026-11-11T14:31:21.041Z",
   "status": "pendente"
@@ -258,12 +258,12 @@ PROGRAMA passa a mostrar o número gravado.
 |---|---|---|
 | `argus` | (obrigatório) | `{ lerItem, gravarItem }` do item 4.2 |
 | `simular` | `true` | `true` = não grava nem move arquivo; só registra no log |
-| `pasta` | `W:\Parts\PartsSeals\PROJETOS\DESENHOS\_PEDIDOS ARGUS` | Pasta da fila |
-| `pastaProgramas` | `W:\Parts\PartsSeals\PROJETOS\Programas_CNC` | Onde conferir se o `<programa>.PIT` existe |
+| `pasta` | `<PROJETOS>\SIMULADOR CNC\ARGUS\Pedidos` | Pasta da fila (5.318.0: `<PROJETOS>` = a 1ª pasta de `RAIZES`/`pasta-rede.json` com `Programas_CNC` e `DESENHOS`, `\\ad\projetos` e depois I:; ou passe `pastaProjetos`) |
+| `pastaProgramas` | `<PROJETOS>\Programas_CNC` | Onde conferir se o `<programa>.PIT` existe |
 | `intervaloMs` | `45000` | Varredura periódica (o `fs.watch` em pasta de rede falha às vezes) |
 | `esperaArquivoMs` | `2000` | Arquivo mais novo que isso espera (o Simulador pode estar escrevendo) |
 | `lockMaxMs` | `300000` | `.lock` mais velho que 5 min é sobra de travamento e é removido |
-| `presaMs` | `600000` | Varredura esperando o W: há mais de 10 min → avisa no log (não trava nada) |
+| `presaMs` | `600000` | Varredura esperando a pasta da rede há mais de 10 min → avisa no log (não trava nada) |
 
 **v5.87.0 — W: lento não trava o Kuru:** a varredura automática (a cada 45 s e a cada pedido novo) acessa o W: sem
 bloquear (`fs.promises`). Se o W: ficar lento ou sumir, só a fila espera; a janela do Kuru continua respondendo, e a fila
@@ -295,7 +295,7 @@ segue sozinha quando o W: voltar. Os botões (`listar`, `reprocessar`, `descarta
 3. Repetir com um item que já tem **outro** programa → fica `conflito`, nada é gravado e aparece a pergunta na tela.
 4. Repetir com um PDF que não existe (edite o caminho no JSON) → fica `erro` com o motivo e não fica tentando de novo.
 5. Ligar o Kuru em **dois PCs** ao mesmo tempo → só a estação marcada aplica.
-6. Desligar a rede (W: fora) por um minuto → o Kuru continua funcionando; quando a rede volta, a fila continua.
+6. Desligar a rede (I: fora) por um minuto → o Kuru continua funcionando; quando a rede volta, a fila continua.
 
 ---
 

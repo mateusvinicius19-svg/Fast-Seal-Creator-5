@@ -3,7 +3,7 @@
   "id": "2026-12-16",
   "data": "16/12/2026",
   "quando": "",
-  "versao": "5.313.0",
+  "versao": "5.318.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -123,6 +123,10 @@
     "sub": "",
     "cor": "#2b8a3e",
     "itens": [
+     [
+      "Pastas do Simulador na I:, organizadas",
+      "A W: saiu. Tudo o que é do Simulador agora fica junto na I:, em <b>PROJETOS\\SIMULADOR CNC</b>: Programa, Cadastros (usuários, pastilhas e ferramentas), Historico, ARGUS (pedidos), Documentos e Para conferir. Programas_CNC, MCS 500 e DESENHOS continuam onde estavam. Na 1ª vez que abrir, o Simulador copia os arquivos dos lugares antigos (não apaga nada)."
+     ],
      [
       "Todos os perfis — peça acima de 440 mm",
       "Ao salvar o desenho, o ARGUS recebe <b>só o PDF</b>: o código do programa do item fica como está (a peça é feita no <b>convencional</b>). Não aparece mais \"vínculo do programa incompleto\"."

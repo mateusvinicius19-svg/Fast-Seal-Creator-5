@@ -13,7 +13,7 @@ direto da tela das máquinas do Kuru. As duas opções são as do **✏️ Alter
    programa buscado e os valores novos em amarelo. O operador entra com o usuário dele (se pedir), confere e clica em
    **Refazer e salvar**. Quem grava o programa (Programas_CNC + MCS 500) é o Simulador, como sempre.
 
-O Kuru não grava nada no W: e não precisa de servidor: é só um endereço.
+O Kuru não grava nada na pasta da rede e não precisa de servidor: é só um endereço.
 
 ## Para colocar no Kuru
 - Arquivo: `alterarPrograma.js` (JavaScript puro, sem bibliotecas). Exemplo pronto: `exemplo.html`.

@@ -1,5 +1,7 @@
 ﻿# Atualiza Rotina\indice_pit.csv = 1a linha (cabecalho) de cada .PIT de Programas_CNC (leitura em paralelo; so le os arquivos novos/alterados)
-param([string]$Prog = 'W:\Parts\PartsSeals\PROJETOS\Programas_CNC')
+param([string]$Prog = '')
+if (-not $Prog) { $RAIZ = 'I:\'; $prRede = Join-Path $PSScriptRoot '..\..\Iniciar\pasta-rede.ps1'; if (Test-Path -LiteralPath $prRede) { try { . $prRede; $RAIZ = Get-RaizProjetos } catch {} }   # 5.318.0: pasta-rede.json (\\ad\projetos e I:)
+  $Prog = Join-Path $RAIZ 'Programas_CNC' }
 $ROT = Split-Path -Parent $MyInvocation.MyCommand.Path
 $IDX = Join-Path $ROT 'indice_pit.csv'
 if (-not ('PitIndex' -as [type])) {

@@ -14,12 +14,17 @@ $ArgusLib = Join-Path $PSScriptRoot 'lib'
 $ArgusPasta = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'FastSealCreator'
 $ArgusCfg = Join-Path $ArgusPasta 'argus-conexao.json'
 $ArgusLog = Join-Path $ArgusPasta 'argus-gravacoes.log'
-# 5.176.0 (usuário: "fixo depois de colocar a primeira vez a senha"): a conexão também fica no W:, na pasta do Simulador, para
+# 5.176.0 (usuário: "fixo depois de colocar a primeira vez a senha"): a conexão também fica na rede (W:, hoje I:), na pasta do Simulador, para
 # os outros PCs usarem sem digitar. NUNCA no GitHub (repositório público). Cifrada com AES; a chave está aqui no código, então
 # protege só contra quem abre o arquivo por curiosidade — quem tem o W: e este código consegue abrir. O PC usa nesta ordem:
 # a do W: (a mais nova, se alguém trocou a senha) e, se o W: não tiver, a deste usuário (DPAPI).
-$ArgusRede = Join-Path $(if ($SIM) { Split-Path $SIM } else { 'W:\Parts\PartsSeals\PROJETOS\PROGRAMAÇÃO\PADRONIZAÇÃO\Arruela Padronizada' }) '_argus\conexao.dat'
-$ArgusDesenhos = 'W:\Parts\PartsSeals\PROJETOS\DESENHOS'
+# 5.318.0 (usuário 15/12/2026: a W: migrou para a I: de vez): as pastas saem do $ROOT do servidor (pasta-rede.json:
+# \\ad\projetos, depois I:). A senha e a fila ficam em PROJETOS\SIMULADOR CNC\ARGUS (antes Arruela Padronizada\_argus e
+# DESENHOS\_PEDIDOS ARGUS; o servidor copia uma vez). O banco do ARGUS (172.16.99.40) não muda.
+$ArgusRaiz = if ($ROOT) { $ROOT } else { 'I:\' }
+$ArgusRede = Join-Path $ArgusRaiz 'SIMULADOR CNC\ARGUS\conexao.dat'
+$ArgusFila = Join-Path $ArgusRaiz 'SIMULADOR CNC\ARGUS\Pedidos'
+$ArgusDesenhos = Join-Path $ArgusRaiz 'DESENHOS'
 $ArgusPadrao = @{ host = '172.16.99.40'; port = 3050; database = 'C:\dados\Tabelas\ARGUS_DADOS.FDB'; user = 'SYSDBA' }
 
 # conflito = problema de cadastro/arquivo para o usuário revisar (não é falha de conexão)
@@ -271,7 +276,7 @@ function ArgusDesfazer($b) {
     if ($cn) { try { $cn.Dispose() } catch {} }
   }
   # fila do Kuru: apaga o pedido desta gravação (só se é o mesmo PDF); se o Kuru já concluiu, avisa das OPs
-  $fila = Join-Path $ArgusDesenhos '_PEDIDOS ARGUS'; $nome = [string]$e.pedido; $fila1 = ''; $kuru = $false
+  $fila = $ArgusFila; $nome = [string]$e.pedido; $fila1 = ''; $kuru = $false
   if ($nome) {
     foreach ($f in (Join-Path $fila $nome), (Join-Path $fila ('feitos\' + [IO.Path]::GetFileNameWithoutExtension($nome) + '_simulador.json'))) {
       try { if ([IO.File]::Exists($f) -and (ArgusMesmoCaminho (([IO.File]::ReadAllText($f) | ConvertFrom-Json).anexo1) $e.pdf)) { [IO.File]::Delete($f); $fila1 = 'apagado' } } catch {}
@@ -364,7 +369,7 @@ function ArgusSalvarConexao($b) {
   $c.senha = $senha
   $rede = ''
   try { [IO.Directory]::CreateDirectory((Split-Path $ArgusRede)) | Out-Null; [IO.File]::WriteAllText($ArgusRede, (ArgusCifrar ($c | ConvertTo-Json -Compress)))
-        $rede = 'rede' } catch { $rede = "não gravou no W: ($($_.Exception.Message))" }
+        $rede = 'rede' } catch { $rede = "não gravou na pasta da rede ($($_.Exception.Message))" }
   $c.senha = ConvertFrom-SecureString (ConvertTo-SecureString $senha -AsPlainText -Force)
   [IO.Directory]::CreateDirectory($ArgusPasta) | Out-Null
   [IO.File]::WriteAllText($ArgusCfg, ($c | ConvertTo-Json), (New-Object Text.UTF8Encoding $false))

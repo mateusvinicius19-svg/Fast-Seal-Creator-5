@@ -5,6 +5,23 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.318.0 — Pasta da rede: I: no lugar da W:, pastas do Simulador organizadas (16/12/2026)
+- Usuário: "vai ser migrado a pasta W para a I"; "O pessoal do TI já liberou a pasta"; "Já quero com essa mudança a gente unificar
+  essa parte de pastas ... será uma mudança definitiva".
+- A W: saiu. `pasta-rede.json` (raiz do repositório) lista onde procurar a pasta PROJETOS: `\\ad\projetos` e depois I:. Servidor,
+  abridor, ARGUS, rotinas do `Claude contexto/Rotina` e os módulos do Kuru usam a PRIMEIRA que tem `Programas_CNC` e `DESENHOS`
+  (`Iniciar/pasta-rede.ps1` no PowerShell; `acharRaiz()` nos módulos do Kuru). Para mudar de pasta, mude só o `pasta-rede.json`.
+- Tudo o que é do Simulador fica junto em `PROJETOS\SIMULADOR CNC`: `Programa` (cópia do HTML), `Cadastros` (usuarios.json,
+  pastilhas.json), `Cadastros\Ferramentas` (fotos e ferramentas.json), `Historico` (Historico Simulador CNC.csv, Medidas reais.csv),
+  `ARGUS` (conexao.dat), `ARGUS\Pedidos` (fila), `Documentos` e `Para conferir`. `Programas_CNC`, `MCS 500` e `DESENHOS` não mudam.
+- Na 1ª abertura (servidor e `abrir.ps1`), `Copiar-PastasAntigas` cria as pastas e COPIA (sem mover nem apagar, sem sobrescrever)
+  dos lugares antigos; deixa a marca `SIMULADOR CNC\copiado-das-pastas-antigas.txt` com a lista. No HTML, `simDir([...])`; o histórico
+  ainda lê o CSV antigo do `Programas_CNC` se o novo não existir; a fila do ARGUS cai na pasta antiga só se a nova não abrir.
+- O servidor responde a pasta no `/ping` (`raiz`); o `Abrir Simulador` religa o servidor se ele estiver noutra pasta. O caminho do PDF
+  que vai para o ARGUS (Anexo 1) vem dessa pasta, e os textos da tela dizem "pasta da rede" em vez de "W:".
+- Não muda: o banco do ARGUS (172.16.99.40) e os pedidos/anexos antigos que apontam para a W:. Nenhum programa muda.
+- Kuru Nuvem: as cópias dos módulos (`filaPedidosArgus.js`, `medidasPeca.js`) precisam ser trocadas lá para ler a fila e o histórico novos.
+
 ## 5.317.2 — Desenho: secção e vista frontal sem hachura (brancas) (16/12/2026)
 - Usuário: "os desenhos estão saindo sem as linhas no perfil … o perfil sai inteiro branco só com as linhas de contorno" (todos
   os perfis). Causa: todo desenho tem `<pattern id="hatch">`; a janela Desenho guarda uma cópia do desenho, que fica na página

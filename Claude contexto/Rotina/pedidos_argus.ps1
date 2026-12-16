@@ -1,16 +1,17 @@
 ﻿# Fila de pedidos do Simulador para o cadastro ARGUS (v5.6.0).
-# O Simulador grava DESENHOS\_PEDIDOS ARGUS\<item>_<programa>.json ao salvar/imprimir um desenho com "Cód. interno" preenchido.
+# O Simulador grava SIMULADOR CNC\ARGUS\Pedidos\<item>_<programa>.json ao salvar/imprimir um desenho com "Cód. interno" preenchido.
 # Quem aplica e o Claude, pelo Kuru > PCP > Setores > Pargus > Catalogo de Itens:
 #   buscar o item -> editar -> Outras Informacoes: Anexo 1 = caminho do PDF -> Part Seals: Codigo do programa -> F9 Salvar no ARGUS.
 # Uso:
 #   pedidos_argus.ps1                      -> lista os pendentes (confere se o PDF existe)
-#   pedidos_argus.ps1 -Feito 45996_046134  -> move o pedido para _PEDIDOS ARGUS\feitos (com data)
+#   pedidos_argus.ps1 -Feito 45996_046134  -> move o pedido para ARGUS\Pedidos\feitos (com data)
 #   pedidos_argus.ps1 -Erro 45996_046134 -Motivo "programa nao aceito no campo" -> marca erro e mantem na fila
-#   pedidos_argus.ps1 -Item 45996 -Programa 046134 [-Pdf "W:\...pdf"] -> cria o pedido de um desenho ja salvo
+#   pedidos_argus.ps1 -Item 45996 -Programa 046134 [-Pdf "I:\...pdf"] -> cria o pedido de um desenho ja salvo
 #       (ex.: OP gerada pela rotina antes da v5.7.0). Sem -Pdf, acha o PDF em DESENHOS\<PERFIL>\<... NNNNN>\ pelo numero.
 param([string]$Feito = '', [string]$Erro = '', [string]$Motivo = '', [string]$Item = '', [string]$Programa = '', [string]$Pdf = '')
 $ErrorActionPreference = 'Stop'
-$Q = 'W:\Parts\PartsSeals\PROJETOS\DESENHOS\_PEDIDOS ARGUS'
+$RAIZ = 'I:\'; $prRede = Join-Path $PSScriptRoot '..\..\Iniciar\pasta-rede.ps1'; if (Test-Path -LiteralPath $prRede) { try { . $prRede; $RAIZ = Get-RaizProjetos } catch {} }   # 5.318.0: pasta-rede.json (\\ad\projetos e I:)
+$Q = Join-Path $RAIZ 'SIMULADOR CNC\ARGUS\Pedidos'
 $F = Join-Path $Q 'feitos'
 $enc = New-Object Text.UTF8Encoding $false
 if ($Item) {
@@ -33,7 +34,7 @@ if ($Item) {
   [IO.File]::WriteAllText((Join-Path $Q "$nm.json"), ($rec | ConvertTo-Json), $enc)
   "pedido criado: $nm -> $Pdf"; return
 }
-if (-not (Test-Path -LiteralPath $Q)) { 'Nenhum pedido (pasta _PEDIDOS ARGUS ainda nao existe).'; return }
+if (-not (Test-Path -LiteralPath $Q)) { 'Nenhum pedido (pasta SIMULADOR CNC\ARGUS\Pedidos ainda nao existe).'; return }
 function Load($f) { [IO.File]::ReadAllText($f, [Text.Encoding]::UTF8) | ConvertFrom-Json }
 if ($Feito -or $Erro) {
   $nm = if ($Feito) { $Feito } else { $Erro }; $f = Join-Path $Q ($nm -replace '\.json$', '') ; $f += '.json'

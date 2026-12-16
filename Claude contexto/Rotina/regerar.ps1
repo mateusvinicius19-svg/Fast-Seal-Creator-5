@@ -4,7 +4,7 @@ param([Parameter(Mandatory)][string]$Num, [Parameter(Mandatory)][string]$Type, [
 $gerar = [IO.File]::ReadAllText((Join-Path (Split-Path -Parent $MyInvocation.MyCommand.Path) 'gerar.ps1'), [Text.Encoding]::UTF8)
 $head = $gerar.Substring(0, $gerar.IndexOf('# ---------- 2.')) -replace '(?s)^.*?\$ErrorActionPreference', '$ErrorActionPreference'
 $Jobs = 'x'; Invoke-Expression $head
-$DES = 'W:\Parts\PartsSeals\PROJETOS\DESENHOS'; $BK = Join-Path $ROT 'backup'; New-Item -ItemType Directory -Force $BK | Out-Null
+$DES = Join-Path $RAIZ 'DESENHOS'; $BK = Join-Path $ROT 'backup'; New-Item -ItemType Directory -Force $BK | Out-Null
 $n = [int]$Num; $fp = Join-Path $PROG "$Num.PIT"; $fm = Join-Path $PROG "MCS 500\$n.txt"
 if (-not (Test-Path -LiteralPath $fp)) { throw "nao existe $fp" }
 $stamp = Get-Date -Format 'yyyyMMdd-HHmm'

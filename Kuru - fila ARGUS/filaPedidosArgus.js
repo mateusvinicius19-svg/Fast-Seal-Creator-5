@@ -2,25 +2,46 @@
 // Fila de pedidos do Simulador CNC -> cadastro do item no ARGUS (Anexo 1 + Codigo do programa).
 // v5.124.0: item com o Anexo 1 ja ocupado por outro PDF -> o PDF vai para o Anexo 2 (se estiver livre).
 // Modulo isolado: so usa 'fs' e 'path' do Node. Nao importa nada do Kuru; o Kuru entrega as funcoes do ARGUS em "argus".
-// v5.87.0: a varredura automatica (a cada 45 s e a cada pedido novo) acessa o W: sem travar o Kuru (fs.promises):
-// se o W: ficar lento ou sumir, so a fila espera; a janela do Kuru continua respondendo. Os botoes (listar, reprocessar,
+// v5.87.0: a varredura automatica (a cada 45 s e a cada pedido novo) acessa a pasta da rede sem travar o Kuru (fs.promises):
+// se a rede ficar lenta ou sumir, so a fila espera; a janela do Kuru continua respondendo. Os botoes (listar, reprocessar,
 // descartar, conferir) continuam do mesmo jeito de antes, para nao mudar nada no Kuru.
 const fs = require('fs');
 const fsp = fs.promises;
 const path = require('path');
 
+// 5.318.0 (usuario 15/12/2026: a W: saiu, agora e a I: = \\ad\projetos): a pasta PROJETOS e a primeira desta lista que tem as
+// pastas Programas_CNC e DESENHOS (a mesma lista do pasta-rede.json do Simulador; se ele estiver na pasta de cima, vale o dele).
+// Quem passar pastaProjetos (ou as pastas) nas opcoes usa essas e nao procura.
+const RAIZES = ['\\\\ad\\projetos\\Parts\\PartsSeals\\PROJETOS', '\\\\ad\\projetos\\PartsSeals\\PROJETOS', '\\\\ad\\projetos\\PROJETOS', '\\\\ad\\projetos',
+  'I:\\Parts\\PartsSeals\\PROJETOS', 'I:\\PartsSeals\\PROJETOS', 'I:\\PROJETOS', 'I:\\'];
+function acharRaiz() {
+  let lista = RAIZES;
+  try {
+    const j = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'pasta-rede.json'), 'utf8').replace(/^\uFEFF/, ''));
+    if (Array.isArray(j.raizes) && j.raizes.length) lista = j.raizes;
+  } catch (e) { /* sem o arquivo: usa a lista daqui */ }
+  for (const r of lista) {
+    try { if (fs.existsSync(path.join(r, 'Programas_CNC')) && fs.existsSync(path.join(r, 'DESENHOS'))) return r; } catch (e) { /* proxima */ }
+  }
+  return lista[0];
+}
+
 const PADRAO = {
-  pasta: 'W:\\Parts\\PartsSeals\\PROJETOS\\DESENHOS\\_PEDIDOS ARGUS',
-  pastaProgramas: 'W:\\Parts\\PartsSeals\\PROJETOS\\Programas_CNC',
+  // pasta (SIMULADOR CNC\\ARGUS\\Pedidos; antes DESENHOS\\_PEDIDOS ARGUS) e pastaProgramas (Programas_CNC): dentro da pasta PROJETOS achada por acharRaiz()
   intervaloMs: 45000,      // varredura (o fs.watch em pasta de rede falha as vezes)
   esperaArquivoMs: 2000,   // arquivo mais novo que isso: o Simulador ainda pode estar escrevendo
   lockMaxMs: 5 * 60000,    // lock mais velho que isso = sobra de um travamento
-  presaMs: 10 * 60000,     // varredura rodando ha mais que isso = W: nao responde (so avisa no log)
+  presaMs: 10 * 60000,     // varredura rodando ha mais que isso = a rede nao responde (so avisa no log)
   simular: true            // true = so confere e registra o que faria; nao grava no ARGUS nem move arquivo
 };
 
 function criarFila(opcoes) {
   const cfg = Object.assign({}, PADRAO, opcoes || {});
+  if (!cfg.pasta || !cfg.pastaProgramas) {
+    const raiz = cfg.pastaProjetos || acharRaiz();
+    if (!cfg.pasta) cfg.pasta = path.join(raiz, 'SIMULADOR CNC', 'ARGUS', 'Pedidos');
+    if (!cfg.pastaProgramas) cfg.pastaProgramas = path.join(raiz, 'Programas_CNC');
+  }
   const argus = cfg.argus;
   if (!argus || typeof argus.lerItem !== 'function' || typeof argus.gravarItem !== 'function') {
     throw new Error('filaPedidosArgus: informe argus.lerItem(item) e argus.gravarItem(item, campos)');
@@ -215,7 +236,7 @@ function criarFila(opcoes) {
       deNovo = true;
       if (!avisouPresa && Date.now() - inicioVarredura > cfg.presaMs) {
         avisouPresa = true;
-        log('varredura esperando o W: ha ' + Math.round((Date.now() - inicioVarredura) / 60000) + ' min (rede lenta ou fora?). O Kuru segue normal; a fila continua sozinha quando o W: voltar.');
+        log('varredura esperando a pasta da rede ha ' + Math.round((Date.now() - inicioVarredura) / 60000) + ' min (rede lenta ou fora?). O Kuru segue normal; a fila continua sozinha quando a rede voltar.');
       }
       return [];
     }

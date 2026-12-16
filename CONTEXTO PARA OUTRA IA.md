@@ -17,14 +17,21 @@ O usuário é programador CNC, fala português do Brasil e escreve "secção" (c
 **Todo texto para ele deve ser em pt-BR.**
 
 ## 2. Como o usuário roda
-- **Abertura:** a cópia na Área de Trabalho do `Iniciar\Abrir Simulador.bat` roda o `Iniciar\atualizar.ps1`, que baixa **só a `main`** do GitHub para `%LOCALAPPDATA%\FastSealCreator\app-<commit>`. Em seguida, o `Iniciar\abrir.ps1` copia o HTML para o W:, liga o `Servidor Simulador.ps1` e abre http://localhost:8765. **O que não estiver na main não chega ao usuário.**
-- **Servidor:** o `Servidor Simulador.ps1` (PowerShell 5.1, HttpListener) grava direto em `W:\Parts\PartsSeals\PROJETOS`. No HTML, todo acesso ao W: passa por `srvFetch` / `srvUrl("read"|"write", caminho)`.
-- **Pastas no W::**
+- **Abertura:** a cópia na Área de Trabalho do `Iniciar\Abrir Simulador.bat` roda o `Iniciar\atualizar.ps1`, que baixa **só a `main`** do GitHub para `%LOCALAPPDATA%\FastSealCreator\app-<commit>`. Em seguida, o `Iniciar\abrir.ps1` copia o HTML para `SIMULADOR CNC\Programa` na pasta da rede, liga o `Servidor Simulador.ps1` e abre http://localhost:8765. **O que não estiver na main não chega ao usuário.**
+- **Servidor:** o `Servidor Simulador.ps1` (PowerShell 5.1, HttpListener) grava direto na pasta PROJETOS da rede (5.318.0: a 1ª do `pasta-rede.json` que tem `Programas_CNC` e `DESENHOS`; `\\ad\projetos` e depois I:; a W: saiu). No HTML, todo acesso à pasta da rede passa por `srvFetch` / `srvUrl("read"|"write", caminho)`.
+- **Pastas na pasta PROJETOS da rede (I:):**
   - `Programas_CNC\` — cerca de 50 mil `.PIT`. O número do programa tem 6 dígitos (`046569.PIT`).
   - `Programas_CNC\MCS 500\` — o mesmo programa no formato MCS, sem zeros à esquerda (`46569.txt`).
   - `DESENHOS\<PERFIL>\<PERFIL (int X ext X alt) número>\` — o PDF do desenho.
-  - `DESENHOS\_PEDIDOS ARGUS\<códInterno>_<programa>.json` — fila para o ARGUS.
-  - `PROGRAMAÇÃO\PADRONIZAÇÃO\Arruela Padronizada\` — onde fica a cópia do Simulador.
+  - `SIMULADOR CNC\` (5.318.0) — tudo o que é do Simulador, junto:
+    - `Programa\` — a cópia do `Simulador CNC.html` que o abridor põe na rede.
+    - `Cadastros\` — `usuarios.json`, `pastilhas.json`; `Cadastros\Ferramentas\` — fotos e `ferramentas.json`.
+    - `Historico\` — `Historico Simulador CNC.csv` e `Medidas reais.csv`.
+    - `ARGUS\` — `conexao.dat` (senha cifrada); `ARGUS\Pedidos\<códInterno>_<programa>.json` — fila para o ARGUS.
+    - `Documentos\` — POPs e manuais. `Para conferir\` — programas da rotina esperando conferência.
+    - Na 1ª abertura o servidor copia (sem mover nem apagar) dos lugares antigos: `PROGRAMAÇÃO\PADRONIZAÇÃO\Arruela Padronizada`,
+      `FERRAMENTAS SIMULADOR`, `DESENHOS\_PEDIDOS ARGUS`, `PROGRAMAÇÃO\Para conferir` e os CSV do `Programas_CNC`.
+      Marca: `SIMULADOR CNC\copiado-das-pastas-antigas.txt`.
   - O mapa completo está em `Claude contexto/mapa-pasta-W.md`.
 - **Restrições do PC do usuário:**
   - Windows 10, sem Node e sem Python.

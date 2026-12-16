@@ -5,6 +5,14 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.311.0 — Desenho do programa no padrão de cotas aprovado (16/12/2026)
+- Usuário mandou um desenho 250 x 257,4 x 11 com Ø 250,664 / Ø 254,20 na secção, "0,5 x 45° (2x)" e "… com o eixo":
+  "tínhamos mudado o padrão de cota". Era o 📐 Desenho do programa (p.tolFrom), que tinha ficado de fora da 5.184.0.
+- `rev3DViews`: o desenho do programa (from3D + tolFrom + fromProg) agora usa o mesmo padrão do desenho do 3D: todos os Ø no
+  corte A-A (trás à esquerda, frente à direita; Ø > 100 só a metade de cima), secção só com o contorno, alturas medidas da face,
+  "Secção", sem Ø, chanfros, raios nem ângulos. As tolerâncias do perfil escolhido vão no Ø ext., Ø int., altura e secção
+  (`tolP`, padrão das cotas; a janela de ajustes continua mandando quando tem valor).
+- Desenho do 3D, desenho padrão do perfil (PSE 108 / lábio) e programas: sem mudança.
 ## 5.310.0 — Mesa de desenho: Linha como no Sketch do Inventor (16/12/2026)
 - Usuário: "acessar o Inventor e ver como funciona o sketch para deixar o mais próximo" (olhei o Inventor 2026 dele e ele
   escolheu os 5 primeiros itens):

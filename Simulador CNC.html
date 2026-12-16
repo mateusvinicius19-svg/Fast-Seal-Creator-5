@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.313.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.314.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -3142,7 +3142,7 @@ function readParams(){
   // PSA 108 (arruela): diâmetros ± pela tabela PSA_DIA_TOL (quanto menor o Ø, menor a tolerância) e altura 0/−0,1
   // quando o campo está vazio (usuário 10/11/2026; antes ±0,2 fixo). Secção ±0,1 no desenho.
   if ($("genType").value === "semch"){ p.chE = p.chI = 0; psaFill(p); }   // v5.21.17: desenho = PSA 108 sem chanfros
-  if (isPSA($("genType").value) || $("genType").value === "semch") psaTolFill(p);
+  if (isPSA($("genType").value) || $("genType").value === "semch") psaTolFill(p, $("genType").value);
   // DP: tolerância padrão quando o campo está vazio — diâmetros +0,1/0, altura 0/−0,1
   if ($("genType").value === "iso" && pieceKind(p) === "dp"){
     const empty = pre => (p[pre + "S"] === "" || p[pre + "S"] === undefined) && (p[pre + "I"] === "" || p[pre + "I"] === undefined);
@@ -4057,13 +4057,17 @@ const PSA_DIA_TOL = [[30, 0.1], [80, 0.2], [150, 0.3], [300, 0.4], [Infinity, 0.
 const DIA_TOL_K = 2 / 3;
 function dTol(t){ return t ? Math.round(Number(t) * DIA_TOL_K * 100) / 100 : t; }
 function psaDiaTol(d){ d = Number(d) || 0; for (const [ate, t] of PSA_DIA_TOL) if (d <= ate) return t; return 0.5; }
+// 5.314.0 (usuário 16/12/2026): só a PSA 108 (normal, C/ CORTE e SEM PERDA) — valores FINAIS do desenho (sem o × 2/3); até 80 mm igual a antes
+const PSA108_DIA_TOL = [[30, 0.07], [80, 0.13], [150, 0.35], [300, 0.5], [Infinity, 0.82]];   // [Ø até (mm), ± tol final]
+const isPSA108Tol = t => t === "psa108" || t === "psa108c" || t === "psa108f";
+function psa108DiaTol(d){ d = Number(d) || 0; for (const [ate, t] of PSA108_DIA_TOL) if (d <= ate) return t; return 0.82; }
 // preenche só o que está vazio: Ø int./ext. ± tabela, altura 0/−0,1 (usado pelo formulário e pelo gerar.ps1)
-function psaTolFill(p){
+function psaTolFill(p, tipo){
   // 5.241.0: FLANGE (entra deslizando no molde) — Ø int. só para mais (+0,05/0), Ø ext. só para menos (0/−0,05)
   if (p.aco108){ const z = k => p[k] === "" || p[k] === undefined; if (z("tiS") && z("tiI")){ p.tiS = 0.05; p.tiI = 0; } if (z("teS") && z("teI")){ p.teS = 0; p.teI = -0.05; } }
   const dOf = { ti: p.dint, te: p.dext };
   for (const pre of ["ti", "te", "th"]) if ((p[pre + "S"] === "" || p[pre + "S"] === undefined) && (p[pre + "I"] === "" || p[pre + "I"] === undefined)){
-    const t = pre === "th" ? 0 : dTol(psaDiaTol(dOf[pre])); p[pre + "S"] = t; p[pre + "I"] = pre === "th" ? -0.1 : -t; }
+    const t = pre === "th" ? 0 : isPSA108Tol(tipo) ? psa108DiaTol(dOf[pre]) : dTol(psaDiaTol(dOf[pre])); p[pre + "S"] = t; p[pre + "I"] = pre === "th" ? -0.1 : -t; }
   return p;
 }
 // peças que cabem no limite de Z do desbaste: N × (altura + bedame − sobreposição) + paralelo ≤ zMax (usuário 10/11: 40 mm)
@@ -10564,7 +10568,7 @@ function progTolProfile(t, di, de, L){
 }
 function progTolsOf(t, p){
   const T = {}, set = (k, S, I) => T[k] = [S, I], has = k => p[k + "S"] !== undefined && p[k + "S"] !== "";
-  if (isPSA(p.tipoGen)){ psaTolFill(p); ["ti","te","th"].forEach(k => set(k, p[k + "S"], p[k + "I"])); if (isPSG(p.tipoGen)) set("ts", 0, -0.05); else set("ts", 0.1, -0.1); }   // secção como no desenho padrão: PSG 0/−0,05 · PSA ±0,1
+  if (isPSA(p.tipoGen)){ psaTolFill(p, p.tipoGen); ["ti","te","th"].forEach(k => set(k, p[k + "S"], p[k + "I"])); if (isPSG(p.tipoGen)) set("ts", 0, -0.05); else set("ts", 0.1, -0.1); }   // secção como no desenho padrão: PSG 0/−0,05 · PSA ±0,1
   else if (t === "lip" || t === "dpr"){ lipTolFill(p); ["ti","te","th"].forEach(k => set(k, p[k + "S"], p[k + "I"])); set("ts", 0.1, -0.05); }   // DH / DPR / DHR / DP: secção +0,1/−0,05
   else if (t === "dhr"){ set("ti", 0, -dhTolVal(p.dint)); set("te", 0, -dhTolVal(p.dext)); set("th", 0, -0.1); set("ts", 0.1, -0.05); }
   else if (t === "dp"){ set("ti", dhTolVal(p.dint), 0); set("te", dhTolVal(p.dext), 0); set("th", 0, -0.1); set("ts", 0.1, -0.05); }

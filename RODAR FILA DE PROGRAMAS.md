@@ -120,7 +120,7 @@ Precisa de Node 16 ou mais novo (o Electron do Kuru já traz).
 
 ## 3. A fila (o que o Simulador grava)
 
-- Pasta: `<PROJETOS>\SIMULADOR CNC\ARGUS\Pedidos\` (5.289.0: antes `DESENHOS\_PEDIDOS ARGUS`; PROJETOS na I: = `\\ad\projetos`, ver `pasta-rede.json`)
+- Pasta: `<PROJETOS>\SIMULADOR CNC\ARGUS\Pedidos\` (5.318.0: antes `DESENHOS\_PEDIDOS ARGUS`; PROJETOS na I: = `\\ad\projetos`, ver `pasta-rede.json`)
 - Um arquivo por pedido: `<item>_<programa>.json` (UTF-8, às vezes com BOM; o módulo aceita os dois).
   Se o mesmo item e programa forem salvos de novo, o arquivo é sobrescrito.
 - Quem grava: o Simulador (`pedidoArgus()` em `Simulador CNC.html`), a rotina em lote (`Claude contexto\Rotina\gerar.ps1`) e
@@ -258,7 +258,7 @@ PROGRAMA passa a mostrar o número gravado.
 |---|---|---|
 | `argus` | (obrigatório) | `{ lerItem, gravarItem }` do item 4.2 |
 | `simular` | `true` | `true` = não grava nem move arquivo; só registra no log |
-| `pasta` | `<PROJETOS>\SIMULADOR CNC\ARGUS\Pedidos` | Pasta da fila (5.289.0: `<PROJETOS>` = a 1ª pasta de `RAIZES`/`pasta-rede.json` com `Programas_CNC` e `DESENHOS`, `\\ad\projetos` e depois I:; ou passe `pastaProjetos`) |
+| `pasta` | `<PROJETOS>\SIMULADOR CNC\ARGUS\Pedidos` | Pasta da fila (5.318.0: `<PROJETOS>` = a 1ª pasta de `RAIZES`/`pasta-rede.json` com `Programas_CNC` e `DESENHOS`, `\\ad\projetos` e depois I:; ou passe `pastaProjetos`) |
 | `pastaProgramas` | `<PROJETOS>\Programas_CNC` | Onde conferir se o `<programa>.PIT` existe |
 | `intervaloMs` | `45000` | Varredura periódica (o `fs.watch` em pasta de rede falha às vezes) |
 | `esperaArquivoMs` | `2000` | Arquivo mais novo que isso espera (o Simulador pode estar escrevendo) |

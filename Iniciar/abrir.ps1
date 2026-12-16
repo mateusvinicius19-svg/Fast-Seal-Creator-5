@@ -1,6 +1,6 @@
 # Fast Seal Creator - chamado pelo "Abrir Simulador.bat" depois de baixar a versao mais nova do GitHub.
 # 1) copia o Simulador CNC.html para PROJETOS\SIMULADOR CNC\Programa na rede (se mudou) - o servidor serve o Simulador de la
-#    5.289.0: a pasta da rede sai do pasta-rede.json (Iniciar\pasta-rede.ps1): \\ad\projetos, depois I:. A W: saiu.
+#    5.318.0: a pasta da rede sai do pasta-rede.json (Iniciar\pasta-rede.ps1): \\ad\projetos, depois I:. A W: saiu.
 #    Na 1a vez, copia (sem mover nem apagar) os arquivos dos lugares antigos para o SIMULADOR CNC (Copiar-PastasAntigas).
 # 2) (re)liga o "Servidor Simulador.ps1" desta versao (pastas fixas, sem pedir pasta) e abre http://localhost:8765/
 # Arquivo so com ASCII (PowerShell 5.1).
@@ -42,7 +42,7 @@ try {
 
 # 2) servidor: desliga o que estiver rodando (guarda o -Rede do celular, se tinha) e liga o desta versao
 # v5.95.0: se o que esta rodando ja e o servidor DESTA versao e responde, deixa ligado (religar custava ~2 s)
-# 5.289.0: ... e se ele esta na mesma pasta da rede de agora (ligou antes de a I: aparecer -> religa para ir para a I:)
+# 5.318.0: ... e se ele esta na mesma pasta da rede de agora (ligou antes de a I: aparecer -> religa para ir para a I:)
 $url = "http://localhost:$Port"
 $ok = $false
 $rodando = @(Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object { $_.CommandLine -like '*Servidor Simulador.ps1*' -and $_.CommandLine -notlike '*-Instalar*' -and $_.ProcessId -ne $PID })

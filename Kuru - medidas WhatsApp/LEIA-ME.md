@@ -32,7 +32,7 @@ Mensagens que o módulo entende (com ou sem acento e em maiúsculas ou minúscul
 
 ## De onde vêm as medidas (só leitura)
 
-1. `SIMULADOR CNC\Historico\Historico Simulador CNC.csv` (desde a 5.289.0; se ainda não estiver lá, lê o antigo em `Programas_CNC`): programas salvos pelo Simulador, com perfil, medidas, material, bucha,
+1. `SIMULADOR CNC\Historico\Historico Simulador CNC.csv` (desde a 5.318.0; se ainda não estiver lá, lê o antigo em `Programas_CNC`): programas salvos pelo Simulador, com perfil, medidas, material, bucha,
    peças por ciclo e PDF. Desde a v5.259.0 também traz a coluna **Medidas reais**, com a medida da peça usinada já com aperto
    ou folga. Na gaxeta PSH 106 100 × 120 × 12, por exemplo, a peça sai com 98,5 × 121,5 × 12. A resposta mostra a nominal
    (a da OP) e a real, dizendo quanto ficou maior ou menor.

@@ -1,5 +1,5 @@
 {
-  "_leia": "Onde fica a pasta PROJETOS na rede (5.289.0, usuario 15/12/2026: a W: migrou para a I: de vez, \\\\ad\\projetos). O Simulador, o ARGUS, a rotina e os modulos do Kuru usam a PRIMEIRA desta lista que tem as pastas Programas_CNC e DESENHOS. Primeiro pelo endereco da rede (igual em todos os PCs), depois pela letra I:. A W: saiu. Os arquivos do Simulador ficam em PROJETOS\\SIMULADOR CNC. Para mudar de pasta, mude so aqui.",
+  "_leia": "Onde fica a pasta PROJETOS na rede (5.318.0, usuario 15/12/2026: a W: migrou para a I: de vez, \\\\ad\\projetos). O Simulador, o ARGUS, a rotina e os modulos do Kuru usam a PRIMEIRA desta lista que tem as pastas Programas_CNC e DESENHOS. Primeiro pelo endereco da rede (igual em todos os PCs), depois pela letra I:. A W: saiu. Os arquivos do Simulador ficam em PROJETOS\\SIMULADOR CNC. Para mudar de pasta, mude so aqui.",
   "raizes": [
     "\\\\ad\\projetos\\Parts\\PartsSeals\\PROJETOS",
     "\\\\ad\\projetos\\PartsSeals\\PROJETOS",

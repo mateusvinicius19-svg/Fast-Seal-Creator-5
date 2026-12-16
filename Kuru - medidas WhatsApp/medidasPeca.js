@@ -4,14 +4,14 @@
 // Modulo isolado, SO LEITURA: usa so 'fs' e 'path' do Node. Nao grava nada na pasta da rede nem no ARGUS.
 // O Kuru entrega, se quiser a consulta por OP, a funcao argus.lerOP(op) (rotina que ele ja tem com o ARGUS).
 // De onde vem cada coisa (nesta ordem):
-//   1. SIMULADOR CNC\Historico\Historico Simulador CNC.csv  (5.289.0; antes Programas_CNC, que fica de reserva) (programas salvos pelo Simulador: perfil, medidas, material, bucha, pecas/ciclo, PDF)
+//   1. SIMULADOR CNC\Historico\Historico Simulador CNC.csv  (5.318.0; antes Programas_CNC, que fica de reserva) (programas salvos pelo Simulador: perfil, medidas, material, bucha, pecas/ciclo, PDF)
 //   2. cabecalho do .PIT  (%PERFIL d/D/h  ;MEDIDAS:  ;MATERIAL:  ;BUCHA AxB  TUBE a/b) e o nome do arquivo (046198 164X205.PIT)
 //   3. o que o ARGUS devolver da OP (descricao do item e caminho do PDF: "(d X D X h)")
 const fs = require('fs');
 const fsp = fs.promises;
 const path = require('path');
 
-// 5.289.0 (usuario 15/12/2026: a W: saiu, agora e a I: = \\ad\projetos): a pasta PROJETOS e a primeira desta lista que tem as
+// 5.318.0 (usuario 15/12/2026: a W: saiu, agora e a I: = \\ad\projetos): a pasta PROJETOS e a primeira desta lista que tem as
 // pastas Programas_CNC e DESENHOS (a mesma lista do pasta-rede.json do Simulador; se ele estiver na pasta de cima, vale o dele).
 // Quem passar pastaProjetos (ou as pastas) nas opcoes usa essas e nao procura.
 const RAIZES = ['\\\\ad\\projetos\\Parts\\PartsSeals\\PROJETOS', '\\\\ad\\projetos\\PartsSeals\\PROJETOS', '\\\\ad\\projetos\\PROJETOS', '\\\\ad\\projetos',
@@ -161,7 +161,7 @@ function criarMedidas(opcoes) {
   const cfg = Object.assign({}, PADRAO, opcoes || {});
   if (!cfg.pastaProjetos) cfg.pastaProjetos = acharRaiz();
   if (!cfg.pastaProgramas) cfg.pastaProgramas = path.join(cfg.pastaProjetos, 'Programas_CNC');
-  if (!cfg.pastaHistorico) cfg.pastaHistorico = path.join(cfg.pastaProjetos, 'SIMULADOR CNC', 'Historico');   // 5.289.0
+  if (!cfg.pastaHistorico) cfg.pastaHistorico = path.join(cfg.pastaProjetos, 'SIMULADOR CNC', 'Historico');   // 5.318.0
   const argus = cfg.argus || {};
   const log = typeof cfg.log === 'function' ? cfg.log : () => {};
   let csvCache = null, listaCache = null, reaisCache = null;
@@ -195,7 +195,7 @@ function criarMedidas(opcoes) {
   }
 
   // ---------- 1. historico do Simulador ----------
-  // 5.289.0: o CSV mora em SIMULADOR CNC\\Historico; se ainda nao estiver la, le o antigo do Programas_CNC
+  // 5.318.0: o CSV mora em SIMULADOR CNC\\Historico; se ainda nao estiver la, le o antigo do Programas_CNC
   async function statHist(nome) {
     for (const p of [cfg.pastaHistorico, cfg.pastaProgramas]) { const arq = path.join(p, nome); try { return { arq, st: await fsp.stat(arq) }; } catch (e) { /* proxima */ } }
     return null;

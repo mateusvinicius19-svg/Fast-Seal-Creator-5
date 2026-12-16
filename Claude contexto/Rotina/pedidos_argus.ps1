@@ -10,7 +10,7 @@
 #       (ex.: OP gerada pela rotina antes da v5.7.0). Sem -Pdf, acha o PDF em DESENHOS\<PERFIL>\<... NNNNN>\ pelo numero.
 param([string]$Feito = '', [string]$Erro = '', [string]$Motivo = '', [string]$Item = '', [string]$Programa = '', [string]$Pdf = '')
 $ErrorActionPreference = 'Stop'
-$RAIZ = 'I:\'; $prRede = Join-Path $PSScriptRoot '..\..\Iniciar\pasta-rede.ps1'; if (Test-Path -LiteralPath $prRede) { try { . $prRede; $RAIZ = Get-RaizProjetos } catch {} }   # 5.289.0: pasta-rede.json (\\ad\projetos e I:)
+$RAIZ = 'I:\'; $prRede = Join-Path $PSScriptRoot '..\..\Iniciar\pasta-rede.ps1'; if (Test-Path -LiteralPath $prRede) { try { . $prRede; $RAIZ = Get-RaizProjetos } catch {} }   # 5.318.0: pasta-rede.json (\\ad\projetos e I:)
 $Q = Join-Path $RAIZ 'SIMULADOR CNC\ARGUS\Pedidos'
 $F = Join-Path $Q 'feitos'
 $enc = New-Object Text.UTF8Encoding $false

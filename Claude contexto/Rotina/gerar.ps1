@@ -5,7 +5,7 @@
 #                       "type":"psh106", "p":{"dint":12,"dext":25,"h":8}, "dwg":{"mat":"PU","qtd":"6"} }, ...]
 param([Parameter(Mandatory)][string]$Jobs, [string]$Data = (Get-Date).AddDays(1).ToString('dd-MM-yyyy'), [switch]$DryRun)
 $ErrorActionPreference = 'Stop'
-$RAIZ = 'I:\'; $prRede = Join-Path $PSScriptRoot '..\..\Iniciar\pasta-rede.ps1'; if (Test-Path -LiteralPath $prRede) { try { . $prRede; $RAIZ = Get-RaizProjetos } catch {} }   # 5.289.0: pasta-rede.json (\\ad\projetos e I:)
+$RAIZ = 'I:\'; $prRede = Join-Path $PSScriptRoot '..\..\Iniciar\pasta-rede.ps1'; if (Test-Path -LiteralPath $prRede) { try { . $prRede; $RAIZ = Get-RaizProjetos } catch {} }   # 5.318.0: pasta-rede.json (\\ad\projetos e I:)
 $PROG   = Join-Path $RAIZ 'Programas_CNC'
 $SIM    = Join-Path $RAIZ 'SIMULADOR CNC\Programa\Simulador CNC.html'
 $ROT    = Split-Path -Parent $MyInvocation.MyCommand.Path

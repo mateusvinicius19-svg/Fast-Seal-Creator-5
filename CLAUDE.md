@@ -18,7 +18,9 @@ Ao terminar qualquer alteração (mesmo pequena):
 ## Regra: Novidades em tempo real (usuário, 15/12/2026)
 A janela 📰 Novidades do Simulador lê o `novidades.json` da `main` no GitHub (ao abrir e a cada 5 min). Toda alteração que muda
 programa, desenho ou tela entra no `novidades.json` **no mesmo PR**: item na folha do dia (o mais novo primeiro; crie a folha do dia
-se não existir, com `id` `AAAA-MM-DD`) e `versao` da folha = a versão nova. Texto para operador (curto, com o perfil e o que muda
+se não existir, com `id` `AAAA-MM-DD`) e `versao` da folha = a versão nova.
+**Só mudanças de perfil** (usuário 16/12/2026): programa ou desenho de um item avulso (um número de programa/item, ex. PSO 118 C 47082)
+**não** entra nas Novidades — só o que muda num perfil do Simulador (gerador, desenho do perfil, telas). Texto para operador (curto, com o perfil e o que muda
 na máquina), nos grupos 🔧 Programas / 📐 Desenhos / 🖥 Telas e botões. Mantenha o JSON válido. A cópia `NOVIDADES` dentro do
 `Simulador CNC.html` só vale sem internet: não precisa atualizar a cada mudança.
 
@@ -48,7 +50,7 @@ merge na main que mexa no `Simulador CNC.html`:
 - `Iniciar\Abrir Simulador.bat` (cópia na Área de Trabalho) só baixa e roda `Iniciar\atualizar.ps1` da main (mude a lógica
   lá, não no .bat). O atualizador baixa a `main` para `%LOCALAPPDATA%\FastSealCreator\app-<commit>` (uma pasta por versão: a
   antiga pode estar em uso pelo servidor), roda `Iniciar\abrir.ps1`, que copia o
-  `Simulador CNC.html` para `<PROJETOS>\SIMULADOR CNC\Programa` (5.289.0), religa o
+  `Simulador CNC.html` para `<PROJETOS>\SIMULADOR CNC\Programa` (5.318.0), religa o
   `Servidor Simulador.ps1` e abre `http://localhost:8765` (pastas fixas, não pede pasta). Log: `%LOCALAPPDATA%\FastSealCreator\log.txt`.
 - Servidor (5.87.0): o processo sem `-Filho` é o vigia que liga o servidor (`-Filho`) e o religa se cair (saída 0/2 = não religa);
   o servidor atende até 16 pedidos ao mesmo tempo (RunspacePool). No Simulador todo acesso à pasta da rede passa por `srvFetch`
@@ -57,7 +59,7 @@ merge na main que mexa no `Simulador CNC.html`:
 - Usuário do Windows tem espaço no nome (`C:\Users\jsl sbo`, TEMP vira `C:\Users\JSLSBO~1\...`): nos scripts não use
   `$env:TEMP` com `Expand-Archive`; use pastas em `LocalApplicationData` e `[IO.Compression.ZipFile]`.
 - Scripts `.ps1` rodam no Windows PowerShell 5.1: arquivo sem BOM é lido como ANSI — use só ASCII ou salve com BOM (UTF-8).
-- Pasta da rede (5.289.0, mudança definitiva): a W: saiu. `pasta-rede.json` lista as pastas PROJETOS (`\\ad\projetos` e depois I:);
+- Pasta da rede (5.318.0, mudança definitiva): a W: saiu. `pasta-rede.json` lista as pastas PROJETOS (`\\ad\projetos` e depois I:);
   servidor, abridor, ARGUS, rotinas e módulos do Kuru usam a 1ª que tem `Programas_CNC` e `DESENHOS`. O que é do Simulador fica em
   `<PROJETOS>\SIMULADOR CNC` (Programa, Cadastros, Cadastros\Ferramentas, Historico, ARGUS, ARGUS\Pedidos, Documentos, Para conferir);
   no HTML use `simDir([...])`, nos .ps1 `Get-PastasSimulador`. Não mude o banco do ARGUS (172.16.99.40).

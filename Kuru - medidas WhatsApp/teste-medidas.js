@@ -14,7 +14,7 @@ async function teste() {
   const raiz = fs.mkdtempSync(path.join(os.tmpdir(), 'medidas-'));
   const prog = path.join(raiz, 'Programas_CNC'); fs.mkdirSync(prog);
   const latin1 = s => Buffer.from(s, 'latin1');
-  // historico do Simulador (Windows-1252); 5.289.0: mora em SIMULADOR CNC\\Historico (o Medidas reais.csv fica no Programas_CNC
+  // historico do Simulador (Windows-1252); 5.318.0: mora em SIMULADOR CNC\\Historico (o Medidas reais.csv fica no Programas_CNC
   // para testar a reserva: arquivo que ainda nao foi copiado e lido do lugar antigo)
   const hist = path.join(raiz, 'SIMULADOR CNC', 'Historico'); fs.mkdirSync(hist, { recursive: true });
   fs.writeFileSync(path.join(hist, 'Historico Simulador CNC.csv'), latin1([

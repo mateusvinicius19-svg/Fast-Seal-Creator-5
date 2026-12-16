@@ -1,4 +1,4 @@
-﻿# Pasta da rede do Simulador (5.289.0, usuario 15/12/2026: a W: migrou para a I: de vez, \\ad\projetos).
+﻿# Pasta da rede do Simulador (5.318.0, usuario 15/12/2026: a W: migrou para a I: de vez, \\ad\projetos).
 # A raiz PROJETOS sai do pasta-rede.json (na pasta do projeto): vale a PRIMEIRA da lista que tem Programas_CNC e DESENHOS.
 # Primeiro o endereco da rede (\\ad\projetos\..., igual em todos os PCs), depois a letra I:. A W: saiu da lista.
 # Os arquivos do Simulador ficam juntos em PROJETOS\SIMULADOR CNC (Get-PastasSimulador); Copiar-PastasAntigas copia

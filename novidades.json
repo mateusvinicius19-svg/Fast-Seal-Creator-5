@@ -1,9 +1,161 @@
 [
  {
+  "id": "2026-12-16",
+  "data": "16/12/2026",
+  "quando": "",
+  "versao": "5.318.0",
+  "grupos": [
+   {
+    "ic": "🔧",
+    "t": "Programas",
+    "sub": "muda o que vai para a máquina",
+    "cor": "#d9480f",
+    "itens": [
+     [
+      "PSE 22 — arruela (B)",
+      "O RPT sai com o <b>dobro</b> do número digitado: são 2 arruelas por jogo."
+     ],
+     [
+      "PSE 22 — vedador e arruela",
+      "Sem o passe de desbaste que não tirava nada da bucha (ficava no Ø da bucha)."
+     ],
+     [
+      "PSE 22 — ativador, externo",
+      "O acabamento não entra mais no rebaixo de trás; o desbaste deixa <b>0,3 mm em Z</b> na face da frente para o acabamento."
+     ],
+     [
+      "PSE 22 — vedador e arruela",
+      "Externo e interno vão só <b>1 mm além</b> da largura do anel (o bedame tem 1 mm). Antes iam 1,65 mm além e perdiam material."
+     ],
+     [
+      "PSE 22 — ativador, externo",
+      "O contorno de desbaste entra como o acabamento (<b>G0 em Z3</b> e G1 até a peça); o passe da parte de trás vai direto, <b>sem sair até Z3</b>."
+     ],
+     [
+      "PSE 22 — ativador, externo",
+      "T7D7 e T6D6 vão <b>2 mm além</b> da face de trás; o 2º passe de contorno faz <b>só a parte de trás</b>; entrada em <b>Z3</b>."
+     ],
+     [
+      "PSE 22 — ativador, interno",
+      "No acabamento a T4D4 recua <b>2 mm</b> (no Ø) da peça, para não encostar com folga da máquina."
+     ],
+     [
+      "PSE 22 — vedador e arruela",
+      "A T7D7 <b>faceia e já faz o externo</b>, sem afastar e sem chamar a ferramenta de novo."
+     ],
+     [
+      "PSE 22 — vedador (A) e arruela (B)",
+      "Agora na ordem de sempre: <b>face → externo → interno → corte</b> (antes fazia o interno primeiro)."
+     ],
+     [
+      "PSE 22 — ativador",
+      "No interno a T4D4 recua só <b>1 mm</b> abaixo do Ø do passe (antes voltava até o Ø da bucha)."
+     ]
+    ]
+   },
+   {
+    "ic": "📐",
+    "t": "Desenhos",
+    "sub": "",
+    "cor": "#1c64b4",
+    "itens": [
+     [
+      "📐 Desenho do programa no padrão de cotas novo",
+      "O desenho feito a partir de um programa sai igual ao do 3D: <b>todos os Ø no corte A-A</b> (com a tolerância do perfil escolhido), secção só com as alturas e a <b>Secção</b>, <b>sem Ø, chanfros nem ângulos</b> na secção; Ø acima de 100 com o corte só na metade de cima."
+     ],
+     [
+      "✏️ Mesa de desenho mais parecida com o Sketch do Inventor",
+      "Na Linha: o comprimento / ângulo digitado na caixinha fica <b>cotado</b> no desenho (linha de cota com setas); da 2ª linha em diante o ângulo é <b>entre a linha anterior e a nova</b> (180 = segue reta, 90 = esquadro); <b>arraste a partir do último ponto</b> = arco tangente; <b>clique de novo no último ponto</b> = termina a sequência; no 1º ponto aparecem as caixinhas <b>Z</b> e <b>X Ø</b> junto do mouse (digite e Enter)."
+     ],
+     [
+      "✏️ Mesa de desenho: ferramenta Chanfro (como no Inventor) e Voltar ao Simulador",
+      "Botão <b>◺ Chanfro</b> (tecla C): escolha <b>Distância igual</b>, <b>Distância e ângulo</b> ou <b>Duas distâncias</b> e clique nos cantos da peça (distância 0 tira o chanfro). Botão <b>⬅ Voltar ao Simulador</b> no canto de cima da Mesa."
+     ],
+     [
+      "✏️ Mesa de desenho: marcar linhas e apagar (como no Inventor)",
+      "Arraste com o <b>botão direito</b>: da esquerda para a direita marca as <b>linhas</b> que ficam inteiras dentro da caixa; da direita para a esquerda marca as que a caixa <b>toca</b> (Shift soma). Ou clique numa linha. <b>Delete</b> apaga as linhas marcadas (funciona também desenhando, com a peça aberta). Peça fechada fica aberta em pedaços: continue com a Linha ou <b>⛓ Juntar</b> (chanfros e raios ficam)."
+     ],
+     [
+      "✏️ Peça nova na Mesa de desenho (na tela do perfil)",
+      "Embaixo do <b>🖼 Escolher pela imagem</b> tem o botão <b>✏️ Peça nova na Mesa de desenho</b>: abre a Mesa já na <b>Peça nova</b> (ponto a ponto: digite o Z e o X do 1º ponto e vá continuando com as medidas; ou anel retangular, ou de um perfil)."
+     ],
+     [
+      "✏️ Mesa de desenho: caixa com o botão direito e zoom na rodinha",
+      "Arraste com o <b>botão direito</b> para marcar pontos numa caixa (da esquerda para a direita = só os que estão dentro; da direita para a esquerda = também as linhas que a caixa toca) e aperte <b>Delete</b> para apagar. <b>Dois cliques na rodinha</b> do mouse enquadram o perfil na tela; arrastar com a rodinha move o desenho."
+     ],
+     [
+      "✏️ Mesa de desenho: desenhar em pedaços e juntar depois",
+      "Na ╱ Linha, <b>Esc</b> para o pedaço sem fechar o perfil. Clique em outro lugar para começar outro pedaço, ou numa <b>ponta laranja</b> para continuar dali. Chegando na ponta de outro pedaço, eles se emendam. No fim, <b>⛓ Juntar</b> (ou Esc de novo) liga os pedaços pela ponta mais perto e fecha o perfil."
+     ],
+     [
+      "✏️ Mesa de desenho: comprimento junto do mouse (como no Inventor)",
+      "Na ╱ Linha aparece uma caixinha junto do mouse com o <b>comprimento</b> e o <b>ângulo</b>. Aponte o mouse para onde a linha vai, <b>digite o comprimento</b> e Enter: a linha sai com essa medida na direção do mouse (encaixa na horizontal e na vertical). <b>Tab</b> = digitar o ângulo; <b>Esc</b> = limpar."
+     ],
+     [
+      "✏️ Mesa de desenho: ponto a ponto, Z0 na face e chanfro com ângulo",
+      "<b>➕ Nova</b> tem 3 jeitos: <b>ponto a ponto</b> (digite o ponto de partida e vá colocando as medidas: <b>incremental</b> ΔZ / ΔX no Ø, <b>absoluto</b> Z / X ou comprimento e ângulo + Enter), <b>anel retangular</b> ou <b>de um perfil</b> do Simulador (PSE, PSH, PSA… com as medidas). <b>Z0 é a face da peça</b> (à direita) e Z negativo para dentro. Chanfro com <b>comprimento e ângulo</b> (coluna Âng.; vazio = 45°), vai nas observações do desenho (ex.: CHANFRO 1 x 30°)."
+     ],
+     [
+      "✏️ Mesa de desenho: eixos Z e X",
+      "O desenho 2D mostra os eixos do torno: <b>Z</b> (vermelho, eixo da peça, para a direita) e <b>X (Ø)</b> (verde, para cima), com a origem <b>0</b> na face da esquerda. A tabela usa <b>Z</b> e <b>X (Ø)</b>."
+     ],
+     [
+      "✏️ Mesa de desenho: linhas, ângulos e raios (como no Inventor)",
+      "<b>╱ Linha</b>: clique os pontos ou digite <b>comprimento e ângulo</b> + Enter; encaixa na horizontal, na vertical e nos outros pontos; clique no 1º ponto para fechar. <b>◠ Arco</b>: clique numa linha e arraste o meio ou digite o <b>raio</b> (para fora ou para dentro, canal). <b>Cotas</b> na tela: clique numa cota e digite a medida nova, e o resto da peça <b>estica</b> junto."
+     ],
+     [
+      "✏️ Mesa de desenho (novo)",
+      "Lugar próprio para <b>desenhar a peça</b>: o perfil em 2D (pontos, <b>chanfros</b> e <b>raios</b>) e o <b>3D</b> girando ao lado. Começa de uma peça nova, do <b>perfil da tela</b> ou de um <b>STL / DXF</b>. Daí sai o <b>desenho em PDF</b> e o <b>programa</b> (como no Desenho do 3D), e baixa <b>STL</b> e <b>DXF</b>. Na tela inicial e ao lado do 🧊."
+     ],
+     [
+      "PSE 22 — ativador",
+      "O desenho mostra a <b>altura menor h</b> (largura do meio) e a <b>secção menor</b> (do Ø interno ao degrau)."
+     ],
+     [
+      "PSE 22 — ferramentas no desenho",
+      "Cada desenho (ativador, vedador, arruela) mostra <b>só as ferramentas daquela peça</b>."
+     ]
+    ]
+   },
+   {
+    "ic": "🖥",
+    "t": "Telas e botões",
+    "sub": "",
+    "cor": "#2b8a3e",
+    "itens": [
+     [
+      "Pastas do Simulador na I:, organizadas",
+      "A W: saiu. Tudo o que é do Simulador agora fica junto na I:, em <b>PROJETOS\\SIMULADOR CNC</b>: Programa, Cadastros (usuários, pastilhas e ferramentas), Historico, ARGUS (pedidos), Documentos e Para conferir. Programas_CNC, MCS 500 e DESENHOS continuam onde estavam. Na 1ª vez que abrir, o Simulador copia os arquivos dos lugares antigos (não apaga nada)."
+     ],
+     [
+      "Todos os perfis — peça acima de 440 mm",
+      "Ao salvar o desenho, o ARGUS recebe <b>só o PDF</b>: o código do programa do item fica como está (a peça é feita no <b>convencional</b>). Não aparece mais \"vínculo do programa incompleto\"."
+     ]
+    ]
+   },
+   {
+    "ic": "📲",
+    "t": "Kuru",
+    "sub": "tela das máquinas",
+    "cor": "#2e9a64",
+    "itens": [
+     [
+      "Alterar programa pelo Kuru",
+      "Na tela das máquinas do Kuru, o botão <b>ALTERAR PROGRAMA</b> abre <b>Alterar bucha</b> ou <b>Alterar bedame</b>: digite o número e os valores novos e o Simulador abre já no ✏️ Alterar programa, com os valores em amarelo. Confira e clique em <b>Refazer e salvar</b>."
+     ],
+     [
+      "📄 Documentos — POP-PS-005",
+      "Explica o <b>Alterar programa pelo Kuru</b>: dá para testar o popup e baixar os arquivos para o responsável do Kuru."
+     ]
+    ]
+   }
+  ]
+ },
+ {
   "id": "2026-12-15",
   "data": "15/12/2026",
   "quando": "",
-  "versao": "5.289.0",
+  "versao": "5.288.1",
   "grupos": [
    {
     "ic": "🔧",
@@ -38,10 +190,6 @@
      [
       "PSE 22 — conjunto montado",
       "Os 3 desenhos (ativador, vedador A e arruela B) mostram o <b>conjunto montado</b> no alojamento, com a peça do desenho em destaque. As 2 arruelas ficam espelhadas: chanfro do interno para a parede, R0,4 para o vedador."
-     ],
-     [
-      "Item avulso",
-      "<b>VEDADOR 90 x 105 x 10 (47078)</b>, NBR, bucha 76 x 114: programa e desenho prontos. O externo sai com a <b>T7D17</b> seguindo o cordão arredondado (R2,75) inteiro, <b>sem o bedame T8D8</b>; interno T4D4 / T3D3 e corte com a faca T5D5."
      ]
     ]
    },
@@ -51,10 +199,6 @@
     "sub": "",
     "cor": "#2b8a3e",
     "itens": [
-     [
-      "Pastas do Simulador na I:, organizadas",
-      "A W: saiu. Tudo o que é do Simulador agora fica junto na I:, em <b>PROJETOS\\SIMULADOR CNC</b>: Programa, Cadastros (usuários, pastilhas e ferramentas), Historico, ARGUS (pedidos), Documentos e Para conferir. Programas_CNC, MCS 500 e DESENHOS continuam onde estavam. Na 1ª vez que abrir, o Simulador copia os arquivos dos lugares antigos (não apaga nada)."
-     ],
      [
       "PSE 22: salvar e imprimir os 3",
       "Escolha o PSE 22 com o <b>ativador</b> e clique em 💾 Salvar: grava as 3 peças (número, A e B). Altura: digite a largura do alojamento <b>ou</b> a altura da peça (arruela + vedador + arruela)."
@@ -106,18 +250,6 @@
      [
       "PSG 101 em Celeron",
       "Com interno <b>abaixo de Ø22</b> (ex.: bucha 10x40), o interno todo sai com a <b>T4D4</b> (a T2D64 só entra de Ø22 para cima). O interno vai <b>direto ao Ø do 1º desbaste</b>, sem posicionar no Ø da peça antes."
-     ]
-    ]
-   },
-   {
-    "ic": "📐",
-    "t": "Desenhos",
-    "sub": "",
-    "cor": "#1c64b4",
-    "itens": [
-     [
-      "Item avulso",
-      "<b>VEDADOR 26 x 92 x 30 (47047)</b>, POM, em 2 lados: lado 1 corta com <b>30,5</b> (0,5 a mais para facear no 2º lado, escrito no desenho) e já faz o chanfro de trás do Ø92; lado 2 faceia e faz o Ø47 x 16."
      ]
     ]
    }
@@ -214,10 +346,6 @@
      [
       "Desenho do 3D (Inventor)",
       "Peças com <b>Ø externo acima de 100</b> saem com o <b>CORTE A-A só com a metade de cima</b>, no dobro do tamanho, como já era nos perfis. Até Ø100 (com isométrica) não muda."
-     ],
-     [
-      "Itens avulsos",
-      "Feitos e gravados no W: e no ARGUS: <b>PSH 130 E 137 x 150,6 x 7,2 (26383)</b>, com <b>canal dos dois lados</b> (usinagem em 2 lados), Ø ±0,1 e altura −0,1; e <b>PSH E 23,5 x 35 x 6,1 (46996)</b>, programa + desenho com <b>canal frontal</b> pela T2D86."
      ]
     ]
    },

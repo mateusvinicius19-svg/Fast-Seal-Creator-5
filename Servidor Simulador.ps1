@@ -1,6 +1,6 @@
 ﻿# Servidor local do Simulador CNC (v5.11.0) — deixa as pastas FIXAS: o Simulador aberto por http://localhost:8765
 # grava direto na pasta PROJETOS da rede (Programas_CNC, MCS 500, DESENHOS) sem o navegador pedir pasta/permissão.
-# 5.289.0 (usuário 15/12/2026: a W: migrou para a I: de vez): a pasta sai do pasta-rede.json (Iniciar\pasta-rede.ps1) — a
+# 5.318.0 (usuário 15/12/2026: a W: migrou para a I: de vez): a pasta sai do pasta-rede.json (Iniciar\pasta-rede.ps1) — a
 # primeira da lista que tem Programas_CNC e DESENHOS (\\ad\projetos, depois I:). O /ping diz qual ficou ("raiz").
 # Os arquivos do Simulador ficam em PROJETOS\SIMULADOR CNC (Programa, Cadastros, Historico, ARGUS, Documentos, Para conferir);
 # ao ligar, copia uma vez (sem mover nem apagar) o que estava nos lugares antigos (Copiar-PastasAntigas).

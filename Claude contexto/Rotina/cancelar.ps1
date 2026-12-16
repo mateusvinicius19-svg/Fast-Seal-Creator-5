@@ -4,7 +4,7 @@
 #      (mostra o que vai mover e pede S para confirmar)
 param([Parameter(Mandatory)][string]$Num, [Parameter(Mandatory)][string]$Dup)
 $ErrorActionPreference = 'Stop'
-$RAIZ = 'I:\'; $prRede = Join-Path $PSScriptRoot '..\..\Iniciar\pasta-rede.ps1'; if (Test-Path -LiteralPath $prRede) { try { . $prRede; $RAIZ = Get-RaizProjetos } catch {} }   # 5.289.0: pasta-rede.json (\\ad\projetos e I:)
+$RAIZ = 'I:\'; $prRede = Join-Path $PSScriptRoot '..\..\Iniciar\pasta-rede.ps1'; if (Test-Path -LiteralPath $prRede) { try { . $prRede; $RAIZ = Get-RaizProjetos } catch {} }   # 5.318.0: pasta-rede.json (\\ad\projetos e I:)
 $PROG = Join-Path $RAIZ 'Programas_CNC'
 $DES  = Join-Path $RAIZ 'DESENHOS'
 $ROT  = Split-Path -Parent $MyInvocation.MyCommand.Path

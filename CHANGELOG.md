@@ -5,7 +5,7 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
-## 5.289.0 — Pasta da rede: I: no lugar da W:, pastas do Simulador organizadas (15/12/2026)
+## 5.318.0 — Pasta da rede: I: no lugar da W:, pastas do Simulador organizadas (16/12/2026)
 - Usuário: "vai ser migrado a pasta W para a I"; "O pessoal do TI já liberou a pasta"; "Já quero com essa mudança a gente unificar
   essa parte de pastas ... será uma mudança definitiva".
 - A W: saiu. `pasta-rede.json` (raiz do repositório) lista onde procurar a pasta PROJETOS: `\\ad\projetos` e depois I:. Servidor,
@@ -22,6 +22,224 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - Não muda: o banco do ARGUS (172.16.99.40) e os pedidos/anexos antigos que apontam para a W:. Nenhum programa muda.
 - Kuru Nuvem: as cópias dos módulos (`filaPedidosArgus.js`, `medidasPeca.js`) precisam ser trocadas lá para ler a fila e o histórico novos.
 
+## 5.317.2 — Desenho: secção e vista frontal sem hachura (brancas) (16/12/2026)
+- Usuário: "os desenhos estão saindo sem as linhas no perfil … o perfil sai inteiro branco só com as linhas de contorno" (todos
+  os perfis). Causa: todo desenho tem `<pattern id="hatch">`; a janela Desenho guarda uma cópia do desenho, que fica na página
+  antes da visualização. Com essa cópia escondida (janela Desenho fechada, ou na impressão, que esconde tudo menos a folha), o
+  Chrome / Edge usavam a hachura dela e a secção saía branca. Vinha de antes (a 5.314.0 já fazia), e a Mesa → desenho padrão
+  (5.317.0) caía sempre nesse caso.
+- `desenhoOcultoLimpa` (ao abrir / redesenhar a visualização tira os desenhos escondidos fora dela; a janela Desenho redesenha
+  quando abre) e `beforeprint` / `afterprint` (na impressão tira os outros desenhos e põe de volta depois).
+- O desenho em si (linhas, cotas, PDF salvo no W:) não muda; programas sem mudança.
+## 5.317.1 — Novidades: folha de 16/12 (tarde) (16/12/2026)
+- Folha Novidades da tarde com as mudanças 5.311.0 a 5.317.0 (rotação ≥ 400 mm, tolerância PSA 108, desenho do programa, Mesa,
+  cota de ângulo, ARGUS acima de 440 mm).
+## 5.317.0 — Mesa de desenho: peça de um perfil sai no desenho padrão do perfil (16/12/2026)
+- Usuário: "quero que o desenho que venha seja o mesmo gerado pelo simulador" (escolheu: a Mesa sai com o desenho do perfil).
+  Peça trazida para a Mesa de um perfil padrão (↩️ Perfil da tela ou ➕ Nova → De um perfil): o 📐 Fazer desenho + programa abre
+  a Visualizar impressão com o desenho padrão daquele perfil (o mesmo do Simulador, mesmas medidas e tolerâncias), e não o do 3D.
+- Se o contorno foi alterado na Mesa, pergunta: OK = desenho da Mesa (com as mudanças) · Cancelar = desenho padrão (sem elas).
+- As cotas à mão (📏 ∠ ↖️) funcionam também nesse desenho; guardadas por perfil + medidas (`fsc_cotasMan:<tipo>:<peça>`).
+- Peça nova, STL / DXF, peça salva ou virada: continua o desenho da Mesa (do 3D). Perfis, desenhos padrão e programas: sem mudança.
+## 5.316.0 — Folha do desenho: cota de ângulo à mão (16/12/2026)
+- Usuário: "quero cotar ângulos". Na Visualizar impressão do desenho da Mesa / 🧊 3D, botão ∠ Cota de ângulo: clique no vértice,
+  num ponto da 1ª linha, num ponto da 2ª linha e onde fica o arco; o lado do mouse escolhe qual dos ângulos entre as duas retas
+  (ex.: 30° do chanfro ou os 150° do lado de dentro), como no Inventor. O ângulo medido na folha já vem no texto (dá para mudar,
+  ex.: 30° ±1°). Arco com setas, linha de chamada quando o arco passa da linha; vai no PDF e na impressão (`cmAngGeo`, k "g").
+- Encaixe das cotas manuais só na peça: as linhas de cota vermelhas (`.d` / `.e`) não puxam mais o clique (a ponta da linha de
+  chamada a 4 mm do canto tirava o ângulo de 30° para 31,1°).
+- Perfis padrão, desenhos padrão e programas: sem mudança.
+## 5.315.0 — Mesa de desenho: cotas à mão na folha do desenho (16/12/2026)
+- Usuário: "na mesa de desenho quero poder abrir o desenho e acrescentar cotas manual … no próprio desenho que sai colocar à mão
+  as cotas que preciso". Na Visualizar impressão do desenho da Mesa / 🧊 Desenho do 3D (from3D, não o do programa):
+  - 📏 Cota manual: 2 cliques nos pontos (encaixa nas pontas das linhas da folha; Alt solta) + clique onde fica a linha de cota
+    (horizontal / vertical pela posição do mouse; Shift = alinhada) e o texto digitado (ex.: 4 ±0,1, Ø 40);
+  - ↖️ Nota com seta: ponta da seta + lugar do texto (ex.: 0,5 x 45° (2x), R0,5);
+  - clique numa cota feita à mão = mudar o texto (vazio apaga); Ctrl+Z tira a última; lista com ✕ no painel da direita.
+- Mesmo estilo das cotas da folha (vermelho, setas). Guardadas com os ajustes do desenho (`fsc_cotas3D:<nome>`, `man`), em
+  coordenadas da folha e por orientação (retrato / paisagem); vão na tela, no PDF salvo no W: e na impressão (`cmInject` no
+  `drawingSVG`). Perfis padrão, desenhos padrão e programas: sem mudança (botões só aparecem no desenho do 3D / Mesa).
+## 5.314.0 — PSA 108: tolerância dos diâmetros acima de 80 mm (16/12/2026)
+- Usuário: Ø acima de 80 até 150 mm ± 0,35; acima de 150 até 300 mm ± 0,5; acima de 300 mm ± 0,82 (antes ± 0,20 / 0,27 / 0,33).
+  Até 30 mm ± 0,07 e até 80 mm ± 0,13 continuam. Tabela nova `PSA108_DIA_TOL` com os valores finais do desenho (sem o × 2/3),
+  só para PSA 108, PSA 108 C/ CORTE e PSA 108 SEM PERDA, quando o campo de tolerância está vazio.
+- PSA 109/110/111, PSG 101/103/104 e FLANGE: sem mudança (continuam na `PSA_DIA_TOL` × 2/3).
+## 5.313.0 — ARGUS: peça acima de 440 mm grava só o desenho (16/12/2026)
+- Usuário (fila ARGUS pendente, item 47075 / PSA 108 516,4 x 525 x 1,97, "O vínculo atual do programa está incompleto no
+  ARGUS"): "peças acima de 440 mm é feito no convencional, por isso fica o conflito; não temos máquina CNC para usinar".
+- Medida do nome do PDF acima de 440 mm → o pedido ARGUS leva **só o Anexo**; o Código do programa do item fica como está
+  (vínculo do convencional). Vale no 💾 Salvar do desenho (`pedidoArgus`, `ARGUS_CONV_MM` / `argusConv`), no 💾 Gravar da
+  lista de pendentes (pedido antigo: o número sai para `programaConvencional`), no servidor (`argus\Argus.ps1`,
+  `ArgusNormalizar`: `$ArgusConvencionalMm`) e no módulo do Kuru (`Kuru - fila ARGUS/filaPedidosArgus.js`, copiar de novo).
+- Programas e desenhos dos perfis: sem mudança.
+## 5.312.0 — Tabela de rotação: acima de 400 mm = 400 rpm (16/12/2026)
+- Usuário: "nova tabela de rpm acima de 400 mm até 500: 400 rpm". `RPM_TABLE` ganhou a faixa [400, 400]: Ø ≥ 400 mm → S400
+  (antes ficava S500 de 300 mm para cima). Vale para todos os perfis que usam a tabela (campo Rotação S vazio); Ø < 400 não muda.
+## 5.311.0 — Desenho do programa no padrão de cotas aprovado (16/12/2026)
+- Usuário mandou um desenho 250 x 257,4 x 11 com Ø 250,664 / Ø 254,20 na secção, "0,5 x 45° (2x)" e "… com o eixo":
+  "tínhamos mudado o padrão de cota". Era o 📐 Desenho do programa (p.tolFrom), que tinha ficado de fora da 5.184.0.
+- `rev3DViews`: o desenho do programa (from3D + tolFrom + fromProg) agora usa o mesmo padrão do desenho do 3D: todos os Ø no
+  corte A-A (trás à esquerda, frente à direita; Ø > 100 só a metade de cima), secção só com o contorno, alturas medidas da face,
+  "Secção", sem Ø, chanfros, raios nem ângulos. As tolerâncias do perfil escolhido vão no Ø ext., Ø int., altura e secção
+  (`tolP`, padrão das cotas; a janela de ajustes continua mandando quando tem valor).
+- Desenho do 3D, desenho padrão do perfil (PSE 108 / lábio) e programas: sem mudança.
+## 5.310.1 — Novidades: folha de 16/12 (manhã) (16/12/2026)
+- Folha de NOVIDADES do Simulador (cópia sem internet) com as mudanças de 5.287.0 a 5.310.0: PSE 22, Mesa de desenho e Kuru
+  Alterar programa. PDF em `Novidades para operadores/`. Perfis e programas não mudam.
+## 5.310.0 — Mesa de desenho: Linha como no Sketch do Inventor (16/12/2026)
+- Usuário: "acessar o Inventor e ver como funciona o sketch para deixar o mais próximo" (olhei o Inventor 2026 dele e ele
+  escolheu os 5 primeiros itens):
+  1. comprimento / ângulo digitado na caixinha vira cota no desenho (linha de cota com setas; ângulo com arco), como no Inventor;
+  2. da 2ª linha em diante o ângulo é entre a linha anterior e a nova (180 = reta, 90 = esquadro; lado = o do mouse), com o
+     arco tracejado mostrando o ângulo; a 1ª linha continua com o ângulo do eixo Z;
+  3. arrastar a partir do último ponto com a Linha = arco tangente à linha anterior (até meia volta);
+  4. 1º ponto: caixinhas Z e X Ø junto do mouse (aceita o menos);
+  5. clicar de novo no último ponto termina a sequência (igual ao Esc).
+- Peça aberta guarda o arco pelo lado de quem anda e converte para + fora / − dentro ao fechar (fechar, ⛓ Juntar, apagar linha
+  e pedaço invertido mantêm o mesmo arco). Perfis padrão e programas não mudam.
+## 5.309.0 — Mesa de desenho: ferramenta Chanfro (2D Chamfer do Inventor) e Voltar ao Simulador (16/12/2026)
+- Usuário (foto do 2D Chamfer do Inventor): "clicar no ponto e fazer um chanfro". Botão ◺ Chanfro (tecla C) com barra:
+  Distância igual (mesma nos dois lados, qualquer ângulo de canto), Distância e ângulo (distância no lado do Z, ângulo com
+  esse lado) e Duas distâncias (1 no Z, 2 no X / Ø); clique no canto aplica; distância 0 tira. Grava ch + cha do ponto.
+- "Quando entra no desenho não tem opção para voltar ao Simulador": botão ⬅ Voltar ao Simulador no começo da barra da Mesa
+  (a peça fica guardada). Perfis padrão e programas não mudam.
+## 5.308.0 — Mesa de desenho: caixa e clique marcam LINHAS, Delete apaga (também com a peça aberta) (16/12/2026)
+- Usuário: "não estou conseguindo selecionar e apagar". Causas: a caixa do botão direito só funcionava com a peça fechada
+  (desenhando, com pedaços abertos, não fazia nada), marcava só pontos inteiros dentro, e desenhando o Delete tirava o último
+  ponto. Agora: caixa marca linhas (esquerda → direita: inteiras dentro; direita → esquerda: que tocam; Shift soma), em
+  laranja; clique numa linha também; Delete apaga as linhas marcadas antes de qualquer outra coisa; o clique no desenho tira
+  o foco dos campos (o Delete não vai para o nome). Peça fechada com linha apagada abre em pedaços (Linha ligada; ⛓ Juntar
+  fecha mantendo chanfros, raios e arcos; pedaço invertido leva o arco junto). Perfis padrão e programas não mudam.
+## 5.307.0 — Documentos: POP-PS-005 Kuru Alterar programa (16/12/2026)
+- Usuário: "salvar no simulador". 📄 Documentos ganha o POP-PS-005 — Kuru: Alterar programa (bucha e bedame): como o
+  operador usa o popup da tela das máquinas, botão para testar o popup e os 3 arquivos para o responsável do Kuru baixar
+  (alterarPrograma.js, exemplo.html, LEIA-ME.md). Perfis e programas não mudam.
+## 5.306.0 — Botão ✏️ Peça nova na Mesa de desenho na tela do perfil (16/12/2026)
+- Usuário: "uma opção para iniciar a peça e depois continuar, igual ao de iniciar uma nova que temos no perfil" (botão na tela
+  do perfil). Embaixo do 🖼 Escolher pela imagem: ✏️ Peça nova na Mesa de desenho → abre a Mesa na ➕ Nova (ponto a ponto).
+  Escondido para operador / consulta, como os outros da Mesa. Perfis padrão e programas não mudam.
+## 5.305.0 — Mesa de desenho: caixa com o botão direito + Delete; 2 cliques na rodinha enquadram (16/12/2026)
+- Usuário: "clicar com o botão direito e arrastar = selecionar, Delete apagar; clicar duas vezes na bolinha do mouse = zoom
+  para o perfil e enquadrar na tela". Botão direito arrastando = caixa (esquerda → direita azul: pontos dentro; direita →
+  esquerda verde: também as pontas das linhas que a caixa cruza; Shift / Ctrl soma); Delete apaga os marcados (mínimo 3
+  pontos; segmento em arco que perde a ponta vira reta); Esc ou clique no fundo desmarca. Rodinha: 2 cliques = enquadrar,
+  arrastar = mover. Sem menu do botão direito no desenho. Perfis padrão e programas não mudam.
+## 5.304.0 — Mesa de desenho: desenhar em pedaços e juntar depois (16/12/2026)
+- Usuário: "quero poder dar Esc e continuar o perfil em outro ponto e só depois juntar o perfil". Na ╱ Linha, Esc para o pedaço
+  (o perfil continua aberto); clique em outro lugar = pedaço novo; clique numa ponta (laranja) = continua aquele pedaço; chegar
+  na ponta de outro pedaço emenda os dois; ⛓ Juntar (ou Esc de novo / trocar de ferramenta) liga os pedaços pela ponta mais
+  perto com linha reta e fecha. Encaixe nos pontos dos pedaços, Delete volta ao último pedaço, ↶ Desfazer com os pedaços.
+  Perfis padrão e programas não mudam.
+## 5.303.0 — Kuru: Alterar bucha / Alterar bedame na tela das máquinas (16/12/2026)
+- Usuário: popup no Kuru (tela das máquinas, onde os operadores do CNC dão baixa) com as duas opções do ✏️ Alterar programa.
+  Novo `Kuru - alterar programa/` (alterarPrograma.js + exemplo.html + LEIA-ME.md) para o responsável do Kuru: botão
+  ALTERAR PROGRAMA (estilo do PAINEL PROJETO) → Alterar bucha (Ø int × Ø ext) ou Alterar bedame (espessura / peças por ciclo).
+- Simulador: `http://localhost:8765/#alterar=046048&o=bucha&bi=20&bo=40` (ou `o=bedame&bed=3&n=4`) abre o ✏️ Alterar
+  programa (depois do login), busca o número e preenche os valores novos em amarelo; o operador confere e clica em Refazer e
+  salvar. Perfis e programas não mudam.
+## 5.302.0 — Mesa de desenho: comprimento digitado na direção do mouse (16/12/2026)
+- Usuário (foto do esboço do Inventor): "seguir o ângulo que deixo no mouse e digitar o comprimento". Na ╱ Linha, caixinha
+  junto do mouse com o comprimento e o ângulo ao vivo; número digitado vai nela e a linha fica com esse comprimento na direção
+  do mouse (com o encaixe H / V); Tab = digitar o ângulo; Enter ou clique coloca o ponto; Esc limpa. Ponto novo fora da tela
+  enquadra a vista. Perfis padrão e programas não mudam.
+## 5.301.0 — Mesa de desenho: ponto a ponto (incremental), Z0 na face, chanfro com ângulo (16/12/2026)
+- Usuário: "pq está com o nome de FLANGE?": o ↩️ Perfil da tela punha o nome do perfil da tela (ex.: FLANGE) como nome da peça.
+  Agora o nome é só o digitado (o do 3D / Mesa continua); ➕ Nova limpa o nome.
+- "A face da peça quero em Z0": Z0 na face da DIREITA (frente da usinagem, como no programa), Z negativo para dentro; a Mesa
+  mantém a face em Z0 a cada mudança. STL / DXF baixados continuam de 0 a L (o Inventor não muda).
+- "Ao criar nova poder ir selecionando os pontos tipo linguagem incremental ou de um perfil já existente": ➕ Nova com 3 abas:
+  Ponto a ponto (ponto de partida Z / X, Linha ligada), Anel retangular e De um perfil (lista dos perfis + os campos do perfil;
+  o formulário do Simulador vai para esse perfil e o contorno vem para a Mesa). Barra da Linha: Incremental (ΔZ, ΔX no Ø),
+  Absoluto (Z, X) e Polar (comprimento, ângulo) + Enter; dá para começar digitando o 1º ponto no Absoluto.
+- "Chanfros com comprimento e ângulo": coluna Âng. (vazio = 45°); comprimento no lado do Z e ângulo com o eixo Z; observação
+  do desenho "CHANFRO 1 x 30°"; STL / DXF reconhecem chanfros de 10° a 80° (também em peça de 4 pontos). Perfis padrão e
+  programas não mudam.
+## 5.300.0 — Mesa de desenho: eixos Z e X (16/12/2026)
+- Usuário: "coloca eixo X e Z". No 2D da Mesa: eixo Z (vermelho, traço-ponto, seta para a direita) no eixo da peça e eixo X (Ø)
+  (verde, seta para cima) na face da esquerda, origem 0 no cruzamento; quando um eixo sai da tela aparece o trio Z / X no canto de
+  baixo. Tabela e posição do mouse com Z e X (Ø). Perfis padrão e programas não mudam.
+## 5.299.0 — Mesa de desenho: linhas, ângulos e raios como no Inventor (16/12/2026)
+- Usuário: "quero poder fazer linhas, ângulos e raios para desenhar o perfil igual no Inventor". Ferramentas na Mesa (✏️):
+  ╱ Linha (L): clique os pontos ou digite comprimento + ângulo (0° → · 90° ↑) e Enter; encaixa na grade, na horizontal / vertical
+  (até 4°), no Z / Ø dos outros pontos e nos pontos (Alt = solto); clique no 1º ponto ou Esc fecha; Delete tira o último ponto.
+  ◠ Arco (A): clique numa linha e ela vira arco; arraste o quadradinho do meio ou digite o raio, para fora ou para dentro (canal).
+- Cotas na tela (comprimento · ângulo com o eixo, R do arco); clique numa linha ou cota para abrir o segmento: reta / arco,
+  comprimento, ângulo, raio e lado. "Esticar" (ligado): o que está além do fim do segmento anda junto (fundo 12 → 15: o lado
+  direito anda e a linha de cima estica). Coluna "Arco até o próx." na tabela (+ fora, − dentro).
+- STL / DXF / perfil da tela: raio que não é canto (canal em raio, lóbulo) vira segmento em arco; DXF sai com ARC. Arcos com
+  facetas de 6° / 1 mm (eram 15° / 2 mm). Linha que volta por cima dela mesma avisa. Vista do 2D presa no canto (não pula).
+  Perfis padrão e programas não mudam.
+## 5.298.0 — Mesa de desenho: perfil 2D + 3D (16/12/2026)
+- Usuário: "no simulador conseguiríamos fazer um local dedicado para fazer desenho 2D e 3D?" → "tudo, por etapas". Botão ✏️ Mesa de desenho
+  (tela inicial e ao lado do 🧊): o meio-perfil da peça (secção, como o esboço do Revolve) com pontos arrastáveis / tabela (Z, Ø, chanfro
+  45°, raio no canto), grade com passo, desfazer, virar; 3D por revolução ao lado (gira com o mouse, corte ¼).
+- Começa de: peça nova (Ø int x Ø ext x comprimento), perfil da tela (contorno do perfil ou, sem ele, a peça do programa aberto) ou
+  STL / DXF (raios em facetas viram 1 ponto com raio, chanfros 45° viram 1 ponto com chanfro). Peças guardadas no computador.
+- Saídas: 📐 Fazer desenho + programa = mesmo caminho do Desenho do 3D (folha / PDF, Salvar programa + desenho, ARGUS); chanfros e raios
+  vão nas observações embaixo da secção (o desenho do 3D não os cota, padrão 5.184.0). Baixa STL (mm, eixo em Z) e DXF (LINE + ARC),
+  que abrem de volta no 🧊 com as mesmas medidas. Tela da peça do 3D ganha ✏️ Alterar na Mesa. Perfis padrão e programas não mudam.
+## 5.297.4 — Novidades só com mudanças de perfil (16/12/2026)
+- Usuário: "não quero aviso de alteração em programas, apenas se as mudanças no programa forem para perfil": saíram do
+  `novidades.json` os itens de programa/item avulso (PSO 118 C 47082/47082A, VEDADOR 47078 e 47047, PSH 130 E 26383 / PSH E 46996).
+  Regra no CLAUDE.md: programa ou desenho de um item avulso não entra nas Novidades. Simulador só mudou o número da versão.
+## 5.297.3 — PSO 118 C 47082: chanfro 30° de trás do furo no lado 1 (16/12/2026)
+- Usuário: "ele faz no primeiro lado": o acabamento da T4D4 no 047082 faz o chanfro 0,4 x 30° de trás já na posição final e segue
+  a 30° até além do corte; recua no Ø15,65. 047082 e MCS 500 regravados no W:. Simulador só mudou o número da versão.
+## 5.297.2 — PSO 118 C 47082: lado 2 só com a face (16/12/2026)
+- Usuário: "no segundo lado quero apenas a face": 047082A só com a T7D7 (faceia 0,5, cone, degrau e chanfro 0,4 do Ø28); saiu a
+  T4D4 (chanfro 30° do furo). 047082A, MCS 500 e PDF regravados no W:. Simulador só mudou o número da versão.
+## 5.297.1 — PSO 118 C (15.87 X 28 X 7) 47082: programa em 2 lados e desenho avulsos (PTFE) (16/12/2026)
+- Usuário: programa e desenho, Teflon puro Ø30, 2 lados; T7D7, T4D4 (entra no Ø15, sai no Ø14,5 + acabamento), T2D74 bedame interno
+  1 mm em M4 para o canal do O-ring (posiciona em X15,5 Z3 e entra em G1), T8D8. Cód. interno 47015.
+- `Programas avulsos/PSO 118 C (15.87 X 28 X 7) 47082/` (item.js + LEIA-ME): 047082 / 047082A, PDF e ARGUS gravados no W:.
+  Simulador só mudou o número da versão.
+## 5.297.0 — PSE 22: desenho do ativador com a secção menor (16/12/2026)
+- Usuário: "acrescenta a secção menor também": cota vertical à esquerda do Detalhe B, do Ø interno até o Ø do degrau
+  (21 x 32 x 8,8: Secção menor 2,20, com a Secção 3,75). Programas não mudam.
+## 5.296.0 — PSE 22: desenho do ativador com a altura menor (largura do meio) (16/12/2026)
+- Usuário: "no ativador, no desenho, está faltando a altura menor, a altura do meio; só colocou a altura maior": cota h de parede a
+  parede do degrau no Detalhe B (21 x 32 x 8,8: h 4,21 com H 7,58). Chamadas encurtadas para não sair da folha (platô, degrau, canais e
+  posição do canal em chamada própria). Programas não mudam.
+## 5.295.1 — Novidades: item do 5.295.0 (ferramentas do desenho do PSE 22) que ficou de fora do novidades.json (16/12/2026)
+
+## 5.295.0 — PSE 22: cada desenho mostra só as ferramentas da sua peça (16/12/2026)
+- Usuário: "na geração de desenho, igual a parte da arruela, está com toda a configuração de ferramenta de todas… deixar só o que vai usar
+  para a peça em específico": no PSE 22 o quadro FERRAMENTAS do desenho vem do programa da peça do desenho (ativador T3D3 · T7D7 · T4D4 ·
+  T6D6 · T5D5; vedador e arruela T7D7 · T4D4 · T8D8), não do programa que está na tela — vale no 🖨 Imprimir os 3 e no 💾 Salvar. Só o PSE 22 muda.
+## 5.294.0 — PSE 22: arruela com o dobro de repetições e sem passe vazio na bucha (16/12/2026)
+- Usuário: "na arruela (B) o número de repetições se dobra, porque em vez de uma vão ser duas peças para o jogo": o RPT da arruela sai
+  2 × o número digitado (os outros dois continuam com o número digitado).
+- Usuário: "no de Teflon + bronze (vedador A) está com 2 passes no externo; no primeiro passe não está saindo nada da bucha": tira do
+  vedador e da arruela o passe de desbaste que fica todo no Ø da bucha (externo no Ø ext. da bucha, interno no Ø int.). Só o PSE 22 muda.
+## 5.293.0 — PSE 22: externo do ativador sem entrar no rebaixo e com sobra em Z na frente para o acabamento (16/12/2026)
+- Usuário (150 x 170 x 19,5): "no passe de acabamento, na parte de trás, está entrando para dentro do rebaixo e voltando": tira do contorno
+  externo (desbaste e acabamento) os pontos que descem abaixo do Ø seguinte e voltam, e os que voltam em Z.
+- Usuário: "o passe antes do acabamento, na face da frente, o Z está igual, está repassando na mesma medida": no contorno de desbaste a
+  parte da frente (chanfro da frente, degrau e face até o platô) fica 0,3 mm para a frente em Z. Só o PSE 22 muda.
+## 5.292.0 — PSE 22: vedador e arruela usinam só até 1 mm além da largura (bedame de 1 mm) (16/12/2026)
+- Usuário: "o bedame tem 1 milímetro, tem umas que está desbastando 1,6 a mais, não tem necessidade, e assim perde muito material… no
+  máximo 1 a mais": externo e interno do vedador (A) e da arruela (B) param em Z −(largura + 1) (antes −(largura + 1,65)); recuos e
+  prolongamento dos chanfros de trás acompanham. Corte, face e G92 iguais. Só o PSE 22 muda.
+## 5.291.0 — PSE 22: entrada do contorno do ativador como no acabamento e passe de trás sem sair para fora (16/12/2026)
+- Usuário: "antes do passe de acabamento ele posiciona em cima e vem em G1 andando… mantém igual está no acabamento: G0 em Z3 e inicia
+  em G1": o contorno de desbaste do externo do ativador entra G0 X(início) Z3 → G1 até o início F1.000 → segue com o avanço do passe.
+- Usuário: "num dos passes que faz o desbaste atrás ele sai em G0 lá para fora, Z3, e entra de volta… sem ter que sair": do fim do passe
+  anterior vai em G0 só para fora no X (no Z do recuo) e sobe em Z até a parte de trás. Só o PSE 22 muda.
+## 5.290.0 — PSE 22: ajustes do ativador (externo e interno) e face + externo juntos no vedador e na arruela (16/12/2026)
+- Ativador, usuário: "com a T6D6 precisa ter pelo menos 2 mm o Z a mais, igual a gente já faz em outros perfis": desbaste e acabamento do
+  externo e a T6D6 vão até 2 mm além da face de trás (como o PSR 211 / 212).
+- Ativador, usuário: "passes que estão repassando… só fazer a parte de trás sem repassar a parte da frente": o 2º passe de contorno começa
+  onde se separa do anterior (G0 acima, desce em Z e segue só a parte de trás).
+- Ativador, usuário: "posiciona muito perto da peça no externo, quero em Z3": entrada do contorno em Z3 (era Z0,58).
+- Ativador, usuário: "no passe de acabamento do interno aumenta um pouquinho o recuo": recuo do acabamento 2 mm (no Ø) abaixo do menor Ø.
+- Vedador e arruela, usuário: "se for facear, já faz o externo com a mesma ferramenta, sem afastamento": T7D7 faceia e segue direto no
+  externo (sem G0 Z70 e sem chamar a ferramenta de novo). Só o PSE 22 muda.
+## 5.289.0 — PSE 22: vedador e arruela com face → externo → interno → corte; recuo curto no interno do ativador (16/12/2026)
+- Usuário: "nosso padrão: primeiro a face, depois o externo… face, externo, interno e cortar… a arruela (B) faz o interno primeiro, não pode".
+  O anel sai do gerador com o interno antes; agora o PSE 22 vira externo primeiro (o interno só vem antes quando sobra menos de 2 mm no
+  interno e 2 ou mais no externo, a regra de sempre). Antes a conta do sobremetal usava o Ø do alojamento, não o do anel — corrigido.
+- Usuário: "no ativador, no recuo do interno, está afastando muito… igual o passe de acabamento, está voltando para a medida inicial do
+  desbaste": cada recuo da T4D4 vai só 1 mm (no Ø) abaixo do menor Ø do passe (antes ia ao Ø 9 da bucha). Só o PSE 22 muda.
 ## 5.288.1 — PSE 22: arruela da esquerda espelhada no conjunto montado (15/12/2026)
 - Usuário: "as duas arruelas, uma delas está montada errada". No conjunto montado (desenhos e cartão do perfil) as 2 arruelas ficam
   espelhadas: chanfro do interno para a parede do alojamento e o R0,4 para o vedador, como no Mastor. Programas não mudam.

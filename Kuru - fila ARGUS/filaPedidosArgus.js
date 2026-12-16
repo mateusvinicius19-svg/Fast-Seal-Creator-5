@@ -9,7 +9,7 @@ const fs = require('fs');
 const fsp = fs.promises;
 const path = require('path');
 
-// 5.289.0 (usuario 15/12/2026: a W: saiu, agora e a I: = \\ad\projetos): a pasta PROJETOS e a primeira desta lista que tem as
+// 5.318.0 (usuario 15/12/2026: a W: saiu, agora e a I: = \\ad\projetos): a pasta PROJETOS e a primeira desta lista que tem as
 // pastas Programas_CNC e DESENHOS (a mesma lista do pasta-rede.json do Simulador; se ele estiver na pasta de cima, vale o dele).
 // Quem passar pastaProjetos (ou as pastas) nas opcoes usa essas e nao procura.
 const RAIZES = ['\\\\ad\\projetos\\Parts\\PartsSeals\\PROJETOS', '\\\\ad\\projetos\\PartsSeals\\PROJETOS', '\\\\ad\\projetos\\PROJETOS', '\\\\ad\\projetos',
@@ -97,7 +97,11 @@ function criarFila(opcoes) {
     const item = String(ped.item || '').trim();
     if (!/^\d+$/.test(item)) return { erro: 'item "' + item + '" nao e numero' };
     if (typeof ped.anexo1 !== 'string' || !ped.anexo1.trim()) return { erro: 'anexo1 vazio' };
-    const prog = semZero(ped.programa);
+    let prog = semZero(ped.programa);
+    // v5.313.0 (usuario 16/12/2026: pecas acima de 440 mm sao feitas no convencional, sem maquina CNC): medida do nome do PDF
+    // acima de 440 -> grava so o Anexo; o Codigo do programa do item no ARGUS fica como esta.
+    const mPdf = /\(([\d.,\sxX×]+)\)\s*\d+\.pdf$/i.exec(String(ped.anexo1).trim());
+    if (prog && mPdf && mPdf[1].split(/\s*[xX×]\s*/).some(t => parseFloat(t.replace(',', '.')) > 440)) prog = '';
     // v5.88.0: "arquivoPrograma" = nome real do .PIT (ex.: "046198 164X205.PIT"); sem ele, NNNNNN.PIT
     const n6 = prog.padStart(6, '0'), a = String(ped.arquivoPrograma || '').trim();
     const nomePit = a.startsWith(n6) && /\.PIT$/i.test(a) && !/[\\/]/.test(a) ? a : n6 + '.PIT';

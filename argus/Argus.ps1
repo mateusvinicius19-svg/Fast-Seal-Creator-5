@@ -18,7 +18,7 @@ $ArgusLog = Join-Path $ArgusPasta 'argus-gravacoes.log'
 # os outros PCs usarem sem digitar. NUNCA no GitHub (repositório público). Cifrada com AES; a chave está aqui no código, então
 # protege só contra quem abre o arquivo por curiosidade — quem tem o W: e este código consegue abrir. O PC usa nesta ordem:
 # a do W: (a mais nova, se alguém trocou a senha) e, se o W: não tiver, a deste usuário (DPAPI).
-# 5.289.0 (usuário 15/12/2026: a W: migrou para a I: de vez): as pastas saem do $ROOT do servidor (pasta-rede.json:
+# 5.318.0 (usuário 15/12/2026: a W: migrou para a I: de vez): as pastas saem do $ROOT do servidor (pasta-rede.json:
 # \\ad\projetos, depois I:). A senha e a fila ficam em PROJETOS\SIMULADOR CNC\ARGUS (antes Arruela Padronizada\_argus e
 # DESENHOS\_PEDIDOS ARGUS; o servidor copia uma vez). O banco do ARGUS (172.16.99.40) não muda.
 $ArgusRaiz = if ($ROOT) { $ROOT } else { 'I:\' }
@@ -127,6 +127,7 @@ function ArgusMesmoCaminho($a, $b) {
 function ArgusAtivo($v) { return ([string]$v).Trim() -match '^(T|TRUE|S)$' }
 
 # pedido do Simulador -> dados conferidos (como o normalizar do Kuru)
+$ArgusConvencionalMm = 440   # acima disso a peça é usinada no torno convencional (sem programa CNC)
 function ArgusNormalizar($ped) {
   $item = ArgusNumero ([string]$ped.item)
   $bruto = ([string]$ped.programa).Trim(); $programa = if ($bruto) { ArgusNumero $bruto } else { '' }
@@ -136,7 +137,7 @@ function ArgusNormalizar($ped) {
     throw (ArgusErro 'O PDF precisa estar dentro da pasta DESENHOS da empresa.') }
   if (-not [IO.File]::Exists($full)) { throw (ArgusErro "O PDF não foi encontrado: $anexo") }
   $nome = [IO.Path]::GetFileNameWithoutExtension($anexo)
-  $medidas = $null; $perfil = ([string]$ped.perfil).Trim()
+  $medidas = $null; $perfil = ([string]$ped.perfil).Trim(); $convencional = $false
   if ($nome -match '^(.+)\s+\(([\d.,\sxX×]+)\)\s*(\d+)$') {
     $dPerfil = $Matches[1].Trim(); $dNum = $Matches[3]
     $medidas = @($Matches[2] -split '\s*[xX×]\s*' | ForEach-Object { $t = $_.Trim().Replace(',', '.'); $n = 0.0; if ([double]::TryParse($t, [Globalization.NumberStyles]::Float, [Globalization.CultureInfo]::InvariantCulture, [ref]$n)) { $n } else { [double]::NaN } })
@@ -148,8 +149,11 @@ function ArgusNormalizar($ped) {
       throw (ArgusErro 'O nome do PDF não confirma as medidas e o número do programa. Confira o desenho.') }
     if ($perfil -and (ArgusPerfil $perfil) -ne (ArgusPerfil $dPerfil)) { throw (ArgusErro 'O perfil do pedido difere do nome do PDF.') }
     $perfil = $dPerfil
+    # 5.313.0 (usuário 16/12/2026: "peças acima de 440 mm é feito no convencional ... não temos máquina CNC para usinar"):
+    # medida acima de 440 -> grava só o PDF; o Código do programa do item fica como está (vínculo do convencional).
+    if ($programa -and @($medidas | Where-Object { $_ -gt $ArgusConvencionalMm }).Count) { $programa = ''; $convencional = $true }
   } elseif ($programa) { throw (ArgusErro 'O nome do PDF não confirma as medidas e o número do programa. Confira o desenho.') }
-  return @{ item = [int]$item; programa = $programa; anexo1 = $anexo; perfil = $perfil; medidas = $medidas }
+  return @{ item = [int]$item; programa = $programa; anexo1 = $anexo; perfil = $perfil; medidas = $medidas; convencional = [bool]$convencional }
 }
 
 $ArgusSelect = @'
@@ -297,7 +301,7 @@ function ArgusVincular($ped, [bool]$escrever) {
     $p = ArgusProduto $cn $tx $d.item
     $antesBruto = @{ ANEXO1 = $p.ANEXO1; ANEXO2 = $p.ANEXO2; PS_ID_CODPROGRAMA = $p.PS_ID_CODPROGRAMA }
     $cf = ArgusConferir $p $d
-    $base = @{ ok = $true; item = $d.item; atual = $cf.atual; assinatura = $cf.assinatura; conflitos = $cf.conflitos; pendencia = $cf.pendencia; campo = $cf.campo }
+    $base = @{ ok = $true; item = $d.item; convencional = $d.convencional; atual = $cf.atual; assinatura = $cf.assinatura; conflitos = $cf.conflitos; pendencia = $cf.pendencia; campo = $cf.campo }
     if (-not $escrever) { return (ArgusJunta $base @{ gravado = $false }) }
     $conf = [string]$ped.confirmar
     if ($conf -and $conf -ne $cf.assinatura) { throw (ArgusErro 'O cadastro mudou no ARGUS depois da pergunta. Salve de novo para conferir.') }

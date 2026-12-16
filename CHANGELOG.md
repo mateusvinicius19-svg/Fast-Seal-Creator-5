@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.291.0 — PSE 22: entrada do contorno do ativador como no acabamento e passe de trás sem sair para fora (16/12/2026)
+- Usuário: "antes do passe de acabamento ele posiciona em cima e vem em G1 andando… mantém igual está no acabamento: G0 em Z3 e inicia
+  em G1": o contorno de desbaste do externo do ativador entra G0 X(início) Z3 → G1 até o início F1.000 → segue com o avanço do passe.
+- Usuário: "num dos passes que faz o desbaste atrás ele sai em G0 lá para fora, Z3, e entra de volta… sem ter que sair": do fim do passe
+  anterior vai em G0 só para fora no X (no Z do recuo) e sobe em Z até a parte de trás. Só o PSE 22 muda.
 ## 5.290.0 — PSE 22: ajustes do ativador (externo e interno) e face + externo juntos no vedador e na arruela (16/12/2026)
 - Ativador, usuário: "com a T6D6 precisa ter pelo menos 2 mm o Z a mais, igual a gente já faz em outros perfis": desbaste e acabamento do
   externo e a T6D6 vão até 2 mm além da face de trás (como o PSR 211 / 212).

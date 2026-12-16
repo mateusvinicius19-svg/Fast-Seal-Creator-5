@@ -3,7 +3,7 @@
   "id": "2026-12-16",
   "data": "16/12/2026",
   "quando": "",
-  "versao": "5.290.0",
+  "versao": "5.291.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -11,6 +11,10 @@
     "sub": "muda o que vai para a máquina",
     "cor": "#d9480f",
     "itens": [
+     [
+      "PSE 22 — ativador, externo",
+      "O contorno de desbaste entra como o acabamento (<b>G0 em Z3</b> e G1 até a peça); o passe da parte de trás vai direto, <b>sem sair até Z3</b>."
+     ],
      [
       "PSE 22 — ativador, externo",
       "T7D7 e T6D6 vão <b>2 mm além</b> da face de trás; o 2º passe de contorno faz <b>só a parte de trás</b>; entrada em <b>Z3</b>."

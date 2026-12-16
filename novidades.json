@@ -3,7 +3,7 @@
   "id": "2026-12-16",
   "data": "16/12/2026",
   "quando": "",
-  "versao": "5.297.2",
+  "versao": "5.297.3",
   "grupos": [
    {
     "ic": "🔧",
@@ -11,6 +11,10 @@
     "sub": "muda o que vai para a máquina",
     "cor": "#d9480f",
     "itens": [
+     [
+      "PSO 118 C 15,87 x 28 x 7 (prog. 47082)",
+      "O <b>chanfro de 30° de trás do furo</b> sai no <b>lado 1</b>, no acabamento da T4D4 (antes do corte)."
+     ],
      [
       "PSO 118 C 15,87 x 28 x 7 (prog. 47082A)",
       "O <b>lado 2</b> faz só a face com a T7D7 (faceia 0,5, cone, degrau e chanfro do Ø28). <b>Sem T4D4</b> no lado 2."

@@ -6,9 +6,10 @@
 // (frente do lado 1; no DXF é o x = 0):
 //   furo Ø16,65; chanfro 0,4 x 45° na frente (Ø17,45) e 0,4 x 30° atrás (Ø17,112); canal do O-ring 1,78 Ø18,43 de a = 2,5 a 4,5
 //   faces em cone: da boca do furo (a = 0 / a = 7) até o Ø23,876 recuado 0,5; degrau até Ø27,2; chanfro 0,4 até o Ø28 (a = 0,9 a 6,1)
-// LADO 1 (047082): Z0 = face da frente; face, cone, Ø28, furo, canal e corte em 7,5 (0,5 para facear no lado 2).
+// LADO 1 (047082): Z0 = face da frente; face, cone, Ø28, furo (com o chanfro 30° de trás, usuário 16/12/2026: "ele faz no
+//   primeiro lado"), canal e corte em 7,5 (0,5 para facear no lado 2).
 // LADO 2 (047082A): peça virada, Z0 = ponta da face de trás (peça chega com 7,5); SÓ A FACE com a T7D7 (usuário 16/12/2026:
-//   "no segundo lado quero apenas a face"): faceia 0,5 e faz o cone, o degrau e o chanfro 0,4 do Ø28. Sem T4D4 (o chanfro 30° do furo saiu).
+//   "no segundo lado quero apenas a face"): faceia 0,5 e faz o cone, o degrau e o chanfro 0,4 do Ø28. Sem T4D4 (o chanfro 30° do furo sai no lado 1).
 // Roda dentro do Simulador CNC.html (usa tipPath, tipLines, extendStart, fagorToMcs, rev3DParams...): prog47082() e des47082().
 (function(){
   window.ITEM47082 = {
@@ -47,13 +48,16 @@ window.prog47082 = function(){
   const pout = tipPath(extendStart(outer, 0.2), r, "right", [-r, -r]), lo = pout[pout.length - 1].p;
   L.push(";( FINISH )", `G0 X${f3(2 * pout[0].p[1])} Z3.000`, `G1 X${f3(2 * pout[0].p[1])} Z${f3(pout[0].p[0])} F0.150`, ...tipLines(pout, r, "0.130"),
          `G1 X${f3(2 * lo[1] + 1)}`, `G0 X${f3(D_EXT + SOB + 2)} Z${f3(lo[0] + 0.2)}`, `G0 X${f3(D_EXT + SOB + 2)} Z5.000`, "");
-  // ---- interno (T4D4): entra no Ø15 até o corte + lâmina, sai no Ø14,5 (usuário); acabamento: chanfro 0,4 x 45°, Ø16,65 até além do corte ----
+  // ---- interno (T4D4): entra no Ø15 até o corte + lâmina, sai no Ø14,5 (usuário); acabamento: chanfro 0,4 x 45°, Ø16,65 e o
+  //      chanfro 0,4 x 30° de trás já na posição final (Z −6,6 a −7), seguindo a 30° até além do corte (o lado 2 faceia 0,5);
+  //      recua para o Ø15,65 (1 abaixo do furo) antes de sair em G0 ----
   L.push(...sec("INSIDE"), "G0 Z70", "T4D4", ";", ";");
   rough(L, 15, ZE, "0.100", 0.5, -1);
-  const inner = [[0, 8.725], [-0.4, 8.325], [-(HC + 0.5), 8.325]];
+  const k30 = (8.556 - 8.325) / 0.4, ZC = -(HC + 0.5);   // chanfro de trás: 0,231 no raio em 0,4 (30°)
+  const inner = [[0, 8.725], [-0.4, 8.325], [-6.6, 8.325], [ZC, 8.325 + k30 * (-ZC - 6.6)]];
   const pin = tipPath(extendStart(inner, 1.0), r, "left", [-r, r]), li = pin[pin.length - 1].p;
   L.push(";( FINISH )", `G0 X${f3(2 * pin[0].p[1])} Z3.000`, `G1 X${f3(2 * pin[0].p[1])} Z${f3(pin[0].p[0])}`, ...tipLines(pin, r, "0.100"),
-         `G1 X${f3(2 * li[1] - 1)}`, `G0 X${f3(2 * li[1] - 1)} Z5.000`, "");
+         `G1 X${f3(D_INT - 1)}`, `G0 X${f3(D_INT - 1)} Z5.000`, "");
   // ---- canal do O-ring (T2D74, bedame interno 1 mm, zero no lado da frente da lâmina): M4; posiciona em X15,5 Z3 e entra em G1
   //      (fica muito perto do furo Ø16,65); 3 mergulhos (meio, frente, trás) até o Ø18,43; canal de 2 (Z −2,5 a −4,5) ----
   const XS = 15.5, ZA = -I.G_A, ZB = -(I.G_B - I.BDM_I);

@@ -5,6 +5,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.297.3 — PSO 118 C 47082: chanfro 30° de trás do furo no lado 1 (16/12/2026)
+- Usuário: "ele faz no primeiro lado": o acabamento da T4D4 no 047082 faz o chanfro 0,4 x 30° de trás já na posição final e segue
+  a 30° até além do corte; recua no Ø15,65. 047082 e MCS 500 regravados no W:. Simulador só mudou o número da versão.
 ## 5.297.2 — PSO 118 C 47082: lado 2 só com a face (16/12/2026)
 - Usuário: "no segundo lado quero apenas a face": 047082A só com a T7D7 (faceia 0,5, cone, degrau e chanfro 0,4 do Ø28); saiu a
   T4D4 (chanfro 30° do furo). 047082A, MCS 500 e PDF regravados no W:. Simulador só mudou o número da versão.

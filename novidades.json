@@ -3,7 +3,7 @@
   "id": "2026-12-16",
   "data": "16/12/2026",
   "quando": "",
-  "versao": "5.305.0",
+  "versao": "5.306.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -59,6 +59,10 @@
     "sub": "",
     "cor": "#1c64b4",
     "itens": [
+     [
+      "✏️ Peça nova na Mesa de desenho (na tela do perfil)",
+      "Embaixo do <b>🖼 Escolher pela imagem</b> tem o botão <b>✏️ Peça nova na Mesa de desenho</b>: abre a Mesa já na <b>Peça nova</b> (ponto a ponto: digite o Z e o X do 1º ponto e vá continuando com as medidas; ou anel retangular, ou de um perfil)."
+     ],
      [
       "✏️ Mesa de desenho: caixa com o botão direito e zoom na rodinha",
       "Arraste com o <b>botão direito</b> para marcar pontos numa caixa (da esquerda para a direita = só os que estão dentro; da direita para a esquerda = também as linhas que a caixa toca) e aperte <b>Delete</b> para apagar. <b>Dois cliques na rodinha</b> do mouse enquadram o perfil na tela; arrastar com a rodinha move o desenho."

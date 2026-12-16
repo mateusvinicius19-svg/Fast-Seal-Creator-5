@@ -5,6 +5,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.289.0 — PSE 22: vedador e arruela com face → externo → interno → corte; recuo curto no interno do ativador (16/12/2026)
+- Usuário: "nosso padrão: primeiro a face, depois o externo… face, externo, interno e cortar… a arruela (B) faz o interno primeiro, não pode".
+  O anel sai do gerador com o interno antes; agora o PSE 22 vira externo primeiro (o interno só vem antes quando sobra menos de 2 mm no
+  interno e 2 ou mais no externo, a regra de sempre). Antes a conta do sobremetal usava o Ø do alojamento, não o do anel — corrigido.
+- Usuário: "no ativador, no recuo do interno, está afastando muito… igual o passe de acabamento, está voltando para a medida inicial do
+  desbaste": cada recuo da T4D4 vai só 1 mm (no Ø) abaixo do menor Ø do passe (antes ia ao Ø 9 da bucha). Só o PSE 22 muda.
 ## 5.288.1 — PSE 22: arruela da esquerda espelhada no conjunto montado (15/12/2026)
 - Usuário: "as duas arruelas, uma delas está montada errada". No conjunto montado (desenhos e cartão do perfil) as 2 arruelas ficam
   espelhadas: chanfro do interno para a parede do alojamento e o R0,4 para o vedador, como no Mastor. Programas não mudam.

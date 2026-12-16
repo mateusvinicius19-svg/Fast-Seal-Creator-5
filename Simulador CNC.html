@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.288.1</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.289.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -3235,13 +3235,15 @@ function ordIEBucha(lines, p){
 function ordIE(lines, p){
   const want = String(p.ordIE || "").toUpperCase(); let first = want === "I" ? "int" : want === "E" ? "ext" : "", why = "";
   if (!first){
-    const b = ordIEBucha(lines, p), di = Number(p.dint), de = Number(p.dext);
+    const pg = p.tipoGen === "pse22" ? pse22Part(p).g : null;   // PSE 22 (usuário 16/12/2026): sobremetal pelo Ø da peça (vedador / arruela), não pelo alojamento
+    const b = ordIEBucha(lines, p), di = pg ? pg.ringI : Number(p.dint), de = pg ? pg.ringO : Number(p.dext);
     if (!b || !(de > 0)) return { lines, txt: "" };
     const sE = b[1] - de, sI = di > 0 ? di - b[0] : Infinity;
     // 5.113.1 (usuário 30/11/2026: "pouco sobremetal primeiro"): o lado com pouco sobremetal vem PRIMEIRO — interno < 2 no Ø (e externo
     // ≥ 2) → interno primeiro; externo < 2 já é a ordem normal (externo primeiro)
-    if (!(sI < ORD_SOBRA - 1e-9 && sE >= ORD_SOBRA - 1e-9)) return { lines, txt: "" };
-    first = "int"; why = ` - SOBREMETAL INTERNO ${fx(sI, 2)} NO DIAMETRO`;
+    // PSE 22 (usuário 16/12/2026: "nosso padrão: face, externo, interno e cortar"): o anel sai do gerador com o interno antes — aqui vira externo primeiro
+    if (!(sI < ORD_SOBRA - 1e-9 && sE >= ORD_SOBRA - 1e-9)){ if (p.tipoGen !== "pse22") return { lines, txt: "" }; first = "ext"; }
+    else { first = "int"; why = ` - SOBREMETAL INTERNO ${fx(sI, 2)} NO DIAMETRO`; }
   }
   const L = lines.map(String), kind = c => { const t = (FERR.find(f => f.c === c) || {}).tipo; return t === "ext" || t === "ranhura" ? "ext" : t === "int" ? "int" : "out"; };
   const tl = []; L.forEach((l, i) => { const m = l.trim().match(/^(T\d+D\d+)\b/); if (m) tl.push({ i, k: kind(m[1]) }); });
@@ -3250,7 +3252,7 @@ function ordIE(lines, p){
   tl.forEach((t, j) => t.e = j + 1 < tl.length ? tl[j + 1].s : L.length);
   // 5.128.6 (usuário 03/12/2026, PSE 138: "fazendo o interno antes mas sem facear"): a face tem bloco próprio com a ferramenta do externo —
   // conta como "fora" (fica no começo, não vai junto com o externo)
-  if (is138(p.tipoGen)) tl.forEach(t => { if (L.slice(t.s, t.i).some(l => /FACING/i.test(l))) t.k = "out"; });
+  if (is138(p.tipoGen) || p.tipoGen === "pse22") tl.forEach(t => { if (L.slice(t.s, t.i).some(l => /FACING/i.test(l))) t.k = "out"; });
   let run = null;   // 1º trecho seguido de blocos externo/interno que tem os dois e não é o fim do programa
   for (let j = 0; j < tl.length && !run; ){ if (tl[j].k === "out"){ j++; continue; } let k = j; while (k + 1 < tl.length && tl[k + 1].k !== "out") k++;
     const r = tl.slice(j, k + 1); if (k + 1 < tl.length && r.some(t => t.k === "int") && r.some(t => t.k === "ext")) run = r; j = k + 1; }
@@ -3452,7 +3454,8 @@ function generateCore(fromInput){
   try { const r = ordIE(lines, is138(type) ? (G => Object.assign({}, p, { dint: G.ringI, dext: G.ringO }))(pse138Opts(pse138Q(p)).g) : p);   // 5.128.6: PSE 138 — sobremetal pelos Ø da PEÇA (não do alojamento)
   lines = r.lines; if (r.txt) $("genMsg").textContent += " · " + r.txt; } catch(e){}   // 5.113.0: ordem externo / interno (depois das regras do PU)
   if (type === "psa108" || type === "psg101" || type === "semch") lines = toAbsolute(lines);   // 5.114.0: PSA 108 e PSG 101 em programação absoluta; 5.118.0: Ciclo SEM CHANFRO também
-  if (!window.__semTefRecuo) lines = tefRecuoInt(lines, p);   // 5.254.0: Teflon — interno recua só 1 mm abaixo do menor Ø do passe (depois de todas as regras de recuo)
+  if (!window.__semTefRecuo) lines = tefRecuoInt(lines, p);
+  if (type === "pse22" && pse22Piece(p) === "M") lines = pse22RecuoInt(lines);   // 5.289.0: ativador do PSE 22 — recuo do interno curto   // 5.254.0: Teflon — interno recua só 1 mm abaixo do menor Ø do passe (depois de todas as regras de recuo)
   // 5.105.0 (usuário 27/11/2026): Celeron — a máquina não lê os ":" dos comentários (;MATERIAL: / ;(CELERON: ...)) → sai sem os ":";
   // e os afastamentos em Z (G0 Z50 do início, Z70 / Z50 antes de trocar a ferramenta) vão para Z100. Só no Celeron.
   if (type !== "pso" && (p.matA === "CELERON" || /CELERON/i.test(String(p.mat || ""))))
@@ -5426,6 +5429,22 @@ function pse22DrawP(p){
 // As arruelas ficam espelhadas: chanfro do interno para a parede, R0,4 (frente da arruela) para o vedador (usuário 15/12/2026: "uma delas está montada errada")
 function pse22Conjunto(p){ const G = pse22Geom(p), sh = (P, z0) => P.map(([z, r]) => [z - z0, r]);
   return { at: sh(pse22AtProfile(G.at), G.at.gap), ved: sh(pse22RingProfile(G.ved), G.ved.gap), a1: pse22RingProfile(G.arr).map(([z, r]) => [-G.arr.gap - G.arr.Ls - z, r]).reverse(), a2: sh(pse22RingProfile(G.arr), G.H - G.arr.gap - G.arr.Ls) }; }
+// PSE 22 ativador (usuário 16/12/2026: "no recuo do interno está afastando muito… igual o passe de acabamento, voltando para a medida
+// inicial do desbaste"): no bloco ;( INSIDE ) cada recuo (G0 que diminui o X depois de um passe) vai só a 1 mm (no Ø) abaixo do menor Ø
+// daquele passe, e não mais ao Ø da bucha. Roda no programa pronto (depois dos recuos do PU / NBR).
+function pse22RecuoInt(lines){
+  const L = lines.map(String), ii = L.findIndex(l => /^;\(\s*INSIDE\s*\)/.test(l.trim())); if (ii < 0) return lines;
+  let ie = L.findIndex((l, i) => i > ii + 1 && /^;\(\s*\*+\s*\)/.test(l.trim())); if (ie < 0) ie = L.length;
+  let mn = Infinity, prevCut = false, rx = null;
+  for (let i = ii + 1; i < ie; i++){
+    const l = L[i].trim(), m = l.match(/^G0?[123]\s+X([\d.]+)/), g0 = l.match(/^G0\s+X([\d.]+)(.*)$/);
+    if (m){ if (!prevCut) mn = Infinity; mn = Math.min(mn, +m[1]); rx = mn - 1; prevCut = true; continue; }
+    if (/^G0?[123]\s+Z/.test(l)){ prevCut = true; continue; }
+    prevCut = false;
+    if (g0 && rx !== null && +g0[1] < rx - 1e-9) L[i] = `G0 X${fx(rx, 3)}${g0[2]}`;
+  }
+  return L.filter((l, i) => !(i > ii && i < ie && l === L[i - 1] && /^G0 /.test(l)));
+}
 GEN.pse22 = { name: "PSE 22",
   main: [["peca","Peça do conjunto","M"],["dint","Ø do fundo do alojamento d (mm)",21],["dext","Ø do cilindro D (mm)",32],
          ["h","Largura do alojamento H (mm; vazio = pela altura da peça)",8.8],["hp","OU altura da peça: arruela + vedador + arruela (mm; vazio = pela largura H)",""],

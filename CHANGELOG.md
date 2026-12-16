@@ -5,6 +5,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.297.2 — PSO 118 C 47082: lado 2 só com a face (16/12/2026)
+- Usuário: "no segundo lado quero apenas a face": 047082A só com a T7D7 (faceia 0,5, cone, degrau e chanfro 0,4 do Ø28); saiu a
+  T4D4 (chanfro 30° do furo). 047082A, MCS 500 e PDF regravados no W:. Simulador só mudou o número da versão.
 ## 5.297.1 — PSO 118 C (15.87 X 28 X 7) 47082: programa em 2 lados e desenho avulsos (PTFE) (16/12/2026)
 - Usuário: programa e desenho, Teflon puro Ø30, 2 lados; T7D7, T4D4 (entra no Ø15, sai no Ø14,5 + acabamento), T2D74 bedame interno
   1 mm em M4 para o canal do O-ring (posiciona em X15,5 Z3 e entra em G1), T8D8. Cód. interno 47015.

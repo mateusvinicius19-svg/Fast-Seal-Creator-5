@@ -3,7 +3,7 @@
   "id": "2026-12-16",
   "data": "16/12/2026",
   "quando": "",
-  "versao": "5.297.1",
+  "versao": "5.297.2",
   "grupos": [
    {
     "ic": "🔧",
@@ -11,6 +11,10 @@
     "sub": "muda o que vai para a máquina",
     "cor": "#d9480f",
     "itens": [
+     [
+      "PSO 118 C 15,87 x 28 x 7 (prog. 47082A)",
+      "O <b>lado 2</b> faz só a face com a T7D7 (faceia 0,5, cone, degrau e chanfro do Ø28). <b>Sem T4D4</b> no lado 2."
+     ],
      [
       "PSO 118 C 15,87 x 28 x 7 (prog. 47082, Teflon)",
       "Programa novo em <b>2 lados</b>: 047082 (lado 1, corta com 7,5) e <b>047082A</b> (lado 2: faceia 0,5, cone e chanfros). Canal do O-ring com a <b>T2D74 em M4</b>, entrando em G1 no X15,5."

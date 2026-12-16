@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.294.0 — PSE 22: arruela com o dobro de repetições e sem passe vazio na bucha (16/12/2026)
+- Usuário: "na arruela (B) o número de repetições se dobra, porque em vez de uma vão ser duas peças para o jogo": o RPT da arruela sai
+  2 × o número digitado (os outros dois continuam com o número digitado).
+- Usuário: "no de Teflon + bronze (vedador A) está com 2 passes no externo; no primeiro passe não está saindo nada da bucha": tira do
+  vedador e da arruela o passe de desbaste que fica todo no Ø da bucha (externo no Ø ext. da bucha, interno no Ø int.). Só o PSE 22 muda.
 ## 5.293.0 — PSE 22: externo do ativador sem entrar no rebaixo e com sobra em Z na frente para o acabamento (16/12/2026)
 - Usuário (150 x 170 x 19,5): "no passe de acabamento, na parte de trás, está entrando para dentro do rebaixo e voltando": tira do contorno
   externo (desbaste e acabamento) os pontos que descem abaixo do Ø seguinte e voltam, e os que voltam em Z.

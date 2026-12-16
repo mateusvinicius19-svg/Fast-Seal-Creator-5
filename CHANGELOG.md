@@ -5,6 +5,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.297.0 — PSE 22: desenho do ativador com a secção menor (16/12/2026)
+- Usuário: "acrescenta a secção menor também": cota vertical à esquerda do Detalhe B, do Ø interno até o Ø do degrau
+  (21 x 32 x 8,8: Secção menor 2,20, com a Secção 3,75). Programas não mudam.
 ## 5.296.0 — PSE 22: desenho do ativador com a altura menor (largura do meio) (16/12/2026)
 - Usuário: "no ativador, no desenho, está faltando a altura menor, a altura do meio; só colocou a altura maior": cota h de parede a
   parede do degrau no Detalhe B (21 x 32 x 8,8: h 4,21 com H 7,58). Chamadas encurtadas para não sair da folha (platô, degrau, canais e

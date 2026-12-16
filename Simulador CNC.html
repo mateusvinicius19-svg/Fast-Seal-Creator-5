@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.314.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.315.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -509,12 +509,14 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
     <button class="btn" id="pvFit">Página inteira</button>
     <button class="btn" id="pvPrintBtn" title="Põe um print (ex.: o perfil cotado no Inventor) na folha, no lugar das vistas. Tire o print com Win+Shift+S e aperte Ctrl+V nesta tela — ou clique aqui">&#x1F5BC; Colar print (Ctrl+V)</button>
     <button class="btn" id="pvPrintDel" style="display:none" title="Tira o print e volta o desenho normal">&#x2715; Tirar print</button>
+    <button class="btn" id="pvCota" style="display:none" title="Cota feita à mão na folha: clique nos 2 pontos, depois onde fica a linha de cota (Shift = alinhada) e digite o texto. Encaixa nas pontas das linhas do desenho. Clique numa cota feita à mão para mudar o texto ou apagar.">&#x1F4CF; Cota manual</button>
+    <button class="btn" id="pvNota" style="display:none" title="Nota com seta (chanfro, raio, observação): clique onde a seta aponta, depois onde fica o texto e digite.">&#x2196;&#xFE0F; Nota com seta</button>
     <button class="btn" id="pvClose">Voltar</button>
     <button class="btn" id="pvSave3D" style="display:none" title="Salva o PDF em W:\Parts\PartsSeals\PROJETOS\DESENHOS\<família>\<peça> <programa>\ (como os perfis padrão)">&#x1F4BE; Salvar no W:</button>
     <button class="btn primary" id="pvPrint">&#x1F5A8; Imprimir / PDF</button>
   </div>
   <div class="pvbody"><div class="pvstage" id="pvStage"><div class="pvpage" id="pvPage"></div></div><aside class="pvside" id="pvSide"></aside></div>
-  <div class="pvhint">Na janela de impressão confira o <b>Layout</b> (igual ao escolhido aqui) e <b>Escala: Padrão (100%)</b>. Para PDF, escolha <b>Salvar como PDF</b> no destino.</div>
+  <div class="pvhint" id="pvHint">Na janela de impressão confira o <b>Layout</b> (igual ao escolhido aqui) e <b>Escala: Padrão (100%)</b>. Para PDF, escolha <b>Salvar como PDF</b> no destino.</div>
 </div>
 
 <div class="modal" id="pendModal" style="z-index:10001"><div class="box" style="height:auto;width:min(980px,96vw);max-height:88vh;display:flex;flex-direction:column;gap:8px">
@@ -9081,7 +9083,7 @@ function drawingTools(p){
   return out;
 }
 function drawingSVG(p){   // v5.48.0: erro no desenho aparece na tela (e o PDF não é salvo)
-  try { return drawingSVGCore(p); } catch(e){ errShow("Erro ao montar o desenho", e); return `<svg xmlns="http://www.w3.org/2000/svg" data-erro="1" viewBox="0 0 794 300" width="794" height="300"><rect width="794" height="300" fill="#fff"/><text x="20" y="60" fill="#a2231d" font-family="Arial" font-size="18" font-weight="700">ERRO NO DESENHO: ${esc(e && e.message ? e.message : String(e))}</text><text x="20" y="95" fill="#333" font-family="Arial" font-size="14">AVISE O RESPONSÁVEL. Confira as medidas; se continuar, tire um print.</text></svg>`; }
+  try { return cmInject(p, drawingSVGCore(p)); } catch(e){ errShow("Erro ao montar o desenho", e); return `<svg xmlns="http://www.w3.org/2000/svg" data-erro="1" viewBox="0 0 794 300" width="794" height="300"><rect width="794" height="300" fill="#fff"/><text x="20" y="60" fill="#a2231d" font-family="Arial" font-size="18" font-weight="700">ERRO NO DESENHO: ${esc(e && e.message ? e.message : String(e))}</text><text x="20" y="95" fill="#333" font-family="Arial" font-size="14">AVISE O RESPONSÁVEL. Confira as medidas; se continuar, tire um print.</text></svg>`; }
 }
 function drawingSVGCore(p){ // PSE 120 (usuário 16/11/2026): UM desenho só para as duas peças (ANEL GT e anel de apoio) — o do conjunto; ringDrawP não é mais usado aqui
   if (p && is138(p.tipoGen)) p = pse138DrawP(p);   // PSE 138 (03/12/2026): desenho da peça escolhida (anel PTFE ou arruela A) com as medidas dela
@@ -10340,13 +10342,13 @@ function rev3DParams(name, poly, L, fonte, furos){
     customProfile: poly.map(([a, r]) => [-a, r]), customViews: views, customTools: [],
     get customNotes(){ const N = nom3D(this), dims = N.dint < 1e-6 ? `Ø${f(N.dext)} x ${f(N.h)} maciço` : `Ø${f(N.dint)} x Ø${f(N.dext)} x ${f(N.h)}`; /* 5.237.0: peça maciça */ return `${desc} ${dims}` + fg.map(h => h.n === 2 && h.fs.some(a => Math.abs(Math.abs(a - h.fs[0]) - Math.PI) < 0.3) ? ` · furo radial passante Ø${f(h.d)}` : ` · ${h.n > 1 ? h.n + " furos" : "furo"} radia${h.n > 1 ? "is" : "l"} Ø${f(h.d)}`).join("") + ` · desenho gerado ${fonte || `do 3D (${name})`}` + (M.skipped && M.skipped.length ? ` · Ø também: ${M.skipped.map(r => f(2 * r)).join(" / ")}` : "") + " · cotas em mm"; } };
   Object.defineProperty(p, "cotasM", { value: M, enumerable: false, configurable: true });   // 5.236.0: lista das cotas (janela de ajustes)
-  { const sv = cotas3DLer(name); if (sv){ p.cotas3D = sv.cotas || {}; p.notas3D = sv.notas || ""; } }
+  { const sv = cotas3DLer(name); if (sv){ p.cotas3D = sv.cotas || {}; p.notas3D = sv.notas || ""; p.cotasMan = Array.isArray(sv.man) ? sv.man : []; } }
   return p;
 }
 // 5.236.0: ajustes das cotas do desenho do 3D guardados por arquivo (abrir o mesmo STL/DXF de novo traz os ajustes)
 function cotas3DLer(name){ try { return JSON.parse(localStorage.getItem("fsc_cotas3D:" + String(name || "")) || "null"); } catch(e){ return null; } }
-function cotas3DGravar(p){ try { const k = "fsc_cotas3D:" + String(p.from3D || ""), c = p.cotas3D || {}, vazio = !Object.keys(c).length && !String(p.notas3D || "").trim();
-  if (vazio) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify({ cotas: c, notas: p.notas3D || "" })); } catch(e){} }
+function cotas3DGravar(p){ try { const k = "fsc_cotas3D:" + String(p.from3D || ""), c = p.cotas3D || {}, man = p.cotasMan || [], vazio = !Object.keys(c).length && !String(p.notas3D || "").trim() && !man.length;
+  if (vazio) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify({ cotas: c, notas: p.notas3D || "", man })); } catch(e){} }
 // medidas NOMINAIS do desenho do 3D (Ø int, Ø ext e altura total digitados na janela de ajustes; sem ajuste = as do 3D). Vão no
 // nome do PDF / pasta e no carimbo; a geometria (p.dint / p.dext / p.h, programa) continua a do 3D.
 function nom3D(p){ const c = (p && p.cotas3D) || {}, num = (k, d) => { const v = c[k] && String(c[k].v || "").trim().replace(",", "."); return v && isFinite(+v) && +v >= 0 ? +v : d; };
@@ -11111,6 +11113,7 @@ function openPreview(){
   $("pvPage").innerHTML = drawingSVG(state.genParams);
   pvZoom = 1; $("pvModal").classList.add("show"); buildPvSide(); pvLayout(); dwgPrintBtns();
   $("pvSave3D").style.display = state.genParams.from3D || state.genParams.fromProg ? "" : "none";   // v5.54.0: desenho do 3D salva no W: (v5.71.0: e o do programa)
+  cmBotoes();
 }
 $("pvClose").onclick = () => $("pvModal").classList.remove("show");
 $("pvZoomIn").onclick = () => { pvZoom = Math.min(4, pvZoom * 1.25); pvLayout(); };
@@ -11172,6 +11175,7 @@ function cotas3DHTML(p){
       + `<td style="text-align:center"><input type="checkbox" data-c3="${esc(o.key)}" data-c3k="hide"${hid ? " checked" : ""} title="Esconder esta cota"></td></tr>`; });
   h += `</table><label style="display:block;margin-top:6px;font-size:11.5px">Cotas / observações a mais (uma por linha; vão embaixo da secção)<textarea data-n3="1" rows="3" style="width:100%;font:600 12px Segoe UI,Arial" placeholder="ex.: ROSCA M6 · R0,5 NOS CANTOS">${esc(p.notas3D || "")}</textarea></label>`;
   h += `<button class="btn" type="button" id="c3Limpar" style="margin-top:6px" title="Volta todas as cotas para as do 3D">Limpar ajustes</button></div>`;
+  h += cmListaHTML(p);
   return h;
 }
 function cotas3DMuda(el){
@@ -11207,6 +11211,135 @@ $("pvSide").addEventListener("input", e => {
   else if (el.dataset.dd){ const src = document.querySelector(`#dwgFields input[data-d="${el.dataset.dd}"]`); if (src) src.value = el.value; }
   else if (el.dataset.tr){ const [i, j] = el.dataset.tr.split(",").map(Number); state.tolTable = (state.tolTable || DEFAULT_TOL).map(r => r.slice()); state.tolTable[i][j] = el.value; }
   rerenderDrawing();
+});
+// 5.315.0 (usuário 16/12/2026: "no próprio desenho que sai colocar à mão as cotas que preciso"): COTAS MANUAIS na folha do desenho
+// do 3D / Mesa de desenho (Visualizar impressão → 📏 Cota manual / ↖ Nota com seta). Guardadas em p.cotasMan em coordenadas da folha
+// (viewBox 794 x 1123 / 1123 x 794) e por orientação (c.or); vão na tela, no PDF salvo no W: e na impressão (drawingSVG → cmInject).
+// c = { k: "d", m: "h" | "v" | "a", x1, y1, x2, y2, px, py, txt, or } (cota) · { k: "n", x1, y1, x2, y2, txt, or } (nota com seta)
+function cmOn(p){ return !!(p && p.from3D && !p.fromProg); }
+function cmOne(c, i){
+  const n = v => Math.round(v * 10) / 10, L = (a, b, x, y, cl, mk) => `<line x1="${n(a)}" y1="${n(b)}" x2="${n(x)}" y2="${n(y)}" class="${cl}"${mk ? ` marker-start="url(#a)" marker-end="url(#a)"` : ""}/>`;
+  const T = (x, y, rot) => `<text x="${n(x)}" y="${n(y)}" class="t" text-anchor="middle"${rot ? ` transform="rotate(${n(rot)} ${n(x)} ${n(y)})"` : ""}>${esc(c.txt)}</text>`;
+  let s = "";
+  if (c.k === "n"){
+    const dir = c.x2 >= c.x1 ? 1 : -1, w = Math.max(14, String(c.txt).length * 7.6);
+    s = `<line x1="${n(c.x1)}" y1="${n(c.y1)}" x2="${n(c.x2)}" y2="${n(c.y2)}" class="d" marker-start="url(#a)"/>` + L(c.x2, c.y2, c.x2 + dir * (w + 6), c.y2, "d")
+      + `<text x="${n(c.x2 + dir * 3)}" y="${n(c.y2 - 4)}" class="t" text-anchor="${dir > 0 ? "start" : "end"}">${esc(c.txt)}</text>`;
+  } else if (c.m === "h"){
+    const sg = c.py >= Math.max(c.y1, c.y2) ? 1 : -1;
+    s = L(c.x1, c.y1, c.x1, c.py + 4 * sg, "e") + L(c.x2, c.y2, c.x2, c.py + 4 * sg, "e") + L(c.x1, c.py, c.x2, c.py, "d", 1) + T((c.x1 + c.x2) / 2, c.py - 4);
+  } else if (c.m === "v"){
+    const sg = c.px >= Math.max(c.x1, c.x2) ? 1 : -1;
+    s = L(c.x1, c.y1, c.px + 4 * sg, c.y1, "e") + L(c.x2, c.y2, c.px + 4 * sg, c.y2, "e") + L(c.px, c.y1, c.px, c.y2, "d", 1) + T(c.px - 4, (c.y1 + c.y2) / 2, -90);
+  } else {
+    const dx = c.x2 - c.x1, dy = c.y2 - c.y1, len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len, nx = -uy, ny = ux;
+    const d = (c.px - c.x1) * nx + (c.py - c.y1) * ny, sg = d >= 0 ? 1 : -1, ax = c.x1 + nx * d, ay = c.y1 + ny * d, bx = c.x2 + nx * d, by = c.y2 + ny * d;
+    let ang = Math.atan2(dy, dx) * 180 / Math.PI; if (ang > 90) ang -= 180; if (ang <= -90) ang += 180;
+    const r = ang * Math.PI / 180, tx = (ax + bx) / 2 + Math.sin(r) * 4, ty = (ay + by) / 2 - Math.cos(r) * 4;
+    s = L(c.x1, c.y1, ax + nx * 4 * sg, ay + ny * 4 * sg, "e") + L(c.x2, c.y2, bx + nx * 4 * sg, by + ny * 4 * sg, "e") + L(ax, ay, bx, by, "d", 1) + T(tx, ty, ang);
+  }
+  return `<g data-cm="${i}">${s}</g>`;
+}
+function cmInject(p, svg){
+  if (!cmOn(p) || !(p.cotasMan || []).length || /data-erro=/.test(svg.slice(0, 300))) return svg;
+  const g = p.cotasMan.map((c, i) => c.or === state.orient ? cmOne(c, i) : "").join(""), k = svg.lastIndexOf("</svg>");
+  return k < 0 || !g ? svg : svg.slice(0, k) + `<g class="cman">${g}</g>` + svg.slice(k);
+}
+function cmListaHTML(p){
+  const L = p.cotasMan || []; if (!L.length) return "";
+  let h = `<div><h4>&#x1F4CF; Cotas manuais</h4><div class="note" style="margin:0 0 6px">Feitas à mão na folha. Clique na cota na folha para mudar o texto.</div><table>`;
+  L.forEach((c, i) => { h += `<tr><td style="font:600 12px Consolas,monospace">${c.k === "n" ? "&#x2196; " : ""}${esc(c.txt)}${c.or !== state.orient ? ` <small style="color:#888">(${c.or === "portrait" ? "retrato" : "paisagem"})</small>` : ""}</td><td><button class="btn" type="button" data-cmdel="${i}" title="Apagar esta cota" style="padding:1px 7px">&#x2715;</button></td></tr>`; });
+  return h + `</table><button class="btn" type="button" data-cmdel="all" style="margin-top:6px">Apagar cotas manuais</button></div>`;
+}
+const CM = { tool: "", pts: [], snap: null };
+function cmBotoes(){ const on = cmOn(state.genParams); $("pvCota").style.display = $("pvNota").style.display = on ? "" : "none"; if (!on) cmParar(); }
+function cmParar(){ CM.tool = ""; CM.pts = []; CM.snap = null; cmTmp(""); $("pvCota").classList.remove("primary"); $("pvNota").classList.remove("primary"); cmHint(false); $("pvPage").style.cursor = ""; }
+let cmHintOrig = null;
+function cmHint(on, txt){ const h = $("pvHint"); if (cmHintOrig === null) cmHintOrig = h.innerHTML; if (on){ h.innerHTML = `<b style="color:#ffd27a">&#x1F4CF; ${esc(txt)}</b>`; } else h.innerHTML = cmHintOrig; }
+function cmDica(){ const t = { textContent: "" }, n = CM.pts.length;
+  t.textContent = CM.tool === "d" ? ["Cota: clique no 1º ponto", "clique no 2º ponto", "clique onde fica a linha de cota (Shift = alinhada)"][n] : ["Nota: clique onde a seta aponta", "clique onde fica o texto"][n];
+  t.textContent += " · Alt = sem encaixe · Esc cancela"; cmHint(true, t.textContent); }
+function cmIniciar(tool){ if (CM.tool === tool){ cmParar(); return; } cmParar(); CM.tool = tool; $(tool === "d" ? "pvCota" : "pvNota").classList.add("primary"); $("pvPage").style.cursor = "crosshair"; cmDica(); }
+// sem o pvLayout do rerenderDrawing: a folha não muda de tamanho nem de lugar a cada cota
+function cmGrava(){ const p = state.genParams; cotas3DGravar(p); const st = $("pvStage"), sl = st.scrollLeft, sp = st.scrollTop;
+  if ($("dwgModal").classList.contains("show")) $("dwgSheet").innerHTML = drawingSVG(p); $("pvPage").innerHTML = drawingSVG(p); buildPvSide(); st.scrollLeft = sl; st.scrollTop = sp; }
+function cmSvg(){ return $("pvPage").querySelector("svg"); }
+function cmPonto(e, svg){ const m = svg.getScreenCTM(); if (!m) return null; const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()); return { x: q.x, y: q.y, k: m.a }; }
+// pontas das linhas do desenho (linhas, polilinhas e caminhos retos), na coordenada da folha, para o encaixe
+function cmPontas(svg){
+  if (svg._cmP) return svg._cmP;
+  const out = [], inv = svg.getScreenCTM().inverse();
+  svg.querySelectorAll("line, polyline, polygon, path, rect").forEach(el => {
+    if (el.closest("defs, pattern, marker, .cman, #cmTmp")) return;
+    const sc = el.getScreenCTM && el.getScreenCTM(); if (!sc) return; const M = inv.multiply(sc), add = (x, y) => { const q = new DOMPoint(x, y).matrixTransform(M); out.push([q.x, q.y]); };
+    const t = el.tagName.toLowerCase(), a = k => parseFloat(el.getAttribute(k)) || 0;
+    if (t === "line"){ add(a("x1"), a("y1")); add(a("x2"), a("y2")); }
+    else if (t === "rect"){ const x = a("x"), y = a("y"), w = a("width"), h = a("height"); if (w < 700 && h < 700){ add(x, y); add(x + w, y); add(x, y + h); add(x + w, y + h); } }
+    else if (t === "path"){ const d = el.getAttribute("d") || ""; if (/[aAcCqQsStT]/.test(d.replace(/e[-+]?\d/g, ""))) return; let x = 0, y = 0;
+      (d.match(/[MLHVZmlhvz][^MLHVZmlhvz]*/g) || []).forEach(sgm => { const c = sgm[0], v = (sgm.slice(1).match(/-?\d*\.?\d+(?:e[-+]?\d+)?/gi) || []).map(Number);
+        if (c === "M" || c === "L") for (let i = 0; i + 1 < v.length; i += 2){ x = v[i]; y = v[i + 1]; add(x, y); }
+        else if (c === "m" || c === "l") for (let i = 0; i + 1 < v.length; i += 2){ x += v[i]; y += v[i + 1]; add(x, y); }
+        else if (c === "H") v.forEach(q => { x = q; add(x, y); }) ; else if (c === "h") v.forEach(q => { x += q; add(x, y); });
+        else if (c === "V") v.forEach(q => { y = q; add(x, y); }); else if (c === "v") v.forEach(q => { y += q; add(x, y); }); }); }
+    else { const v = (el.getAttribute("points") || "").trim().split(/[\s,]+/).map(Number); for (let i = 0; i + 1 < v.length; i += 2) add(v[i], v[i + 1]); }
+  });
+  return svg._cmP = out;
+}
+function cmEncaixe(q, svg){ const r = 9 / (q.k || 1); let best = null, bd = r;
+  for (const [x, y] of cmPontas(svg)){ const d = Math.hypot(x - q.x, y - q.y); if (d < bd){ bd = d; best = { x, y }; } }
+  return best; }
+function cmTmp(html){ const svg = cmSvg(); if (!svg) return; const o = svg.querySelector("#cmTmp"); if (o) o.remove(); if (html) svg.insertAdjacentHTML("beforeend", `<g id="cmTmp" style="pointer-events:none">${html}</g>`); }
+function cmModo(A, B, P, shift){
+  if (shift) return "a";
+  const inX = P.x > Math.min(A.x, B.x) && P.x < Math.max(A.x, B.x), inY = P.y > Math.min(A.y, B.y) && P.y < Math.max(A.y, B.y);
+  if (Math.abs(A.y - B.y) < 0.5) return "h"; if (Math.abs(A.x - B.x) < 0.5) return "v";
+  if (inX && !inY) return "h"; if (inY && !inX) return "v";
+  const ox = Math.max(Math.min(A.x, B.x) - P.x, P.x - Math.max(A.x, B.x), 0), oy = Math.max(Math.min(A.y, B.y) - P.y, P.y - Math.max(A.y, B.y), 0);
+  return oy >= ox ? "h" : "v";
+}
+function cmMover(e){
+  const svg = cmSvg(); if (!CM.tool || !svg) return; const q = cmPonto(e, svg); if (!q) return;
+  const sn = e.altKey ? null : cmEncaixe(q, svg), P = sn || q; CM.snap = sn;
+  let h = sn ? `<circle cx="${sn.x}" cy="${sn.y}" r="${4 / (q.k || 1) + 1.5}" fill="none" stroke="#1c7c2c" stroke-width="1.2"/>` : "";
+  const A = CM.pts[0], B = CM.pts[1];
+  if (CM.tool === "d" && A && !B) h += `<line x1="${A.x}" y1="${A.y}" x2="${P.x}" y2="${P.y}" stroke="#1c4f9c" stroke-width=".8" stroke-dasharray="4 3"/>`;
+  if (CM.tool === "d" && A && B) h += cmOne({ k: "d", m: cmModo(A, B, q, e.shiftKey), x1: A.x, y1: A.y, x2: B.x, y2: B.y, px: q.x, py: q.y, txt: "?" }, -1);
+  if (CM.tool === "n" && A) h += cmOne({ k: "n", x1: A.x, y1: A.y, x2: q.x, y2: q.y, txt: "?" }, -1);
+  cmTmp(h);
+}
+function cmClique(e){
+  const p = state.genParams, svg = cmSvg(); if (!svg || !cmOn(p)) return;
+  if (!CM.tool){ const g = e.target.closest && e.target.closest("[data-cm]"), i = g ? +g.getAttribute("data-cm") : -1; if (!(i >= 0) || !p.cotasMan || !p.cotasMan[i]) return;
+    const c = p.cotasMan[i], t = prompt("Texto da cota (vazio = apagar a cota):", c.txt); if (t === null) return;
+    if (t.trim()) c.txt = t.trim(); else p.cotasMan.splice(i, 1); cmGrava(); return; }
+  e.preventDefault(); e.stopPropagation();
+  const q = cmPonto(e, svg); if (!q) return; const sn = e.altKey ? null : cmEncaixe(q, svg), P = sn || q;
+  if (CM.tool === "d" && CM.pts.length === 2){
+    const [A, B] = CM.pts, m = cmModo(A, B, q, e.shiftKey);
+    const t = prompt("Texto da cota (ex.: 12,5 · Ø 40 ±0,1 · 2x 6,3):", ""); if (t && t.trim()){ (p.cotasMan = p.cotasMan || []).push({ k: "d", m, x1: A.x, y1: A.y, x2: B.x, y2: B.y, px: q.x, py: q.y, txt: t.trim(), or: state.orient }); cmGrava(); }
+    CM.pts = []; cmTmp(""); cmDica(); return; }
+  if (CM.tool === "n" && CM.pts.length === 1){
+    const A = CM.pts[0], t = prompt("Texto da nota (ex.: 0,5 x 45° (2x) · R0,5 · ROSCA M6):", "");
+    if (t && t.trim()){ (p.cotasMan = p.cotasMan || []).push({ k: "n", x1: A.x, y1: A.y, x2: q.x, y2: q.y, txt: t.trim(), or: state.orient }); cmGrava(); }
+    CM.pts = []; cmTmp(""); cmDica(); return; }
+  if (CM.tool === "d" && CM.pts.length === 1 && Math.hypot(P.x - CM.pts[0].x, P.y - CM.pts[0].y) < 0.5) return;   // mesmo ponto
+  CM.pts.push({ x: P.x, y: P.y }); cmDica();
+}
+$("pvCota").onclick = () => cmIniciar("d");
+$("pvNota").onclick = () => cmIniciar("n");
+$("pvPage").addEventListener("mousemove", cmMover);
+$("pvPage").addEventListener("click", cmClique, true);
+$("pvClose").addEventListener("click", cmParar);
+document.addEventListener("keydown", e => {
+  if (!$("pvModal").classList.contains("show")) return;
+  if (e.key === "Escape" && CM.tool){ e.stopImmediatePropagation(); e.preventDefault(); if (CM.pts.length){ CM.pts = []; cmTmp(""); cmDica(); } else cmParar(); return; }
+  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === "z" && !/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || "")){
+    const p = state.genParams; if (!cmOn(p) || !(p.cotasMan || []).length) return; e.preventDefault(); e.stopImmediatePropagation(); p.cotasMan.pop(); cmGrava(); }
+}, true);
+$("pvSide").addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-cmdel]"); if (!b) return; const p = state.genParams; if (!p || !p.cotasMan) return;
+  const k = b.getAttribute("data-cmdel"); if (k === "all"){ if (!confirm("Apagar todas as cotas manuais deste desenho?")) return; p.cotasMan = []; } else p.cotasMan.splice(+k, 1);
+  cmGrava();
 });
 // tolerâncias digitadas no formulário atualizam o desenho aberto sem refazer a simulação
 $("genBox").addEventListener("input", e => { if (e.target.matches("[data-k]") && TOL_KEYS.includes(e.target.dataset.k)) { syncTolRows(); generate(); rerenderDrawing(); } });$("dwgPrint").onclick = openPreview;
@@ -11899,7 +12032,8 @@ const NOVIDADES = [
    ["PSE 22 — desenhos", "Os 3 desenhos mostram o <b>conjunto montado</b> no alojamento (arruelas espelhadas), cada um com <b>só as ferramentas da sua peça</b>. O ativador ganha a <b>altura menor h</b> e a <b>secção menor</b>."],
    ["✏️ Mesa de desenho (novo)", "Lugar para <b>desenhar a peça</b>: perfil 2D com chanfros e raios e o <b>3D</b> ao lado. Começa de peça nova, do <b>perfil da tela</b> ou de <b>STL / DXF</b>; sai o <b>desenho em PDF + programa</b> e baixa STL / DXF. Botão na tela inicial, ao lado do 🧊 e embaixo do 🖼 Escolher pela imagem (<b>⬅ Voltar ao Simulador</b> para sair)."],
    ["Mesa — Linha, Arco e cotas", "<b>╱ Linha</b>: aponte o mouse, <b>digite o comprimento</b> (Tab = ângulo) e Enter; a medida fica <b>cotada</b>. Ângulo entre a linha anterior e a nova (180 = reta, 90 = esquadro). <b>◠ Arco</b>: clique na linha e digite o <b>raio</b>. Clique numa cota, mude a medida e a peça <b>estica</b>."],
-   ["Mesa — Z0, chanfro e apagar", "Eixos <b>Z</b> e <b>X (Ø)</b>; <b>Z0 é a face da peça</b> (direita). Peça nova <b>ponto a ponto</b>. <b>◺ Chanfro</b> (tecla C). <b>Botão direito</b> arrastando marca linhas e <b>Delete</b> apaga; <b>Esc</b> para um pedaço e <b>⛓ Juntar</b> fecha o perfil."]
+   ["Mesa — Z0, chanfro e apagar", "Eixos <b>Z</b> e <b>X (Ø)</b>; <b>Z0 é a face da peça</b> (direita). Peça nova <b>ponto a ponto</b>. <b>◺ Chanfro</b> (tecla C). <b>Botão direito</b> arrastando marca linhas e <b>Delete</b> apaga; <b>Esc</b> para um pedaço e <b>⛓ Juntar</b> fecha o perfil."],
+   ["Mesa — cotas à mão na folha", "Na <b>Visualizar impressão</b> do desenho da Mesa (ou do 🧊 3D): <b>📏 Cota manual</b> = clique nos 2 pontos (encaixa nas pontas das linhas; Alt solta), depois onde fica a linha de cota (<b>Shift</b> = alinhada) e digite o texto (ex.: <b>4 ±0,1</b>, <b>Ø 40</b>). <b>↖️ Nota com seta</b> = clique onde a seta aponta e onde fica o texto (ex.: <b>0,5 x 45° (2x)</b>). Clique numa cota feita à mão para mudar o texto (vazio apaga); <b>Ctrl+Z</b> tira a última; lista com ✕ no painel da direita. Vão no PDF salvo no W: e na impressão."]
   ] },
   { ic: "🖥", t: "Telas e botões", sub: "", cor: "#2b8a3e", itens: [
    ["PSE 22: salvar e imprimir os 3", "Com o <b>ativador</b> na tela, 💾 Salvar grava as 3 peças (número, A e B) e 🖨 imprime os 3. Altura: largura do alojamento <b>ou</b> altura da peça."],   ["Kuru — Alterar programa", "Na tela das máquinas do Kuru, <b>ALTERAR PROGRAMA</b> → <b>Alterar bucha</b> ou <b>Alterar bedame</b>: o Simulador abre com os valores novos em amarelo; confira e <b>Refazer e salvar</b>. Explicado no 📄 <b>POP-PS-005</b>."]

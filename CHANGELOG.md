@@ -5,6 +5,16 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.315.0 — Mesa de desenho: cotas à mão na folha do desenho (16/12/2026)
+- Usuário: "na mesa de desenho quero poder abrir o desenho e acrescentar cotas manual … no próprio desenho que sai colocar à mão
+  as cotas que preciso". Na Visualizar impressão do desenho da Mesa / 🧊 Desenho do 3D (from3D, não o do programa):
+  - 📏 Cota manual: 2 cliques nos pontos (encaixa nas pontas das linhas da folha; Alt solta) + clique onde fica a linha de cota
+    (horizontal / vertical pela posição do mouse; Shift = alinhada) e o texto digitado (ex.: 4 ±0,1, Ø 40);
+  - ↖️ Nota com seta: ponta da seta + lugar do texto (ex.: 0,5 x 45° (2x), R0,5);
+  - clique numa cota feita à mão = mudar o texto (vazio apaga); Ctrl+Z tira a última; lista com ✕ no painel da direita.
+- Mesmo estilo das cotas da folha (vermelho, setas). Guardadas com os ajustes do desenho (`fsc_cotas3D:<nome>`, `man`), em
+  coordenadas da folha e por orientação (retrato / paisagem); vão na tela, no PDF salvo no W: e na impressão (`cmInject` no
+  `drawingSVG`). Perfis padrão, desenhos padrão e programas: sem mudança (botões só aparecem no desenho do 3D / Mesa).
 ## 5.314.0 — PSA 108: tolerância dos diâmetros acima de 80 mm (16/12/2026)
 - Usuário: Ø acima de 80 até 150 mm ± 0,35; acima de 150 até 300 mm ± 0,5; acima de 300 mm ± 0,82 (antes ± 0,20 / 0,27 / 0,33).
   Até 30 mm ± 0,07 e até 80 mm ± 0,13 continuam. Tabela nova `PSA108_DIA_TOL` com os valores finais do desenho (sem o × 2/3),

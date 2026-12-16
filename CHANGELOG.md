@@ -5,6 +5,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.312.0 — Tabela de rotação: acima de 400 mm = 400 rpm (16/12/2026)
+- Usuário: "nova tabela de rpm acima de 400 mm até 500: 400 rpm". `RPM_TABLE` ganhou a faixa [400, 400]: Ø ≥ 400 mm → S400
+  (antes ficava S500 de 300 mm para cima). Vale para todos os perfis que usam a tabela (campo Rotação S vazio); Ø < 400 não muda.
 ## 5.311.0 — Desenho do programa no padrão de cotas aprovado (16/12/2026)
 - Usuário mandou um desenho 250 x 257,4 x 11 com Ø 250,664 / Ø 254,20 na secção, "0,5 x 45° (2x)" e "… com o eixo":
   "tínhamos mudado o padrão de cota". Era o 📐 Desenho do programa (p.tolFrom), que tinha ficado de fora da 5.184.0.

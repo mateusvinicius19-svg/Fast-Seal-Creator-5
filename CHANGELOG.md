@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.297.4 — Novidades só com mudanças de perfil (16/12/2026)
+- Usuário: "não quero aviso de alteração em programas, apenas se as mudanças no programa forem para perfil": saíram do
+  `novidades.json` os itens de programa/item avulso (PSO 118 C 47082/47082A, VEDADOR 47078 e 47047, PSH 130 E 26383 / PSH E 46996).
+  Regra no CLAUDE.md: programa ou desenho de um item avulso não entra nas Novidades. Simulador só mudou o número da versão.
 ## 5.297.3 — PSO 118 C 47082: chanfro 30° de trás do furo no lado 1 (16/12/2026)
 - Usuário: "ele faz no primeiro lado": o acabamento da T4D4 no 047082 faz o chanfro 0,4 x 30° de trás já na posição final e segue
   a 30° até além do corte; recua no Ø15,65. 047082 e MCS 500 regravados no W:. Simulador só mudou o número da versão.

@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.308.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.309.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -12731,6 +12731,9 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
 #mesaNovo #mesaNpf{width:230px} #mesaNpfCampos label{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:12px} #mesaNpfCampos input,#mesaNpfCampos select{width:120px}
 #mesaCx .cxg{display:inline-flex;gap:6px;align-items:center;padding:2px 6px;border:1px solid var(--line);border-radius:7px} #mesaCx .cxg>b{font-size:11px;color:var(--muted)}
 #mesaModal .mmodo.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+#mesaCh{display:none;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:6px 10px;border-top:1px solid var(--line);background:var(--accent-bg)}
+#mesaCh input{width:70px;padding:3px 6px} #mesaCh small{color:var(--muted)} #mesaCh .tp{display:inline-flex;gap:3px} #mesaCh .tp button{padding:3px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--text);cursor:pointer;font:600 12px Segoe UI,Arial}
+#mesaCh .tp button.on{border-color:#b2221f;color:#b2221f;background:var(--card)} #mesaVolta{background:#1f3b5c!important;color:#fff!important;border-color:#1f3b5c!important}
 #mesaCx,#mesaSeg{display:none;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:6px 10px;border-top:1px solid var(--line);background:var(--accent-bg)}
 #mesaCx input,#mesaSeg input{width:78px;padding:3px 6px} #mesaSeg select{padding:3px 6px}
 #mesaCx small,#mesaSeg small{color:var(--muted)}
@@ -12739,6 +12742,7 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
     document.head.appendChild(st);
     m = document.createElement("div"); m.id = "mesaModal";
     m.innerHTML = `<div class="mbar">
+      <button class="btn" id="mesaVolta" title="Voltar ao Simulador (a peça fica guardada para a próxima vez)">&#x2B05; Voltar ao Simulador</button>
       <b style="font-size:15px">&#x270F;&#xFE0F; Mesa de desenho</b>
       <input id="mesaNome" placeholder="Nome / descrição da peça" style="width:230px" title="Vai no desenho como descrição (ex.: RASPADOR ESPECIAL)">
       <span class="sep"></span>
@@ -12753,6 +12757,7 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
       <span class="sep"></span>
       <button class="btn mmodo on" data-modo="sel" title="Selecionar e arrastar pontos, escolher um segmento para mudar comprimento / ângulo / raio (Esc)">&#x2196; Selecionar</button>
       <button class="btn mmodo" data-modo="linha" title="Desenhar o perfil com linhas, como no esboço do Inventor: clique os pontos ou digite comprimento e ângulo + Enter; clique no 1º ponto para fechar (tecla L)">&#x2571; Linha</button>
+      <button class="btn mmodo" data-modo="chanfro" title="Chanfro como no Inventor: escolha distância igual, distância e ângulo ou duas distâncias e clique nos cantos (pontos) da peça (tecla C)">&#x25FA; Chanfro</button>
       <button class="btn mmodo" data-modo="arco" title="Clique numa linha do perfil para virar arco; arraste o quadradinho do meio ou digite o raio (tecla A)">&#x25E0; Arco</button>
       <label title="Comprimento, ângulo e raio de cada segmento na tela (clique na cota para mudar)"><input type="checkbox" id="mesaCotas" checked> Cotas</label>
       <label title="Passo do arraste dos pontos com o mouse (segure Alt para soltar)">Passo <select id="mesaGrade"><option>0.01</option><option>0.05</option><option selected>0.1</option><option>0.5</option><option>1</option></select></label>
@@ -12786,6 +12791,12 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
           <span class="cxg" title="Comprimento da linha e direção: 0° = → · 90° = ↑ · 180° = ← · 270° = ↓ (vazio = para onde está o mouse)"><b>Polar</b><label>Comprimento <input id="mesaCxL" inputmode="decimal"></label><label>Ângulo <input id="mesaCxA" inputmode="decimal" placeholder="do mouse">°</label></span>
           <button class="btn" type="button" id="mesaJuntar" title="Liga os pedaços abertos pela ponta mais perto (linha reta) e fecha o perfil">&#x26D3;&#xFE0F; Juntar</button>
           <small>Esc = parar o pedaço (depois clique numa ponta para continuar ou em outro lugar para outro pedaço) · Enter = colocar o ponto (preencha um grupo) · Tab = próximo campo · clique no 1º ponto ou Esc = fechar · Delete = tira o último · Alt = sem encaixe</small></div>
+        <div id="mesaCh"><b>&#x25FA; Chanfro</b> <small>clique nos cantos (pontos) da peça</small>
+          <span class="tp"><button type="button" data-tc="igual" class="on" title="Mesma distância nos dois lados">= Distância igual</button><button type="button" data-tc="ang" title="Distância (no lado do Z) e ângulo com esse lado">Distância e ângulo</button><button type="button" data-tc="duas" title="Uma distância em cada lado">Duas distâncias</button></span>
+          <label id="mesaChL1">Distância <input id="mesaChD1" inputmode="decimal" value="1"></label>
+          <label id="mesaChL2" style="display:none">Ângulo <input id="mesaChA" inputmode="decimal" value="45">°</label>
+          <label id="mesaChL3" style="display:none">Distância 2 (X / Ø) <input id="mesaChD2" inputmode="decimal" value="1"></label>
+          <small>Distância 1 = no lado do Z · Ângulo = com o lado do Z · clique num canto com chanfro e Distância 0 = tira</small></div>
         <div id="mesaSeg"></div>
         <div id="mesaInfo"></div></div>
       <div style="display:grid;grid-template-rows:minmax(220px,1fr) auto;gap:8px;min-height:0">
@@ -12986,7 +12997,7 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
     if (M.modo === "linha" && m !== "linha") fecharLinha();
     M.modo = m; M.cursor = null;
     document.querySelectorAll("#mesaModal .mmodo").forEach(b => b.classList.toggle("on", b.dataset.modo === m));
-    $("mesaCx").style.display = m === "linha" ? "flex" : "none";
+    $("mesaCx").style.display = m === "linha" ? "flex" : "none"; $("mesaCh").style.display = m === "chanfro" ? "flex" : "none";
     $("mesa2D").style.cursor = m === "linha" ? "crosshair" : m === "arco" ? "pointer" : "";
     msgLinha(); tudo(false);
   }
@@ -13090,6 +13101,23 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
     if (M.pts.length >= 3){ snap(); M.aberto = false; }
     else { const o = JSON.parse(M.antes || '{"pts":[]}'); M.pts = o.pts || []; M.aberto = false; M.sel = -1; }
     msgLinha(); tudo(true); }
+  // 5.309.0 (usuário, foto do 2D Chamfer do Inventor: "clicar no ponto e fazer um chanfro"): distância igual, distância e ângulo
+  // ou duas distâncias; vira ch (comprimento no lado do Z, o lado mais deitado) + cha (ângulo com esse lado) do ponto
+  function chanfroNo(i){ const P = M.pts, n = P.length, v = P[i]; if (!v || n < 3 || M.aberto) return;
+    const p = P[(i + n - 1) % n], q = P[(i + 1) % n], tipo = M.tc || "igual", g = id => num($(id).value);
+    if (v.ar || p.ar){ alert("Esse canto encosta num arco: o chanfro não vale aí."); return; }
+    const d1 = [p.a - v.a, p.r - v.r], d2 = [q.a - v.a, q.r - v.r], l1 = Math.hypot(...d1), l2 = Math.hypot(...d2);
+    const th = Math.acos(Math.max(-1, Math.min(1, (d1[0] * d2[0] + d1[1] * d2[1]) / (l1 * l2))));
+    if (th < 0.01 || th > Math.PI - 0.01){ alert("Esse ponto não é canto (as duas linhas estão retas): não tem chanfro."); return; }
+    const D1 = g("mesaChD1"); if (D1 === null || D1 < 0) return alert("Digite a distância.");
+    snap(); if (D1 === 0){ v.ch = 0; v.cha = 0; M.sel = i; tudo(true); return; }
+    let ang;   // ângulo com o lado do Z
+    if (tipo === "ang"){ ang = g("mesaChA"); if (!(ang > 0 && ang < 180 - th * 180 / Math.PI)){ M.undo.pop(); return alert("Ângulo do chanfro fora da faixa deste canto."); } }
+    else if (tipo === "duas"){ const D2 = g("mesaChD2"); if (!(D2 > 0)){ M.undo.pop(); return alert("Digite a distância 2."); }
+      ang = Math.atan2(D2 * Math.sin(th), D1 - D2 * Math.cos(th)) * 180 / Math.PI; }
+    else ang = (180 - th * 180 / Math.PI) / 2;   // igual nos dois lados
+    ang = Math.round(ang * 100) / 100;
+    v.ch = rd4(D1); v.cha = Math.abs(ang - 45) < 0.005 ? 0 : ang; v.rd = 0; M.sel = i; tudo(true); }
   // ferramenta Arco: clicar numa reta vira arco (raio = comprimento, para fora); num arco só escolhe
   function arcoNoSeg(i){ const P = M.pts, v = P[i]; if (!v) return; if (!v.ar){ const w = P[(i + 1) % P.length]; snap(); v.ar = rd4(Math.hypot(w.a - v.a, w.r - v.r)); }
     escolherSeg(i, true); }
@@ -13264,7 +13292,9 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
     $("mesaCorte").onchange = e => { M.corte = e.target.checked; desenhar3D(); };
     $("mesaBStl").onclick = stl; $("mesaBDxf").onclick = dxf;
     $("mesaBIr").onclick = enviar;
-    $("mesaBFechar").onclick = fechar;
+    $("mesaCh").querySelectorAll("[data-tc]").forEach(b => b.onclick = () => { M.tc = b.dataset.tc; $("mesaCh").querySelectorAll("[data-tc]").forEach(x => x.classList.toggle("on", x === b));
+      $("mesaChL2").style.display = M.tc === "ang" ? "" : "none"; $("mesaChL3").style.display = M.tc === "duas" ? "" : "none"; $("mesaChL1").firstChild.textContent = M.tc === "igual" ? "Distância " : "Distância 1 (Z) "; });
+    $("mesaBFechar").onclick = fechar; $("mesaVolta").onclick = fechar;
     // tabela
     const tab = $("mesaTab");
     tab.addEventListener("change", e => { const t = e.target; if (!t.dataset || t.dataset.i === undefined) return; const i = +t.dataset.i, k = t.dataset.k, v = num(t.value), p = M.pts[i]; if (!p) return;
@@ -13292,6 +13322,7 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
       if (e.button === 2) return;
       if (e.button === 0 && M.modo === "linha") drag = { tipo: "pan", ini: [x, y], cx: M.vw.cx, cy: M.vw.cy, linha: true };   // clique sem arrastar = ponto
       else if (e.button === 0 && M.modo === "arco" && ds.e !== undefined){ arcoNoSeg(+ds.e); drag = null; return; }
+      else if (ds.v !== undefined && M.modo === "chanfro"){ chanfroNo(+ds.v); drag = null; return; }
       else if (ds.v !== undefined){ const i = +ds.v; escolher(i); drag = { tipo: "v", i, ini: [x, y], mexeu: false }; }
       else if (ds.m !== undefined){ const i = +ds.m; if (M.selSeg !== i) escolherSeg(i); drag = { tipo: "m", i, ini: [x, y], mexeu: false }; }
       else if (ds.s !== undefined){ escolherSeg(+ds.s, true); drag = null; return; }
@@ -13347,6 +13378,7 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
         if (M.modo === "linha" && M.aberto && /^[0-9.,]$/.test(e.key)){ e.preventDefault(); const c = $("mesaDinL"); c.focus(); c.value = e.key; c.dataset.dig = "1"; c.setSelectionRange(1, 1); desenhar2D(); return; }   // foco antes (o focus seleciona tudo)
         if (e.key === "l" || e.key === "L"){ e.preventDefault(); modo("linha"); return; }
         if (e.key === "a" || e.key === "A"){ e.preventDefault(); modo("arco"); return; }
+        if (e.key === "c" || e.key === "C"){ e.preventDefault(); modo("chanfro"); return; }
         if (e.key === "Escape"){ e.preventDefault(); if ((M.selL || []).length){ M.selL = []; tudo(false); } else if (M.modo === "linha" && M.aberto && M.pts.length) pararPedaco(); else if (M.modo !== "sel") modo("sel"); else { M.sel = -1; M.selSeg = -1; M.selL = []; tudo(true); } return; } }
       if ((e.ctrlKey || e.metaKey) && !campo && (e.key === "z" || e.key === "Z")){ e.preventDefault(); restaurar(M.undo, M.redo); }
       else if ((e.ctrlKey || e.metaKey) && !campo && (e.key === "y" || e.key === "Y")){ e.preventDefault(); restaurar(M.redo, M.undo); }

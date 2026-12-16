@@ -3,7 +3,7 @@
   "id": "2026-12-16",
   "data": "16/12/2026",
   "quando": "",
-  "versao": "5.308.0",
+  "versao": "5.309.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -59,6 +59,10 @@
     "sub": "",
     "cor": "#1c64b4",
     "itens": [
+     [
+      "✏️ Mesa de desenho: ferramenta Chanfro (como no Inventor) e Voltar ao Simulador",
+      "Botão <b>◺ Chanfro</b> (tecla C): escolha <b>Distância igual</b>, <b>Distância e ângulo</b> ou <b>Duas distâncias</b> e clique nos cantos da peça (distância 0 tira o chanfro). Botão <b>⬅ Voltar ao Simulador</b> no canto de cima da Mesa."
+     ],
      [
       "✏️ Mesa de desenho: marcar linhas e apagar (como no Inventor)",
       "Arraste com o <b>botão direito</b>: da esquerda para a direita marca as <b>linhas</b> que ficam inteiras dentro da caixa; da direita para a esquerda marca as que a caixa <b>toca</b> (Shift soma). Ou clique numa linha. <b>Delete</b> apaga as linhas marcadas (funciona também desenhando, com a peça aberta). Peça fechada fica aberta em pedaços: continue com a Linha ou <b>⛓ Juntar</b> (chanfros e raios ficam)."

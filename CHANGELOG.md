@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.296.0 — PSE 22: desenho do ativador com a altura menor (largura do meio) (16/12/2026)
+- Usuário: "no ativador, no desenho, está faltando a altura menor, a altura do meio; só colocou a altura maior": cota h de parede a
+  parede do degrau no Detalhe B (21 x 32 x 8,8: h 4,21 com H 7,58). Chamadas encurtadas para não sair da folha (platô, degrau, canais e
+  posição do canal em chamada própria). Programas não mudam.
 ## 5.295.1 — Novidades: item do 5.295.0 (ferramentas do desenho do PSE 22) que ficou de fora do novidades.json (16/12/2026)
 
 ## 5.295.0 — PSE 22: cada desenho mostra só as ferramentas da sua peça (16/12/2026)

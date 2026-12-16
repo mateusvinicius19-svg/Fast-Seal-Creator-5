@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.295.1</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.296.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -9169,9 +9169,12 @@ function drawingSVGCore(p){ // PSE 120 (usuário 16/11/2026): UM desenho só par
       g += call(DX(-Q.c / 2), DY(re - Q.c / 2), dzf - 28, dyE - 6, `${fmtN(Q.c, 2)} x 45°`) + call(DX(-(h - Q.c / 2)), DY(re - Q.c / 2), dzb + 16, dyE + 20, `${fmtN(Q.c, 2)} x 45°`);
       g += call(DX(-Q.cF / 2), DY(ri + Q.cF / 2), dzf - 28, dyI + 18, `${fmtN(Q.cF, 2)} x 45°`) + call(DX(-(h - Q.zBI / 2)), DY(ri + Q.zBI * T30 / 2), dzb + 16, dyI + 18, `${fmtN(Q.zBI, 2)} x 30°`);
     } else {
-      g += call(DX(-(h - Q.wz / 2)), DY(Q.st), dzb + 16, dyE + 20, `degrau Ø${fmtN(2 * Q.st, 2)} · ${fmtN(Q.wz, 2)} da face`);
-      g += call(DX(-h / 2), DY(Q.pl), (dzf + dzb) / 2, dyE - 6, `platô Ø${fmtN(2 * Q.pl, 2)} · chanfro ${fmtN(Q.ch, 2)} x 45°`, "middle");
-      g += call(DX(-(h - Q.ac)), DY(Q.b + Q.dp), dzb + 16, dyI + 18, `2 canais R${fmtN(Q.Rc, 2)} · prof. ${fmtN(Q.dp, 2)} · a ${fmtN(Q.ac, 2)} das faces`);
+      g += call(DX(-(h - Q.wz / 2)), DY(Q.st), dzb + 16, dyE + 20, `degrau Ø${fmtN(2 * Q.st, 2)}`);
+      // 5.296.0 (usuário 16/12/2026: "no ativador está faltando a altura menor, a altura do meio"): cota de parede a parede do degrau (largura do meio)
+      { const zA = -Q.wz, zB = -(h - Q.wz), yh = dyE - 9;
+        g += ext(DX(zA), DY(Q.st + 0.4) - 3, DX(zA), yh - 4) + ext(DX(zB), DY(Q.st + 0.4) - 3, DX(zB), yh - 4) + dimH(DX(zA), DX(zB), yh, "h " + fmtN(h - 2 * Q.wz, 2)); }
+      g += call(DX(-(Q.wz + Q.ch + 0.3)), DY(Q.pl), dzf - 28, dyE + 14, `Ø${fmtN(2 * Q.pl, 2)} · ${fmtN(Q.ch, 2)} x 45°`, "middle");
+      g += call(DX(-(h - Q.ac)), DY(Q.b + Q.dp), dzb + 16, dyI + 18, `2 canais R${fmtN(Q.Rc, 2)} · prof. ${fmtN(Q.dp, 2)}`) + call(DX(-Q.ac), DY(Q.b + Q.dp), dzf - 28, dyI + 18, `canal a ${fmtN(Q.ac, 2)} da face`);
     }
   } else if (p.ringA) {   // anel de apoio (PSE 102 R / PSE 120): chanfros 45° no externo e na frente do interno, 30° atrás no interno
     const { g: RG, o: RO } = ringOpts(Object.assign({}, p, { dint: p.dAl, dext: p.DAl, h: p.hAl })), { c, cF, zBI } = ringChamf(p, RG, RO), T30 = Math.tan(30 * Math.PI / 180);

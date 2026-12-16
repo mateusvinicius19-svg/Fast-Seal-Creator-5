@@ -3,7 +3,7 @@
   "id": "2026-12-16",
   "data": "16/12/2026",
   "quando": "",
-  "versao": "5.303.0",
+  "versao": "5.304.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -90,6 +90,18 @@
      [
       "PSE 22 — ferramentas no desenho",
       "Cada desenho (ativador, vedador, arruela) mostra <b>só as ferramentas daquela peça</b>."
+     ]
+    ]
+   },
+   {
+    "ic": "📲",
+    "t": "Kuru",
+    "sub": "tela das máquinas",
+    "cor": "#2e9a64",
+    "itens": [
+     [
+      "Alterar programa pelo Kuru",
+      "Na tela das máquinas do Kuru, o botão <b>ALTERAR PROGRAMA</b> abre <b>Alterar bucha</b> ou <b>Alterar bedame</b>: digite o número e os valores novos e o Simulador abre já no ✏️ Alterar programa, com os valores em amarelo. Confira e clique em <b>Refazer e salvar</b>."
      ]
     ]
    }

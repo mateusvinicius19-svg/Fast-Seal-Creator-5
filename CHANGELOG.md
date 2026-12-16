@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.306.0 — Botão ✏️ Peça nova na Mesa de desenho na tela do perfil (16/12/2026)
+- Usuário: "uma opção para iniciar a peça e depois continuar, igual ao de iniciar uma nova que temos no perfil" (botão na tela
+  do perfil). Embaixo do 🖼 Escolher pela imagem: ✏️ Peça nova na Mesa de desenho → abre a Mesa na ➕ Nova (ponto a ponto).
+  Escondido para operador / consulta, como os outros da Mesa. Perfis padrão e programas não mudam.
 ## 5.305.0 — Mesa de desenho: caixa com o botão direito + Delete; 2 cliques na rodinha enquadram (16/12/2026)
 - Usuário: "clicar com o botão direito e arrastar = selecionar, Delete apagar; clicar duas vezes na bolinha do mouse = zoom
   para o perfil e enquadrar na tela". Botão direito arrastando = caixa (esquerda → direita azul: pontos dentro; direita →

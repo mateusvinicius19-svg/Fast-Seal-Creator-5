@@ -3,7 +3,7 @@
   "id": "2026-12-16",
   "data": "16/12/2026",
   "quando": "",
-  "versao": "5.304.0",
+  "versao": "5.305.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -59,6 +59,10 @@
     "sub": "",
     "cor": "#1c64b4",
     "itens": [
+     [
+      "✏️ Mesa de desenho: caixa com o botão direito e zoom na rodinha",
+      "Arraste com o <b>botão direito</b> para marcar pontos numa caixa (da esquerda para a direita = só os que estão dentro; da direita para a esquerda = também as linhas que a caixa toca) e aperte <b>Delete</b> para apagar. <b>Dois cliques na rodinha</b> do mouse enquadram o perfil na tela; arrastar com a rodinha move o desenho."
+     ],
      [
       "✏️ Mesa de desenho: desenhar em pedaços e juntar depois",
       "Na ╱ Linha, <b>Esc</b> para o pedaço sem fechar o perfil. Clique em outro lugar para começar outro pedaço, ou numa <b>ponta laranja</b> para continuar dali. Chegando na ponta de outro pedaço, eles se emendam. No fim, <b>⛓ Juntar</b> (ou Esc de novo) liga os pedaços pela ponta mais perto e fecha o perfil."

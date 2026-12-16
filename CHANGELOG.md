@@ -5,6 +5,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.305.0 — Mesa de desenho: caixa com o botão direito + Delete; 2 cliques na rodinha enquadram (16/12/2026)
+- Usuário: "clicar com o botão direito e arrastar = selecionar, Delete apagar; clicar duas vezes na bolinha do mouse = zoom
+  para o perfil e enquadrar na tela". Botão direito arrastando = caixa (esquerda → direita azul: pontos dentro; direita →
+  esquerda verde: também as pontas das linhas que a caixa cruza; Shift / Ctrl soma); Delete apaga os marcados (mínimo 3
+  pontos; segmento em arco que perde a ponta vira reta); Esc ou clique no fundo desmarca. Rodinha: 2 cliques = enquadrar,
+  arrastar = mover. Sem menu do botão direito no desenho. Perfis padrão e programas não mudam.
 ## 5.304.0 — Mesa de desenho: desenhar em pedaços e juntar depois (16/12/2026)
 - Usuário: "quero poder dar Esc e continuar o perfil em outro ponto e só depois juntar o perfil". Na ╱ Linha, Esc para o pedaço
   (o perfil continua aberto); clique em outro lugar = pedaço novo; clique numa ponta (laranja) = continua aquele pedaço; chegar

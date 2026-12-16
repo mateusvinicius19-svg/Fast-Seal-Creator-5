@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.294.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.295.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -9025,6 +9025,10 @@ function drawingTools(p){
   if (p && p.aco108) return [];   // 5.241.0: FLANGE — só desenho, sem as ferramentas do torno
   if (p && p.tipoGen === "custom") return Array.isArray(p.customTools) ? p.customTools : [];
   let txt = ""; try { txt = currentText(); } catch(e){ return []; }
+  // 5.295.0 (usuário 16/12/2026, PSE 22: "no desenho da arruela está com a configuração de ferramenta de todas… deixar só o que vai usar
+  // para a peça"): o PSE 22 tira as ferramentas do programa DA PEÇA do desenho (gerado de novo), não do programa que está na tela
+  if (p && p.tipoGen === "pse22") try { const q = Object.assign({}, p, p.dAl !== undefined ? { dint: p.dAl, dext: p.DAl, h: p.hAl, hp: "" } : {}); delete q.dAl; delete q.DAl; delete q.hAl;
+    txt = GEN.pse22.build(q).join("\n"); } catch(e){}
   const out = []; String(txt).split(/\r?\n/).forEach(l => { const s = l.trim(); if (/^;\(/.test(s)) return; const m = s.match(/^;?\s*(T\d+D\d+)\b/i); if (m && !out.includes(m[1].toUpperCase())) out.push(m[1].toUpperCase()); });
   return out;
 }

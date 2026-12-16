@@ -12,18 +12,6 @@
     "cor": "#d9480f",
     "itens": [
      [
-      "PSO 118 C 15,87 x 28 x 7 (prog. 47082)",
-      "O <b>chanfro de 30° de trás do furo</b> sai no <b>lado 1</b>, no acabamento da T4D4 (antes do corte)."
-     ],
-     [
-      "PSO 118 C 15,87 x 28 x 7 (prog. 47082A)",
-      "O <b>lado 2</b> faz só a face com a T7D7 (faceia 0,5, cone, degrau e chanfro do Ø28). <b>Sem T4D4</b> no lado 2."
-     ],
-     [
-      "PSO 118 C 15,87 x 28 x 7 (prog. 47082, Teflon)",
-      "Programa novo em <b>2 lados</b>: 047082 (lado 1, corta com 7,5) e <b>047082A</b> (lado 2: faceia 0,5, cone e chanfros). Canal do O-ring com a <b>T2D74 em M4</b>, entrando em G1 no X15,5."
-     ],
-     [
       "PSE 22 — arruela (B)",
       "O RPT sai com o <b>dobro</b> do número digitado: são 2 arruelas por jogo."
      ],
@@ -126,10 +114,6 @@
      [
       "PSE 22 — conjunto montado",
       "Os 3 desenhos (ativador, vedador A e arruela B) mostram o <b>conjunto montado</b> no alojamento, com a peça do desenho em destaque. As 2 arruelas ficam espelhadas: chanfro do interno para a parede, R0,4 para o vedador."
-     ],
-     [
-      "Item avulso",
-      "<b>VEDADOR 90 x 105 x 10 (47078)</b>, NBR, bucha 76 x 114: programa e desenho prontos. O externo sai com a <b>T7D17</b> seguindo o cordão arredondado (R2,75) inteiro, <b>sem o bedame T8D8</b>; interno T4D4 / T3D3 e corte com a faca T5D5."
      ]
     ]
    },
@@ -190,18 +174,6 @@
      [
       "PSG 101 em Celeron",
       "Com interno <b>abaixo de Ø22</b> (ex.: bucha 10x40), o interno todo sai com a <b>T4D4</b> (a T2D64 só entra de Ø22 para cima). O interno vai <b>direto ao Ø do 1º desbaste</b>, sem posicionar no Ø da peça antes."
-     ]
-    ]
-   },
-   {
-    "ic": "📐",
-    "t": "Desenhos",
-    "sub": "",
-    "cor": "#1c64b4",
-    "itens": [
-     [
-      "Item avulso",
-      "<b>VEDADOR 26 x 92 x 30 (47047)</b>, POM, em 2 lados: lado 1 corta com <b>30,5</b> (0,5 a mais para facear no 2º lado, escrito no desenho) e já faz o chanfro de trás do Ø92; lado 2 faceia e faz o Ø47 x 16."
      ]
     ]
    }
@@ -298,10 +270,6 @@
      [
       "Desenho do 3D (Inventor)",
       "Peças com <b>Ø externo acima de 100</b> saem com o <b>CORTE A-A só com a metade de cima</b>, no dobro do tamanho, como já era nos perfis. Até Ø100 (com isométrica) não muda."
-     ],
-     [
-      "Itens avulsos",
-      "Feitos e gravados no W: e no ARGUS: <b>PSH 130 E 137 x 150,6 x 7,2 (26383)</b>, com <b>canal dos dois lados</b> (usinagem em 2 lados), Ø ±0,1 e altura −0,1; e <b>PSH E 23,5 x 35 x 6,1 (46996)</b>, programa + desenho com <b>canal frontal</b> pela T2D86."
      ]
     ]
    },

@@ -3,7 +3,7 @@
   "id": "2026-12-16",
   "data": "16/12/2026",
   "quando": "",
-  "versao": "5.299.0",
+  "versao": "5.300.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -59,6 +59,10 @@
     "sub": "",
     "cor": "#1c64b4",
     "itens": [
+     [
+      "✏️ Mesa de desenho: eixos Z e X",
+      "O desenho 2D mostra os eixos do torno: <b>Z</b> (vermelho, eixo da peça, para a direita) e <b>X (Ø)</b> (verde, para cima), com a origem <b>0</b> na face da esquerda. A tabela usa <b>Z</b> e <b>X (Ø)</b>."
+     ],
      [
       "✏️ Mesa de desenho: linhas, ângulos e raios (como no Inventor)",
       "<b>╱ Linha</b>: clique os pontos ou digite <b>comprimento e ângulo</b> + Enter; encaixa na horizontal, na vertical e nos outros pontos; clique no 1º ponto para fechar. <b>◠ Arco</b>: clique numa linha e arraste o meio ou digite o <b>raio</b> (para fora ou para dentro, canal). <b>Cotas</b> na tela: clique numa cota e digite a medida nova, e o resto da peça <b>estica</b> junto."

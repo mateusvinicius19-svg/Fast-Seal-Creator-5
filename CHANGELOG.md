@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.300.0 — Mesa de desenho: eixos Z e X (16/12/2026)
+- Usuário: "coloca eixo X e Z". No 2D da Mesa: eixo Z (vermelho, traço-ponto, seta para a direita) no eixo da peça e eixo X (Ø)
+  (verde, seta para cima) na face da esquerda, origem 0 no cruzamento; quando um eixo sai da tela aparece o trio Z / X no canto de
+  baixo. Tabela e posição do mouse com Z e X (Ø). Perfis padrão e programas não mudam.
 ## 5.299.0 — Mesa de desenho: linhas, ângulos e raios como no Inventor (16/12/2026)
 - Usuário: "quero poder fazer linhas, ângulos e raios para desenhar o perfil igual no Inventor". Ferramentas na Mesa (✏️):
   ╱ Linha (L): clique os pontos ou digite comprimento + ângulo (0° → · 90° ↑) e Enter; encaixa na grade, na horizontal / vertical

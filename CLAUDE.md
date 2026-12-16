@@ -18,7 +18,9 @@ Ao terminar qualquer alteração (mesmo pequena):
 ## Regra: Novidades em tempo real (usuário, 15/12/2026)
 A janela 📰 Novidades do Simulador lê o `novidades.json` da `main` no GitHub (ao abrir e a cada 5 min). Toda alteração que muda
 programa, desenho ou tela entra no `novidades.json` **no mesmo PR**: item na folha do dia (o mais novo primeiro; crie a folha do dia
-se não existir, com `id` `AAAA-MM-DD`) e `versao` da folha = a versão nova. Texto para operador (curto, com o perfil e o que muda
+se não existir, com `id` `AAAA-MM-DD`) e `versao` da folha = a versão nova.
+**Só mudanças de perfil** (usuário 16/12/2026): programa ou desenho de um item avulso (um número de programa/item, ex. PSO 118 C 47082)
+**não** entra nas Novidades — só o que muda num perfil do Simulador (gerador, desenho do perfil, telas). Texto para operador (curto, com o perfil e o que muda
 na máquina), nos grupos 🔧 Programas / 📐 Desenhos / 🖥 Telas e botões. Mantenha o JSON válido. A cópia `NOVIDADES` dentro do
 `Simulador CNC.html` só vale sem internet: não precisa atualizar a cada mudança.
 

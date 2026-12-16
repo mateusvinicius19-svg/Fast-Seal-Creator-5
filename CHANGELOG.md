@@ -5,6 +5,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.304.0 — Mesa de desenho: desenhar em pedaços e juntar depois (16/12/2026)
+- Usuário: "quero poder dar Esc e continuar o perfil em outro ponto e só depois juntar o perfil". Na ╱ Linha, Esc para o pedaço
+  (o perfil continua aberto); clique em outro lugar = pedaço novo; clique numa ponta (laranja) = continua aquele pedaço; chegar
+  na ponta de outro pedaço emenda os dois; ⛓ Juntar (ou Esc de novo / trocar de ferramenta) liga os pedaços pela ponta mais
+  perto com linha reta e fecha. Encaixe nos pontos dos pedaços, Delete volta ao último pedaço, ↶ Desfazer com os pedaços.
+  Perfis padrão e programas não mudam.
 ## 5.303.0 — Kuru: Alterar bucha / Alterar bedame na tela das máquinas (16/12/2026)
 - Usuário: popup no Kuru (tela das máquinas, onde os operadores do CNC dão baixa) com as duas opções do ✏️ Alterar programa.
   Novo `Kuru - alterar programa/` (alterarPrograma.js + exemplo.html + LEIA-ME.md) para o responsável do Kuru: botão

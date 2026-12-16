@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.302.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.303.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -7421,6 +7421,42 @@ $("btnAlt").onclick = () => {
     m.remove(); $("btnSave").onclick();   // 💾 Salvar com o mesmo número (pergunta como sempre)
   };
 };
+// 5.303.0 (usuário 16/12/2026: "Alterar bucha" e "Alterar bedame" no Kuru, tela das máquinas): o Kuru abre o Simulador já no
+// ✏️ Alterar programa, com o número buscado e os valores novos preenchidos. O operador confere e clica em Refazer e salvar.
+//   http://localhost:8765/#alterar=046048&o=bucha&bi=20&bo=40      (bi = Ø interno, 0 = tarugo; bo = Ø externo)
+//   http://localhost:8765/#alterar=046048&o=bedame&bed=3&n=4       (bed = espessura do bedame; n = peças por ciclo; vazio = não muda)
+// Espera o login (o operador entra com o usuário dele). Kuru Popup: "Kuru - alterar programa/".
+function kuruAlterar(){
+  if (!/^#alterar=/i.test(location.hash)) return;
+  const p = new URLSearchParams(location.hash.slice(1));
+  try { history.replaceState(null, "", location.pathname + location.search); } catch(e){}
+  const num = altNumNorm(p.get("alterar")), o = /bed/i.test(p.get("o") || "") ? "bedame" : "bucha", v = {};
+  for (const k of ALT_KEYS){ const x = String(p.get(k) ?? "").trim().replace(",", "."); if (x !== "" && /^\d+(\.\d+)?$/.test(x)) v[k] = x; }
+  const t0 = Date.now(), dorme = f => setTimeout(f, 400);
+  const abre = () => {
+    if (Date.now() - t0 > 600000) return;   // 10 min sem login: desiste
+    if ($("loginOv") || !(state.user || navigator.webdriver)) return dorme(abre);
+    homeHide(); $("btnAlt").click();
+    if (!$("altModal")) return;   // usuário sem permissão (tipoBloq já avisou)
+    $("altNum").value = num; $("altBusca").click();
+    const t1 = Date.now();
+    const preenche = () => {
+      const c = $("altCampos"); if (!c || !$("altModal")) return;
+      if (c.style.display === "none"){ if (Date.now() - t1 < 30000 && !$("altErr").textContent.replace(/Procurando.*$/, "")) dorme(preenche); return; }
+      const falta = [];
+      for (const [k, x] of Object.entries(v)){ const i = c.querySelector(`[data-ak="${k}"]`); if (i){ i.value = x; i.style.background = "#fff4d6"; } else falta.push(k); }
+      const alvo = c.querySelector(o === "bedame" ? '[data-ak="bed"], [data-ak="n"]' : '[data-ak="bi"]');
+      if (alvo) alvo.focus();
+      const nome = { bi: "bucha Ø interno", bo: "bucha Ø externo", bed: "bedame", n: "peças por ciclo" };
+      $("altInfo").insertAdjacentHTML("afterbegin", `<div style="background:#eef6ff;border:1px solid #b8d4f5;border-radius:6px;padding:5px 8px;margin-bottom:6px">📲 Pedido do Kuru: <b>Alterar ${o}</b>${Object.keys(v).length ? " · valores novos em amarelo" : ""}. Confira e clique em <b>Refazer e salvar</b>.</div>`);
+      if (falta.length) $("altErr").textContent = `Este programa não tem ${falta.map(k => nome[k]).join(", ")} para mudar aqui (perfil sem esse campo ou feito fora do Simulador).`;
+    };
+    dorme(preenche);
+  };
+  setTimeout(abre, 600);
+}
+window.addEventListener("hashchange", kuruAlterar);   // Kuru reaproveita a mesma aba do Simulador
+setTimeout(kuruAlterar, 0);
 // ---- 🧰 Biblioteca de ferramentas (v5.15.0, usuário 11/11/2026): as que já usamos, pelo corretor (T posição · D corretor) ----
 // Fotos: o usuário manda a foto de cada uma → embutir em FERR_FOTO[código] = "data:image/jpeg;base64,..." (vale em todos os PCs).
 const FERR_TIPOS = { face: "Faceamento", ext: "Externo", int: "Interno", corte: "Corte / bedame", canal: "Canal frontal (anel)", ranhura: "Ranhura externa" };

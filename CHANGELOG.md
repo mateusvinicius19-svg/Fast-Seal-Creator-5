@@ -5,6 +5,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.303.0 — Kuru: Alterar bucha / Alterar bedame na tela das máquinas (16/12/2026)
+- Usuário: popup no Kuru (tela das máquinas, onde os operadores do CNC dão baixa) com as duas opções do ✏️ Alterar programa.
+  Novo `Kuru - alterar programa/` (alterarPrograma.js + exemplo.html + LEIA-ME.md) para o responsável do Kuru: botão
+  ALTERAR PROGRAMA (estilo do PAINEL PROJETO) → Alterar bucha (Ø int × Ø ext) ou Alterar bedame (espessura / peças por ciclo).
+- Simulador: `http://localhost:8765/#alterar=046048&o=bucha&bi=20&bo=40` (ou `o=bedame&bed=3&n=4`) abre o ✏️ Alterar
+  programa (depois do login), busca o número e preenche os valores novos em amarelo; o operador confere e clica em Refazer e
+  salvar. Perfis e programas não mudam.
 ## 5.302.0 — Mesa de desenho: comprimento digitado na direção do mouse (16/12/2026)
 - Usuário (foto do esboço do Inventor): "seguir o ângulo que deixo no mouse e digitar o comprimento". Na ╱ Linha, caixinha
   junto do mouse com o comprimento e o ângulo ao vivo; número digitado vai nela e a linha fica com esse comprimento na direção

@@ -13,6 +13,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
   "Secção", sem Ø, chanfros, raios nem ângulos. As tolerâncias do perfil escolhido vão no Ø ext., Ø int., altura e secção
   (`tolP`, padrão das cotas; a janela de ajustes continua mandando quando tem valor).
 - Desenho do 3D, desenho padrão do perfil (PSE 108 / lábio) e programas: sem mudança.
+## 5.310.1 — Novidades: folha de 16/12 (manhã) (16/12/2026)
+- Folha de NOVIDADES do Simulador (cópia sem internet) com as mudanças de 5.287.0 a 5.310.0: PSE 22, Mesa de desenho e Kuru
+  Alterar programa. PDF em `Novidades para operadores/`. Perfis e programas não mudam.
 ## 5.310.0 — Mesa de desenho: Linha como no Sketch do Inventor (16/12/2026)
 - Usuário: "acessar o Inventor e ver como funciona o sketch para deixar o mais próximo" (olhei o Inventor 2026 dele e ele
   escolheu os 5 primeiros itens):

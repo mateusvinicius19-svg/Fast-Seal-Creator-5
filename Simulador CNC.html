@@ -11877,6 +11877,22 @@ document.addEventListener("change", e => { const d = e.target.dataset || {}; if 
 // no GitHub ao abrir e a cada 5 min (bolinha); esta cópia só vale sem internet. Toda alteração entra no novidades.json.
 const NOV_URL = "https://raw.githubusercontent.com/mateusvinicius19-svg/Fast-Seal-Creator-5/main/novidades.json";
 const NOVIDADES = [
+ { id: "2026-12-16-manha", data: "16/12/2026", quando: "manhã", versao: "5.310.1", grupos: [
+  { ic: "🔧", t: "Programas", sub: "muda o que vai para a máquina", cor: "#d9480f", itens: [
+   ["PSE 22 (perfil novo, em teste)", "Conjunto de 3 peças: <b>ativador NBR</b> (número), <b>vedador</b> (A) e <b>arruela</b> (B, 2 por conjunto), medidas do Mastor PS26B. <b>Confira o programa no simulador</b> antes de rodar."],
+   ["PSE 22 — vedador (A) e arruela (B)", "Ordem de sempre: <b>face → externo → interno → corte</b>; a T7D7 <b>faceia e já faz o externo</b>. Externo e interno vão só <b>1 mm além</b> da largura (bedame de 1 mm) e saiu o passe que não tirava nada da bucha. Arruela: RPT com o <b>dobro</b> do digitado (2 por jogo)."],
+   ["PSE 22 — ativador", "Externo: parede de trás com a <b>T6D6</b> (sem T8D8), <b>2 mm além</b> da face de trás; entra em <b>G0 Z3</b>; o 2º passe faz <b>só a parte de trás</b>; o acabamento <b>não entra no rebaixo</b>. Interno: a T4D4 recua só <b>1 mm</b> (2 mm no acabamento)."]
+  ] },
+  { ic: "📐", t: "Desenhos", sub: "", cor: "#1c64b4", itens: [
+   ["PSE 22 — desenhos", "Os 3 desenhos mostram o <b>conjunto montado</b> no alojamento (arruelas espelhadas), cada um com <b>só as ferramentas da sua peça</b>. O ativador ganha a <b>altura menor h</b> e a <b>secção menor</b>."],
+   ["✏️ Mesa de desenho (novo)", "Lugar para <b>desenhar a peça</b>: perfil 2D com chanfros e raios e o <b>3D</b> ao lado. Começa de peça nova, do <b>perfil da tela</b> ou de <b>STL / DXF</b>; sai o <b>desenho em PDF + programa</b> e baixa STL / DXF. Botão na tela inicial, ao lado do 🧊 e embaixo do 🖼 Escolher pela imagem (<b>⬅ Voltar ao Simulador</b> para sair)."],
+   ["Mesa — Linha, Arco e cotas", "<b>╱ Linha</b>: aponte o mouse, <b>digite o comprimento</b> (Tab = ângulo) e Enter; a medida fica <b>cotada</b>. Ângulo entre a linha anterior e a nova (180 = reta, 90 = esquadro). <b>◠ Arco</b>: clique na linha e digite o <b>raio</b>. Clique numa cota, mude a medida e a peça <b>estica</b>."],
+   ["Mesa — Z0, chanfro e apagar", "Eixos <b>Z</b> e <b>X (Ø)</b>; <b>Z0 é a face da peça</b> (direita). Peça nova <b>ponto a ponto</b>. <b>◺ Chanfro</b> (tecla C). <b>Botão direito</b> arrastando marca linhas e <b>Delete</b> apaga; <b>Esc</b> para um pedaço e <b>⛓ Juntar</b> fecha o perfil."]
+  ] },
+  { ic: "🖥", t: "Telas e botões", sub: "", cor: "#2b8a3e", itens: [
+   ["PSE 22: salvar e imprimir os 3", "Com o <b>ativador</b> na tela, 💾 Salvar grava as 3 peças (número, A e B) e 🖨 imprime os 3. Altura: largura do alojamento <b>ou</b> altura da peça."],   ["Kuru — Alterar programa", "Na tela das máquinas do Kuru, <b>ALTERAR PROGRAMA</b> → <b>Alterar bucha</b> ou <b>Alterar bedame</b>: o Simulador abre com os valores novos em amarelo; confira e <b>Refazer e salvar</b>. Explicado no 📄 <b>POP-PS-005</b>."]
+  ] }
+ ] },
  {
   "id": "2026-12-15",
   "data": "15/12/2026",

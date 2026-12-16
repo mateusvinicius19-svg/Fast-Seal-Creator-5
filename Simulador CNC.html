@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.312.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.313.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -6385,13 +6385,19 @@ async function saveDrawingPdf(p, num, dd, keepIfExists, pitName, extra){
 // DESENHOS\_PEDIDOS ARGUS\<item>_<programa>.json. O Claude (rotina / "processar pedidos ARGUS") abre o item no
 // Kuru > Pargus > Catálogo de Itens, põe o PDF no Anexo 1 e o programa no Código do programa e salva (F9).
 const DESENHOS_W = "W:\\Parts\\PartsSeals\\PROJETOS\\DESENHOS";
+const ARGUS_CONV_MM = 440;   // 5.313.0: acima disso a peça é feita no torno convencional (sem programa CNC no ARGUS)
+function argusConv(pdf){ const m = /\(([\d.,\sxX×]+)\)\s*\d+\.pdf$/i.exec(String(pdf || "").trim()); return !!m && m[1].split(/\s*[xX×]\s*/).some(t => parseFloat(t.replace(",", ".")) > ARGUS_CONV_MM); }
 async function pedidoArgus(dd, p, num, pdf, pitName){
   const el = document.querySelector("#dwgFields [data-d=cod]"), cod = String(el ? el.value : "").trim();
   if (!cod) return " · sem Cód. interno: Anexo 1 do ARGUS não pedido";
   if (state.save110 && state.save110.num || p && (p.tipoGen === "psh110" || p.tipoGen === "pse22") && psh110Piece(p) !== "M") return p && p.tipoGen === "pse22" ? " · ARGUS: só o ativador (número do conjunto; vedador e arruela não vão para o Anexo)" : " · ARGUS: só a intermediária (base e tampa não vão para o Anexo)";   // 5.99.16
   if (!/^\d+$/.test(cod)) return ` · Cód. interno "${cod}" não é número: pedido ARGUS não gravado`;
   const pd = await dd.getDirectoryHandle("_PEDIDOS ARGUS", { create: true });
-  const prog = String(num || "").replace(/\D/g, "");
+  // 5.313.0 (usuário 16/12/2026: "peças acima de 440 mm é feito no convencional ... não temos máquina CNC para usinar"):
+  // medida do nome do PDF acima de 440 -> o pedido leva só o Anexo; o Código do programa do item no ARGUS fica como está.
+  const conv = argusConv(pdf);
+  const prog = conv ? "" : String(num || "").replace(/\D/g, "");
+  const nConv = conv ? ` · peça acima de ${ARGUS_CONV_MM} mm (convencional): programa não vai para o ARGUS, só o desenho` : "";
   const rec = { item: cod, programa: prog, anexo1: pdf, perfil: desFam(p), criado: new Date().toISOString(), status: "pendente" };
   // v5.88.0 (Kuru 20/11/2026: "arquivo Fagor do programa não foi encontrado"): o programa costuma ter sufixo no nome
   // ("046198 164X205.PIT", "046203 9X30 CICLO 5 PÇ.PIT") e o Kuru procurava só "046198.PIT". O pedido leva o nome real
@@ -6408,10 +6414,10 @@ async function pedidoArgus(dd, p, num, pdf, pitName){
   else if (dir.msg) rec.motivoSimulador = dir.msg.replace(/^ · /, "");   // 5.280.0: vai no aviso diário de pendências do ARGUS
   // anexo gravado com perfil/medidas diferentes (o usuário confirmou): o Kuru marcaria conflito de perfil, então o registro vai
   // direto para feitos\ (histórico) em vez da fila. Nesse caso o programa nas OPs não é preenchido pelo Kuru.
-  if (dir.forcado){ rec.status = "feito"; await writeFile(await pd.getDirectoryHandle("feitos", { create: true }), `${cod}_${prog || "sem-programa"}_simulador.json`, new TextEncoder().encode(JSON.stringify(rec, null, 2))); return dir.msg + aviso; }
+  if (dir.forcado){ rec.status = "feito"; await writeFile(await pd.getDirectoryHandle("feitos", { create: true }), `${cod}_${prog || "sem-programa"}_simulador.json`, new TextEncoder().encode(JSON.stringify(rec, null, 2))); return dir.msg + nConv + aviso; }
   await writeFile(pd, `${cod}_${prog || "sem-programa"}.json`, new TextEncoder().encode(JSON.stringify(rec, null, 2)));
-  if (dir.msg) return dir.msg + aviso;
-  return ` · pedido ARGUS: item ${cod} (Anexo 1${prog ? " + programa " + prog : ""}) na fila${aviso}`;
+  if (dir.msg) return dir.msg + nConv + aviso;
+  return ` · pedido ARGUS: item ${cod} (Anexo 1${prog ? " + programa " + prog : ""}) na fila${nConv}${aviso}`;
 }
 async function argusPost(acao, corpo){
   const r = await srvFetch(SRV + "/argus/" + acao, { method: "POST", headers: { "Content-Type": "application/json", "X-Simulador": "1" }, body: JSON.stringify(corpo || {}) }, true);
@@ -6447,7 +6453,7 @@ async function argusDireto(rec){
   if (!r.gravado) return { msg: ` · ⚠ ARGUS: ${r.erro || "item " + rec.item + " já tem " + (r.conflitos || []).join(" e ")} — nada gravado (pedido na fila para revisar)` };
   if (r.id) argusUltima(r.id, rec.item);
   const gravado = { quando: new Date().toISOString(), anexo: r.parcial ? 0 : r.anexo, parcial: !!r.parcial, ...(r.anexoForcado ? { anexoForcado: true } : {}) };
-  const prog = rec.programa ? ` programa ${Number(rec.programa)}${r.programaCriado ? " (novo no ARGUS)" : ""}` : "";
+  const prog = rec.programa && !r.convencional ? ` programa ${Number(rec.programa)}${r.programaCriado ? " (novo no ARGUS)" : ""}` : "";   // 5.313.0: convencional = só o Anexo
   if (r.parcial) return { gravado, msg: ` · ARGUS: item ${rec.item} —${prog} gravado; ⚠ Anexo NÃO: ${r.pendencia}` };
   if (r.anexoForcado) return { gravado, forcado: true, msg: ` · ✔ ARGUS: item ${rec.item} — Anexo ${r.anexo}${prog ? " +" + prog : ""} gravados (perfil/medidas diferentes do cadastro: gravado porque você confirmou)` };
   return { gravado, msg: ` · ✔ ARGUS: item ${rec.item} — Anexo ${r.anexo}${prog ? " +" + prog : ""} gravados` };
@@ -11517,6 +11523,8 @@ async function pendGravar(arqs){
       $("pendNota").textContent = `Gravando item ${x.item} no ARGUS…`;
       let rec; try { rec = JSON.parse(await (await (await pd.getFileHandle(arq)).getFile()).text()); }
       catch(e){ x.res = "pedido não abre: " + e.message; x.resOk = false; nok++; pendRender(); continue; }
+      // 5.313.0: pedido antigo de peça acima de 440 mm (convencional) -> sai o programa; grava só o Anexo
+      if (rec.programa && argusConv(rec.anexo1)){ rec.programaConvencional = rec.programa; rec.programa = ""; }
       const dir = await argusDireto(rec);
       const msg = String(dir.msg || "").replace(/^ · /, "");
       if (dir.gravado){

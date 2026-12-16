@@ -5,6 +5,14 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.313.0 — ARGUS: peça acima de 440 mm grava só o desenho (16/12/2026)
+- Usuário (fila ARGUS pendente, item 47075 / PSA 108 516,4 x 525 x 1,97, "O vínculo atual do programa está incompleto no
+  ARGUS"): "peças acima de 440 mm é feito no convencional, por isso fica o conflito; não temos máquina CNC para usinar".
+- Medida do nome do PDF acima de 440 mm → o pedido ARGUS leva **só o Anexo**; o Código do programa do item fica como está
+  (vínculo do convencional). Vale no 💾 Salvar do desenho (`pedidoArgus`, `ARGUS_CONV_MM` / `argusConv`), no 💾 Gravar da
+  lista de pendentes (pedido antigo: o número sai para `programaConvencional`), no servidor (`argus\Argus.ps1`,
+  `ArgusNormalizar`: `$ArgusConvencionalMm`) e no módulo do Kuru (`Kuru - fila ARGUS/filaPedidosArgus.js`, copiar de novo).
+- Programas e desenhos dos perfis: sem mudança.
 ## 5.312.0 — Tabela de rotação: acima de 400 mm = 400 rpm (16/12/2026)
 - Usuário: "nova tabela de rpm acima de 400 mm até 500: 400 rpm". `RPM_TABLE` ganhou a faixa [400, 400]: Ø ≥ 400 mm → S400
   (antes ficava S500 de 300 mm para cima). Vale para todos os perfis que usam a tabela (campo Rotação S vazio); Ø < 400 não muda.

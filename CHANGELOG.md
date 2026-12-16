@@ -5,6 +5,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.317.0 — Mesa de desenho: peça de um perfil sai no desenho padrão do perfil (16/12/2026)
+- Usuário: "quero que o desenho que venha seja o mesmo gerado pelo simulador" (escolheu: a Mesa sai com o desenho do perfil).
+  Peça trazida para a Mesa de um perfil padrão (↩️ Perfil da tela ou ➕ Nova → De um perfil): o 📐 Fazer desenho + programa abre
+  a Visualizar impressão com o desenho padrão daquele perfil (o mesmo do Simulador, mesmas medidas e tolerâncias), e não o do 3D.
+- Se o contorno foi alterado na Mesa, pergunta: OK = desenho da Mesa (com as mudanças) · Cancelar = desenho padrão (sem elas).
+- As cotas à mão (📏 ∠ ↖️) funcionam também nesse desenho; guardadas por perfil + medidas (`fsc_cotasMan:<tipo>:<peça>`).
+- Peça nova, STL / DXF, peça salva ou virada: continua o desenho da Mesa (do 3D). Perfis, desenhos padrão e programas: sem mudança.
 ## 5.316.0 — Folha do desenho: cota de ângulo à mão (16/12/2026)
 - Usuário: "quero cotar ângulos". Na Visualizar impressão do desenho da Mesa / 🧊 3D, botão ∠ Cota de ângulo: clique no vértice,
   num ponto da 1ª linha, num ponto da 2ª linha e onde fica o arco; o lado do mouse escolhe qual dos ângulos entre as duas retas

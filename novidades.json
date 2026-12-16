@@ -3,7 +3,7 @@
   "id": "2026-12-16",
   "data": "16/12/2026",
   "quando": "",
-  "versao": "5.297.3",
+  "versao": "5.298.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -71,6 +71,10 @@
     "sub": "",
     "cor": "#1c64b4",
     "itens": [
+     [
+      "✏️ Mesa de desenho (novo)",
+      "Lugar próprio para <b>desenhar a peça</b>: o perfil em 2D (pontos, <b>chanfros</b> e <b>raios</b>) e o <b>3D</b> girando ao lado. Começa de uma peça nova, do <b>perfil da tela</b> ou de um <b>STL / DXF</b>. Daí sai o <b>desenho em PDF</b> e o <b>programa</b> (como no Desenho do 3D), e baixa <b>STL</b> e <b>DXF</b>. Na tela inicial e ao lado do 🧊."
+     ],
      [
       "PSE 22 — ativador",
       "O desenho mostra a <b>altura menor h</b> (largura do meio) e a <b>secção menor</b> (do Ø interno ao degrau)."

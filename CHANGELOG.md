@@ -5,6 +5,15 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.298.0 — Mesa de desenho: perfil 2D + 3D (16/12/2026)
+- Usuário: "no simulador conseguiríamos fazer um local dedicado para fazer desenho 2D e 3D?" → "tudo, por etapas". Botão ✏️ Mesa de desenho
+  (tela inicial e ao lado do 🧊): o meio-perfil da peça (secção, como o esboço do Revolve) com pontos arrastáveis / tabela (Z, Ø, chanfro
+  45°, raio no canto), grade com passo, desfazer, virar; 3D por revolução ao lado (gira com o mouse, corte ¼).
+- Começa de: peça nova (Ø int x Ø ext x comprimento), perfil da tela (contorno do perfil ou, sem ele, a peça do programa aberto) ou
+  STL / DXF (raios em facetas viram 1 ponto com raio, chanfros 45° viram 1 ponto com chanfro). Peças guardadas no computador.
+- Saídas: 📐 Fazer desenho + programa = mesmo caminho do Desenho do 3D (folha / PDF, Salvar programa + desenho, ARGUS); chanfros e raios
+  vão nas observações embaixo da secção (o desenho do 3D não os cota, padrão 5.184.0). Baixa STL (mm, eixo em Z) e DXF (LINE + ARC),
+  que abrem de volta no 🧊 com as mesmas medidas. Tela da peça do 3D ganha ✏️ Alterar na Mesa. Perfis padrão e programas não mudam.
 ## 5.297.3 — PSO 118 C 47082: chanfro 30° de trás do furo no lado 1 (16/12/2026)
 - Usuário: "ele faz no primeiro lado": o acabamento da T4D4 no 047082 faz o chanfro 0,4 x 30° de trás já na posição final e segue
   a 30° até além do corte; recua no Ø15,65. 047082 e MCS 500 regravados no W:. Simulador só mudou o número da versão.

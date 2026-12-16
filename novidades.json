@@ -3,7 +3,7 @@
   "id": "2026-12-16",
   "data": "16/12/2026",
   "quando": "",
-  "versao": "5.295.1",
+  "versao": "5.296.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -59,6 +59,10 @@
     "sub": "",
     "cor": "#1c64b4",
     "itens": [
+     [
+      "PSE 22 — ativador",
+      "O desenho mostra a <b>altura menor h</b> (largura do meio, de parede a parede do degrau)."
+     ],
      [
       "PSE 22 — ferramentas no desenho",
       "Cada desenho (ativador, vedador, arruela) mostra <b>só as ferramentas daquela peça</b>."

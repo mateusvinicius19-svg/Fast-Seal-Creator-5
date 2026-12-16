@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.316.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.317.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -11192,6 +11192,7 @@ function buildPvSide(){
   const gi = k => document.querySelector(`#genBox input[data-k="${k}"]`);
   const di = k => document.querySelector(`#dwgFields input[data-d="${k}"]`);
   let h = cotas3DHTML(state.genParams);
+  if (state.genParams && !state.genParams.from3D && cmOn(state.genParams)) h += cmListaHTML(state.genParams);   // 5.317.0
   h += `<div><h4>Tolerâncias das cotas</h4><div class="fields">${tolBlockHTML("data-src", k => { const e = document.querySelector(`#genBox [data-k="${k}"]`); return e ? e.value : ""; }, state.genType === "iso")}</div></div>`;
   h += `<div><h4>Cabeçalho</h4><div class="fields">`;
   document.querySelectorAll("#dwgFields label").forEach(l => { const inp = l.querySelector("input"); h += `<label>${esc(l.firstChild.textContent)}<input data-dd="${inp.dataset.d}" value="${esc(inp.value)}"></label>`; });
@@ -11217,7 +11218,11 @@ $("pvSide").addEventListener("input", e => {
 // do 3D / Mesa de desenho (Visualizar impressão → 📏 Cota manual / ↖ Nota com seta). Guardadas em p.cotasMan em coordenadas da folha
 // (viewBox 794 x 1123 / 1123 x 794) e por orientação (c.or); vão na tela, no PDF salvo no W: e na impressão (drawingSVG → cmInject).
 // c = { k: "d", m: "h" | "v" | "a", x1, y1, x2, y2, px, py, txt, or } (cota) · { k: "n", x1, y1, x2, y2, txt, or } (nota com seta)
-function cmOn(p){ return !!(p && p.from3D && !p.fromProg); }
+function cmOn(p){ return !!(p && (p.from3D && !p.fromProg || p.mesaPerfil)); }
+// 5.317.0: desenho padrão do perfil aberto pela Mesa — marca o perfil e traz as cotas manuais guardadas para esta peça (perfil + medidas)
+function cmChavePerfil(p){ let nm = ""; try { nm = pieceFile(p); } catch(e){ nm = [p.dint, p.dext, p.h].join("x"); } return "fsc_cotasMan:" + p.tipoGen + ":" + nm; }
+function cmPerfil(p){ Object.defineProperty(p, "mesaPerfil", { value: true, enumerable: false, configurable: true });
+  try { const v = JSON.parse(localStorage.getItem(cmChavePerfil(p)) || "null"); p.cotasMan = Array.isArray(v) ? v : []; } catch(e){ p.cotasMan = []; } }
 // 5.316.0: cota de ângulo — c = { k: "g", x0, y0 (vértice), x1, y1 (1ª linha), x2, y2 (2ª linha), px, py (arco), txt, or }; o lado do
 // arco (px, py) escolhe qual dos 4 ângulos entre as 2 retas (como no Inventor)
 function cmAngGeo(c){
@@ -11280,7 +11285,8 @@ function cmDica(){ const t = { textContent: "" }, n = CM.pts.length;
   t.textContent += " · Alt = sem encaixe · Esc cancela"; cmHint(true, t.textContent); }
 function cmIniciar(tool){ if (CM.tool === tool){ cmParar(); return; } cmParar(); CM.tool = tool; $(CM_BT[tool]).classList.add("primary"); $("pvPage").style.cursor = "crosshair"; cmDica(); }
 // sem o pvLayout do rerenderDrawing: a folha não muda de tamanho nem de lugar a cada cota
-function cmGrava(){ const p = state.genParams; cotas3DGravar(p); const st = $("pvStage"), sl = st.scrollLeft, sp = st.scrollTop;
+function cmGrava(){ const p = state.genParams;
+  if (p.from3D) cotas3DGravar(p); else try { const k = cmChavePerfil(p); if ((p.cotasMan || []).length) localStorage.setItem(k, JSON.stringify(p.cotasMan)); else localStorage.removeItem(k); } catch(e){} const st = $("pvStage"), sl = st.scrollLeft, sp = st.scrollTop;
   if ($("dwgModal").classList.contains("show")) $("dwgSheet").innerHTML = drawingSVG(p); $("pvPage").innerHTML = drawingSVG(p); buildPvSide(); st.scrollLeft = sl; st.scrollTop = sp; }
 function cmSvg(){ return $("pvPage").querySelector("svg"); }
 function cmPonto(e, svg){ const m = svg.getScreenCTM(); if (!m) return null; const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()); return { x: q.x, y: q.y, k: m.a }; }
@@ -12061,7 +12067,7 @@ const NOVIDADES = [
    ["✏️ Mesa de desenho (novo)", "Lugar para <b>desenhar a peça</b>: perfil 2D com chanfros e raios e o <b>3D</b> ao lado. Começa de peça nova, do <b>perfil da tela</b> ou de <b>STL / DXF</b>; sai o <b>desenho em PDF + programa</b> e baixa STL / DXF. Botão na tela inicial, ao lado do 🧊 e embaixo do 🖼 Escolher pela imagem (<b>⬅ Voltar ao Simulador</b> para sair)."],
    ["Mesa — Linha, Arco e cotas", "<b>╱ Linha</b>: aponte o mouse, <b>digite o comprimento</b> (Tab = ângulo) e Enter; a medida fica <b>cotada</b>. Ângulo entre a linha anterior e a nova (180 = reta, 90 = esquadro). <b>◠ Arco</b>: clique na linha e digite o <b>raio</b>. Clique numa cota, mude a medida e a peça <b>estica</b>."],
    ["Mesa — Z0, chanfro e apagar", "Eixos <b>Z</b> e <b>X (Ø)</b>; <b>Z0 é a face da peça</b> (direita). Peça nova <b>ponto a ponto</b>. <b>◺ Chanfro</b> (tecla C). <b>Botão direito</b> arrastando marca linhas e <b>Delete</b> apaga; <b>Esc</b> para um pedaço e <b>⛓ Juntar</b> fecha o perfil."],
-   ["Mesa — cotas à mão na folha", "Na <b>Visualizar impressão</b> do desenho da Mesa (ou do 🧊 3D): <b>📏 Cota manual</b> = clique nos 2 pontos (encaixa nas pontas das linhas; Alt solta), depois onde fica a linha de cota (<b>Shift</b> = alinhada) e digite o texto (ex.: <b>4 ±0,1</b>, <b>Ø 40</b>). <b>∠ Cota de ângulo</b> = clique no vértice, num ponto de cada linha e onde fica o arco (o lado do mouse escolhe o ângulo; o ângulo medido já vem no texto). <b>↖️ Nota com seta</b> = clique onde a seta aponta e onde fica o texto (ex.: <b>0,5 x 45° (2x)</b>). Clique numa cota feita à mão para mudar o texto (vazio apaga); <b>Ctrl+Z</b> tira a última; lista com ✕ no painel da direita. Vão no PDF salvo no W: e na impressão."]
+   ["Mesa — cotas à mão na folha", "Na <b>Visualizar impressão</b> do desenho da Mesa (ou do 🧊 3D): <b>📏 Cota manual</b> = clique nos 2 pontos (encaixa nas pontas das linhas; Alt solta), depois onde fica a linha de cota (<b>Shift</b> = alinhada) e digite o texto (ex.: <b>4 ±0,1</b>, <b>Ø 40</b>). <b>∠ Cota de ângulo</b> = clique no vértice, num ponto de cada linha e onde fica o arco (o lado do mouse escolhe o ângulo; o ângulo medido já vem no texto). <b>↖️ Nota com seta</b> = clique onde a seta aponta e onde fica o texto (ex.: <b>0,5 x 45° (2x)</b>). Clique numa cota feita à mão para mudar o texto (vazio apaga); <b>Ctrl+Z</b> tira a última; lista com ✕ no painel da direita. Vão no PDF salvo no W: e na impressão. Peça trazida de um <b>perfil</b> (↩️ Perfil da tela / De um perfil) e não alterada: o 📐 Fazer desenho sai no <b>desenho padrão do perfil</b> (o mesmo do Simulador), também com as cotas à mão."]
   ] },
   { ic: "🖥", t: "Telas e botões", sub: "", cor: "#2b8a3e", itens: [
    ["PSE 22: salvar e imprimir os 3", "Com o <b>ativador</b> na tela, 💾 Salvar grava as 3 peças (número, A e B) e 🖨 imprime os 3. Altura: largura do alojamento <b>ou</b> altura da peça."],   ["Kuru — Alterar programa", "Na tela das máquinas do Kuru, <b>ALTERAR PROGRAMA</b> → <b>Alterar bucha</b> ou <b>Alterar bedame</b>: o Simulador abre com os valores novos em amarelo; confira e <b>Refazer e salvar</b>. Explicado no 📄 <b>POP-PS-005</b>."]
@@ -12890,7 +12896,7 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
   const guardar = () => { try { if (!M.aberto) localStorage.setItem(KA, JSON.stringify({ pts: M.pts, nome: M.nome })); } catch(e){} };
   const restaurar = (pilha, outra) => { if (!pilha.length) return; outra.push(foto()); const o = JSON.parse(pilha.pop()); M.pts = o.pts; M.nome = o.nome; M.aberto = !!o.aberto; M.ped = o.ped || []; M.sel = Math.min(M.sel, M.pts.length - 1); M.selSeg = -1; tudo(true); };
   const retang = (di, de, L) => [{ a: -L, r: di / 2, ch: 0, rd: 0 }, { a: 0, r: di / 2, ch: 0, rd: 0 }, { a: 0, r: de / 2, ch: 0, rd: 0 }, { a: -L, r: de / 2, ch: 0, rd: 0 }];
-  function carregar(pts, nome, zoom = true){ snap(); M.pts = pts.map(v => ({ a: rd4(+v.a), r: rd4(+v.r), ch: +v.ch || 0, cha: +v.cha || 0, rd: +v.rd || 0, ar: +v.ar || 0 })); faceZ0();
+  function carregar(pts, nome, zoom = true){ snap(); M.perfil = null; M.pts = pts.map(v => ({ a: rd4(+v.a), r: rd4(+v.r), ch: +v.ch || 0, cha: +v.cha || 0, rd: +v.rd || 0, ar: +v.ar || 0 })); faceZ0();
     if (nome !== undefined) M.nome = nome; M.sel = -1; M.selSeg = -1; M.selSet = []; M.selL = []; M.aberto = false; M.ped = []; if (zoom) M.vw = null; tudo(true); }
 
   // ---------- janela ----------
@@ -13467,6 +13473,9 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
     const nome = p.from3D ? String(p.desc || p.from3D) : String(p.desc || ($("genType") && $("genType").selectedOptions[0] ? $("genType").selectedOptions[0].textContent : "") || "PEÇA");
     // 5.301.0 (usuário: "pq está com o nome de FLANGE?"): o nome do perfil da tela não vira o nome da peça (só o do 3D / Mesa)
     carregar(juntarRaios(poly), p.from3D ? nome.toUpperCase() : undefined);
+    // 5.317.0 (usuário 16/12/2026: "quero que o desenho que venha seja o mesmo gerado pelo simulador"): peça vinda de um perfil
+    // padrão → o 📐 Fazer desenho sai no desenho padrão desse perfil (se o contorno não mudou na Mesa)
+    if (!p.from3D && !p.fromProg) M.perfil = { p, pts: JSON.stringify(M.pts) };
   }
   async function deArquivo(file){
     try {
@@ -13659,6 +13668,15 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
 
   // ---------- desenho + programa (mesmo caminho do Desenho do 3D) ----------
   function enviar(){
+    if (M.perfil){
+      const igual = JSON.stringify(M.pts) === M.perfil.pts;
+      if (igual || !confirm("A peça foi alterada na Mesa: o desenho padrão do perfil NÃO mostra as mudanças.\n\nOK = desenho da Mesa (com as mudanças)\nCancelar = desenho padrão do perfil (como o Simulador gera, sem as mudanças)")){
+        const p = M.perfil.p; fechar(); try { homeHide(); } catch(e){}
+        try { errHide(); state.genParams = p; cmPerfil(p); openPreview();
+          $("genMsg").textContent = "Desenho padrão do perfil (o mesmo do Simulador). Dá para pôr cotas à mão: 📏 Cota manual · ∠ Cota de ângulo · ↖️ Nota com seta."; $("genMsg").style.color = "";
+        } catch(e){ errShow("Erro ao fazer o desenho do perfil", e); }
+        return; }
+    }
     const ok = validar(); if (ok.erro) return alert(ok.erro);
     if (!(ok.L > 0)) return alert("A peça não tem comprimento.");
     const nome = (M.nome || "").trim().toUpperCase() || "PEÇA";

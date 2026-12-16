@@ -3,7 +3,7 @@
   "id": "2026-12-16",
   "data": "16/12/2026",
   "quando": "",
-  "versao": "5.293.0",
+  "versao": "5.294.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -11,6 +11,14 @@
     "sub": "muda o que vai para a máquina",
     "cor": "#d9480f",
     "itens": [
+     [
+      "PSE 22 — arruela (B)",
+      "O RPT sai com o <b>dobro</b> do número digitado: são 2 arruelas por jogo."
+     ],
+     [
+      "PSE 22 — vedador e arruela",
+      "Sem o passe de desbaste que não tirava nada da bucha (ficava no Ø da bucha)."
+     ],
      [
       "PSE 22 — ativador, externo",
       "O acabamento não entra mais no rebaixo de trás; o desbaste deixa <b>0,3 mm em Z</b> na face da frente para o acabamento."

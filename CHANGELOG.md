@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.292.0 — PSE 22: vedador e arruela usinam só até 1 mm além da largura (bedame de 1 mm) (16/12/2026)
+- Usuário: "o bedame tem 1 milímetro, tem umas que está desbastando 1,6 a mais, não tem necessidade, e assim perde muito material… no
+  máximo 1 a mais": externo e interno do vedador (A) e da arruela (B) param em Z −(largura + 1) (antes −(largura + 1,65)); recuos e
+  prolongamento dos chanfros de trás acompanham. Corte, face e G92 iguais. Só o PSE 22 muda.
 ## 5.291.0 — PSE 22: entrada do contorno do ativador como no acabamento e passe de trás sem sair para fora (16/12/2026)
 - Usuário: "antes do passe de acabamento ele posiciona em cima e vem em G1 andando… mantém igual está no acabamento: G0 em Z3 e inicia
   em G1": o contorno de desbaste do externo do ativador entra G0 X(início) Z3 → G1 até o início F1.000 → segue com o avanço do passe.

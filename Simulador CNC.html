@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.311.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.312.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -1109,7 +1109,7 @@ function fx(v, d){ return xround(v, d).toFixed(d); }
 function gF(v){ const s = g3(v); return s.startsWith("0.") ? s.slice(1) : s; }
 function rounddown3(v){ return Math.sign(v) * Math.floor(Math.abs(v) * 1000 + 1e-7) / 1000; }
 function rpmLookup(d, table){ let r = table[0][1]; for (const [dmin, rpm] of table) if (d >= dmin) r = rpm; return r; }
-const RPM_TABLE = [[0,2600],[50,2000],[100,1500],[150,1200],[200,800],[300,500]];
+const RPM_TABLE = [[0,2600],[50,2000],[100,1500],[150,1200],[200,800],[300,500],[400,400]];
 const TAN = a => Math.tan(a * Math.PI / 180);
 
 // v5.79.0 (usuário 19/11/2026): "a faca precisa de 10 mm no mínimo, a aproxima em todos" — em TODOS os perfis a ferramenta de

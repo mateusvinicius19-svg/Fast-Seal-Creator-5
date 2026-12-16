@@ -3,7 +3,7 @@
   "id": "2026-12-16",
   "data": "16/12/2026",
   "quando": "",
-  "versao": "5.291.0",
+  "versao": "5.292.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -11,6 +11,10 @@
     "sub": "muda o que vai para a máquina",
     "cor": "#d9480f",
     "itens": [
+     [
+      "PSE 22 — vedador e arruela",
+      "Externo e interno vão só <b>1 mm além</b> da largura do anel (o bedame tem 1 mm). Antes iam 1,65 mm além e perdiam material."
+     ],
      [
       "PSE 22 — ativador, externo",
       "O contorno de desbaste entra como o acabamento (<b>G0 em Z3</b> e G1 até a peça); o passe da parte de trás vai direto, <b>sem sair até Z3</b>."

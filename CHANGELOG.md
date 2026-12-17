@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.328.1 — Novidades: folha de 17/12 (tarde) (17/12/2026)
+- Folha nova no NOVIDADES do `Simulador CNC.html` com 5.325.0 a 5.328.0 (D14 faca no interno, ciclos direto no faceamento,
+  ferramentas por peça no PSH 110, ARGUS com PDF antigo na W:, Outro material no Salvar). Nenhum programa mudou.
+
 ## 5.328.0 — Salvar: botão "Outro material" na janela JÁ EXISTE (17/12/2026)
 - Janela "JÁ EXISTE desenho com essas medidas" ganha 🧪 **Outro material (MATERIAL): mesmo programa NNNNNN, só o desenho**: usa o número existente,
   não regrava o .PIT/.txt (se os dois existem), grava o PDF como "<pasta> - <MATERIAL>.pdf" (5.320.0) e o pedido ARGUS com esse PDF.

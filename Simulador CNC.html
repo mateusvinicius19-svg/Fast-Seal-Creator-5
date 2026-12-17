@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.321.1</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.321.2</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -4448,7 +4448,8 @@ const psgAngE = p => p.matA === "CELERON" ? 30 : 45;
 // 5.118.2 (usuário 01/12/2026: "as arruelas com corte 90 não está mostrando no desenho"): 90 virava 45 (programa e desenho). PSA 108 C/ CORTE
 // aceita até 90° (corte reto); as guias PSG seguem abaixo de 90.
 const psgAng = p => { const v = Number(p.angC); return v > 0 && (v < 90 || (v === 90 && p.tipoGen === "psa108c")) ? v : 45; };
-const psgAcr = p => p.corte === "N" ? 0 : (p.matA === "POM" || p.matA === "CELERON") ? (Number(p.psgAcr) >= 0 ? Number(p.psgAcr) : 0.9) : 0;
+// 5.321.2 (usuário 17/12/2026: "acrescentei poliamida ao simulador, coloca para ele também fazer 0,9 maior quando tem corte"): PA6 entra junto do POM e Celeron
+const psgAcr = p => p.corte === "N" ? 0 : (p.matA === "POM" || p.matA === "CELERON" || p.matA === "PA6") ? (Number(p.psgAcr) >= 0 ? Number(p.psgAcr) : 0.9) : 0;
 // 5.125.4/5 (usuário 02/12/2026): "Peças por ciclo" desce para junto do RPT / Nº de ciclos (N0) — PSG 101, PSA 108 SEM PERDA,
 // PSA 108 C/ CORTE, os ciclos de arruelas (com e sem chanfro) e o PSA 108 (5.125.6).
 function nJuntoN0(m){ const i = m.findIndex(f => f[0] === "n"), j = m.findIndex(f => f[0] === "n0"); if (i < 0 || j < 0) return m;
@@ -4464,7 +4465,7 @@ GEN.psg101 = {
     m.splice(m.findIndex(f => f[0] === "nome"), 0, ["angC", "Ângulo do corte da guia (°)", 45]);
     m.splice(m.findIndex(f => f[0] === "angC") + 1, 0, ["corte", "Corte da guia", "S"]);   // v5.72.0 (usuário 18/11/2026): PSG 101 sem corte, como o PSG 103
     return nJuntoN0(m); })(),   // 5.125.4 (usuário): peças por ciclo junto do RPT
-  params: [...GEN.psa108.params.filter(f => f[0] !== "zSeg" && f[0] !== "zMin"), ["psgAcr", "POM / Celeron: usinar maior nos diâmetros (mm)", 0.9]],   // PSG 101: desbaste em Z contínuo (sem etapas)
+  params: [...GEN.psa108.params.filter(f => f[0] !== "zSeg" && f[0] !== "zMin"), ["psgAcr", "POM / Celeron / Poliamida: usinar maior nos diâmetros (mm)", 0.9]],   // PSG 101: desbaste em Z contínuo (sem etapas)
   build(p){
     // 5.221.0 (usuário 08/12/2026: "recuo das ferramentas no mínimo 70 mm"): toda troca de ferramenta da PSG 101 em Z ≥ 70 (como o PSA 109)
     const zT = v => Math.max(70, Number(v) || 0);
@@ -4496,7 +4497,7 @@ GEN.psg101 = {
 GEN.psa108c = {
   name: "PSA 108 C/ CORTE",
   main: (() => { const m = GEN.psa108.main.slice(); m.splice(m.findIndex(f => f[0] === "nome"), 0, ["angC", "Ângulo do corte da arruela (°)", 45]); return nJuntoN0(m); })(),
-  params: [...GEN.psa108.params, ["psgAcr", "POM / Celeron: usinar maior nos diâmetros (mm)", 0.9]],
+  params: [...GEN.psa108.params, ["psgAcr", "POM / Celeron / Poliamida: usinar maior nos diâmetros (mm)", 0.9]],
   build(p){
     const a = psgAcr(p), q = Object.assign({}, p, { tipoGen: "psa108", soPSA108: false, dint: p.dint + a, dext: p.dext + a });
     const L = GEN.psa108.build(q);
@@ -4536,7 +4537,7 @@ GEN.psg103 = {
     m.splice(m.findIndex(f => f[0] === "h") + 1, 0, ["dReb", "Ø do rebaixo interno (mm)", 54], ["hReb", "Altura do rebaixo (mm)", 4], ["chR", "Chanfro 45° do degrau do rebaixo (vazio = sugestão, 0 = sem)", ""]);
     if (!m.some(f => f[0] === "corte")) m.splice(m.findIndex(f => f[0] === "angC") + 1, 0, ["corte", "Corte da guia", "S"]);   // v5.72.0: o PSG 101 já traz o campo
     return m; })(),
-  params: [...GEN.psa108.params, ["psgAcr", "POM / Celeron: usinar maior nos diâmetros (mm)", 0.9]],   // desbaste em Z contínuo (v5.96.9), como o PSG 101
+  params: [...GEN.psa108.params, ["psgAcr", "POM / Celeron / Poliamida: usinar maior nos diâmetros (mm)", 0.9]],   // desbaste em Z contínuo (v5.96.9), como o PSG 101
   build(p){
     // v5.96.9 (usuário 23/11/2026: "o desbaste está em duas etapas, lembra da regra que precisa ser contínuo"): PSG 103 com o
     // desbaste em Z contínuo como o PSG 101 (cada Ø vai de uma vez até o fim). Só o PSG 103; PSA 109 e PSG 104 continuam iguais.

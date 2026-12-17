@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.321.2 — Poliamida (PA6) usinada 0,9 maior nos Ø quando tem corte (17/12/2026)
+- Usuário: "acrescentei poliamida ao simulador, coloca para ele também fazer 0,9 maior quando tem corte". `psgAcr` (guias PSG 101 /
+  103 / 104 e PSA 108 C/ CORTE): PA6 entra junto do POM e Celeron (+0,9 nos dois Ø; sem corte = medida nominal; desenho nominal).
+  Campo "POM / Celeron / Poliamida: usinar maior nos diâmetros". 52 perfis iguais à main (o teste não usa PA6).
 ## 5.321.1 — VEDADOR 32,4 x 47,2 x 11,6 (38691): desenho do conjunto (17/12/2026)
 - Usuário: juntar num desenho o 38691 (corpo GR06, PEAD) com o externo do "PERFIL EXTERNO" (Ø45,8 nos 5,8 da esquerda, Ø47,4 no
   resto) e a peça 38691A (NBR) montada no canal. `Desenhos custom/VEDADOR (32.4 X 47.2 X 11.6) 38691 CONJUNTO.js`; PDF

@@ -9,6 +9,15 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - Folha nova no NOVIDADES do `Simulador CNC.html` com 5.325.0 a 5.328.0 (D14 faca no interno, ciclos direto no faceamento,
   ferramentas por peça no PSH 110, ARGUS com PDF antigo na W:, Outro material no Salvar). Nenhum programa mudou.
 
+## 5.333.0 — Perfil novo: PSH 120 (PSE 120 invertido) (17/12/2026)
+- Usuário: "faz o perfil PSH 120 nos mesmos parâmetros do PSE 120 só que invertido; vamos usar o bdm interno D74 para fazer a parte de trás;
+  diâmetro de 40 para cima a tangente do raio é 45°, abaixo de 40 a tangente é 30°" (frente e trás). Gerador `psh120` (grupo Veio/haste, EM TESTE):
+  lábio R (0,214 × H) no Ø interno, fundo = Ø int. − aperto (0,9 até Ø40 · 1,1 até Ø100 · 1,5 acima), assento dos anéis Ø ext. − 0,8 × secção,
+  anel de apoio (peça A) Ø int. x (assento − 0,1) x assento. Tangentes do bulbo a 45° com o eixo (Ø int. ≥ 40) ou 30° (abaixo; T1D45).
+  Programa: face T3D3, externo T2D2 (chanfro 45° na frente e 30° atrás), interno pelo Ø int. (T4D14 / T1D45 / T2D12) com o lábio (G2 no bulbo),
+  INSIDE 2 com o bedame interno T4D74 (passa por baixo do lábio, sobe na face de trás até o assento e vai até a altura), corte T5D5.
+  Mesmas opções do PSE 120: peça do conjunto (ANEL GT / anel A), bucha de cada peça, medidas do alojamento, 💾 Salvar e 🖨 Imprimir os 2.
+  Desenho com DIÂMETROS e SECÇÃO espelhados (anéis por dentro). PSE 120 passou a usar funções comuns (is120) — programa dele não mudou.
 ## 5.332.0 — PSE 120: bucha do ANEL GT e do anel A em campos separados (17/12/2026)
 - Usuário: "preencher a medida de outro material para fazer os dois programas". Como o PSE 102 R (5.251.0): "ANEL GT: bucha Ø int./ext." (bi / bo)
   e "Anel de apoio (A): bucha / tubo Ø int./ext." (biR / boR). O anel A usa biR / boR (pse102Q); antes usava a bucha digitada do GT. Vazio =

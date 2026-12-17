@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.320.2 — PSH 130 E 47107: desenho com o canal nas duas faces (17/12/2026)
+- Usuário: "coloca esse canal do outro lado desta peça também" (desenho do Mastor 181,3 x 187 x 5,33 com canal em V só na
+  face Z0). `Programas avulsos/PSH 130 E (181.3 X 187 X 5.33) 47107/item.js` (`des47107`): mesmo canal espelhado na outra face,
+  NBR, bucha 145 x 190, cód. interno 47093, obs. USINAGEM EM 2 LADOS. PDF `... 47107 - NBR.pdf` na I: e ARGUS gravado.
+- Simulador e programas sem mudança (só a versão).
 ## 5.320.1 — ARGUS aceita o desenho com o material no nome (17/12/2026)
 - Usuário (print): ao salvar o desenho "PSE 108 (120 X 127 X 6) 1007 - PTFE+T46.pdf" (5.320.0) aparecia "⚠ ARGUS: O nome do PDF não
   confirma as medidas e o número do programa" e nada era gravado. A conferência do nome (`argus\Argus.ps1` ArgusNormalizar e

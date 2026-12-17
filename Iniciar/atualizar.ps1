@@ -45,6 +45,35 @@ function Baixar([string]$url, [string]$Out, [int]$ms = 120000) {
   }
   return $null
 }
+# 5.321.7 (usuario 17/12/2026: a Programas_CNC so atualizava no Explorer com F5): vigia escondido que da o F5 nas janelas do
+# Explorer abertas na Programas_CNC quando um arquivo muda (Iniciar\explorer-auto.ps1). Copia para %LOCALAPPDATA%\FastSealCreator\
+# explorer (a pasta app-<commit> e apagada nas versoes novas), cria a tarefa "FastSealCreator\Atualizar Explorer" (ao entrar no
+# Windows) e liga agora se nao estiver rodando.
+function Instala-ExplorerAuto([string]$app) {
+  try {
+    $src = Join-Path $app 'Iniciar\explorer-auto.ps1'; if (-not (Test-Path -LiteralPath $src)) { return }
+    $dst = Join-Path $Root 'explorer'; New-Item -ItemType Directory -Force (Join-Path $dst 'Iniciar') | Out-Null
+    Copy-Item -LiteralPath $src -Destination (Join-Path $dst 'Iniciar\explorer-auto.ps1') -Force
+    Copy-Item -LiteralPath (Join-Path $app 'Iniciar\pasta-rede.ps1') -Destination (Join-Path $dst 'Iniciar\pasta-rede.ps1') -Force
+    if (Test-Path -LiteralPath (Join-Path $app 'pasta-rede.json')) { Copy-Item -LiteralPath (Join-Path $app 'pasta-rede.json') -Destination (Join-Path $dst 'pasta-rede.json') -Force }
+    $vbs = Join-Path $Root 'explorer-auto.vbs'
+    $cmd = 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File ""' + (Join-Path $dst 'Iniciar\explorer-auto.ps1') + '""'
+    $txt = "' Fast Seal Creator: F5 automatico no Explorer na Programas_CNC (tarefa do Windows, ao entrar)`r`nCreateObject(""WScript.Shell"").Run ""$cmd"", 0, False`r`n"
+    $tn = 'Atualizar Explorer'; $tp = '\FastSealCreator\'
+    $tem = Get-ScheduledTask -TaskName $tn -TaskPath $tp -ErrorAction SilentlyContinue
+    $igual = (Test-Path -LiteralPath $vbs) -and ([IO.File]::ReadAllText($vbs) -eq $txt)
+    if (-not $tem -or -not $igual) {
+      [IO.File]::WriteAllText($vbs, $txt, [Text.Encoding]::Default)
+      $ac = New-ScheduledTaskAction -Execute 'wscript.exe' -Argument ('"' + $vbs + '"')
+      $tg = New-ScheduledTaskTrigger -AtLogOn -User ([Security.Principal.WindowsIdentity]::GetCurrent().Name)
+      $st = New-ScheduledTaskSettingsSet -StartWhenAvailable -MultipleInstances IgnoreNew -ExecutionTimeLimit ([TimeSpan]::Zero) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+      Register-ScheduledTask -TaskName $tn -TaskPath $tp -Action $ac -Trigger $tg -Settings $st -Description 'Fast Seal Creator: da o F5 nas janelas do Explorer abertas na Programas_CNC quando um arquivo muda' -Force | Out-Null
+      Log 'tarefa do Windows criada: F5 automatico do Explorer na Programas_CNC'
+    }
+    $roda = @(Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -like '*explorer-auto.ps1*' })
+    if (-not $roda.Count) { Start-Process wscript.exe -ArgumentList ('"' + $vbs + '"') }
+  } catch { Log "nao liguei o F5 automatico do Explorer: $($_.Exception.Message)" }
+}
 try {
   Write-Host 'Procurando a versao mais nova no GitHub...'
   $best = $null
@@ -97,6 +126,7 @@ try {
     if ($Sincronizar) {
       # o atualizador desta versao passa a ser o da tarefa; e copia o Simulador para a pasta Programa da rede (se mudou)
       try { Copy-Item -LiteralPath (Join-Path $app 'Iniciar\atualizar.ps1') -Destination (Join-Path $Root 'atualizar.ps1') -Force } catch {}
+      Instala-ExplorerAuto $app
       $saida = (& (Join-Path $app 'Iniciar\abrir.ps1') -App $app -SoCopiar 6>&1 | Out-String) -replace '\s+', ' '
       if ($saida -match 'atualizado na rede') { Log "tarefa: $($best.v) copiada para a pasta Programa" }
       elseif ($saida -notmatch 'ja esta com a versao mais nova') { Log ('tarefa: ' + $saida.Trim()) }
@@ -129,6 +159,7 @@ try {
       Log 'tarefa do Windows criada: confere a main a cada 10 min'
     }
   } catch { Log "nao criei a tarefa do Windows: $($_.Exception.Message)" }
+  Instala-ExplorerAuto $app
   if (Test-Path -LiteralPath (Join-Path $app 'Iniciar\abrir.ps1')) {
     & (Join-Path $app 'Iniciar\abrir.ps1') -App $app
     # limpa as versoes antigas (as que ainda estiverem em uso ficam para a proxima vez)

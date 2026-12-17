@@ -5,6 +5,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.321.7 — Explorer atualiza sozinho a pasta Programas_CNC (17/12/2026)
+- Usuário (print da I:\PROJETOS\Programas_CNC no Explorer): "quero que essa pasta atualiza sempre que tiver alteração, ela só atualiza
+  se eu apertar F5". O Explorer não atualizava sozinho a pasta da rede (51 mil arquivos). Novo `Iniciar\explorer-auto.ps1`: vigia
+  escondido (aviso da rede + data da pasta a cada 10 s) que dá o F5 nas janelas do Explorer abertas na Programas_CNC (I:, \\ad ou W:)
+  3 s depois de um arquivo mudar; um F5 por gravação. `atualizar.ps1` copia para %LOCALAPPDATA%\FastSealCreator\explorer, cria a
+  tarefa `\FastSealCreator\Atualizar Explorer` (ao entrar no Windows) e liga na hora. Não mexe em arquivo nenhum.
 ## 5.321.6 — Simulador copiado também para a Arruela Padronizada da I: (17/12/2026)
 - Usuário: "quero que atualiza a pasta I igual faz na W". Desde a saída da W: (5.289/5.318) o Simulador só ia para
   PROJETOS\SIMULADOR CNC\Programa; a pasta antiga PROGRAMAÇÃO\PADRONIZAÇÃO\Arruela Padronizada da I: (do Fast.bat) ficou na 5.233.1.

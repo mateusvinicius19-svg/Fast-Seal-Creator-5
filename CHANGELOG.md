@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.324.2 — Novidades: folha de 17/12 (manhã) (17/12/2026)
+- Folha Novidades para operadores com as mudanças da 5.317.2 à 5.324.1 (Nylon 6.0 / PA6, secção sem hachura, Mesa de desenho,
+  desenho com o material no nome, pasta da rede I: e atualização automática). Itens avulsos ficaram de fora. Nenhum programa mudou.
+
 ## 5.324.1 — ANEL TC 31824: cota da secção do centro (17/12/2026)
 - Usuário: "faltou a cota de secção do centro". A secção ampliada do ANEL TC 31824 ganhou o **2,5** (do Ø67,5 ao Ø72,5, a
   parte do meio com as pontas arredondadas), à esquerda, como no esboço do Inventor. PDF regravado no mesmo lugar (o Anexo 2

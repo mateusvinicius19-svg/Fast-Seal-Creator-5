@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.319.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.320.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -6379,8 +6379,23 @@ async function saveDrawingPdf(p, num, dd, keepIfExists, pitName, extra){
   // (ex.: "PSH 129 (235 X 245 X 7.9) 46359 - PU - PREPARACAO.pdf"). Antes o simulador só via o nome exato e criava outro PDF
   // ("… 46359.pdf"). Agora acha "<nome> - ….pdf" e, se substituir, grava em cima DELE (mesmo nome) — um PDF só por desenho.
   let fn = extra ? fd + " " + extra + ".pdf" : nm + ".pdf";
-  if (!extra && !(await fileExists(sub, fn))) try { for await (const [n, h] of sub.entries()) if (h.kind === "file" && n.startsWith(nm + " - ") && /\.pdf$/i.test(n)){ fn = n; break; } } catch(e){}
-  if (await fileExists(sub, fn)){ if (keepIfExists) return " · desenho já existe (mantido)"; if (!state.sobreNum && !confirm(`O desenho "${fn}" já existe. Substituir?`)) return " · PDF mantido"; }
+  // 5.320.0 (usuário 17/12/2026: "para a mesma medida e programa começar a colocar o material, tem item que fazemos de vários
+  // materiais e os programas são os mesmos"): o desenho da mesma medida e programa em OUTRO material vai na mesma pasta como
+  // "<pasta> - <MATERIAL>.pdf". Já existe o desenho deste material → é ele (pergunta se substitui, como antes); existe só de outro
+  // material / sem material no nome → janela: gravar com o material no nome (o outro fica) ou substituir.
+  const matN = extra ? "" : pdfMatNome(p), fnMat = matN ? `${nm} - ${matN}.pdf` : "", pdfs = [];
+  if (!extra) try { for await (const [n, h] of sub.entries()) if (h.kind === "file" && /\.pdf$/i.test(n)) pdfs.push(n); } catch(e){ if (e && e.srvFalha) throw e; }
+  const up = s => s.toUpperCase(), doMat = matN ? pdfs.find(n => up(n) === up(fnMat) || up(n).startsWith(up(`${nm} - ${matN} - `))) : null;
+  if (doMat) fn = doMat;
+  else if (!extra && !pdfs.includes(fn)){ const o = pdfs.find(n => n.startsWith(nm + " - ")); if (o) fn = o; }
+  if (pdfs.includes(fn) || await fileExists(sub, fn)){
+    if (keepIfExists) return " · desenho já existe (mantido)";
+    if (matN && !doMat && !state.sobreNum){
+      const op = await escolhaDup(`<b>Já existe o desenho com a mesma medida e programa:</b><br>• ${esc(fn)}<br><br>Se é a mesma peça em <b>outro material</b>, grave com o material no nome (o programa é o mesmo).`,
+        [["mat", `➕ Gravar como "${esc(fnMat)}" (o outro fica)`, "#1c7ed6"], ["sub", `✏️ Substituir "${esc(fn)}"`, "#d9480f"]]);
+      if (op === "mat") fn = fnMat; else if (op !== "sub") return " · PDF mantido";
+    } else if (!state.sobreNum && !confirm(`O desenho "${fn}" já existe. Substituir?`)) return " · PDF mantido";
+  }
   await writeFile(sub, fn, await drawingPdfBytes(p));
   delete desListCache[desFam(p)];   // 5.99.6: a lista da família já vê o desenho novo (ciclo logo depois sugere o número dele)
   let ped = "";
@@ -6401,7 +6416,10 @@ async function saveDrawingPdf(p, num, dd, keepIfExists, pitName, extra){
 let DESENHOS_W = "I:\\DESENHOS";
 if (SRV) fetch(SRV + "/ping", { cache: "no-store" }).then(r => r.json()).then(j => { if (j && typeof j.raiz === "string" && j.raiz) DESENHOS_W = j.raiz.replace(/\\+$/, "") + "\\DESENHOS"; }).catch(() => {});
 const ARGUS_CONV_MM = 440;   // 5.313.0: acima disso a peça é feita no torno convencional (sem programa CNC no ARGUS)
-function argusConv(pdf){ const m = /\(([\d.,\sxX×]+)\)\s*\d+\.pdf$/i.exec(String(pdf || "").trim()); return !!m && m[1].split(/\s*[xX×]\s*/).some(t => parseFloat(t.replace(",", ".")) > ARGUS_CONV_MM); }
+// 5.320.0: nome do PDF pode terminar com " - <MATERIAL>" (mesma medida e programa em outro material)
+function pdfMatNome(p){ let m = ""; try { m = dwgInfo().mat || dwgMat(p) || ""; } catch(e){}
+  return String(m).toUpperCase().replace(/[\\/:*?"<>|]+/g, "-").replace(/\s+/g, " ").trim().slice(0, 40); }
+function argusConv(pdf){ const m = /\(([\d.,\sxX×]+)\)\s*\d+(?:\s+-\s+[^\\]*)?\.pdf$/i.exec(String(pdf || "").trim()); return !!m && m[1].split(/\s*[xX×]\s*/).some(t => parseFloat(t.replace(",", ".")) > ARGUS_CONV_MM); }
 async function pedidoArgus(dd, p, num, pdf, pitName){
   const el = document.querySelector("#dwgFields [data-d=cod]"), cod = String(el ? el.value : "").trim();
   if (!cod) return " · sem Cód. interno: Anexo 1 do ARGUS não pedido";

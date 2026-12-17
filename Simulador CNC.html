@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.324.1</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.324.2</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -12111,6 +12111,23 @@ document.addEventListener("change", e => { const d = e.target.dataset || {}; if 
 // no GitHub ao abrir e a cada 5 min (bolinha); esta cópia só vale sem internet. Toda alteração entra no novidades.json.
 const NOV_URL = "https://raw.githubusercontent.com/mateusvinicius19-svg/Fast-Seal-Creator-5/main/novidades.json";
 const NOVIDADES = [
+ { id: "2026-12-17-manha", data: "17/12/2026", quando: "manhã", versao: "5.324.2", grupos: [
+  { ic: "🔧", t: "Programas", sub: "muda o que vai para a máquina", cor: "#d9480f", itens: [
+   ["Material Nylon 6.0 Poliamida (PA6)", "Novo material na lista das <b>arruelas, guias, ciclos e anéis</b>. Usina com as <b>mesmas ferramentas e regras do PEAD</b> (T7D7 / T4D4, T2D14 abaixo do Ø15, corte com metade da rotação acima de 7 mm de secção)."],
+   ["PSG 101 / 103 / 104 e PSA 108 C/ CORTE — PA6", "Poliamida com corte sai <b>0,9 mm maior nos dois Ø</b>, igual ao POM e Celeron. Sem corte = medida nominal. O desenho continua com a medida nominal."]
+  ] },
+  { ic: "📐", t: "Desenhos", sub: "", cor: "#1c64b4", itens: [
+   ["Secção branca na impressão", "Corrigido: a <b>secção e a vista frontal</b> às vezes saíam <b>brancas, sem hachura</b>. Agora saem sempre hachuradas."],
+   ["Mesa — parecida com o Inventor", "<b>Pontilhado azul</b> quando o mouse alinha no mesmo Z ou Ø de um ponto; <b>◺ Chanfro</b> mostra em vermelho o canto antes de clicar; barra de baixo com <b>posição do mouse</b>, quanto andou e <b>quantas cotas faltam</b>."],
+   ["Mesa — apagar linhas", "<b>Botão esquerdo arrastando</b> = caixa que marca linhas (<b>Delete</b> apaga). <b>Botão direito arrastando</b> = borracha: apaga o que o mouse passar (↶ Desfazer volta). Mover a vista: <b>rodinha</b> arrastando."]
+  ] },
+  { ic: "🖥", t: "Telas e botões", sub: "", cor: "#2b8a3e", itens: [
+   ["Mesmo desenho em outro material", "Se o desenho da mesma medida e programa já existe, o 💾 Salvar oferece <b>gravar com o material no nome</b> (ex.: <b>… 1007 - PTFE+T46.pdf</b>) sem apagar o outro. O ARGUS aceita esse nome."],
+   ["Pasta da rede: I: no lugar da W:", "A <b>W: saiu</b>. Tudo do Simulador fica em <b>I:\\PROJETOS\\SIMULADOR CNC</b>; Programas_CNC, MCS 500 e DESENHOS continuam onde estão. Os <b>atalhos da Área de Trabalho</b> que abriam a W: passam a abrir a I: sozinhos."],
+   ["Simulador sempre atualizado na pasta", "A cópia do Simulador em <b>SIMULADOR CNC\\Programa</b> (e na Arruela Padronizada da I:) <b>atualiza sozinha a cada 10 min</b>."],
+   ["Explorer — Programas_CNC", "A janela do Explorer aberta na <b>Programas_CNC</b> <b>atualiza sozinha</b> quando um programa é gravado (não precisa mais do F5)."]
+  ] }
+ ] },
  { id: "2026-12-16-tarde", data: "16/12/2026", quando: "tarde", versao: "5.317.1", grupos: [
   { ic: "🔧", t: "Programas", sub: "muda o que vai para a máquina", cor: "#d9480f", itens: [
    ["Rotação acima de 400 mm", "Peça com <b>Ø de 400 mm ou mais</b> sai com <b>S400</b> (antes S500), quando o campo Rotação S está vazio. Abaixo de 400 mm <b>não muda</b>."]

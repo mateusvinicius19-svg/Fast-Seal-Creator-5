@@ -3,7 +3,11 @@
 # servidor e o Windows nao deixa apagar), roda Iniciar\abrir.ps1 da versao nova e depois apaga as pastas antigas.
 # Arquivo so com ASCII (PowerShell 5.1).
 # v5.95.0: -SoBaixar = roda escondido, por tras, so baixa a versao nova (sem abrir nada) - usado quando o GitHub demora.
-param([string]$Root = (Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'FastSealCreator'), [switch]$SoBaixar)
+# 5.321.3 (usuario 17/12/2026: "atualizar a pasta de programas sempre que tiver alteracao"): -Sincronizar = rodado escondido a cada
+# 10 min pela tarefa do Windows "FastSealCreator\Atualizar pasta Programa" (criada por este atualizador ao abrir pelo atalho):
+# confere a main; versao nova -> baixa e copia o Simulador para PROJETOS\SIMULADOR CNC\Programa (abrir.ps1 -SoCopiar). Nao abre nada.
+param([string]$Root = (Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'FastSealCreator'), [switch]$SoBaixar, [switch]$Sincronizar)
+if ($Sincronizar) { $SoBaixar = $true }
 $ErrorActionPreference = 'Stop'
 $repo = 'mateusvinicius19-svg/Fast-Seal-Creator-5'
 New-Item -ItemType Directory -Force $Root | Out-Null
@@ -62,7 +66,7 @@ try {
     if (-not $best -and $relogio.ElapsedMilliseconds -lt $msC) { $j = Baixar "https://api.github.com/repos/$repo/commits/main" -ms $msC; if ($j) { $best = @{ sha = ($j | ConvertFrom-Json).sha } } }
     if ($best) { $v = Baixar "https://raw.githubusercontent.com/$repo/$($best.sha)/VERSION" -ms $msC; $best.v = if ($v) { $v.Trim() } else { $best.sha.Substring(0, 7) } }
   }
-  Log ($(if ($SoBaixar) { 'por tras: ' } else { '' }) + "main: " + $(if ($best) { "$($best.v) $($best.sha)" } elseif ($dnsLento) { 'DNS lento, nao esperei' } else { 'sem resposta' }) + " ($($relogio.ElapsedMilliseconds) ms)")
+  Log ($(if ($Sincronizar) { 'tarefa: ' } elseif ($SoBaixar) { 'por tras: ' } else { '' }) + "main: " + $(if ($best) { "$($best.v) $($best.sha)" } elseif ($dnsLento) { 'DNS lento, nao esperei' } else { 'sem resposta' }) + " ($($relogio.ElapsedMilliseconds) ms)")
   $atual = ''; if (Test-Path "$Root\sha.txt") { $atual = (Get-Content "$Root\sha.txt" -Raw).Trim() }
   $appDe = { param($sha) Join-Path $Root ('app-' + $sha.Substring(0, 10)) }
   if (-not $best -and -not ($atual -and (Test-Path -LiteralPath (Join-Path (& $appDe $atual) 'Iniciar\abrir.ps1')))) {
@@ -75,7 +79,7 @@ try {
     if (-not (Test-Path -LiteralPath (Join-Path $app 'Iniciar\abrir.ps1'))) {
       Write-Host "Baixando a versao $($best.v) (main)..."
       Log "baixando $($best.v) $($best.sha)"
-      $nm = if ($SoBaixar) { 'download-tras' } else { 'download' }
+      $nm = if ($Sincronizar) { 'download-tarefa' } elseif ($SoBaixar) { 'download-tras' } else { 'download' }
       $zip = Join-Path $Root "$nm.zip"; $tmp = Join-Path $Root $nm
       if (-not (Baixar "https://codeload.github.com/$repo/zip/$($best.sha)" -Out $zip)) {
         if (-not (Baixar "https://github.com/$repo/archive/$($best.sha).zip" -Out $zip)) { throw 'nao consegui baixar o zip do projeto' } }
@@ -90,6 +94,14 @@ try {
       Remove-Item $zip, $tmp -Recurse -Force -ErrorAction SilentlyContinue
     } else { Write-Host "Ja esta na versao mais nova ($($best.v))." }
     Set-Content "$Root\sha.txt" $best.sha
+    if ($Sincronizar) {
+      # o atualizador desta versao passa a ser o da tarefa; e copia o Simulador para a pasta Programa da rede (se mudou)
+      try { Copy-Item -LiteralPath (Join-Path $app 'Iniciar\atualizar.ps1') -Destination (Join-Path $Root 'atualizar.ps1') -Force } catch {}
+      $saida = (& (Join-Path $app 'Iniciar\abrir.ps1') -App $app -SoCopiar 6>&1 | Out-String) -replace '\s+', ' '
+      if ($saida -match 'atualizado na rede') { Log "tarefa: $($best.v) copiada para a pasta Programa" }
+      elseif ($saida -notmatch 'ja esta com a versao mais nova') { Log ('tarefa: ' + $saida.Trim()) }
+      exit 0
+    }
     if ($SoBaixar) { Log "por tras: pronta a $($best.v) (abre na proxima vez)"; exit 0 }
   } else {
     if ($SoBaixar) { exit 1 }
@@ -100,6 +112,23 @@ try {
     $app = if ($atual) { & $appDe $atual } else { '' }
     if (-not $app -or -not (Test-Path -LiteralPath (Join-Path $app 'Iniciar\abrir.ps1'))) { $app = Join-Path $Root 'app' }   # versao antiga do .bat
   }
+  # 5.321.3: tarefa do Windows que confere a main a cada 10 min e atualiza a pasta Programa (cria uma vez; refaz se o .vbs mudar)
+  try {
+    $vbs = Join-Path $Root 'atualizar-tarefa.vbs'
+    $cmd = 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File ""' + (Join-Path $Root 'atualizar.ps1') + '"" -Root ""' + $Root + '"" -Sincronizar'
+    $txt = "' Fast Seal Creator: roda o atualizador escondido (tarefa do Windows, a cada 10 min)`r`nCreateObject(""WScript.Shell"").Run ""$cmd"", 0, False`r`n"
+    $tn = 'Atualizar pasta Programa'; $tp = '\FastSealCreator\'
+    $tem = Get-ScheduledTask -TaskName $tn -TaskPath $tp -ErrorAction SilentlyContinue
+    $igual = (Test-Path -LiteralPath $vbs) -and ([IO.File]::ReadAllText($vbs) -eq $txt)
+    if (-not $tem -or -not $igual) {
+      [IO.File]::WriteAllText($vbs, $txt, [Text.Encoding]::Default)
+      $ac = New-ScheduledTaskAction -Execute 'wscript.exe' -Argument ('"' + $vbs + '"')
+      $tg = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes 10)
+      $st = New-ScheduledTaskSettingsSet -StartWhenAvailable -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 15) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+      Register-ScheduledTask -TaskName $tn -TaskPath $tp -Action $ac -Trigger $tg -Settings $st -Description 'Fast Seal Creator: confere a main do GitHub a cada 10 min e copia o Simulador novo para PROJETOS\SIMULADOR CNC\Programa' -Force | Out-Null
+      Log 'tarefa do Windows criada: confere a main a cada 10 min'
+    }
+  } catch { Log "nao criei a tarefa do Windows: $($_.Exception.Message)" }
   if (Test-Path -LiteralPath (Join-Path $app 'Iniciar\abrir.ps1')) {
     & (Join-Path $app 'Iniciar\abrir.ps1') -App $app
     # limpa as versoes antigas (as que ainda estiverem em uso ficam para a proxima vez)

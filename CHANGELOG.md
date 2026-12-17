@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.321.5 — Pasta Programa atualizada sozinha a cada 10 min (17/12/2026)
+- Usuário: "tem como colocar para atualizar uma pasta sempre que tiver alteração? ... a pasta de programas". O atalho Abrir Simulador
+  (`Iniciar\atualizar.ps1`) cria uma vez a tarefa do Windows `\FastSealCreator\Atualizar pasta Programa` (a cada 10 min, escondida
+  por `atualizar-tarefa.vbs`): roda `atualizar.ps1 -Sincronizar` = confere a main; versão nova → baixa e copia o Simulador CNC.html
+  para PROJETOS\SIMULADOR CNC\Programa (`abrir.ps1 -SoCopiar`: só a cópia, sem servidor nem navegador). Log "tarefa:" no log.txt.
 ## 5.321.4 — VEDADOR 38691: cód. 38310, peças separadas e ARGUS (17/12/2026)
 - Usuário: "está certo, cód. interno 38310", "NBR é o programa A, não está marcado", "faz um desenho das peças separadas
   também" e "salva os 3 no ARGUS". Conjunto regravado com COD INTERNO 38310 e PROGRAMA "38691 / 38691A" (peça 1 = 38691,

@@ -40,6 +40,14 @@ try {
   } else { Write-Host "Pasta SIMULADOR CNC\Programa nao encontrada em $base (nao copiei)." -ForegroundColor Yellow }
 } catch { Write-Host "Nao consegui copiar para a pasta da rede: $($_.Exception.Message)" -ForegroundColor Yellow }
 
+# 1b) 5.319.0: atalhos da Area de Trabalho que ainda abrem a PROJETOS da W: passam a abrir a rede nova (Trocar-AtalhosW)
+try {
+  if (Get-Command Trocar-AtalhosW -ErrorAction SilentlyContinue) {
+    $tr = Trocar-AtalhosW (Get-RaizAtalhos) $App
+    if ($tr.Count) { Write-Host "Atalhos da Area de Trabalho trocados da W: para a rede nova:"; $tr | ForEach-Object { Write-Host "  $_" } }
+  }
+} catch { Write-Host "Aviso: nao consegui trocar os atalhos da W:: $($_.Exception.Message)" -ForegroundColor Yellow }
+
 # 2) servidor: desliga o que estiver rodando (guarda o -Rede do celular, se tinha) e liga o desta versao
 # v5.95.0: se o que esta rodando ja e o servidor DESTA versao e responde, deixa ligado (religar custava ~2 s)
 # 5.318.0: ... e se ele esta na mesma pasta da rede de agora (ligou antes de a I: aparecer -> religa para ir para a I:)

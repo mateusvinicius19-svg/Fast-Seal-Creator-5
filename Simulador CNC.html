@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.324.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.324.1</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -10248,6 +10248,11 @@ function rev3DViews(M){
         const t0 = Math.abs(e0 - (rmax - rmin)) > 1e-3 && e0 > 1e-3 ? K("S0", "Secção na face da esquerda", e0) : null;
         if (t0 !== null){ const xs = X(0) - 54, tx = xs - 5, ty = (Y(a) + Y(b)) / 2;
           g += ext(X(0) - 4, Y(a), xs - 6, Y(a)) + ext(X(0) - 4, Y(b), xs - 6, Y(b)) + arr(xs, Y(a), xs, Y(b)) + `<text x="${tx}" y="${ty}" class="t" text-anchor="middle" transform="rotate(-90 ${tx} ${ty})">${t0}</text>`; } }
+      // 5.324.1 (usuário, ANEL TC 21026: "faltou a cota de secção do centro"): altura radial pedida à mão ({ r0, r1, z }: do raio r0
+      // ao r1, linhas de chamada a partir do Z z), à esquerda da secção. Sem p.secExtra nada muda.
+      (p.secExtra || []).forEach((o, k) => { const a = Math.max(o.r0, o.r1), b = Math.min(o.r0, o.r1), t = K(`SX:${(2 * b).toFixed(3)}`, "Secção do centro", a - b); if (t === null) return;
+        const xs = X(0) - 30 - 24 * k, tx = xs - 5, ty = (Y(a) + Y(b)) / 2, xe = X(o.z);
+        g += ext(xe - 4, Y(a), xs - 6, Y(a)) + ext(xe - 4, Y(b), xs - 6, Y(b)) + arr(xs, Y(a), xs, Y(b)) + `<text x="${tx}" y="${ty}" class="t" text-anchor="middle" transform="rotate(-90 ${tx} ${ty})">${t}</text>`; });
     }
     if (!D3){ const zt = [...azT].map(Number).sort((x, y) => x - y).filter((v, i, a) => !i || v - a[i - 1] > 1e-3);
       if (zt.length > 2){ const yd = yT - 20;

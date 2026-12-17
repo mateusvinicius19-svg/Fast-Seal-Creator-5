@@ -5,6 +5,16 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.322.0 — Mesa de desenho: mais parecida com o Sketch do Inventor (17/12/2026)
+- Usuário: "continuar a mesa de desenho e deixar ela o mais parecido do Inventor" — os 3 itens que ficaram da 5.310.0:
+  - **Pontilhado de alinhamento**: com a Linha (e arrastando um ponto), quando o mouse encaixa no mesmo Z ou no mesmo Ø de um
+    ponto que já existe, aparece o pontilhado azul daquele ponto até o mouse (o ponto ganha um círculo pontilhado).
+  - **Chanfro com prévia**: na ferramenta ◺ Chanfro, ao passar o mouse num canto as duas linhas dele ficam vermelhas.
+  - **Barra de baixo**: posição do mouse (Z e X Ø, já com o encaixe), quanto andou desde o último ponto (ΔZ / ΔX Ø) e
+    "N cotas faltando" / "totalmente cotado", contado como no Inventor (2 por ponto; reta horizontal/vertical, cota de
+    comprimento, cota de ângulo tiram 1; face Z0 + eixo tiram 2). Enter no comprimento do segmento (painel) vira cota.
+- Só a Mesa de desenho mudou; os geradores dos perfis não.
+
 ## 5.321.7 — Explorer atualiza sozinho a pasta Programas_CNC (17/12/2026)
 - Usuário (print da I:\PROJETOS\Programas_CNC no Explorer): "quero que essa pasta atualiza sempre que tiver alteração, ela só atualiza
   se eu apertar F5". O Explorer não atualizava sozinho a pasta da rede (51 mil arquivos). Novo `Iniciar\explorer-auto.ps1`: vigia

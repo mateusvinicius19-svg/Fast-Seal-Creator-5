@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.321.7</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.322.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -13181,12 +13181,21 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
     // 5.305.0: caixa do botão direito (da esquerda p/ a direita = só o que está inteiro dentro; ao contrário = o que toca, como no Inventor)
     if (M.caixa){ const [x0, y0, x1, y1] = M.caixa, dentro = x1 >= x0;
       o.push(`<rect x="${Math.min(x0, x1)}" y="${Math.min(y0, y1)}" width="${Math.abs(x1 - x0)}" height="${Math.abs(y1 - y0)}" fill="${dentro ? "rgba(28,79,156,.10)" : "rgba(43,138,62,.10)"}" stroke="${dentro ? "#1c4f9c" : "#2b8a3e"}" stroke-width="1"${dentro ? "" : ' stroke-dasharray="5 3"'} pointer-events="none"/>`); }
+    // 5.322.0 (Inventor): pontilhado do ponto com o mesmo Z / Ø até o mouse (Linha) ou até o ponto arrastado
+    { const pont = (w, c) => { const x1 = X(w.a), y1 = Y(w.r), x2 = X(c[0]), y2 = Y(c[1]);
+        o.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#1c7ed6" stroke-width="1" stroke-dasharray="2 4" pointer-events="none"/>`,
+          `<circle cx="${x1}" cy="${y1}" r="8" fill="none" stroke="#1c7ed6" stroke-width="1" stroke-dasharray="2 2" pointer-events="none"/>`); };
+      const A = M.modo === "linha" && M.cursor && !M.tang ? [M.alin, M.cursor] : M.alinV ? [M.alinV, [M.alinV.p.a, M.alinV.p.r]] : null;
+      if (A && A[0]){ if (A[0].z) pont(A[0].z, A[1]); if (A[0].x) pont(A[0].x, A[1]); } }
+    // 5.322.0 (Inventor): Chanfro — as duas linhas do canto embaixo do mouse ficam vermelhas antes do clique
+    if (M.modo === "chanfro" && fechado && M.chHov >= 0 && P[M.chHov]){ const n = P.length, v = P[M.chHov], p = P[(M.chHov + n - 1) % n], q = P[(M.chHov + 1) % n];
+      o.push(`<polyline points="${[p, v, q].map(w => X(w.a).toFixed(1) + "," + Y(w.r).toFixed(1)).join(" ")}" fill="none" stroke="#e03131" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" pointer-events="none"/>`); }
     if (M.modo === "linha" && M.cursor) o.push(`<circle cx="${X(M.cursor[0])}" cy="${Y(M.cursor[1])}" r="3" fill="#e8590c" pointer-events="none"/>`);
     P.forEach((v, i) => { const x = X(v.a), y = Y(v.r), on = i === M.sel || (M.selSet || []).includes(i);
       const tag = v.ch > 0 ? `C${f3(v.ch)}` : v.rd > 0 ? `R${f3(v.rd)}` : "";
       o.push(`<circle data-v="${i}" cx="${x}" cy="${y}" r="${on ? 7 : (M.aberto && !i ? 7 : 5.5)}" fill="${on ? "#0f6f7a" : "var(--card)"}" stroke="${M.aberto && !i ? "#e8590c" : "#0f6f7a"}" stroke-width="2" style="cursor:${M.modo === "linha" ? "crosshair" : "move"}"/>`);
       o.push(`<text x="${x + 8}" y="${y - 7}" font-size="10" fill="var(--muted)" pointer-events="none">${i + 1}${tag ? " · " + tag : ""}</text>`); });
-    svg.innerHTML = o.join("");
+    svg.innerHTML = o.join(""); barra();
     // informação: medidas totais e erro
     const inf = $("mesaInfo");
     if ((M.selL || []).length) inf.innerHTML = `<b>${M.selL.length} linha${M.selL.length > 1 ? "s" : ""} marcada${M.selL.length > 1 ? "s" : ""}</b> · <b>Delete</b> = apagar · Esc ou clique no fundo = desmarcar · Shift = somar outra caixa`;
@@ -13265,8 +13274,9 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
     if (L === null || !(L > 0) || A === null) return painelSeg();
     const nx = rd4(v.a + L * Math.cos(A * Math.PI / 180)), ny = rd4(v.r + L * Math.sin(A * Math.PI / 180));
     const muda = Math.abs(nx - w.a) > 1e-6 || Math.abs(ny - w.r) > 1e-6, mudaR = v.ar && R !== null && R > 0 && Math.abs(R - Math.abs(v.ar)) > 1e-6;
-    if (!muda && !mudaR) return;
-    snap();
+    // 5.322.0 (Inventor): comprimento confirmado (Enter) numa reta = vira cota (conta na barra "cotas faltando")
+    if (!muda && !mudaR){ if (!v.ar && !v.cL){ snap(); v.cL = 1; tudo(false); } return; }
+    snap(); if (!v.ar && Math.abs(L - l0) > 1e-6) v.cL = 1;
     if (muda){ const dA = nx - w.a, dR = ny - w.r;
       // esticar (como o "Esticar" do CAD): anda junto todo ponto que está além do fim do segmento, na direção dele
       // (ex.: fundo 12 → 15: o lado direito anda 3 e a linha de cima estica; a face da esquerda fica)
@@ -13291,16 +13301,36 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
     msgLinha(); tudo(false);
   }
   function msgLinha(){ const e = $("mesaCxMsg"); if (e) e.textContent = !M.aberto ? (M.pts.length >= 3 ? "clique o ponto de partida (começa um perfil novo; o atual fica no ↶ Desfazer)" : "clique o ponto de partida") : `ponto ${M.pts.length + 1}: clique ou digite comprimento e ângulo`; }
+  // 5.322.0 (usuário: "o mais parecido do Inventor"): barra de baixo como a do Sketch — posição do mouse, quanto andou desde o
+  // último ponto e "N cotas faltando". Conta como no Inventor: cada ponto tem 2 movimentos livres; tiram 1 cada: reta horizontal /
+  // vertical, cota de comprimento (digitada na Linha ou confirmada com Enter no painel do segmento), cota de ângulo; a face Z0 e o
+  // eixo da peça tiram 2. Arco e chanfro / raio do canto já têm a medida (não contam).
+  function cotasFaltando(){
+    const L = []; if (!M.aberto && M.pts.length >= 3) L.push([M.pts, true]); else { (M.ped || []).forEach(C => L.push([C, false])); if (M.pts.length) L.push([M.pts, false]); }
+    if (!L.length) return null;
+    let f = -2; L.forEach(([C, fech]) => { const n = C.length; f += 2 * n;
+      for (let i = 0; i < (fech ? n : n - 1); i++){ const v = C[i], w = C[(i + 1) % n]; if (v.ar) continue;
+        const hv = Math.abs(w.r - v.r) < 1e-9 || Math.abs(w.a - v.a) < 1e-9; f -= hv ? 1 + (v.cL ? 1 : 0) : (v.cL ? 1 : 0) + (v.cA ? 1 : 0); } });
+    return Math.max(0, f); }
+  function barra(){ const e = $("mesaPos"); if (!e) return; const m = M.mouse, t = [];
+    if (m){ const c = M.modo === "linha" && M.cursor ? M.cursor : m; t.push(`Z ${f3(Math.round(c[0] * 1000) / 1000)} · X (Ø) ${f3(Math.round(2 * c[1] * 1000) / 1000)}`);
+      const u = M.modo === "linha" && M.aberto && M.pts.length ? M.pts[M.pts.length - 1] : null;
+      if (u) t.push(`andou ΔZ ${f3(Math.round((c[0] - u.a) * 1000) / 1000)} · ΔX (Ø) ${f3(Math.round(2 * (c[1] - u.r) * 1000) / 1000)}`); }
+    const f = cotasFaltando(); if (f !== null) t.push(f ? `<b style="color:#e8590c">${f} cota${f > 1 ? "s" : ""} faltando</b>` : `<b style="color:#2b8a3e">totalmente cotado</b>`);
+    e.innerHTML = t.join(" &nbsp;│&nbsp; "); e.style.display = t.length ? "" : "none"; }
   // encaixes: ponto existente, grade, horizontal / vertical (até 4°) e alinhado com o Z / Ø de outro ponto
   function encaixeLinha(a, r, solto){
-    const P = M.pts.concat(...(M.ped || [])), tolP = 9 / M.vw.s;
+    const P = M.pts.concat(...(M.ped || [])), tolP = 9 / M.vw.s; M.alin = null;
     for (let k = 0; k < P.length; k++) if (Math.hypot(P[k].a - a, P[k].r - r) < tolP) return [P[k].a, P[k].r];
     if (solto) return [rd4(a), rd4(Math.max(0, r))];
+    const al = { z: null, x: null };   // 5.322.0: ponto com o mesmo Z / Ø (desenha o pontilhado, como no Inventor)
     const g = M.grade; let na = Math.round(a / g) * g, nr = Math.round(r / g) * g;
     const u = M.aberto && M.pts.length ? M.pts[M.pts.length - 1] : null;
     if (u){ const dx = a - u.a, dy = r - u.r, ang = Math.abs(Math.atan2(dy, dx) * 180 / Math.PI);
       if (Math.min(ang, 180 - ang) < 4) nr = u.r; else if (Math.abs(ang - 90) < 4) na = u.a; }
-    const tol = 6 / M.vw.s; P.forEach(w => { if (u && w === u) return; if (Math.abs(w.a - a) < tol) na = w.a; if (Math.abs(w.r - r) < tol) nr = w.r; });
+    const tol = 6 / M.vw.s; P.forEach(w => { if (u && w === u) return; if (Math.abs(w.a - a) < tol){ na = w.a; al.z = w; } if (Math.abs(w.r - r) < tol){ nr = w.r; al.x = w; } });
+    if (al.z && Math.abs(al.z.a - na) > 1e-9) al.z = null; if (al.x && Math.abs(al.x.r - nr) > 1e-9) al.x = null;
+    M.alin = al.z || al.x ? al : null;
     return [rd4(na), rd4(Math.max(0, nr))];
   }
   // 5.302.0 (usuário, foto do esboço do Inventor: "seguir o ângulo que deixo no mouse e digito o comprimento"): caixinha junto
@@ -13661,8 +13691,9 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
       else drag = { tipo: "pan", ini: [x, y], cx: M.vw.cx, cy: M.vw.cy, fundo: true };
       svg.setPointerCapture(e.pointerId); });
     svg.addEventListener("pointermove", e => { const [x, y] = pos(e), [a, r] = inv(x, y);
-      $("mesaPos").textContent = `Z ${f3(Math.round(a * 1000) / 1000)} · X (Ø) ${f3(Math.round(2 * r * 1000) / 1000)}`;
-      if (M.modo === "linha" && !(drag && drag.mexeu)){ M.cursor = encaixeLinha(a, r, e.altKey); desenhar2D(); }
+      M.mouse = [a, r];
+      if (M.modo === "chanfro"){ const dv = e.target.dataset ? e.target.dataset.v : undefined, h = dv !== undefined ? +dv : -1; if (h !== M.chHov){ M.chHov = h; desenhar2D(); } }
+      if (M.modo === "linha" && !(drag && drag.mexeu)){ M.cursor = encaixeLinha(a, r, e.altKey); desenhar2D(); } else barra();
       if (!drag) return;
       if (drag.tipo === "caixa"){ M.caixa = [drag.ini[0], drag.ini[1], x, y]; desenhar2D(); return; }
       if (drag.tipo === "tang"){ if (!drag.mexeu && Math.hypot(x - drag.ini[0], y - drag.ini[1]) < 6) return; drag.mexeu = true; M.tang = encaixeLinha(a, r, e.altKey); desenhar2D(); return; }
@@ -13677,9 +13708,10 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
       const g = e.altKey ? 0.001 : M.grade, p = M.pts[drag.i];
       let na = Math.round(a / g) * g, nr = Math.max(0, Math.round(r / g) * g);
       // encaixa no Z / Ø de outro ponto (alinha retas) quando passa perto
-      const tol = 6 / M.vw.s; M.pts.forEach((w, j) => { if (j === drag.i) return; if (Math.abs(w.a - a) < tol) na = w.a; if (Math.abs(w.r - r) < tol) nr = w.r; });
-      p.a = rd4(na); p.r = rd4(nr); desenhar2D(); desenhar3D(true); });
-    svg.addEventListener("pointerup", e => { const d = drag; drag = null; if (!d) return;
+      const tol = 6 / M.vw.s, al = { z: null, x: null };
+      M.pts.forEach((w, j) => { if (j === drag.i) return; if (Math.abs(w.a - a) < tol){ na = w.a; al.z = w; } if (Math.abs(w.r - r) < tol){ nr = w.r; al.x = w; } });
+      p.a = rd4(na); p.r = rd4(nr); M.mouse = [p.a, p.r]; M.alinV =al.z || al.x ? Object.assign(al, { p }) : null; desenhar2D(); desenhar3D(true); });
+    svg.addEventListener("pointerup", e => { const d = drag; drag = null; if (M.alinV){ M.alinV = null; desenhar2D(); } if (!d) return;
       if (d.tipo === "caixa"){ const [x0, y0, x1, y1] = M.caixa || [0, 0, 0, 0]; M.caixa = null;
         if (Math.hypot(x1 - x0, y1 - y0) < 4){ M.selL = []; tudo(false); return; }
         const xa = Math.min(x0, x1), xb = Math.max(x0, x1), ya = Math.min(y0, y1), yb = Math.max(y0, y1), den = (px, py) => px >= xa && px <= xb && py >= ya && py <= yb;
@@ -13694,7 +13726,7 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
       if ((d.tipo === "v" || d.tipo === "m") && d.mexeu) tudo(true);
       else if (d.linha && !d.mexeu){ const [x, y] = pos(e), [a, r] = inv(x, y); M.cursor = encaixeLinha(a, r, e.altKey); dinColocar(); }
       else if (d.fundo && !d.mexeu && (M.sel >= 0 || M.selSeg >= 0 || (M.selL || []).length)){ M.sel = -1; M.selSeg = -1; M.selL = []; tudo(true); } });
-    svg.addEventListener("pointerleave", () => { if (M.modo === "linha"){ M.cursor = null; desenhar2D(); } });
+    svg.addEventListener("pointerleave", () => { M.mouse = null; M.alin = null; M.chHov = -1; if (M.modo === "linha" || M.modo === "chanfro"){ M.cursor = null; desenhar2D(); } else barra(); });
     svg.addEventListener("dblclick", e => { const t = e.target, [x, y] = pos(e);
       if (M.modo === "linha") return;
       if (t.dataset && t.dataset.e !== undefined){ const [a, r] = inv(x, y), g = M.grade; inserir(+t.dataset.e, [Math.round(a / g) * g, Math.max(0, Math.round(r / g) * g)]); }

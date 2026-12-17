@@ -3,7 +3,7 @@
   "id": "2026-12-17",
   "data": "17/12/2026",
   "quando": "",
-  "versao": "5.330.0",
+  "versao": "5.331.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -31,6 +31,10 @@
     "sub": "",
     "cor": "#2b8a3e",
     "itens": [
+     [
+      "PSE 120 — salvar as duas peças",
+      "Com o <b>ANEL GT</b> escolhido, um <b>💾 Salvar</b> grava o ANEL GT e o <b>anel de apoio (número + A)</b>, programa e desenho de cada um, e imprime os 2 desenhos — igual ao PSH 110. Novo botão <b>🖨 Imprimir os 2</b>."
+     ],
      [
       "Salvar — JÁ EXISTE desenho com essas medidas",
       "Novo botão <b>🧪 Outro material</b>: usa o mesmo número de programa (o programa que já existe não é regravado) e grava só o desenho com o material no nome (\"… - PTFE+T46.pdf\"), com o pedido do ARGUS."

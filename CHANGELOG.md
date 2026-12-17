@@ -9,6 +9,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - Folha nova no NOVIDADES do `Simulador CNC.html` com 5.325.0 a 5.328.0 (D14 faca no interno, ciclos direto no faceamento,
   ferramentas por peça no PSH 110, ARGUS com PDF antigo na W:, Outro material no Salvar). Nenhum programa mudou.
 
+## 5.331.0 — PSE 120: um Salvar grava as duas peças (17/12/2026)
+- Usuário: "colocar para fazer e salvar as duas igual fazemos na PSH 110". PSE 120 entrou no `conj2`: com o ANEL GT escolhido, o 💾 Salvar
+  grava o ANEL GT (pergunta número, Cód. interno e "Quem desenhou?") e o anel de apoio (número + A), programa + desenho de cada um, e imprime
+  os 2 desenhos (save138Conjunto, como PSE 102 R / PSE 138). Com o anel A escolhido, salva só ele. Botão 🖨 Imprimir os 2. Pedido ARGUS só do
+  ANEL GT. Nenhum programa mudou.
 ## 5.330.0 — PSE 120: medidas do alojamento (17/12/2026)
 - Usuário: "cria para a PSE 120 todas as medidas alojamento" / "a altura vai ser menor igual as outras gaxetas". PSE 120 entrou no `ALOJ_GAX`:
   campo "Medidas do alojamento?" (padrão Não). Com Sim, a altura digitada é a do alojamento e a peça sai −10 % (máx. 1 mm até 20; 2 mm acima) —

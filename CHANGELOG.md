@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.327.0 — PSH 110: ferramentas certas no desenho de cada peça (17/12/2026)
+- Ao imprimir o conjunto (intermediária, base e tampa) todos os desenhos saíam com as ferramentas do programa que estava na
+  tela (ex.: base e tampa em PEAD com T3D3/T2D2/T2D12/T5D5 do PU). Agora cada peça guarda o seu programa e o desenho mostra as
+  ferramentas dele. Vale também para os conjuntos que imprimem do mesmo jeito (PSE 102 / 104, PSE 138). Nenhum programa mudou.
+
 ## 5.326.0 — Ciclos de várias peças: direto no faceamento (17/12/2026)
 - Ciclo arruelas várias peças (com chanfro) e SEM CHANFRO: o G0 da T7D7/T2D2 já vai ao Ø de início do faceamento (como o
   PSA 108 na 5.277.0), em vez de parar no Ø externo e depois subir. O resto do programa não muda.

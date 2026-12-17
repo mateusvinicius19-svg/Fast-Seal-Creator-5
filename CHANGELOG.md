@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.320.3 — VEDADOR 32 x 42 x 2,9 (47108): programa e desenho (17/12/2026)
+- Usuário: "faz para mim programa e desenho deste item" (NBR 10x50, T7D7 / T2D1 / T3D3 / T5D5, cód. 47086). Perfil do DXF do
+  Inventor; programa pelo gerador do desenho do 3D com as ferramentas do usuário e o interno até 45° (T2D1 faz o canal em V).
+  `Programas avulsos/VEDADOR (32 X 42 X 2.9) 47108/`. Gravados na I: (047108.PIT, MCS 500, PDF) e no ARGUS (item 47086).
+- Simulador e programas dos perfis sem mudança (só a versão).
 ## 5.320.2 — PSH 130 E 47107: desenho com o canal nas duas faces (17/12/2026)
 - Usuário: "coloca esse canal do outro lado desta peça também" (desenho do Mastor 181,3 x 187 x 5,33 com canal em V só na
   face Z0). `Programas avulsos/PSH 130 E (181.3 X 187 X 5.33) 47107/item.js` (`des47107`): mesmo canal espelhado na outra face,

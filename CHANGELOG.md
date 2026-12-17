@@ -5,6 +5,15 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.319.0 — Abrir Simulador troca os atalhos da Área de Trabalho da W: para a I: (17/12/2026)
+- Usuário: "os outros computadores como terei que fazer?" (escolheu: automático). O 047104 foi salvo na I:, mas o atalho
+  Programas_CNC da Área de Trabalho ainda abria a W: (onde chega uma cópia ~30 s depois) e parecia que não estava na I:.
+- `Trocar-AtalhosW` (`Iniciar/pasta-rede.ps1`, chamado pelo `abrir.ps1` a cada abertura): atalho da Área de Trabalho (do usuário
+  e a pública) que aponta para `W:\Parts\PartsSeals\PROJETOS\…` (ou `\\172.16.99.40\dados\…`) passa a apontar para a mesma pasta
+  na rede nova, pela letra (`I:\PROJETOS\…`). Arruela Padronizada → `SIMULADOR CNC`; Fast.bat → `Abrir Simulador.bat` copiado na
+  Área de Trabalho (mesmo conteúdo, guardado no PC). Pasta que ainda não existe na I: e atalho de fora da PROJETOS (Argus.exe em
+  `W:\Sistema`) ficam como estão. Cópia dos atalhos antigos em `%LOCALAPPDATA%\FastSealCreator\atalhos-W-antigos`.
+- Pastas fixadas no Acesso rápido do Explorador não mudam (à mão). Simulador e programas sem mudança.
 ## 5.318.4 — Programa PSH E 47103: desbaste sem subir à toa e sobra de 0,3 em Z para o acabamento (17/12/2026)
 - Usuário: "no externo todos os passos estão subindo lá para cima… o passe antes do acabamento está em conflito… o passe antes do
   acabamento e o passe final estão indo na mesma medida… já tinha falado isso ontem" (regras do PSE 22, 5.291.0 / 5.293.0). No 047103

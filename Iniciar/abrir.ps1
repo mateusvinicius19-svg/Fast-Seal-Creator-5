@@ -4,7 +4,8 @@
 #    Na 1a vez, copia (sem mover nem apagar) os arquivos dos lugares antigos para o SIMULADOR CNC (Copiar-PastasAntigas).
 # 2) (re)liga o "Servidor Simulador.ps1" desta versao (pastas fixas, sem pedir pasta) e abre http://localhost:8765/
 # Arquivo so com ASCII (PowerShell 5.1).
-param([string]$App = (Split-Path -Parent $PSScriptRoot), [int]$Port = 8765)
+# 5.321.3: -SoCopiar = so o passo 1 (copia para PROJETOS\SIMULADOR CNC\Programa); usado pela tarefa do Windows que confere a main
+param([string]$App = (Split-Path -Parent $PSScriptRoot), [int]$Port = 8765, [switch]$SoCopiar)
 $ErrorActionPreference = 'Continue'
 $html = Join-Path $App 'Simulador CNC.html'
 $srv = Join-Path $App 'Servidor Simulador.ps1'
@@ -39,6 +40,8 @@ try {
     try { $fw = Get-Item -LiteralPath $alvo; Set-Content -LiteralPath $marca "$novo|$($fw.Length)|$($fw.LastWriteTimeUtc.Ticks)" } catch {}
   } else { Write-Host "Pasta SIMULADOR CNC\Programa nao encontrada em $base (nao copiei)." -ForegroundColor Yellow }
 } catch { Write-Host "Nao consegui copiar para a pasta da rede: $($_.Exception.Message)" -ForegroundColor Yellow }
+
+if ($SoCopiar) { exit 0 }
 
 # 1b) 5.319.0: atalhos da Area de Trabalho que ainda abrem a PROJETOS da W: passam a abrir a rede nova (Trocar-AtalhosW)
 try {

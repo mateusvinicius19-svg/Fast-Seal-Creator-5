@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.320.3</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.321.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -2338,10 +2338,10 @@ function pse102rRingBuild(p){ return fscRingBuild(p, pse102rGeom(p), { hdr: "PSE
 function ringMatKey(p){
   const v = String(p.matR || "PTFE").trim().toUpperCase();
   if (ARR_MAT[v]) return v;
-  return /PTFE|TEFLON|T-?46/.test(v) ? (/T-?46/.test(v) ? "PTFET46" : /MOL/.test(v) ? "PTFEMOL" : /BR/.test(v) ? "PTFEBR" : /GR/.test(v) ? "PTFEGR" : /FV|VIDRO/.test(v) ? "PTFEFV" : /\+\s*C(B|ARB)|CARBONO/.test(v) ? "PTFECB" : "PTFE") : /PE[EK]K/.test(v) ? "PEEK" : /UHMW/.test(v) ? "UHMW" : /PEAD|NYLON/.test(v) ? "NYLON" : /POM/.test(v) ? "POM" : /CELERON/.test(v) ? "CELERON"
+  return /PTFE|TEFLON|T-?46/.test(v) ? (/T-?46/.test(v) ? "PTFET46" : /MOL/.test(v) ? "PTFEMOL" : /BR/.test(v) ? "PTFEBR" : /GR/.test(v) ? "PTFEGR" : /FV|VIDRO/.test(v) ? "PTFEFV" : /\+\s*C(B|ARB)|CARBONO/.test(v) ? "PTFECB" : "PTFE") : /PE[EK]K/.test(v) ? "PEEK" : /UHMW/.test(v) ? "UHMW" : /NYLON\s*6|POLIAMIDA|\bPA\s*6\b/.test(v) ? "PA6" : /PEAD|NYLON/.test(v) ? "NYLON" : /POM/.test(v) ? "POM" : /CELERON/.test(v) ? "CELERON"
        : /VITON|FKM/.test(v) ? "VITON" : /NBR|BORRACHA/.test(v) ? "NBR" : /\bPU\b/.test(v) ? "PU" : "PTFE";
 }
-function ringMatLabel(p){ return ({ PTFE: "PTFE", PTFEBR: "PTFE+BR", PTFEGR: "PTFE+GR", PTFEFV: "PTFE+FV", PTFECB: "PTFE+CB", PTFET46: "PTFE+T46", PTFEMOL: "PTFE+MOL", PEEK: "PEEK", NYLON: "PEAD", UHMW: "UHMW", POM: "POM", PU: "PU", NBR: "NBR", VITON: "VITON", CELERON: "CELERON" })[ringMatKey(p)]; }
+function ringMatLabel(p){ return ({ PTFE: "PTFE", PTFEBR: "PTFE+BR", PTFEGR: "PTFE+GR", PTFEFV: "PTFE+FV", PTFECB: "PTFE+CB", PTFET46: "PTFE+T46", PTFEMOL: "PTFE+MOL", PEEK: "PEEK", NYLON: "PEAD", UHMW: "UHMW", PA6: "NYLON 6.0", POM: "POM", PU: "PU", NBR: "NBR", VITON: "VITON", CELERON: "CELERON" })[ringMatKey(p)]; }
 function ringOpts(p){ if (is138(p.tipoGen)) return pse138Opts(p);
                        if (p.tipoGen === "pse104r") return { g: pse104rGeom(p), o: { hdr: "PSE104R-A", desc: "PSE 104 R - ANEL DE APOIO (A)" } };
                        if (p.tipoGen === "pse102") return pse102Opts(p);
@@ -2496,7 +2496,7 @@ function fscRingBuild(p, g, o){
   }
   const tI = bi, tO = bo, S = (p.S === "" || isNaN(p.S)) ? rpmLookup(Math.max(g.ringO, tO), RPM_TABLE) : p.S;
   // ferramentas pelo material, como nas arruelas (ARR_MAT): externo / interno / corte (vazio = T8D8); T4D4 no mínimo Ø14
-  const am = N120 ? ARR_MAT[mk] : null, TL = is138(p.tipoGen) || p.tipoGen === "pse22" ? pse138Tools(mk, g.ringI, p) : !N120 ? fscTools(q, "T7D7", "T4D4") : { ext: am[1], int: p.tInt || (["PTFE", "PTFEBR", "PTFEGR", "PTFEFV", "PTFECB", "PTFET46", "PTFEMOL", "PEEK", "POM", "NYLON", "UHMW"].includes(mk) && g.ringI < T4D4_MIN ? "T2D14" : am[2]), cut: am[3] || "T8D8", fCut: "0.100" };
+  const am = N120 ? ARR_MAT[mk] : null, TL = is138(p.tipoGen) || p.tipoGen === "pse22" ? pse138Tools(mk, g.ringI, p) : !N120 ? fscTools(q, "T7D7", "T4D4") : { ext: am[1], int: p.tInt || (["PTFE", "PTFEBR", "PTFEGR", "PTFEFV", "PTFECB", "PTFET46", "PTFEMOL", "PEEK", "POM", "NYLON", "UHMW", "PA6"].includes(mk) && g.ringI < T4D4_MIN ? "T2D14" : am[2]), cut: am[3] || "T8D8", fCut: "0.100" };
   const now = new Date(), pad = n => String(n).padStart(2, "0");
   const date = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} @ ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
   const sec = name => [";( *********************** )", ";( " + name.padEnd(24, " ").slice(0, 24) + ")", ";( *********************** )"];
@@ -3417,8 +3417,8 @@ function generateCore(fromInput){
   // 5.195.0 (usuário 07/12/2026): POM e PEAD com secção acima de 7 mm também cortam com metade da rotação (igual ao Celeron)
   let celRpm = null;
   const celMat = p.matA === "CELERON" || /CELERON/i.test(String(p.mat || "")), secRpm = isFinite(secCorte) ? secCorte : Number(p.sec);
-  const pomPead = !celMat && (["POM", "NYLON"].includes(p.matA) || /\b(POM|PEAD|NYLON)\b/i.test(String(p.mat || ""))) && secRpm > 7 + 1e-9;
-  const rpmMat = celMat ? "CELERON" : /NYLON|PEAD/i.test(String(p.matA || p.mat)) ? "PEAD" : "POM";
+  const pomPead = !celMat && (["POM", "NYLON", "PA6"].includes(p.matA) || /\b(POM|PEAD|NYLON|POLIAMIDA)\b/i.test(String(p.mat || ""))) && secRpm > 7 + 1e-9;
+  const rpmMat = celMat ? "CELERON" : /PA6|POLIAMIDA|NYLON\s*6/i.test(String(p.matA || p.mat)) ? "NYLON 6.0" : /NYLON|PEAD/i.test(String(p.matA || p.mat)) ? "PEAD" : "POM";
   if (type !== "pso" && (celMat || pomPead)){
     const iS = lines.findIndex(l => /^\s*G97\s*S\s*\d/i.test(String(l))), iT = lines.findIndex(l => /^\s*T(6D76|6D16|8D8|5D5)\b/.test(String(l)));
     const S = iS >= 0 ? Number(String(lines[iS]).match(/S\s*([\d.]+)/i)[1]) : 0;
@@ -3677,7 +3677,7 @@ function tefRecuoInt(lines, p){
 function intToolByMin(g, p, lines, type){
   const typed =String(p.tInt || "").trim().toUpperCase(), auto = !typed || (type === "iso" && typed === "T4D4");
   if (!auto) return { lines, txt: "" };
-  const ptfe = isTeflon(p) || ["PTFE", "PTFEBR", "PTFEGR", "PTFEFV", "PTFECB", "PTFET46", "PTFEMOL", "PEEK", "POM", "NYLON", "UHMW"].includes(p.matA);
+  const ptfe = isTeflon(p) || ["PTFE", "PTFEBR", "PTFEGR", "PTFEFV", "PTFECB", "PTFET46", "PTFEMOL", "PEEK", "POM", "NYLON", "UHMW", "PA6"].includes(p.matA);
   // v5.92.0: NBR e Viton seguem a coluna do PTFE (usuário 21/11/2026)
   const outro = ptfe || isBorracha(p.mat) || ["NBR", "VITON"].includes(p.matA);
   const want = b => PU_INT_TOOLS.includes(b.tool) ? puIntTool(b.min, b.reto) : outro ? outIntTool(b.min, b.reto) : b.tool;
@@ -4031,7 +4031,7 @@ function buchaOf(p){
   return { bi: p.dint, bo: p.dext, txt: "----", auto: false };
 }
 const ARR_MAT = { PU: ["PU", "T7D7", "T4D4", "", true], NBR: ["NBR / borracha", "T7D7", "T4D4", "", true], VITON: ["Viton (FKM)", "T7D7", "T4D4", "", true], PTFE: ["PTFE puro (Teflon)", "T7D7", "T4D4", "", true], PTFEBR: ["PTFE+BR (mesmas ferram. do PTFE puro)", "T7D7", "T4D4", "", true], PTFEGR: ["PTFE+GR (grafite · mesmas ferram. do PTFE puro)", "T7D7", "T4D4", "", true], PTFEFV: ["PTFE+FV (Teflon + fibra de vidro · mesmas ferram. do PTFE puro)", "T7D7", "T4D4", "", true], PTFECB: ["PTFE+CB (Teflon + carbono · mesmas ferram. do PTFE puro)", "T7D7", "T4D4", "", true], PTFET46: ["PTFE+T46 (T-46 · mesmas ferram. do PTFE puro)", "T7D7", "T4D4", "", true], PTFEMOL: ["PTFE+MOL (molibdênio · mesmas ferram. do PTFE puro)", "T7D7", "T4D4", "", true], PEEK: ["PEEK (mesmas ferram. do PTFE+BR)", "T7D7", "T4D4", "", true], POM: ["POM (poliacetal)", "T7D7", "T4D4", "", true],
-                  NYLON: ["Nylon / PEAD", "T7D7", "T4D4", "", true], UHMW: ["UHMW (PE de ultra alto peso molecular · mesmas ferram. do PEAD)", "T7D7", "T4D4", "", true], CELERON: ["Celeron (T2D54 · T2D64 · T6D16)", "T2D54", "T2D64", "T6D16", true],
+                  NYLON: ["Nylon / PEAD", "T7D7", "T4D4", "", true], UHMW: ["UHMW (PE de ultra alto peso molecular · mesmas ferram. do PEAD)", "T7D7", "T4D4", "", true], PA6: ["Nylon 6.0 Poliamida (PA6 · mesmas ferram. e regras do PEAD)", "T7D7", "T4D4", "", true], CELERON: ["Celeron (T2D54 · T2D64 · T6D16)", "T2D54", "T2D64", "T6D16", true],
                   LATAO: ["Latão (corte com a T6D16)", "T7D7", "T4D4", "T6D16", true] };   // 5.149.0 (usuário 04/12/2026): PSA 108 em latão, corte com a D16
 // v5.21.18 (usuário 12/11/2026): PTFE puro, PTFE+BR, POM e PEAD — a T4D4 faz no mínimo Ø14; abaixo de Ø14 o interno é a T2D14
 const T4D4_MIN = 15;   // v5.92.0 (usuário 20/11/2026): a D4 faz a partir de Ø15 (era 14)
@@ -4039,7 +4039,7 @@ const PSG_D64_MIN = 22;   // 5.275.0 (usuário 14/12/2026): a T2D64 (interno Cel
 function applyArrMat(L, p){
   let [lab, e, i, c, comp] = ARR_MAT[p.matA] || ARR_MAT.PU;
   if (p.matA === "CELERON" && p.celD4) i = "T4D4";   // 5.275.0: PSG 101 em Celeron com interno abaixo de Ø22 (a T2D64 não entra)
-  if (["PTFE", "PTFEBR", "PTFEGR", "PTFEFV", "PTFECB", "PTFET46", "PTFEMOL", "PEEK", "POM", "NYLON", "UHMW"].includes(p.matA) && Number(p.dint) < T4D4_MIN) i = "T2D14";   // v5.21.18
+  if (["PTFE", "PTFEBR", "PTFEGR", "PTFEFV", "PTFECB", "PTFET46", "PTFEMOL", "PEEK", "POM", "NYLON", "UHMW", "PA6"].includes(p.matA) && Number(p.dint) < T4D4_MIN) i = "T2D14";   // v5.21.18
   let out = L.map(s => {
     if (p.matA === "CELERON" && /^;T\d+D\d+ \((EXTERNO|INTERNO|BEDAME|CORTE)\)/.test(s)) return ";" + ({EXTERNO: e, INTERNO: i}[s.match(/\((\w+)\)/)[1]] || c) + " " + s.match(/\(\w+\)/)[0];
     s = s.replace(/\bT7D7\b/g, e).replace(/\bT4D4\b/g, i);
@@ -10646,7 +10646,7 @@ function progTolAsk(q, rank, done, std){
     <b style="font-size:17px">Desenho do programa</b>
     <label style="display:flex;flex-direction:column;gap:4px;font-weight:600">Material da peça (vai no desenho)
       <input id="ptMat" list="ptMatL" value="${esc(progMatGuess())}" placeholder="ex.: PU, NBR, PTFE…" style="padding:8px 10px;border:1px solid #bbb;border-radius:8px;font:15px Segoe UI,Arial;font-weight:400">
-      <datalist id="ptMatL">${["PU","PU 95 SHORE A","NBR","VITON","PTFE","PTFE + BRONZE","PTFE + FIBRA DE VIDRO","PTFE + GRAFITE","PTFE + MOL","PEEK","POM","NYLON","PEAD","UHMW","CELERON"].map(m => `<option value="${m}">`).join("")}</datalist></label>
+      <datalist id="ptMatL">${["PU","PU 95 SHORE A","NBR","VITON","PTFE","PTFE + BRONZE","PTFE + FIBRA DE VIDRO","PTFE + GRAFITE","PTFE + MOL","PEEK","POM","NYLON","NYLON 6.0 POLIAMIDA","PEAD","UHMW","CELERON"].map(m => `<option value="${m}">`).join("")}</datalist></label>
     <b style="font-size:15px;margin-top:4px">Tolerâncias</b>
     <span>Perfil mais parecido com o programa: <b>${esc(top[0] ? top[0].name : "—")}</b>${top[0] ? ` (${pc(top[0].sc)} igual no formato)` : ""}. Usar as tolerâncias de:</span>
     <select id="ptSel" style="padding:8px;border:1px solid #bbb;border-radius:8px;font:15px Segoe UI,Arial">${top.map((it, i) => `<option value="${i}">${esc(it.name)} — ${pc(it.sc)}</option>`).join("")}<option value="-1">Sem tolerância</option></select>

@@ -138,7 +138,8 @@ function ArgusNormalizar($ped) {
   if (-not [IO.File]::Exists($full)) { throw (ArgusErro "O PDF não foi encontrado: $anexo") }
   $nome = [IO.Path]::GetFileNameWithoutExtension($anexo)
   $medidas = $null; $perfil = ([string]$ped.perfil).Trim(); $convencional = $false
-  if ($nome -match '^(.+)\s+\(([\d.,\sxX×]+)\)\s*(\d+)$') {
+  # 5.320.1 (usuário 17/12/2026): desenho da mesma medida e programa em outro material = "<pasta> - <MATERIAL>.pdf" (5.320.0)
+  if ($nome -match '^(.+)\s+\(([\d.,\sxX×]+)\)\s*(\d+)(?:\s+-\s+.+)?$') {
     $dPerfil = $Matches[1].Trim(); $dNum = $Matches[3]
     $medidas = @($Matches[2] -split '\s*[xX×]\s*' | ForEach-Object { $t = $_.Trim().Replace(',', '.'); $n = 0.0; if ([double]::TryParse($t, [Globalization.NumberStyles]::Float, [Globalization.CultureInfo]::InvariantCulture, [ref]$n)) { $n } else { [double]::NaN } })
     # 5.233.2: PSO 109 (O-ring) sai "PSO 109 (secção X Ø int.) nº" -- só 2 medidas. Vira Ø int. x Ø ext. (int. + 2 secções) x altura (secção).

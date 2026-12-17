@@ -31,6 +31,32 @@ window.prog47103 = function(){
   const fix = (a, b, novo) => { const i = L.findIndex((l, k) => l === a && L[k + 1] === b); if (i < 0) throw new Error("prog47103: não achei " + a); L.splice(i, 2, novo); };
   fix("G1 X18.200 Z-2.776", "G1 X18.292 Z-2.866", "G1 X18.200 Z-2.787");
   fix("G1 X19.292 Z-2.866", "G1 X19.200 Z-2.776", "G1 X19.200 Z-2.787");
+  // 5.318.4 (usuário 17/12/2026, regras do PSE 22 de 16/12 — 5.291.0 / 5.293.0): externo e interno refeitos a partir do acabamento
+  // do gerador: (1) passe reto recua só 0,6 no X e sobe em Z ali (não vai mais para X52 / X9); (2) o passe antes do acabamento é o
+  // acabamento +1 no Ø e +0,3 em Z (sobra nas faces viradas para a frente; antes o contorno ia e voltava e a face do lábio ficava no
+  // mesmo Z do acabamento), entra G0 em Z3 e G1 até o início como o acabamento, e termina no mesmo Z de trás; (3) recuo por um Ø já limpo.
+  const num = (l, k) => { const m = l.match(new RegExp(k + "(-?[\\d.]+)")); return m ? +m[1] : null; };
+  const mv = (l, dx, dz, F) => { let s = l.replace(/X(-?[\d.]+)/, (_, v) => "X" + f3(+v + dx)).replace(/Z(-?[\d.]+)/, (_, v) => "Z" + f3(+v + dz));
+    return F ? s.replace(/F[\d.]+/, "F" + F) : s; };
+  const refaz = (nome, sg, retX, Fd, back, retF) => {
+    const i0 = L.findIndex(l => l.startsWith(";( " + nome)), j = L.findIndex((l, k) => k > i0 + 1 && l === ";( *********************** )");
+    const B = L.slice(i0 + 2, j), out = [], passes = [];
+    let k = 0; while (k < B.length && !/^G0 X/.test(B[k])) out.push(B[k++]);   // G0 Z70, T, ;, ;
+    for (let n = 0; n + 2 < B.length; n++){ const a = B[n], b = B[n + 1];
+      if (/^G0 X[\d.]+ Z3\.000$/.test(a) && /^G1 X/.test(b) && num(a, "X") === num(b, "X") && / F[\d.]+$/.test(b) && !/F1\.000/.test(b) && /^G0/.test(B[n + 2])) passes.push(b); }
+    const iF = B.indexOf(";( FINISH )"); let e = iF + 1; while (!/F1\.000$/.test(B[e])) e++;
+    const ent = B[e], fin = []; for (let n = e + 1; n < B.length && !/^G0/.test(B[n]); n++) fin.push(B[n]);
+    const x0 = num(ent, "X"), z0 = num(ent, "Z"), zEnd = num(fin[fin.length - 1], "Z"), xEnd = num(fin[fin.length - 1], "X");
+    for (const p of passes){ const x = num(p, "X"), z = num(p, "Z"), xr = x + sg * back;
+      out.push(`G0 X${f3(x)} Z3.000`, p, `G0 X${f3(xr)} Z${f3(z + 0.3)}`, `G0 X${f3(xr)} Z3.000`); }
+    const d = sg * 1;   // pré-acabamento: +1 no Ø (para fora no externo, para dentro no interno) e +0,3 em Z
+    out.push(`G0 X${f3(x0 + d)} Z3.000`, `G1 X${f3(x0 + d)} Z${f3(z0 + 0.3)} F1.000`, ...fin.map((l, n) => mv(l, d, n === fin.length - 1 ? 0 : 0.3, n ? null : Fd)),   // último (atrás da peça): mesmo Z do acabamento
+      `G0 X${f3(retX)} Z${f3(zEnd + 0.2)}`, `G0 X${f3(retX)} Z3.000`);
+    out.push(";( FINISH )", `G0 X${f3(x0)} Z3.000`, ent, ...fin, `G0 X${f3(retF)} Z${f3(zEnd + 0.2)}`, `G0 X${f3(retF)} Z3.000`, "");
+    L.splice(i0 + 2, j - (i0 + 2), ...out);
+  };
+  refaz("OUTSIDE", 1, 27.8, "0.160", 0.6, 27.8);   // X27,8: acima do último passe reto (Ø27,215) e do lábio (Ø25,5)
+  refaz("INSIDE", -1, 16.8, "0.140", 1, 17.43);   // passes recuam 1 no Ø (PSE 22); contorno X16,8 (abaixo do lábio no desbaste, 17,407); acabamento 2 abaixo do Ø19,43
   // canal com a T1D27 (bedame frontal 0,7, zero na aresta de fora = parede Ø21,5, como o D86): o T4D4 já abriu até Z −1,3
   const xG = 2 * I.G_OUT;
   const G = [";( *********************** )", ";( FRONT GROOVE            )", ";( *********************** )", "G0 Z70", "T1D27; (BDM FRONTAL 0.7 - ZERO NA ARESTA DE FORA)", ";", ";",

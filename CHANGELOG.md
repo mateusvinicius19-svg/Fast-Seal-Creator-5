@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.320.1 — ARGUS aceita o desenho com o material no nome (17/12/2026)
+- Usuário (print): ao salvar o desenho "PSE 108 (120 X 127 X 6) 1007 - PTFE+T46.pdf" (5.320.0) aparecia "⚠ ARGUS: O nome do PDF não
+  confirma as medidas e o número do programa" e nada era gravado. A conferência do nome (`argus\Argus.ps1` ArgusNormalizar e
+  `Kuru - fila ARGUS\filaPedidosArgus.js`) exigia o nome terminando no número; agora aceita " - <MATERIAL>" depois do número
+  (medidas e número continuam conferidos). Simulador não mudou (só a versão do topo).
 ## 5.320.0 — Desenho da mesma medida e programa em outro material: PDF com o material no nome (17/12/2026)
 - Usuário (janela "O desenho PSE 108 (120 X 127 X 6) 1007.pdf já existe. Substituir?"): "para a mesma medida e programa começar a
   colocar o material, tem item que fazemos de vários materiais e os programas são os mesmos". `saveDrawingPdf`: já existe o desenho

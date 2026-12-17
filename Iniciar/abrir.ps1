@@ -41,6 +41,25 @@ try {
   } else { Write-Host "Pasta SIMULADOR CNC\Programa nao encontrada em $base (nao copiei)." -ForegroundColor Yellow }
 } catch { Write-Host "Nao consegui copiar para a pasta da rede: $($_.Exception.Message)" -ForegroundColor Yellow }
 
+# 1a) 5.321.6 (usuario 17/12/2026: "quero que atualiza a pasta I igual faz na W"): a pasta antiga (PROGRAMACAO\PADRONIZACAO\
+#     Arruela Padronizada, onde fica o Fast.bat) tambem recebe o Simulador novo, como era na W: (estava parada na 5.233.1)
+try {
+  if (Test-Path -LiteralPath (Join-Path $base 'Programas_CNC')) {
+    $velhas = @(Get-ChildItem -LiteralPath $base -Directory -ErrorAction Stop | Where-Object { $_.Name -like 'PROGRAMA*O' } |
+      ForEach-Object { Get-ChildItem -LiteralPath $_.FullName -Directory | Where-Object { $_.Name -like 'PADRONIZA*O' } } |
+      ForEach-Object { Join-Path $_.FullName 'Arruela Padronizada' } | Where-Object { Test-Path -LiteralPath $_ })
+    foreach ($d in $velhas) {
+      $a2 = Join-Path $d 'Simulador CNC.html'; $f2 = Get-Item -LiteralPath $a2 -ErrorAction SilentlyContinue
+      $h1 = (Get-FileHash -LiteralPath $html).Hash
+      if (-not $f2 -or $f2.Length -ne (Get-Item -LiteralPath $html).Length -or (Get-FileHash -LiteralPath $a2).Hash -ne $h1) {
+        Copy-Item -LiteralPath $html -Destination $a2 -Force
+        $v2 = Join-Path $App 'VERSION'; if (Test-Path -LiteralPath $v2) { Copy-Item -LiteralPath $v2 -Destination (Join-Path $d 'VERSION') -Force }
+        Write-Host "Simulador atualizado na rede ($a2)"
+      }
+    }
+  }
+} catch { Write-Host "Nao consegui copiar para a Arruela Padronizada: $($_.Exception.Message)" -ForegroundColor Yellow }
+
 if ($SoCopiar) { exit 0 }
 
 # 1b) 5.319.0: atalhos da Area de Trabalho que ainda abrem a PROJETOS da W: passam a abrir a rede nova (Trocar-AtalhosW)

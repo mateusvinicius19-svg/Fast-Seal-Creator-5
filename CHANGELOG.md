@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.321.6 — Simulador copiado também para a Arruela Padronizada da I: (17/12/2026)
+- Usuário: "quero que atualiza a pasta I igual faz na W". Desde a saída da W: (5.289/5.318) o Simulador só ia para
+  PROJETOS\SIMULADOR CNC\Programa; a pasta antiga PROGRAMAÇÃO\PADRONIZAÇÃO\Arruela Padronizada da I: (do Fast.bat) ficou na 5.233.1.
+  `Iniciar\abrir.ps1` (ao abrir pelo atalho e na tarefa de 10 min, `-SoCopiar`) copia o Simulador CNC.html e o VERSION para lá
+  quando mudou.
 ## 5.321.5 — Pasta Programa atualizada sozinha a cada 10 min (17/12/2026)
 - Usuário: "tem como colocar para atualizar uma pasta sempre que tiver alteração? ... a pasta de programas". O atalho Abrir Simulador
   (`Iniciar\atualizar.ps1`) cria uma vez a tarefa do Windows `\FastSealCreator\Atualizar pasta Programa` (a cada 10 min, escondida

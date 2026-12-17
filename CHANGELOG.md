@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.328.0 — Salvar: botão "Outro material" na janela JÁ EXISTE (17/12/2026)
+- Janela "JÁ EXISTE desenho com essas medidas" ganha 🧪 **Outro material (MATERIAL): mesmo programa NNNNNN, só o desenho**: usa o número existente,
+  não regrava o .PIT/.txt (se os dois existem), grava o PDF como "<pasta> - <MATERIAL>.pdf" (5.320.0) e o pedido ARGUS com esse PDF.
+  Só aparece quando o duplicado é desenho e o material é conhecido. Nenhum programa gerado mudou.
 ## 5.327.2 — ARGUS: pedido antigo com o PDF na W: (17/12/2026)
 - `argus/Argus.ps1`: o pedido do item 33622 (PSG 104 35882, de 08/12) guardava o PDF na W:, e o ARGUS recusava com "O PDF precisa estar dentro da
   pasta DESENHOS da empresa". Agora um PDF em `...\DESENHOS\...` de outra letra/endereço (W:, I:, \\ad\projetos) vira o mesmo caminho na pasta DESENHOS

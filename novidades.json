@@ -3,7 +3,7 @@
   "id": "2026-12-17",
   "data": "17/12/2026",
   "quando": "",
-  "versao": "5.321.2",
+  "versao": "5.328.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -23,6 +23,10 @@
     "sub": "",
     "cor": "#2b8a3e",
     "itens": [
+     [
+      "Salvar — JÁ EXISTE desenho com essas medidas",
+      "Novo botão <b>🧪 Outro material</b>: usa o mesmo número de programa (o programa que já existe não é regravado) e grava só o desenho com o material no nome (\"… - PTFE+T46.pdf\"), com o pedido do ARGUS."
+     ],
      [
       "Salvar o desenho — mesma medida e programa",
       "Se já existe o desenho e a peça é de <b>outro material</b> (mesmo programa), escolha <b>➕ Gravar com o material no nome</b>: fica \"… 1007 - NBR.pdf\" na mesma pasta e o outro desenho continua lá. Ou <b>✏️ Substituir</b>, como antes."

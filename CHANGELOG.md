@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.321.3 — VEDADOR 38691 (conjunto): cotas no padrão aprovado (17/12/2026)
+- Usuário: "melhora o padrão do desenho, as cotas, já falamos sobre". O desenho do conjunto passou para o padrão da 5.184.0
+  (NBR 10126): todos os Ø só no CORTE A-A de cada peça (trás à esquerda, frente à direita, metade de cima); SECÇÃO ampliada de
+  cada peça só com o contorno, alturas medidas da face e "Secção" — sem Ø, chanfros, raios e ângulos; vista frontal com A-A e
+  conjunto montado embaixo. Peça 2 desenhada no sentido em que vai montada. PDF regravado. Simulador sem mudança (só a versão).
 ## 5.321.2 — Poliamida (PA6) usinada 0,9 maior nos Ø quando tem corte (17/12/2026)
 - Usuário: "acrescentei poliamida ao simulador, coloca para ele também fazer 0,9 maior quando tem corte". `psgAcr` (guias PSG 101 /
   103 / 104 e PSA 108 C/ CORTE): PA6 entra junto do POM e Celeron (+0,9 nos dois Ø; sem corte = medida nominal; desenho nominal).

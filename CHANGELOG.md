@@ -9,6 +9,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - Folha nova no NOVIDADES do `Simulador CNC.html` com 5.325.0 a 5.328.0 (D14 faca no interno, ciclos direto no faceamento,
   ferramentas por peça no PSH 110, ARGUS com PDF antigo na W:, Outro material no Salvar). Nenhum programa mudou.
 
+## 5.329.0 — PSE 101, PSE 105 e PSE 103: folga externa pela tabela do PSE 106 (17/12/2026)
+- Usuário: "estou achando muito baixo" (folga do PSE 101) / "usar a da PSE 106 para a PSE 105 e PSE 103 também". A folga externa (no Ø) vazia
+  agora vem da tabela C pelo Ø externo, igual ao PSE 106: < 20 → 0,2 · 20–50 → 0,3 · 50–150 → 0,5 · 150–250 → 1,0 · ≥ 250 → 1,5.
+  Antes: PSE 101 = 0,5 fixo; PSE 105 e PSE 103 = 0,7 fixo. Folga digitada no campo continua valendo. Só esses 3 perfis mudam.
 ## 5.328.0 — Salvar: botão "Outro material" na janela JÁ EXISTE (17/12/2026)
 - Janela "JÁ EXISTE desenho com essas medidas" ganha 🧪 **Outro material (MATERIAL): mesmo programa NNNNNN, só o desenho**: usa o número existente,
   não regrava o .PIT/.txt (se os dois existem), grava o PDF como "<pasta> - <MATERIAL>.pdf" (5.320.0) e o pedido ARGUS com esse PDF.

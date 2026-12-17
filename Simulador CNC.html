@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.328.1</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.329.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -1696,10 +1696,10 @@ GEN.psh138 = Object.assign({}, GEN.pse138, { name: "PSH 138",
     if (D < 45) m.push("Ø do alojamento abaixo de 45: anel de borracha não calibrado — confira");
     return m.length ? "ATENÇÃO: " + m.join("; ") + "." : "";
   } });
-GEN.pse105 = Object.assign({}, GEN.pse106, { name: "PSE 105", params: [...GEN.pse106.params.filter(f => f[0] !== "fi").map(f => f[0] === "fe" ? ["fe","Folga externa (vazio = 0,7 como no Fast Seal)",""] : f),
+GEN.pse105 = Object.assign({}, GEN.pse106, { name: "PSE 105", params: [...GEN.pse106.params.filter(f => f[0] !== "fi").map(f => f[0] === "fe" ? ["fe","Folga externa no Ø (vazio = tabela C, igual ao PSE 106)",""] : f),
   ["rec","PSE 105: recuo da face do lábio externo (vazio = 0,12 × secção)",""],["fO","PSE 105: face do lábio externo (% da secção total)",27],["fI","PSE 105: face do lábio interno (% da secção total)",24.8]] });
 // PSE 103 (usuário 12/11/2026): PSE 105 (lábio externo recuado, folga externa 0,7) + O-ring do PSH/PSE 107 no canal (centrado no Ø médio)
-GEN.pse101 = Object.assign({}, GEN.pse105, { name: "PSE 101", params: GEN.pse105.params.map(f => f[0] === "fe" ? ["fe","Folga externa (vazio = 0,5 como nos programas PS01P)",""] : [f[0], f[1].replace("PSE 105", "PSE 101"), f[2]]) });   // 5.129.0
+GEN.pse101 = Object.assign({}, GEN.pse105, { name: "PSE 101", params: GEN.pse105.params.map(f => f[0] === "fe" ? ["fe","Folga externa no Ø (vazio = tabela C, igual ao PSE 106)",""] : [f[0], f[1].replace("PSE 105", "PSE 101"), f[2]]) });   // 5.129.0
 GEN.pse103 = Object.assign({}, GEN.pse105, { name: "PSE 103", params: [...GEN.pse105.params.filter(f => !["fO","fI"].includes(f[0])).map(f => [f[0], f[1].replace("PSE 105", "PSE 103"), f[2]]), ["oSug","O-ring: medida do anel","S"],["oc","O-ring: secção (1,78 · 2,62 · 3,53 · 5,33 · 6,99 — vazio = automático)",""],["oID","O-ring: Ø interno (vazio = Ø médio − secção)",""]] });
 // ---- PSH 138 (DHR) (antes chamado PSH 124; usuário 17/11/2026: a pasta do W: é PSH 138 (DHR)), usuário 12/11/2026: igual ao PSE 108 (DP) só que invertido — anel de PTFE para HASTE: chanfros GRANDES no
 // INTERNO (frente e trás a 30° com o eixo — pedido do usuário; 30° é também o máximo que a T4D4 faz nas costas) e o chanfro
@@ -6104,7 +6104,7 @@ setTimeout(homeShow, 0);
 // ---- Didático (usuário 17/11/2026): descrição curta de cada perfil + passo a passo no gerador ----
 const PROF_DESC = {
   psh106: "Gaxeta U de haste · externo sem folga", pse106: "Gaxeta U de pistão · interno sem folga",
-  psh105: "Gaxeta de haste · lábio interno recuado", psh101: "Gaxeta de haste · como o 105, face plana", pse101: "Gaxeta de pistão · como o 105, folga externa 0,5", pse105: "Gaxeta de pistão · lábio externo recuado",
+  psh105: "Gaxeta de haste · lábio interno recuado", psh101: "Gaxeta de haste · como o 105, face plana", pse101: "Gaxeta de pistão · como o 105, canal mais fundo", pse105: "Gaxeta de pistão · lábio externo recuado",
   psh117: "Gaxeta de haste com lábio V atrás", psh125: "PSH 117 com canal de O-ring",
   psh107: "Gaxeta de haste com O-ring ativador", pse107: "Gaxeta de pistão com O-ring ativador",
   psh121: "PSH 107 com chanfros menores nos lábios", pse118: "PSE 107 com chanfros menores nos lábios",
@@ -7996,7 +7996,7 @@ function pseFscGeom(p){
   const ai = opt(p.ai) ?? TG_A[fi_][0], ae = opt(p.ae) ?? TG_D[fe_][0];
   const PSH = isPSH(p);                            // PSE: interno sem folga · PSH: externo sem folga
   const fi = PSH ? (opt(p.fi) ?? (["psh117","psh105","psh101","psh103","psh125","psr211","psr212"].includes(p.tipoGen) ? xround(0.134 * (p.dext - p.dint) / 2, 2) : TG_B[fi_][0])) : 0;   // PSH 117: folga do calcanhar int. = 0,134 × secção (Fast Seal)
-  const fe = PSH ? 0 : (opt(p.fe) ?? (p.tipoGen === "pse101" ? 0.5 : ["pse105","pse103"].includes(p.tipoGen) ? 0.7 : TG_C[fe_][0]));   // PSE 105: folga externa 0,7 (Fast Seal)
+  const fe = PSH ? 0 : (opt(p.fe) ?? TG_C[fe_][0]);   // 5.329.0 (usuário 17/12/2026): PSE 101 (era 0,5), PSE 105 e PSE 103 (eram 0,7) usam a tabela C do PSE 106
   const intCalc = opt(p.xHi) ?? (p.dint + fi), intAp = opt(p.xLi) ?? (p.dint - ai), extCalc = opt(p.xHe) ?? (p.dext - fe), extAp = opt(p.xLe) ?? (p.dext + ae);
   const sec = (p.dext - p.dint) / 2, prof = opt(p.pCan) ?? (["pse107","psh107","psh103","pse103","pse118","psh121","psh125"].includes(p.tipoGen) ? orDepth(oc107(sec, p)) : p.tipoGen === "psh108" ? sec / 6 : (["psh101","pse101"].includes(p.tipoGen) ? 1.2 : 1) * (HM2_TYPES.includes(p.tipoGen) && !p._g108 && Number(p.h) < sec ? Number(p.h) / 2 : sec / 2)), secAp = sec + (PSH ? ae : ai), larg = secAp / 2;   // PSE/PSH 106 (usuário 25/11/2026; 5.98.9: + PSH 105/117, PSE 105, PSR 211/212 — altura do corpo): altura < secção → canal com altura ÷ 2
   const lipLen = opt(p.lLab) ?? (HM2_TYPES.includes(p.tipoGen) && !p._g108 && Number(p.h) < sec ? Number(p.h) / 2 : sec / 2);   // PSE/PSH 106 (usuário 25/11/2026): altura < secção → lábios com altura ÷ 2 (igual ao canal)

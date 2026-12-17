@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.318.4 — Programa PSH E 47103: desbaste sem subir à toa e sobra de 0,3 em Z para o acabamento (17/12/2026)
+- Usuário: "no externo todos os passos estão subindo lá para cima… o passe antes do acabamento está em conflito… o passe antes do
+  acabamento e o passe final estão indo na mesma medida… já tinha falado isso ontem" (regras do PSE 22, 5.291.0 / 5.293.0). No 047103
+  externo e interno: passe reto recua só no X e sobe em Z ali; pré-acabamento = acabamento +1 no Ø e +0,3 em Z; recuo por Ø já limpo.
+  Programa regravado no Programas_CNC e MCS 500. Simulador só mudou o número da versão.
 ## 5.318.3 — Desenho PSH E 47103: canal cotado (17/12/2026)
 - Usuário: "melhora esse desenho, já alinhamos sobre isso". Como no PSH E 46996: profundidade do canal 2,2 e largura 0,7 na secção
   ampliada. PDF e ARGUS do item 47084 regravados. Simulador só mudou o número da versão.

@@ -21,6 +21,14 @@ G1 até Z −1,1) → T5D5 corte em Z −5,2. G92 Z21,35.
 Correção sobre o gerador: no cone do lábio interno ele passava do Ø19,2 e voltava (X19.292 Z-2.866 → X19.200 Z-2.776, 0,05 no Ø dentro
 do furo); trocado por X19.200 Z-2.787 (fim da reta de 30°), também no desbaste.
 
+5.318.4 (usuário 17/12: "no externo todos os passos estão subindo lá para cima… o passe antes do acabamento está em conflito… o passe
+antes do acabamento e o passe final estão indo na mesma medida" — regras do PSE 22 de 16/12, 5.291.0/5.293.0): externo e interno
+refeitos a partir do acabamento do gerador (`refaz` no item.js):
+- passe reto recua só no X (0,6 no externo, 1 no interno) e sobe em Z ali — não vai mais para X52 / X9;
+- passe antes do acabamento = acabamento +1 no Ø e **+0,3 em Z** (face do lábio externo em Z −0,5, acabamento em −0,8; topo do lábio
+  interno em −1,0, acabamento em −1,3), entrando G0 em Z3 e G1 até o início como o acabamento; antes o contorno ia e voltava;
+- recuo depois do contorno/acabamento por um Ø já limpo (X27,8 fora; X16,8 / X17,43 dentro) e direto para Z3.
+
 ## Conferir na máquina
 - **T1D27**: programada com o zero na **aresta de fora** da lâmina (X21,5 = parede de fora do canal, como o D86 "zero cima e face").
   Na lista de corretores o D27 é "T7D27 BDM FRONTAL 1.8": se o zero for na aresta de dentro, o X vira 20,1.

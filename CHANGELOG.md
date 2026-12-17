@@ -5,6 +5,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.320.0 — Desenho da mesma medida e programa em outro material: PDF com o material no nome (17/12/2026)
+- Usuário (janela "O desenho PSE 108 (120 X 127 X 6) 1007.pdf já existe. Substituir?"): "para a mesma medida e programa começar a
+  colocar o material, tem item que fazemos de vários materiais e os programas são os mesmos". `saveDrawingPdf`: já existe o desenho
+  sem o material (ou de outro material) → janela com ➕ "Gravar como '<pasta> - <MATERIAL>.pdf' (o outro fica)" / ✏️ Substituir /
+  Cancelar. Já existe o "<pasta> - <MATERIAL>.pdf" deste material → pergunta se substitui (como antes). Material = o do carimbo
+  (`pdfMatNome`). Pedido ARGUS aponta para o PDF gravado; `argusConv` aceita o " - <MATERIAL>" no fim do nome. "Manter se existe"
+  (rotinas) e "Substituir" do salvar programa não mudam. Nenhum programa mudou (52 perfis iguais à main).
 ## 5.319.0 — Abrir Simulador troca os atalhos da Área de Trabalho da W: para a I: (17/12/2026)
 - Usuário: "os outros computadores como terei que fazer?" (escolheu: automático). O 047104 foi salvo na I:, mas o atalho
   Programas_CNC da Área de Trabalho ainda abria a W: (onde chega uma cópia ~30 s depois) e parecia que não estava na I:.

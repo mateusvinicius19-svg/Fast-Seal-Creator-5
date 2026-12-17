@@ -5,6 +5,15 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.324.0 — Desenho do 3D: Ø extras no corte (ANEL TC 21026 / 31824) (17/12/2026)
+- Usuário: "faz o desenho deste item, cód. interno 21026, prog 31824, teflon puro" (esboço do Inventor + DXF). Folha
+  "ANEL TC (60.5 X 77.5 X 5) 31824.pdf" no I: (DESENHOS\ANEL TC), PTFE PURO, com as cotas do esboço: 1,375 / 3,625 / 5,
+  secção 8,5, Ø60,5 · Ø67,5 · Ø72,5 · Ø77,5 no corte A-A e nota das pontas R1,11 tangentes (centro no Ø70). Perfil em
+  `Desenhos custom/ANEL TC (60.5 X 77.5 X 5) 31824.js` (ponta exata em Z0/Z5; do DXF direto a largura dava 4,999).
+- Desenho do 3D: campo opcional `p.corteDExtra` ([{ d, z }]) põe no CORTE A-A um Ø que a regra pula (ponta de rampa que
+  encosta num raio). Sem o campo o desenho é igual a antes.
+- ARGUS: programa 31824 gravado no item 21026; o Anexo ficou pendente — o item no ARGUS é 60,5 x 77,5 x **5,5** e o 3D tem **5**.
+
 ## 5.323.0 — Mesa de desenho: caixa no botão esquerdo, borracha no direito (17/12/2026)
 - Usuário: "em relação a apagar, que falamos ser o botão direito do mouse, na verdade é o esquerdo; o direito, ele apaga em
   movimento o que passar". Agora, como no Inventor:

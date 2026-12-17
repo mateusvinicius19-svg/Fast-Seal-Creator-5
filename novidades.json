@@ -3,7 +3,7 @@
   "id": "2026-12-17",
   "data": "17/12/2026",
   "quando": "",
-  "versao": "5.333.0",
+  "versao": "5.334.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -11,6 +11,10 @@
     "sub": "muda o que vai para a máquina",
     "cor": "#d9480f",
     "itens": [
+     [
+      "Tarugo (bucha Ø 0) — interno não entra mais direto",
+      "PSE 120, PSH 120, anéis de apoio / calços / anéis de borracha dos conjuntos (PSE 102, 104, 102 R, 104 R, 138, PSH 138, vedador e arruela do PSE 22) e PSH 110 / PSH 110 30°: do tarugo, a ferramenta interna (D45 e outras) faz antes os <b>passes retos</b> (1º a Ø13, depois de 8 em 8 no Ø) e só então o acabamento — igual às outras gaxetas."
+     ],
      [
       "PSH 120 — perfil novo (EM TESTE)",
       "Gaxeta de <b>haste</b>: o PSE 120 invertido — lábio redondo e os 2 anéis de apoio <b>por dentro</b>. Tangentes do lábio a <b>45°</b> com Ø interno de 40 para cima e a <b>30°</b> abaixo de 40. A face de trás do lábio é feita com o <b>bedame interno T4D74</b>. Salva o ANEL GT e o anel A juntos, como o PSE 120. Confira a primeira peça."

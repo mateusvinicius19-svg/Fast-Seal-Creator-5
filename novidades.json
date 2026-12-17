@@ -3,7 +3,7 @@
   "id": "2026-12-17",
   "data": "17/12/2026",
   "quando": "",
-  "versao": "5.329.0",
+  "versao": "5.330.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -11,6 +11,10 @@
     "sub": "muda o que vai para a máquina",
     "cor": "#d9480f",
     "itens": [
+     [
+      "PSE 120 — medidas do alojamento",
+      "Novo campo <b>Medidas do alojamento?</b> (igual às outras gaxetas): com <b>Sim</b>, o ANEL GT e os anéis A saem com a altura <b>−10 %</b> (máx. 1 mm até 20; 2 mm acima). Ex.: 7 → 6,3. O nome do desenho fica com a altura do alojamento."
+     ],
      [
       "PSE 101, PSE 105 e PSE 103 — folga externa",
       "A folga do Ø externo agora segue a <b>tabela do PSE 106</b> pelo Ø: até 20 → 0,2 · 20–50 → 0,3 · 50–150 → 0,5 · 150–250 → <b>1,0</b> · 250 ou mais → <b>1,5</b>. Antes era fixa (PSE 101: 0,5; PSE 105 e 103: 0,7)."

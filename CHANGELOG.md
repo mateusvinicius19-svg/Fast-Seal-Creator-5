@@ -9,6 +9,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - Folha nova no NOVIDADES do `Simulador CNC.html` com 5.325.0 a 5.328.0 (D14 faca no interno, ciclos direto no faceamento,
   ferramentas por peça no PSH 110, ARGUS com PDF antigo na W:, Outro material no Salvar). Nenhum programa mudou.
 
+## 5.330.0 — PSE 120: medidas do alojamento (17/12/2026)
+- Usuário: "cria para a PSE 120 todas as medidas alojamento" / "a altura vai ser menor igual as outras gaxetas". PSE 120 entrou no `ALOJ_GAX`:
+  campo "Medidas do alojamento?" (padrão Não). Com Sim, a altura digitada é a do alojamento e a peça sai −10 % (máx. 1 mm até 20; 2 mm acima) —
+  ANEL GT e anéis A (ex.: 83,5×96×7 → altura 6,3). Os Ø ficam como digitados; nome da pasta/desenho e carimbo com a altura do alojamento.
+  Com Não, nenhum programa muda.
 ## 5.329.0 — PSE 101, PSE 105 e PSE 103: folga externa pela tabela do PSE 106 (17/12/2026)
 - Usuário: "estou achando muito baixo" (folga do PSE 101) / "usar a da PSE 106 para a PSE 105 e PSE 103 também". A folga externa (no Ø) vazia
   agora vem da tabela C pelo Ø externo, igual ao PSE 106: < 20 → 0,2 · 20–50 → 0,3 · 50–150 → 0,5 · 150–250 → 1,0 · ≥ 250 → 1,5.

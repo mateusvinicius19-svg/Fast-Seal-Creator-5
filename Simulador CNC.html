@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.329.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.330.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -2881,7 +2881,7 @@ const LIP_REF_SVG = `<div class="wide" style="grid-column:1/-1;display:flex;just
 // ALOJAMENTO (usuário 06/11/2026): quando a descrição traz as medidas do alojamento, os diâmetros ficam iguais e a altura
 // fica menor. Gaxetas: altura H − 10 % (usuário 06/11/2026). Raspadores: só a altura menor (H1), redução 4 % (mín. 0,3, máx. 1 mm); a maior fica igual.
 // A tolerância do desenho não muda.
-const ALOJ_GAX = ["pse106","psh106","psh108","psh117","psh105","psh101","pse105","pse101","pse107","psh107","psh103","pse103","pse118","psh121","psh125"], ALOJ_RASP = { psr102: "hh", psr211: "hb", psr212: "hb" };
+const ALOJ_GAX = ["pse106","psh106","psh108","psh117","psh105","psh101","pse105","pse101","pse107","psh107","psh103","pse103","pse118","psh121","psh125","pse120"], ALOJ_RASP = { psr102: "hh", psr211: "hb", psr212: "hb" };   // 5.330.0 (usuário 17/12/2026): + PSE 120 (ANEL GT e anéis A com a altura do alojamento −10 %)
 // alojamento → peça: gaxeta −10 % (até 20 mm de altura no máximo 1 mm; acima de 20 no máximo 2 mm); raspador −4 % (0,3 a 1 mm)
 function alojRed(H, gax){ return gax ? xround(Math.min(H <= 20 ? 1 : 2, 0.10 * H), 2) : xround(Math.min(1, Math.max(0.3, 0.04 * H)), 2); }   // gaxetas −10 %; raspadores 4 % (0,3–1 mm)
 function applyAloj(p){

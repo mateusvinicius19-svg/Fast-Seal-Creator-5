@@ -5,6 +5,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.324.1 — ANEL TC 31824: cota da secção do centro (17/12/2026)
+- Usuário: "faltou a cota de secção do centro". A secção ampliada do ANEL TC 31824 ganhou o **2,5** (do Ø67,5 ao Ø72,5, a
+  parte do meio com as pontas arredondadas), à esquerda, como no esboço do Inventor. PDF regravado no mesmo lugar (o Anexo 2
+  do item 21026 no ARGUS já aponta para ele).
+- Desenho do 3D: campo opcional `p.secExtra` ([{ r0, r1, z }]) põe uma altura radial à mão na secção ampliada. Sem o campo
+  o desenho é igual a antes.
+
 ## 5.324.0 — Desenho do 3D: Ø extras no corte (ANEL TC 21026 / 31824) (17/12/2026)
 - Usuário: "faz o desenho deste item, cód. interno 21026, prog 31824, teflon puro" (esboço do Inventor + DXF). Folha
   "ANEL TC (60.5 X 77.5 X 5) 31824.pdf" no I: (DESENHOS\ANEL TC), PTFE PURO, com as cotas do esboço: 1,375 / 3,625 / 5,

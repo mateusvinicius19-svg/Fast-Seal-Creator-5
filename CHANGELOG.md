@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.327.3 — Novidades: folha de 17/12 (tarde) (17/12/2026)
+- Folha nova no NOVIDADES do `Simulador CNC.html` com 5.325.0 a 5.327.2 (D14 faca no interno, ciclos direto no faceamento,
+  ferramentas por peça no PSH 110, ARGUS com PDF antigo na W:). Nenhum programa mudou.
+
 ## 5.327.2 — ARGUS: pedido antigo com o PDF na W: (17/12/2026)
 - `argus/Argus.ps1`: o pedido do item 33622 (PSG 104 35882, de 08/12) guardava o PDF na W:, e o ARGUS recusava com "O PDF precisa estar dentro da
   pasta DESENHOS da empresa". Agora um PDF em `...\DESENHOS\...` de outra letra/endereço (W:, I:, \\ad\projetos) vira o mesmo caminho na pasta DESENHOS

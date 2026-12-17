@@ -9,6 +9,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - Folha nova no NOVIDADES do `Simulador CNC.html` com 5.325.0 a 5.328.0 (D14 faca no interno, ciclos direto no faceamento,
   ferramentas por peça no PSH 110, ARGUS com PDF antigo na W:, Outro material no Salvar). Nenhum programa mudou.
 
+## 5.334.0 — Tarugo: o interno não entra mais direto (17/12/2026)
+- Usuário: "a D45 está entrando direto nos tarugos". Com bucha Ø0 (tarugo), alguns geradores pulavam o desbaste interno e a ferramenta ia
+  direto para o acabamento: PSE 120 / PSH 120 (ANEL GT), anéis dos conjuntos no fscRingBuild (PSE 102, 104, 102 R, 104 R, 120, 138, PSH 138 —
+  e peças A/B do PSE 22; antes só o PSE 300 tinha) e PSH 110 / PSH 110 30°. Agora todos usam `furoTarugoPasses` = a regra do PSR 102 / gaxetas (5.146.0):
+  passes retos, 1º a Ø13 (ou Ø − 1,5), depois até +8 no Ø até ~2 abaixo do acabamento, cada um até o Z final, recuo X −1,5 (X com 3 casas).
+  Com bucha furada nada muda (teste: 53 perfis geraram, nenhum programa mudou).
 ## 5.333.0 — Perfil novo: PSH 120 (PSE 120 invertido) (17/12/2026)
 - Usuário: "faz o perfil PSH 120 nos mesmos parâmetros do PSE 120 só que invertido; vamos usar o bdm interno D74 para fazer a parte de trás;
   diâmetro de 40 para cima a tangente do raio é 45°, abaixo de 40 a tangente é 30°" (frente e trás). Gerador `psh120` (grupo Veio/haste, EM TESTE):

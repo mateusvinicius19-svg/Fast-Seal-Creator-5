@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.333.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.334.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -2536,7 +2536,7 @@ function fscRingBuild(p, g, o){
       if (xp >= tgt) break; x = xp + (tgt - xp) / Math.ceil((tgt - xp) / 8 - 1e-9);
     }
     return F; };
-  L0.push(...sec("INSIDE"), "G0 Z70", TL.int, ";", ";", ...(p.tipoGen === "pse300" && !(tI > 0) ? furoTarugo() : roughPasses(pin, tI, "id", "0.140", Number(p.apR), Number(p.alR), r)),
+  L0.push(...sec("INSIDE"), "G0 Z70", TL.int, ";", ";", ...(!(tI > 0) ? furoTarugoPasses(pin, g.ringI) : roughPasses(pin, tI, "id", "0.140", Number(p.apR), Number(p.alR), r)),   // 5.334.0: tarugo em todos os anéis (antes só no PSE 300)
           ";( FINISH )", `G0 X${f3(2 * pin[0].p[1])} Z3.000`, `G1 X${f3(2 * pin[0].p[1])} Z${f3(pin[0].p[0])}`, ...tipLines(pin, r, "0.140"));
   const lastIn = pin[pin.length - 1].p;
   L0.push(`G0 X${f3(g.ringI - 2)} Z${f3(lastIn[0] + 0.2)}`, `G0 X${f3(g.ringI - 2)} Z5.000`, "");
@@ -2638,7 +2638,7 @@ function pse120Build(p){
   const ri = g.d / 2, inner = [[0, ri + g.chI], [-g.chI, ri], [-H + g.chI, ri], [-H - 0.5, ri + (g.chI + 0.5) * g.T30], [-H - 1, ri + (g.chI + 0.5) * g.T30]];
   const pin = tipPath(extendStart(inner, 1.0), r, "left", [-r, r]);
   L.push(...sec("INSIDE"), "G0 Z70", TL.int, ";", ";");
-  if (tI > 0) L.push(...roughPasses(pin, tI, "id", "0.140", Number(p.apR), Number(p.alR), r));
+  L.push(...(tI > 0 ? roughPasses(pin, tI, "id", "0.140", Number(p.apR), Number(p.alR), r) : furoTarugoPasses(pin, g.d)));   // 5.334.0: tarugo
   L.push(";( FINISH )", `G0 X${f3(2 * pin[0].p[1])} Z3.000`, `G1 X${f3(2 * pin[0].p[1])} Z${f3(pin[0].p[0])}`, ...tipLines(pin, r, "0.150"));
   const lastIn = pin[pin.length - 1].p;
   L.push(`G0 X${f3(g.d - 2)} Z${f3(lastIn[0] + 0.2)}`, `G0 X${f3(g.d - 2)} Z5.000`, "");
@@ -2726,7 +2726,7 @@ function psh120Build(p){
   const finish = [...cen, T2c, ...backs].map(tip), rough = [...cen, ...arcPts, ...backs].map(q => ({ t: "L", p: tip(q) }));
   const P = q => `X${f3(2 * q[1])} Z${f3(q[0])}`, xIn = g.apex - 2;
   L.push(...sec("INSIDE"), "G0 Z70", TL.int, ";", ";");
-  if (tI > 0) L.push(...roughPasses(rough, tI, "id", "0.140", Number(p.apR), Number(p.alR), r));
+  L.push(...(tI > 0 ? roughPasses(rough, tI, "id", "0.140", Number(p.apR), Number(p.alR), r) : furoTarugoPasses(rough, g.apex)));   // 5.334.0: tarugo
   L.push(";( FINISH )", `G0 X${f3(2 * finish[0][1])} Z3.000`, `G1 ${P(finish[0])}`, `G1 ${P(finish[1])} F0.130`, `G1 ${P(finish[2])}`, `G1 ${P(finish[3])}`,
          `G2 ${P(finish[4])} R${f3(Rr)}`, ...finish.slice(5).map(q => `G1 ${P(q)}`), `G0 X${f3(xIn)} Z${f3(finish[finish.length - 1][0] + 0.2)}`, `G0 X${f3(xIn)} Z5.000`, "");
   // face de trás do lábio com o bedame interno T4D74 (a interna não corta a face virada para trás): passa por baixo do lábio, sobe na face até o assento e vai até a altura
@@ -5346,6 +5346,7 @@ GEN.psh110 = {
     Lp.push(...sec("INSIDE"), "G0 Z70", tools.int, ";", ";");
     const pin = tipPath(extendStart(cIn, 1.0), r, "left", [-r, r]);
     if (bi > 0 && !um1) Lp.push(...(k === "M" ? psh110Rough(pin, bi, "id", "0.140", Number(p.apR), Number(p.alR), r) : roughPasses(pin, bi, "id", "0.140", Number(p.apR), Number(p.alR), r)));
+    else if (!(bi > 0)) Lp.push(...furoTarugoPasses(pin));   // 5.334.0: tarugo
     Lp.push(";( FINISH )", `G0 X${f3(2 * pin[0].p[1])} Z3.000`, `G1 X${f3(2 * pin[0].p[1])} Z${f3(pin[0].p[0])}`, ...tipLines(pin, r, "0.140"));
     const li = pin[pin.length - 1].p; Lp.push(`G0 X${f3(Math.max(0, xMin - 2))} Z${f3(li[0] + 0.2)}`, `G0 X${f3(Math.max(0, xMin - 2))} Z5.000`, "");
     // ---- corte: na altura da peça (como nos programas VPA01B) ----
@@ -5506,6 +5507,7 @@ GEN.psh110t = {
     Lp.push(...sec("INSIDE"), "G0 Z70", tools.int, ";", ";");
     const pin = tipPath(extendStart(cIn, eS), r, "left", [-r, r]);
     if (bi > 0) Lp.push(...(k === "M" ? psh110Rough(pin, bi, "id", "0.140", Number(p.apR), Number(p.alR), r) : roughPasses(pin, bi, "id", "0.140", Number(p.apR), Number(p.alR), r)));
+    else Lp.push(...furoTarugoPasses(pin));   // 5.334.0: tarugo
     Lp.push(";( FINISH )", `G0 X${f3(2 * pin[0].p[1])} Z3.000`, `G1 X${f3(2 * pin[0].p[1])} Z${f3(pin[0].p[0])}`, ...tipLines(pin, r, "0.140"));
     const li = pin[pin.length - 1].p; Lp.push(`G0 X${f3(Math.max(0, xMin - 2))} Z${f3(li[0] + 0.2)}`, `G0 X${f3(Math.max(0, xMin - 2))} Z5.000`, "");
     // ---- corte na altura da peça; intermediária: corta o paralelo inteiro (Ø médio − paralelo − 1, igual aos VPA02A30º) ----
@@ -8286,6 +8288,17 @@ function extendStart(pts, dz){ const [a, b] = pts, k = (a[1] - b[1]) / (a[0] - b
 // desbaste no estilo Fast Seal: passadas retas de 3 mm no raio enquanto ficam fora do perfil,
 // depois uma passada seguindo o acabamento deslocado 3 mm, cortada no último nível; termina no Z final do acabamento
 // above = { x, dz }: passes retos acima do Ø x vão dz a mais em Z (PU com sobremetal externo > 10 no Ø — usuário 09/11); L.extraZ = textos de Z a ignorar no G92
+// 5.334.0 (usuário 17/12/2026: "a D45 está entrando direto nos tarugos"): bucha Ø0 (tarugo) — o interno não vai direto ao acabamento:
+// passes retos (regra do PSR 102 / gaxetas, 5.146.0 / PSE 300 5.248.0): 1º a Ø13 (ou Ø de referência − 1,5), depois até +8 no Ø até ~2
+// abaixo do acabamento, cada um até o Z final, recuo X −1,5. Usado nos perfis que ainda não tinham (PSE/PSH 120, anéis dos conjuntos, PSH 110 / 110 30°).
+function furoTarugoPasses(pin, dRef){ const F = [], xmin = Math.min(...pin.map(q => 2 * q.p[1])), tgt = Math.round((xmin - 2) * 2) / 2, zc = Math.floor(pin[pin.length - 1].p[0] * 10) / 10;
+  let x = Math.min(13, Math.floor(((dRef ?? xmin) - 1.5) * 2) / 2), first = true;
+  if (x > 0 && tgt > 0) for (let gq = 0;; gq++){ loopGuard(gq, "furo no tarugo");
+    const xp = xround(Math.min(x, tgt), 3);
+    F.push(`G0 X${gen15(xp)} Z3`, `G1 Z${gen15(zc)}` + (first ? " F0.140" : ""), `G1 X${gen15(xp - 1.5)}`, "G0 Z3"); first = false;
+    if (xp >= tgt) break; x = xp + (tgt - xp) / Math.ceil((tgt - xp) / 8 - 1e-9);
+  }
+  return F; }
 function roughPasses(path, stock, mode, feed, apRad, allowRad, rn, above){
   const f3 = v => fx(v, 3), step = 2 * (apRad > 0 ? apRad : 3), shift = 2 * (allowRad >= 0 ? allowRad : 3), od = mode === "od", sg = od ? 1 : -1, L = [];
   L.extraZ = [];

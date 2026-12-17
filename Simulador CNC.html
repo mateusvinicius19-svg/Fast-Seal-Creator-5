@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.325.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.326.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -1169,8 +1169,10 @@ const GEN = {
         ";T4D4 (INTERNO)   CUTA 93 - NOSEA 55 - NOSEW 7   - R0.4 - F5",
         ";T8D8 (BEDAME)   CUTA 90 - NOSEA 90 - NOSEW 1   - R0   - F21",
         ";BUCHA " + buchaOf(p).txt, ";INTERVALO mm", "G90", "G95", "G54", "G97 S" + c(40) + " M3", "N10", "G0 Z" + c(35),
-        "T7D7; (EXTERNO) PECA 1", "G0 X" + c(28) + " Z" + c(19) + "; (DIAMETRO EXTERNO) PECA 1", "G91",
-        "X" + c(16), "Z" + c(17), "G1 X" + c(18) + " F" + gF(p.fExt), "G0 Z" + c(19), ...arrRough(p, "od", -(N * B6 + p.par), B8, p.fExt), "X" + c(20), "G1 Z" + c(21)];
+        // 5.326.0 (usuário 17/12/2026, "posiciona no diâmetro e depois posiciona para facear; quero que posicione direto para facear"):
+        // como o PSA 108 (5.277.0), o G0 já vai ao Ø de início do faceamento (B7)
+        "T7D7; (EXTERNO) PECA 1", "G0 X" + g3(B7) + " Z" + c(19) + "; (DIAMETRO DE INICIO DO FACEAMENTO) PECA 1", "G91",
+        "Z" + c(17), "G1 X" + c(18) + " F" + gF(p.fExt), "G0 Z" + c(19), ...arrRough(p, "od", -(N * B6 + p.par), B8, p.fExt), "X" + c(20), "G1 Z" + c(21)];
       for (let i = 1; i <= N; i++) L.push(";(INICIO PERFIL PEÇA " + i + ")", "G42 X" + c(22) + " Z" + c(24), "Z" + c(25) + " ;(VALOR PARA ALTERAR NA ALTURA)", "X" + c(23) + " Z" + c(24), "; (FIM DO PERFIL PEÇA " + i + ")");
       L.push("G1 Z" + c(26), "X" + c(27), "G90", "G0 G40 Z" + c(19), "Z" + c(36), "T4D4", "G0 X" + c(29) + " Z" + c(19), ...arrRough(p, "id", -(N * B6 + p.par), p.dint, p.fInt).slice(0, -1), "G91", "X" + c(22), "G1 Z" + c(21) + " F" + gF(p.fInt));
       for (let i = 1; i <= N; i++) L.push("; (INICIO DO PERFIL PEÇA " + i + ")", "G41 X" + c(23) + " Z" + c(24), "Z" + c(25) + " ;(VALOR PARA ALTERAR NA ALTURA)", "X" + c(22) + " Z" + c(24), "; (FIM DO PERFIL PEÇA " + i + ")");
@@ -1215,8 +1217,8 @@ const GEN = {
         ";T4D4 (INTERNO)   CUTA 93 - NOSEA 55 - NOSEW 7   - R0.4 - F5",
         ";T5D5 (CORTE)", ";BUCHA " + buchaOf(p).txt, ";SEM CHANFRO - CORTE SEM PERDA (passo = altura)", ";INTERVALO mm",
         "G90", "G95", "G54", "G97 S" + c(44) + " M3", "N10", "G0 Z100",   // 5.147.0 (usuário 03/12/2026): 1º afastamento depois do N10 em Z100 (era Z50, c(39))
-        "T7D7; (EXTERNO) PECA 1", "G0 X" + c(29) + " Z" + c(19) + "; (DIAMETRO EXTERNO) PECA 1", "G91",
-        "X" + c(16), "Z" + c(17), "G1 X" + c(18) + " F" + gF(p.fExt), "G0 Z" + c(19), ...odSeq];
+        "T7D7; (EXTERNO) PECA 1", "G0 X" + g3(B7) + " Z" + c(19) + "; (DIAMETRO DE INICIO DO FACEAMENTO) PECA 1", "G91",   // 5.326.0: direto no faceamento
+        "Z" + c(17), "G1 X" + c(18) + " F" + gF(p.fExt), "G0 Z" + c(19), ...odSeq];
       // 5.219.0 (usuário 08/12/2026, "cada ponto que coloca a máquina dá uma pensada e dá uma parada"): sem chanfro o perfil de
       // cada peça era só um Z da altura entre comentários — a máquina parava em cada bloco. Agora externo e interno descem num
       // G1 só, da aproximação até o fim das N peças + a folga.

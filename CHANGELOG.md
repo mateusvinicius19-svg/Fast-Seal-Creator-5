@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.321.0 — Material Nylon 6.0 Poliamida (17/12/2026)
+- Usuário: "acrescenta ao simulador NYLON 6.0 POLIAMIDA". Novo material PA6 ("Nylon 6.0 Poliamida") na lista de material das arruelas,
+  guias, ciclos e anéis (mesmas listas do UHMW), com as ferramentas e regras do PEAD: T7D7 / T4D4, T2D14 abaixo do Ø15, corte com
+  metade da rotação acima de 7 mm de secção, sem bucha automática; linha `;MATERIAL` / carimbo "Nylon 6.0 Poliamida". Texto
+  "NYLON 6 / POLIAMIDA / PA6" vira PA6 (antes caía no PEAD). Gaxetas (lista própria) sem mudança. Nenhum programa mudou.
 ## 5.320.3 — VEDADOR 32 x 42 x 2,9 (47108): programa e desenho (17/12/2026)
 - Usuário: "faz para mim programa e desenho deste item" (NBR 10x50, T7D7 / T2D1 / T3D3 / T5D5, cód. 47086). Perfil do DXF do
   Inventor; programa pelo gerador do desenho do 3D com as ferramentas do usuário e o interno até 45° (T2D1 faz o canal em V).

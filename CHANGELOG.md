@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.321.1 — VEDADOR 32,4 x 47,2 x 11,6 (38691): desenho do conjunto (17/12/2026)
+- Usuário: juntar num desenho o 38691 (corpo GR06, PEAD) com o externo do "PERFIL EXTERNO" (Ø45,8 nos 5,8 da esquerda, Ø47,4 no
+  resto) e a peça 38691A (NBR) montada no canal. `Desenhos custom/VEDADOR (32.4 X 47.2 X 11.6) 38691 CONJUNTO.js`; PDF
+  `... 38691 CONJUNTO.pdf` na pasta do item (os 3 desenhos do Mastor ficaram como estavam). Simulador sem mudança (só a versão).
 ## 5.321.0 — Material Nylon 6.0 Poliamida (17/12/2026)
 - Usuário: "acrescenta ao simulador NYLON 6.0 POLIAMIDA". Novo material PA6 ("Nylon 6.0 Poliamida") na lista de material das arruelas,
   guias, ciclos e anéis (mesmas listas do UHMW), com as ferramentas e regras do PEAD: T7D7 / T4D4, T2D14 abaixo do Ø15, corte com

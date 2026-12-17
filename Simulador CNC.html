@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.331.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.332.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -1638,7 +1638,8 @@ GEN.pse120 = { name: "PSE 120",
   main: [["peca","Peça do conjunto","U"],["dint","Diâmetro interno (mm)",83.5],["dext","Diâmetro externo (mm)",96],["h","Altura (mm)",7],
          ["rL","Raio do lábio (vazio = 0,214 × altura)",""],["ds","Ø do assento dos anéis (vazio = Ø int. + 0,8 × secção)",""],
          ["rpt","Nº de repetições RPT (vazio = 0)",""],["mat","Material","PU"],["matR","Material do anel (peça A)","POM"],   // 5.103.0: POM por padrão, como o PSE 102 R
-         ["bi","Bucha Ø interno (vazio = automática)",""],["bo","Bucha Ø externo (vazio = automática)",""]],
+         ["bi","ANEL GT: bucha Ø interno (vazio = automática)",""],["bo","ANEL GT: bucha Ø externo (vazio = automática)",""],
+         ["biR","Anel de apoio (A): bucha / tubo Ø interno (vazio = automático)",""],["boR","Anel de apoio (A): bucha / tubo Ø externo (vazio = automático)",""]],   // 5.332.0 (usuário 17/12/2026): medida do material de cada peça, para o 💾 Salvar fazer os dois programas
   params: [["apR","Desbaste ext./int.: quanto tirar por passada (no raio, mm)",3],["alR","Acabamento ext./int.: sobremetal deixado (no raio, mm)",3],
            ["rn","Raio da ponta das ferramentas (mm)",0.4],["tInt","Ferramenta interna (vazio = pelo menor Ø trabalhado: T4D14 abaixo de Ø11, T1D45 até Ø40, senão T2D12)",""],["S","Rotação S (vazio = tabela pelo Ø ext.)",""],
            ["ae","Aperto do lábio no Ø (vazio = 0,9 até Ø40 · 1,1 até Ø100 · 1,5 acima)",""],["chI","Chanfro interno, frente 45° e trás 30° (vazio = 0,08 × secção, mín. 0,3)",""],
@@ -2595,7 +2596,7 @@ function pse120Profile(p){
           [-H, ri + g.chI * g.T30], [-H + g.chI, ri], [-g.chI, ri], [0, ri + g.chI]].map(([z, r]) => [-H - z, r]);
 }
 function pse120Build(p){
-  if (pse102rPiece(p) === "A"){ const g = pse120Geom(p); return fscRingBuild(p, g, { hdr: "PSE120-A", desc: "PSE 120 - ANEL DE APOIO (A) - 2 POR CONJUNTO", c: 0.2, cF: 0.2, zBI: 0.2 }); }
+  if (pse102rPiece(p) === "A"){ p = pse102Q(p); const g = pse120Geom(p); return fscRingBuild(p, g, { hdr: "PSE120-A", desc: "PSE 120 - ANEL DE APOIO (A) - 2 POR CONJUNTO", c: 0.2, cF: 0.2, zBI: 0.2 }); }
   const g = pse120Geom(p), f3 = v => fx(v, 3), r = Number(p.rn) || 0.4, H = g.H, S2 = Math.SQRT1_2;
   const tI = g.bi ?? 0, tO = g.bo ?? (g.apex + 5);
   const S = (p.S === "" || isNaN(p.S)) ? rpmLookup(Math.max(g.apex, tO), RPM_TABLE) : p.S;
@@ -3764,7 +3765,7 @@ function autoBucha(p){
     if (["pse106","psh106","psh108","psh117","psh105","psh101","pse105","pse101","pse107","psh107","psh103","pse103","pse118","psh121","psh125"].includes(p.tipoGen)){ const g = pseFscGeom(q); return [g.bi, g.bo]; }
     if (["psr211","psr212"].includes(p.tipoGen)){ const g = psr211Geom(q); return [g.bi, g.bo]; }
     if (p.tipoGen === "pse102r"){ if (pse102rPiece(p) === "A") return null; const g = pse102rGeom(q); return [g.bi, g.bo]; } if (p.tipoGen === "pse104r"){ const g = pse104rGeom(q); return [g.bi, g.bo]; } if (p.tipoGen === "pse102" || p.tipoGen === "pse104"){ if (pse102rPiece(p) === "A") return null; const g = (p.tipoGen === "pse104" ? pse104Geom : pse102Geom)(q); return [g.bi, g.bo]; }
-    if (p.tipoGen === "pse120"){ const g = pse120Geom(q); return [g.bi, g.bo]; }
+    if (p.tipoGen === "pse120"){ if (pse102rPiece(p) === "A") return null; const g = pse120Geom(q); return [g.bi, g.bo]; }   // 5.332.0: anel A com bucha biR / boR (como o PSE 102 R)
     if (p.tipoGen === "psr101"){ const g = psr101Geom(q); return [g.bi, g.bo]; }
     if (p.tipoGen === "psr118"){ const g = psr118Geom(q); return [g.bi, g.bo]; }
     if (p.tipoGen === "psr102"){ const g = psr102Geom(q); return [g.bi, g.bo]; }

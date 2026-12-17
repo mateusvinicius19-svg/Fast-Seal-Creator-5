@@ -9,6 +9,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - Folha nova no NOVIDADES do `Simulador CNC.html` com 5.325.0 a 5.328.0 (D14 faca no interno, ciclos direto no faceamento,
   ferramentas por peça no PSH 110, ARGUS com PDF antigo na W:, Outro material no Salvar). Nenhum programa mudou.
 
+## 5.332.0 — PSE 120: bucha do ANEL GT e do anel A em campos separados (17/12/2026)
+- Usuário: "preencher a medida de outro material para fazer os dois programas". Como o PSE 102 R (5.251.0): "ANEL GT: bucha Ø int./ext." (bi / bo)
+  e "Anel de apoio (A): bucha / tubo Ø int./ext." (biR / boR). O anel A usa biR / boR (pse102Q); antes usava a bucha digitada do GT. Vazio =
+  automática, como antes (nenhum programa muda com os campos vazios). A bucha do anel A não vira exceção no nome do programa (autoBucha = null).
 ## 5.331.0 — PSE 120: um Salvar grava as duas peças (17/12/2026)
 - Usuário: "colocar para fazer e salvar as duas igual fazemos na PSH 110". PSE 120 entrou no `conj2`: com o ANEL GT escolhido, o 💾 Salvar
   grava o ANEL GT (pergunta número, Cód. interno e "Quem desenhou?") e o anel de apoio (número + A), programa + desenho de cada um, e imprime

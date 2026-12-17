@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.318.2 — Programa e desenho PSH E (18.5 X 25.4 X 5) 47103 (17/12/2026)
+- Usuário: "faz o programa e desenho deste item" — cód. interno 47084, programa 47103, NBR bucha 10 x 50, T1D27 bedame frontal 0,7.
+  `Programas avulsos/PSH E (18.5 X 25.4 X 5) 47103/` (item.js, LEIA-ME, 047103.PIT, 47103.txt). Programa pelo gerador do desenho do
+  3D (`prog3DBuild`) + canal com a T1D27; gravados no Programas_CNC, PDF no DESENHOS e ARGUS (Anexo 1 + programa). Simulador só mudou
+  o número da versão.
 ## 5.318.1 — Textos da tela: "pasta da rede (I:)" no lugar de "W:" (16/12/2026)
 - Usuário: "alterar pastas do simulador do W para I". As pastas já eram a I: desde a 5.318.0; sobravam textos falando "W:":
   manual embutido (POP), aviso da pasta DESENHOS errada (agora mostra o caminho de verdade, `DESENHOS_W`), cadastro de

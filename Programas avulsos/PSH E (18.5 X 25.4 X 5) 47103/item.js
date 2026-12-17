@@ -1,0 +1,64 @@
+// PSH E (18.5 X 25.4 X 5) 47103 — NBR, bucha 10 x 50, cód. interno 47084 (usuário 17/12/2026: "faz o programa e desenho deste item";
+// T1D27 bedame frontal 0,7).
+// Secção do STL do Inventor (W:\...\DESENHOS\PSH E\PSH E (18.5 X 25.4 X 5) 47103\), a = 0 face de trás, a = 5,2 face da frente
+// (Z0 do programa, à direita no desenho):
+//   frente: aro Ø21,5–21,7 (Z0) → cone até Ø23,9 em Z −0,8 → degrau até o lábio externo Ø25,5 → cone até Ø24,9 em Z −2,6 → Ø24,9 →
+//   chanfro 0,2 até Ø24,5 atrás;
+//   dentro: Ø21,5 da face até o fundo do canal (Z −2,2); canal 0,7 no raio (Ø20,1 a Ø21,5) = bedame frontal 0,7 (T1D27);
+//   lábio interno recuado: topo em Z −1,3 (Ø18,7 a Ø20,1), chanfro 0,2 até Ø18,3 em Z −1,5, cone até Ø19,2 em Z −2,2,
+//   Ø19,2 até atrás, chanfro até Ø19,43 na face de trás.
+// Roda dentro do Simulador CNC.html: prog47103() devolve { pit, mcs, avisos }; des47103() devolve o perfil do desenho.
+(function(){
+  window.ITEM47103 = {
+    poly: [[0, 9.715], [0, 12.25], [0.2, 12.45], [2.6, 12.45], [4.4, 12.75], [4.4, 11.95], [5.2, 10.85], [5.2, 10.75], [3, 10.75],
+      [3, 10.05], [3.9, 10.05], [3.9, 9.35], [3.7, 9.15], [3, 9.6], [0.2, 9.6]],
+    D_INT: 18.5, D_EXT: 25.4, H: 5.2, NOME_H: 5, tI: 10, tO: 50,
+    G_IN: 10.05, G_OUT: 10.75, G_P: 2.2, LAB: 1.3,   // canal: Ø20,1 a Ø21,5, fundo Z −2,2; topo do lábio interno Z −1,3
+    MAT: "NBR", PROG: "47103", COD: "47084"
+  };
+})();
+// programa pelo gerador do Simulador para peça do desenho do 3D (prog3DBuild: face, desbaste, acabamento, corte T5D5 do NBR, G92)
+// com NBR e bucha 10 x 50. O gerador não faz o canal: entra a T1D27 (bedame frontal 0,7) depois do interno, um mergulho só
+// (canal = largura da lâmina).
+window.prog47103 = function(){
+  const I = ITEM47103, f3 = v => fx(v, 3);
+  const R = prog3DBuild(des47103(), { mat: I.MAT, frente: "D", bucha: [I.tI, I.tO] });
+  let L = R.text.split("\n");
+  L[0] = L[0].replace(/^%PSH E /, "%PSHE ");   // nome do programa Fagor sem espaço (como o 046996)
+  L[1] = ";PSH E (18.5 X 25.4 X 5) 47103 - Z0 = FACE DA FRENTE / CANAL T1D27 BDM FRONTAL 0.7 - GERADO DO DESENHO DO 3D - CONFERIR ANTES DE RODAR";
+  // cone do lábio interno (32,7° pelas costas, a T4D4 vai no máx. 30°): o gerador passava do Ø19,2 e voltava
+  // (X19.292 Z-2.866 → X19.200 Z-2.776). Termina a reta de 30° direto no Ø do furo.
+  const fix = (a, b, novo) => { const i = L.findIndex((l, k) => l === a && L[k + 1] === b); if (i < 0) throw new Error("prog47103: não achei " + a); L.splice(i, 2, novo); };
+  fix("G1 X18.200 Z-2.776", "G1 X18.292 Z-2.866", "G1 X18.200 Z-2.787");
+  fix("G1 X19.292 Z-2.866", "G1 X19.200 Z-2.776", "G1 X19.200 Z-2.787");
+  // canal com a T1D27 (bedame frontal 0,7, zero na aresta de fora = parede Ø21,5, como o D86): o T4D4 já abriu até Z −1,3
+  const xG = 2 * I.G_OUT;
+  const G = [";( *********************** )", ";( FRONT GROOVE            )", ";( *********************** )", "G0 Z70", "T1D27; (BDM FRONTAL 0.7 - ZERO NA ARESTA DE FORA)", ";", ";",
+    // G0 só até Z1 (a aresta de fora fica em cima da parede Ø21,5); G1 até 0,2 acima do lábio interno; mergulho F0,05
+    `G0 X${f3(xG)} Z3.000`, `G0 X${f3(xG)} Z1.000`, `G1 X${f3(xG)} Z${f3(-I.LAB + 0.2)} F0.200`, `G1 X${f3(xG)} Z${f3(-I.G_P)} F0.050`, `G0 X${f3(xG)} Z3.000`, ""];
+  const iC = L.findIndex(l => /^;\( CUTTING/.test(l)) - 1;   // antes do corte
+  L.splice(iC, 0, ...G);
+  const pit = L.join("\n"), mcs = fagorToMcs(pit);
+  return { pit, mcs: typeof mcs === "string" ? mcs : JSON.stringify(mcs), avisos: R.avisos };
+};
+// desenho: padrão do desenho do 3D (rev3DViews) — Ø no corte A-A, secção com alturas; face da frente (Z0) à direita; ±0,1 (sem tolerância no pedido)
+window.des47103 = function(){
+  const I = ITEM47103;
+  const set = (k, v) => { const e = document.querySelector(`#dwgFields input[data-d="${k}"]`); if (e) e.value = v; const pv = document.querySelector(`#pvSide [data-dd="${k}"]`); if (pv) pv.value = v; };
+  set("prog", I.PROG); set("mat", I.MAT); set("cod", I.COD); set("obs", "");
+  const q = rev3DParams("PSH E (18.5 X 25.4 X 5).stl", I.poly, I.H); q.desc = "PSH E"; q.mat = I.MAT; q.dint = I.D_INT; q.dext = I.D_EXT;
+  q.buchaProg = [I.tI, I.tO];   // "Bucha Ø10 x Ø50" embaixo do material
+  q.customTools = ["T3D3", "T7D7", "T4D4", "T1D27", "T5D5"];
+  Object.defineProperty(q, "customNotes", { value: "PSH E Ø18,5 x Ø25,4 x 5 · NBR · secção do 3D (Inventor) · canal frontal 0,7 x 2,2 · cotas em mm", writable: true });
+  q.cotas3D = {}; com47103(() => drawingSVG(q));
+  for (const c of (q.cotasM.cotas || [])) q.cotas3D[c.key] = { ts: "+0,1", ti: "-0,1" };   // sem tolerância no pedido: ±0,1 (como o 47082)
+  return q;
+};
+// a lista de corretores só tem a T7D27 "Bedame frontal 1,8": no desenho deste item a T1D27 é o bedame frontal 0,7
+window.com47103 = function(fn){ const fi = ferrInfo; ferrInfo = c => String(c).toUpperCase() === "T1D27" ? Object.assign({}, fi("T7D27"), { c: "T1D27", nome: "Bedame frontal 0,7" }) : fi(c);
+  let r; try { r = fn(); } catch(e){ ferrInfo = fi; throw e; }
+  if (r && typeof r.then === "function") return r.finally(() => { ferrInfo = fi; });
+  ferrInfo = fi; return r; };
+// PDF e gravação: pasta que já existe no DESENHOS (nome do item com altura 5; a peça do 3D tem 5,2)
+//   const m = await com47103(async () => { const f0 = desenhoFolderName; desenhoFolderName = () => "PSH E (18.5 X 25.4 X 5) 47103";
+//     try { return await saveDrawingPdf(q, "47103", dd, false, "047103.PIT"); } finally { desenhoFolderName = f0; } });

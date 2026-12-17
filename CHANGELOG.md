@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.326.0 — Ciclos de várias peças: direto no faceamento (17/12/2026)
+- Ciclo arruelas várias peças (com chanfro) e SEM CHANFRO: o G0 da T7D7/T2D2 já vai ao Ø de início do faceamento (como o
+  PSA 108 na 5.277.0), em vez de parar no Ø externo e depois subir. O resto do programa não muda.
+
 ## 5.325.0 — D14 faca no interno reto (17/12/2026)
 - Campo novo "Interno com a D14 faca" (começa em Não) no Ciclo arruelas SEM CHANFRO, PSA 108 e PSA 108 SEM PERDA.
   Sim: o interno é um mergulho só da T4D14 em X−(Ø int.) até o fundo do interno (F.15) e volta pelo mesmo X, sem desbaste

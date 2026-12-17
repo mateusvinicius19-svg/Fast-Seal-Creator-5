@@ -52,6 +52,20 @@ window.des47103 = function(){
   Object.defineProperty(q, "customNotes", { value: "PSH E Ø18,5 x Ø25,4 x 5 · NBR · secção do 3D (Inventor) · canal frontal 0,7 x 2,2 · cotas em mm", writable: true });
   q.cotas3D = {}; com47103(() => drawingSVG(q));
   for (const c of (q.cotasM.cotas || [])) q.cotas3D[c.key] = { ts: "+0,1", ti: "-0,1" };   // sem tolerância no pedido: ±0,1 (como o 47082)
+  // canal (padrão do PSH E 46996): profundidade 2,2 dentro do canal e largura (secção do canal) 0,7 em pé à direita da face
+  const orig = q.customViews;
+  q.customViews = (pp, PT) => { let g = orig(pp, PT);
+    const L = I.H, rmin = 9.15, Hh = 12.75 - rmin, bx0 = PT ? 170 : 650, bx1 = PT ? 600 : 970, by0 = PT ? 530 : 150, by1 = PT ? 715 : 390;
+    const s = Math.min((bx1 - bx0) / L, (by1 - by0) / Hh, 60), ox = (bx0 + bx1) / 2 - L * s / 2, oy = (by0 + by1) / 2 + Hh * s / 2;
+    const X = a => ox + a * s, Y = r => oy - (r - rmin) * s;
+    const arr = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="d" marker-start="url(#a)" marker-end="url(#a)"/>`;
+    const ext = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="e"/>`;
+    const a0 = L - I.G_P, yc = Y((I.G_IN + I.G_OUT) / 2), xv = X(L) + 16, yi = Y(I.G_IN), yo = Y(I.G_OUT), tx = xv + 11;
+    const h = arr(X(a0), yc + 7, X(L), yc + 7) + `<text x="${(X(a0) + X(L)) / 2 + 8}" y="${yc + 2}" class="t" text-anchor="middle">${tolMk("2,2", "0.1", "-0.1")}</text>` +
+      ext(X(L - I.LAB) + 3, yi, xv + 5, yi) + ext(X(L) + 3, yo, xv + 5, yo) + arr(xv, yi, xv, yo) +
+      `<text x="${tx}" y="${(yi + yo) / 2}" class="t" text-anchor="middle" transform="rotate(-90 ${tx} ${(yi + yo) / 2})">${tolMk("0,7", "0.1", "-0.1")}</text>`;
+    const T = "SECÇÃO (ampliada)</text>", iT = g.indexOf(T); if (iT < 0) return g + h;
+    const i0 = g.lastIndexOf("<text", iT); return g.slice(0, i0) + h + g.slice(i0); };
   return q;
 };
 // a lista de corretores só tem a T7D27 "Bedame frontal 1,8": no desenho deste item a T1D27 é o bedame frontal 0,7

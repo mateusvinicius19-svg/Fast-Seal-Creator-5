@@ -3,8 +3,20 @@
   "id": "2026-12-17",
   "data": "17/12/2026",
   "quando": "",
-  "versao": "5.320.0",
+  "versao": "5.321.2",
   "grupos": [
+   {
+    "ic": "🔧",
+    "t": "Programas",
+    "sub": "muda o que vai para a máquina",
+    "cor": "#d9480f",
+    "itens": [
+     [
+      "Guias PSG e PSA 108 C/ CORTE — Poliamida (PA6)",
+      "Com corte, a Poliamida agora é usinada <b>0,9 mm maior</b> nos dois Ø (por causa da serra), igual ao POM e Celeron. Sem corte e no desenho: medida normal."
+     ]
+    ]
+   },
    {
     "ic": "🖥",
     "t": "Telas e botões",

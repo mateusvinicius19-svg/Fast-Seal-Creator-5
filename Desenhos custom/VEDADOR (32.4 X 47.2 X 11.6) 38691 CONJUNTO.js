@@ -8,6 +8,10 @@
 //   todos os Ø so no CORTE A-A (tras a esquerda, frente a direita, o menor perto da peca; metade de cima, seta ate passar a linha
 //   de centro); SECCAO ampliada so com o contorno, alturas medidas da face da esquerda, "Secção" - sem Ø, chanfros, raios e angulos.
 //   Peca 2 desenhada no sentido em que vai montada (face do entalhe a esquerda), com as cotas do 38691A (2 / 5,35 / 7, 0,5 / 2,2 ...).
+// Programas (usuario): peca 1 = 038691.PIT, peca 2 (NBR) = 038691A.PIT. Cod. interno do item no ARGUS: 38310.
+// Folhas no I: (17/12/2026): "... 38691 CONJUNTO.pdf" (cod. 38310), "... 38691 - PECA 1 PEAD.pdf", "... 38691A - PECA 2 NBR.pdf"
+//   (pecas separadas: desenho padrao do 3D, window.VED38691_P1/_P2) e as 3 juntas em COMPLETO\... 38691.pdf = Anexo 1 do item
+//   38310 no ARGUS (programa 38691). Os PDFs do Mastor (38691.pdf, PERFIL EXTERNO, 38691A NBR) ficaram como estavam.
 // Uso: carregar no Simulador (addScriptTag) -> state.genParams = window.VED38691; openPreview().
 (() => {
 const c = 0.4;
@@ -53,7 +57,7 @@ function views(p, PT){
   corte(prof1, B.L, 175, 262, 7.6,
     [{ r: B.rI1, a: c }, { r: B.rE1, a: c }],
     [{ r: B.rI2, a: B.L - c }, { r: B.rC, a: a2 }, { r: B.rE2, a: B.L - c, t: tolMk(`Ø ${f(D(B.rE2))}`, "0.038", "-0.25") }],
-    tolMk(f(B.L), "0.2", "-0.2"), "CORTE A-A · PEÇA 1", "hatch");
+    tolMk(f(B.L), "0.2", "-0.2"), "CORTE A-A · PEÇA 1 · PROG. 38691", "hatch");
   { const s = 22, ox = 440, oy = 250, X = a => ox + a * s, Y = r => oy - (r - B.rI1) * s, yT = Y(B.rE2), yB = Y(B.rI1);
     g += path(prof1, X, Y, "hatch");
     // em cima, medidas da face da esquerda: 5,8 (degrau do externo) e 11,5
@@ -68,13 +72,13 @@ function views(p, PT){
     const xr1 = X(B.L) + 22, xr2 = X(B.L) + 56;
     g += ext(X(B.L) + 4, yT, xr2 + 6, yT) + ext(X(B.L) + 4, Y(B.rI2), xr1 + 6, Y(B.rI2)) + ext(X(B.L - c) - 20, yB, xr2 + 6, yB);
     g += dimV(xr1, yT, Y(B.rI2), tolMk(f(B.rE2 - B.rI2), "0.02", "-0.12"), 1) + dimV(xr2, yT, yB, tolMk(`Secção ${f(B.rE2 - B.rI1)}`, "0.03", "-0.15"), 1);
-    g += `<text x="${X(B.L / 2)}" y="${yd + 34}" class="vt" text-anchor="middle">SECÇÃO PEÇA 1 · CORPO PEAD (ampliada)</text>`; }
+    g += `<text x="${X(B.L / 2)}" y="${yd + 34}" class="vt" text-anchor="middle">SECÇÃO PEÇA 1 · PEAD · 38691</text>`; }
 
   // ---------- PEÇA 2 · NBR (no sentido em que vai montada) ----------
   corte(q2, L2, 190, 572, 7.6,
     [{ r: 15.5, a: L2 - 4.29 }, { r: 16.555, a: 0.5 }, { r: 19.435, a: 0 }, { r: 20.6, a: L2 - 5.0, t: tolMk(`Ø ${f(41.2)}`, "0.4", "-0.2") }, { r: 21, a: 0.55 }],
     [{ r: 14.7, a: L2 - 0.28 }, { r: 16.315, a: L2 }, { r: 17.085, a: L2 - 1.65 }],
-    tolMk(f(L2), "0.2", "-0.2"), "CORTE A-A · PEÇA 2", "hatch2");
+    tolMk(f(L2), "0.2", "-0.2"), "CORTE A-A · PEÇA 2 · PROG. 38691A", "hatch2");
   { const s = 30, ox = 490, oy = 580, X = a => ox + a * s, Y = r => oy - (r - 14.7) * s, yT = Y(21), yB = Y(14.7);
     g += path(q2, X, Y, "hatch2");
     // em cima, medidas da face da esquerda (face do entalhe): 2 · 5,35 · 7
@@ -90,7 +94,7 @@ function views(p, PT){
     // secção do lado do entalhe (6,25, do Ø42 ao Ø29,5) à esquerda e secção da face da direita (5,9) à direita
     const xl = X(0) - 54; g += ext(X(0.55) - 4, yT, xl - 6, yT) + ext(X(L2 - 5.85) - 4, Y(14.75), xl - 6, Y(14.75)) + dimV(xl, yT, Y(14.75), tolMk(`Secção ${f(6.25)}`, "0.2", "-0.2"), -1);
     const xr = X(L2) + 26; g += ext(X(L2 - 2.15) + 4, Y(20.6), xr + 6, Y(20.6)) + ext(X(L2 - 0.28) + 4, yB, xr + 6, yB) + dimV(xr, Y(20.6), yB, f(20.6 - 14.7), 1);
-    g += `<text x="${X(L2 / 2)}" y="${yB + 86}" class="vt" text-anchor="middle">SECÇÃO PEÇA 2 · NBR (ampliada)</text>`; }
+    g += `<text x="${X(L2 / 2)}" y="${yB + 88}" class="vt" text-anchor="middle">SECÇÃO PEÇA 2 · NBR · 38691A</text>`; }
 
   // ---------- VISTA FRONTAL (conjunto) ----------
   { const sc = 2.3, cx = 130, cy = 712, R = r => r * sc;
@@ -104,18 +108,28 @@ function views(p, PT){
     g += `<text x="${cx + 20}" y="${yA + 4}" class="t">A</text><text x="${cx + 20}" y="${yA2 + 4}" class="t">A</text><text x="${cx}" y="${yA2 + 22}" class="vt" text-anchor="middle">VISTA FRONTAL</text>`; }
 
   // ---------- CONJUNTO MONTADO ----------
-  { const s = 12, ox = 330, oy = 772, r0 = 14.5, X = a => ox + a * s, Y = r => oy - (r - r0) * s;
+  { const s = 12, ox = 330, oy = 788, r0 = 14.5, X = a => ox + a * s, Y = r => oy - (r - r0) * s;
     g += path(prof1, X, Y, "hatch") + path(prof2, X, Y, "hatch2");
     g += bal(X(1.8), Y(20), X(0) - 26, Y(23.2), 1) + bal(X(9.6), Y(16.4), X(B.L) + 26, Y(15.2), 2);
-    g += `<text x="${X(B.L / 2)}" y="${oy + 22}" class="vt" text-anchor="middle">CONJUNTO MONTADO</text>`; }
+    g += `<text x="${X(B.L / 2)}" y="${oy + 20}" class="vt" text-anchor="middle">CONJUNTO MONTADO</text>`; }
   return g;
 }
 
 const p = { tipoGen: "custom", desc: "VEDADOR", dint: 32.4, dext: 47.2, h: 11.6, isoPropria: true,
   customProfile: prof1.map(([a, r]) => [-a, r]), customViews: views,
-  customNotes: `Peça 1: corpo PEAD Ø${f(32.2)} x Ø${f(47.4)} x ${f(11.5)} · Peça 2: NBR Ø${f(29.4)} x Ø${f(42)} x ${f(7)} montada no canal Ø41 x 5,4 · cotas em mm` };
+  customNotes: `Peça 1 (programa 38691): corpo PEAD Ø${f(32.2)} x Ø${f(47.4)} x ${f(11.5)} · Peça 2 (programa 38691A): NBR Ø${f(29.4)} x Ø${f(42)} x ${f(7)} montada no canal Ø41 x 5,4 · cotas em mm` };
 window.VED38691 = p;
 state.genParams = p;
 const obs = document.querySelector("#dwgFields input[data-d=obs]"); if (obs && !obs.value) obs.value = "CONJUNTO 2 PEÇAS";
 const mat = document.querySelector("#dwgFields input[data-d=mat]"); if (mat) mat.value = "PEÇA 1: PEAD · PEÇA 2: NBR";
+const prg = document.querySelector("#dwgFields input[data-d=prog]"); if (prg) prg.value = "38691 / 38691A";
+// Pecas separadas (usuario: "faz um desenho das pecas separadas tambem"): desenho padrao do 3D com as tolerancias dos originais.
+const T = (ts, ti) => ({ ts, ti });
+const p1 = rev3DParams("VEDADOR (32.4 X 47.2 X 11.6).stl", prof1, B.L), p2 = rev3DParams("VEDADOR (32.4 X 47.2 X 11.6) A.stl", q2, L2);
+Object.assign(p1, { desc: "VEDADOR", mat: "PEAD", cotas3D: { L: T("0.2", "-0.2"), S: T("0.03", "-0.15"), "D:47.400": T("0.038", "-0.25") },
+  notas3D: "CANAL 5,4 ±0,1 (DE 3,8 A 9,2 DA FACE) · SECÇÃO NA FACE DA DIREITA 6 +0,02 / −0,12" });   // prog 38691, obs "PEÇA 1 DO CONJUNTO 38310"
+Object.assign(p2, { desc: "VEDADOR", mat: "NBR", cotas3D: { L: T("0.2", "-0.2"), "HT:5.350": T("0.1", "-0.1"), "D:41.200": T("0.4", "-0.2"),
+  S: { hide: true }, S0: { hide: true }, "HB:3.890": { hide: true } },
+  notas3D: "SECÇÃO 6,25 ±0,2 (Ø42 A Ø29,5) · ENTALHE: PROF. 2,2 DA FACE · Ø31 DE 2,71 A 3,89" });   // prog 38691A, obs "PEÇA 2 DO CONJUNTO 38310"
+window.VED38691_P1 = p1; window.VED38691_P2 = p2;
 })();

@@ -5,6 +5,16 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.323.0 — Mesa de desenho: caixa no botão esquerdo, borracha no direito (17/12/2026)
+- Usuário: "em relação a apagar, que falamos ser o botão direito do mouse, na verdade é o esquerdo; o direito, ele apaga em
+  movimento o que passar". Agora, como no Inventor:
+  - **Botão esquerdo arrastando no fundo** = caixa que marca linhas (esquerda → direita = só o que está inteiro dentro; ao
+    contrário = o que toca) e **Delete** apaga. Clique simples no fundo desmarca. Com a ╱ Linha, clique simples continua
+    colocando ponto; arrastar faz a caixa.
+  - **Botão direito arrastando** = borracha: as linhas por onde o mouse passa ficam vermelhas tracejadas e são apagadas ao
+    soltar (um ↶ Desfazer volta tudo). Clique direito sem arrastar continua parando o pedaço que está sendo desenhado.
+  - Mover a vista agora é só com a **rodinha** arrastando (antes o fundo com o esquerdo também movia).
+
 ## 5.322.0 — Mesa de desenho: mais parecida com o Sketch do Inventor (17/12/2026)
 - Usuário: "continuar a mesa de desenho e deixar ela o mais parecido do Inventor" — os 3 itens que ficaram da 5.310.0:
   - **Pontilhado de alinhamento**: com a Linha (e arrastando um ponto), quando o mouse encaixa no mesmo Z ou no mesmo Ø de um

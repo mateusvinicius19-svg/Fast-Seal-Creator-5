@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.322.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.323.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -13049,7 +13049,7 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
         <div style="display:flex;gap:6px;justify-content:flex-end"><button class="btn" id="mesaNCanc">Cancelar</button><button class="btn primary" id="mesaNOk">Criar</button></div></div>
     </div>
     <div class="mbody">
-      <div class="mpane"><div class="mtit">Perfil 2D (meia secção) <small>arraste os pontos · clique numa linha ou cota = muda comprimento / ângulo / raio · duplo clique numa linha = ponto novo · Delete apaga o ponto · roda = zoom · arraste o fundo ou a rodinha = mover · 2 cliques na rodinha (ou no fundo) = enquadrar · botão direito arrastando = caixa para marcar linhas (Delete apaga) · clique numa linha + Delete = apaga a linha</small></div>
+      <div class="mpane"><div class="mtit">Perfil 2D (meia secção) <small>arraste os pontos · clique numa linha ou cota = muda comprimento / ângulo / raio · duplo clique numa linha = ponto novo · Delete apaga o ponto · roda = zoom · arraste a rodinha = mover · 2 cliques na rodinha (ou no fundo) = enquadrar · botão esquerdo arrastando no fundo = caixa para marcar linhas (Delete apaga) · botão direito arrastando = apaga as linhas por onde passar · clique numa linha + Delete = apaga a linha</small></div>
         <svg id="mesa2D"></svg><div id="mesaPos"></div>
         <div id="mesaDin" title="Digite o comprimento e Enter: a linha segue a direção do mouse (Tab = digitar o ângulo; Esc = limpar)"><span class="dl"><small id="mesaDinT1"></small><input id="mesaDinL" inputmode="decimal"><small id="mesaDinU1">mm</small></span><span class="dl da"><small id="mesaDinT2"></small><input id="mesaDinA" inputmode="decimal"><small id="mesaDinU2">°</small></span></div>
         <div id="mesaCx"><b>&#x2571; Linha</b> <small id="mesaCxMsg">clique o ponto de partida</small>
@@ -13177,6 +13177,7 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
       if (l > 1e-6){ const ang = angRel(c).ang; if (P.length >= 2) o.push(cotaAng(u, fimDir(P[P.length - 2], u), c, "#e8590c", true));
         o.push(etq((X(u.a) + X(c[0])) / 2, (Y(u.r) + Y(c[1])) / 2 - 8, `${f3(Math.round(l * 1000) / 1000)} · ${f3(Math.round(ang * 100) / 100)}°${fecha ? " · fecha" : ""}`, undefined, "#e8590c")); } }
     setTimeout(dinamica, 0);
+    { const B = new Set(M.borrL || []); if (B.size) linhasLista().forEach(l => { if (B.has(l.key)) o.push(`<polyline points="${l.pts.map(q => X(q[0]).toFixed(1) + "," + Y(q[1]).toFixed(1)).join(" ")}" fill="none" stroke="#e03131" stroke-width="4" stroke-dasharray="7 4" stroke-linecap="round" pointer-events="none"/>`); }); }
     { const S = new Set(M.selL || []); if (S.size) linhasLista().forEach(l => { if (S.has(l.key)) o.push(`<polyline points="${l.pts.map(q => X(q[0]).toFixed(1) + "," + Y(q[1]).toFixed(1)).join(" ")}" fill="none" stroke="#e8590c" stroke-width="4" stroke-linecap="round" pointer-events="none"/>`); }); }
     // 5.305.0: caixa do botão direito (da esquerda p/ a direita = só o que está inteiro dentro; ao contrário = o que toca, como no Inventor)
     if (M.caixa){ const [x0, y0, x1, y1] = M.caixa, dentro = x1 >= x0;
@@ -13674,28 +13675,40 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
     svg.addEventListener("pointerdown", e => { const t = e.target, [x, y] = pos(e), ds = t.dataset || {};
       { const ae = document.activeElement; if (ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)) ae.blur(); }   // 5.307.0: o Delete não pode cair num campo
       if (e.button === 2){ if (M.aberto && M.pts.length){ if (M.pts.length >= 2){ M.pts[M.pts.length - 1].ar = 0; M.ped = (M.ped || []).concat([M.pts]); } M.pts = []; dinLimpa(); }
-        drag = { tipo: "caixa", ini: [x, y] }; M.caixa = [x, y, x, y]; svg.setPointerCapture(e.pointerId); return; }
+        // 5.323.0 (usuário: "o direito, ele apaga em movimento o que passar"): botão direito arrastando = borracha
+        drag = { tipo: "borr", ult: [x, y] }; M.borrL = []; svg.setPointerCapture(e.pointerId); return; }
       if (e.button === 1){ e.preventDefault(); const agora = Date.now();   // 5.305.0: rodinha — 2 cliques = enquadrar o perfil; arrastar = mover
         if (agora - rodinha < 450){ rodinha = 0; M.vw = null; enquadrar(); desenhar2D(); drag = null; return; }
         rodinha = agora; drag = { tipo: "pan", ini: [x, y], cx: M.vw.cx, cy: M.vw.cy }; svg.setPointerCapture(e.pointerId); return; }
       if (e.button === 2) return;
       if (e.button === 0 && M.modo === "linha" && M.aberto && M.pts.length){ const u = M.pts[M.pts.length - 1];
         if (Math.hypot(X(u.a) - x, Y(u.r) - y) < 9){ drag = { tipo: "tang", ini: [x, y], mexeu: false }; svg.setPointerCapture(e.pointerId); return; } }
-      if (e.button === 0 && M.modo === "linha") drag = { tipo: "pan", ini: [x, y], cx: M.vw.cx, cy: M.vw.cy, linha: true };   // clique sem arrastar = ponto
+      // 5.323.0 (usuário: "o apagar ... na verdade é o esquerdo"): botão esquerdo arrastando no fundo = caixa que marca linhas
+      // (esquerda → direita = só o que está inteiro dentro; ao contrário = o que toca, como no Inventor). Mover = rodinha.
+      if (e.button === 0 && M.modo === "linha") drag = { tipo: "caixa", ini: [x, y], linha: true };   // clique sem arrastar = ponto
       else if (e.button === 0 && M.modo === "arco" && ds.e !== undefined){ arcoNoSeg(+ds.e); drag = null; return; }
       else if (ds.v !== undefined && M.modo === "chanfro"){ chanfroNo(+ds.v); drag = null; return; }
       else if (ds.v !== undefined){ const i = +ds.v; escolher(i); drag = { tipo: "v", i, ini: [x, y], mexeu: false }; }
       else if (ds.m !== undefined){ const i = +ds.m; if (M.selSeg !== i) escolherSeg(i); drag = { tipo: "m", i, ini: [x, y], mexeu: false }; }
       else if (ds.s !== undefined){ escolherSeg(+ds.s, true); drag = null; return; }
       else if (ds.e !== undefined){ escolherSeg(+ds.e); drag = { tipo: "pan", ini: [x, y], cx: M.vw.cx, cy: M.vw.cy, seg: true }; }
-      else drag = { tipo: "pan", ini: [x, y], cx: M.vw.cx, cy: M.vw.cy, fundo: true };
+      else drag = { tipo: "caixa", ini: [x, y], fundo: true };
       svg.setPointerCapture(e.pointerId); });
     svg.addEventListener("pointermove", e => { const [x, y] = pos(e), [a, r] = inv(x, y);
       M.mouse = [a, r];
       if (M.modo === "chanfro"){ const dv = e.target.dataset ? e.target.dataset.v : undefined, h = dv !== undefined ? +dv : -1; if (h !== M.chHov){ M.chHov = h; desenhar2D(); } }
       if (M.modo === "linha" && !(drag && drag.mexeu)){ M.cursor = encaixeLinha(a, r, e.altKey); desenhar2D(); } else barra();
       if (!drag) return;
-      if (drag.tipo === "caixa"){ M.caixa = [drag.ini[0], drag.ini[1], x, y]; desenhar2D(); return; }
+      if (drag.tipo === "caixa"){ if (!drag.mexeu && Math.hypot(x - drag.ini[0], y - drag.ini[1]) < 4) return; drag.mexeu = true;
+        M.caixa = [drag.ini[0], drag.ini[1], x, y]; desenhar2D(); return; }
+      if (drag.tipo === "borr"){ const [ux, uy] = drag.ult, S = new Set(M.borrL);
+        // linha que o caminho do mouse (do último ponto até aqui) passou a menos de 6 px
+        const dSeg = (px, py, ax, ay, bx, by) => { const vx = bx - ax, vy = by - ay, l2 = vx * vx + vy * vy, t = l2 ? Math.max(0, Math.min(1, ((px - ax) * vx + (py - ay) * vy) / l2)) : 0; return Math.hypot(px - ax - t * vx, py - ay - t * vy); };
+        const nP = Math.max(1, Math.ceil(Math.hypot(x - ux, y - uy) / 3));
+        linhasLista().forEach(l => { if (S.has(l.key)) return; const sp = l.pts.map(q => [X(q[0]), Y(q[1])]);
+          for (let k = 0; k <= nP; k++){ const px = ux + (x - ux) * k / nP, py = uy + (y - uy) * k / nP;
+            for (let j = 0; j < sp.length - 1; j++) if (dSeg(px, py, sp[j][0], sp[j][1], sp[j + 1][0], sp[j + 1][1]) < 6){ S.add(l.key); return; } } });
+        drag.ult = [x, y]; if (S.size !== M.borrL.length){ M.borrL = [...S]; desenhar2D(); } return; }
       if (drag.tipo === "tang"){ if (!drag.mexeu && Math.hypot(x - drag.ini[0], y - drag.ini[1]) < 6) return; drag.mexeu = true; M.tang = encaixeLinha(a, r, e.altKey); desenhar2D(); return; }
       if (drag.tipo === "pan"){ if (!drag.mexeu && Math.hypot(x - drag.ini[0], y - drag.ini[1]) < 4) return; drag.mexeu = true;
         M.vw.cx = drag.cx - (x - drag.ini[0]) / M.vw.s; M.vw.cy = drag.cy + (y - drag.ini[1]) / M.vw.s; desenhar2D(); return; }
@@ -13712,6 +13725,11 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
       M.pts.forEach((w, j) => { if (j === drag.i) return; if (Math.abs(w.a - a) < tol){ na = w.a; al.z = w; } if (Math.abs(w.r - r) < tol){ nr = w.r; al.x = w; } });
       p.a = rd4(na); p.r = rd4(nr); M.mouse = [p.a, p.r]; M.alinV =al.z || al.x ? Object.assign(al, { p }) : null; desenhar2D(); desenhar3D(true); });
     svg.addEventListener("pointerup", e => { const d = drag; drag = null; if (M.alinV){ M.alinV = null; desenhar2D(); } if (!d) return;
+      if (d.tipo === "borr"){ const L = M.borrL || []; M.borrL = []; if (L.length) apagarLinhas(L); else desenhar2D(); return; }
+      if (d.tipo === "caixa" && !d.mexeu){ M.caixa = null;
+        if (d.linha){ const [x, y] = pos(e), [a, r] = inv(x, y); M.cursor = encaixeLinha(a, r, e.altKey); dinColocar(); return; }
+        if (M.sel >= 0 || M.selSeg >= 0 || (M.selL || []).length || (M.selSet || []).length){ M.sel = -1; M.selSeg = -1; M.selL = []; M.selSet = []; tudo(true); }
+        return; }
       if (d.tipo === "caixa"){ const [x0, y0, x1, y1] = M.caixa || [0, 0, 0, 0]; M.caixa = null;
         if (Math.hypot(x1 - x0, y1 - y0) < 4){ M.selL = []; tudo(false); return; }
         const xa = Math.min(x0, x1), xb = Math.max(x0, x1), ya = Math.min(y0, y1), yb = Math.max(y0, y1), den = (px, py) => px >= xa && px <= xb && py >= ya && py <= yb;

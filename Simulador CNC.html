@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.323.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.324.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -10331,6 +10331,8 @@ function rev3DViews(M){
           || F.arcs.some(c => Math.abs(Math.hypot(q[0] - c.c[0], q[1] - c.c[1]) - c.R) < 0.01))));   // 5.185.0: ponta em raio também
         const todos = []; levels.forEach(o => { if (o.r > 1e-6 && !(o.len < 1e-3 && o.r > rmin + 1e-6 && o.r < rmax - 1e-6 && pontaCham(o.r)) && !todos.some(q => Math.abs(q.r - o.r) < 1e-3)) todos.push(o); });
         faceGr.forEach(c => [c.r0, c.r1].forEach(r => { if (!todos.some(q => Math.abs(q.r - r) < 1e-3)) todos.push({ r, a: c.zf, b: c.zf }); }));   // bordas do canal da face
+        // 5.324.0 (ANEL TC 21026): Ø pedidos à mão no desenho do 3D ({ d, z }: Ø e o Z do ponto) — ex.: ponta de rampa que encosta num raio
+        (p.corteDExtra || []).forEach(o => { const r = o.d / 2; if (r > 1e-6 && !todos.some(q => Math.abs(q.r - r) < 1e-3)) todos.push({ r, a: o.z, b: o.z }); });
         const ladoE = o => (o.a + o.b) / 2 < L / 2 - 1e-6;
         let E = todos.filter(ladoE).sort((a, b) => a.r - b.r), Dd = todos.filter(o => !ladoE(o)).sort((a, b) => a.r - b.r);
         const Wf = PT ? 794 : 1123, livreE = X2(0) - (cx + Rr(rmax) + 34), livreD = Wf - 46 - X2(L);   // até a vista frontal / até a margem

@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.327.2</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.328.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -6427,6 +6427,7 @@ async function saveDrawingPdf(p, num, dd, keepIfExists, pitName, extra){
   if (!extra) try { for await (const [n, h] of sub.entries()) if (h.kind === "file" && /\.pdf$/i.test(n)) pdfs.push(n); } catch(e){ if (e && e.srvFalha) throw e; }
   const up = s => s.toUpperCase(), doMat = matN ? pdfs.find(n => up(n) === up(fnMat) || up(n).startsWith(up(`${nm} - ${matN} - `))) : null;
   if (doMat) fn = doMat;
+  else if (state.outroMat && fnMat) fn = fnMat;   // 5.328.0: escolheu "Outro material" na janela JÁ EXISTE
   else if (!extra && !pdfs.includes(fn)){ const o = pdfs.find(n => n.startsWith(nm + " - ")); if (o) fn = o; }
   if (pdfs.includes(fn) || await fileExists(sub, fn)){
     if (keepIfExists) return " · desenho já existe (mantido)";
@@ -6794,7 +6795,7 @@ function escolhaDup(html, bts){ return new Promise(res => {
 }); }
 async function saveProgram(auto){ try { return await saveProgram0(auto); } catch(e){ $("genMsg").textContent = "NÃO salvo: " + (e && e.message || e); $("genMsg").style.color = "#b2221f"; return false; } }
 async function saveProgram0(auto){
-  if (!(state.save110 && state.save110.num)) state.sobreNum = null;   // 5.283.0: "Substituir" só vale para este salvar (5.284.0: e para as outras peças do mesmo conjunto)
+  if (!(state.save110 && state.save110.num)) state.sobreNum = state.outroMat = null;   // 5.283.0: "Substituir" só vale para este salvar (5.284.0: e para as outras peças do mesmo conjunto)
   // pastas primeiro (ainda dentro do clique); se nenhuma janela abriu, ainda dá para pedir a DESENHOS
   let dir = null, dd = null;
   if (auto){
@@ -6857,9 +6858,14 @@ async function saveProgram0(auto){
         // ajustar alguns parâmetros na mão"): 3 opções — SUBSTITUIR o existente (mesmo número, grava programa e desenho em cima),
         // salvar NOVO, ou não salvar e abrir o existente
         const nEx = String(ex.num).padStart(6, "0");
+        // 5.328.0 (usuário 17/12/2026: "a opção para outro material"): mesma medida e programa em outro material — o programa
+        // que existe fica como está; só o desenho é gravado como "<pasta> - <MATERIAL>.pdf" (5.320.0) e o ARGUS recebe esse PDF
+        let matO = ""; try { matO = tipoDup === "desenho" && state.genParams && DESENHO_TYPES.includes(state.genParams.tipoGen) ? pdfMatNome(state.genParams) : ""; } catch(e){}
         const op = await escolhaDup(`<b>JÁ EXISTE ${tipoDup} com essas medidas:</b><br><br>${L.map(x => "• " + esc(x.name)).join("<br>")}`,
-          [["sub", `✏️ Substituir o ${nEx} (gravar em cima)`, "#d9480f"], ["novo", "➕ Salvar programa NOVO", "#1c7ed6"], ["abrir", `🔎 Não salvar e abrir o ${nEx}`, "#495057"]]);
+          [["sub", `✏️ Substituir o ${nEx} (gravar em cima)`, "#d9480f"]].concat(matO ? [["mat", `🧪 Outro material (${esc(matO)}): mesmo programa ${nEx}, só o desenho`, "#2b8a3e"]] : [],
+            [["novo", "➕ Salvar programa NOVO", "#1c7ed6"], ["abrir", `🔎 Não salvar e abrir o ${nEx}`, "#495057"]]));
         if (op === "sub"){ forcedNum = nEx; state.sobreNum = nEx; }
+        else if (op === "mat"){ forcedNum = nEx; state.sobreNum = nEx; state.outroMat = true; }
         else if (op !== "novo"){
           if (op !== "abrir") return parar("salvar cancelado.");
           parar(`já existe o programa ${ex.num} com essas medidas (abrindo em 🔎 Ver programa).`);
@@ -6908,7 +6914,8 @@ async function saveProgram0(auto){
     // toda a gravação (PDF, ARGUS, histórico) — agora diz em que passo está e, no fim, quanto tempo levou
     const tGrava = performance.now(), passo = t => { $("genMsg").textContent = t + "…"; $("genMsg").style.color = ""; }, tempo = () => ` · gravado em ${((performance.now() - tGrava) / 1000).toFixed(1).replace(".", ",")} s`;
     passo("Gravando o programa");
-    await writeFile(dir, pitName, pitBytes); await writeFile(mcsDir, mcsName, mcsBytes);
+    const progMantido = !!state.outroMat && ex.length === 2;   // 5.328.0: outro material — o programa que já existe fica
+    if (!progMantido){ await writeFile(dir, pitName, pitBytes); await writeFile(mcsDir, mcsName, mcsBytes); }
     { const m = /^(\d{6})/.exec(base); if (m && +m[1] < 900000) try { if (+m[1] > (+localStorage.getItem("ps_lastProg") || 0)) localStorage.setItem("ps_lastProg", String(+m[1])); } catch(e){} }
     if (p110) { const m = /^(\d+)/.exec(base); if (m) try { localStorage.setItem(k110, m[1]); } catch(e){} }   // macho/fêmea sugerem o mesmo número do conjunto
     let pdfMsg = "";
@@ -6935,7 +6942,7 @@ async function saveProgram0(auto){
     try { const rec = histRecord(auto ? {} : (gp || {}), auto ? "" : (state.genType || ""), fagor, pitName, mcsName, pdfMsg); if (auto && state.alterRec) Object.assign(rec, state.alterRec); await histAppend(dir, rec); if (histOpen()) histLoadInline(false); } catch(e){ pdfMsg += " · histórico não gravado: " + e.message; }
     if (!auto) pdfMsg += await altRegistrar(dir, gp, pitName, fagor);   // 5.255.0: Administrador editou o programa à mão → registra com o motivo
     if (!auto && gp) profMemSave();   // 5.99.0: o perfil abre com estas configurações da próxima vez
-    $("genMsg").textContent = `Salvo: ${pitName} (Programas_CNC) e ${mcsName} (MCS 500, convertido)${pdfMsg}${tempo()}.`; state.tolResetPending = state.paramResetPending = true; /* 5.154.0: parâmetros fixos também · v5.20.1: tolerâncias voltam ao padrão quando começar a peça seguinte (a impressão desta continua com as dela) */ $("genMsg").style.color = /NÃO salvo/.test(pdfMsg) ? "#b2221f" : "";
+    $("genMsg").textContent = (progMantido ? `Outro material: programa ${pitName} mantido (não regravado)` : `Salvo: ${pitName} (Programas_CNC) e ${mcsName} (MCS 500, convertido)`) + `${pdfMsg}${tempo()}.`; state.tolResetPending = state.paramResetPending = true; /* 5.154.0: parâmetros fixos também · v5.20.1: tolerâncias voltam ao padrão quando começar a peça seguinte (a impressão desta continua com as dela) */ $("genMsg").style.color = /NÃO salvo/.test(pdfMsg) ? "#b2221f" : "";
     // 5.100.1 (usuário 27/11/2026): PSE 102 R — depois da gaxeta (U) o formulário passa para o anel A (POM)
     const u102 = !auto && gp && ["pse102r","pse104r","pse102","pse104","pse120","pse138","psh138","pse300"].includes(gp.tipoGen) && pse102rPiece(gp) === "U";   // 5.103.0: + PSE 120
     if (auto) $("genMsg").textContent = `✏️ ${state.alterNote || ""} Salvo: ${pitName} (Programas_CNC) e ${mcsName} (MCS 500)${pdfMsg}${tempo()}. O ${state.alterNum} original não mudou.`;
@@ -6974,7 +6981,7 @@ async function save110Conjunto(){
       if (!ok){ num = null; break; }
     }
   } finally {
-    state.save110 = null; state.sobreNum = null;
+    state.save110 = null; state.sobreNum = state.outroMat = null;
     if (res.length){ gen110("M"); const t = res.join("  ‖  "), bad = /NÃO salvo|não salvo/.test(t);
       setTimeout(() => { $("genMsg").textContent = t; $("genMsg").style.color = bad ? "#b2221f" : ""; }, 300); }   // depois da mensagem do gerar
     else gen110(k0);
@@ -7008,7 +7015,7 @@ async function save138Conjunto(){
     res.push(ok ? $("genMsg").textContent : `${r102 ? "anel" : c102 ? "calço" : "anel de borracha"} ${num}A ${$("genMsg").textContent} → escolha "${(c102 ? PSE102R_PECAS : PSE138_PECAS).A}" em Peça do conjunto e clique em 💾 Salvar para gravar só ele`);
     if (!ok) num = null;
   } finally {
-    state.save110 = null; state.sobreNum = null;
+    state.save110 = null; state.sobreNum = state.outroMat = null;
     if (res.length){ gen110("U"); const t = res.join("  ‖  "), bad = /NÃO salvo|não salvo/.test(t);
       setTimeout(() => { $("genMsg").textContent = t; $("genMsg").style.color = bad ? "#b2221f" : ""; }, 300); }
     else gen110("U");

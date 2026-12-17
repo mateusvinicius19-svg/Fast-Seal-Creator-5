@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.326.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.327.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -6952,7 +6952,9 @@ $("btnSave").onclick = () => $("genType").value === "psa108a" ? saveDrawingAco()
 // 5.99.16 (usuário 25/11/2026): PSH 110 = sempre as 3 peças. Um 💾 Salvar grava a intermediária (número normal, pergunta número,
 // Cód. interno e "Quem desenhou?"), a base (número + A) e a tampa (número + B), programa + desenho de cada uma na mesma pasta;
 // pedido ARGUS só da intermediária (o item do conjunto). No fim imprime os 3 desenhos. 🖨 Imprimir os 3 reimprime depois.
-function gen110(k){ const sel = document.querySelector("#genBox [data-k=peca]"); if (sel) sel.value = k; generate(); return state.genParams; }
+// 5.327.0 (usuário 17/12/2026: "as PSH 110 estão saindo as ferramentas erradas nos desenhos, está usando as ferramentas de 1 perfil
+// para todas"): cada peça do conjunto guarda o SEU programa (progTxt); o desenho tira as ferramentas dele, não do que está na tela
+function gen110(k){ const sel = document.querySelector("#genBox [data-k=peca]"); if (sel) sel.value = k; generate(); const p = state.genParams; if (p) try { p.progTxt = currentText(); } catch(e){} return p; }
 async function save110Conjunto(){
   const k0 = (document.querySelector("#genBox [data-k=peca]") || {}).value || "M", gps = {}, res = [];
   let num = null;
@@ -9147,7 +9149,7 @@ function psrViewsSVG(p, PT){
 function drawingTools(p){
   if (p && p.aco108) return [];   // 5.241.0: FLANGE — só desenho, sem as ferramentas do torno
   if (p && p.tipoGen === "custom") return Array.isArray(p.customTools) ? p.customTools : [];
-  let txt = ""; try { txt = currentText(); } catch(e){ return []; }
+  let txt = ""; try { txt = p && p !== state.genParams && typeof p.progTxt === "string" && p.progTxt ? p.progTxt : currentText(); } catch(e){ return []; }   // 5.327.0: peça do conjunto (gen110) → o programa dela
   // 5.295.0 (usuário 16/12/2026, PSE 22: "no desenho da arruela está com a configuração de ferramenta de todas… deixar só o que vai usar
   // para a peça"): o PSE 22 tira as ferramentas do programa DA PEÇA do desenho (gerado de novo), não do programa que está na tela
   if (p && p.tipoGen === "pse22") try { const q = Object.assign({}, p, p.dAl !== undefined ? { dint: p.dAl, dext: p.DAl, h: p.hAl, hp: "" } : {}); delete q.dAl; delete q.DAl; delete q.hAl;

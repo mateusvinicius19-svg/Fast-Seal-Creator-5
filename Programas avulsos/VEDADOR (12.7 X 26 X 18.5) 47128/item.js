@@ -28,25 +28,20 @@ window.prog47128 = function(){
     `;MATERIAL: USER DEFINED PTFE+BR ${f3(tI)}/${f3(tO)} - TUBE ${f3(tI)}/${f3(tO)}`, `;DATE OF FILE: ${date}`, ";INTERVALO    MM", "G90 ", "G95 ", "G54", `G97S${gen15(S)}M3`, "N10", "", ""];
   // ---- faceamento com a T7D7 (o usuário não passou ferramenta de face): da bucha Ø28 até abaixo do furo Ø10,7 ----
   L.push(...sec("FACING DOWNWARD"), "G0 Z70", "T7D7", `G0 X${f3(tO + 4)} Z0.690`, `G1 X${f3(tO + 4)} Z0.000 F1.000`, ";( FINISH )", `G1 X${f3(tI - 1)} Z0.000 F0.150`, `G0 X${f3(tI - 1)} Z0.690`, `G0 X${f3(tO + 1)} Z3.000`, "");
-  // ---- externo (T7D7, raio 0,4 compensado nas coordenadas, sem G41/G42): desbaste da bucha Ø28 e acabamento:
+  // ---- externo (T7D7, raio 0,4 compensado nas coordenadas, sem G41/G42): 1 PASSE SÓ (usuário 17/12/2026), da bucha Ø28 direto no contorno:
   //      chanfro 1 x 45°, Ø26, chanfro 0,3, desce a 45° até o Ø22,2 (pré-canal, como no DXF), Ø22,2, chanfro 0,3 de trás ----
   const z45 = -(ZC1 + (D_EXT / 2 - CH - D_CORPO / 2));   // fim da descida a 45°: Z −5,1 no Ø22,2
   const outer = [[0, D_FACE / 2], [-CH1, D_EXT / 2], [-(ZC1 - CH), D_EXT / 2], [-ZC1, D_EXT / 2 - CH], [z45, D_CORPO / 2], [-(H - CH), D_CORPO / 2], [-H, D_CORPO / 2 - CH], [-(H + 0.35), D_CORPO / 2 - CH - 0.35]];   // termina em Z −19,53 (antes da face da próxima peça, Z −19,75)
-  const outerR = [[0, D_FACE / 2], [-CH1, D_EXT / 2], [-(ZC1 - CH), D_EXT / 2], [-ZC1, D_EXT / 2 - CH], [z45, D_CORPO / 2], [ZE + r, D_CORPO / 2]];
   L.push(...sec("OUTSIDE"), "G0 Z70", "T7D7", ";", ";");
-  L.push(...roughPasses(tipPath(extendStart(outerR, 1.0), r, "right", [-r, -r]), tO, "od", "0.160", 1.5, 0.5, r));
   const pout = tipPath(extendStart(outer, 1.0), r, "right", [-r, -r]), lo = pout[pout.length - 1].p;
   L.push(";( FINISH )", `G0 X${f3(2 * pout[0].p[1])} Z3.000`, `G1 X${f3(2 * pout[0].p[1])} Z${f3(pout[0].p[0])} F1.000`, ...tipLines(pout, r, "0.130"),
          `G0 X${f3(tO + 1)} Z${f3(lo[0])}`, `G0 X${f3(tO + 1)} Z5.000`, "");
-  // ---- interno (T4D45), bucha Ø10,7: desbaste até Ø12,1 (a D45 trabalha a partir de Ø12) e no cone; acabamento: cone Ø16 → Ø12,7,
+  // ---- interno (T4D45), bucha Ø10,7: 1 PASSE SÓ (usuário 17/12/2026), direto no contorno: cone Ø16 → Ø12,7,
   //      Ø12,7, chanfro 0,3 x 30° atrás até além da face de trás; recuo do usuário: X12, G1 até Z0, G0 Z3 ----
   const zIn = -(H + 0.6), inner = [[0, D_CONE / 2], [-Z_CONE, D_INT / 2], [-(H - CH), D_INT / 2], [zIn, D_INT / 2 + (0.6 + CH) * t30]];
   const pin = tipPath(extendStart(inner, 1.0), r, "left", [-r, r]);
   L.push(...sec("INSIDE"), "G0 Z70", "T4D45", ";", ";");
-  // desbaste: 1 passada de contorno 0,2 (no raio) acima do acabamento (Ø12,3 / cone), da bucha Ø10,7; recuo X12 como no acabamento
-  const rin = roughPasses(tipPath(extendStart(inner.slice(0, 3).concat([[-(H + 0.8), D_INT / 2]]), 1.0), r, "left", [-r, r]), tI, "id", "0.140", 1.0, 0.2, r);
   const recuo = [`G1 X${f3(X_RECUO)}`, "G1 Z0.000", "G0 Z3.000"];
-  L.push(...rin.slice(0, -2), ...recuo);
   L.push(";( FINISH )", `G0 X${f3(2 * pin[0].p[1])} Z3.000`, `G1 X${f3(2 * pin[0].p[1])} Z${f3(pin[0].p[0])} F1.000`, ...tipLines(pin, r, "0.120"), ...recuo, "");
   // ---- canal externo T2D74 (bedame 1 mm, R0, referência = lado da frente da lâmina): parede da frente em Z −3,5 e parede de trás
   //      em Z −4,2 (lâmina até −5,2), fundo Ø21,8; o chanfro 0,3 e a descida a 45° já são da T7D7 ----

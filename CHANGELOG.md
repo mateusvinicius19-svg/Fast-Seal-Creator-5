@@ -7,7 +7,7 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
 ## 5.327.1 — VEDADOR 47128: programa e desenho (17/12/2026)
 - Item avulso `Programas avulsos/VEDADOR (12.7 X 26 X 18.5) 47128/` (PTFE + BRONZE, cód. interno 47110, bucha 10,7 x 28):
-  programa 047128 com T7D7 (face e externo), T4D45 (interno, recuo em X12 saindo em G1 até Z0 e G0 Z3), T2D74 (canal externo,
+  programa 047128 com T7D7 (face e externo em 1 passe), T4D45 (interno em 1 passe, recuo em X12 saindo em G1 até Z0 e G0 Z3), T2D74 (canal externo,
   bedame 1 mm) e T8D8 (corte); desenho do 3D. Nenhum perfil do Simulador mudou.
 
 ## 5.327.0 — PSH 110: ferramentas certas no desenho de cada peça (17/12/2026)

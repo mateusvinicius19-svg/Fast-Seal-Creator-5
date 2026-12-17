@@ -132,6 +132,12 @@ function ArgusNormalizar($ped) {
   $item = ArgusNumero ([string]$ped.item)
   $bruto = ([string]$ped.programa).Trim(); $programa = if ($bruto) { ArgusNumero $bruto } else { '' }
   $anexo = ([string]$ped.anexo1).Trim()
+  # 5.327.2 (usuário 17/12/2026, item 33622): pedido antigo com o PDF na W: (ou na I: quando a raiz é \\ad\projetos) dava
+  # "O PDF precisa estar dentro da pasta DESENHOS". Mesmo PDF, outra letra: troca o começo pela pasta DESENHOS de agora.
+  if ($anexo -and -not $anexo.StartsWith($ArgusDesenhos + '\', [StringComparison]::OrdinalIgnoreCase) -and
+      $anexo -match '^(?:[A-Za-z]:|\\\\[^\\]+\\[^\\]+)(?:\\[^\\]+)*?\\DESENHOS\\(.+)$') {
+    $novo = Join-Path $ArgusDesenhos $Matches[1]
+    if ([IO.File]::Exists($novo)) { $anexo = $novo } }
   $full = $null; try { $full = [IO.Path]::GetFullPath($anexo) } catch {}
   if (-not $anexo -or $anexo.Length -gt 500 -or -not $full -or $anexo -notmatch '\.pdf$' -or -not $full.StartsWith($ArgusDesenhos + '\', [StringComparison]::OrdinalIgnoreCase)) {
     throw (ArgusErro 'O PDF precisa estar dentro da pasta DESENHOS da empresa.') }

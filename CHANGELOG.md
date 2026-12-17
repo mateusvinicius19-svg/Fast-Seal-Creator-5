@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.327.2 — ARGUS: pedido antigo com o PDF na W: (17/12/2026)
+- `argus/Argus.ps1`: o pedido do item 33622 (PSG 104 35882, de 08/12) guardava o PDF na W:, e o ARGUS recusava com "O PDF precisa estar dentro da
+  pasta DESENHOS da empresa". Agora um PDF em `...\DESENHOS\...` de outra letra/endereço (W:, I:, \\ad\projetos) vira o mesmo caminho na pasta DESENHOS
+  de agora, se o arquivo existir lá; o Anexo 1 do ARGUS recebe o caminho novo. Nenhum perfil mudou.
 ## 5.327.1 — VEDADOR 47128: programa e desenho (17/12/2026)
 - Item avulso `Programas avulsos/VEDADOR (12.7 X 26 X 18.5) 47128/` (PTFE + BRONZE, cód. interno 47110, bucha 10,7 x 28):
   programa 047128 com T7D7 (face e externo em 1 passe), T4D45 (interno em 1 passe, recuo em X12 saindo em G1 até Z0 e G0 Z3), T2D74 (canal externo,

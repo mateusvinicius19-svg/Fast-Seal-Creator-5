@@ -5,6 +5,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.318.3 — Desenho PSH E 47103: canal cotado (17/12/2026)
+- Usuário: "melhora esse desenho, já alinhamos sobre isso". Como no PSH E 46996: profundidade do canal 2,2 e largura 0,7 na secção
+  ampliada. PDF e ARGUS do item 47084 regravados. Simulador só mudou o número da versão.
 ## 5.318.2 — Programa e desenho PSH E (18.5 X 25.4 X 5) 47103 (17/12/2026)
 - Usuário: "faz o programa e desenho deste item" — cód. interno 47084, programa 47103, NBR bucha 10 x 50, T1D27 bedame frontal 0,7.
   `Programas avulsos/PSH E (18.5 X 25.4 X 5) 47103/` (item.js, LEIA-ME, 047103.PIT, 47103.txt). Programa pelo gerador do desenho do

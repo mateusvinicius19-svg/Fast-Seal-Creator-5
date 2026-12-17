@@ -28,4 +28,6 @@ do furo); trocado por X19.200 Z-2.787 (fim da reta de 30°), também no desbaste
 
 **Desenho** (`des47103()`): padrão do 🧊 desenho do 3D (Ø só no corte A-A, secção com alturas e Secção 3,6), ±0,1 em tudo (o pedido
 não trouxe tolerância, como o 47082); carimbo Ø18,5 x Ø25,4 x 5,2 · NBR · Bucha Ø10 x Ø50; ferramentas T3D3 / T7D7 / T4D4 / T1D27
-("Bedame frontal 0,7", trocado só neste desenho por `com47103`) / T5D5. Gerado no navegador com `item.js` + `saveDrawingPdf` (ver o fim do item.js).
+("Bedame frontal 0,7", trocado só neste desenho por `com47103`) / T5D5.
+5.318.3 (usuário 17/12: "melhora esse desenho, já alinhamos sobre isso"): canal cotado como no PSH E 46996 — profundidade 2,2 ±0,1
+dentro do canal e largura (secção do canal) 0,7 ±0,1 em pé à direita da face; PDF e ARGUS regravados. Gerado no navegador com `item.js` + `saveDrawingPdf` (ver o fim do item.js).

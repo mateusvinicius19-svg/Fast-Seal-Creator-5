@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.334.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.334.1</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -379,7 +379,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
           <option value="psh106">PSH 106 (externo sem folga)</option><option value="psh108">PSH 108 (106 com canal raso de fundo reto)</option>
           <option value="psh101">PSH 101 (105 com a face plana)</option><option value="psh105">PSH 105 (lábio interno recuado)</option>
           <option value="psh117">PSH 117 (lábio interno recuado + V)</option><option value="psh125">PSH 125 (117 com O-ring no canal)</option>
-          <option value="pse101">PSE 101 (105 com folga externa 0,5)</option><option value="pse105">PSE 105 (lábio externo recuado)</option><option value="pse102r">PSE 102 R</option><option value="pse104r">PSE 104 R (102 R com O-ring no canal)</option><option value="pse102">PSE 102 (calço 45°)</option><option value="pse104">PSE 104 (102 com O-ring no canal)</option><option value="pse120">PSE 120</option><option value="psh120">PSH 120</option><option value="pse138">PSE 138 (anel de teflon + anel de borracha)</option><option value="pse22">PSE 22 (ativador NBR + vedador + 2 arruelas)</option><option value="pse300">PSE 300 (anel de PU abaulado + anel de borracha)</option><option value="pse103">PSE 103 (105 com O-ring no canal)</option>
+          <option value="pse101">PSE 101 (105 com canal mais fundo)</option><option value="pse105">PSE 105 (lábio externo recuado)</option><option value="pse102r">PSE 102 R</option><option value="pse104r">PSE 104 R (102 R com O-ring no canal)</option><option value="pse102">PSE 102 (calço 45°)</option><option value="pse104">PSE 104 (102 com O-ring no canal)</option><option value="pse120">PSE 120</option><option value="psh120">PSH 120</option><option value="pse138">PSE 138 (anel de teflon + anel de borracha)</option><option value="pse22">PSE 22 (ativador NBR + vedador + 2 arruelas)</option><option value="pse300">PSE 300 (anel de PU abaulado + anel de borracha)</option><option value="pse103">PSE 103 (105 com O-ring no canal)</option>
           <option value="pse107">PSE 107 (106 com O-ring no canal)</option><option value="pse118">PSE 118 (107 com chanfro dos lábios 1/4)</option>
           <option value="psh107">PSH 107 (106 com O-ring no canal)</option><option value="psh110">PSH 110 (chevron: base, intermediárias e tampa)</option><option value="psh110t">PSH 110 30° (chevron a 30°: base, intermediárias e tampa)</option><option value="psh121">PSH 121 (107 com chanfro dos lábios 1/4)</option><option value="psh103">PSH 103 (105 com O-ring no canal)</option>
           <option value="psr101">PSR 101 (raspador com degrau)</option><option value="psr102">PSR 102 (raspador)</option><option value="psr118">PSR 118 (raspador com O-ring por fora)</option><option value="pse127">PSE 127 (lábio raiado fora, canal dentro)</option><option value="psh131">PSH 131 (lábio raiado dentro, canal fora)</option><option value="dual">DUAL SEAL</option>
@@ -1511,7 +1511,7 @@ GEN.psh107 = Object.assign({}, GEN.pse106, { name: "PSH 107", params: [...GEN.ps
 // 5.141.1 (usuário: "a psh 101 o lábio de baixo é menor que o lábio externo na altura"): lábio interno recuado 0,12 × secção, como o 105.
 // 5.141.2 (usuário: "aumenta um pouco a profundidade do canal na 101"): canal do PSH 101 20 % mais fundo (0,6 × secção em vez de 0,5).
 // 5.141.3 (usuário: "Sim, no PSE 101"): o PSE 101 também com o canal 0,6 × secção.
-// PSE 101 = Fast Seal PS01P (15 programas): igual ao PSE 105, mas com folga externa ~0,5 (mediana; o 105 usa 0,7).
+// PSE 101 = Fast Seal PS01P (15 programas): igual ao PSE 105 (Fast Seal tinha folga externa ~0,5; desde 5.329.0 usa a tabela C do PSE 106, como o 105).
 GEN.psh101 = Object.assign({}, GEN.psh105, { name: "PSH 101", params: GEN.psh105.params.map(f => f[0] === "rec" ? ["rec","PSH 101: recuo da face do lábio interno — lábio de baixo mais baixo que o externo (vazio = 0,12 × secção)",""] : [f[0], f[1].replace("PSH 105", "PSH 101"), f[2]]) });
 GEN.psh103 = Object.assign({}, GEN.psh105, { name: "PSH 103", params: [...GEN.psh105.params.filter(f => !["fO","fI"].includes(f[0])).map(f => [f[0], f[1].replace("PSH 105", "PSH 103"), f[2]]), ["oSug","O-ring: medida do anel","S"],["oc","O-ring: secção (1,78 · 2,62 · 3,53 · 5,33 · 6,99 — vazio = automático)",""],["oID","O-ring: Ø interno (vazio = Ø médio − secção)",""]] });
 // PSH 121 (usuário 12/11/2026): PSE 118 com as regras de PSH = PSH 107 (externo sem folga, O-ring no canal) com o chanfro frontal dos lábios = 1/4 do 107

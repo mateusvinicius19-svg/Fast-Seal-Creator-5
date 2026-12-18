@@ -1,5 +1,29 @@
 [
  {
+  "id": "2026-12-18",
+  "data": "18/12/2026",
+  "quando": "",
+  "versao": "5.335.0",
+  "grupos": [
+   {
+    "ic": "🔧",
+    "t": "Programas",
+    "sub": "muda o que vai para a máquina",
+    "cor": "#d9480f",
+    "itens": [
+     [
+      "PSH 120 — anel de apoio (A) em nylon / poliacetal",
+      "Agora <b>faceia e faz o externo</b> de uma vez com a T7D7 e <b>só depois o interno</b> (T4D4). Antes o interno vinha antes do externo."
+     ],
+     [
+      "PSH 120 — chanfro de encaixe do anel",
+      "O chanfro externo da <b>frente</b> do anel (lado que encaixa no ANEL GT) passou para <b>0,5 x 45°</b> (mínimo 0,5, por causa do raio da pastilha). O de trás continua 0,2."
+     ]
+    ]
+   }
+  ]
+ },
+ {
   "id": "2026-12-17",
   "data": "17/12/2026",
   "quando": "",
@@ -58,7 +82,8 @@
     ]
    }
   ]
- }, {
+ },
+ {
   "id": "2026-12-16",
   "data": "16/12/2026",
   "quando": "",

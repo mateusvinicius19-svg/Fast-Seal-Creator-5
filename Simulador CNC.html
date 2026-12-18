@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.334.1</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.335.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -1652,7 +1652,9 @@ GEN.psh120 = Object.assign({}, GEN.pse120, { name: "PSH 120",
     : f[0] === "ds" ? ["ds","Ø do assento dos anéis (vazio = Ø ext. − 0,8 × secção)",""] : f),
   params: GEN.pse120.params.map(f => f[0] === "tInt" ? ["tInt","Ferramenta interna (vazio = pelo Ø int.: T4D14 abaixo de Ø11, T1D45 até Ø40, senão T2D12)",""]
     : f[0] === "ae" ? ["ae","Aperto do lábio no Ø da haste (vazio = 0,9 até Ø40 · 1,1 até Ø100 · 1,5 acima)",""]
-    : f[0] === "chI" ? ["chI","Chanfro externo, frente 45° e trás 30° (vazio = 0,08 × secção, mín. 0,3)",""] : f) });
+    : f[0] === "chI" ? ["chI","Chanfro externo, frente 45° e trás 30° (vazio = 0,08 × secção, mín. 0,3)",""]
+    : f[0] === "cA" ? ["cA","Anel (peça A): chanfro 45° do externo atrás (vazio = 0,2)",""] : f)
+    .concat([["cAE","Anel (peça A): chanfro 45° do externo na frente — lado do encaixe no ANEL GT (vazio = 0,5; mín. 0,5 pelo raio da pastilha)",""]]) });
 // PSE 138 (usuário 03/12/2026, base Fast Seal PS20A): regras em pse138Geom — as duas peças com as medidas do alojamento
 GEN.pse138 = { name: "PSE 138",
   main: [["peca","Peça do conjunto","U"],["dint","Ø do fundo do alojamento d (mm)",75],["dext","Ø do cilindro D (mm)",90],["h","Largura do alojamento H (mm)",7.5],
@@ -2357,7 +2359,7 @@ function ringOpts(p){ if (is138(p.tipoGen)) return pse138Opts(p);
                        if (p.tipoGen === "pse104r") return { g: pse104rGeom(p), o: { hdr: "PSE104R-A", desc: "PSE 104 R - ANEL DE APOIO (A)" } };
                        if (p.tipoGen === "pse102") return pse102Opts(p);
                        if (p.tipoGen === "pse104") return pse104Opts(p);
-                       return is120(p.tipoGen) ? { g: pse120Geom(p), o: { hdr: p.tipoGen === "psh120" ? "PSH120-A" : "PSE120-A", desc: (p.tipoGen === "psh120" ? "PSH" : "PSE") + " 120 - ANEL DE APOIO (A) - 2 POR CONJUNTO", c: 0.2, cF: 0.2, zBI: 0.2 } }
+                       return is120(p.tipoGen) ? { g: pse120Geom(p), o: { hdr: p.tipoGen === "psh120" ? "PSH120-A" : "PSE120-A", desc: (p.tipoGen === "psh120" ? "PSH" : "PSE") + " 120 - ANEL DE APOIO (A) - 2 POR CONJUNTO", c: 0.2, cF: 0.2, zBI: 0.2, ...(p.tipoGen === "psh120" ? { cEMin: 0.5 } : {}) } }
                                                     : { g: pse102rGeom(p), o: { hdr: "PSE102R-A", desc: "PSE 102 R - ANEL DE APOIO (A)" } }; }
 // ---- PSE 138 (base Fast Seal PS20A), usuário 03/12/2026: anel de PTFE no Ø externo (peça U = número do programa, PS20A-1) +
 // arruela retangular de NBR/PU por dentro no lugar do O-ring (peça A = número + A, PS20A-2). Medidas do ALOJAMENTO: d (fundo),
@@ -2474,7 +2476,11 @@ function pse138Tools(mk, dI, p){
 }
 function ringChamf(p, g, o){
   const opt = v => (v === "" || v === null || v === undefined || isNaN(v)) ? null : Number(v), t = (g.ringO - g.ringI) / 2;
-  return { c: opt(p.cA) ?? o.c ?? xround(0.042 * t, 2), cF: opt(p.cAF) ?? o.cF ?? xround(0.105 * t, 2), zBI: opt(p.cAI) ?? o.zBI ?? xround(0.063 * t, 2) };
+  const c = opt(p.cA) ?? o.c ?? xround(0.042 * t, 2);
+  // 5.335.0 (usuário 18/12/2026, PSH 120): o canto do ANEL GT onde o anel encaixa sai com o raio da pastilha → o chanfro externo
+  // da frente (lado do encaixe) do anel é no mínimo 0,5 x 45°. Só onde o perfil define o.cEMin; nos outros cE = c (nada muda).
+  const cE = o.cEMin ? Math.max(o.cEMin, opt(p.cAE) ?? o.cEMin) : c;
+  return { c, cE, cF: opt(p.cAF) ?? o.cF ?? xround(0.105 * t, 2), zBI: opt(p.cAI) ?? o.zBI ?? xround(0.063 * t, 2) };
 }
 // p da peça A para o desenho: medidas do anel no lugar das do conjunto (como o PSH 110 faz com cada peça)
 function ringDrawP(p){
@@ -2484,11 +2490,11 @@ function ringDrawP(p){
   return q;
 }
 function ringProfile(p){   // z de 0 (frente) a −L, como as arruelas
-  const P = p.ringA ? p : ringDrawP(p), { g, o } = ringOpts(Object.assign({}, P, { dint: P.dAl, dext: P.DAl, h: P.hAl })), { c, cF, zBI } = ringChamf(P, g, o);
+  const P = p.ringA ? p : ringDrawP(p), { g, o } = ringOpts(Object.assign({}, P, { dint: P.dAl, dext: P.DAl, h: P.hAl })), { c, cE, cF, zBI } = ringChamf(P, g, o);
   const rI = g.ringI / 2, rO = g.ringO / 2, L = g.Ls, T30 = Math.tan(30 * Math.PI / 180);
   const TB = g.b45 ? 1 : T30;   // 5.246.0: PSE 300 — chanfro interno de trás a 45°; anel de PU com o externo abaulado
   return (g.crown ? [...pse300CrownPts(L, rO, g.crown), [-L, rI + zBI * TB], [-(L - zBI), rI], [-cF, rI], [0, rI + cF]]
-    : [[0, rO - c], [-c, rO], [-(L - c), rO], [-L, rO - c], [-L, rI + zBI * TB], [-(L - zBI), rI], [-cF, rI], [0, rI + cF]]).filter((q, i, a) => !i || Math.hypot(q[0] - a[i - 1][0], q[1] - a[i - 1][1]) > 1e-9);
+    : [[0, rO - cE], [-cE, rO], [-(L - c), rO], [-L, rO - c], [-L, rI + zBI * TB], [-(L - zBI), rI], [-cF, rI], [0, rI + cF]]).filter((q, i, a) => !i || Math.hypot(q[0] - a[i - 1][0], q[1] - a[i - 1][1]) > 1e-9);
 }
 // anel de apoio em PTFE (PSE 102 R e PSE 120): g = { ringI, ringO, Ls, ... }; o = { hdr, desc, c, cF, zBI } (chanfros padrão do perfil)
 function fscRingBuild(p, g, o){
@@ -2496,7 +2502,7 @@ function fscRingBuild(p, g, o){
   const f3 = v => fx(v, 3), r = Number(p.rn) || 0.4, L = g.Ls, R = x => x / 2, T30 = Math.tan(30 * Math.PI / 180);
   // usuário 16/11/2026: lista de materiais no PSE 120 e (5.66.3) no PSE 102 R
   const N120 = ["pse120","psh120","pse102r","pse104r","pse102","pse104","pse138","psh138","pse300","pse22"].includes(p.tipoGen), mk = N120 ? ringMatKey(p) : null, q = Object.assign({}, p, { mat: N120 ? ringMatLabel(p) : (String(p.matR || "PTFE").trim() || "PTFE") });
-  const rI = R(g.ringI), rO = R(g.ringO), { c, cF, zBI } = ringChamf(p, g, o);
+  const rI = R(g.ringI), rO = R(g.ringO), { c, cE, cF, zBI } = ringChamf(p, g, o);
   let bi = opt(p.bi), bo = opt(p.bo);
   if (bi === null || bo === null){
     // PU: bucha da lista; os outros materiais (PTFE, POM, PEAD...): tubo sob medida 2 mm para cada lado no Ø (regra do PTFE)
@@ -2541,18 +2547,21 @@ function fscRingBuild(p, g, o){
   const lastIn = pin[pin.length - 1].p;
   L0.push(`G0 X${f3(g.ringI - 2)} Z${f3(lastIn[0] + 0.2)}`, `G0 X${f3(g.ringI - 2)} Z5.000`, "");
   // externo (T7D7): chanfros 45° na frente e atrás
-  const outer = [[0, rO - c], [-c, rO], [-L + c, rO], [-L - eB, rO - c - eB], [zE, rO - c - eB]].filter((q, i, a) => !i || Math.hypot(q[0] - a[i - 1][0], q[1] - a[i - 1][1]) > 1e-9);
+  const outer = [[0, rO - cE], [-cE, rO], [-L + c, rO], [-L - eB, rO - c - eB], [zE, rO - c - eB]].filter((q, i, a) => !i || Math.hypot(q[0] - a[i - 1][0], q[1] - a[i - 1][1]) > 1e-9);
   const pout = g.crown ? pse300CrownPath(L, rO, g.crown, r, eB, zE) : tipPath(extendStart(outer, 1.0), r, "right", [-r, -r]);   // 5.246.0: PSE 300 — externo abaulado
   const iOut = L0.length;
   L0.push(...sec("OUTSIDE"), "G0 Z70", TL.ext, ";", ";", ...roughPasses(pout, tO, "od", "0.140", Number(p.apR), Number(p.alR), r),
           ";( FINISH )", `G0 X${f3(2 * pout[0].p[1])} Z3.000`, `G1 X${f3(2 * pout[0].p[1])} Z${f3(pout[0].p[0])}`, ...tipLines(pout, r, "0.120"));
   const lastOut = pout[pout.length - 1].p;
   L0.push(`G0 X${f3(tO + 1)} Z${f3(lastOut[0] + 0.2)}`, `G0 X${f3(tO + 1)} Z5.000`, "");
-  if (is138(p.tipoGen)){
+  // 5.335.0 (usuário 18/12/2026, PSH 120 em nylon / poliacetal: "nunca pode fazer o interno sem estar faceada"): face + externo de uma vez
+  // com a T7D7 e só depois o interno (como o PSE 138 com externo primeiro). Outros perfis e materiais: ordem de antes.
+  const ext1 = p.tipoGen === "psh120" && ["POM", "NYLON", "PA6"].includes(mk);
+  if (is138(p.tipoGen) || ext1){
     // ordem decidida aqui (mesma regra do campo Ordem externo / interno, com os Ø da peça): externo primeiro; interno antes só com "I" ou
     // sobremetal interno < 2 no Ø (e externo ≥ 2) — sempre depois da face
     const want = String(p.ordIE || "").toUpperCase(), sI = g.ringI - tI, sE = tO - g.ringO;
-    if (want === "I" || (want !== "E" && sI < ORD_SOBRA - 1e-9 && sE >= ORD_SOBRA - 1e-9))
+    if (!ext1 && (want === "I" || (want !== "E" && sI < ORD_SOBRA - 1e-9 && sE >= ORD_SOBRA - 1e-9)))
       L0.splice(iIns, 0, `; (INTERNO ANTES DO EXTERNO${want === "I" ? "" : " - SOBREMETAL INTERNO " + fx(sI, 2) + " NO DIAMETRO"})`);
     else {
       const ins = L0.splice(iIns, iOut - iIns);
@@ -2607,7 +2616,7 @@ function pse120Profile(p){
 }
 function pse120Build(p){
   const PH = p.tipoGen === "psh120";
-  if (pse102rPiece(p) === "A"){ p = pse102Q(p); const g = pse120Geom(p); return fscRingBuild(p, g, { hdr: PH ? "PSH120-A" : "PSE120-A", desc: (PH ? "PSH" : "PSE") + " 120 - ANEL DE APOIO (A) - 2 POR CONJUNTO", c: 0.2, cF: 0.2, zBI: 0.2 }); }
+  if (pse102rPiece(p) === "A"){ p = pse102Q(p); const g = pse120Geom(p); return fscRingBuild(p, g, { hdr: PH ? "PSH120-A" : "PSE120-A", desc: (PH ? "PSH" : "PSE") + " 120 - ANEL DE APOIO (A) - 2 POR CONJUNTO", c: 0.2, cF: 0.2, zBI: 0.2, ...(PH ? { cEMin: 0.5 } : {}) }); }   // 5.335.0: PSH 120 — chanfro do encaixe ≥ 0,5
   if (PH) return psh120Build(p);
   const g = pse120Geom(p), f3 = v => fx(v, 3), r = Number(p.rn) || 0.4, H = g.H, S2 = Math.SQRT1_2;
   const tI = g.bi ?? 0, tO = g.bo ?? (g.apex + 5);
@@ -2783,9 +2792,9 @@ function psh120ViewsSVG(p, PT){
     g += `<text x="${(bx[0] + bx[2]) / 2}" y="${bx[1] + 20}" class="vt" text-anchor="middle">${vi ? "SECÇÃO" : "DIÂMETROS"}</text>`;
     g += `<path d="${prof.map(([z, r], i) => `${i ? "L" : "M"}${(x0 - z * sc).toFixed(2)},${PY(r).toFixed(2)}`).join("")}Z" class="p"/>`;
     // anéis de apoio nos dois assentos (peças separadas), por dentro
-    const c = Math.min(0.2, G.w / 6), rI = G.ringI / 2, rO = G.ringO / 2;
-    for (const [za, zb] of [[-G.w, 0], [-H, G.zc - G.R]]){
-      const ring = [[za + c, rO], [zb - c, rO], [zb, rO - c], [zb, rI + c], [zb - c, rI], [za + c, rI], [za, rI + c], [za, rO - c]];
+    const c = Math.min(0.2, G.w / 6), rI = G.ringI / 2, rO = G.ringO / 2, cE = Math.min(Math.max(0.5, Number(p.cAE) || 0.5), G.w / 2);   // 5.335.0: chanfro do encaixe (lado do lábio)
+    for (const [za, zb, ea, eb] of [[-G.w, 0, cE, c], [-H, G.zc - G.R, c, cE]]){
+      const ring = [[za + ea, rO], [zb - eb, rO], [zb, rO - eb], [zb, rI + c], [zb - c, rI], [za + c, rI], [za, rI + c], [za, rO - ea]];
       g += `<path d="${ring.map(([z, r], i) => `${i ? "L" : "M"}${PX(z).toFixed(2)},${PY(r).toFixed(2)}`).join("")}Z" fill="#f4f4f1" stroke="#111" stroke-width="1"/>`;
     }
     const r1 = yTop - 30;
@@ -9484,8 +9493,8 @@ function drawingSVGCore(p){ // PSE 120 (usuário 16/11/2026): UM desenho só par
       g += call(DX(-(h - Q.ac)), DY(Q.b + Q.dp), dzb + 16, dyI + 18, `2 canais R${fmtN(Q.Rc, 2)} · prof. ${fmtN(Q.dp, 2)}`) + call(DX(-Q.ac), DY(Q.b + Q.dp), dzf - 28, dyI + 18, `canal a ${fmtN(Q.ac, 2)} da face`);
     }
   } else if (p.ringA) {   // anel de apoio (PSE 102 R / PSE 120): chanfros 45° no externo e na frente do interno, 30° atrás no interno
-    const { g: RG, o: RO } = ringOpts(Object.assign({}, p, { dint: p.dAl, dext: p.DAl, h: p.hAl })), { c, cF, zBI } = ringChamf(p, RG, RO), T30 = Math.tan(30 * Math.PI / 180);
-    g += call(DX(-c / 2), DY(re - c / 2), dzf - 28, dyE - 6, `${fmtN(c, 2)} x 45°`) + call(DX(-(h - c / 2)), DY(re - c / 2), dzb + 16, dyE + 20, `${fmtN(c, 2)} x 45°`);
+    const { g: RG, o: RO } = ringOpts(Object.assign({}, p, { dint: p.dAl, dext: p.DAl, h: p.hAl })), { c, cE, cF, zBI } = ringChamf(p, RG, RO), T30 = Math.tan(30 * Math.PI / 180);
+    g += call(DX(-cE / 2), DY(re - cE / 2), dzf - 28, dyE - 6, `${fmtN(cE, 2)} x 45°` + (cE !== c ? " (encaixe)" : "")) + call(DX(-(h - c / 2)), DY(re - c / 2), dzb + 16, dyE + 20, `${fmtN(c, 2)} x 45°`);
     g += call(DX(-cF / 2), DY(ri + cF / 2), dzf - 28, dyI + 18, `${fmtN(cF, 2)} x 45°`) + call(DX(-(h - zBI / 2)), DY(ri + zBI * T30 / 2), dzb + 16, dyI + 18, `${fmtN(zBI, 2)} x 30°`);
   } else if (p.tipoGen === "psh110") {   // PSH 110: peça escolhida do chevron — altura e V
     const G = psh110Geom(p), C = psh110Contours(p);   // 5.99.16: perfil espelhado (frente à direita) → chamadas trocam de lado

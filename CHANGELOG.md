@@ -9,6 +9,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - Folha nova no NOVIDADES do `Simulador CNC.html` com 5.325.0 a 5.328.0 (D14 faca no interno, ciclos direto no faceamento,
   ferramentas por peça no PSH 110, ARGUS com PDF antigo na W:, Outro material no Salvar). Nenhum programa mudou.
 
+## 5.336.0 — PSH 110, PSH 110 30° e PSH 120: interno nunca antes da face (18/12/2026)
+- Usuário: "veja o programa 47121, o programa A está fazendo o interno primeiro antes de facear". Causa: na ordem automática externo / interno
+  (bucha com menos de 2 mm no Ø interno → interno primeiro), a face da base / tampa (e do anel A da PSH 120) é feita pela mesma T7D7 do
+  externo e ia junto com o externo para DEPOIS do interno. Agora a face conta como bloco próprio (como no PSE 138 / PSE 22): face, interno,
+  externo, corte. Sem a condição de sobremetal nada muda (teste: nenhum programa padrão mudou).
 ## 5.335.0 — PSH 120: anel de apoio em nylon/poliacetal faceia e faz o externo antes do interno; chanfro de encaixe 0,5 (18/12/2026)
 - Usuário: "para fazer o nylon ou o poliacetal tá fazendo o interno primeiro; nunca pode fazer o interno sem estar faceada" e "um dos chanfros
   de um dos lados, onde vai encaixado na outra peça, precisa ter um chanfro maior (a pastilha tem um raiozinho) — pelo menos meio milímetro".

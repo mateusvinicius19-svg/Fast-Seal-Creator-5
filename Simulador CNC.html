@@ -345,7 +345,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.335.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.336.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -3427,7 +3427,8 @@ function ordIE(lines, p){
   tl.forEach((t, j) => t.e = j + 1 < tl.length ? tl[j + 1].s : L.length);
   // 5.128.6 (usuário 03/12/2026, PSE 138: "fazendo o interno antes mas sem facear"): a face tem bloco próprio com a ferramenta do externo —
   // conta como "fora" (fica no começo, não vai junto com o externo)
-  if (is138(p.tipoGen) || p.tipoGen === "pse22") tl.forEach(t => { if (L.slice(t.s, t.i).some(l => /FACING/i.test(l))) t.k = "out"; });
+  // 5.336.0 (usuário 18/12/2026, PSH 110 047121A: "fazendo o interno primeiro antes de facear"): PSH 110, PSH 110 30° e PSH 120 também
+  if (is138(p.tipoGen) || ["pse22", "psh110", "psh110t", "psh120"].includes(p.tipoGen)) tl.forEach(t => { if (L.slice(t.s, t.i).some(l => /FACING/i.test(l))) t.k = "out"; });
   let run = null;   // 1º trecho seguido de blocos externo/interno que tem os dois e não é o fim do programa
   for (let j = 0; j < tl.length && !run; ){ if (tl[j].k === "out"){ j++; continue; } let k = j; while (k + 1 < tl.length && tl[k + 1].k !== "out") k++;
     const r = tl.slice(j, k + 1); if (k + 1 < tl.length && r.some(t => t.k === "int") && r.some(t => t.k === "ext")) run = r; j = k + 1; }

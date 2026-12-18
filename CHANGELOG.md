@@ -9,6 +9,14 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - Folha nova no NOVIDADES do `Simulador CNC.html` com 5.325.0 a 5.328.0 (D14 faca no interno, ciclos direto no faceamento,
   ferramentas por peça no PSH 110, ARGUS com PDF antigo na W:, Outro material no Salvar). Nenhum programa mudou.
 
+## 5.335.0 — PSH 120: anel de apoio em nylon/poliacetal faceia e faz o externo antes do interno; chanfro de encaixe 0,5 (18/12/2026)
+- Usuário: "para fazer o nylon ou o poliacetal tá fazendo o interno primeiro; nunca pode fazer o interno sem estar faceada" e "um dos chanfros
+  de um dos lados, onde vai encaixado na outra peça, precisa ter um chanfro maior (a pastilha tem um raiozinho) — pelo menos meio milímetro".
+- PSH 120 peça A (anel de apoio) em POM / PEAD / Nylon 6.0: face + externo de uma vez com a T7D7, depois interno T4D4, depois corte
+  (antes: face, interno, externo). PTFE e os outros materiais: ordem de antes.
+- PSH 120 peça A, todos os materiais: chanfro 45° do externo na FRENTE (lado do encaixe no ANEL GT) = 0,5 (campo novo "cAE", mínimo 0,5);
+  o externo de trás continua 0,2 (campo cA). Desenho do anel com a chamada "0,5 x 45° (encaixe)" e conjunto montado com o chanfro no lado do lábio.
+  Só o PSH 120 muda (PSE 120 e os outros conjuntos geram o mesmo programa).
 ## 5.334.1 — Texto do PSE 101 na lista de perfis (17/12/2026)
 - Usuário: "sim, corrige". A opção do PSE 101 no `genType` dizia "105 com folga externa 0,5", mas desde a 5.329.0 a folga externa vem da
   tabela C (igual ao PSE 106). Agora: "PSE 101 (105 com canal mais fundo)", como a descrição da janela de perfis. Só texto; programa não muda.

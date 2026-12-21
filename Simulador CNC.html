@@ -386,7 +386,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.343.1</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.344.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -10494,12 +10494,23 @@ function rev3DViews(M){
     // do 3D as alturas saem MEDIDAS DA FACE DE TRÁS (como no Inventor: 3,38 · 5,16 · 9,4 — a de cima de todas é a largura total),
     // em vez da cota corrida; embaixo também a partir da mesma face. E a secção da face de trás (13,395) à esquerda da peça.
     const rFace = z => poly.filter(q => Math.abs(q[0] - z) < 1e-6).map(q => q[1]);
+    // 5.344.0 (usuário 21/12/2026, PSR E 90 x 102,5: "as alturas eu quero de um ponto ao outro igual usamos nas peças"): no desenho
+    // do 3D as alturas saem EM CADEIA (de um ponto ao outro, como no desenho do programa) + a largura total por cima. A medida a
+    // partir da face da esquerda (5.186.0) fica na caixinha "Alturas a partir da face" da janela de cotas (p.altFace3D).
+    const cad3 = D3 && !p.altFace3D;
     if (D3){
       const zt = [...azT].map(Number).filter(z => z > 1e-3 && z < L - 1e-3).sort((x, y) => x - y).concat([L]);
       const yTop = z => Y(Math.max(...rFace(z).concat(poly.filter(q => Math.abs(q[0] - z) < 0.02).map(q => q[1])), rmin));
-      zt.forEach((z, k) => { const yd = yT - 20 - 16 * k, t = z === L ? K("L", "Altura total", L) : K(`HT:${z.toFixed(3)}`, "Altura em cima (da face da esquerda)", z); if (t === null) return;
+      if (cad3){ const pts = [0, ...zt], yd = yT - 20, yL = yT - 48;
+        if (pts.length === 2){ const t = K("L", "Altura total", L); if (t !== null){ pts.forEach(z => { g += ext(X(z), yTop(z) - 4, X(z), yd - 6); }); g += dimH(X(0), X(L), yd, t); topTxt.push([X(L / 2), yd - 9]); } }
+        else { pts.forEach((z, i) => { g += ext(X(z), yTop(z) - 4, X(z), (i === 0 || i === pts.length - 1 ? yL : yd) - 6); });
+          let row = 0; for (let i = 1; i < pts.length; i++){ const z0 = pts[i - 1], z1 = pts[i], x1 = X(z0), x2 = X(z1), short = x2 - x1 < 30; row = short ? (row + 1) % 2 : 0;
+            const t = K(`CT:${z1.toFixed(3)}`, "Altura em cima (de um ponto ao outro)", z1 - z0); if (t === null) continue;
+            g += dimH(x1, x2, yd, t, yd - [5, 14][row]); topTxt.push([(x1 + x2) / 2, yd - [5, 14][row] - 4]); }
+          const tLt = K("L", "Altura total", L); if (tLt !== null){ g += dimH(X(0), X(L), yL, tLt); topTxt.push([X(L / 2), yL - 9]); } } }
+      else zt.forEach((z, k) => { const yd = yT - 20 - 16 * k, t = z === L ? K("L", "Altura total", L) : K(`HT:${z.toFixed(3)}`, "Altura em cima (da face da esquerda)", z); if (t === null) return;
         g += ext(X(z), yTop(z) - 4, X(z), yd - 6) + dimH(X(0), X(z), yd, t); topTxt.push([(X(0) + X(z)) / 2, yd - 9]); });
-      g += ext(X(0), Y(Math.max(...rFace(0))) - 4, X(0), yT - 20 - 16 * (zt.length - 1) - 6);
+      if (!cad3) g += ext(X(0), Y(Math.max(...rFace(0))) - 4, X(0), yT - 20 - 16 * (zt.length - 1) - 6);
       // 5.199.0 (usuário 07/12/2026, DXF do Inventor: "2 · 6 · 5,5"): CANAL no lado de dentro (fundo reto entre duas paredes que
       // descem até o Ø interno) = posição da 1ª parede a partir da face, a LARGURA do canal na mesma linha e a PROFUNDIDADE dentro dele
       const inG = []; { const nE = F.E.length, chq = Math.max(0.6, 0.05 * (rmax - rmin));
@@ -10508,8 +10519,12 @@ function rev3DViews(M){
           if (r > rmin + 1e-3 && Math.abs(Math.max(a.p[1], a.q[1]) - r) < 1e-6 && Math.abs(Math.max(b.p[1], b.q[1]) - r) < 1e-6
             && Math.min(a.p[1], a.q[1]) <= rmin + chq && Math.min(b.p[1], b.q[1]) <= rmin + chq && a0 > 1e-3 && a1 < L - 1e-3
             && az.has(a0.toFixed(3)) && az.has(a1.toFixed(3))) inG.push({ r, a0, a1 }); }); }
-      const zb = [...az].map(Number).filter(z => z > 1e-3 && z < L - 1e-3 && !inG.some(c => Math.abs(c.a1 - z) < 1e-6)).sort((x, y) => x - y);
-      if (zb.length){ const yBot = z => Y(Math.min(...rFace(z).concat(poly.filter(q => Math.abs(q[0] - z) < 0.02).map(q => q[1])), rmax));
+      const zb = [...az].map(Number).filter(z => z > 1e-3 && z < L - 1e-3 && (cad3 || !inG.some(c => Math.abs(c.a1 - z) < 1e-6))).sort((x, y) => x - y);
+      if (cad3 && zb.length){ const yBot = z => Y(Math.min(...rFace(z).concat(poly.filter(q => Math.abs(q[0] - z) < 0.02).map(q => q[1])), rmax));
+        const pts = [0, ...zb, L], yd = yB + 30; pts.forEach(z => { g += ext(X(z), yBot(z) + 4, X(z), yd + 6); });
+        let row = 0; for (let i = 1; i < pts.length; i++){ const z0 = pts[i - 1], z1 = pts[i], x1 = X(z0), x2 = X(z1), short = x2 - x1 < 30; row = short ? (row + 1) % 3 : 0;
+          const t = K(`CB:${z1.toFixed(3)}`, "Altura embaixo (de um ponto ao outro)", z1 - z0); if (t !== null) g += dimH(x1, x2, yd, t, yd + [12, -5, 25][row]); } }
+      else if (zb.length){ const yBot = z => Y(Math.min(...rFace(z).concat(poly.filter(q => Math.abs(q[0] - z) < 0.02).map(q => q[1])), rmax));
         zb.forEach((z, k) => { const yd = yB + 30 + 16 * k, t = K(`HB:${z.toFixed(3)}`, "Altura embaixo (da face da esquerda)", z);
           if (t !== null) g += ext(X(z), yBot(z) + 4, X(z), yd + 6) + dimH(X(0), X(z), yd, t, yd + 12);
           inG.filter(c => Math.abs(c.a0 - z) < 1e-6).forEach(c => { const tw = K(`GW:${c.a0.toFixed(3)}`, "Canal de dentro: largura", c.a1 - c.a0); if (tw !== null) g += ext(X(c.a1), yBot(c.a1) + 4, X(c.a1), yd + 6) + dimH(X(c.a0), X(c.a1), yd, tw, yd + 12); }); });
@@ -10660,13 +10675,13 @@ function rev3DParams(name, poly, L, fonte, furos){
     customProfile: poly.map(([a, r]) => [-a, r]), customViews: views, customTools: [],
     get customNotes(){ const N = nom3D(this), dims = N.dint < 1e-6 ? `Ø${f(N.dext)} x ${f(N.h)} maciço` : `Ø${f(N.dint)} x Ø${f(N.dext)} x ${f(N.h)}`; /* 5.237.0: peça maciça */ return `${desc} ${dims}` + fg.map(h => h.n === 2 && h.fs.some(a => Math.abs(Math.abs(a - h.fs[0]) - Math.PI) < 0.3) ? ` · furo radial passante Ø${f(h.d)}` : ` · ${h.n > 1 ? h.n + " furos" : "furo"} radia${h.n > 1 ? "is" : "l"} Ø${f(h.d)}`).join("") + ` · desenho gerado ${fonte || `do 3D (${name})`}` + (M.skipped && M.skipped.length ? ` · Ø também: ${M.skipped.map(r => f(2 * r)).join(" / ")}` : "") + " · cotas em mm"; } };
   Object.defineProperty(p, "cotasM", { value: M, enumerable: false, configurable: true });   // 5.236.0: lista das cotas (janela de ajustes)
-  { const sv = cotas3DLer(name); if (sv){ p.cotas3D = sv.cotas || {}; p.notas3D = sv.notas || ""; p.cotasMan = Array.isArray(sv.man) ? sv.man : []; } }
+  { const sv = cotas3DLer(name); if (sv){ p.cotas3D = sv.cotas || {}; p.notas3D = sv.notas || ""; p.cotasMan = Array.isArray(sv.man) ? sv.man : []; p.altFace3D = !!sv.face; } }
   return p;
 }
 // 5.236.0: ajustes das cotas do desenho do 3D guardados por arquivo (abrir o mesmo STL/DXF de novo traz os ajustes)
 function cotas3DLer(name){ try { return JSON.parse(localStorage.getItem("fsc_cotas3D:" + String(name || "")) || "null"); } catch(e){ return null; } }
-function cotas3DGravar(p){ try { const k = "fsc_cotas3D:" + String(p.from3D || ""), c = p.cotas3D || {}, man = p.cotasMan || [], vazio = !Object.keys(c).length && !String(p.notas3D || "").trim() && !man.length;
-  if (vazio) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify({ cotas: c, notas: p.notas3D || "", man })); } catch(e){} }
+function cotas3DGravar(p){ try { const k = "fsc_cotas3D:" + String(p.from3D || ""), c = p.cotas3D || {}, man = p.cotasMan || [], vazio = !Object.keys(c).length && !String(p.notas3D || "").trim() && !man.length && !p.altFace3D;
+  if (vazio) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify({ cotas: c, notas: p.notas3D || "", man, face: !!p.altFace3D })); } catch(e){} }
 // medidas NOMINAIS do desenho do 3D (Ø int, Ø ext e altura total digitados na janela de ajustes; sem ajuste = as do 3D). Vão no
 // nome do PDF / pasta e no carimbo; a geometria (p.dint / p.dext / p.h, programa) continua a do 3D.
 function nom3D(p){ const c = (p && p.cotas3D) || {}, num = (k, d) => { const v = c[k] && String(c[k].v || "").trim().replace(",", "."); return v && isFinite(+v) && +v >= 0 ? +v : d; };
@@ -11507,6 +11522,7 @@ function cotas3DHTML(p){
       + `<td>${inp(o.key, "v", o.auto, 58)}</td><td>${inp(o.key, "ts", "", 42)}</td><td>${inp(o.key, "ti", "", 42)}</td>`
       + `<td style="text-align:center"><input type="checkbox" data-c3="${esc(o.key)}" data-c3k="hide"${hid ? " checked" : ""} title="Esconder esta cota"></td></tr>`; });
   h += `</table><label style="display:block;margin-top:6px;font-size:11.5px">Cotas / observações a mais (uma por linha; vão embaixo da secção)<textarea data-n3="1" rows="3" style="width:100%;font:600 12px Segoe UI,Arial" placeholder="ex.: ROSCA M6 · R0,5 NOS CANTOS">${esc(p.notas3D || "")}</textarea></label>`;
+  h += `<label style="display:flex;gap:6px;align-items:center;margin-top:6px;font-size:11.5px"><input type="checkbox" data-c3face="1"${p.altFace3D ? " checked" : ""}>Alturas a partir da face da esquerda (desmarcado = de um ponto ao outro, em cadeia)</label>`;
   h += `<button class="btn" type="button" id="c3Limpar" style="margin-top:6px" title="Volta todas as cotas para as do 3D">Limpar ajustes</button></div>`;
   h += cmListaHTML(p);
   return h;
@@ -11514,6 +11530,7 @@ function cotas3DHTML(p){
 function cotas3DMuda(el){
   const p = state.genParams; if (!p || !p.from3D) return false;
   if (el.dataset.n3){ p.notas3D = el.value; cotas3DGravar(p); return true; }
+  if (el.dataset.c3face){ p.altFace3D = el.checked; cotas3DGravar(p); setTimeout(buildPvSide, 0); return true; }
   if (!el.dataset.c3) return false;
   const k = el.dataset.c3, f = el.dataset.c3k, c = p.cotas3D = p.cotas3D || {}, o = c[k] = c[k] || {};
   if (f === "hide") { o.hide = el.checked; const tr = el.closest("tr"); if (tr) tr.style.opacity = el.checked ? ".45" : ""; } else o[f] = el.value.trim();

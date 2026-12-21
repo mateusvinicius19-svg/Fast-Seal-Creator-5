@@ -5,6 +5,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.345.0 — Layout próprio para o celular (21/12/2026)
+- Usuário: "conseguimos criar uma versão para celular, fica muito grande para o celular essa". Só no modo celular (site do GitHub Pages; o PC não muda):
+  topo numa linha (logo, título, 📤 Fila, 🏠 Início), sem enfeites de Natal; tela inicial com cartões pequenos em 2 colunas e só o que funciona
+  no celular (Novo programa, Mesa, Documentos, RPM, Zerar, Moldagem); perfis em 3 colunas; desenho da simulação antes do código;
+  botões só Salvar (fila), Ver desenho e Desenho; quadro do tempo de ciclo escondido; campos com 16 px (iPhone não dá zoom).
+  Teste dos perfis: 53 geraram, nenhum programa mudou.
+
 ## 5.344.4 — Abertura: não fica mais 1,5 min esperando o servidor (21/12/2026)
 - Usuário: "está demorando muito para abrir o Simulador". Hoje às 07:52, 07:55 e 08:05 o servidor da 5.343.0 não respondia e o
   `Iniciar\abrir.ps1` esperava até 90 s (40 pings de 2 s) antes de abrir o arquivo direto. O travamento do servidor já tinha sido

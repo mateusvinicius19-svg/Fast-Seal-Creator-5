@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.345.4 — Avulso VEDADOR (86 X 118.5 X 8) 47170: recuo do externo e interno (21/12/2026)
+- Usuário: "no interno e externo depois de desbastar e acabamento ela está voltando, fora de padrão com o que o Simulador faz".
+  Entrada e recuo agora como o Simulador: G0 em Z3,5, G1 até Z3 F1; no fim do passe um G0 só para fora (maior Ø + 3; acabamento
+  X131) ou para dentro (menor Ø − 3,5) subindo 0,2 em Z, depois volta em Z. 047170.PIT e MCS 500970.txt regravados. Nenhum perfil mudou.
+
 ## 5.345.3 — Avulso VEDADOR (86 X 118.5 X 8) 47170 (21/12/2026)
 - Usuário: programa e desenho do VEDADOR 86 x 118,5 x 8, PU 82 x 129, ferramentas T3D3 / T7D17 / T1D11 / T5D5, cód. interno 47164.
   `Programas avulsos/VEDADOR (86 X 118.5 X 8) 47170/` (item.js + LEIA-ME + DXF): canal na face com a T3D3, lábios com rebaixo atrás

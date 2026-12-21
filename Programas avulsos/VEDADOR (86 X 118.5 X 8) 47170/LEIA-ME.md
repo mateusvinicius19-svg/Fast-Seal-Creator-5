@@ -18,8 +18,8 @@ Secção do DXF, **Z0 = face dos lábios (com o canal)** = frente da usinagem:
 **Programa (`047170`)**, raio 0,4 compensado nas coordenadas, S1500:
 T3D3 face Ø133 → Ø78 e canal da face (passe 0,3 acima + acabamento) → OUTSIDE T7D17 (sem as costas, desce atrás do lábio):
 passes retos Ø124,5 e Ø120 até Z −9, contornos atrás do lábio com sobra 2,5 / 1,5 / 0,5 (envelope da ponta: o degrau de 0,8 é
-menor que o deslocamento) e acabamento; recuo sempre em X131 antes de voltar em Z → INSIDE T1D11 (O-ring, sem as costas): passe
-reto Ø84, contornos 2,5 / 1,5 / 0,5 limitados no Ø84 e acabamento; recuo em X83 → CUTTING T5D5 (faca) em Z −8, entra em X129,2,
+menor que o deslocamento) e acabamento; recuo como o Simulador (um G0 para fora, maior Ø do passe + 3, acabamento X131, subindo 0,2 em Z; depois volta em Z — 5.345.4) → INSIDE T1D11 (O-ring, sem as costas): passe
+reto Ø84, contornos 2,5 / 1,5 / 0,5 limitados no Ø84 e acabamento; recuo para dentro (menor Ø do passe − 3,5, subindo 0,2 em Z) → CUTTING T5D5 (faca) em Z −8, entra em X129,2,
 corta até Ø93, F0,220. G92 Z24,15.
 
 Conferido (21/12/2026): nenhum passe entra na peça (centro da ponta ≥ 0,4 do contorno em todo G1/G2/G3) e nenhum G0 passa a menos

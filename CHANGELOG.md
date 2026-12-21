@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.345.2 — Novidades: folha de 21/12 (manhã) (21/12/2026)
+- Folha nova no NOVIDADES do `Simulador CNC.html` com 5.329.0 a 5.345.1 (face sempre primeiro, tarugo em passes, folga do PSE 101/105/103,
+  PSH 120 novo, PSE 120 alojamento/buchas/Salvar os 2, desenho do 3D em cadeia, fila sem rede, celular, aplicativo, abertura). Nenhum programa mudou.
+
 ## 5.345.1 — Celular: perfis da tela inicial cabem na largura (21/12/2026)
 - Os quadrinhos dos perfis tinham largura fixa (138 px) e a 3ª coluna passava 14 px da tela do celular. Agora ocupam a coluna. Só no modo celular; nenhum programa mudou.
 

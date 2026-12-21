@@ -7,6 +7,7 @@
 *.ipt
 *.PIT
 *.png
+!app/*.png
 *.jpg
 *.csv
 imagens/

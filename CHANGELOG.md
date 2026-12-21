@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.344.3 — Ícones do aplicativo: celular consegue instalar o Simulador (21/12/2026)
+- Usuário: "não apareceu na tela do celular" (o ícone). Os ícones `app/icon-192.png`, `icon-512.png`, `icon-maskable-512.png` e
+  `favicon.png` nunca foram para o GitHub (o `.gitignore` barra `*.png`); sem eles o Chrome não deixa instalar. Criados (PS branco no
+  vermelho, fundo azul-escuro) e liberados com `!app/*.png`. Vale para o celular (GitHub Pages, ligado hoje) e para o PC. Nenhum programa mudou.
+
 ## 5.344.2 — VEDADOR 47153 salvo pela medida do cliente (44.75 X 55.5 X 6.3) (21/12/2026)
 - Usuário: "vai ser salvo pela medida que o cliente pediu". A pasta do item virou `Programas avulsos/VEDADOR (44.75 X 55.5 X 6.3) 47153/`
   e o desenho usa a medida nominal (Ø ext. 55,5) no nome do PDF, no carimbo e no ARGUS (item 47132, Anexo 1 gravado); a peça e o

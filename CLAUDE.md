@@ -15,6 +15,15 @@ Ao terminar qualquer alteração (mesmo pequena):
    Se a main andou enquanto você trabalhava: merge da main na sua branch, resolva conflitos, teste e só então o merge do PR.
 4. Confira que a `main` no GitHub ficou com o `VERSION` novo.
 
+## Regra: programa pedido no chat sai do Simulador (usuário, 20/12/2026)
+"Quando peço para você fazer programa muitos estão vindo com falhas — use o mesmo padrão do Simulador." Programa CNC pedido no chat
+(peça de um perfil que existe no Simulador) **nunca** é escrito à mão: gere com `node testes/gerar-programa.js <perfil> campo=valor …`
+(`--listar` perfis, `<perfil> --campos` campos e opções, `--saida 0NNNNN.PIT` grava). É o mesmo gerador do botão Gerar: ferramentas por
+material e diâmetro, bucha, recuos, face primeiro, G92/RPT. Repasse ao usuário os avisos que o script mostra (Mensagem/Faixa/ATENÇÃO).
+- Peça que nenhum perfil faz: peça um programa real parecido (ou o número) e siga a estrutura dele; diga o que foi adaptado. Se a peça
+  vai se repetir, proponha criar o perfil no Simulador em vez de fazer à mão de novo.
+- Correção pedida num programa gerado = corrigir o **gerador do perfil** (regras acima), não só o texto daquele programa.
+
 ## Regra: Novidades em tempo real (usuário, 15/12/2026)
 A janela 📰 Novidades do Simulador lê o `novidades.json` da `main` no GitHub (ao abrir e a cada 5 min). Toda alteração que muda
 programa, desenho ou tela entra no `novidades.json` **no mesmo PR**: item na folha do dia (o mais novo primeiro; crie a folha do dia

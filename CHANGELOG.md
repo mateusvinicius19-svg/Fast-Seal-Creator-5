@@ -9,6 +9,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - Folha nova no NOVIDADES do `Simulador CNC.html` com 5.325.0 a 5.328.0 (D14 faca no interno, ciclos direto no faceamento,
   ferramentas por peça no PSH 110, ARGUS com PDF antigo na W:, Outro material no Salvar). Nenhum programa mudou.
 
+## 5.338.0 — `testes/gerar-programa.js`: programa pedido no chat sai do próprio Simulador (20/12/2026)
+- Usuário: "quando peço para você fazer programa muitos estão vindo com falhas — use o mesmo padrão do Simulador".
+- Script novo: gera o programa de qualquer perfil pelo gerador do Simulador (mesmo do botão Gerar), com os campos dados na linha de
+  comando; `--listar`, `--campos`, `--saida`, `--desenho`; mostra os avisos do Simulador e falha se não gerar ou se a face não vier primeiro.
+- CLAUDE.md: regra "programa pedido no chat sai do Simulador". Nenhum programa do Simulador muda.
 ## 5.337.0 — Face sempre a primeira operação, em todos os perfis (20/12/2026)
 - Usuário: "veja se tem mais algum que faz alguma outra operação antes de facear; sempre a primeira operação tem que ser facear".
 - Auditoria: gerados todos os perfis (cada peça dos conjuntos), na ordem automática e com "interno primeiro". Começavam pelo interno, com a

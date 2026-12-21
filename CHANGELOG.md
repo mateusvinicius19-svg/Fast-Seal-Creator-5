@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.345.7 — Avulso VEDADOR (86 X 118.5 X 8) 47170: desenho do conjunto com 2 arruelas (21/12/2026)
+- Usuário: "esse item vai mais duas arruelas no interno e externo — faz o desenho do conjunto". `desConj86118` no item.js: vedador +
+  arruela A (BUP04 112,5/118,5/2) + arruela B (BUR04 86,2/92,2/2,2) em POM, apoiadas no lábio. PDF "… 47170 - CONJUNTO.pdf" gravado;
+  ARGUS 47164 Anexo 2. Nenhum perfil mudou.
+
 ## 5.345.6 — Avulso VEDADOR (86 X 118.5 X 8) 47170: 1º passe do externo menor (21/12/2026)
 - Usuário: "está tirando demais no externo no primeiro passe". Atrás do lábio o contorno 6 no Ø acima do acabamento tirava ~6 no raio
   de uma vez; agora vem antes um contorno 12 no Ø acima (mesmo roughPasses): cada passe tira no máx. 3 no raio. Interno igual.

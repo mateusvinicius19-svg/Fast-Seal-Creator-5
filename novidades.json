@@ -1,5 +1,25 @@
 [
  {
+  "id": "2026-12-20",
+  "data": "20/12/2026",
+  "quando": "",
+  "versao": "5.337.0",
+  "grupos": [
+   {
+    "ic": "🔧",
+    "t": "Programas",
+    "sub": "muda o que vai para a máquina",
+    "cor": "#d9480f",
+    "itens": [
+     [
+      "Face sempre primeiro (todos os perfis)",
+      "Quando o programa faz o <b>interno antes do externo</b>, agora ele sempre <b>faceia primeiro</b>. Corrigido no <b>PSE 102, PSE 104, PSE 102 R, PSE 104 R, PSE 120</b> (anel de apoio) e <b>PSR 118</b>, que faziam o interno antes da face."
+     ]
+    ]
+   }
+  ]
+ },
+ {
   "id": "2026-12-18",
   "data": "18/12/2026",
   "quando": "",

@@ -1,0 +1,32 @@
+# VEDADOR (86 X 118.5 X 8) — programa 47170, cód. interno 47164 (PU, bucha 82 x 129, 1 operação)
+
+Pedido do usuário (21/12/2026): "faz a programação para esse item e o desenho — PU 82X129, T7D17, T1D11, T3D3, T5D5", com o DXF,
+o IPT e o STL de `I:\PROJETOS\DESENHOS\VEDADOR\VEDADOR (86 X 118.5 X 8)\` (cópia do DXF nesta pasta); cód. interno 47164.
+
+Secção do DXF, **Z0 = face dos lábios (com o canal)** = frente da usinagem:
+- externo: Ø119 na face → Ø118 em Z −2,2 → cone (61° do eixo) até Ø111,4 em Z −4 → Ø111,4 até Z −6,5 → degrau até Ø113 → chanfro até Ø111 em Z −8
+- interno: Ø85 na face → Ø86 em Z −2,2 → cone até Ø92,6 em Z −4 → Ø92,6 até Z −6,5 → degrau até Ø92 → chanfro até Ø94 em Z −8
+- canal da face: boca Ø90,4 / Ø113,6, fundo Ø91,492 / Ø112,508 em Z −1,5 (paredes a 20°)
+- nome / carimbo 86 x 118,5 x 8 (medida do item); as cotas do desenho são as reais (Ø85 e Ø119 na face)
+
+| Arquivo | Onde foi gravado (21/12/2026, no I:) |
+|---|---|
+| `047170.PIT` | `Programas_CNC` (Fagor) + linha no histórico |
+| `47170.txt` | `Programas_CNC\MCS 500` |
+| `VEDADOR (86 X 118.5 X 8) 47170.pdf` | `DESENHOS\VEDADOR\VEDADOR (86 X 118.5 X 8) 47170\` — ARGUS item 47164: Anexo 1 + programa 47170 gravados |
+
+**Programa (`047170`)**, raio 0,4 compensado nas coordenadas, S1500:
+T3D3 face Ø133 → Ø78 e canal da face (passe 0,3 acima + acabamento) → OUTSIDE T7D17 (sem as costas, desce atrás do lábio):
+passes retos Ø124,5 e Ø120 até Z −9, contornos atrás do lábio com sobra 2,5 / 1,5 / 0,5 (envelope da ponta: o degrau de 0,8 é
+menor que o deslocamento) e acabamento; recuo sempre em X131 antes de voltar em Z → INSIDE T1D11 (O-ring, sem as costas): passe
+reto Ø84, contornos 2,5 / 1,5 / 0,5 limitados no Ø84 e acabamento; recuo em X83 → CUTTING T5D5 (faca) em Z −8, entra em X129,2,
+corta até Ø93, F0,220. G92 Z24,15.
+
+Conferido (21/12/2026): nenhum passe entra na peça (centro da ponta ≥ 0,4 do contorno em todo G1/G2/G3) e nenhum G0 passa a menos
+de 0,5 do material da peça.
+
+## Conferir antes de rodar
+- Paredes de trás dos lábios a **61°** do eixo (por fora e por dentro): a T7D17 e a T1D11 têm que entrar sem as costas encostarem.
+- Canal da face com paredes a 20°: a T3D3 (35°) tem que caber.
+
+Regerar: no Simulador (navegador, logado) carregar `item.js` e rodar `prog86118("47170")` (programa) e `des86118("47170")` (desenho).

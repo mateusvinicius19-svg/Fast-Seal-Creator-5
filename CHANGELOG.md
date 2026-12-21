@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.345.3 — Avulso VEDADOR (86 X 118.5 X 8) 47170 (21/12/2026)
+- Usuário: programa e desenho do VEDADOR 86 x 118,5 x 8, PU 82 x 129, ferramentas T3D3 / T7D17 / T1D11 / T5D5, cód. interno 47164.
+  `Programas avulsos/VEDADOR (86 X 118.5 X 8) 47170/` (item.js + LEIA-ME + DXF): canal na face com a T3D3, lábios com rebaixo atrás
+  (externo T7D17, interno T1D11, contornos pelo envelope da ponta). Gravados 047170.PIT, 47170.txt e o PDF; ARGUS 47164 gravado.
+  Nenhum perfil mudou.
 ## 5.345.2 — Novidades: folha de 21/12 (manhã) (21/12/2026)
 - Folha nova no NOVIDADES do `Simulador CNC.html` com 5.329.0 a 5.345.1 (face sempre primeiro, tarugo em passes, folga do PSE 101/105/103,
   PSH 120 novo, PSE 120 alojamento/buchas/Salvar os 2, desenho do 3D em cadeia, fila sem rede, celular, aplicativo, abertura). Nenhum programa mudou.

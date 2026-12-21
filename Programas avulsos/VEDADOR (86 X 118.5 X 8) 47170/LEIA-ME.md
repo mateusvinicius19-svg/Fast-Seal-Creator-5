@@ -40,4 +40,6 @@ Pedido: "esse item vai mais duas arruelas no interno e externo — faz o desenho
   CONJUNTO MONTADO (balões 1, 2, 3) e a secção de cada arruela com Ø, larguras e altura dos desenhos do Mastor.
 - Gravado: `DESENHOS\VEDADOR\VEDADOR (86 X 118.5 X 8) 47170\VEDADOR (86 X 118.5 X 8) 47170 - CONJUNTO.pdf`; ARGUS item 47164:
   **Anexo 2** (o Anexo 1 já tinha o desenho do vedador) + programa 47170.
-- Programas das arruelas (47170A / 47170B) ainda não feitos.
+- Programas das arruelas (21/12/2026, 5.345.8), gerados pelo Simulador em POM, no lugar dos do Mastor (PTFE, sem MCS):
+  `047170A.PIT` = PSA 111 112,5 / 118,5 / 2, chG 0,98 a 70°, cOut 0,15; `047170B.PIT` = PSA 110 86,2 / 92,2 / 2,2, chG 1,89 a 55°,
+  cOut 0,15 (+ MCS 500 e histórico). Aviso do Simulador: chanfro grande + 0,15 deixa 0,16 de reto (pede 0,2), como no desenho do Mastor.

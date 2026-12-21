@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.345.8 — Avulso VEDADOR (86 X 118.5 X 8) 47170: programas das arruelas (21/12/2026)
+- Usuário: programas das arruelas do conjunto em POM. Gerados pelo Simulador: 047170A (PSA 111, 112,5/118,5/2, chanfro 0,98 a 70°)
+  e 047170B (PSA 110, 86,2/92,2/2,2, chanfro 1,89 a 55°), no lugar dos do Mastor (PTFE). Anotado no LEIA-ME. Nenhum perfil mudou.
+
 ## 5.345.7 — Avulso VEDADOR (86 X 118.5 X 8) 47170: desenho do conjunto com 2 arruelas (21/12/2026)
 - Usuário: "esse item vai mais duas arruelas no interno e externo — faz o desenho do conjunto". `desConj86118` no item.js: vedador +
   arruela A (BUP04 112,5/118,5/2) + arruela B (BUR04 86,2/92,2/2,2) em POM, apoiadas no lábio. PDF "… 47170 - CONJUNTO.pdf" gravado;

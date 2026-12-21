@@ -30,3 +30,14 @@ de 0,5 do material da peça.
 - Canal da face com paredes a 20°: a T3D3 (35°) tem que caber.
 
 Regerar: no Simulador (navegador, logado) carregar `item.js` e rodar `prog86118("47170")` (programa) e `des86118("47170")` (desenho).
+
+## Conjunto com as 2 arruelas (21/12/2026, 5.345.7)
+Pedido: "esse item vai mais duas arruelas no interno e externo — faz o desenho do conjunto" (desenhos do Mastor na pasta do item:
+`VEDADOR (86 X 118.5 X ) 47170A.pdf` = BUP04 112,5/118,5/2,0 e `… 47170B.pdf` = BUR04 86,2/92,2/2,2). Material das arruelas: POM.
+- Montagem: cada arruela fica no canal atrás do lábio, **apoiada no lábio** pela face inclinada (usuário: "ela fica apoiada no outro
+  lado"); a posição é o encosto calculado (`ARR86118.seat`: face reta a 4,72 / 4,62 da face dos lábios), sem cota no desenho.
+- `desConj86118("47170", { A: "POM", B: "POM" })`: em cima a vista frontal e o corte A-A do vedador; embaixo a lista das peças, o
+  CONJUNTO MONTADO (balões 1, 2, 3) e a secção de cada arruela com Ø, larguras e altura dos desenhos do Mastor.
+- Gravado: `DESENHOS\VEDADOR\VEDADOR (86 X 118.5 X 8) 47170\VEDADOR (86 X 118.5 X 8) 47170 - CONJUNTO.pdf`; ARGUS item 47164:
+  **Anexo 2** (o Anexo 1 já tinha o desenho do vedador) + programa 47170.
+- Programas das arruelas (47170A / 47170B) ainda não feitos.

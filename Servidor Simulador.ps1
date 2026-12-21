@@ -267,6 +267,8 @@ $l.Prefixes.Add($(if ($Rede) { "http://+:$Porta/" } else { "http://localhost:$Po
 $KEY = if ($Rede) { Token } else { '' }
 try { $l.Start() } catch { Write-Warning "Nao consegui abrir a porta $Porta ($_). Outro servidor ja esta ligado?"; exit 2 }
 
+# 5.343.1: Rede tem que existir ANTES de ser copiada para os atendentes (na 5.341.0 vinha depois e o servidor caia ao ligar)
+function Rede { try { $S['rede'] = [IO.Directory]::Exists((Join-Path $ROOT 'Programas_CNC')) } catch { $S['rede'] = $false }; $S['redeFim'] = [DateTime]::UtcNow; $S['redeRodando'] = $false }
 # atendentes: cada um recebe as funcoes e as variaveis acima
 $S = [hashtable]::Synchronized(@{})
 foreach ($d in $IDX) { $S['novo|' + $d.ToLowerInvariant()] = [hashtable]::Synchronized(@{}) }
@@ -288,7 +290,6 @@ function Limpar {   # devolve os atendentes que ja terminaram
 }
 # 5.341.0 (usuario 20/12/2026: salvar sem rede): a pasta da rede esta acessivel? Confere num atendente a cada 15 s (sem rede o
 # Windows pode demorar para responder) e o /ping devolve "rede" (null = ainda conferindo) e o nome do PC
-function Rede { try { $S['rede'] = [IO.Directory]::Exists((Join-Path $ROOT 'Programas_CNC')) } catch { $S['rede'] = $false }; $S['redeFim'] = [DateTime]::UtcNow; $S['redeRodando'] = $false }
 function VerRede {
   if ($S['redeRodando']) { return }
   $u = $S['redeFim']; if ($u -and ([DateTime]::UtcNow - $u).TotalSeconds -lt 15) { return }

@@ -9,6 +9,23 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - Folha nova no NOVIDADES do `Simulador CNC.html` com 5.325.0 a 5.328.0 (D14 faca no interno, ciclos direto no faceamento,
   ferramentas por peça no PSH 110, ARGUS com PDF antigo na W:, Outro material no Salvar). Nenhum programa mudou.
 
+## 5.341.0 — Salvar sem rede: fila offline com número reservado; qualquer PC da empresa grava sozinho (20/12/2026)
+- Usuário: "quero poder salvar programa sem estar conectado à rede… quando algum computador que esteja na rede for conectado já salve
+  tudo" + "você sabe o número que paramos de salvar e, se tiver um PC conectado à rede, vai saber o último criado". Escolheu: qualquer PC
+  da empresa grava; grava tudo sem perguntar.
+- Sem a pasta da rede o 💾 Salvar guarda o item (formulário, campos do desenho, programa — também editado à mão) na fila com o número já
+  reservado: `numero.json` na nuvem guarda o último criado (todo PC com rede publica ao salvar e a cada 2 min pelo próximo livre) e o
+  notebook reserva o próximo lá (sem repetir entre PCs). Sem internet: último conhecido neste PC + 1 (provisório). Ciclo de várias peças:
+  número na hora de gravar. ✏️ Alterar programa continua precisando da rede.
+- Nuvem = repositório PRIVADO do GitHub (fila/, gravando/, feitos/, erros/); repositório + token em `SIMULADOR CNC\Cadastros\nuvem.json`
+  (⚙ Nuvem da fila na janela 📤 Fila; cada PC guarda cópia ao abrir com rede). Nunca no código.
+- PC com rede e o Simulador aberto confere a fila a cada 2 min e grava cada item numa cópia escondida do Simulador (`?fila=`): o 💾 Salvar
+  de sempre com respostas automáticas (número reservado se ainda livre na rede, senão o próximo livre e avisa; "já existe" → NOVO; não
+  imprime). Pegar o item é exclusivo (só um PC grava); travado há 30 min volta para a fila. Aviso no canto da tela; botão 📤 Fila no topo.
+- Servidor: `/ping` diz se a pasta da rede está acessível (`rede`, conferida a cada 15 s por trás) e o nome do PC. `abrir.ps1` liga o
+  servidor mesmo sem a rede (Simulador da cópia local). Teste ponta a ponta (servidor e GitHub simulados): reserva 047131 → outro PC grava
+  047131 (programa igual ao gerado), número já usado → próximo livre, sem internet → fila local → grava ao entrar na rede.
+  Nenhum programa gerado muda.
 ## 5.340.0 — Simulador instalável como aplicativo do Windows + janela de aplicativo (20/12/2026)
 - Usuário: "como deixar com cara de aplicativo de verdade" → escolheu "instalado como aplicativo do Windows".
 - Pasta `app/`: manifesto (`/manifest.webmanifest`, nome, cores, ícones 192/512 e maskable), `sw.js` (service worker SEM cache: o Simulador

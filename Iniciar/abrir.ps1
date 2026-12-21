@@ -12,7 +12,7 @@ $srv = Join-Path $App 'Servidor Simulador.ps1'
 $base = 'I:\'
 $pr = Join-Path $App 'Iniciar\pasta-rede.ps1'
 if (Test-Path -LiteralPath $pr) { try { . $pr; $base = Get-RaizProjetos } catch {} }
-if (-not (Test-Path -LiteralPath (Join-Path $base 'Programas_CNC'))) { Write-Host "ATENCAO: a pasta da rede nao esta acessivel ($base). Confira se a I: (\\ad\projetos) esta acessivel neste PC. O Simulador abre, mas nao grava na rede." -ForegroundColor Yellow }
+if (-not (Test-Path -LiteralPath (Join-Path $base 'Programas_CNC'))) { Write-Host "Sem a pasta da rede ($base): o Simulador abre e o Salvar guarda os programas na fila - gravam na rede quando um PC da empresa estiver com o Simulador aberto." }
 else { Write-Host "Pasta da rede: $base" }
 
 # 1) prepara PROJETOS\SIMULADOR CNC (1a vez: copia os arquivos dos lugares antigos) e copia o Simulador para ...\Programa
@@ -76,7 +76,7 @@ try {
 $url = "http://localhost:$Port"
 $ok = $false
 $rodando = @(Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object { $_.CommandLine -like '*Servidor Simulador.ps1*' -and $_.CommandLine -notlike '*-Instalar*' -and $_.ProcessId -ne $PID })
-if ($alvo -and $rodando.Count -and -not ($rodando | Where-Object { $_.CommandLine -notlike "*$srv*" })) {
+if ($rodando.Count -and -not ($rodando | Where-Object { $_.CommandLine -notlike "*$srv*" })) {
   try { $pj = (Invoke-WebRequest "$url/ping" -UseBasicParsing -TimeoutSec 2).Content | ConvertFrom-Json; if (-not $pj.raiz -or $pj.raiz -eq $base) { $ok = $true } } catch {}
 }
 $rede = $false
@@ -84,7 +84,9 @@ if (-not $ok) {
   $rodando | ForEach-Object { if ($_.CommandLine -like '*-Rede*') { $rede = $true }; Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
   if ($rodando.Count) { Start-Sleep -Milliseconds 600 }
 }
-if (-not $ok -and (Test-Path -LiteralPath $srv) -and $alvo) {
+# 5.341.0 (usuario 20/12/2026: "salvar programa sem estar conectado a rede"): liga o servidor mesmo sem a pasta da rede - o Simulador
+# vem da copia local e o Salvar guarda na fila (grava na rede quando um PC da empresa estiver ligado)
+if (-not $ok -and (Test-Path -LiteralPath $srv)) {
   $args2 = "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$srv`" -Porta $Port" + $(if ($rede) { ' -Rede' } else { '' })
   Start-Process powershell.exe -WindowStyle Hidden -WorkingDirectory ([Environment]::GetFolderPath('LocalApplicationData')) -ArgumentList $args2
   for ($i = 0; $i -lt 40 -and -not $ok; $i++) {

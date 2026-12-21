@@ -344,6 +344,17 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 @media print{#neve,.luzes,.bolas,#natalChao,#treno{display:none!important}}
 </style>
 <script>
+// 5.341.0: cópia escondida da FILA OFFLINE (?fila=…): o 💾 Salvar de sempre com respostas automáticas — número reservado (ou o
+// sugerido), Cód. interno e "Quem desenhou?" do item, desenho antigo sem número = salvar novo, "Substituir?" = não, nada de imprimir
+if (/[?&]fila=/.test(location.search)){
+  window.__fila = { num: null, cod: "", des: "", log: [] };
+  window.prompt = (m, d) => { const F = window.__fila, t = String(m || ""), dd = d == null ? "" : String(d); F.log.push("? " + t.slice(0, 80));
+    if (/^Número do programa/i.test(t)) return F.num ? (/^\d+/.test(dd) ? dd.replace(/^\d+/, F.num) : F.num) : dd;
+    if (/Cód\. interno/i.test(t)) return F.cod; if (/Quem desenhou/i.test(t)) return F.des; if (/^Já existe o desenho/i.test(t)) return null; return dd; };
+  window.confirm = m => { window.__fila.log.push("confirm: " + String(m).slice(0, 120)); return false; };
+  window.alert = m => { window.__fila.log.push("alert: " + String(m).slice(0, 200)); };
+  window.print = () => {};
+}
 // 5.340.0: aplicativo instalável — só pelo servidor local (http://localhost:8765 ou celular pelo -Rede); aberto como arquivo não faz nada
 (function(){
   if (!/^https?:$/.test(location.protocol) || !("serviceWorker" in navigator)) return;
@@ -363,7 +374,7 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.340.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.341.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -7109,7 +7120,8 @@ async function saveProgram0(auto){
     passo("Gravando o programa");
     const progMantido = !!state.outroMat && ex.length === 2;   // 5.328.0: outro material — o programa que já existe fica
     if (!progMantido){ await writeFile(dir, pitName, pitBytes); await writeFile(mcsDir, mcsName, mcsBytes); }
-    { const m = /^(\d{6})/.exec(base); if (m && +m[1] < 900000) try { if (+m[1] > (+localStorage.getItem("ps_lastProg") || 0)) localStorage.setItem("ps_lastProg", String(+m[1])); } catch(e){} }
+    { const m = /^(\d{6})/.exec(base); if (m && +m[1] < 900000) try { if (+m[1] > (+localStorage.getItem("ps_lastProg") || 0)) localStorage.setItem("ps_lastProg", String(+m[1])); } catch(e){}
+      try { if (typeof FILA !== "undefined" && !/[?&]fila=/.test(location.search)) FILA.publica(+m[1]); } catch(e){} }   // 5.341.0: último número criado → nuvem
     if (p110) { const m = /^(\d+)/.exec(base); if (m) try { localStorage.setItem(k110, m[1]); } catch(e){} }   // macho/fêmea sugerem o mesmo número do conjunto
     let pdfMsg = "";
     const gp = state.genParams;
@@ -14121,6 +14133,229 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
   // botão ao lado do 🧊 Desenho do 3D
   const b3 = $("btn3D");
   if (b3 && !$("btnMesa")){ const b = document.createElement("button"); b.className = "btn"; b.id = "btnMesa"; b.title = "Desenhar uma peça (perfil 2D + 3D) e fazer o desenho em PDF e o programa"; b.innerHTML = "&#x270F;&#xFE0F; Mesa de desenho"; b.onclick = () => abrir(); b3.after(b); }
+})();
+</script>
+<script>
+// ===== 5.341.0 — FILA OFFLINE (usuário 20/12/2026: "quero poder salvar programa sem estar conectado à rede… na hora que algum
+// computador que esteja na rede for conectado já salve tudo" + "você sabe o número que paramos de salvar e, se tiver um PC
+// conectado à rede, vai saber o último criado"). Respostas dele: qualquer PC da empresa grava; grava tudo sem perguntar.
+//  · Sem a pasta da rede, o 💾 Salvar guarda o item (formulário, campos do desenho, programa) na fila com o número JÁ reservado:
+//    o último número fica na nuvem (numero.json), publicado por todo PC da empresa ao salvar (e a cada 15 min pelo próximo livre);
+//    sem rede o próximo é reservado lá (sem repetir entre notebooks). Sem internet: último conhecido neste PC + 1 (provisório).
+//  · Nuvem = repositório PRIVADO do GitHub (fila/, gravando/, feitos/, erros/, numero.json). Repositório + token ficam em
+//    SIMULADOR CNC\Cadastros\nuvem.json (só na rede da empresa; cada PC guarda uma cópia ao abrir com rede) — nunca no código.
+//  · PC da empresa com o Simulador aberto e com rede confere a fila a cada 2 min e grava cada item numa cópia ESCONDIDA do
+//    Simulador (iframe ?fila=…): mesmo 💾 Salvar de sempre, respostas automáticas (número reservado se ainda livre na rede, senão o
+//    próximo livre; "já existe desenho" → programa NOVO; nada de imprimir). Não mexe no que a pessoa está fazendo na tela.
+const FILA = (() => {
+  const LS_PEND = "ps_filaPend", LS_CFG = "ps_nuvem", LS_ULT = "ps_nuvemUlt", LS_MEUS = "ps_filaMeus";
+  const modo = (location.search.match(/[?&]fila=([\w-]+)/) || [])[1] || "";
+  const F = { pc: "", rede: null, modo };
+  const lsJ = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v == null ? d : v; } catch(e){ return d; } };
+  const lsS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
+  const cfg = () => { const c = lsJ(LS_CFG, null); return c && c.repo && c.token ? c : null; };
+  // ---- nuvem (GitHub Contents API) ----
+  const b64e = s => btoa(unescape(encodeURIComponent(s))), b64d = s => decodeURIComponent(escape(atob(String(s).replace(/\n/g, ""))));
+  async function gh(c, p, opt = {}){
+    const ac = new AbortController(), t = setTimeout(() => ac.abort(), 20000);
+    try { return await fetch(`https://api.github.com/repos/${c.repo}/contents/${p}` + (opt.method ? "" : `?t=${Date.now()}`),
+      { ...opt, cache: "no-store", signal: ac.signal, headers: { Authorization: `Bearer ${c.token}`, Accept: "application/vnd.github+json" } }); }
+    finally { clearTimeout(t); }
+  }
+  async function getJ(c, p){ const r = await gh(c, p); if (r.status === 404) return null; if (!r.ok) throw new Error(`nuvem ${r.status}`); const j = await r.json(); return { data: JSON.parse(b64d(j.content)), sha: j.sha }; }
+  async function putJ(c, p, data, sha, msg){   // false = conflito (outro PC mexeu antes / já existe)
+    const r = await gh(c, p, { method: "PUT", body: JSON.stringify({ message: msg || p, content: b64e(JSON.stringify(data, null, 1)), ...(sha ? { sha } : {}) }) });
+    if (r.status === 409 || r.status === 422) return false; if (!r.ok) throw new Error(`nuvem ${r.status}: ${(await r.text()).slice(0, 120)}`); return true;
+  }
+  async function delJ(c, p, sha, msg){ const r = await gh(c, p, { method: "DELETE", body: JSON.stringify({ message: msg || "apaga " + p, sha }) }); return r.ok; }
+  async function listJ(c, d){ const r = await gh(c, d); if (r.status === 404) return []; if (!r.ok) throw new Error(`nuvem ${r.status}`); return (await r.json()).filter(x => x.type === "file" && /\.json$/.test(x.name)); }
+  // ---- rede ----
+  async function redeOk(){
+    if (!SRV) return false;
+    for (let i = 0; i < 8; i++){
+      try { const j = await (await fetch(SRV + "/ping", { cache: "no-store" })).json(); F.pc = j.pc || F.pc; if (j.rede !== null){ F.rede = j.rede !== false; return F.rede; } } catch(e){ return false; }
+      await new Promise(r => setTimeout(r, 1500));
+    }
+    return false;
+  }
+  // configuração da nuvem: SIMULADOR CNC\Cadastros\nuvem.json (rede) → cópia neste PC
+  async function cfgDaRede(){ try { const d = await simDir(["Cadastros"], false); if (!d) return; const j = JSON.parse(await (await (await d.getFileHandle("nuvem.json")).getFile()).text()); if (j && j.repo && j.token) lsS(LS_CFG, { repo: j.repo, token: j.token }); } catch(e){} }
+  async function cfgNaRede(c){ const d = await simDir(["Cadastros"], true); if (!d) throw new Error("sem acesso à pasta SIMULADOR CNC\\Cadastros"); await writeFile(d, "nuvem.json", new TextEncoder().encode(JSON.stringify(c, null, 1))); }
+  // ---- número do programa ----
+  const ultLocal = () => Math.max(+lsJ(LS_ULT, 0) || 0, +(localStorage.getItem("ps_lastProg") || 0) || 0);
+  async function publica(n){   // PC com rede: "o último criado é n" (só sobe)
+    n = +n; if (!(n > 0) || n >= 900000) return; if (n > (+lsJ(LS_ULT, 0) || 0)) lsS(LS_ULT, n);
+    const c = cfg(); if (!c) return;
+    try { for (let i = 0; i < 5; i++){ const g = await getJ(c, "numero.json"), u = g ? +g.data.ultimo || 0 : 0;
+      if (u >= n){ if (u > (+lsJ(LS_ULT, 0) || 0)) lsS(LS_ULT, u); return; }
+      if (await putJ(c, "numero.json", { ultimo: n, por: F.pc || state.user || "PC", em: new Date().toISOString() }, g && g.sha, "ultimo " + n)) return; } } catch(e){}
+  }
+  async function publicaLivre(){ try { const d = await progDir(false, true); if (!d) return; const nx = await nextFreeProg(d); if (/^\d{6}$/.test(nx)) await publica(+nx - 1); } catch(e){} }
+  async function reserva(){
+    const c = cfg(), loc = ultLocal();
+    if (c) try { for (let i = 0; i < 6; i++){ const g = await getJ(c, "numero.json"), n = Math.max(g ? +g.data.ultimo || 0 : 0, loc) + 1;
+      if (await putJ(c, "numero.json", { ultimo: n, por: (F.pc || state.user || "PC") + " (sem rede)", em: new Date().toISOString() }, g && g.sha, "reserva " + n)){ lsS(LS_ULT, n); return { n, nuvem: true }; } } } catch(e){}
+    const n = loc + 1; lsS(LS_ULT, n); return { n, nuvem: false };
+  }
+  // ---- fila local (este PC) e envio para a nuvem ----
+  const pend = () => lsJ(LS_PEND, []), meus = () => lsJ(LS_MEUS, []);
+  function meuSet(it, st, extra){ const M = meus().filter(x => x.id !== it.id); M.unshift({ id: it.id, numero: it.numero, nome: it.nome, criado: it.criado, st, ...(extra || {}) }); lsS(LS_MEUS, M.slice(0, 60)); botao(); }
+  async function enviar(){
+    const c = cfg(); if (!c) return; const P = pend(); if (!P.length) return; const fica = [];
+    for (const it of P){ try { if (await putJ(c, `fila/${it.id}.json`, it, null, "fila " + (it.numero || it.id)) || (await getJ(c, `fila/${it.id}.json`))) meuSet(it, "nuvem"); else fica.push(it); } catch(e){ fica.push(it); } }
+    lsS(LS_PEND, fica); botao();
+  }
+  async function guardar(){
+    if (!state.genParams) generate(); if (!state.genParams) return;
+    if (state.alterNum){ $("genMsg").textContent = "NÃO salvo: ✏️ Alterar programa precisa da pasta da rede (o original está lá)."; $("genMsg").style.color = "#b2221f"; return; }
+    if (!askCod()) return; if (DESENHO_TYPES.includes(state.genParams.tipoGen) && !askDes()) return;
+    const dwg = {}; document.querySelectorAll("#dwgFields input[data-d], #dwgFields select[data-d], #dwgFields textarea[data-d]").forEach(el => dwg[el.dataset.d] = el.value);
+    const gp = state.genParams, ciclo = (["ciclo", "semch"].includes(gp.tipoGen) ? xround(gp.n, 0) : cicloPcs(gp)) > 1 && gp.tipoGen !== "semch";
+    $("genMsg").textContent = "Sem rede: reservando o número…"; $("genMsg").style.color = "";
+    const r = ciclo ? null : await reserva(), num = r ? String(r.n).padStart(6, "0") : "";
+    const it = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), criado: new Date().toISOString(), pc: F.pc, user: state.user || "",
+      numero: num, numNuvem: !!(r && r.nuvem), nome: `${num ? num + " " : ""}${pieceFile(gp)}`, snap: formSnapshot(), dwg, texto: currentText(), gerado: String(state.src || "").replace(/\r\n?/g, "\n") };
+    lsS(LS_PEND, [...pend(), it]); meuSet(it, "aqui"); await enviar();
+    const naNuvem = !pend().some(x => x.id === it.id);
+    $("genMsg").innerHTML = `📤 <b>SEM REDE — guardado na fila${num ? ` como ${num}` : ""}</b>${num && !(r && r.nuvem) ? " (número provisório: sem internet)" : ""}. `
+      + (naNuvem ? "Grava sozinho na rede (programa, MCS, desenho, histórico e ARGUS) quando um PC da empresa estiver com o Simulador aberto."
+                 : "Está neste PC: vai para a nuvem quando tiver internet, ou grava sozinho quando este PC entrar na rede.")
+      + (ciclo ? " Ciclo de várias peças: o número sai na hora de gravar (o do programa de 1 peça)." : "");
+    $("genMsg").style.color = "#1c5fb4";
+  }
+  // ---- PC com rede: grava a fila ----
+  let rodando = false;
+  async function processar(){
+    if (modo || rodando || !SRV) return; rodando = true;
+    try {
+      if (!(await redeOk())) return;
+      await cfgDaRede(); await enviar();
+      const c = cfg(), L = [];
+      for (const it of pend()) L.push({ it });
+      if (c) try {
+        for (const f of await listJ(c, "fila")) L.push({ p: f.path });
+        for (const f of await listJ(c, "gravando")){   // pego há mais de 30 min e não terminou (PC desligou no meio): volta para a fila
+          const g = await getJ(c, f.path); if (g && Date.now() - Date.parse(g.data.pegoEm || 0) > 30 * 60000){ if (await putJ(c, `fila/${g.data.id}.json`, g.data, null, "volta " + g.data.id)) await delJ(c, f.path, g.sha); }
+        }
+      } catch(e){}
+      for (const x of L){
+        let it = x.it;
+        if (it){ lsS(LS_PEND, pend().filter(y => y.id !== it.id)); }
+        else {
+          const g = await getJ(c, x.p).catch(() => null); if (!g) continue; it = g.data;
+          it.pegoPor = F.pc; it.pegoEm = new Date().toISOString();
+          if (!(await putJ(c, `gravando/${it.id}.json`, it, null, "gravando " + it.id).catch(() => false))) continue;   // outro PC pegou antes
+          await delJ(c, x.p, g.sha).catch(() => {});
+        }
+        avisoTela(`📤 Gravando da fila: ${it.nome}…`);
+        const res = await gravarItem(it);
+        Object.assign(it, { resultado: res, gravadoEm: new Date().toISOString(), gravadoPor: F.pc });
+        if (c) try { const g = await getJ(c, `gravando/${it.id}.json`); if (g) await delJ(c, `gravando/${it.id}.json`, g.sha); await putJ(c, `${res.ok ? "feitos" : "erros"}/${it.id}.json`, it, null, (res.ok ? "gravado " : "erro ") + (res.num || it.id)); } catch(e){}
+        if (meus().some(y => y.id === it.id)) meuSet(it, res.ok ? "gravado" : "erro", { num: res.num, msg: res.msg });
+        avisoTela(res.ok ? `📤 Da fila: ${res.msg}` : `📤 Fila: ${it.nome} NÃO gravou — ${res.msg}`, !res.ok);
+        if (res.ok && /^\d{6}/.test(res.num || "")) publica(+res.num.slice(0, 6));
+      }
+    } finally { rodando = false; }
+  }
+  function avisoTela(t, erro){ let b = document.getElementById("filaAviso"); if (!b){ b = document.createElement("div"); b.id = "filaAviso"; b.style.cssText = "position:fixed;right:12px;bottom:12px;z-index:99998;max-width:520px;background:#1e293b;color:#fff;padding:10px 14px;border-radius:8px;font:13px 'Segoe UI',Arial,sans-serif;box-shadow:0 2px 12px rgba(0,0,0,.35);cursor:pointer"; b.onclick = () => b.remove(); document.body.appendChild(b); }
+    b.style.background = erro ? "#b2221f" : "#1e293b"; b.textContent = t; clearTimeout(b._t); b._t = setTimeout(() => b.remove(), erro ? 60000 : 15000); }
+  function gravarItem(it){
+    return new Promise(res => {
+      const id = "f" + Date.now().toString(36), fr = document.createElement("iframe");
+      fr.style.cssText = "position:fixed;left:-4000px;top:0;width:1300px;height:900px;visibility:hidden"; fr.src = "/?fila=" + id;
+      const fim = r => { clearTimeout(t); removeEventListener("message", on); setTimeout(() => fr.remove(), 1000); res(r); };
+      const on = e => { if (e.source !== fr.contentWindow || !e.data) return;
+        if (e.data.filaPronto === id) fr.contentWindow.postMessage({ filaItem: id, it }, location.origin);
+        if (e.data.filaFim === id) fim(e.data.r); };
+      addEventListener("message", on);
+      const t = setTimeout(() => fim({ ok: false, msg: "passou de 5 minutos sem terminar" }), 300000);
+      document.body.appendChild(fr);
+    });
+  }
+  // ---- dentro da cópia escondida (?fila=…): grava um item com o 💾 Salvar de sempre ----
+  async function rodarAqui(it){
+    const Fz = window.__fila, ls = {}; for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); ls[k] = localStorage.getItem(k); }
+    try {
+      window.escolhaDup = async () => "novo"; window.openPreview = () => {}; window.printDrawings = () => {}; window.print = () => {}; window.podeSalvarProg = () => true;
+      if (it.user) state.user = it.user;
+      formRestore(it.snap);
+      document.querySelectorAll("#dwgFields input[data-d], #dwgFields select[data-d], #dwgFields textarea[data-d]").forEach(el => { if (it.dwg && it.dwg[el.dataset.d] !== undefined) el.value = it.dwg[el.dataset.d]; });
+      if (it.texto && it.gerado && it.texto !== it.gerado){ const ta = $("code").querySelector("textarea"); if (ta) ta.value = it.texto; else state.src = it.texto; }   // programa editado à mão
+      Fz.cod = (it.dwg && it.dwg.cod) || ""; Fz.des = (it.dwg && it.dwg.des) || ""; Fz.num = null; let troca = "";
+      if (it.numero){ const dir = await progDir(false, true); let usado = !dir;
+        if (dir) try { usado = await fileExists(dir, it.numero + ".PIT"); if (!usado) for await (const [nm] of dir.entries(it.numero + "*")) if (nm.startsWith(it.numero)){ usado = true; break; } } catch(e){ usado = true; }
+        if (!usado) Fz.num = it.numero; else troca = ` (o ${it.numero} já estava usado na rede: gravado com o próximo livre)`; }
+      $("genMsg").textContent = "";
+      await $("btnSave").onclick();
+      const msg = $("genMsg").textContent.trim(), ok = /Salvo:/.test(msg) && !/^NÃO salvo/.test(msg);   // programa gravado; PDF/ARGUS com problema vem na mensagem
+      const num = (msg.match(/(\d{6}[A-Z]?)[^.]*?\.PIT/) || [])[1] || "";
+      return { ok, num, msg: ok ? `${num || it.nome} gravado${troca}${/NÃO salvo|não salvo/.test(msg) ? " — ATENÇÃO: " + (msg.match(/[^·]*(NÃO salvo|não salvo)[^·]*/) || [""])[0].trim() : ""}` : (msg || Fz.log.slice(-3).join(" · ") || "não gravou") };
+    } catch(e){ return { ok: false, msg: String(e && e.message || e) }; }
+    finally {
+      try { for (const k of Object.keys(ls)) if (k !== "ps_lastProg" && localStorage.getItem(k) !== ls[k]) localStorage.setItem(k, ls[k]);
+            for (let i = localStorage.length - 1; i >= 0; i--){ const k = localStorage.key(i); if (!(k in ls) && k !== "ps_lastProg") localStorage.removeItem(k); } } catch(e){}
+    }
+  }
+  if (modo){
+    addEventListener("message", async e => { if (e.origin !== location.origin || !e.data || e.data.filaItem !== modo) return;
+      const r = await rodarAqui(e.data.it); parent.postMessage({ filaFim: modo, r }, location.origin); });
+    const pronto = () => parent.postMessage({ filaPronto: modo }, location.origin);
+    if (document.readyState === "complete") setTimeout(pronto, 300); else addEventListener("load", () => setTimeout(pronto, 300));
+  }
+  // ---- botão e janela 📤 Fila ----
+  function botao(){ const b = document.getElementById("filaBtn"); if (!b) return; const M = meus(), n = M.filter(x => x.st === "aqui" || x.st === "nuvem").length, er = M.filter(x => x.st === "erro").length;
+    b.style.display = M.length || !F.rede ? "" : "none"; b.innerHTML = `&#x1F4E4; Fila${n ? ": " + n : ""}${er ? " ⚠" : ""}`; b.style.background = n ? "#e7f0ff" : ""; }
+  async function janela(){
+    const c = cfg(), M = meus(); let m = document.getElementById("filaModal");
+    if (!m){ m = document.createElement("div"); m.id = "filaModal"; m.className = "modal"; m.style.cssText = "display:flex;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:99990;align-items:center;justify-content:center"; m.onclick = e => { if (e.target === m) m.remove(); }; document.body.appendChild(m); }
+    const nomes = { aqui: "neste PC (sem internet)", nuvem: "na fila da nuvem", gravado: "✔ gravado na rede", erro: "⚠ não gravou" };
+    m.innerHTML = `<div style="background:#fff;border-radius:10px;padding:18px 20px;width:min(720px,94vw);max-height:86vh;overflow:auto;font:14px 'Segoe UI',Arial,sans-serif">
+      <div style="display:flex;align-items:center;gap:8px"><b style="font-size:16px">📤 Fila de programas salvos sem rede</b><span style="flex:1"></span><button class="btn" id="filaFechar">Fechar</button></div>
+      <p style="color:#555;margin:6px 0 10px">Rede: <b>${F.rede ? "conectada" : "sem a pasta da rede"}</b> · Nuvem: <b>${c ? c.repo : "não configurada"}</b> · último número conhecido: <b>${String(ultLocal()).padStart(6, "0")}</b></p>
+      ${M.length ? `<table style="width:100%;border-collapse:collapse;font-size:13px">${M.map(x => `<tr style="border-top:1px solid #eee"><td style="padding:4px 6px">${esc(x.nome || x.id)}</td><td style="padding:4px 6px;white-space:nowrap">${new Date(x.criado).toLocaleString("pt-BR")}</td><td style="padding:4px 6px">${nomes[x.st] || x.st}${x.st === "gravado" || x.st === "erro" ? " — " + esc(x.msg || x.num || "") : ""}</td></tr>`).join("")}</table>` : `<p>Nenhum programa salvo sem rede neste PC.</p>`}
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="filaAgora">↻ Conferir agora</button>${M.some(x => x.st === "gravado") ? `<button class="btn" id="filaLimpa">Limpar os gravados</button>` : ""}</div>
+      <details style="margin-top:14px"${c ? "" : " open"}><summary><b>⚙ Nuvem da fila</b> (uma vez, num PC da empresa)</summary>
+        <p style="color:#555">Repositório <b>privado</b> do GitHub e um token com acesso só a ele (Contents: leitura e escrita). Fica em SIMULADOR CNC\\Cadastros\\nuvem.json (vale para todos os PCs da empresa; o notebook guarda uma cópia quando abre na rede).</p>
+        <label>Repositório <input id="filaRepo" value="${esc(c ? c.repo : "mateusvinicius19-svg/simulador-fila")}" style="width:100%"></label>
+        <label>Token <input id="filaTok" type="password" placeholder="${c ? "(já configurado — deixe vazio para manter)" : "github_pat_…"}" style="width:100%"></label>
+        <div style="margin-top:8px"><button class="btn" id="filaCfg">Salvar e testar</button> <span id="filaCfgMsg"></span></div></details></div>`;
+    m.querySelector("#filaFechar").onclick = () => m.remove();
+    m.querySelector("#filaAgora").onclick = async () => { await enviar(); await processar(); await atualizaMeus(); janela(); };
+    const lp = m.querySelector("#filaLimpa"); if (lp) lp.onclick = () => { lsS(LS_MEUS, meus().filter(x => x.st !== "gravado")); botao(); janela(); };
+    m.querySelector("#filaCfg").onclick = async () => {
+      const out = m.querySelector("#filaCfgMsg"), repo = m.querySelector("#filaRepo").value.trim(), tok = m.querySelector("#filaTok").value.trim() || (c && c.token) || "";
+      if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || !tok){ out.textContent = "Preencha o repositório (dono/nome) e o token."; return; }
+      out.textContent = "Testando…";
+      try { const r = await fetch(`https://api.github.com/repos/${repo}`, { headers: { Authorization: `Bearer ${tok}` }, cache: "no-store" });
+        if (!r.ok) throw new Error(r.status === 404 ? "repositório não encontrado (ou o token não tem acesso a ele)" : "GitHub " + r.status);
+        const j = await r.json(); if (!j.private) throw new Error("o repositório precisa ser PRIVADO (os programas são da empresa)");
+        if (!(j.permissions && j.permissions.push)) throw new Error("o token não tem permissão de escrita (Contents: read and write)");
+        lsS(LS_CFG, { repo, token: tok });
+        try { await cfgNaRede({ repo, token: tok }); out.textContent = "✔ Funcionando. Gravado na rede para todos os PCs."; }
+        catch(e){ out.textContent = "✔ Funcionando neste PC. Não gravei na rede (" + e.message + "): configure num PC da empresa para valer em todos."; }
+        publicaLivre(); enviar();
+      } catch(e){ out.textContent = "✖ " + e.message; }
+    };
+  }
+  async function atualizaMeus(){   // pergunta à nuvem como estão os itens deste PC
+    const c = cfg(); if (!c) return;
+    for (const x of meus().filter(y => y.st === "nuvem")) for (const d of ["feitos", "erros"]){
+      const g = await getJ(c, `${d}/${x.id}.json`).catch(() => null);
+      if (g){ const r = g.data.resultado || {}; meuSet({ id: x.id, numero: x.numero, nome: x.nome, criado: x.criado }, d === "feitos" ? "gravado" : "erro", { num: r.num, msg: r.msg }); break; }
+    }
+  }
+  if (!modo && SRV) addEventListener("load", () => {
+    const h = document.getElementById("btnHome");
+    if (h && !document.getElementById("filaBtn")){ const b = document.createElement("button"); b.className = "btn"; b.id = "filaBtn"; b.style.display = "none";
+      b.title = "Programas salvos sem rede (gravam sozinhos quando um PC da empresa estiver com o Simulador aberto)"; b.onclick = janela; h.parentNode.insertBefore(b, h); }
+    // 💾 Salvar sem rede → fila (com rede: igual a antes)
+    const sv = $("btnSave"), orig = sv.onclick;
+    sv.onclick = async () => { if ($("genType").value === "psa108a" || await redeOk()) return orig(); if (!podeSalvarProg()) return; return guardar(); };
+    const ciclo = async () => { await redeOk(); botao(); if (F.rede){ await cfgDaRede(); if (cfg()) await publicaLivre(); } await enviar(); await atualizaMeus(); await processar(); };
+    setTimeout(ciclo, 8000); setInterval(ciclo, 120000);
+    setInterval(() => { if (F.rede) publicaLivre(); }, 15 * 60000);
+  });
+  return { publica, processar, janela, F };
 })();
 </script>
 </body>

@@ -5,6 +5,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.344.0 — Desenho do 3D: alturas da secção em cadeia (21/12/2026)
+- No desenho puxado do 3D (STL/DXF do Inventor) as alturas da secção saem **de um ponto ao outro** (cota em cadeia, como nos
+  desenhos do programa), em cima e embaixo, com a altura total por cima. Pedido no PSR E 90 x 102,5 (item 47144, programa 47151).
+- Na janela de cotas (3D) a caixinha "Alturas a partir da face da esquerda" volta ao jeito antigo (guardado por arquivo).
+- Nenhum programa mudou (53 perfis iguais à main).
+
 ## 5.328.1 — Novidades: folha de 17/12 (tarde) (17/12/2026)
 - Folha nova no NOVIDADES do `Simulador CNC.html` com 5.325.0 a 5.328.0 (D14 faca no interno, ciclos direto no faceamento,
   ferramentas por peça no PSH 110, ARGUS com PDF antigo na W:, Outro material no Salvar). Nenhum programa mudou.

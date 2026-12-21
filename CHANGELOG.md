@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.345.6 — Avulso VEDADOR (86 X 118.5 X 8) 47170: 1º passe do externo menor (21/12/2026)
+- Usuário: "está tirando demais no externo no primeiro passe". Atrás do lábio o contorno 6 no Ø acima do acabamento tirava ~6 no raio
+  de uma vez; agora vem antes um contorno 12 no Ø acima (mesmo roughPasses): cada passe tira no máx. 3 no raio. Interno igual.
+  047170.PIT e o MCS 500 regravados. Nenhum perfil mudou.
+
 ## 5.345.5 — Avulso VEDADOR (86 X 118.5 X 8) 47170: desbaste do PU (21/12/2026)
 - Usuário: "o desbaste do externo preciso aumentar também igual fazemos no PU". Externo (T7D17) e interno (T1D11) agora com o
   desbaste do PU do Simulador (`roughPasses` apR 3 / alR 3, como o PSE 106 em PU): um contorno 6 no Ø acima do acabamento, no lugar

@@ -100,7 +100,11 @@ window.prog86118 = function(numero){
   // como o Simulador; no fim o puRetracts (recuo do PU +1 no Ø) igual ao botão Gerar.
   const xMin = c => Math.min(...c.xs);
   const pExt = extendStart(atras(I.ext, ZE), 1.0), fE = env(pExt, 0, true), cE = linhas(fE, 1e9, true, "0.120");
-  L.push(...sec("OUTSIDE"), "G0 Z70", "T7D17", ";", ";", ...roughPasses(fE, tO, "od", "0.160", 3, 3, r),
+  // 5.345.6 (usuário 21/12/2026: "está tirando demais no externo no primeiro passe"): atrás do lábio o contorno +6 no Ø tirava ~6 no
+  // raio de uma vez. Antes dele, contornos +12, +18… no Ø (o mesmo roughPasses com sobremetal 6, 9… no raio) enquanto o menor Ø do
+  // contorno ficar 1 abaixo da bucha: cada passe tira no máx. 3 no raio (apR do PU). Só o externo.
+  const extE = [3]; for (let k = 2; Math.min(...cE.xs) + 6 * k < tO - 1; k++) extE.unshift(3 * k);
+  L.push(...sec("OUTSIDE"), "G0 Z70", "T7D17", ";", ";", ...extE.flatMap(a => roughPasses(fE, tO, "od", "0.160", 3, a, r)),
     ";( FINISH )", `G0 X${f3(cE.ini.x)} Z3.000`, `G1 X${f3(cE.ini.x)} Z${f3(cE.ini.z)}`, ...cE.L, `G0 X${f3(tO + 1)} Z${f3(cE.fim.z + 0.2)}`, `G0 X${f3(tO + 1)} Z5.000`, "");
   const pInt = extendStart(atras(I.int, ZE), 1.0), fI = env(pInt, 0, false), cI = linhas(fI, -1e9, false, "0.120");
   L.push(...sec("INSIDE"), "G0 Z70", "T1D11", ";", ";", ...roughPasses(fI, tI, "id", "0.140", 3, 3, r),

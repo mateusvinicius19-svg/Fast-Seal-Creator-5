@@ -79,6 +79,9 @@ Sem a pasta da rede o 💾 Salvar vai para a fila (módulo `FILA` no fim do `Sim
 (repositório privado do GitHub; repo + token em `SIMULADOR CNC\Cadastros\nuvem.json`, nunca no código), item em `fila/`. PC com rede grava
 numa cópia escondida (`?fila=`, respostas automáticas no `<head>`). Mudou o fluxo do Salvar (perguntas novas, prompt com outro texto)?
 Confira que as respostas automáticas do `?fila=` ainda servem.
+Celular (5.342.0): GitHub Pages do repositório (`index.html`, `manifest-celular.webmanifest`, `sw-celular.js`); https sem o servidor = modo
+celular (Salvar → fila). PC ligado direto: a tarefa de 10 min (`atualizar.ps1 -Sincronizar` → `Fila-Auto`) abre o Simulador num Edge
+escondido com `?filaAuto=1` quando a fila tem item. Nada de segredo no repositório: ele é público e vira site.
 
 ## Onde está o quê
 - `Simulador CNC.html` — aplicativo inteiro (geradores, simulador, desenhos).

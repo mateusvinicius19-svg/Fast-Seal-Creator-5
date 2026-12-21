@@ -6,7 +6,10 @@
 # 5.321.3 (usuario 17/12/2026: "atualizar a pasta de programas sempre que tiver alteracao"): -Sincronizar = rodado escondido a cada
 # 10 min pela tarefa do Windows "FastSealCreator\Atualizar pasta Programa" (criada por este atualizador ao abrir pelo atalho):
 # confere a main; versao nova -> baixa e copia o Simulador para PROJETOS\SIMULADOR CNC\Programa (abrir.ps1 -SoCopiar). Nao abre nada.
-param([string]$Root = (Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'FastSealCreator'), [switch]$SoBaixar, [switch]$Sincronizar)
+# 5.339.0 (usuario 20/12/2026: "melhorar a abertura - janela preta / aviso feio"): ao abrir (sem -SoBaixar), a janela preta do .bat
+# some e aparece a janelinha "Abrindo o Simulador CNC" com o andamento; avisos e erros vem numa caixa do Windows no fim. -Janela =
+# chamado pelo atalho novo "Simulador CNC" (iniciar.ps1, sem janela nenhuma). Cria esse atalho na Area de Trabalho (Instala-Atalho).
+param([string]$Root = (Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'FastSealCreator'), [switch]$SoBaixar, [switch]$Sincronizar, [switch]$Janela)
 if ($Sincronizar) { $SoBaixar = $true }
 $ErrorActionPreference = 'Stop'
 $repo = 'mateusvinicius19-svg/Fast-Seal-Creator-5'
@@ -15,6 +18,62 @@ $log = Join-Path $Root 'log.txt'
 $erros = New-Object System.Collections.ArrayList
 function Log($t) { Add-Content -LiteralPath $log -Value ("{0:dd/MM HH:mm:ss} {1}" -f (Get-Date), $t) }
 function Falha($onde, $e) { $m = "$onde -> $e"; [void]$erros.Add($m); Log $m }
+# ---- 5.339.0: janelinha de andamento (thread propria) no lugar da janela preta ----
+$ui = $null; $conOculto = $false; $avisos = New-Object System.Collections.ArrayList
+if (-not $SoBaixar) {
+  try {
+    $ui = [hashtable]::Synchronized(@{ Texto = 'Procurando a versao mais nova...'; Fim = $false })
+    $rsp = [runspacefactory]::CreateRunspace(); $rsp.ApartmentState = 'STA'; $rsp.ThreadOptions = 'ReuseThread'; $rsp.Open()
+    $rsp.SessionStateProxy.SetVariable('ui', $ui)
+    $uiPs = [powershell]::Create(); $uiPs.Runspace = $rsp
+    [void]$uiPs.AddScript({
+      Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+      [Windows.Forms.Application]::EnableVisualStyles()
+      $f = New-Object Windows.Forms.Form
+      $f.FormBorderStyle = 'None'; $f.StartPosition = 'CenterScreen'; $f.Size = New-Object Drawing.Size(440, 150); $f.TopMost = $true
+      $f.BackColor = [Drawing.Color]::FromArgb(30, 41, 59); $f.ShowInTaskbar = $true; $f.Text = 'Simulador CNC'
+      $ic = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'FastSealCreator\simulador.ico'
+      if (Test-Path -LiteralPath $ic) { try { $f.Icon = New-Object Drawing.Icon($ic) } catch {} }
+      $t1 = New-Object Windows.Forms.Label; $t1.Text = 'Abrindo o Simulador CNC'; $t1.ForeColor = [Drawing.Color]::White
+      $t1.Font = New-Object Drawing.Font('Segoe UI', 14, [Drawing.FontStyle]::Bold); $t1.SetBounds(24, 20, 400, 32)
+      $t2 = New-Object Windows.Forms.Label; $t2.Text = $ui.Texto; $t2.ForeColor = [Drawing.Color]::FromArgb(203, 213, 225)
+      $t2.Font = New-Object Drawing.Font('Segoe UI', 10); $t2.SetBounds(24, 60, 400, 40)
+      $pb = New-Object Windows.Forms.ProgressBar; $pb.Style = 'Marquee'; $pb.MarqueeAnimationSpeed = 25; $pb.SetBounds(24, 108, 392, 10)
+      $f.Controls.AddRange(@($t1, $t2, $pb))
+      $tm = New-Object Windows.Forms.Timer; $tm.Interval = 120
+      $tm.Add_Tick({ if ($t2.Text -ne $ui.Texto) { $t2.Text = $ui.Texto }; if ($ui.Fim) { $tm.Stop(); $f.Close() } })
+      $f.Add_Shown({ $tm.Start(); $f.Activate() })
+      [Windows.Forms.Application]::Run($f)
+    })
+    $uiH = $uiPs.BeginInvoke()
+    # esconde a janela preta (a do .bat; aberto pelo atalho novo ja nao tem)
+    Add-Type -Name Con -Namespace FSC -MemberDefinition '[DllImport("kernel32.dll")] public static extern IntPtr GetConsoleWindow(); [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int n);'
+    $hw = [FSC.Con]::GetConsoleWindow(); if ($hw -ne [IntPtr]::Zero) { [void][FSC.Con]::ShowWindow($hw, 0); $conOculto = $true }
+    # o que ia para a janela preta vai para a janelinha (e para o log); erros e avisos aparecem numa caixa no fim
+    function global:Write-Host {
+      param([Parameter(Position = 0)]$Object, $ForegroundColor, $BackgroundColor, [switch]$NoNewline)
+      $tx = ([string]$Object).Trim(); if (-not $tx) { return }
+      $ui.Texto = $tx; Log "tela: $tx"
+      if ("$ForegroundColor" -eq 'Red' -or ("$ForegroundColor" -eq 'Yellow' -and $tx -notmatch 'GitHub') -or $tx -match '^ATENCAO') { [void]$avisos.Add($tx) }
+    }
+  } catch { $ui = $null; Log "janelinha de abertura nao abriu: $($_.Exception.Message)" }
+}
+# fim da abertura: fecha a janelinha, mostra os avisos/erros numa caixa do Windows e sai (com a janela preta escondida sai com 0:
+# o .bat antigo da "pause" quando sai com 1, e com a janela escondida ele ficaria parado sem ninguem ver)
+function Sai([int]$cod) {
+  if ($ui) {
+    $ui.Fim = $true
+    try { [void]$uiH.AsyncWaitHandle.WaitOne(3000) } catch {}
+    if ($avisos.Count) {
+      Add-Type -AssemblyName System.Windows.Forms
+      $txt = ($avisos | Select-Object -Unique | Select-Object -First 10) -join "`r`n"
+      if ($cod) { $txt += "`r`n`r`nDetalhes em: $log" }
+      [void][Windows.Forms.MessageBox]::Show($txt, 'Simulador CNC', 'OK', $(if ($cod) { 'Error' } else { 'Warning' }))
+    }
+    if ($conOculto -or $Janela) { [Environment]::Exit(0) }
+  }
+  exit $cod
+}
 try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch {}
 try { $px = [Net.WebRequest]::GetSystemWebProxy(); $px.Credentials = [Net.CredentialCache]::DefaultNetworkCredentials; [Net.WebRequest]::DefaultWebProxy = $px } catch {}
 $curl = Join-Path $env:WINDIR 'System32\curl.exe'
@@ -73,6 +132,39 @@ function Instala-ExplorerAuto([string]$app) {
     $roda = @(Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -like '*explorer-auto.ps1*' })
     if (-not $roda.Count) { Start-Process wscript.exe -ArgumentList ('"' + $vbs + '"') }
   } catch { Log "nao liguei o F5 automatico do Explorer: $($_.Exception.Message)" }
+}
+# 5.339.0: atalho "Simulador CNC" na Area de Trabalho (abre sem janela preta, com icone). Copia iniciar.ps1 + icone para
+# %LOCALAPPDATA%\FastSealCreator, cria simulador.vbs (roda o iniciar.ps1 escondido) e o atalho. Depois guarda em atalhos-antigos (nao
+# apaga) os "Abrir Simulador.bat" da Area de Trabalho e os atalhos que abriam o Fast.bat / Abrir Simulador.bat: o novo faz o mesmo.
+function Instala-Atalho([string]$app) {
+  try {
+    $ini = Join-Path $app 'Iniciar\iniciar.ps1'; if (-not (Test-Path -LiteralPath $ini)) { return }
+    Copy-Item -LiteralPath $ini -Destination (Join-Path $Root 'iniciar.ps1') -Force
+    $ico = Join-Path $Root 'simulador.ico'; $icoA = Join-Path $app 'Iniciar\simulador.ico'
+    if (Test-Path -LiteralPath $icoA) { Copy-Item -LiteralPath $icoA -Destination $ico -Force }
+    $vbs = Join-Path $Root 'simulador.vbs'
+    $cmd = 'powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File ""' + (Join-Path $Root 'iniciar.ps1') + '""'
+    $txt = "' Fast Seal Creator: abre o Simulador CNC sem janela preta (atalho da Area de Trabalho)`r`nCreateObject(""WScript.Shell"").Run ""$cmd"", 0, False`r`n"
+    if (-not (Test-Path -LiteralPath $vbs) -or [IO.File]::ReadAllText($vbs) -ne $txt) { [IO.File]::WriteAllText($vbs, $txt, [Text.Encoding]::Default) }
+    $mesa = [Environment]::GetFolderPath('Desktop'); if (-not $mesa -or -not [IO.Directory]::Exists($mesa)) { return }
+    $sh = New-Object -ComObject WScript.Shell
+    $lnk = Join-Path $mesa 'Simulador CNC.lnk'; $wsc = Join-Path $env:WINDIR 'System32\wscript.exe'
+    $l = $sh.CreateShortcut($lnk)
+    if (-not (Test-Path -LiteralPath $lnk) -or $l.TargetPath -ne $wsc -or $l.Arguments -ne ('"' + $vbs + '"') -or $l.IconLocation -notlike "$ico*") {
+      $l.TargetPath = $wsc; $l.Arguments = '"' + $vbs + '"'; $l.WorkingDirectory = $Root; $l.WindowStyle = 1
+      if (Test-Path -LiteralPath $ico) { $l.IconLocation = "$ico,0" }
+      $l.Description = 'Abre o Simulador CNC (baixa a versao mais nova do GitHub)'; $l.Save()
+      Log 'atalho Simulador CNC criado na Area de Trabalho'
+    }
+    if (-not (Test-Path -LiteralPath $lnk)) { return }
+    $bk = Join-Path $Root 'atalhos-antigos'
+    foreach ($f in (Get-ChildItem -LiteralPath $mesa -File -ErrorAction SilentlyContinue)) {
+      $velho = $false
+      if ($f.Extension -eq '.bat') { try { $c = [IO.File]::ReadAllText($f.FullName); $velho = $c -match '##PS##' -and $c -match 'FastSealCreator' } catch {} }
+      elseif ($f.Extension -eq '.lnk' -and $f.Name -ne 'Simulador CNC.lnk') { try { $tg = [string]$sh.CreateShortcut($f.FullName).TargetPath; $velho = $tg -match '\\(Fast|Abrir Simulador)\.bat$' } catch {} }
+      if ($velho) { [IO.Directory]::CreateDirectory($bk) | Out-Null; Move-Item -LiteralPath $f.FullName -Destination (Join-Path $bk $f.Name) -Force; Log "atalho antigo guardado em atalhos-antigos: $($f.Name)" }
+    }
+  } catch { Log "nao criei o atalho Simulador CNC: $($_.Exception.Message)" }
 }
 try {
   Write-Host 'Procurando a versao mais nova no GitHub...'
@@ -160,7 +252,9 @@ try {
     }
   } catch { Log "nao criei a tarefa do Windows: $($_.Exception.Message)" }
   Instala-ExplorerAuto $app
+  Instala-Atalho $app
   if (Test-Path -LiteralPath (Join-Path $app 'Iniciar\abrir.ps1')) {
+    Write-Host 'Abrindo...'
     & (Join-Path $app 'Iniciar\abrir.ps1') -App $app
     # limpa as versoes antigas (as que ainda estiverem em uso ficam para a proxima vez)
     # v5.95.0: sem pasta antiga para apagar, fecha na hora (antes esperava 2 s sempre)
@@ -168,7 +262,7 @@ try {
     $velhas = @(Get-ChildItem -LiteralPath $Root -Directory | Where-Object { ($_.Name -like 'app-*' -or $_.Name -eq 'app') -and $_.FullName -ne $app -and $_.LastWriteTime -lt (Get-Date).AddMinutes(-10) })
     if ($velhas.Count) { Start-Sleep -Seconds 2 }
     $velhas | ForEach-Object { try { Remove-Item -LiteralPath $_.FullName -Recurse -Force -ErrorAction Stop } catch { Log "nao apaguei $($_.FullName) (em uso)" } }
-    exit 0
+    Sai 0
   }
   # 5.318.0: a copia na rede, em PROJETOS\SIMULADOR CNC\Programa (mesma ordem do pasta-rede.json; aqui sem o projeto baixado).
   # A W: saiu. Se o SIMULADOR CNC ainda nao existe, tenta o lugar antigo (Arruela Padronizada) na I:.
@@ -184,10 +278,10 @@ try {
   $erros | Select-Object -First 8 | ForEach-Object { Write-Host "  $_" -ForegroundColor Red }
   Write-Host "(lista completa em $log)"
   if ($w) { Write-Host "Abrindo a copia da rede: $($w.FullName)" -ForegroundColor Yellow; Start-Process $w.FullName }
-  exit 1
+  Sai 1
 } catch {
   Log "ERRO: $($_.Exception.Message)"
   Write-Host "ERRO: $($_.Exception.Message)" -ForegroundColor Red
   $erros | Select-Object -First 8 | ForEach-Object { Write-Host "  $_" -ForegroundColor Red }
-  Write-Host "(log em $log)"; exit 1
+  Write-Host "(log em $log)"; Sai 1
 }

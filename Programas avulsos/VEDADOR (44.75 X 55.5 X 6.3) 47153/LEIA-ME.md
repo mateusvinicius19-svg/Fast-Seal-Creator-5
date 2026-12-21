@@ -1,10 +1,12 @@
-# VEDADOR (44.75 X 52 X 6.3) — programa 47153, cód. interno 47132 (PU, bucha 32 x 62, 1 operação)
+# VEDADOR (44.75 X 55.5 X 6.3) — programa 47153, cód. interno 47132 (PU, bucha 32 x 62, 1 operação)
 
 Pedido do usuário (21/12/2026): "fazer programa e desenho — cod interno 47132, prog 47153, pu 32x62", com o DXF, o IPT e o STL
 de `I:\PROJETOS\DESENHOS\VEDADOR\VEDADOR (44.75 X 55.5 X 6.3)\`.
 
 **Medidas do DXF (o STL bate): Ø44,75 x Ø52 x 6,3.** O nome da pasta/arquivo diz 55.5, mas o 3D exportado em 21/12 tem Ø externo 52
-(canal com fundo Ø50) — programa e desenho saíram com Ø52. Conferir com o usuário se o 55.5 do nome é só nome velho.
+(canal com fundo Ø50); o item 47132 no ARGUS é 44,75 x 55,5 x 6,3. Usuário (21/12/2026): "vai ser salvo pela medida que o
+cliente pediu" → pasta, PDF, carimbo e ARGUS com **44.75 X 55.5 X 6.3** (medida nominal, `q.cotas3D`); a peça, as vistas e o
+programa continuam com o Ø52 do 3D (nota do desenho: "medida do cliente · peça usinada Ø52").
 
 Secção, **Z0 = face do degrau** (o degrau só sai por este lado; atrás a face é plana):
 - frente: face Z0 do Ø44,75 ao Ø45,15, 45° até Ø45,75 em Z −0,3, face Z −0,3 até Ø51,6, chanfro 0,2 até o Ø52
@@ -12,11 +14,13 @@ Secção, **Z0 = face do degrau** (o degrau só sai por este lado; atrás a face
 - interno: Ø44,75 reto, sem chanfro na frente; atrás chanfro 0,2 **x 30°** (no 3D é 45°: a T1D45 faz no máximo 30° nas costas,
   como no 46498)
 
-| Arquivo | Onde vai |
+| Arquivo | Onde foi gravado (21/12/2026, no I:) |
 |---|---|
 | `047153.PIT` | `Programas_CNC` (Fagor) |
 | `47153.txt` | `Programas_CNC\MCS 500` |
-| `VEDADOR (44.75 X 52 X 6.3) 47153.pdf` | `DESENHOS\VEDADOR\VEDADOR (44.75 X 52 X 6.3) 47153\` + pedido ARGUS `47132_047153.json` |
+| `VEDADOR (44.75 X 55.5 X 6.3) 47153.pdf` | `DESENHOS\VEDADOR\VEDADOR (44.75 X 55.5 X 6.3) 47153\` — ARGUS item 47132: Anexo 1 + programa 47153 gravados |
+
+A 1ª gravação (com Ø52 no nome) deixou a pasta `DESENHOS\VEDADOR\VEDADOR (44.75 X 52 X 6.3) 47153\` — sobra, pode apagar.
 
 **Programa (`047153`)**, ferramentas de PU, raio 0,4 compensado nas coordenadas, S2000:
 T3D3 face até Ø28 → OUTSIDE T2D2: passe Ø54 até Z −7,3, passada de contorno (+1 no Ø, não passa na face de Z −0,3 — regra do

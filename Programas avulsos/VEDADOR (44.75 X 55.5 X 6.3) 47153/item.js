@@ -1,5 +1,7 @@
-// VEDADOR (44.75 X 52 X 6.3) 47153 — PU, bucha 32 x 62 (usuário 21/12/2026), 1 operação, cód. interno 47132.
+// VEDADOR (44.75 X 55.5 X 6.3) 47153 — PU, bucha 32 x 62 (usuário 21/12/2026), 1 operação, cód. interno 47132.
 // Medidas do DXF/STL do Inventor (I:\PROJETOS\DESENHOS\VEDADOR\VEDADOR (44.75 X 55.5 X 6.3)\ — a pasta diz 55.5, o 3D tem Ø52).
+// Usuário 21/12/2026: "vai ser salvo pela medida que o cliente pediu" → nome da pasta/PDF, carimbo e ARGUS com 44.75 x 55.5 x 6.3
+// (medida nominal do item 47132, q.cotas3D); a peça e o programa continuam com o Ø52 do 3D.
 // Z0 = face do degrau (frente da usinagem; o degrau de 0,3 só sai por este lado, atrás a face é plana):
 //   frente: face Z0 do Ø44,75 ao Ø45,15, 45° até Ø45,75 em Z −0,3, face Z −0,3 até Ø51,6, chanfro 0,2 até Ø52
 //   externo: Ø52 com canal em arco R2,75 (centro Z −3,3, fundo Ø50, boca de Z −1,179 a Z −5,421), chanfro 0,2 atrás
@@ -71,9 +73,10 @@ window.des47153 = function(){
   const I = ITEM47153;
   const set = (k, v) => { const e = document.querySelector(`#dwgFields input[data-d="${k}"]`); if (e) e.value = v; };
   set("prog", "047153"); set("mat", "PU"); set("cod", "47132"); set("obs", "BUCHA 32 X 62");
-  const p0 = rev3DParams("VEDADOR (44.75 X 52 X 6.3) 47153.stl", I.poly, I.H); p0.desc = "VEDADOR"; p0.mat = "PU";
+  const p0 = rev3DParams("VEDADOR (44.75 X 55.5 X 6.3) 47153.stl", I.poly, I.H); p0.desc = "VEDADOR"; p0.mat = "PU";
   const q = rev3DFlip(p0); q.desc = "VEDADOR"; q.mat = "PU"; q.dint = I.D_INT; q.dext = I.D_EXT;
-  Object.defineProperty(q, "customNotes", { value: "VEDADOR Ø44,75 x Ø52 x 6,3 · canal R2,75 · degrau 0,3 x 45° na frente · chanfros 0,2 · cotas em mm", writable: true });
+  q.cotas3D = Object.assign({}, q.cotas3D, { "D:52.000": { v: "55.5" } });   // nome / carimbo / ARGUS pela medida do cliente (Ø ext. 55,5)
+  Object.defineProperty(q, "customNotes", { value: "VEDADOR Ø44,75 x Ø55,5 x 6,3 (medida do cliente) · peça usinada Ø52 com canal R2,75 · degrau 0,3 x 45° na frente · chanfros 0,2 · cotas em mm", writable: true });
   // padrão aprovado (46498 / 46399): Ø só no CORTE A-A (trás à esquerda, frente à direita); secção ampliada com cotas em cadeia,
   // largura total, secção, o raio do canal e o degrau da frente
   const poly = q.customProfile.map(([z, r]) => [-z, r]), L = q.h, rmax = 26, rmin = 22.375;

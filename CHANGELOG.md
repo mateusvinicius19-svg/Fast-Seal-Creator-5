@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.344.2 — VEDADOR 47153 salvo pela medida do cliente (44.75 X 55.5 X 6.3) (21/12/2026)
+- Usuário: "vai ser salvo pela medida que o cliente pediu". A pasta do item virou `Programas avulsos/VEDADOR (44.75 X 55.5 X 6.3) 47153/`
+  e o desenho usa a medida nominal (Ø ext. 55,5) no nome do PDF, no carimbo e no ARGUS (item 47132, Anexo 1 gravado); a peça e o
+  programa 047153 continuam com o Ø52 do 3D. Simulador só mudou a versão.
+
 ## 5.344.1 — Programa e desenho avulsos VEDADOR (44.75 X 52 X 6.3) 47153 (21/12/2026)
 - `Programas avulsos/VEDADOR (44.75 X 52 X 6.3) 47153/`: PU, bucha 32 x 62, cód. interno 47132, 1 operação (T3D3, T2D2 com o
   canal R2,75 em G2, T1D45, faca T5D5; G92 Z22,45). Medidas do DXF/STL do Inventor: o Ø externo é **52** (a pasta diz 55.5).

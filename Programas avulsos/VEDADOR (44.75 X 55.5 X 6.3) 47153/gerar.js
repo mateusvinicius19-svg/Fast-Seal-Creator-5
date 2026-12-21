@@ -1,5 +1,5 @@
-// node "Programas avulsos/VEDADOR (44.75 X 52 X 6.3) 47153/gerar.js" [pasta de saída]
-// -> 047153.PIT (Fagor), 47153.txt (MCS 500) e "VEDADOR (44.75 X 52 X 6.3) 47153.pdf", pelas funções do Simulador CNC.html + item.js.
+// node "Programas avulsos/VEDADOR (44.75 X 55.5 X 6.3) 47153/gerar.js" [pasta de saída]
+// -> 047153.PIT (Fagor), 47153.txt (MCS 500) e "VEDADOR (44.75 X 55.5 X 6.3) 47153.pdf", pelas funções do Simulador CNC.html + item.js.
 // (21/12/2026 foi gerado pelo Simulador no navegador com este mesmo item.js — o PC não tem Node.)
 const path = require("path"), fs = require("fs"); const { chromium } = require("playwright");
 const OUT = process.argv[2] || __dirname;
@@ -11,6 +11,6 @@ const OUT = process.argv[2] || __dirname;
   fs.mkdirSync(OUT, { recursive: true });
   const w = (n, s) => fs.writeFileSync(path.join(OUT, n), s.replace(/\r?\n/g, "\r\n"), "latin1");
   w("047153.PIT", res.pit + "\n"); w("47153.txt", res.mcs);
-  fs.writeFileSync(path.join(OUT, "VEDADOR (44.75 X 52 X 6.3) 47153.pdf"), Buffer.from(res.pdf));
+  fs.writeFileSync(path.join(OUT, "VEDADOR (44.75 X 55.5 X 6.3) 47153.pdf"), Buffer.from(res.pdf));
   console.log(res.pit); await b.close();
 })();

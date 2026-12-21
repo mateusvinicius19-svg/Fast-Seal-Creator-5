@@ -9,6 +9,18 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - Folha nova no NOVIDADES do `Simulador CNC.html` com 5.325.0 a 5.328.0 (D14 faca no interno, ciclos direto no faceamento,
   ferramentas por peça no PSH 110, ARGUS com PDF antigo na W:, Outro material no Salvar). Nenhum programa mudou.
 
+## 5.342.0 — Simulador no celular (app) + PC ligado direto grava a fila sozinho (20/12/2026)
+- Usuário: "vou precisar de um aplicativo para o celular para poder fazer pelo celular também" + "a partir do momento que tiver um
+  computador conectado à rede já quero que consiga salvar mesmo os outros não estando conectados" + "já temos um PC que fica ligado direto".
+- Celular: o Simulador publicado no GitHub Pages (https; `index.html` → `Simulador CNC.html?celular=1`), instalável na tela inicial
+  (`manifest-celular.webmanifest`; `sw-celular.js` guarda uma cópia: abre e gera sem internet). MODO CELULAR (https sem o servidor do PC):
+  💾 Salvar (fila) = guarda na fila da nuvem com o número reservado; esconde o que só funciona com a pasta da rede (Alterar, Ver programa,
+  Histórico, Pastilhas, DESENHOS, Salvar só o desenho, ARGUS pendente). Token colado uma vez em 📤 Fila → ⚙ Nuvem da fila.
+- PC ligado direto: a tarefa do Windows de 10 min (`atualizar.ps1 -Sincronizar`) confere a fila da nuvem (`nuvem.json` da rede); com item,
+  liga o servidor se precisar e abre o Simulador num Edge ESCONDIDO (`?filaAuto=1`, perfil próprio `edge-fila`), que grava até esvaziar
+  e fecha (máx. 8 min). Não precisa do Simulador aberto.
+- Teste ponta a ponta (GitHub Pages, servidor e GitHub simulados): celular reservou 047131 e guardou → página da tarefa gravou 047131 na
+  "rede" sem ninguém. Nenhum programa gerado muda.
 ## 5.341.0 — Salvar sem rede: fila offline com número reservado; qualquer PC da empresa grava sozinho (20/12/2026)
 - Usuário: "quero poder salvar programa sem estar conectado à rede… quando algum computador que esteja na rede for conectado já salve
   tudo" + "você sabe o número que paramos de salvar e, se tiver um PC conectado à rede, vai saber o último criado". Escolheu: qualquer PC

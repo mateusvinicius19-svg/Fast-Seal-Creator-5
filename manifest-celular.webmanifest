@@ -1,0 +1,31 @@
+{
+ "id": "./",
+ "name": "Simulador CNC",
+ "short_name": "Simulador CNC",
+ "description": "Simulador CNC · Torno — Parts Seals (celular)",
+ "lang": "pt-BR",
+ "start_url": "Simulador%20CNC.html?celular=1",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#1e293b",
+ "theme_color": "#1e293b",
+ "icons": [
+  {
+   "src": "app/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "app/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "app/icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

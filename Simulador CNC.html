@@ -358,7 +358,19 @@ if (/[?&]fila=/.test(location.search)){
 // 5.340.0: aplicativo instalável — só pelo servidor local (http://localhost:8765 ou celular pelo -Rede); aberto como arquivo não faz nada
 (function(){
   if (!/^https?:$/.test(location.protocol) || !("serviceWorker" in navigator)) return;
-  addEventListener("load", () => { navigator.serviceWorker.register("/sw.js").catch(() => {}); });
+  // 5.342.0 (usuário 20/12/2026: "aplicativo para o celular"): publicado no GitHub Pages (https, sem o servidor do PC) = MODO CELULAR:
+  // manifesto e service worker do celular (guarda uma cópia: abre sem internet), esconde o que só funciona com a pasta da rede, e o
+  // 💾 Salvar vai para a fila (FILA, no fim do arquivo) — um PC da empresa grava na rede
+  const cel = location.protocol === "https:" && location.port !== "8765";
+  if (cel){
+    document.documentElement.classList.add("modo-celular");
+    const ln = document.querySelector('link[rel="manifest"]'); if (ln) ln.href = "manifest-celular.webmanifest";
+    document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]').forEach(l => l.href = l.href.replace(/^.*\/app\//, "app/"));
+    const st = document.createElement("style");
+    st.textContent = ".modo-celular #btnAlt,.modo-celular #btnVer,.modo-celular #btnHist,.modo-celular #btnAltLog,.modo-celular #btnDirDes,.modo-celular #btnPast,.modo-celular #btnSaveDes,.modo-celular #btnDirRoot,.modo-celular #btnDirProg,.modo-celular #btnDirMcs,.modo-celular #pendBtn{display:none!important}";
+    document.head.appendChild(st);
+  }
+  addEventListener("load", () => { navigator.serviceWorker.register(cel ? "sw-celular.js" : "/sw.js").catch(() => {}); });
   let pedido = null;
   const botao = () => document.getElementById("btnInstalar");
   addEventListener("beforeinstallprompt", e => { e.preventDefault(); pedido = e; const b = botao(); if (b) b.style.display = ""; });
@@ -374,7 +386,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.341.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.342.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -14150,6 +14162,7 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
 const FILA = (() => {
   const LS_PEND = "ps_filaPend", LS_CFG = "ps_nuvem", LS_ULT = "ps_nuvemUlt", LS_MEUS = "ps_filaMeus";
   const modo = (location.search.match(/[?&]fila=([\w-]+)/) || [])[1] || "";
+  const CEL = !SRV && location.protocol === "https:", AUTO = !!SRV && /[?&]filaAuto=1/.test(location.search);   // 5.342.0: celular · tarefa do Windows (Edge escondido)
   const F = { pc: "", rede: null, modo };
   const lsJ = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v == null ? d : v; } catch(e){ return d; } };
   const lsS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
@@ -14194,7 +14207,7 @@ const FILA = (() => {
   async function reserva(){
     const c = cfg(), loc = ultLocal();
     if (c) try { for (let i = 0; i < 6; i++){ const g = await getJ(c, "numero.json"), n = Math.max(g ? +g.data.ultimo || 0 : 0, loc) + 1;
-      if (await putJ(c, "numero.json", { ultimo: n, por: (F.pc || state.user || "PC") + " (sem rede)", em: new Date().toISOString() }, g && g.sha, "reserva " + n)){ lsS(LS_ULT, n); return { n, nuvem: true }; } } } catch(e){}
+      if (await putJ(c, "numero.json", { ultimo: n, por: (F.pc || (CEL ? "celular" : state.user || "PC")) + " (sem rede)", em: new Date().toISOString() }, g && g.sha, "reserva " + n)){ lsS(LS_ULT, n); return { n, nuvem: true }; } } } catch(e){}
     const n = loc + 1; lsS(LS_ULT, n); return { n, nuvem: false };
   }
   // ---- fila local (este PC) e envio para a nuvem ----
@@ -14213,12 +14226,12 @@ const FILA = (() => {
     const gp = state.genParams, ciclo = (["ciclo", "semch"].includes(gp.tipoGen) ? xround(gp.n, 0) : cicloPcs(gp)) > 1 && gp.tipoGen !== "semch";
     $("genMsg").textContent = "Sem rede: reservando o número…"; $("genMsg").style.color = "";
     const r = ciclo ? null : await reserva(), num = r ? String(r.n).padStart(6, "0") : "";
-    const it = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), criado: new Date().toISOString(), pc: F.pc, user: state.user || "",
+    const it = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), criado: new Date().toISOString(), pc: F.pc || (CEL ? "celular" : ""), user: state.user || "",
       numero: num, numNuvem: !!(r && r.nuvem), nome: `${num ? num + " " : ""}${pieceFile(gp)}`, snap: formSnapshot(), dwg, texto: currentText(), gerado: String(state.src || "").replace(/\r\n?/g, "\n") };
     lsS(LS_PEND, [...pend(), it]); meuSet(it, "aqui"); await enviar();
     const naNuvem = !pend().some(x => x.id === it.id);
-    $("genMsg").innerHTML = `📤 <b>SEM REDE — guardado na fila${num ? ` como ${num}` : ""}</b>${num && !(r && r.nuvem) ? " (número provisório: sem internet)" : ""}. `
-      + (naNuvem ? "Grava sozinho na rede (programa, MCS, desenho, histórico e ARGUS) quando um PC da empresa estiver com o Simulador aberto."
+    $("genMsg").innerHTML = `📤 <b>${CEL ? "Guardado" : "SEM REDE — guardado"} na fila${num ? ` como ${num}` : ""}</b>${num && !(r && r.nuvem) ? " (número provisório: sem internet)" : ""}. `
+      + (naNuvem ? "O PC da empresa grava sozinho na rede (programa, MCS, desenho, histórico e ARGUS) — em até uns 10 minutos. Acompanhe em 📤 Fila."
                  : "Está neste PC: vai para a nuvem quando tiver internet, ou grava sozinho quando este PC entrar na rede.")
       + (ciclo ? " Ciclo de várias peças: o número sai na hora de gravar (o do programa de 1 peça)." : "");
     $("genMsg").style.color = "#1c5fb4";
@@ -14304,7 +14317,7 @@ const FILA = (() => {
   }
   // ---- botão e janela 📤 Fila ----
   function botao(){ const b = document.getElementById("filaBtn"); if (!b) return; const M = meus(), n = M.filter(x => x.st === "aqui" || x.st === "nuvem").length, er = M.filter(x => x.st === "erro").length;
-    b.style.display = M.length || !F.rede ? "" : "none"; b.innerHTML = `&#x1F4E4; Fila${n ? ": " + n : ""}${er ? " ⚠" : ""}`; b.style.background = n ? "#e7f0ff" : ""; }
+    b.style.display = M.length || !F.rede || CEL ? "" : "none"; b.innerHTML = `&#x1F4E4; Fila${n ? ": " + n : ""}${er ? " ⚠" : ""}`; b.style.background = n ? "#e7f0ff" : ""; }
   async function janela(){
     const c = cfg(), M = meus(); let m = document.getElementById("filaModal");
     if (!m){ m = document.createElement("div"); m.id = "filaModal"; m.className = "modal"; m.style.cssText = "display:flex;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:99990;align-items:center;justify-content:center"; m.onclick = e => { if (e.target === m) m.remove(); }; document.body.appendChild(m); }
@@ -14344,15 +14357,19 @@ const FILA = (() => {
       if (g){ const r = g.data.resultado || {}; meuSet({ id: x.id, numero: x.numero, nome: x.nome, criado: x.criado }, d === "feitos" ? "gravado" : "erro", { num: r.num, msg: r.msg }); break; }
     }
   }
-  if (!modo && SRV) addEventListener("load", () => {
+  if (!modo && (SRV || CEL)) addEventListener("load", () => {
     const h = document.getElementById("btnHome");
     if (h && !document.getElementById("filaBtn")){ const b = document.createElement("button"); b.className = "btn"; b.id = "filaBtn"; b.style.display = "none";
       b.title = "Programas salvos sem rede (gravam sozinhos quando um PC da empresa estiver com o Simulador aberto)"; b.onclick = janela; h.parentNode.insertBefore(b, h); }
     // 💾 Salvar sem rede → fila (com rede: igual a antes)
     const sv = $("btnSave"), orig = sv.onclick;
-    sv.onclick = async () => { if ($("genType").value === "psa108a" || await redeOk()) return orig(); if (!podeSalvarProg()) return; return guardar(); };
+    sv.onclick = async () => { if (!CEL && ($("genType").value === "psa108a" || await redeOk())) return orig(); if (!podeSalvarProg()) return; return guardar(); };
+    if (CEL){ sv.title = "Celular: guarda na fila com o número reservado; um PC da empresa grava na rede (programa, MCS, desenho, histórico e ARGUS)";
+      const t = () => { if (!/fila/.test(sv.textContent)) sv.innerHTML = "&#x1F4BE; Salvar (fila)"; }; t(); new MutationObserver(t).observe(sv, { childList: true }); }
     const ciclo = async () => { await redeOk(); botao(); if (F.rede){ await cfgDaRede(); if (cfg()) await publicaLivre(); } await enviar(); await atualizaMeus(); await processar(); };
-    setTimeout(ciclo, 8000); setInterval(ciclo, 120000);
+    // 5.342.0: aberto pela tarefa do Windows (Edge escondido, ?filaAuto=1): grava a fila até esvaziar e avisa no título
+    if (AUTO){ (async () => { for (let i = 0; i < 20; i++){ await processar(); const c = cfg(); let n = 0; try { n = c ? (await listJ(c, "fila")).length : 0; } catch(e){} if (!n) break; } document.title = "FILA-FIM"; })(); return; }
+    setTimeout(ciclo, CEL ? 2000 : 8000); setInterval(ciclo, 120000);
     setInterval(() => { if (F.rede) publicaLivre(); }, 15 * 60000);
   });
   return { publica, processar, janela, F };

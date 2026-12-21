@@ -9,6 +9,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - Folha nova no NOVIDADES do `Simulador CNC.html` com 5.325.0 a 5.328.0 (D14 faca no interno, ciclos direto no faceamento,
   ferramentas por peça no PSH 110, ARGUS com PDF antigo na W:, Outro material no Salvar). Nenhum programa mudou.
 
+## 5.343.2 — Botão 📤 Fila sempre aparece (21/12/2026)
+- Usuário (configurando a Nuvem da fila): "não achei". Num PC com rede e fila vazia o botão 📤 Fila ficava escondido e não dava
+  para chegar no ⚙ Nuvem da fila. Agora aparece sempre no topo (PC com o servidor e celular). Nenhum programa mudou.
+
 ## 5.343.1 — Servidor voltou a ligar: Salvar grava na rede de novo (21/12/2026)
 - Usuário: "não estou conseguindo salvar os programas pelo simulador". Desde a 5.341.0 o `Servidor Simulador.ps1` caía ao ligar
   (a função `Rede` era passada para os atendentes antes de existir: "Function:\Rede não existe"); o abridor dizia "O servidor local

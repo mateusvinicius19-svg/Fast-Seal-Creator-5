@@ -94,41 +94,24 @@ window.prog86118 = function(numero){
     L.push(`G0 X${f3(c.ini.x)} Z3.000`, `G1 X${f3(c.ini.x)} Z${f3(c.ini.z)} F1.000`, ...c.L, `G0 X${f3(c.fim.x)} Z3.000`);
   }
   L.push("");
-  // ---- externo (T7D17) ----
-  // passes retos Ø124,5 e Ø120 (1 no Ø acima do lábio Ø119) até Z −9; atrás do lábio: contorno +2,5, +1,5 e +0,5 (normal ao perfil; no cone de 61° cada 1 mm normal = ~2 no raio:
-  // +1 no Ø, +0,5 em Z na parede do degrau) limitados no Ø120 já feito; acabamento.
-  // Entrada e recuo como o Simulador (usuário 21/12/2026): G0 em Z3,5, G1 até Z3 F1; no fim do passe um G0 só para fora (maior Ø do
-  // passe + 3; acabamento X131) subindo 0,2 em Z, depois volta em Z.
-  const xs = c => [c.ini.x, ...c.L.map(l => { const m = /X(-?[\d.]+)/.exec(l); return m ? +m[1] : c.ini.x; })], xMax = c => Math.max(...xs(c)), xMin = c => Math.min(...xs(c));
-  const entra = (x, z, f) => [`G0 X${f3(x)} Z3.500`, `G1 X${f3(x)} Z3.000 F1.000`, `G1 X${f3(x)} Z${f3(z)} F${f}`];
-  const XS = tO + 2, pExt = extendStart(atras(I.ext, ZE), 1.0);
-  L.push(...sec("OUTSIDE"), "G0 Z70", "T7D17", ";", ";");
-  for (const x of [124.5, D_EXT + 1]) L.push(...entra(x, ZE, "0.160"), `G0 X${f3(x + 3)} Z${f3(ZE + 0.2)}`, `G0 X${f3(x + 3)} Z3.000`);
-  for (const off of [2.5, 1.5, 0.5]){
-    const c = linhas(env(pExt, off, true), D_EXT + 1, true, "0.160");
-    L.push(...entra(c.ini.x, c.ini.z, "0.160"), ...c.L, `G0 X${f3(xMax(c) + 3)} Z${f3(c.fim.z + 0.2)}`, `G0 X${f3(xMax(c) + 3)} Z3.000`);
-  }
-  { const c = linhas(env(pExt, 0, true), 1e9, true, "0.120");
-    L.push(";( FINISH )", ...entra(c.ini.x, c.ini.z, "0.120"), ...c.L, `G0 X${f3(XS)} Z${f3(c.fim.z + 0.2)}`, `G0 X${f3(XS)} Z5.000`, ""); }
-  // ---- interno (T1D11) ----
-  // passe reto Ø84 (1 no Ø abaixo do lábio Ø85) até Z −9; atrás do lábio: contorno +2,5, +1,5 e +0,5 limitados no Ø84; acabamento.
-  // Recuo como o Simulador: um G0 só para dentro (menor Ø do passe − 3,5) subindo 0,2 em Z, depois volta em Z.
-  const pInt = extendStart(atras(I.int, ZE), 1.0);
-  L.push(...sec("INSIDE"), "G0 Z70", "T1D11", ";", ";");
-  L.push(...entra(D_INT - 1, ZE, "0.140"), `G0 X${f3(D_INT - 4.5)} Z${f3(ZE + 0.2)}`, `G0 X${f3(D_INT - 4.5)} Z3.000`);
-  for (const off of [2.5, 1.5, 0.5]){
-    const c = linhas(env(pInt, off, false), D_INT - 1, false, "0.140");
-    L.push(...entra(c.ini.x, c.ini.z, "0.140"), ...c.L, `G0 X${f3(xMin(c) - 3.5)} Z${f3(c.fim.z + 0.2)}`, `G0 X${f3(xMin(c) - 3.5)} Z3.000`);
-  }
-  { const c = linhas(env(pInt, 0, false), -1e9, false, "0.120");
-    L.push(";( FINISH )", ...entra(c.ini.x, c.ini.z, "0.120"), ...c.L, `G0 X${f3(xMin(c) - 3.5)} Z${f3(c.fim.z + 0.2)}`, `G0 X${f3(xMin(c) - 3.5)} Z5.000`, ""); }
+  // ---- externo (T7D17) e interno (T1D11): desbaste no padrão do PU do Simulador (usuário 21/12/2026: "o desbaste do externo
+  // preciso aumentar também igual fazemos no PU") = roughPasses do Simulador com apR 3 / alR 3 (passes retos de 6 no Ø a partir da
+  // bucha e um contorno 6 no Ø acima do acabamento, limitado no último passe); acabamento pelo envelope da ponta. Entrada e recuo
+  // como o Simulador; no fim o puRetracts (recuo do PU +1 no Ø) igual ao botão Gerar.
+  const xMin = c => Math.min(...c.xs);
+  const pExt = extendStart(atras(I.ext, ZE), 1.0), fE = env(pExt, 0, true), cE = linhas(fE, 1e9, true, "0.120");
+  L.push(...sec("OUTSIDE"), "G0 Z70", "T7D17", ";", ";", ...roughPasses(fE, tO, "od", "0.160", 3, 3, r),
+    ";( FINISH )", `G0 X${f3(cE.ini.x)} Z3.000`, `G1 X${f3(cE.ini.x)} Z${f3(cE.ini.z)}`, ...cE.L, `G0 X${f3(tO + 1)} Z${f3(cE.fim.z + 0.2)}`, `G0 X${f3(tO + 1)} Z5.000`, "");
+  const pInt = extendStart(atras(I.int, ZE), 1.0), fI = env(pInt, 0, false), cI = linhas(fI, -1e9, false, "0.120");
+  L.push(...sec("INSIDE"), "G0 Z70", "T1D11", ";", ";", ...roughPasses(fI, tI, "id", "0.140", 3, 3, r),
+    ";( FINISH )", `G0 X${f3(cI.ini.x)} Z3.000`, `G1 X${f3(cI.ini.x)} Z${f3(cI.ini.z)}`, ...cI.L, `G0 X${f3(xMin(cI) - 2.5)} Z${f3(cI.fim.z + 0.2)}`, `G0 X${f3(xMin(cI) - 2.5)} Z5.000`, "");
   // ---- corte com a faca T5D5 em Z −8, aproxima/recua em X ≥ bucha + 0,2 e ≥ Ø + 10; corta até 1 abaixo do Ø94 da face de trás ----
   const xCut = 2 * I.int[I.int.length - 1][1] - 1;
   L.push(...sec("CUTTING"), "G0 Z70", "T5D5", ";", ";", `G0 X${f3(XF)} Z3.000`, `G0 X${f3(XF)} Z${f3(-H)}`, `G1 X${f3(xCut)} Z${f3(-H)} F0.220`,
          `G0 X${f3(XF)} Z${f3(-H)}`, `G0 X${f3(XF)} Z15.000`, "", "");
   const g92 = 15 + progMaxZ(L) + 0.15;   // como o 47153 / 46498: 15 + Z mais fundo + 0,15
   L.push(`G92 Z${f3(g92)}`, "N20 G00 Z100", "(RPT N10,N20)N0", "G54", "G00 X250 Z250", "M05", "M30");
-  const pit = L.join("\n"), mcs = fagorToMcs(pit);
+  const pit = puRetracts(L).join("\n"), mcs = fagorToMcs(pit);
   return { pit, mcs: typeof mcs === "string" ? mcs : JSON.stringify(mcs) };
 };
 // desenho: o padrão do 🧊 Desenho do 3D (Ø só no corte A-A, secção com alturas e secção), face dos lábios = Z0 à direita

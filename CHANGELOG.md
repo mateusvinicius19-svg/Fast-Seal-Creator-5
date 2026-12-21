@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.345.5 — Avulso VEDADOR (86 X 118.5 X 8) 47170: desbaste do PU (21/12/2026)
+- Usuário: "o desbaste do externo preciso aumentar também igual fazemos no PU". Externo (T7D17) e interno (T1D11) agora com o
+  desbaste do PU do Simulador (`roughPasses` apR 3 / alR 3, como o PSE 106 em PU): um contorno 6 no Ø acima do acabamento, no lugar
+  dos contornos de 1 em 1 mm; recuos com o `puRetracts`. 047170.PIT e o MCS 500 regravados. Nenhum perfil mudou.
+
 ## 5.345.4 — Avulso VEDADOR (86 X 118.5 X 8) 47170: recuo do externo e interno (21/12/2026)
 - Usuário: "no interno e externo depois de desbastar e acabamento ela está voltando, fora de padrão com o que o Simulador faz".
   Entrada e recuo agora como o Simulador: G0 em Z3,5, G1 até Z3 F1; no fim do passe um G0 só para fora (maior Ø + 3; acabamento

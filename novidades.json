@@ -3,7 +3,7 @@
   "id": "2026-12-20",
   "data": "20/12/2026",
   "quando": "",
-  "versao": "5.340.0",
+  "versao": "5.341.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -23,6 +23,10 @@
     "sub": "",
     "cor": "#2b8a3e",
     "itens": [
+     [
+      "Salvar sem rede (fila)",
+      "Sem a pasta da rede (ex.: notebook em casa), o <b>💾 Salvar</b> guarda o programa na <b>📤 Fila</b> com o número já reservado. Quando um PC da empresa estiver com o Simulador aberto, ele grava sozinho: programa, MCS, desenho, histórico e ARGUS."
+     ],
      [
       "Simulador como aplicativo",
       "O Simulador abre numa <b>janela própria</b> (sem abas). No topo aparece <b>📲 Instalar aplicativo</b>: instala no Windows com ícone, no Menu Iniciar e na barra de tarefas."

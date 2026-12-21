@@ -134,7 +134,7 @@ function Atender($ctx) {
       $ck = $q.Cookies['simk']
       if (-not $KEY -or -not $ck -or $ck.Value -ne $KEY) { SendText $ctx 401 'Sem senha. Abra no celular o link do arquivo "Simulador no celular.txt" da area de trabalho do PC.'; return }
     }
-    if ($path -eq '/ping') { $ctx.Response.Headers['Access-Control-Allow-Origin'] = '*'; SendText $ctx 200 ('{"ok":true,"raiz":' + (JStr $ROOT) + '}') 'application/json'; return }
+    if ($path -eq '/ping') { $ctx.Response.Headers['Access-Control-Allow-Origin'] = '*'; SendText $ctx 200 ('{"ok":true,"raiz":' + (JStr $ROOT) + ',"rede":' + $(if ($null -eq $S['rede']) { 'null' } elseif ($S['rede']) { 'true' } else { 'false' }) + ',"pc":' + (JStr $env:COMPUTERNAME) + '}') 'application/json'; return }
     if ($path -eq '/' -or $path -eq '/index.html') {
       $sf = SimArquivo
       if (-not $sf) { SendText $ctx 404 "Simulador nao encontrado: $SIM"; return }
@@ -271,7 +271,7 @@ try { $l.Start() } catch { Write-Warning "Nao consegui abrir a porta $Porta ($_)
 $S = [hashtable]::Synchronized(@{})
 foreach ($d in $IDX) { $S['novo|' + $d.ToLowerInvariant()] = [hashtable]::Synchronized(@{}) }
 $iss = [Management.Automation.Runspaces.InitialSessionState]::CreateDefault()
-foreach ($n in 'Send', 'SendText', 'JStr', 'Arg', 'Full', 'SimArquivo', 'Atender', 'Indexar', 'IdxLista') {
+foreach ($n in 'Send', 'SendText', 'JStr', 'Arg', 'Full', 'SimArquivo', 'Atender', 'Indexar', 'IdxLista', 'Rede') {
   $iss.Commands.Add((New-Object Management.Automation.Runspaces.SessionStateFunctionEntry $n, (Get-Content "function:$n")))
 }
 $ARGUS = Join-Path $PSScriptRoot 'argus\Argus.ps1'
@@ -286,6 +286,15 @@ function Limpar {   # devolve os atendentes que ja terminaram
     if ($j.h.IsCompleted) { try { [void]$j.ps.EndInvoke($j.h) } catch {}; $j.ps.Dispose(); $fila.RemoveAt($i) }
   }
 }
+# 5.341.0 (usuario 20/12/2026: salvar sem rede): a pasta da rede esta acessivel? Confere num atendente a cada 15 s (sem rede o
+# Windows pode demorar para responder) e o /ping devolve "rede" (null = ainda conferindo) e o nome do PC
+function Rede { try { $S['rede'] = [IO.Directory]::Exists((Join-Path $ROOT 'Programas_CNC')) } catch { $S['rede'] = $false }; $S['redeFim'] = [DateTime]::UtcNow; $S['redeRodando'] = $false }
+function VerRede {
+  if ($S['redeRodando']) { return }
+  $u = $S['redeFim']; if ($u -and ([DateTime]::UtcNow - $u).TotalSeconds -lt 15) { return }
+  $S['redeRodando'] = $true
+  $ps = [PowerShell]::Create(); $ps.RunspacePool = $pool; [void]$ps.AddCommand('Rede'); [void]$fila.Add(@{ ps = $ps; h = $ps.BeginInvoke() })
+}
 function Aquecer {   # 5.262.0: renova a lista guardada do Programas_CNC a cada 30 s (num atendente: nao segura os pedidos)
   if ($S['idxRodando']) { return }
   $u = $S['idxFim']; if ($u -and ([DateTime]::UtcNow - $u).TotalSeconds -lt 30) { return }
@@ -296,12 +305,12 @@ function Aquecer {   # 5.262.0: renova a lista guardada do Programas_CNC a cada 
 "Servidor do Simulador ligado: http://localhost:$Porta/$(if ($Rede) { '  + celular (veja Simulador no celular.txt)' })  (pasta $ROOT). Feche esta janela para desligar."
 while ($l.IsListening) {
   $t = $l.GetContextAsync()
-  Aquecer
-  while (-not $t.Wait(1000)) { Limpar; Aquecer }
+  Aquecer; VerRede
+  while (-not $t.Wait(1000)) { Limpar; Aquecer; VerRede }
   $ctx = $t.Result
   # /ping do proprio PC responde aqui mesmo (nao passa pelo W:): o "Abrir Simulador" e o aviso da tela sempre tem resposta
   if ($ctx.Request.Url.AbsolutePath -eq '/ping' -and $ctx.Request.IsLocal -and $ctx.Request.Url.Host -in 'localhost', '127.0.0.1') {
-    try { $ctx.Response.Headers['Access-Control-Allow-Origin'] = '*'; SendText $ctx 200 ('{"ok":true,"raiz":' + (JStr $ROOT) + '}') 'application/json' } catch {}
+    try { $ctx.Response.Headers['Access-Control-Allow-Origin'] = '*'; SendText $ctx 200 ('{"ok":true,"raiz":' + (JStr $ROOT) + ',"rede":' + $(if ($null -eq $S['rede']) { 'null' } elseif ($S['rede']) { 'true' } else { 'false' }) + ',"pc":' + (JStr $env:COMPUTERNAME) + '}') 'application/json' } catch {}
     continue
   }
   $ps = [PowerShell]::Create(); $ps.RunspacePool = $pool

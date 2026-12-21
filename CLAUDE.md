@@ -74,6 +74,12 @@ merge na main que mexa no `Simulador CNC.html`:
   no HTML use `simDir([...])`, nos .ps1 `Get-PastasSimulador`. Não mude o banco do ARGUS (172.16.99.40).
 - Esta sessão na nuvem não enxerga a pasta da rede (I:). Para ver um programa, peça para o usuário colar o texto (🔎 Ver programa → ⧉ Copiar).
 
+## Fila offline (5.341.0)
+Sem a pasta da rede o 💾 Salvar vai para a fila (módulo `FILA` no fim do `Simulador CNC.html`): número reservado em `numero.json` da nuvem
+(repositório privado do GitHub; repo + token em `SIMULADOR CNC\Cadastros\nuvem.json`, nunca no código), item em `fila/`. PC com rede grava
+numa cópia escondida (`?fila=`, respostas automáticas no `<head>`). Mudou o fluxo do Salvar (perguntas novas, prompt com outro texto)?
+Confira que as respostas automáticas do `?fila=` ainda servem.
+
 ## Onde está o quê
 - `Simulador CNC.html` — aplicativo inteiro (geradores, simulador, desenhos).
 - `Servidor Simulador.ps1` — servidor local (pastas fixas; `-Rede` = celular).

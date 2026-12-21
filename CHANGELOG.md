@@ -9,6 +9,16 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - Folha nova no NOVIDADES do `Simulador CNC.html` com 5.325.0 a 5.328.0 (D14 faca no interno, ciclos direto no faceamento,
   ferramentas por peça no PSH 110, ARGUS com PDF antigo na W:, Outro material no Salvar). Nenhum programa mudou.
 
+## 5.339.0 — Abertura do Simulador sem janela preta: janelinha de andamento + atalho "Simulador CNC" (20/12/2026)
+- Usuário: "quero que melhore a parte de acessar o Simulador pelo Fast, a parte da abertura" → escolheu "janela preta / aviso feio".
+- `Iniciar/atualizar.ps1` (ao abrir): a janela preta do `.bat` é escondida e aparece a janelinha "Abrindo o Simulador CNC" com o
+  andamento (procurando a versão, baixando, abrindo) e barra animada; fecha quando o navegador abre. Avisos (pasta da rede fora, servidor
+  que não ligou) e erros vêm numa caixa do Windows no fim, com o caminho do log. Com a janela escondida sai com código 0 (o `pause` do
+  `.bat` antigo ficaria parado sem ninguém ver). Se a janelinha não abrir, fica como antes (janela preta).
+- Atalho novo **"Simulador CNC"** na Área de Trabalho (ícone próprio `Iniciar/simulador.ico`): wscript + `simulador.vbs` rodam o
+  `Iniciar/iniciar.ps1` escondido (mesmo papel do `.bat`, sem `cmd` nenhum). Criado a cada abertura se faltar; os `Abrir Simulador.bat` da
+  Área de Trabalho e os atalhos que abriam o `Fast.bat` / `Abrir Simulador.bat` vão para `%LOCALAPPDATA%\FastSealCreator\atalhos-antigos`
+  (não apaga). Nenhum programa do Simulador muda.
 ## 5.338.0 — `testes/gerar-programa.js`: programa pedido no chat sai do próprio Simulador (20/12/2026)
 - Usuário: "quando peço para você fazer programa muitos estão vindo com falhas — use o mesmo padrão do Simulador".
 - Script novo: gera o programa de qualquer perfil pelo gerador do Simulador (mesmo do botão Gerar), com os campos dados na linha de

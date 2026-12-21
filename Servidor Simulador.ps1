@@ -105,6 +105,8 @@ function Full([string]$rel) {
 # v5.85.0: a pagina sai da copia LOCAL (o "Simulador CNC.html" ao lado deste script, baixado pelo atualizador) e fica na memoria:
 # ler 1,3 MB do W: a cada abertura levava ~1,8 s. Se a do W: for MAIS NOVA (outro PC atualizou), serve a do W: como antes.
 $LOCAL = Join-Path $PSScriptRoot 'Simulador CNC.html'
+# 5.340.0 (usuario 20/12/2026: "cara de aplicativo de verdade"): manifesto, icones e service worker para instalar como aplicativo
+$APPDIR = Join-Path $PSScriptRoot 'app'
 function SimArquivo {
   $loc = $null; $w = $null
   try { if ([IO.File]::Exists($LOCAL)) { $loc = New-Object IO.FileInfo $LOCAL } } catch {}
@@ -140,6 +142,14 @@ function Atender($ctx) {
       $g = $S['sim']
       if (-not $g -or $g[0] -ne $chave) { $g = @($chave, [IO.File]::ReadAllBytes($sf.FullName)); $S['sim'] = $g }
       Send $ctx 200 $g[1] 'text/html; charset=utf-8'; return
+    }
+    # 5.340.0: arquivos do aplicativo instalavel (lista fechada; vem da pasta app\ desta versao)
+    if ($path -eq '/manifest.webmanifest' -or $path -eq '/sw.js' -or $path -eq '/favicon.ico' -or $path.StartsWith('/app/')) {
+      $nm = switch ($path) { '/manifest.webmanifest' { 'manifest.webmanifest' } '/sw.js' { 'sw.js' } '/favicon.ico' { 'favicon.png' } default { $path.Substring(5) } }
+      $tp = @{ 'manifest.webmanifest' = 'application/manifest+json'; 'sw.js' = 'text/javascript; charset=utf-8'; 'icon-192.png' = 'image/png'; 'icon-512.png' = 'image/png'; 'icon-maskable-512.png' = 'image/png'; 'favicon.png' = 'image/png' }[$nm]
+      $fa = Join-Path $APPDIR $nm
+      if (-not $tp -or -not [IO.File]::Exists($fa)) { SendText $ctx 404 'nao existe'; return }
+      Send $ctx 200 ([IO.File]::ReadAllBytes($fa)) $tp; return
     }
     # v5.175.0: gravacao direta no ARGUS (argus\Argus.ps1). So neste PC (nunca pelo celular), so o proprio Simulador
     # (same-origin + cabecalho X-Simulador, que um site de fora nao consegue mandar sem a permissao CORS que nao damos).
@@ -265,7 +275,7 @@ foreach ($n in 'Send', 'SendText', 'JStr', 'Arg', 'Full', 'SimArquivo', 'Atender
   $iss.Commands.Add((New-Object Management.Automation.Runspaces.SessionStateFunctionEntry $n, (Get-Content "function:$n")))
 }
 $ARGUS = Join-Path $PSScriptRoot 'argus\Argus.ps1'
-foreach ($v in 'ROOT', 'SIM', 'LOCAL', 'KEY', 'enc', 'S', 'ARGUS', 'IDX') {
+foreach ($v in 'ROOT', 'SIM', 'LOCAL', 'APPDIR', 'KEY', 'enc', 'S', 'ARGUS', 'IDX') {
   $iss.Variables.Add((New-Object Management.Automation.Runspaces.SessionStateVariableEntry $v, (Get-Variable $v -ValueOnly), ''))
 }
 $pool = [RunspaceFactory]::CreateRunspacePool(1, 16, $iss, $Host); $pool.Open()

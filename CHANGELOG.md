@@ -9,6 +9,15 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - Folha nova no NOVIDADES do `Simulador CNC.html` com 5.325.0 a 5.328.0 (D14 faca no interno, ciclos direto no faceamento,
   ferramentas por peça no PSH 110, ARGUS com PDF antigo na W:, Outro material no Salvar). Nenhum programa mudou.
 
+## 5.340.0 — Simulador instalável como aplicativo do Windows + janela de aplicativo (20/12/2026)
+- Usuário: "como deixar com cara de aplicativo de verdade" → escolheu "instalado como aplicativo do Windows".
+- Pasta `app/`: manifesto (`/manifest.webmanifest`, nome, cores, ícones 192/512 e maskable), `sw.js` (service worker SEM cache: o Simulador
+  sempre vem do servidor local; sem servidor mostra "abra pelo atalho Simulador CNC") e favicon. `Servidor Simulador.ps1` serve esses
+  arquivos (lista fechada, da pasta `app\` da versão). Testado no Chromium: instalável, sem erros de manifesto.
+- Simulador: botão **📲 Instalar aplicativo** no topo (aparece quando o Edge/Chrome deixa instalar) → Menu Iniciar, barra de tarefas,
+  "Aplicativos instalados", janela própria. Aberto como arquivo não muda nada.
+- `Iniciar/abrir.ps1`: abre o Simulador numa janela de aplicativo do Edge (`--app`, sem abas e barra de endereço); sem Edge, navegador
+  padrão como antes. Nenhum programa do Simulador muda.
 ## 5.339.0 — Abertura do Simulador sem janela preta: janelinha de andamento + atalho "Simulador CNC" (20/12/2026)
 - Usuário: "quero que melhore a parte de acessar o Simulador pelo Fast, a parte da abertura" → escolheu "janela preta / aviso feio".
 - `Iniciar/atualizar.ps1` (ao abrir): a janela preta do `.bat` é escondida e aparece a janelinha "Abrindo o Simulador CNC" com o

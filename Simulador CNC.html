@@ -342,6 +342,68 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 #treno small{font-size:15px;vertical-align:6px}
 @keyframes natalTreno{0%{transform:translate(-360px,10px)}26%{transform:translate(calc(100vw + 20px),-4px)}26.01%,100%{transform:translate(-360px,10px)}}
 @media print{#neve,.luzes,.bolas,#natalChao,#treno{display:none!important}}
+/* ===== 5.345.0 — LAYOUT DO CELULAR (usuário 21/12/2026: "fica muito grande para o celular"). Só no modo celular
+   (html.modo-celular = site https do GitHub Pages, sem o servidor do PC); o PC não muda nada.
+   Topo numa linha só (logo, título, 📤 Fila, 🏠), sem os enfeites de Natal; tela inicial só com o que funciona no celular,
+   cartões menores; formulário com letras e espaços menores; desenho da simulação antes do código; botões que precisam da
+   rede ou do PC escondidos; quadro do tempo de ciclo fechado. ===== */
+.modo-celular body{font-size:14px}
+.modo-celular header{flex-wrap:nowrap!important;gap:6px!important;padding:6px 8px!important;row-gap:4px}
+.modo-celular header:has(#abaBar){flex-wrap:wrap!important}
+.modo-celular header .logo{width:28px;height:28px;font-size:12px;flex:none}
+.modo-celular header > div:nth-of-type(2){min-width:0;flex:1}
+.modo-celular header h1{font-size:15px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.modo-celular header h1 small,.modo-celular header h1::after,.modo-celular header .sub{display:none!important}
+.modo-celular header .spacer{display:none}
+.modo-celular header .btn{flex:none!important;padding:6px 9px!important;font-size:13px!important;min-height:34px}
+.modo-celular #btnNovid,.modo-celular #btnTheme,.modo-celular #btnNatal,.modo-celular #argusCfg,.modo-celular #argusDesf,
+.modo-celular #btnUser,.modo-celular header label.btn,.modo-celular #btnInstalar{display:none!important}
+.modo-celular #abaBar{margin-bottom:0!important}
+.modo-celular .luzes,.modo-celular .bolas,.modo-celular #neve,.modo-celular #natalChao,.modo-celular #treno{display:none!important}
+.modo-celular.natal header{padding-bottom:6px!important}
+.modo-celular.natal header::after{display:none}
+/* tela inicial */
+.modo-celular #home{padding-left:10px!important;padding-right:10px!important}
+.modo-celular .hhead{margin-bottom:8px}
+.modo-celular .htitle{font-size:20px!important}
+.modo-celular .hclock{display:none}
+.modo-celular .hsearch{margin-bottom:10px;padding:2px 10px}
+.modo-celular .hsearch kbd{display:none}
+.modo-celular .hgrid{grid-template-columns:1fr 1fr!important;gap:8px}
+.modo-celular .hcard{flex-direction:column;align-items:flex-start;gap:6px;padding:10px 11px;border-radius:12px}
+.modo-celular .hcard .hic{width:34px;height:34px;font-size:18px;border-radius:9px}
+.modo-celular .hcard b{font-size:14px}
+.modo-celular .hcard small{display:none}
+.modo-celular .hcard[data-h="ver"],.modo-celular .hcard[data-h="alt"],.modo-celular .hcard[data-h="past"],.modo-celular .hcard[data-h="abrir"],
+.modo-celular .hcard[data-h="des3d"],.modo-celular .hcard[data-h="hist"],.modo-celular .hcard[data-h="ferr"],.modo-celular .hcard[data-h="progdes"]{display:none!important}
+.modo-celular .hsec{margin-top:16px}
+.modo-celular .hprofs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.modo-celular .hprof{padding:5px 4px 4px;min-width:0}
+.modo-celular .hprof svg,.modo-celular .hprof img{width:100%!important;max-width:100%;height:auto}
+.modo-celular .hprof span{font-size:11px;text-align:center}
+/* telas do programa */
+.modo-celular .wrap{padding:6px!important;gap:8px!important;grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"form" "sim" "code"!important}
+.modo-celular .card{padding:10px!important;border-radius:12px}
+.modo-celular #stepBar{gap:4px;margin-bottom:6px}
+.modo-celular #stepBar > *{font-size:12px;padding:4px 8px}
+.modo-celular .gen summary{font-size:13px}
+.modo-celular .gen summary .note{display:none}
+.modo-celular .fields{gap:6px 8px!important}
+.modo-celular .fields label{font-size:12px}
+.modo-celular input,.modo-celular select,.modo-celular textarea{font-size:16px}   /* 16px: o iPhone não dá zoom ao tocar no campo */
+.modo-celular .genbar .btn{flex:1 1 auto;justify-content:center}
+.modo-celular #genBox .genbar > button:not(#btnSave):not(#btnPreview):not(#btnDraw){display:none!important}   /* no celular: Salvar (fila), Ver desenho e Desenho */
+.modo-celular .codecol{height:260px!important}
+.modo-celular .codecol h2{font-size:13px}
+.modo-celular .stage{min-height:260px!important;height:52vh!important}
+.modo-celular .toolbar{gap:4px!important}
+.modo-celular .toolbar .btn,.modo-celular .toolbar .chk{padding:5px 8px!important;font-size:12px!important}
+.modo-celular .controls{gap:4px!important}
+.modo-celular .stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
+.modo-celular .stat{padding:6px 8px!important}
+.modo-celular .stat .k{font-size:10.5px}
+.modo-celular .stat .v{font-size:14px}
+.modo-celular .timecard{display:none!important}
 </style>
 <script>
 // 5.341.0: cópia escondida da FILA OFFLINE (?fila=…): o 💾 Salvar de sempre com respostas automáticas — número reservado (ou o
@@ -386,7 +448,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.344.4</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.345.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>

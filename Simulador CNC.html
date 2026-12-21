@@ -448,7 +448,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.345.1</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.345.2</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -12476,6 +12476,24 @@ document.addEventListener("change", e => { const d = e.target.dataset || {}; if 
 // no GitHub ao abrir e a cada 5 min (bolinha); esta cópia só vale sem internet. Toda alteração entra no novidades.json.
 const NOV_URL = "https://raw.githubusercontent.com/mateusvinicius19-svg/Fast-Seal-Creator-5/main/novidades.json";
 const NOVIDADES = [
+ { id: "2026-12-21-manha", data: "21/12/2026", quando: "manhã", versao: "5.345.2", grupos: [
+  { ic: "🔧", t: "Programas", sub: "muda o que vai para a máquina", cor: "#d9480f", itens: [
+   ["Face sempre primeiro (todos os perfis)", "Quando o programa faz o interno antes do externo, agora <b>sempre faceia primeiro</b>. Corrigido no <b>PSE 102, PSE 104, PSE 102 R, PSE 104 R, PSE 120, PSR 118, PSH 110 e PSH 110 30°</b>."],
+   ["Tarugo (bucha Ø0) — interno", "A ferramenta do interno <b>não entra mais direto no tarugo</b>: faz furo em passes (1º a Ø13, depois de 8 em 8 mm) como no PSR 102. Vale para PSE 120 / PSH 120, anéis dos conjuntos e PSH 110. Com bucha furada não muda."],
+   ["PSE 101, PSE 105 e PSE 103 — folga externa", "Folga externa vazia agora vem da <b>tabela do PSE 106</b>: &lt; 20 → 0,2 · 20–50 → 0,3 · 50–150 → 0,5 · 150–250 → 1,0 · ≥ 250 → 1,5 (antes 0,5 / 0,7 fixo). Folga digitada continua valendo."],
+   ["PSH 120 — perfil novo (EM TESTE)", "<b>PSE 120 invertido</b> (lábio no Ø interno), parte de trás com o <b>bedame interno T4D74</b>. Anel de apoio em POM / PEAD / Nylon: <b>face e externo antes do interno</b>; chanfro do encaixe <b>0,5 x 45°</b>."],
+   ["PSE 120 — alojamento e buchas", "Campo <b>Medidas do alojamento?</b>: com Sim a peça sai <b>10 % mais baixa</b> (como as gaxetas). <b>Bucha do ANEL GT e do anel A</b> em campos separados (vazio = automática, como antes)."]
+  ] },
+  { ic: "📐", t: "Desenhos", sub: "", cor: "#1c64b4", itens: [
+   ["Desenho puxado do 3D", "As alturas da secção saem <b>em cadeia, de um ponto ao outro</b> (como nos desenhos do programa), com a altura total por cima."]
+  ] },
+  { ic: "🖥", t: "Telas e botões", sub: "", cor: "#2b8a3e", itens: [
+   ["PSE 120 / PSH 120 — Salvar os 2", "Um <b>💾 Salvar grava o ANEL GT e o anel de apoio</b> (número + A), programa e desenho de cada um, e imprime os 2. Botão <b>🖨 Imprimir os 2</b>."],
+   ["Salvar sem rede (📤 Fila)", "Sem a pasta da rede o <b>💾 Salvar guarda na fila</b> com o número já reservado; um PC da empresa com rede <b>grava sozinho</b>. O botão <b>📤 Fila</b> fica sempre no topo."],
+   ["Simulador no celular", "Abre no <b>celular</b> e instala na tela inicial, com <b>tela própria</b> (botões menores, perfis em 3 colunas). Entra sem a pasta da rede; o Salvar vai para a fila e o PC ligado direto grava em até ~10 min."],
+   ["Abertura e aplicativo", "Atalho novo <b>“Simulador CNC”</b> sem janela preta, abre em <b>no máximo 20 s</b>, numa <b>janela própria</b> (📲 Instalar aplicativo). Corrigido o servidor que não ligava e <b>não deixava salvar na rede</b>."]
+  ] }
+ ] },
  { id: "2026-12-17-tarde", data: "17/12/2026", quando: "tarde", versao: "5.328.1", grupos: [
   { ic: "🔧", t: "Programas", sub: "muda o que vai para a máquina", cor: "#d9480f", itens: [
    ["Ciclo SEM CHANFRO / PSA 108 / PSA 108 SEM PERDA — D14 faca", "Campo novo <b>Interno com a D14 faca</b> (começa em Não). Em <b>Sim</b>, o interno sai num <b>mergulho só da T4D14</b> até o fundo, sem desbaste nem chanfro interno, e o último corte leva o miolo. Em Não <b>nada muda</b>."],

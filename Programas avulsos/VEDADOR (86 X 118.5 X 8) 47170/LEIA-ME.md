@@ -17,7 +17,7 @@ Secção do DXF, **Z0 = face dos lábios (com o canal)** = frente da usinagem:
 
 **Programa (`047170`)**, raio 0,4 compensado nas coordenadas, S1500:
 T3D3 face Ø133 → Ø78 e canal da face (passe 0,3 acima + acabamento) → OUTSIDE T7D17 (sem as costas, desce atrás do lábio) e
-INSIDE T1D11 (O-ring, sem as costas) com o desbaste do PU do Simulador (5.345.5, `roughPasses` apR 3 / alR 3): um contorno 6 no Ø
+INSIDE T1D11 (O-ring, sem as costas) com o desbaste do PU do Simulador (5.345.5, `roughPasses` apR 3 / alR 3; por fora antes um contorno 12 no Ø acima, 5.345.6, para cada passe tirar no máx. 3 no raio): um contorno 6 no Ø
 acima do acabamento (por fora desde Ø125,455; por dentro limitado no Ø82 da bucha) e o acabamento pelo envelope da ponta. Entrada
 G0 Z3,5 + G1 Z3 F1; recuo de um G0 só (+0,2 em Z) com o recuo do PU (`puRetracts`): externo X130,4 / X131, interno X80,6 / X81,045
 → CUTTING T5D5 (faca) em Z −8, entra em X129,2, corta até Ø93, F0,220. G92 Z24,15.

@@ -3,7 +3,7 @@
   "id": "2026-12-20",
   "data": "20/12/2026",
   "quando": "",
-  "versao": "5.342.0",
+  "versao": "5.343.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -23,6 +23,10 @@
     "sub": "",
     "cor": "#2b8a3e",
     "itens": [
+     [
+      "Celular: entrar sem a pasta da rede",
+      "No celular o Simulador não pede mais a pasta PROJETOS: toque em <b>Entrar</b> e use para gerar, ver desenhos e salvar na fila."
+     ],
      [
       "Simulador no celular",
       "O Simulador agora abre no <b>celular</b> e instala como aplicativo. Pelo celular o <b>💾 Salvar (fila)</b> guarda o programa com o número reservado, e o <b>PC da empresa que fica ligado</b> grava sozinho na rede em até uns 10 minutos — mesmo com o Simulador fechado."

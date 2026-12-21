@@ -9,6 +9,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - Folha nova no NOVIDADES do `Simulador CNC.html` com 5.325.0 a 5.328.0 (D14 faca no interno, ciclos direto no faceamento,
   ferramentas por peça no PSH 110, ARGUS com PDF antigo na W:, Outro material no Salvar). Nenhum programa mudou.
 
+## 5.343.0 — Celular: entra sem pedir a pasta PROJETOS (20/12/2026)
+- Usuário (abrindo no celular): "pede para ligar a pasta PROJETOS". A tela de login procura os usuários na pasta da rede, que o celular não
+  enxerga, e oferecia "🔓 Ligar a pasta PROJETOS da rede". No celular (site https sem o servidor do PC) agora mostra "Simulador no celular →
+  Entrar": entra sem usuário para gerar, ver os desenhos e salvar na fila ("Quem desenhou?" continua no Salvar). Nos PCs nada muda.
 ## 5.342.0 — Simulador no celular (app) + PC ligado direto grava a fila sozinho (20/12/2026)
 - Usuário: "vou precisar de um aplicativo para o celular para poder fazer pelo celular também" + "a partir do momento que tiver um
   computador conectado à rede já quero que consiga salvar mesmo os outros não estando conectados" + "já temos um PC que fica ligado direto".

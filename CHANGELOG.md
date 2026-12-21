@@ -9,6 +9,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - Folha nova no NOVIDADES do `Simulador CNC.html` com 5.325.0 a 5.328.0 (D14 faca no interno, ciclos direto no faceamento,
   ferramentas por peça no PSH 110, ARGUS com PDF antigo na W:, Outro material no Salvar). Nenhum programa mudou.
 
+## 5.337.0 — Face sempre a primeira operação, em todos os perfis (20/12/2026)
+- Usuário: "veja se tem mais algum que faz alguma outra operação antes de facear; sempre a primeira operação tem que ser facear".
+- Auditoria: gerados todos os perfis (cada peça dos conjuntos), na ordem automática e com "interno primeiro". Começavam pelo interno, com a
+  face (T7D7) depois: PSE 102, PSE 104, PSE 102 R, PSE 104 R e PSE 120 (peça A, anel de apoio — o PSE 120 até no automático) e PSR 118.
+- ordIE: o bloco com FACING conta como bloco próprio em TODOS os perfis (antes só PSE 138, PSE 22, PSH 110/110 30°/120). Ordem com interno
+  primeiro: face, interno, externo, corte. Perfis que faceiam com a ferramenta do externo (arruelas, ISO, DPR, PSO, PSA, PSG…) já faceavam
+  antes do interno (5.113.4) e não mudam. Teste dos perfis na ordem padrão: nenhum programa mudou.
 ## 5.336.0 — PSH 110, PSH 110 30° e PSH 120: interno nunca antes da face (18/12/2026)
 - Usuário: "veja o programa 47121, o programa A está fazendo o interno primeiro antes de facear". Causa: na ordem automática externo / interno
   (bucha com menos de 2 mm no Ø interno → interno primeiro), a face da base / tampa (e do anel A da PSH 120) é feita pela mesma T7D7 do

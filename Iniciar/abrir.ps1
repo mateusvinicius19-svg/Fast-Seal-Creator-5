@@ -88,17 +88,24 @@ if (-not $ok) {
 # vem da copia local e o Salvar guarda na fila (grava na rede quando um PC da empresa estiver ligado)
 if (-not $ok -and (Test-Path -LiteralPath $srv)) {
   $args2 = "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$srv`" -Porta $Port" + $(if ($rede) { ' -Rede' } else { '' })
-  Start-Process powershell.exe -WindowStyle Hidden -WorkingDirectory ([Environment]::GetFolderPath('LocalApplicationData')) -ArgumentList $args2
-  for ($i = 0; $i -lt 40 -and -not $ok; $i++) {
-    Start-Sleep -Milliseconds 250
-    try { Invoke-WebRequest "$url/ping" -UseBasicParsing -TimeoutSec 2 | Out-Null; $ok = $true } catch {}
+  # 5.344.4 (usuario 21/12/2026: "esta demorando muito para abrir"): com o servidor da 5.343.0 travado a espera chegava a 1,5 min
+  # (40 x ping de 2 s). Agora: no maximo 20 s, para na hora se o servidor fechou, e o tempo vai para o log.
+  Write-Host 'Ligando o servidor...'
+  $relS = [Diagnostics.Stopwatch]::StartNew()
+  $ps = Start-Process powershell.exe -WindowStyle Hidden -PassThru -WorkingDirectory ([Environment]::GetFolderPath('LocalApplicationData')) -ArgumentList $args2
+  while (-not $ok -and $relS.ElapsedMilliseconds -lt 20000) {
+    Start-Sleep -Milliseconds 200
+    try { Invoke-WebRequest "$url/ping" -UseBasicParsing -TimeoutSec 1 | Out-Null; $ok = $true } catch {}
+    if (-not $ok -and $ps -and $ps.HasExited) { break }
   }
+  if ($ok) { Write-Host ("Servidor ligado ({0:0.0} s)." -f ($relS.ElapsedMilliseconds / 1000)) }
 }
 # 5.340.0 (usuario 20/12/2026: "cara de aplicativo de verdade"): abre numa janela de aplicativo do Edge (sem abas nem barra de
 # endereco, icone proprio na barra de tarefas); sem Edge, abre no navegador padrao como antes
 if ($ok) {
   $edge = @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe", "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe", "$env:LOCALAPPDATA\Microsoft\Edge\Application\msedge.exe") | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | Select-Object -First 1
   if ($edge) { Start-Process -FilePath $edge -ArgumentList "--app=$url/" } else { Start-Process "$url/" }
+  Write-Host 'Simulador aberto.'
 }
 else {
   Write-Host 'O servidor local nao ligou - abrindo o arquivo direto (vai pedir a pasta PROJETOS).' -ForegroundColor Yellow

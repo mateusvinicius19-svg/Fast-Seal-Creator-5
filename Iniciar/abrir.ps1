@@ -92,7 +92,12 @@ if (-not $ok -and (Test-Path -LiteralPath $srv) -and $alvo) {
     try { Invoke-WebRequest "$url/ping" -UseBasicParsing -TimeoutSec 2 | Out-Null; $ok = $true } catch {}
   }
 }
-if ($ok) { Start-Process "$url/" }
+# 5.340.0 (usuario 20/12/2026: "cara de aplicativo de verdade"): abre numa janela de aplicativo do Edge (sem abas nem barra de
+# endereco, icone proprio na barra de tarefas); sem Edge, abre no navegador padrao como antes
+if ($ok) {
+  $edge = @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe", "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe", "$env:LOCALAPPDATA\Microsoft\Edge\Application\msedge.exe") | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | Select-Object -First 1
+  if ($edge) { Start-Process -FilePath $edge -ArgumentList "--app=$url/" } else { Start-Process "$url/" }
+}
 else {
   Write-Host 'O servidor local nao ligou - abrindo o arquivo direto (vai pedir a pasta PROJETOS).' -ForegroundColor Yellow
   Start-Process $(if ($alvo) { $alvo } else { $html })

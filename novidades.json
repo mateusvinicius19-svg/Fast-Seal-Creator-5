@@ -3,7 +3,7 @@
   "id": "2026-12-20",
   "data": "20/12/2026",
   "quando": "",
-  "versao": "5.339.0",
+  "versao": "5.340.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -23,6 +23,10 @@
     "sub": "",
     "cor": "#2b8a3e",
     "itens": [
+     [
+      "Simulador como aplicativo",
+      "O Simulador abre numa <b>janela própria</b> (sem abas). No topo aparece <b>📲 Instalar aplicativo</b>: instala no Windows com ícone, no Menu Iniciar e na barra de tarefas."
+     ],
      [
       "Abrir o Simulador sem janela preta",
       "Ao abrir, aparece uma janelinha <b>“Abrindo o Simulador CNC”</b> com o andamento, no lugar da janela preta. Avisos e erros vêm numa caixa do Windows. Na Área de Trabalho fica o atalho novo <b>“Simulador CNC”</b> (com ícone); o “Abrir Simulador.bat” antigo é guardado."

@@ -14344,7 +14344,7 @@ const FILA = (() => {
   }
   // ---- botão e janela 📤 Fila ----
   function botao(){ const b = document.getElementById("filaBtn"); if (!b) return; const M = meus(), n = M.filter(x => x.st === "aqui" || x.st === "nuvem").length, er = M.filter(x => x.st === "erro").length;
-    b.style.display = M.length || !F.rede || CEL ? "" : "none"; b.innerHTML = `&#x1F4E4; Fila${n ? ": " + n : ""}${er ? " ⚠" : ""}`; b.style.background = n ? "#e7f0ff" : ""; }
+    b.style.display = ""; b.innerHTML = `&#x1F4E4; Fila${n ? ": " + n : ""}${er ? " ⚠" : ""}`; b.style.background = n ? "#e7f0ff" : ""; }
   async function janela(){
     const c = cfg(), M = meus(); let m = document.getElementById("filaModal");
     if (!m){ m = document.createElement("div"); m.id = "filaModal"; m.className = "modal"; m.style.cssText = "display:flex;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:99990;align-items:center;justify-content:center"; m.onclick = e => { if (e.target === m) m.remove(); }; document.body.appendChild(m); }
@@ -14386,7 +14386,7 @@ const FILA = (() => {
   }
   if (!modo && (SRV || CEL)) addEventListener("load", () => {
     const h = document.getElementById("btnHome");
-    if (h && !document.getElementById("filaBtn")){ const b = document.createElement("button"); b.className = "btn"; b.id = "filaBtn"; b.style.display = "none";
+    if (h && !document.getElementById("filaBtn")){ const b = document.createElement("button"); b.className = "btn"; b.id = "filaBtn"; b.innerHTML = "&#x1F4E4; Fila";
       b.title = "Programas salvos sem rede (gravam sozinhos quando um PC da empresa estiver com o Simulador aberto)"; b.onclick = janela; h.parentNode.insertBefore(b, h); }
     // 💾 Salvar sem rede → fila (com rede: igual a antes)
     const sv = $("btnSave"), orig = sv.onclick;

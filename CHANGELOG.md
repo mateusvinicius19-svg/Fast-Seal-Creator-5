@@ -5,6 +5,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.345.1 — Celular: perfis da tela inicial cabem na largura (21/12/2026)
+- Os quadrinhos dos perfis tinham largura fixa (138 px) e a 3ª coluna passava 14 px da tela do celular. Agora ocupam a coluna. Só no modo celular; nenhum programa mudou.
+
 ## 5.345.0 — Layout próprio para o celular (21/12/2026)
 - Usuário: "conseguimos criar uma versão para celular, fica muito grande para o celular essa". Só no modo celular (site do GitHub Pages; o PC não muda):
   topo numa linha (logo, título, 📤 Fila, 🏠 Início), sem enfeites de Natal; tela inicial com cartões pequenos em 2 colunas e só o que funciona

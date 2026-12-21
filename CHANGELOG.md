@@ -5,6 +5,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.344.4 — Abertura: não fica mais 1,5 min esperando o servidor (21/12/2026)
+- Usuário: "está demorando muito para abrir o Simulador". Hoje às 07:52, 07:55 e 08:05 o servidor da 5.343.0 não respondia e o
+  `Iniciar\abrir.ps1` esperava até 90 s (40 pings de 2 s) antes de abrir o arquivo direto. O travamento do servidor já tinha sido
+  corrigido na 5.343.1; agora a espera é de no máximo 20 s, para na hora se o servidor fechou, e a janelinha/log mostram
+  "Ligando o servidor...", "Servidor ligado (x s)" e "Simulador aberto" (para ver no log onde demorou). Medido: servidor liga em ~1 s.
+  Nenhum programa mudou.
 ## 5.344.3 — Ícones do aplicativo: celular consegue instalar o Simulador (21/12/2026)
 - Usuário: "não apareceu na tela do celular" (o ícone). Os ícones `app/icon-192.png`, `icon-512.png`, `icon-maskable-512.png` e
   `favicon.png` nunca foram para o GitHub (o `.gitignore` barra `*.png`); sem eles o Chrome não deixa instalar. Criados (PS branco no

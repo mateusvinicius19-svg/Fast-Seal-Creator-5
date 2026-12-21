@@ -386,7 +386,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.342.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.343.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -6443,6 +6443,7 @@ async function simDir(parts, create = true, silent = true){ const k = parts.join
 // grava direto na pasta PROJETOS da rede (I:) pelo servidor — sem escolher pasta e sem pedir permissão, nunca.
 // srvDir/srvFile imitam as pastas do navegador (getDirectoryHandle, getFileHandle, entries, getFile, createWritable).
 const SRV = /^https?:$/.test(location.protocol) && location.port === "8765" ? location.origin : null;
+const CELULAR = !SRV && location.protocol === "https:";   // 5.343.0: Simulador no celular (site https, sem o servidor do PC)
 const srvUrl = (op, path) => `${SRV}/fs/${op}?p=${encodeURIComponent(path)}`;
 const srvErr = (name, path) => new DOMException(`${path}: ${name}`, name);
 // v5.87.0 (usuário 20/11/2026, 3 PCs + Kuru): nenhum pedido ao W: fica esperando para sempre. Ler/procurar: 20 s; gravar: 60 s.
@@ -12218,6 +12219,15 @@ async function loginShow(){
   try { U = await usersRead(); } catch(e){ loginCard(`<b>Login</b><div style="margin-top:8px">${esc(e.message)}</div><button data-main style="${BTN}">Tentar de novo</button>`).querySelector("button").onclick = loginShow; return; }
   // v5.62.0 (usuário 16/11/2026): os usuários são SÓ os do W: (os mesmos em qualquer computador). Sem W: não cria
   // administrador local (antes dizia "os usuários ficam só neste computador"): pede para ligar o W: e tenta de novo.
+  // 5.343.0 (usuário 20/12/2026, no celular: "pede para ligar a pasta PROJETOS"): o celular não enxerga a pasta da rede (onde ficam
+  // os usuários) — entra direto para gerar, ver e salvar na fila; "Quem desenhou?" é perguntado no Salvar, como sempre
+  if (!U.onW && !U.users.length && CELULAR){
+    const ov = loginCard(`<div style="font:700 17px 'Segoe UI',Arial;text-align:center">Simulador no celular</div>
+      <div style="color:#555;margin-top:6px;text-align:center">O celular não enxerga a pasta da rede: entra sem usuário.<br>Dá para <b>gerar programas, ver os desenhos</b> e <b>salvar na fila</b> (depois de colar o token em 📤 Fila → ⚙ Nuvem da fila).</div>
+      <button data-main id="lgCel" style="${BTN}">Entrar</button>`);
+    $("lgCel").onclick = () => ov.remove();
+    return;
+  }
   if (!U.onW && !U.users.length){
     const pick = !SRV && window.showDirectoryPicker;
     const ov = loginCard(`<div style="font:700 17px 'Segoe UI',Arial;text-align:center">Entrar no Simulador</div>

@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.344.1 — Programa e desenho avulsos VEDADOR (44.75 X 52 X 6.3) 47153 (21/12/2026)
+- `Programas avulsos/VEDADOR (44.75 X 52 X 6.3) 47153/`: PU, bucha 32 x 62, cód. interno 47132, 1 operação (T3D3, T2D2 com o
+  canal R2,75 em G2, T1D45, faca T5D5; G92 Z22,45). Medidas do DXF/STL do Inventor: o Ø externo é **52** (a pasta diz 55.5).
+- Desenho no padrão aprovado (Ø no corte A-A, secção em cadeia com R2,75 e o degrau 0,3 x 45°). Simulador só mudou a versão.
+
 ## 5.344.0 — Desenho do 3D: alturas da secção em cadeia (21/12/2026)
 - No desenho puxado do 3D (STL/DXF do Inventor) as alturas da secção saem **de um ponto ao outro** (cota em cadeia, como nos
   desenhos do programa), em cima e embaixo, com a altura total por cima. Pedido no PSR E 90 x 102,5 (item 47144, programa 47151).

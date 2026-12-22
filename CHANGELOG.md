@@ -5,6 +5,14 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.350.0 — Arruelas em latão: corte com o bedame de 2 mm (22/12/2026)
+- Usuário: "para arruelas em latão mantém como padrão cortar com o bedame de 2 mm".
+- Material **Latão** (todas as arruelas/guias com o campo de material: Ciclo, PSA 108/108 c/ corte/109/110/111, PSG 101/103/104,
+  Tarugo, DHR) segue a mesma regra do Celeron: corte com a T6D16 (bedame 2 mm), **bedame 2 entre as peças** (campo travado em 2),
+  **G92 +1 mm** (ex.: Z1.1 → Z2.1) e desbaste/acabamento terminando no mesmo Z dentro da faixa do corte. Antes só trocava a ferramenta
+  para a T6D16 e deixava o bedame de 1 mm e o G92 iguais.
+- Os outros materiais (Celeron, POM, PU, PTFE…) geram o mesmo programa de antes; os 53 perfis no padrão sem mudança.
+
 ## 5.349.0 — Telinha nova ao abrir o Simulador (22/12/2026)
 - Usuário: "melhore o carregar ao abrir o simulador, essa telinha que aparece é muito feia".
 - `Iniciar/atualizar.ps1`: janela em WPF (cantos redondos, sombra, anel girando em volta do PS, barra que anda com os passos, versão no canto).

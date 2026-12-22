@@ -8,7 +8,7 @@ Número 47187 reservado no `numero.json` da nuvem (último era 47186).
 Secção tirada do STL (corte pelo eixo):
 | Peça | Medidas | Programa |
 |---|---|---|
-| 1 ANEL CENTRAL — PTFE+BR | corpo Ø142,2 x Ø148,2 x 7; nariz interno Ø138,6 x 4 no meio (rebaixos Ø142,2 x 1,5 dos dois lados); canal do O-ring por fora em arco R6,357 de Z −0,6 a −6,4 (fundo Ø146,8) | `047187.PIT` (item.js `prog140160`) |
+| 1 ANEL CENTRAL — PTFE+BR | corpo Ø142,2 x Ø148,2 x 7; nariz interno Ø138,6 x 4 no meio (rebaixos Ø142,2 x 1,5 dos dois lados); canal do O-ring por fora em arco R6,357 de Z −0,6 a −6,4 (fundo Ø146,8); chanfro 0,2 x 45° nos 2 cantos do Ø148,2 (usuário 22/12/2026) | `047187.PIT` (item.js `prog140160`) |
 | 2 ARRUELA (2 iguais) — POM | em L: Ø140 x Ø160 x 2,7, aba Ø140 x Ø142,2 x 1,5 (flange 1,2) = PSG 104 com corte 45° (usuário 22/12/2026), sem chanfros (como o 3D) | `047187A.PIT` (Simulador, PSG 104) |
 | 3 O-RING secção 7, Ø int. ~146,6 | não usinado | — |
 

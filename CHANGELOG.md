@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.346.4 — Avulso VEDADOR (140 X 160 X 10) 47187: chanfro 0,2 no externo do Teflon (22/12/2026)
+- Usuário: "no Teflon coloca um chanfro de 0,2 no externo". 047187: chanfro 0,2 x 45° nos 2 cantos do Ø148,2 (frente e trás) no acabamento
+  da T7D7; o passe no ar no Ø da bucha que o chanfro fazia aparecer foi tirado. Desenho com "0,2 x 45° (2x)". Nenhum perfil mudou.
+
 ## 5.346.3 — Avulso VEDADOR (140 X 160 X 10) 47187: arruelas de POM com corte 45° (22/12/2026)
 - Usuário: "as duas de POM têm corte 45". 047187A regerado no Simulador (PSG 104, corte S a 45°): POM com corte usinado 0,9 maior nos Ø
   (Ø140,9 / Ø160,9 / rebaixo Ø143,1, serra 1,8). Desenho: "CORTE 45°" na lista e na secção da arruela. Nenhum perfil mudou.

@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.355.1 — Novidades: folha de 22/12 (manhã) (22/12/2026)
+- Folha nova no `NOVIDADES` do Simulador com as mudanças de 5.345.3 a 5.355.0 (latão com bedame 2, Programas da I:, sem rede,
+  pasta Enviar para a I, abertura). Avulsos não entram. Nenhum programa mudou.
+
 ## 5.355.0 — Programas da I:: selecionar, ver o gráfico e o programa, e então fazer (22/12/2026)
 - Usuário: "ficaria melhor se pudesse selecionar e ver o gráfico, o programa e depois disto poder fazer".
 - A janela ficou em duas partes: lista à esquerda; à direita o programa selecionado com gráfico do percurso (cores por ferramenta, Ø e Z), o

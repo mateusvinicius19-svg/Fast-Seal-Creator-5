@@ -280,6 +280,9 @@ if ($Sincronizar) {
     # 5.351.0: copia dos programas da I: neste PC (processo proprio: a primeira vez demora e nao pode segurar a tarefa)
     $copP = if ($envI) { Join-Path (Split-Path -Parent $envI) 'copiar-programas.ps1' } else { '' }
     if ($copP -and (Test-Path -LiteralPath $copP)) { Start-Process powershell.exe -WindowStyle Hidden -WorkingDirectory $Root -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$copP`"" }
+    # 5.359.0: copia identica esquecida na PROGRAMAS_CNC AREA DE TRABALHO PROJETO -> apaga (diferente fica)
+    $limC = if ($envI) { Join-Path (Split-Path -Parent $envI) 'limpar-copias.ps1' } else { '' }
+    if ($limC -and (Test-Path -LiteralPath $limC)) { try { & $limC | ForEach-Object { Log "tarefa: $_" } } catch { Log "copias: $($_.Exception.Message)" } }
     # 5.357.0: programa do Mastor sem o .txt do MCS 500 (tambem o que acabou de sair da pasta "Enviar para a I")
     $mcsA = if ($envI) { Join-Path (Split-Path -Parent $envI) 'mcs-auto.ps1' } else { '' }
     if ($mcsA -and (Test-Path -LiteralPath $mcsA)) { Start-Process powershell.exe -WindowStyle Hidden -WorkingDirectory $Root -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$mcsA`" -Esperar 10" }

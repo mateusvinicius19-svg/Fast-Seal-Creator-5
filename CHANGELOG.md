@@ -5,6 +5,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.364.0 — Programas da I:: 📤 Mandar para Fagor 1 / Fagor 2 (22/12/2026)
+- Usuário: as duas Fagor recebem pelo WinDNC, que lia `C:\programas` do PC da máquina (alguém copiava da I: à mão). A MCS já lê da I: pelo RG DNC.
+- 🔎 Ver programa → aba Fagor: **📤 Mandar para Fagor 1 / 2** copia o .PIT da I: para `SIMULADOR CNC\Enviar Fagor 1` ou `Enviar Fagor 2`. No WinDNC
+  de cada máquina, a "Pasta de trabalho" passa a ser a pasta dela. O envio ao comando continua no WinDNC.
+- Só manda o original da I: (sem rede não manda), confere a cópia e pergunta antes de trocar um arquivo diferente. Nenhum programa mudou.
+
 ## 5.363.0 — Programas da I:: o Administrador apaga um ou vários programas (22/12/2026)
 - Usuário: "coloca uma opção para o adm apagar também um programa ou vários de uma vez na parte de programas da I:".
 - Só para o Administrador logado, no PC e com rede: **🗑 Apagar** no programa aberto e caixinhas na lista (marcar todos, Shift + clique em sequência)

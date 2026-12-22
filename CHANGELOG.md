@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.356.1 — Peça pelo WhatsApp: só o número autorizado (22/12/2026)
+- Usuário: "preciso que seja para apenas eu solicitar". O módulo do Kuru (`Kuru - peca WhatsApp`) só responde aos números da lista
+  `autorizados`; sem a lista ou sem o número de quem mandou, não responde a ninguém (antes, sem a lista respondia a todos).
+- O número fica na configuração do Kuru, não no repositório. Simulador: só a versão do topo. Nenhum programa mudou.
+
 ## 5.356.0 — Peça pela mensagem do WhatsApp (22/12/2026)
 - Usuário: "quero poder mandar a medida e fazer a peça e já salvar" (pelo WhatsApp), conferindo antes de salvar.
 - **📲 Peça pela mensagem** (tela inicial, PC e celular): cola a mensagem, ex. `PSE 105 100x120x12 PU`, e o Simulador preenche o perfil e gera.

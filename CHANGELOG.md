@@ -5,6 +5,14 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.348.0 — Pasta "Enviar para a I": programa e desenho feitos fora do Simulador, sem rede (22/12/2026)
+- Usuário: "e se for um item que eu não faça pelo Simulador?" → "sim, mas não é nesse PC, é no outro".
+- `Iniciar/enviar-para-i.ps1`: pasta na Área de Trabalho (`Programas_CNC`, `MCS 500`, `DESENHOS\<perfil>`), só no PC em que for criada. Com a
+  rede de volta, a tarefa de 10 min copia para a I: e guarda o original em `Ja enviados`. Nunca grava por cima: nome que já existe com outro
+  conteúdo vai para `Conferir` (.PIT e .txt do mesmo número juntos). `SITUACAO.txt` diz o que foi, o que espera e o que está fora do lugar.
+- Criar num PC (PowerShell, uma vez): `irm https://raw.githubusercontent.com/mateusvinicius19-svg/Fast-Seal-Creator-5/main/Iniciar/instalar-enviar.ps1 | iex`
+- Não reserva número nem preenche o ARGUS. Nenhum programa mudou.
+
 ## 5.347.0 — Sem rede: cópia na Área de Trabalho, volta sozinho quando a rede volta e o desenho também vai para a fila (22/12/2026)
 - Usuário (I: fora das 15h de 21/12 às 8h45 de 22/12): "quero que possamos resolver essa questão de quando estiver sem rede… tive que criar
   em minha área de trabalho um atalho para poder salvar e depois compartilhar com a pasta I".

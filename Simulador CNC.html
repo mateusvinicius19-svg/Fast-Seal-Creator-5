@@ -449,7 +449,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.364.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.365.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -7926,29 +7926,37 @@ async function progApagar(R, out){
   if (out.isConnected && out._todos && foi.size) progLinhas(out._todos.filter(r => r.P || r.M), out);
   progDiz((feitos ? `🗑 ${feitos} arquivo(s) apagado(s) da I: — guardados em SIMULADOR CNC\\Programas apagados.` : "Nada foi apagado.") + (erros.length ? ` ⚠ Não apagou: ${erros.join(" · ")}` : ""), erros.length ? "#b91c1c" : "#15803d");
 }
-// 5.364.0 (usuário 22/12/2026: as duas Fagor recebem pelo WinDNC, que lia C:\programas de cada PC): 📤 copia o .PIT da I: para a pasta da
-// máquina (SIMULADOR CNC\Enviar Fagor 1 ou 2), que é a "Pasta de trabalho" do WinDNC. Só o original da I: (sem rede não manda) e só Fagor.
+// 5.365.0 (usuário 22/12/2026: "não enviou, a pasta está direto no PC, disco C"): 📤 grava o .PIT original da I: direto na pasta que o WinDNC
+// deste PC lê (C:\programas). Escolhida uma vez pelo navegador e lembrada neste PC (o Edge pode pedir "Permitir" ao abrir de novo).
 // O envio para o comando continua no WinDNC (a porta serial só aceita um programa por vez).
-const PROG_FAGOR = { "1": "Enviar Fagor 1", "2": "Enviar Fagor 2" };
-async function progFagorManda(maq, name){
-  const pasta = PROG_FAGOR[maq], base = "Programas_CNC/" + name; let gravando = false;
+async function progFagorPasta(nova){   // chamar logo depois do clique: abre a janela da pasta / da permissão
+  if (!window.showDirectoryPicker) throw new Error("este navegador não grava em pasta: abra o Simulador pelo atalho (Edge)");
+  let h = nova ? null : await kvGet("dirWinDNC");
+  if (h){ let q = await h.queryPermission({ mode: "readwrite" }); if (q !== "granted") q = await h.requestPermission({ mode: "readwrite" });
+    if (q !== "granted") throw new Error("sem permissão para gravar na pasta: clique de novo e escolha Permitir");
+    try { for await (const x of h.keys()) break; return h; } catch(e){ h = null; } }   // pasta apagada ou trocada de nome: escolhe de novo
+  progDiz("Escolha a pasta que o WinDNC deste PC usa: Este Computador → Disco C: → programas.", "#666");
+  try { h = await window.showDirectoryPicker({ id: "windnc", mode: "readwrite" }); } catch(e){ throw new Error(e.name === "AbortError" ? "a pasta não foi escolhida" : e.message); }
+  await kvSet("dirWinDNC", h); return h;
+}
+async function progFagorManda(name){
   try {
-    progDiz(`Mandando ${name} para a Fagor ${maq}…`, "#666");
+    const dir = await progFagorPasta(false), pasta = `pasta "${dir.name}" deste PC`;
+    progDiz(`Mandando ${name} para a ${pasta}…`, "#666");
     if (!(await progRede())) return progDiz("SEM REDE: não dá para mandar agora. Só vai o programa original da I:, nunca a cópia deste PC.", "#b91c1c");
-    const r = await srvFetch(srvUrl("read", base)); if (!r.ok) throw new Error("não está mais na I:");
-    const buf = new Uint8Array(await r.arrayBuffer()), igual = b => b.length === buf.length && b.every((v, i) => v === buf[i]);
+    const r = await srvFetch(srvUrl("read", "Programas_CNC/" + name)); if (!r.ok) throw new Error("não está mais na I:");
+    const buf = new Uint8Array(await r.arrayBuffer()), igual = b => b.length === buf.length && b.every((v, i) => v === buf[i]), lm = +r.headers.get("X-Mtime");
     if (!buf.length) throw new Error("o programa está vazio");
     if (/^\s*MCS ENGENHARIA/.test(progTexto(buf))) throw new Error("este arquivo é de MCS, não serve para a Fagor");
-    let dir = null; for (const n of Object.values(PROG_FAGOR)){ const d = await simDir([n]); if (n === pasta) dir = d; }
-    if (!dir) throw new Error(`não consegui abrir a pasta SIMULADOR CNC\\${pasta}`);
-    const le = async () => new Uint8Array(await (await (await dir.getFileHandle(name)).getFile()).arrayBuffer());
-    const ja = await fileExists(dir, name), mesmo = ja && igual(await le());
-    if (ja && !mesmo && !confirm(`Já existe um ${name} DIFERENTE na pasta da Fagor ${maq}.\n\nTrocar pelo programa da I:?`)) return progDiz(`${name} não foi trocado: ficou o que já estava na pasta da Fagor ${maq}.`);
-    if (!mesmo){ gravando = true; await writeFile(dir, name, buf); if (!igual(await le())) throw new Error("a cópia ficou diferente do original: mande de novo antes de usar"); }
-    let onde = `SIMULADOR CNC\\${pasta}`; try { const c = (await (await progPede("caminho", "P", name)).text()).split("\t"); if (c[0] !== "C" && /\\Programas_CNC\\/i.test(c[1] || "")) onde = c[1].replace(/\\Programas_CNC\\.*$/i, "\\" + onde); } catch(e){}
-    progDiz(`✔ ${name} ${mesmo ? "já estava, igual, na" : "está na"} pasta da Fagor ${maq}: ${onde} — no WinDNC clique em Atualizar e envie. Se alguém corrigiu esse programa na máquina, receba antes de enviar.`, "#15803d");
-  } catch(e){ progDiz(`Não consegui mandar ${name} para a Fagor ${maq}: ${e.message}`, "#b91c1c"); }
+    const le = async () => await (await dir.getFileHandle(name)).getFile(), bytes = async f => new Uint8Array(await f.arrayBuffer()), dt = t => t ? new Date(t).toLocaleString("pt-BR").slice(0, 17) : "?";
+    let f = null; try { f = await le(); } catch(e){ if (e.name !== "NotFoundError") throw e; }
+    const mesmo = !!f && igual(await bytes(f));
+    if (f && !mesmo && !confirm(`Já existe um ${name} DIFERENTE na ${pasta}.\n\nNeste PC: ${dt(f.lastModified)}\nNa I:: ${dt(lm)}\n\nPode ser um programa corrigido na máquina. Trocar pelo da I:?`)) return progDiz(`${name} não foi trocado: ficou o que já estava na ${pasta}.`);
+    if (!mesmo){ await writeFile(dir, name, buf); if (!igual(await bytes(await le()))) throw new Error("a cópia ficou diferente do original: mande de novo antes de usar"); }
+    progDiz(`✔ ${name} ${mesmo ? "já estava, igual, na" : "gravado na"} ${pasta}. No WinDNC clique em Atualizar e envie. Se alguém corrigiu esse programa na máquina, receba antes de enviar.`, "#15803d");
+  } catch(e){ progDiz(`Não consegui mandar ${name} para a Fagor: ${e.message}.`, "#b91c1c"); }
 }
+async function progFagorTroca(){ try { const h = await progFagorPasta(true); progDiz(`Pasta do WinDNC deste PC: ${h.name}`, "#15803d"); } catch(e){ progDiz("Pasta do WinDNC: " + e.message + ".", "#b91c1c"); } }
 async function progDesenho(dir){
   const o = $("verMsg"), w = window.open("", "_blank");
   try { if (!(await progRede())) throw new Error("os desenhos ficam só na I: (sem rede agora)");
@@ -7997,11 +8005,11 @@ async function progVer(r, k, denovo){   // denovo = releitura ao voltar do Bloco
     <canvas style="display:block;width:100%;flex:3 1 150px;min-height:130px;border:1px solid #dde;border-radius:8px"></canvas>
     <div style="display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:#555">${Object.keys(cor).map(t => `<span><i style="display:inline-block;width:12px;height:4px;border-radius:2px;background:${cor[t]};vertical-align:middle;margin-right:4px"></i>${esc(t)}</span>`).join("")}</div>
     <pre style="flex:2 1 100px;min-height:90px;overflow:auto;margin:0;padding:8px 10px;background:#f7f8fb;border:1px solid #dde;border-radius:8px;font:12px Consolas,monospace;color:#222;white-space:pre">${esc(txt)}</pre>
-    <div style="display:flex;gap:6px;flex-wrap:wrap">${PROG_MESA() ? b("c", "📋 Caminho", "Copiar o caminho para colar no aplicativo de envio", " primary") + (state.userTipo === "cons" ? "" : b("e", "✏️ Alterar", "Abrir o original da I: no Bloco de Notas")) + b("s", "💾 Área de trabalho", "Salvar na área de trabalho deste computador") : ""}${SRV && k === "P" ? Object.keys(PROG_FAGOR).map(q => b("f" + q, "📤 Mandar para Fagor " + q, `Copia este programa para a pasta da Fagor ${q}, que o WinDNC dela abre`)).join("") : ""}${b("b", "⬇ Baixar", "Baixar " + name)}${r.des ? b("D", "📄 Desenho", "Abrir o PDF: " + r.des) : ""}${b("o", "🔎 Abrir no simulador", "Carregar na tela do Simulador, com a simulação passo a passo")}${PROG_APAGA() ? b("x", "🗑 Apagar", "Só o Administrador: tira este programa (Fagor e MCS) da I:") : ""}</div>`;
+    <div style="display:flex;gap:6px;flex-wrap:wrap">${PROG_MESA() ? b("c", "📋 Caminho", "Copiar o caminho para colar no aplicativo de envio", " primary") + (state.userTipo === "cons" ? "" : b("e", "✏️ Alterar", "Abrir o original da I: no Bloco de Notas")) + b("s", "💾 Área de trabalho", "Salvar na área de trabalho deste computador") : ""}${PROG_MESA() && k === "P" ? b("f", "📤 Mandar para a Fagor", "Grava este programa direto na pasta do WinDNC deste PC (C:\\programas)") + b("g", "📁 Pasta do WinDNC", "Escolher de novo a pasta que o WinDNC deste PC usa") : ""}${b("b", "⬇ Baixar", "Baixar " + name)}${r.des ? b("D", "📄 Desenho", "Abrir o PDF: " + r.des) : ""}${b("o", "🔎 Abrir no simulador", "Carregar na tela do Simulador, com a simulação passo a passo")}${PROG_APAGA() ? b("x", "🗑 Apagar", "Só o Administrador: tira este programa (Fagor e MCS) da I:") : ""}</div>`;
   const cv = v.querySelector("canvas"); progGraf(cv, p, cor);
   if (window.ResizeObserver){ const ro = new ResizeObserver(() => cv.isConnected ? progGraf(cv, p, cor) : ro.disconnect()); ro.observe(cv); }
   v.querySelectorAll("button[data-a]").forEach(x => x.onclick = () => { const a = x.dataset.a;
-    a[0] === "v" ? progVer(r, a[1]) : a[0] === "f" ? progFagorManda(a[1], name) : a === "x" ? progApagar([r], $("verOut")) : a === "c" ? progCaminho(k, name) : a === "e" ? progAlterar(k, name) : a === "s" ? progMesa(k, name) : a === "b" ? progBaixar(k, name) : a === "D" ? progDesenho(r.des) : progAbrir(k, name); });
+    a[0] === "v" ? progVer(r, a[1]) : a === "f" ? progFagorManda(name) : a === "g" ? progFagorTroca() : a === "x" ? progApagar([r], $("verOut")) : a === "c" ? progCaminho(k, name) : a === "e" ? progAlterar(k, name) : a === "s" ? progMesa(k, name) : a === "b" ? progBaixar(k, name) : a === "D" ? progDesenho(r.des) : progAbrir(k, name); });
 }
 window.addEventListener("focus", () => { if (SRV && PROG_SEL && PROG_SEL.txt !== null && $("verVis")) progVer(PROG_SEL.r, PROG_SEL.k, true); });
 function progLinhas(R, out, nota){   // R = linhas { k, P, M, perf, dtx, matN, dt, des }

@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.365.0 — 📤 Mandar para a Fagor grava direto no C:\programas do PC da máquina (22/12/2026)
+- Usuário: "não enviou, a pasta está direto no PC, disco C". A 5.364.0 mandava para uma pasta da I: que o WinDNC não lê; saem os botões Fagor 1 / 2.
+- 🔎 Ver programa → aba Fagor: **📤 Mandar para a Fagor** grava o .PIT da I: na pasta do WinDNC deste PC. Na 1ª vez pede a pasta (C:\programas) e
+  lembra; **📁 Pasta do WinDNC** troca. Pergunta antes de trocar um arquivo diferente (mostra as datas) e confere a cópia. Nenhum programa mudou.
+
 ## 5.364.0 — Programas da I:: 📤 Mandar para Fagor 1 / Fagor 2 (22/12/2026)
 - Usuário: as duas Fagor recebem pelo WinDNC, que lia `C:\programas` do PC da máquina (alguém copiava da I: à mão). A MCS já lê da I: pelo RG DNC.
 - 🔎 Ver programa → aba Fagor: **📤 Mandar para Fagor 1 / 2** copia o .PIT da I: para `SIMULADOR CNC\Enviar Fagor 1` ou `Enviar Fagor 2`. No WinDNC

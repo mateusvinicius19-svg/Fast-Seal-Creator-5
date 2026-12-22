@@ -449,7 +449,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.353.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.354.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -7633,8 +7633,10 @@ async function verSearch(raw, D, out){
   const reP = new RegExp("^" + n6 + "(?!\\d)", "i"), reM = new RegExp("^0*" + n5 + "(?!\\d)", "i");
   const found = { P: new Set(), M: new Set() };
   const render = note => {
-    const sec = (k, tit) => `<b style="display:block;margin:8px 0 2px">${tit}</b>` + ([...found[k]].sort().map(n => `<button class="btn" type="button" data-k="${k}" data-n="${esc(n)}" style="display:block;width:100%;text-align:left;margin:3px 0">${esc(n)}</button>`).join("") || "<i style='color:#888'>nenhum</i>");
+    const sec = (k, tit) => `<b style="display:block;margin:8px 0 2px">${tit}</b>` + ([...found[k]].sort().map(n => PROG_MESA() ? `<div style="display:flex;align-items:center;gap:8px;margin:3px 0"><b style="min-width:110px">${esc(n)}</b>${progFmt(k, {}, n, k === "P" ? "Fagor" : "MCS")}</div>` : `<button class="btn" type="button" data-k="${k}" data-n="${esc(n)}" style="display:block;width:100%;text-align:left;margin:3px 0">${esc(n)}</button>`).join("") || "<i style='color:#888'>nenhum</i>");
     out.innerHTML = sec("P", "Programas_CNC (Fagor)") + sec("M", "MCS 500") + (note ? `<div style="color:#666;font-size:12px;margin-top:8px">${note}</div>` : "");
+    // 5.354.0 (usuário 22/12/2026: "não está aparecendo para salvar"): sem a cópia pronta, a busca pelo número tem os mesmos botões
+    if (PROG_MESA()) return progLiga(out);
     out.querySelectorAll("button[data-n]").forEach(b => b.onclick = () => verOpen(D, b.dataset.k, b.dataset.n));
   };
   // na hora: nomes exatos + Histórico
@@ -7780,19 +7782,25 @@ async function progDesenho(dir){
     if (o) o.textContent = "Desenho: " + L[0] + (L.length > 1 ? ` (a pasta tem ${L.length} PDFs)` : "");
   } catch(e){ if (w) w.close(); if (o) o.textContent = "Desenho: " + e.message; }
 }
-function progLista(I, raw, out){
-  const R = progBusca(I, raw), MAX = 150, b = (a, r, n, t, x) => `<button class="btn" type="button" data-a="${a}" data-n="${esc(n)}" title="${esc(x)}" style="padding:4px 9px;margin:1px">${t}</button>`;
+// botões de um programa (um formato por linha: Fagor em cima, MCS embaixo); usados na lista da cópia e na busca pelo número na I:
+function progFmt(k, r, n, t){
+  const b = (a, r, n, t, x) => `<button class="btn" type="button" data-a="${a}" data-n="${esc(n)}" title="${esc(x)}" style="padding:4px 9px;margin:1px">${t}</button>`;
   const mesa = (k, r, n) => PROG_MESA() ? b("s" + k, r, n, "💾 Área de trabalho", "Salvar " + n + " na área de trabalho deste computador") : "";
-  // um formato por linha: Fagor em cima, MCS embaixo
-  const fmt = (k, r, n, t) => !n ? "" : `<div style="white-space:nowrap">` + b(k, r, n, `<span style="display:inline-block;min-width:36px;text-align:center">${t}</span>`, "Abrir " + n + " no simulador") +
+  return !n ? "" : `<div style="white-space:nowrap">` + b(k, r, n, `<span style="display:inline-block;min-width:36px;text-align:center">${t}</span>`, "Abrir " + n + " no simulador") +
     (PROG_MESA() ? (state.userTipo === "cons" ? "" : b("e" + k, r, n, "✏️ Alterar", "Abrir o original da I: no Bloco de Notas: " + n)) + b("c" + k, r, n, "📋 Caminho", "Copiar o caminho de " + n + " para colar no aplicativo de envio") : "") + mesa(k, r, n) + b("b" + k, r, n, "⬇", "Baixar " + n) + (r.des && (k === "P" || !r.P) ? b("D", r, r.des, "Desenho", "Abrir o PDF: " + r.des) : "") + "</div>";
+}
+function progLiga(out){
+  out.querySelectorAll("button[data-a]").forEach(x => x.onclick = () => { const a = x.dataset.a, n = x.dataset.n; a === "D" ? progDesenho(n) : a[0] === "e" ? progAlterar(a[1], n) : a[0] === "c" ? progCaminho(a[1], n) : a[0] === "s" ? progMesa(a[1], n) : a[0] === "b" ? progBaixar(a[1], n) : progAbrir(a, n); });
+}
+function progLista(I, raw, out){
+  const R = progBusca(I, raw), MAX = 150;
   const dia = d => d ? `${d.slice(6, 8)}/${d.slice(4, 6)}/${d.slice(0, 4)}` : "";
   out.innerHTML = !R.length ? `<p style="color:#666;margin:14px 2px">Nenhum programa com “${esc(raw)}”. Tente só o perfil, ou só as medidas (Ø interno, Ø externo e altura, nessa ordem).</p>`
     : `<div style="color:#666;font-size:12px;margin:2px 2px 6px">${R.length} programa(s)${R.length > MAX ? ` — mostrando os ${MAX} primeiros; ponha mais uma medida para diminuir` : ""}</div>
     <table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="text-align:left;color:#666;font-size:12px">${["Programa", "Perfil", "Medidas", "Material", "Data", "Abrir"].map(h => `<th style="position:sticky;top:0;background:#fff;padding:5px 6px;border-bottom:1px solid #dde">${h}</th>`).join("")}</tr></thead><tbody>` +
     R.slice(0, MAX).map(r => `<tr style="border-top:1px solid #eef"><td style="padding:4px 6px;font-weight:600">${esc(r.k)}</td><td style="padding:4px 6px">${esc(r.perf) || "<span style='color:#999'>sem nome no programa</span>"}</td><td style="padding:4px 6px;white-space:nowrap">${r.dtx}</td><td style="padding:4px 6px">${esc(r.matN)}</td><td style="padding:4px 6px;white-space:nowrap;color:#666">${dia(r.dt)}</td><td style="padding:3px 6px;white-space:nowrap">` +
-      fmt("P", r, r.P, "Fagor") + fmt("M", r, r.M, "MCS") + `</td></tr>`).join("") + "</tbody></table>";
-  out.querySelectorAll("button[data-a]").forEach(x => x.onclick = () => { const a = x.dataset.a, n = x.dataset.n; a === "D" ? progDesenho(n) : a[0] === "e" ? progAlterar(a[1], n) : a[0] === "c" ? progCaminho(a[1], n) : a[0] === "s" ? progMesa(a[1], n) : a[0] === "b" ? progBaixar(a[1], n) : progAbrir(a, n); });
+      progFmt("P", r, r.P, "Fagor") + progFmt("M", r, r.M, "MCS") + `</td></tr>`).join("") + "</tbody></table>";
+  progLiga(out);
   return R.length;
 }
 function verMostra(k, name, buf){

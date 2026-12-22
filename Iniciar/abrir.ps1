@@ -104,6 +104,9 @@ if (-not $ok -and (Test-Path -LiteralPath $srv)) {
   }
   if ($ok) { Write-Host ("Servidor ligado ({0:0.0} s)." -f ($relS.ElapsedMilliseconds / 1000)) }
 }
+# 5.354.0: copia dos programas da I: neste PC comeca ja ao abrir (escondida, processo proprio; o script nao deixa rodar duas juntas)
+$copP = Join-Path $PSScriptRoot 'copiar-programas.ps1'
+if (Test-Path -LiteralPath $copP) { try { Start-Process powershell.exe -WindowStyle Hidden -WorkingDirectory ([Environment]::GetFolderPath('LocalApplicationData')) -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$copP`"" } catch {} }
 # 5.340.0 (usuario 20/12/2026: "cara de aplicativo de verdade"): abre numa janela de aplicativo do Edge (sem abas nem barra de
 # endereco, icone proprio na barra de tarefas); sem Edge, abre no navegador padrao como antes
 if ($ok) {

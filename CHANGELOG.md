@@ -5,6 +5,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.354.0 — Programas da I:: botões também antes da cópia ficar pronta (22/12/2026)
+- Usuário (PCs das máquinas): "não está aparecendo para salvar".
+- Enquanto a primeira cópia dos programas não termina, a busca pelo número mostrava a lista antiga, só com Abrir. Agora tem os mesmos botões:
+  ✏️ Alterar, 📋 Caminho, 💾 Área de trabalho e ⬇.
+- A cópia dos programas começa ao abrir o Simulador (`Iniciar/abrir.ps1`), sem esperar a tarefa de 10 min. Nenhum programa mudou.
+
 ## 5.353.0 — Programas da I:: ✏️ Alterar e 📋 Caminho (22/12/2026)
 - Usuário: cada máquina tem um PC só para o envio (WinDNC / RGDNC) e a alteração dos programas; "pode fazer".
 - **✏️ Alterar**: abre o arquivo ORIGINAL da I: no Bloco de Notas, para mudar antes de enviar. Sem rede não abre (a alteração ficaria só no

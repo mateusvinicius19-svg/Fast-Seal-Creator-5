@@ -10,7 +10,7 @@
 #        (cria na área de trabalho "Simulador no celular.txt" com o link; abra esse link uma vez no celular)
 #   powershell -ExecutionPolicy Bypass -File "Servidor Simulador.ps1" -Desinstalar
 #   powershell -ExecutionPolicy Bypass -File "Servidor Simulador.ps1"             -> roda agora (janela aberta; fechar = desliga)
-# Segurança: só dentro de PROJETOS, não apaga nada (5.362.0: o Administrador manda programas para SIMULADOR CNC\Programas apagados), recusa pedidos vindos de outros sites; sem -Rede só o próprio PC;
+# Segurança: só dentro de PROJETOS, não apaga nada (5.363.0: o Administrador manda programas para SIMULADOR CNC\Programas apagados), recusa pedidos vindos de outros sites; sem -Rede só o próprio PC;
 # 5.347.0 (usuário 22/12/2026, sem a I: das 15h às 8h45): ligado sem rede, procura a pasta de novo a cada 15 s ($S['raiz']) e volta a gravar
 # sozinho; e guarda uma cópia do que foi salvo sem rede na Área de Trabalho, em "Programas sem rede" (/local/...).
 # com -Rede, outro aparelho só entra com a senha (cookie gravado ao abrir o link /entrar?k=SENHA).
@@ -201,7 +201,7 @@ function Atender($ctx) {
           $fl = Join-Path (Join-Path $PROGS $(if ($mcs) { 'MCS 500' } else { 'Programas_CNC' })) $n
           if ($na) { SendText $ctx 200 ("I`t" + $fr) } elseif ([IO.File]::Exists($fl)) { SendText $ctx 200 ("C`t" + $fl) } else { SendText $ctx 404 'nao esta na I: nem na copia deste PC' }
         }
-        'apagar' {   # 5.362.0 (so o Administrador ve o botao): tira o programa da I: -> SIMULADOR CNC\Programas apagados\AAAA-MM-DD (da para voltar)
+        'apagar' {   # 5.363.0 (so o Administrador ve o botao): tira o programa da I: -> SIMULADOR CNC\Programas apagados\AAAA-MM-DD (da para voltar)
           if (-not $q.IsLocal -or $q.HttpMethod -ne 'POST' -or $q.Headers['X-Simulador'] -ne '1') { SendText $ctx 403 'so no PC'; break }
           if (-not $S['rede']) { SendText $ctx 409 'sem rede'; break }
           $quem = (Arg $ctx 'u') -replace '[\t\r\n]', ' '
@@ -445,9 +445,17 @@ while ($l.IsListening) {
   Aquecer; VerRede
   while (-not $t.Wait(1000)) { Limpar; Aquecer; VerRede }
   $ctx = $t.Result
+  # 5.362.0: o "Abrir Simulador" da versao nova pede para este desligar (serve tambem quando este foi aberto como administrador e o
+  # atalho nao consegue fechar). So do proprio PC, POST, com o cabecalho do Simulador. Saida 0 = o vigia nao religa.
+  if ($ctx.Request.Url.AbsolutePath -eq '/desligar' -and $ctx.Request.IsLocal -and $ctx.Request.Url.Host -in 'localhost', '127.0.0.1') {
+    $pode = $ctx.Request.HttpMethod -eq 'POST' -and $ctx.Request.Headers['X-Simulador'] -eq '1' -and (-not $ctx.Request.Headers['Sec-Fetch-Site'] -or $ctx.Request.Headers['Sec-Fetch-Site'] -eq 'same-origin')
+    try { if ($pode) { SendText $ctx 200 'desligando' } else { SendText $ctx 403 'origem recusada' } } catch {}
+    if ($pode) { $fim = (Get-Date).AddSeconds(10); while ($fila.Count -and (Get-Date) -lt $fim) { Start-Sleep -Milliseconds 50; Limpar }; $l.Stop(); exit 0 }
+    continue
+  }
   # /ping do proprio PC responde aqui mesmo (nao passa pelo W:): o "Abrir Simulador" e o aviso da tela sempre tem resposta
   if ($ctx.Request.Url.AbsolutePath -eq '/ping' -and $ctx.Request.IsLocal -and $ctx.Request.Url.Host -in 'localhost', '127.0.0.1') {
-    try { $ctx.Response.Headers['Access-Control-Allow-Origin'] = '*'; SendText $ctx 200 ('{"ok":true,"raiz":' + (JStr $S['raiz']) + ',"rede":' + $(if ($null -eq $S['rede']) { 'null' } elseif ($S['rede']) { 'true' } else { 'false' }) + ',"pc":' + (JStr $env:COMPUTERNAME) + '}') 'application/json' } catch {}
+    try { $ctx.Response.Headers['Access-Control-Allow-Origin'] = '*'; SendText $ctx 200 ('{"ok":true,"raiz":' + (JStr $S['raiz']) + ',"rede":' + $(if ($null -eq $S['rede']) { 'null' } elseif ($S['rede']) { 'true' } else { 'false' }) + ',"pc":' + (JStr $env:COMPUTERNAME) + ',"app":' + (JStr (Split-Path -Leaf $PSScriptRoot)) + '}') 'application/json' } catch {}
     continue
   }
   $ps = [PowerShell]::Create(); $ps.RunspacePool = $pool

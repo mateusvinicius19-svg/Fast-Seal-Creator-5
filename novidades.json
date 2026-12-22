@@ -3,7 +3,7 @@
   "id": "2026-12-22",
   "data": "22/12/2026",
   "quando": "",
-  "versao": "5.364.0",
+  "versao": "5.365.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -28,8 +28,8 @@
     "cor": "#2b8a3e",
     "itens": [
      [
-      "Mandar para Fagor 1 e Fagor 2",
-      "Em <b>🔎 Ver programa</b>, na aba Fagor, os botões <b>📤 Mandar para Fagor 1</b> e <b>Fagor 2</b> põem o programa na pasta da máquina, na I:. No <b>WinDNC</b> clique em <b>Atualizar</b> e envie."
+      "Mandar para a Fagor",
+      "No PC da máquina, em <b>🔎 Ver programa</b> (aba Fagor), <b>📤 Mandar para a Fagor</b> grava o programa direto no <b>C:\\programas</b>. Na primeira vez, escolha essa pasta. No <b>WinDNC</b> clique em <b>Atualizar</b> e envie."
      ],
      [
       "Programas da I: apagar (Administrador)",

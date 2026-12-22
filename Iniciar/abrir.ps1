@@ -130,7 +130,10 @@ if ($ok) {
   $nav = @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe", "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe", "$env:LOCALAPPDATA\Microsoft\Edge\Application\msedge.exe",
            "$env:ProgramFiles\Google\Chrome\Application\chrome.exe", "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe", "$env:LOCALAPPDATA\Google\Chrome\Application\chrome.exe") |
          Where-Object { & $existe $_ } | Select-Object -First 1
-  if ($nav) { Start-Process -FilePath $nav -ArgumentList "--app=$url/" } else { Start-Process "$url/" }
+  # 5.361.1: abre maximizada (janela.ps1)
+  $janP = Join-Path $PSScriptRoot 'janela.ps1'; if (Test-Path -LiteralPath $janP) { try { . $janP } catch {} }
+  if ($nav -and (Get-Command Open-JanelaSimulador -ErrorAction SilentlyContinue)) { Open-JanelaSimulador $nav "--app=$url/" }
+  elseif ($nav) { Start-Process -FilePath $nav -ArgumentList "--app=$url/" } else { Start-Process "$url/" }
   Write-Host 'Simulador aberto.'
 }
 else {

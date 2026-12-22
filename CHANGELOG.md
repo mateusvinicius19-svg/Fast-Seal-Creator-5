@@ -5,6 +5,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.352.0 — Programas da I: botão 💾 Área de trabalho (22/12/2026)
+- Usuário: "coloca um botão para salvar na área de trabalho, os operadores CNC vão usar bastante".
+- 🔎 Programas da I:: cada programa (Fagor e MCS) ganhou **💾 Área de trabalho**, que grava o arquivo com o mesmo nome na área de trabalho
+  do PC (com rede, o da I:; sem rede, a cópia, avisando a data). Se já existe um diferente com o mesmo nome, pergunta antes de trocar.
+  Servidor: `/prog/mesa`. Nenhum programa mudou.
+
 ## 5.351.0 — Programas da I: busca por número, perfil ou medida, também sem rede (22/12/2026)
 - Usuário: "quero que tenhamos os programas para fácil acesso todos da pasta I" → escolheu busca + cópia no PC, em todos os computadores.
 - 🔎 Ver programa virou **Programas da I:**: a lista aparece enquanto digita — número (46025), perfil (PSE 106), medidas na ordem Ø int. / Ø ext. /

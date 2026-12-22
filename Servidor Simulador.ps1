@@ -112,6 +112,8 @@ $APPDIR = Join-Path $PSScriptRoot 'app'
 $SEMREDE = if ($env:FSC_SEMREDE) { $env:FSC_SEMREDE } else { Join-Path ([Environment]::GetFolderPath('Desktop')) 'Programas sem rede' }
 # 5.351.0: copia dos programas da rede neste PC (Iniciar\copiar-programas.ps1), para a tela "Programas da I:"
 $PROGS = if ($env:FSC_PROGS) { $env:FSC_PROGS } else { Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'FastSealCreator\programas' }
+# 5.352.0: botao "Salvar na area de trabalho" da tela Programas da I:
+$MESA = if ($env:FSC_MESA) { $env:FSC_MESA } else { [Environment]::GetFolderPath('Desktop') }
 function FullLocal([string]$rel) {   # so dentro de "Programas sem rede"
   $rel = $rel.Replace('/', '\').Trim('\')
   if (-not $rel -or $rel -match '(^|\\)\.\.?(\\|$)' -or $rel.Contains(':') -or $rel.IndexOfAny([IO.Path]::GetInvalidPathChars()) -ge 0) { throw "caminho invalido: $rel" }
@@ -183,6 +185,19 @@ function Atender($ctx) {
           if (-not $n -or $n.IndexOfAny([IO.Path]::GetInvalidFileNameChars()) -ge 0 -or $n -notmatch '\.(pit|txt)$') { SendText $ctx 400 'nome invalido'; break }
           $fp = Join-Path (Join-Path $PROGS $(if ((Arg $ctx 'd') -eq 'M') { 'MCS 500' } else { 'Programas_CNC' })) $n
           if ([IO.File]::Exists($fp)) { Send $ctx 200 ([IO.File]::ReadAllBytes($fp)) 'application/octet-stream' } else { SendText $ctx 404 'nao esta na copia' }
+        }
+        'mesa' {   # grava o programa na Area de Trabalho; ja existe um diferente = 409 (a tela pergunta) e so troca com troca=1
+          if (-not $q.IsLocal -or $q.HttpMethod -ne 'POST' -or $q.Headers['X-Simulador'] -ne '1') { SendText $ctx 403 'so no PC'; break }
+          $n = Arg $ctx 'n'
+          if (-not $n -or $n.IndexOfAny([IO.Path]::GetInvalidFileNameChars()) -ge 0 -or $n -notmatch '\.(pit|txt)$') { SendText $ctx 400 'nome invalido'; break }
+          $ms = New-Object IO.MemoryStream; $q.InputStream.CopyTo($ms); $by = $ms.ToArray()
+          if (-not $by.Length) { SendText $ctx 400 'programa vazio'; break }
+          $fp = Join-Path $MESA $n
+          if ([IO.File]::Exists($fp) -and (Arg $ctx 'troca') -ne '1') {
+            if ([Convert]::ToBase64String([IO.File]::ReadAllBytes($fp)) -eq [Convert]::ToBase64String($by)) { SendText $ctx 200 'igual' } else { SendText $ctx 409 'ja existe' }
+            break
+          }
+          [IO.File]::WriteAllBytes($fp, $by); SendText $ctx 200 'ok'
         }
         'abrir' { if ($q.IsLocal -and $q.HttpMethod -eq 'POST' -and $q.Headers['X-Simulador'] -eq '1') { Start-Process explorer.exe -ArgumentList "`"$PROGS`""; SendText $ctx 200 'ok' } else { SendText $ctx 403 'so no PC' } }
         default { SendText $ctx 404 'nao existe' }
@@ -345,7 +360,7 @@ foreach ($n in 'Send', 'SendText', 'JStr', 'Arg', 'Full', 'SimArquivo', 'Atender
   $iss.Commands.Add((New-Object Management.Automation.Runspaces.SessionStateFunctionEntry $n, (Get-Content "function:$n")))
 }
 $ARGUS = Join-Path $PSScriptRoot 'argus\Argus.ps1'
-foreach ($v in 'LOCAL', 'APPDIR', 'KEY', 'enc', 'S', 'ARGUS', 'SEMREDE', 'PROGS', 'PastaRedeJson', 'RaizesPadrao') {
+foreach ($v in 'LOCAL', 'APPDIR', 'KEY', 'enc', 'S', 'ARGUS', 'SEMREDE', 'PROGS', 'MESA', 'PastaRedeJson', 'RaizesPadrao') {
   if (-not (Test-Path "variable:$v")) { continue }
   $iss.Variables.Add((New-Object Management.Automation.Runspaces.SessionStateVariableEntry $v, (Get-Variable $v -ValueOnly), ''))
 }

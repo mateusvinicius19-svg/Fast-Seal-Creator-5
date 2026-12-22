@@ -168,7 +168,8 @@ function Instala-ExplorerAuto([string]$app) {
     $dst = Join-Path $Root 'explorer'; New-Item -ItemType Directory -Force (Join-Path $dst 'Iniciar') | Out-Null
     # 5.357.0: mcs-auto.ps1 vai junto; vigia que mudou de versao e religado (antes so valia depois de sair e entrar no Windows)
     $velho = Join-Path $dst 'Iniciar\explorer-auto.ps1'
-    $mudouV = (Test-Path -LiteralPath $velho) -and (Get-FileHash -LiteralPath $velho).Hash -ne (Get-FileHash -LiteralPath $src).Hash
+    # (sem o mcs-auto.ps1 la = o atualizador antigo ja copiou o vigia novo mas nao religou)
+    $mudouV = (Test-Path -LiteralPath $velho) -and ((Get-FileHash -LiteralPath $velho).Hash -ne (Get-FileHash -LiteralPath $src).Hash -or -not (Test-Path -LiteralPath (Join-Path $dst 'Iniciar\mcs-auto.ps1')))
     Copy-Item -LiteralPath $src -Destination $velho -Force
     $mcsA = Join-Path $app 'Iniciar\mcs-auto.ps1'; if (Test-Path -LiteralPath $mcsA) { Copy-Item -LiteralPath $mcsA -Destination (Join-Path $dst 'Iniciar\mcs-auto.ps1') -Force }
     Copy-Item -LiteralPath (Join-Path $app 'Iniciar\pasta-rede.ps1') -Destination (Join-Path $dst 'Iniciar\pasta-rede.ps1') -Force

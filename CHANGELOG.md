@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.346.1 — Avulso VEDADOR (140 X 160 X 10) 47187, cód. 47160 (22/12/2026)
+- Usuário: desenho e programas da vedação de haste em 4 peças (STL do Inventor). `Programas avulsos/VEDADOR (140 X 160 X 10) 47187/`:
+  anel central PTFE+BR (047187: T3D3 / T4D4 / T4D74 no rebaixo interno de trás / T7D7 com o canal do O-ring em arco / T8D8),
+  2 arruelas POM em L (047187A, PSG 104 sem corte) e O-ring não usinado. PDF do conjunto. Nenhum perfil mudou.
+
 ## 5.346.0 — Desenho do 3D sem rede vai para a fila (22/12/2026)
 - Usuário (I: fora do ar, TI mexendo): "o desenho, acabei de salvar um, para onde ele foi?" — o 💾 Salvar do 🧊 Desenho do 3D gravava
   direto na pasta DESENHOS e, sem a rede, não ia para lugar nenhum. Agora, sem a pasta da rede (ou no celular), ele guarda na 📤 Fila:

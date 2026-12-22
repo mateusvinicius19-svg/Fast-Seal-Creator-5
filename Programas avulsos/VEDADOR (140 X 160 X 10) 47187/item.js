@@ -4,8 +4,8 @@
 //  2 ARRUELA (2x)   POM      (programa 047187A) — em L: Ø140 x Ø160 x 2,7, degrau externo Ø142,2 x 1,5 = PSG 104 sem corte
 //  3 O-RING Ø7      (não usinado)
 // Medidas da secção do STL do Inventor (Desktop\DESENHOS\VEDADOR\VEDADOR (140 X 160 X 10)\), alojamento Ø140 x Ø160 x 10.
-// Anel central: Z0 = uma das faces (é simétrico); ferramentas padrão do Teflon do Simulador (T3D3 face, T4D4 interno,
-// T7D7 externo, T8D8 corte) e a T4D74 (bedame interno) no rebaixo interno de trás, como no PSH 120.
+// Anel central: Z0 = uma das faces (é simétrico); ferramentas padrão do Teflon do Simulador (T7D7 face + externo, T4D4
+// interno, T8D8 corte) e a T4D74 (bedame interno) no rebaixo interno de trás, como no PSH 120.
 // Roda dentro do Simulador CNC.html: prog140160("47187"), des140160("47187"), desConj140160("47187").
 window.ITEM140160 = (() => {
   const H = 7, rB = 74.1, rF = 73.4, zA = -0.6, zB = -6.4, w = (zA - zB) / 2, dep = rB - rF, R = (w * w + dep * dep) / (2 * dep);
@@ -30,22 +30,9 @@ window.prog140160 = function(numero){
   const TL = fscTools(p, "T2D2", "T4D4"), S = rpmLookup(Math.max(p.dext, tO), RPM_TABLE);
   const L = [`%VEDADOR ${f3(2 * I.rI)}/${f3(2 * I.rB)}/${f3(H)},MX,`,
     ";VEDADOR (140 X 160 X 10)" + (numero ? " " + numero : "") + " - ANEL CENTRAL PTFE+BR (COD. 47160)",
-    `;${TL.int} (INTERNO)  T4D74 (BEDAME INTERNO - REBAIXO DE TRAS)  ${TL.ext} (EXTERNO - CANAL DO ORING EM ARCO R${f3(I.R)})  ${TL.cut} (CORTE)`,
+    `;${TL.ext} (FACE E EXTERNO - CANAL DO ORING EM ARCO R${f3(I.R)})  ${TL.int} (INTERNO)  T4D74 (BEDAME INTERNO - REBAIXO DE TRAS)  ${TL.cut} (CORTE)`,
     `;MATERIAL: USER DEFINED PTFE+BR ${f3(tI)}/${f3(tO)} - TUBE ${f3(tI)}/${f3(tO)}`, `;DATE OF FILE: ${date}`, ";INTERVALO    MM", "G90 ", "G95 ", "G54", `G97S${gen15(S)}M3`, "N10", "", ""];
-  // ---- face (T3D3) ----
-  L.push(...sec("FACING DOWNWARD"), "G0 Z100", "T3D3", `G0 X${f3(tO + 4)} Z0.690`, `G1 X${f3(tO + 4)} Z0.000`, ";( FINISH )",
-         `G1 X${f3(tO + 4)} Z0.000`, `G1 X${f3(tI - 4)} Z0.000 F0.150`, `G0 X${f3(tI - 4)} Z0.690`, "");
-  // ---- interno (T4D4): rebaixo da frente Ø142,2 até Z −1,5, degrau, nariz Ø138,6 até 2 além da face de trás ----
-  const pin = tipPath(extendStart([[0, I.rS], [I.zN1, I.rS], [I.zN1, I.rI], [-H - 2 + r, I.rI]], 1.0), r, "left", [-r, r]);
-  const rIn = roughPasses(pin, tI, "id", "0.140", 3, 3, r);
-  const xIn = 2 * I.rI - 2;
-  L.push(...sec("INSIDE"), "G0 Z70", TL.int, ";", ";", ...rIn,
-         ";( FINISH )", `G0 X${f3(2 * pin[0].p[1])} Z3.000`, `G1 X${f3(2 * pin[0].p[1])} Z${f3(pin[0].p[0])}` + (rIn.length ? "" : " F0.140"), ...tipLines(pin, r, "0.120"),
-         `G0 X${f3(xIn)} Z${f3(pin[pin.length - 1].p[0] + 0.2)}`, `G0 X${f3(xIn)} Z5.000`, "");
-  // ---- rebaixo interno de trás com o bedame interno T4D74 (zero na ponta e canto direito; a interna não corta a face virada
-  //      para trás), como no PSH 120: passa pelo furo, encosta na face de trás do nariz (Z −5,5), desce até o Ø142,2 e vai até a altura ----
-  L.push(...sec("INSIDE 2"), "G0 Z70", "T4D74", ";", ";", `G0 X${f3(xIn)} Z3`, `G0 Z${f3(I.zN2)}`, `G1 X${f3(2 * I.rS)} F0.100`, `G1 Z${f3(-H)}`, `G0 X${f3(xIn)}`, "G0 Z3", "");
-  // ---- externo (T7D7): Ø148,2, canal do O-ring em arco côncavo R6,357 (Z −0,6 a −6,4, fundo Ø146,8), Ø148,2 até 1 além da face de trás.
+  // ---- face + externo (T7D7): Ø148,2, canal do O-ring em arco côncavo R6,357 (Z −0,6 a −6,4, fundo Ø146,8), Ø148,2 até 1 além da face de trás.
   //      Centro da ponta: reta a r do Ø, rola nos 2 cantos (R0,4) e arco R − r no mesmo centro; ponto programado = centro − (r, r) ----
   const C = I.C, nrm = q => { const dz = C[0] - q[0], dr = C[1] - q[1], d = Math.hypot(dz, dr); return [dz / d, dr / d]; };
   const V1 = [I.zA, I.rB], V2 = [I.zB, I.rB], n1 = nrm(V1), n2 = nrm(V2), sh = q => [q[0] - r, q[1] - r];
@@ -56,9 +43,21 @@ window.prog140160 = function(numero){
     { t: "A", p: sh([I.zB, I.rB + r]), ccw: true, R: r },
     { t: "L", p: sh([-H - 1 + r, I.rB + r]) }];
   const rOut = roughPasses(pout, tO, "od", "0.160", 3, 3, r), xS = tO + 1;
-  L.push(...sec("OUTSIDE"), "G0 Z70", TL.ext, ";", ";", ...rOut,
+  // usuário 22/12/2026: "no Teflon faceia com a T7 e já faz o externo" — sem a T3D3: a T7D7 faceia do Ø tO + 4 ao tI − 4 e segue no externo
+  L.push(...sec("FACING + OUTSIDE"), "G0 Z70", TL.ext, ";", ";", `G0 X${f3(tO + 4)} Z0.690`, `G1 X${f3(tO + 4)} Z0.000`, ";( FACING )",
+         `G1 X${f3(tI - 4)} Z0.000 F0.150`, `G0 X${f3(tI - 4)} Z0.690`, ...rOut,
          ";( FINISH )", `G0 X${f3(2 * pout[0].p[1])} Z3.000`, `G1 X${f3(2 * pout[0].p[1])} Z${f3(pout[0].p[0])}` + (rOut.length ? "" : " F0.160"), ...tipLines(pout, r, "0.130"),
          `G0 X${f3(xS)} Z${f3(pout[pout.length - 1].p[0] + 0.2)}`, `G0 X${f3(xS)} Z5.000`, "");
+  // ---- interno (T4D4): rebaixo da frente Ø142,2 até Z −1,5, degrau, nariz Ø138,6 até 2 além da face de trás ----
+  const pin = tipPath(extendStart([[0, I.rS], [I.zN1, I.rS], [I.zN1, I.rI], [-H - 2 + r, I.rI]], 1.0), r, "left", [-r, r]);
+  const rIn = roughPasses(pin, tI, "id", "0.140", 3, 3, r);
+  const xIn = 2 * I.rI - 2;
+  L.push(...sec("INSIDE"), "G0 Z70", TL.int, ";", ";", ...rIn,
+         ";( FINISH )", `G0 X${f3(2 * pin[0].p[1])} Z3.000`, `G1 X${f3(2 * pin[0].p[1])} Z${f3(pin[0].p[0])}` + (rIn.length ? "" : " F0.140"), ...tipLines(pin, r, "0.120"),
+         `G0 X${f3(xIn)} Z${f3(pin[pin.length - 1].p[0] + 0.2)}`, `G0 X${f3(xIn)} Z5.000`, "");
+  // ---- rebaixo interno de trás com o bedame interno T4D74 (zero na ponta e canto direito; a interna não corta a face virada
+  //      para trás), como no PSH 120: passa pelo furo, encosta na face de trás do nariz (Z −5,5), desce até o Ø142,2 e vai até a altura ----
+  L.push(...sec("INSIDE 2"), "G0 Z70", "T4D74", ";", ";", `G0 X${f3(xIn)} Z3`, `G0 Z${f3(I.zN2)}`, `G1 X${f3(2 * I.rS)} F0.100`, `G1 Z${f3(-H)}`, `G0 X${f3(xIn)}`, "G0 Z3", "");
   // ---- corte (T8D8) em Z −7, aproxima 10 acima da peça, corta até 0,1 abaixo do Ø do nariz ----
   const xc = Math.max(tO + 0.2, 2 * I.rB + FACA_MIN);
   L.push(...sec("CUTTING"), "G0 Z70", TL.cut, ";", ";", `G0 X${f3(xc)} Z3.000`, `G0 X${f3(xc)} Z${f3(-H)}`, `G1 X${f3(2 * I.rI - 0.1)} Z${f3(-H)} F${TL.fCut}`,
@@ -72,7 +71,7 @@ window.prog140160 = function(numero){
 window.des140160 = function(numero){
   const I = ITEM140160, poly = secao140160().map(([z, rr]) => [+(I.H + z).toFixed(6), rr]);
   const p = rev3DParams("VEDADOR (140 X 160 X 10).stl", poly, I.H, "do STL do Inventor (VEDADOR (140 X 160 X 10).stl)");
-  p.desc = "VEDADOR"; p.mat = "PTFE+BR"; p.buchaProg = [I.tI, I.tO]; p.customTools = ["T3D3", "T4D4", "T4D74", "T7D7", "T8D8"];
+  p.desc = "VEDADOR"; p.mat = "PTFE+BR"; p.buchaProg = [I.tI, I.tO]; p.customTools = ["T7D7", "T4D4", "T4D74", "T8D8"];
   return p;
 };
 

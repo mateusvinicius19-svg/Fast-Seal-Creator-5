@@ -5,6 +5,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.357.1 — MCS do Mastor: vigia religado já na primeira atualização (22/12/2026)
+- O atualizador antigo copiava o vigia novo sem religar; a conversão na hora só valeria depois de reiniciar o PC. Nenhum programa mudou.
+
 ## 5.357.0 — Programa salvo pelo Mastor já ganha o .txt do MCS 500 (22/12/2026)
 - Usuário: "eu salvei esse direto pelo Mastor, tem como assim que eu salvar também já fazer a conversão para o MCS".
 - `Iniciar/mcs-auto.ps1`: .PIT do Mastor (linha `;DATE OF FILE:`) salvo na `Programas_CNC` sem o .txt → cria o `MCS 500\<nº>.txt` com a mesma

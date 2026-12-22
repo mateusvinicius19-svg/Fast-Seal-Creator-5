@@ -449,7 +449,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.357.1</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.358.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -459,6 +459,7 @@ if (/[?&]fila=/.test(location.search)){
   <button class="btn" id="btnTheme" title="Tema claro / escuro">&#x1F319;</button>
   <button class="btn" id="btnNatal" title="Tema de Natal (liga/desliga)">&#x1F384;</button>
   <button class="btn soAdm" id="argusCfg" title="Conexão com o banco do ARGUS: com ela, salvar/imprimir o desenho grava o Anexo e o programa no item na hora">&#x1F50C; ARGUS</button>   <!-- 5.175.1: no topo (na janela do desenho o usuário não achou) -->
+  <button class="btn" id="juntaBtn" style="display:none" title="Junta num PDF só os desenhos de um item com várias peças (ex.: feitos no Mastor) e grava no Anexo do ARGUS">&#x1F4CE; Juntar PDFs do item</button>   <!-- 5.358.0 -->
   <button class="btn" id="pendBtn" style="display:none;background:#fff1e0;border-color:#e8a33d;color:#8a4b00" title="Pedidos do ARGUS que não foram gravados (fila SIMULADOR CNC\ARGUS\Pedidos): clique para ver">&#x1F514; ARGUS pendente</button>   <!-- 5.280.0 -->
   <button class="btn" id="argusDesf" style="display:none" title="Volta o item do ARGUS para como estava antes desta gravação (Cód. interno digitado errado)">&#x21A9; Desfazer ARGUS</button>
   <button class="btn" id="btnUser" title="Usuário (vai no DESENHADO do carimbo) · trocar senha · cadastrar usuários">&#x1F464; Entrar</button>
@@ -632,6 +633,20 @@ if (/[?&]fila=/.test(location.search)){
   <div class="note" id="pendNota"></div>
   <div style="overflow:auto;border:1px solid var(--line);border-radius:8px"><table id="pendTab" style="border-collapse:collapse;width:100%;font-size:12.5px"></table></div>
   <div class="note">Confira cada item no ARGUS (Catálogo de Itens): Anexo 1 = o PDF e Código do programa. Depois de resolver, salve o desenho de novo com o Cód. interno certo (grava e tira da lista), use <b>💾 Gravar</b> na linha (ou Gravar todos) ou peça ao Kuru para descartar o pedido. Este aviso abre sozinho <b>uma vez por dia</b>.</div>
+</div></div>
+<div class="modal" id="juntaModal" style="z-index:9000"><div class="box" style="height:auto;width:min(860px,96vw);max-height:90vh;display:flex;flex-direction:column;gap:10px">
+  <div style="display:flex;align-items:center;gap:8px"><b style="font-size:16px;flex:1">&#x1F4CE; Juntar PDFs do item</b><button class="btn" id="juntaFechar" type="button">Fechar</button></div>
+  <form id="juntaForm" style="display:flex;gap:8px"><input id="juntaBusca" type="search" autocomplete="off" placeholder="Número do programa (ex.: 47193) ou medidas (ex.: 225 X 250)" style="flex:1;padding:8px 10px;border:1px solid var(--line);border-radius:6px;font-size:14px"><button class="btn primary" id="juntaProcurar">Procurar</button></form>
+  <div class="note" id="juntaNota" role="status"></div>
+  <div id="juntaPastas" style="display:flex;flex-direction:column;gap:6px;overflow:auto"></div>
+  <div id="juntaItem" style="display:none;flex-direction:column;gap:10px;min-height:0">
+    <div style="overflow:auto;border:1px solid var(--line);border-radius:8px"><table id="juntaTab" style="border-collapse:collapse;width:100%;font-size:13px"></table></div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      <label style="font-size:12px">Programa<br><input id="juntaProg" inputmode="numeric" autocomplete="off" style="width:110px;padding:7px 8px;border:1px solid var(--line);border-radius:6px;font-size:14px"></label>
+      <label style="font-size:12px">Cód. interno (item do ARGUS)<br><input id="juntaCod" inputmode="numeric" autocomplete="off" style="width:190px;padding:7px 8px;border:1px solid var(--line);border-radius:6px;font-size:14px"></label></div>
+    <div class="note" id="juntaDest" style="overflow-wrap:anywhere"></div>
+    <div class="row"><button class="btn" id="juntaVer" type="button">&#x1F441; Ver junto antes</button><button class="btn" id="juntaSo" type="button">Só juntar (sem ARGUS)</button><button class="btn primary" id="juntaArgus" type="button">Juntar e gravar no ARGUS</button></div>
+  </div>
 </div></div>
 <div class="modal" id="argusModal" style="z-index:20">
   <div class="box" style="height:auto;width:min(520px,92vw)">
@@ -6688,6 +6703,12 @@ async function isDesenhosDir(dd){ for (const n of ["PSA 108", "PSE 106", "PSH 10
 // do ARGUS aponta para ele. Mesmo nome do PDF da peça (só muda a subpasta): o ARGUS e o Kuru conferem perfil, medidas e
 // número pelo nome e aceitam sem mudança.
 const PDF_VARIAS = ["pse22","psh110", "psh110t", "pse102r", "pse104r", "pse102", "pse104", "pse120","psh120", "pse138", "psh138", "pse300"], PDF_COMPLETO = "COMPLETO";
+async function pdfJuntar(partes){
+  await loadScript("https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js");
+  const out = await window.PDFLib.PDFDocument.create();
+  for (const b of partes){ const d = await window.PDFLib.PDFDocument.load(b); (await out.copyPages(d, d.getPageIndices())).forEach(pg => out.addPage(pg)); }
+  return out;
+}
 async function pdfCompleto(sub, fd, p){
   const nomes = []; for await (const [n, h] of sub.entries()) if (h.kind === "file" && /\.pdf$/i.test(n)) nomes.push(n);
   const partes = [];
@@ -6695,9 +6716,7 @@ async function pdfCompleto(sub, fd, p){
     const nm = fd + s, n = nomes.find(x => x === nm + ".pdf") || nomes.find(x => x.startsWith(nm + " - "));
     if (n) partes.push(new Uint8Array(await (await (await sub.getFileHandle(n)).getFile()).arrayBuffer())); }
   if (!partes.length) return null;
-  await loadScript("https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js");
-  const out = await window.PDFLib.PDFDocument.create();
-  for (const b of partes){ const d = await window.PDFLib.PDFDocument.load(b); (await out.copyPages(d, d.getPageIndices())).forEach(pg => out.addPage(pg)); }
+  const out = await pdfJuntar(partes);
   await writeFile(await sub.getDirectoryHandle(PDF_COMPLETO, { create: true }), fd + ".pdf", await out.save());
   return { n: out.getPageCount(), path: `${DESENHOS_W}\\${desFam(p)}\\${fd}\\${PDF_COMPLETO}\\${fd}.pdf` };
 }
@@ -6764,13 +6783,16 @@ async function pedidoArgus(dd, p, num, pdf, pitName){
   if (!cod) return " · sem Cód. interno: Anexo 1 do ARGUS não pedido";
   if (state.save110 && state.save110.num || p && (p.tipoGen === "psh110" || p.tipoGen === "pse22") && psh110Piece(p) !== "M") return p && is120(p.tipoGen) ? " · ARGUS: só o ANEL GT (o anel de apoio A não vai para o Anexo)" : p && p.tipoGen === "pse22" ? " · ARGUS: só o ativador (número do conjunto; vedador e arruela não vão para o Anexo)" : " · ARGUS: só a intermediária (base e tampa não vão para o Anexo)";   // 5.99.16
   if (!/^\d+$/.test(cod)) return ` · Cód. interno "${cod}" não é número: pedido ARGUS não gravado`;
+  return pedidoGravar(dd, cod, desFam(p), num, pdf, pitName);
+}
+async function pedidoGravar(dd, cod, perfil, num, pdf, pitName){   // 5.358.0: também usado pelo 📎 Juntar PDFs do item
   const pd = (await simDir(["ARGUS", "Pedidos"])) || await dd.getDirectoryHandle("_PEDIDOS ARGUS", { create: true });   // 5.318.0: fila em SIMULADOR CNC\ARGUS\Pedidos
   // 5.313.0 (usuário 16/12/2026: "peças acima de 440 mm é feito no convencional ... não temos máquina CNC para usinar"):
   // medida do nome do PDF acima de 440 -> o pedido leva só o Anexo; o Código do programa do item no ARGUS fica como está.
   const conv = argusConv(pdf);
   const prog = conv ? "" : String(num || "").replace(/\D/g, "");
   const nConv = conv ? ` · peça acima de ${ARGUS_CONV_MM} mm (convencional): programa não vai para o ARGUS, só o desenho` : "";
-  const rec = { item: cod, programa: prog, anexo1: pdf, perfil: desFam(p), criado: new Date().toISOString(), status: "pendente" };
+  const rec = { item: cod, programa: prog, anexo1: pdf, perfil, criado: new Date().toISOString(), status: "pendente" };
   // v5.88.0 (Kuru 20/11/2026: "arquivo Fagor do programa não foi encontrado"): o programa costuma ter sufixo no nome
   // ("046198 164X205.PIT", "046203 9X30 CICLO 5 PÇ.PIT") e o Kuru procurava só "046198.PIT". O pedido leva o nome real
   // em "arquivoPrograma"; e, se não houver programa com esse número, avisa aqui em vez de o Kuru recusar depois.
@@ -12493,6 +12515,7 @@ $("pendBusca").oninput = () => pendRender();
 function pendBotao(){ const b = $("pendBtn"); const n = pendLista.length; b.style.display = n ? "" : "none"; b.innerHTML = `&#x1F514; ARGUS: ${n} pendente${n > 1 ? "s" : ""}`; }
 const pendPode = () => state.userTipo === "adm" || state.userTipo === "prog";
 async function pendChecar(abrirSeHoje){
+  $("juntaBtn").style.display = pendPode() ? "" : "none";   // 5.358.0
   if (!pendPode()){ $("pendBtn").style.display = "none"; return; }
   let L; try { L = await pendBuscar(); } catch(e){ return; }
   if (L === null) return;
@@ -12542,6 +12565,114 @@ $("pendAtual").onclick = () => { $("pendNota").textContent = "Atualizando…"; p
 { const _t = tipoSet; tipoSet = function(tipo){ const r = _t.apply(this, arguments); setTimeout(() => pendChecar(true), 1500); return r; }; }
 setTimeout(() => pendChecar(true), 4000);
 setInterval(() => pendChecar(true), 30 * 60 * 1000);   // PC ligado de um dia para o outro: o aviso do dia seguinte aparece sozinho
+// ===== 5.358.0 (usuário 22/12/2026: "vários itens que gero mais de um PDF para o item via Mastor e precisaria gerar o PDF de
+// todos juntos para colocar no ARGUS"): 📎 Juntar PDFs do item. Acha a pasta do item na DESENHOS pelo número, mostra os PDFs na ordem
+// (conjunto, peça, A, B, C…), o usuário confere e ele grava COMPLETO\<PERFIL (medidas) número>.pdf (os separados ficam) + pedido ARGUS.
+let juntaAt = null, juntaVez = 0;
+const juntaMsg = (t, cor) => { const n = $("juntaNota"); n.textContent = t; n.style.color = cor || ""; };
+const juntaNum = s => String(s || "").replace(/\D/g, "").replace(/^0+(?=\d)/, "");
+// pasta "PSH 134 A (170 X 195 X 34) 47184 CONJUNTO" → { base: "PSH 134 A (170 X 195 X 34)", perfil: "PSH 134 A", num: "47184" }
+function juntaPasta(nome){ const m = /^(.*?)\s*(\([\d.,\sxX×]+\))\s*(?:0*(\d{1,6}))?/.exec(nome); return m ? { base: `${m[1].trim()} ${m[2]}`, perfil: m[1].trim(), num: m[3] || "" } : null; }
+// Ordem e marcação sugeridas. Fica DESMARCADO o que parece outra versão: outro número, "ATUALIZADO / ANTIGO / NOVO / AJUSTADO / MASTOR"
+// e o "… - MATERIAL.pdf" quando a mesma peça já tem o PDF sem material.
+function juntaOrdenar(nomes, num){
+  const L = nomes.map(nome => {
+    const s = nome.replace(/\.pdf$/i, "").replace(/^.*\)/, "").trim(), m = /^0*(\d+)\s*(?:([A-Z])(?![A-Z0-9+]))?\s*(.*)$/i.exec(s);
+    const x = { nome, letra: m && m[2] ? m[2].toUpperCase() : "", resto: (m ? m[3] : s).trim(), outroNum: !!m && !!num && m[1] !== num, semNum: !m };
+    x.conj = /CONJUNTO|MONTAD/i.test(x.resto); x.variante = /^-/.test(x.resto) && !x.conj;
+    x.velho = /\b(ATUALIZADO|ALTERADO|ANTIGO|NOVO|AJUSTADO|MASTOR|AT|C[OÓ]PIA|COPY)\b/i.test(x.resto) || /\(\d+\)$/.test(x.nome.replace(/\.pdf$/i, "")) && /\).*\(\d+\)$/.test(x.nome.replace(/\.pdf$/i, ""));
+    x.ordem = x.conj || (x.semNum && !x.resto) ? 0 : x.letra ? 10 + x.letra.charCodeAt(0) : x.resto ? 2 : 1;
+    return x; });
+  L.sort((a, b) => (a.outroNum - b.outroNum) || (a.ordem - b.ordem) || a.nome.localeCompare(b.nome, "pt-BR", { numeric: true }));
+  const peca = new Set(L.filter(x => !x.variante && !x.velho && !x.outroNum).map(x => x.letra));
+  L.forEach(x => { x.usar = !x.outroNum && !x.velho && !(x.semNum && x.resto && !x.conj) && !(x.variante && peca.has(x.letra)); if (x.usar && x.variante) peca.add(x.letra); });
+  return L;
+}
+async function juntaProcurar(){
+  const q = $("juntaBusca").value.trim(), vez = ++juntaVez; juntaAt = null; $("juntaItem").style.display = "none"; $("juntaPastas").innerHTML = "";
+  const soNum = /^\d+$/.test(q), n = juntaNum(q), t = q.toUpperCase().replace(/[*?]/g, "").replace(/\s+/g, " ");
+  if (soNum ? n.length < 3 : t.length < 4) return juntaMsg("Digite o número do programa (3 números ou mais) ou parte do nome da pasta.", "#b2221f");
+  try {
+    const dd = await desDir(false, true); if (!dd) throw new Error("sem acesso à pasta DESENHOS");
+    const fams = []; for await (const [f, h] of dd.entries()) if (h.kind === "directory" && !f.startsWith("_")) fams.push([f, h]);
+    // o servidor filtra o nome em cada família (8 por vez: a rede é lenta)
+    const achou = []; let i = 0, falhou = 0; const re = new RegExp(`(?<!\\d)0*${n}(?!\\d)`);
+    await Promise.all(Array.from({ length: 8 }, async () => { while (i < fams.length && vez === juntaVez){ const [f, h] = fams[i++];
+      if (i % 25 === 0 && vez === juntaVez) juntaMsg(`Procurando… ${i} de ${fams.length} pastas de perfil${achou.length ? ` · ${achou.length} achada(s)` : ""}`);
+      try { for await (const [d, dh] of h.entries(`*${soNum ? n : t}*`)) if (dh.kind === "directory" && (soNum ? re.test(d.replace(/^.*?\)/, "")) : d.toUpperCase().replace(/\s+/g, " ").includes(t))) achou.push({ fam: f, nome: d, h: dh }); }
+      catch(e){ falhou++; } } }));
+    if (vez !== juntaVez) return;
+    const av = falhou ? ` ⚠ ${falhou} pasta(s) de perfil não responderam: procure de novo se faltar alguma.` : "";
+    if (!achou.length) return juntaMsg(`Nenhuma pasta com "${q}" na DESENHOS. Se a pasta não tem o número no nome, procure pelas medidas (ex.: 225 X 250).${av}`, "#b2221f");
+    achou.sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR", { numeric: true }));
+    if (achou.length === 1){ await juntaAbrir(achou[0], soNum ? n : ""); if (av) juntaMsg($("juntaNota").textContent + av); return; }
+    juntaMsg(`${achou.length} pastas com "${q}"${achou.length > 40 ? " (mostrando 40)" : ""}: escolha a do item.${av}`);
+    achou.slice(0, 40).forEach(x => { const b = document.createElement("button"); b.className = "btn"; b.type = "button"; b.style.textAlign = "left"; b.textContent = `${x.fam} › ${x.nome}`; b.onclick = () => juntaAbrir(x, soNum ? n : "").catch(e => juntaMsg("⚠ " + e.message, "#b2221f")); $("juntaPastas").appendChild(b); });
+  } catch(e){ if (vez === juntaVez) juntaMsg("⚠ " + e.message, "#b2221f"); }
+}
+async function juntaAbrir(x, n){
+  const vez = ++juntaVez; $("juntaItem").style.display = "none"; juntaMsg("Lendo a pasta…");
+  const nomes = []; for await (const [f, h] of x.h.entries()) if (h.kind === "file" && /\.pdf$/i.test(f)) nomes.push(f);
+  if (vez !== juntaVez) return;
+  $("juntaPastas").innerHTML = "";
+  const ps = juntaPasta(x.nome);
+  if (!ps) return juntaMsg(`A pasta "${x.nome}" não tem o nome no padrão PERFIL (medidas) número: não dá para montar o nome do PDF.`, "#b2221f");
+  if (!nomes.length) return juntaMsg(`A pasta "${x.nome}" não tem PDF.`, "#b2221f");
+  const num = ps.num || n || (nomes.map(f => (/\)\s*0*(\d{3,6})/.exec(f) || [])[1]).find(Boolean) || "");
+  juntaAt = { ...x, ...ps, L: juntaOrdenar(nomes, num) };
+  $("juntaProg").value = num; $("juntaCod").value = ""; $("juntaItem").style.display = "flex"; juntaRender();
+  juntaMsg(`${x.fam} › ${x.nome}: ${nomes.length} PDF(s). Confira os marcados e a ordem das folhas.`);
+}
+function juntaRender(){
+  if (!juntaAt) return; const L = juntaAt.L, td = "padding:6px 8px;border-top:1px solid var(--line)"; let k = 0;
+  $("juntaTab").innerHTML = L.map((x, i) => `<tr style="${x.usar ? "" : "opacity:.6"}"><td style="${td};width:34px;text-align:center"><input type="checkbox" data-u="${i}" aria-label="Usar ${esc(x.nome).replace(/"/g, "&quot;")}" ${x.usar ? "checked" : ""}></td><td style="${td};width:26px"><b>${x.usar ? ++k : ""}</b></td><td style="${td}">${esc(x.nome)}</td>` +
+    `<td style="${td};white-space:nowrap;text-align:right"><button class="btn" type="button" data-s="${i}" title="Subir" ${i ? "" : "disabled"}>&#x2191;</button> <button class="btn" type="button" data-d="${i}" title="Descer" ${i < L.length - 1 ? "" : "disabled"}>&#x2193;</button> <button class="btn" type="button" data-v="${i}">Ver</button></td></tr>`).join("");
+  const troca = (a, b) => { [L[a], L[b]] = [L[b], L[a]]; juntaRender(); };
+  $("juntaTab").querySelectorAll("[data-u]").forEach(e => e.onchange = () => { L[+e.dataset.u].usar = e.checked; juntaRender(); });
+  $("juntaTab").querySelectorAll("[data-s]").forEach(e => e.onclick = () => troca(+e.dataset.s, +e.dataset.s - 1));
+  $("juntaTab").querySelectorAll("[data-d]").forEach(e => e.onclick = () => troca(+e.dataset.d, +e.dataset.d + 1));
+  $("juntaTab").querySelectorAll("[data-v]").forEach(e => e.onclick = () => juntaMostrar(async () => (await (await juntaAt.h.getFileHandle(L[+e.dataset.v].nome)).getFile()).arrayBuffer()));
+  $("juntaDest").textContent = k ? `Vai gravar: ${juntaDestino()} (${k} PDF${k > 1 ? "s" : ""}; os separados continuam na pasta)` : "Marque pelo menos um PDF.";
+  ["juntaVer", "juntaSo", "juntaArgus"].forEach(b => $(b).disabled = !k);
+}
+const juntaNome = () => `${juntaAt.base} ${juntaNum($("juntaProg").value)}`.trim() + ".pdf";
+const juntaDestino = () => `${DESENHOS_W}\\${juntaAt.fam}\\${juntaAt.nome}\\${PDF_COMPLETO}\\${juntaNome()}`;
+async function juntaMostrar(ler){   // a aba abre no clique (senão o navegador bloqueia) e recebe o PDF depois
+  const w = window.open("", "_blank");
+  try { const u = URL.createObjectURL(new Blob([await ler()], { type: "application/pdf" })); if (w) w.location = u; else juntaMsg("O navegador bloqueou a aba do PDF: libere os pop-ups deste endereço.", "#b2221f"); setTimeout(() => URL.revokeObjectURL(u), 600000); }
+  catch(e){ if (w) w.close(); juntaMsg("⚠ " + e.message, "#b2221f"); }
+}
+async function juntaMontar(at){
+  const partes = [];
+  for (const x of at.L.filter(x => x.usar)) partes.push(new Uint8Array(await (await (await at.h.getFileHandle(x.nome)).getFile()).arrayBuffer()));
+  return pdfJuntar(partes);
+}
+async function juntaGravar(argus){
+  if (!pendPode() || !juntaAt) return;
+  const at = juntaAt, num = juntaNum($("juntaProg").value), cod = $("juntaCod").value.trim();
+  if (!num) return juntaMsg("Preencha o número do programa.", "#b2221f");
+  if (argus && !/^\d+$/.test(cod)){ juntaMsg("Preencha o Cód. interno (só números) para gravar no ARGUS.", "#b2221f"); $("juntaCod").focus(); return; }
+  const nome = juntaNome(), dest = juntaDestino(), bts = document.querySelectorAll("#juntaModal button, #juntaModal input");
+  bts.forEach(b => b.disabled = true);
+  try {
+    juntaMsg("Juntando…");
+    const out = await juntaMontar(at), dd = await desDir(false, true), sub = await at.h.getDirectoryHandle(PDF_COMPLETO, { create: true });
+    if (await fileExists(sub, nome) && !confirm(`Já existe o PDF junto:\n${dest}\n\nSubstituir?`)) return juntaMsg("Nada gravado: o PDF junto que já existia ficou como estava.");
+    await writeFile(sub, nome, await out.save());
+    const feito = `✔ ${out.getPageCount()} folha(s) juntas em ${dest}`; juntaMsg(feito + (argus ? " · gravando no ARGUS…" : ""), "#2b8a3e");
+    if (!argus) return;
+    let r; try { r = await pedidoGravar(dd, cod, at.perfil, num, dest, ""); } catch(e){ r = " · ⚠ pedido ARGUS NÃO gravado: " + e.message; }
+    juntaMsg(feito + r, r.includes("⚠") || !r.includes("✔") ? "#b2221f" : "#2b8a3e"); pendChecar(false);
+  } catch(e){ juntaMsg("⚠ NÃO gravado: " + e.message, "#b2221f"); }
+  finally { bts.forEach(b => b.disabled = false); juntaRender(); }
+}
+$("juntaBtn").onclick = () => { if (!SRV) return alert("Abra o Simulador pelo atalho Abrir Simulador para juntar os PDFs."); $("juntaModal").classList.add("show"); $("juntaBusca").focus(); };
+$("juntaFechar").onclick = () => { juntaVez++; $("juntaModal").classList.remove("show"); };
+$("juntaForm").onsubmit = e => { e.preventDefault(); juntaProcurar(); };
+$("juntaProg").oninput = juntaRender;
+$("juntaVer").onclick = () => juntaMostrar(async () => (await juntaMontar(juntaAt)).save());
+$("juntaSo").onclick = () => juntaGravar(false);
+$("juntaArgus").onclick = () => juntaGravar(true);
 // ---- 🧰 Pastilhas (v5.68.0, usuário 17/11/2026): controle de estoque das pastilhas/insertos com baixa manual ----
 // Dados em PROJETOS\SIMULADOR CNC\Cadastros\pastilhas.json (5.318.0) (o mesmo para todos os computadores, pelo servidor,
 // igual ao usuarios.json); sem W: fica só neste computador (localStorage, com aviso). Cada operação relê o arquivo, aplica e grava

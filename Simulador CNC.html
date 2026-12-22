@@ -449,7 +449,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.352.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.353.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -7748,6 +7748,28 @@ async function progMesa(k, name){
     diz((t === "igual" ? `✔ ${name} já estava na área de trabalho, igual a este.` : `✔ ${name} (${k === "P" ? "Fagor" : "MCS"}) salvo na área de trabalho.`) + av, av ? "#b45309" : "#15803d");
   } catch(e){ diz("Não consegui salvar " + name + " na área de trabalho: " + e.message, "#b91c1c"); }
 }
+// 5.353.0 (usuário 22/12/2026: cada máquina tem um PC só para envio e alteração; o que é alterado antes de enviar tem que valer na I:)
+// ✏️ Alterar abre o arquivo ORIGINAL da I: no Bloco de Notas (sem rede não abre: a cópia do PC não volta para a I:); 📋 copia o caminho
+// para colar na janela Enviar do RGDNC.
+const progDiz = (t, c) => { const o = $("verMsg"); if (o){ o.textContent = t; o.style.color = c || "#b45309"; } };
+const progPede = (rota, k, name) => fetch(`${SRV}/prog/${rota}?d=${k}&n=${encodeURIComponent(name)}`, { method: "POST", headers: { "X-Simulador": "1" } });
+async function progAlterar(k, name){
+  if (tipoBloq("oper", "alterar programas")) return;
+  try {
+    const r = await progPede("alterar", k, name), t = await r.text();
+    if (r.status === 409) return progDiz(t === "sem rede" ? "SEM REDE: não dá para alterar agora. A alteração ficaria só neste PC e não chegaria na I:." : name + ": " + t + ".", "#b91c1c");
+    if (!r.ok) throw new Error(t);
+    progDiz(`✏️ ${name} (${k === "P" ? "Fagor" : "MCS"}) aberto no Bloco de Notas: é o original da I:. Salve (Ctrl+S) antes de enviar; vale para todos os PCs.`, "#15803d");
+  } catch(e){ progDiz("Não consegui abrir " + name + ": " + e.message, "#b91c1c"); }
+}
+async function progCaminho(k, name){
+  try {
+    const r = await progPede("caminho", k, name), t = await r.text(); if (!r.ok) throw new Error(t);
+    const [de, cam] = t.split("\t");
+    try { await navigator.clipboard.writeText(cam); } catch(e){ const ta = document.createElement("textarea"); ta.value = cam; ($("verModal") || document.body).appendChild(ta); ta.select(); const ok = document.execCommand("copy"); ta.remove(); if (!ok) throw new Error("o navegador não deixou copiar. Caminho: " + cam); }
+    progDiz(`📋 Caminho copiado: ${cam} — no aplicativo de envio, clique em Enviar, cole (Ctrl+V) no nome do arquivo e abra.` + (de === "C" ? ` ⚠ É a cópia deste PC (de ${(PROG_IDX && PROG_IDX.quando) || "?"}): use só para enviar, não altere.` : ""), de === "C" ? "#b45309" : "#15803d");
+  } catch(e){ progDiz("Não consegui copiar o caminho de " + name + ": " + e.message, "#b91c1c"); }
+}
 async function progDesenho(dir){
   const o = $("verMsg"), w = window.open("", "_blank");
   try { if (!(await progRede())) throw new Error("os desenhos ficam só na I: (sem rede agora)");
@@ -7761,13 +7783,16 @@ async function progDesenho(dir){
 function progLista(I, raw, out){
   const R = progBusca(I, raw), MAX = 150, b = (a, r, n, t, x) => `<button class="btn" type="button" data-a="${a}" data-n="${esc(n)}" title="${esc(x)}" style="padding:4px 9px;margin:1px">${t}</button>`;
   const mesa = (k, r, n) => PROG_MESA() ? b("s" + k, r, n, "💾 Área de trabalho", "Salvar " + n + " na área de trabalho deste computador") : "";
+  // um formato por linha: Fagor em cima, MCS embaixo
+  const fmt = (k, r, n, t) => !n ? "" : `<div style="white-space:nowrap">` + b(k, r, n, `<span style="display:inline-block;min-width:36px;text-align:center">${t}</span>`, "Abrir " + n + " no simulador") +
+    (PROG_MESA() ? (state.userTipo === "cons" ? "" : b("e" + k, r, n, "✏️ Alterar", "Abrir o original da I: no Bloco de Notas: " + n)) + b("c" + k, r, n, "📋 Caminho", "Copiar o caminho de " + n + " para colar no aplicativo de envio") : "") + mesa(k, r, n) + b("b" + k, r, n, "⬇", "Baixar " + n) + (r.des && (k === "P" || !r.P) ? b("D", r, r.des, "Desenho", "Abrir o PDF: " + r.des) : "") + "</div>";
   const dia = d => d ? `${d.slice(6, 8)}/${d.slice(4, 6)}/${d.slice(0, 4)}` : "";
   out.innerHTML = !R.length ? `<p style="color:#666;margin:14px 2px">Nenhum programa com “${esc(raw)}”. Tente só o perfil, ou só as medidas (Ø interno, Ø externo e altura, nessa ordem).</p>`
     : `<div style="color:#666;font-size:12px;margin:2px 2px 6px">${R.length} programa(s)${R.length > MAX ? ` — mostrando os ${MAX} primeiros; ponha mais uma medida para diminuir` : ""}</div>
     <table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="text-align:left;color:#666;font-size:12px">${["Programa", "Perfil", "Medidas", "Material", "Data", "Abrir"].map(h => `<th style="position:sticky;top:0;background:#fff;padding:5px 6px;border-bottom:1px solid #dde">${h}</th>`).join("")}</tr></thead><tbody>` +
     R.slice(0, MAX).map(r => `<tr style="border-top:1px solid #eef"><td style="padding:4px 6px;font-weight:600">${esc(r.k)}</td><td style="padding:4px 6px">${esc(r.perf) || "<span style='color:#999'>sem nome no programa</span>"}</td><td style="padding:4px 6px;white-space:nowrap">${r.dtx}</td><td style="padding:4px 6px">${esc(r.matN)}</td><td style="padding:4px 6px;white-space:nowrap;color:#666">${dia(r.dt)}</td><td style="padding:3px 6px;white-space:nowrap">` +
-      (r.P ? b("P", r, r.P, "Fagor", "Abrir " + r.P + " no simulador") + mesa("P", r, r.P) + b("bP", r, r.P, "⬇", "Baixar " + r.P) : "") + (r.M ? b("M", r, r.M, "MCS", "Abrir " + r.M + " no simulador") + mesa("M", r, r.M) + b("bM", r, r.M, "⬇", "Baixar " + r.M) : "") + (r.des ? b("D", r, r.des, "Desenho", "Abrir o PDF: " + r.des) : "") + `</td></tr>`).join("") + "</tbody></table>";
-  out.querySelectorAll("button[data-a]").forEach(x => x.onclick = () => { const a = x.dataset.a, n = x.dataset.n; a === "D" ? progDesenho(n) : a[0] === "s" ? progMesa(a[1], n) : a[0] === "b" ? progBaixar(a[1], n) : progAbrir(a, n); });
+      fmt("P", r, r.P, "Fagor") + fmt("M", r, r.M, "MCS") + `</td></tr>`).join("") + "</tbody></table>";
+  out.querySelectorAll("button[data-a]").forEach(x => x.onclick = () => { const a = x.dataset.a, n = x.dataset.n; a === "D" ? progDesenho(n) : a[0] === "e" ? progAlterar(a[1], n) : a[0] === "c" ? progCaminho(a[1], n) : a[0] === "s" ? progMesa(a[1], n) : a[0] === "b" ? progBaixar(a[1], n) : progAbrir(a, n); });
   return R.length;
 }
 function verMostra(k, name, buf){

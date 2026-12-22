@@ -5,6 +5,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.353.0 — Programas da I:: ✏️ Alterar e 📋 Caminho (22/12/2026)
+- Usuário: cada máquina tem um PC só para o envio (WinDNC / RGDNC) e a alteração dos programas; "pode fazer".
+- **✏️ Alterar**: abre o arquivo ORIGINAL da I: no Bloco de Notas, para mudar antes de enviar. Sem rede não abre (a alteração ficaria só no
+  PC). Tipo Consulta não vê o botão.
+- **📋 Caminho**: copia o caminho do arquivo para colar na janela Enviar do RGDNC; sem rede copia o da cópia do PC e avisa.
+- Fagor e MCS ficam um em cada linha. Servidor: `/prog/alterar|caminho` (só no próprio PC). Nenhum programa mudou.
+
 ## 5.352.0 — Programas da I: botão 💾 Área de trabalho (22/12/2026)
 - Usuário: "coloca um botão para salvar na área de trabalho, os operadores CNC vão usar bastante".
 - 🔎 Programas da I:: cada programa (Fagor e MCS) ganhou **💾 Área de trabalho**, que grava o arquivo com o mesmo nome na área de trabalho

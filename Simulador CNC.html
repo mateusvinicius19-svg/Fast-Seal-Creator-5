@@ -449,7 +449,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.361.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.362.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -7753,7 +7753,7 @@ async function verScan(D, prog){
 }
 async function verSearch(raw, D, out){
   const n6 = raw.padStart(6, "0"), n5 = raw.replace(/^0+(?=\d)/, "");
-  const reP = new RegExp("^" + n6 + "(?!\\d)", "i"), reM = new RegExp("^0*" + n5 + "(?!\\d)", "i");
+  const reP = new RegExp("^0*" + n5 + "(?!\\d)", "i"), reM = new RegExp("^0*" + n5 + "(?!\\d)", "i");
   const found = { P: new Set(), M: new Set() };
   const render = note => {
     const sec = (k, tit) => `<b style="display:block;margin:8px 0 2px">${tit}</b>` + ([...found[k]].sort().map(n => `<button class="btn" type="button" data-k="${k}" data-n="${esc(n)}" style="display:block;width:100%;text-align:left;margin:3px 0">${esc(n)}</button>`).join("") || "<i style='color:#888'>nenhum</i>");
@@ -7787,7 +7787,7 @@ async function verSearch(raw, D, out){
 // ---- 5.351.0: Programas da I: (usuário 22/12/2026: "quero que tenhamos os programas para fácil acesso todos da pasta I") ----
 // O PC guarda uma cópia dos programas (Iniciar\copiar-programas.ps1, tarefa de 10 min) e o indice.tsv. A busca é toda aqui: número, perfil,
 // medidas e material, na hora e sem rede. Abrir: com rede lê o arquivo da I: (o que vale); sem rede, a cópia deste PC, avisando a data.
-let PROG_IDX = null;
+let PROG_IDX = null, PROG_VELHO = false;   // 5.362.0: PROG_VELHO = quem responde é um servidor antigo, sem a busca (404 "nao existe"; o novo diz "ainda nao tem copia")
 const progNorm = s => String(s || "").toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/,/g, ".").replace(/\b(PS[A-Z])[\s-]*(\d{2,3})\b/g, "$1 $2").replace(/\s+/g, " ").trim();
 const progDims = s => (String(s).replace(/,/g, ".").match(/\d+(?:\.\d+)?/g) || []).map(Number);
 function progIdxLer(txt){
@@ -7821,7 +7821,7 @@ function progIdxLer(txt){
 async function progIdx(){
   if (!SRV) return null;
   if (PROG_IDX && Date.now() - PROG_IDX.lido < 60000) return PROG_IDX;
-  try { const r = await srvFetch(SRV + "/prog/indice", { cache: "no-store" }); if (!r.ok) return PROG_IDX; const j = progIdxLer(await r.text()); j.lido = Date.now(); PROG_IDX = j; } catch(e){}
+  try { const r = await srvFetch(SRV + "/prog/indice", { cache: "no-store" }); if (!r.ok){ PROG_VELHO = r.status === 404 && (await r.text()).trim() === "nao existe"; return PROG_IDX; } PROG_VELHO = false; const j = progIdxLer(await r.text()); j.lido = Date.now(); PROG_IDX = j; } catch(e){}
   return PROG_IDX;
 }
 function progBusca(I, raw){   // devolve as linhas em ordem: número exato, começo do número, depois as mais novas
@@ -8005,7 +8005,7 @@ $("btnVer").onclick = () => {   // janela abre na hora; a pasta é pedida no Bus
   let tDig = 0; const digitou = async () => { const I = await progIdx(), v = $("verNum"), out = $("verOut"); if (!I || !v || !out || !m.isConnected) return 0; $("verMsg").textContent = ""; if (v.value.trim().length < 2){ out.innerHTML = ""; return 0; } return progLista(I, v.value, out); };
   $("verNum").oninput = () => { clearTimeout(tDig); tDig = setTimeout(digitou, 180); };
   if (SRV) progIdx().then(async I => { const c = $("verCopia"); if (!c || !m.isConnected) return; const on = await progRede();
-    c.textContent = I ? `${I.rows.length.toLocaleString("pt-BR")} programas · cópia neste PC de ${I.quando}${on ? "" : " · SEM REDE: abrindo pela cópia"}` : "A cópia dos programas deste PC ainda está sendo feita (até uns 30 min na primeira vez): por enquanto, busque pelo número.";
+    c.textContent = I ? `${I.rows.length.toLocaleString("pt-BR")} programas · cópia neste PC de ${I.quando}${on ? "" : " · SEM REDE: abrindo pela cópia"}` : PROG_VELHO ? "⚠ O Simulador deste PC está com o servidor antigo ligado: a busca por perfil e medida e os botões Caminho, Alterar e Área de trabalho não funcionam. Reinicie o computador e abra o Simulador de novo." : "A cópia dos programas deste PC ainda está sendo feita (até uns 30 min na primeira vez): por enquanto, busque pelo número.";
     if (I && !CELULAR && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)){ $("verPasta").style.display = ""; $("verPasta").onclick = () => fetch(SRV + "/prog/abrir", { method: "POST", headers: { "X-Simulador": "1" } }); } });
   $("verNum").onkeydown = e => { const out = $("verOut"), d = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0; if (!d || !out._rows || !out._rows.length) return; e.preventDefault(); progSel(out, Math.max(0, Math.min(out._rows.length - 1, (out._i ?? -1) + d))); };
   $("verForm").onsubmit = async e => {

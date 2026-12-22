@@ -84,6 +84,19 @@ if (-not $ok) {
   $rodando | ForEach-Object { if ($_.CommandLine -like '*-Rede*') { $rede = $true }; Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
   if ($rodando.Count) { Start-Sleep -Milliseconds 600 }
 }
+# 5.362.0 (usuario 22/12/2026: "nao esta aparecendo os programas do fagor"): servidor velho aberto como administrador nao aparece na lista
+# acima (o Windows esconde a linha de comando) nem pode ser fechado por aqui; ele segurava a porta, respondia o /ping e o atalho achava
+# que era o novo. Agora: se ainda tem alguem respondendo, pede para desligar; se nao desligar, avisa (e usa o que esta ligado).
+function Desliga-Velho([string]$url) {   # '' = porta livre; 'velho' = continua ligado
+  try { Invoke-WebRequest "$url/ping" -UseBasicParsing -TimeoutSec 2 | Out-Null } catch { return '' }
+  try { Invoke-WebRequest "$url/desligar" -Method Post -Headers @{ 'X-Simulador' = '1' } -UseBasicParsing -TimeoutSec 5 | Out-Null } catch { return 'velho' }
+  for ($i = 0; $i -lt 60; $i++) { Start-Sleep -Milliseconds 200; try { Invoke-WebRequest "$url/ping" -UseBasicParsing -TimeoutSec 1 | Out-Null } catch { return '' } }
+  return 'velho'
+}
+if (-not $ok -and (Desliga-Velho $url) -eq 'velho') {
+  $ok = $true
+  Write-Host 'ATENCAO: um servidor antigo do Simulador continua ligado e nao consegui desligar (aberto como administrador?). Reinicie o computador e abra de novo.' -ForegroundColor Yellow
+}
 # 5.341.0 (usuario 20/12/2026: "salvar programa sem estar conectado a rede"): liga o servidor mesmo sem a pasta da rede - o Simulador
 # vem da copia local e o Salvar guarda na fila (grava na rede quando um PC da empresa estiver ligado)
 if (-not $ok -and (Test-Path -LiteralPath $srv)) {

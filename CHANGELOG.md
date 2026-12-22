@@ -5,6 +5,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.362.0 — Programas da I: Fagor sem zeros na frente aparece; servidor antigo ligado é percebido (22/12/2026)
+- Usuário: "aqui não está aparecendo os programas do Fagor" (629 CICLO 3 PÇ). A busca pelo número só aceitava o .PIT com 6 dígitos (000629…);
+  agora aceita também sem os zeros (629 CICLO 3 PÇ.PIT), como já era no MCS.
+- No PC do usuário respondia um servidor da 5.348.0, aberto como administrador: o atalho não o via nem fechava e achava que era o novo. Agora o
+  `abrir.ps1` pede para ele desligar (`/desligar`, a partir desta versão) e, se não der, avisa. A tela mostra o motivo em vez de "cópia sendo feita".
+
 ## 5.361.0 — Modelos RPT (Fagor e MCS) em Documentos, com botão de copiar (22/12/2026)
 - Usuário: "coloca esses dois também no documento para eu poder copiar" (`RPT FAGOR.txt` e `RPT MCS.txt`). Copiar tudo ou só um trecho. Nenhum programa mudou.
 

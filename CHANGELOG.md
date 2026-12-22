@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.359.0 — Cópia esquecida na PROGRAMAS_CNC AREA DE TRABALHO PROJETO: confere e apaga se for igual (22/12/2026)
+- Usuário: "precisa ver para quando acontecer conferir se é o mesmo e se for apagar" (047193A ficou nessa pasta, já estando na Programas_CNC).
+- `Iniciar/limpar-copias.ps1`, na tarefa de 10 min: .PIT dessa pasta com o mesmo nome e o mesmo conteúdo (byte a byte) do que está na
+  `Programas_CNC` é apagado de lá. Diferente, ou que não está na `Programas_CNC`: fica na pasta e vai para o log. Nenhum programa mudou.
+
 ## 5.358.0 — 📎 Juntar PDFs do item (Mastor) e gravar no ARGUS (22/12/2026)
 - Usuário: "vários itens que gero mais de um PDF para o item via Mastor e precisaria gerar o PDF de todos juntos para colocar no ARGUS".
 - Botão **📎 Juntar PDFs do item** no topo (Administrador e Programador): acha a pasta na DESENHOS pelo número do programa (ou pelas

@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.346.3 — Avulso VEDADOR (140 X 160 X 10) 47187: arruelas de POM com corte 45° (22/12/2026)
+- Usuário: "as duas de POM têm corte 45". 047187A regerado no Simulador (PSG 104, corte S a 45°): POM com corte usinado 0,9 maior nos Ø
+  (Ø140,9 / Ø160,9 / rebaixo Ø143,1, serra 1,8). Desenho: "CORTE 45°" na lista e na secção da arruela. Nenhum perfil mudou.
+
 ## 5.346.2 — Avulso VEDADOR (140 X 160 X 10) 47187: Teflon faceia com a T7D7 (22/12/2026)
 - Usuário: "o Teflon você colocou para facear com T3, faceamos com a T7 e já faz o externo". 047187 (anel central PTFE+BR): sem a
   T3D3; a T7D7 faceia (Ø155,7 → Ø131,1) e segue no externo; depois T4D4, T4D74 e T8D8. 047187A e o desenho iguais (só as

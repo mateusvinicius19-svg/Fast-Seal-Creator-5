@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.360.0 — Tabelas de tolerâncias das gaxetas e de O-rings Parker em Documentos (22/12/2026)
+- Usuário: "as de tolerância e O-ring coloca no Simulador, mas melhora o layout delas". Vêm de `Tolerâncias - Gaxetas.doc` e `TABELA ORING PADRAO.pdf`.
+- 📄 Documentos → Tolerâncias das gaxetas (figura, cotas, folga por pressão e cálculo de uma peça) e Tabela de O-rings Parker (séries 2-XXX e 3-XXX,
+  com busca por número ou D.I.). Usam os mesmos números dos geradores (`TG_*`, `PARKER_*`). Nenhum programa mudou.
+
 ## 5.359.0 — Cópia esquecida na PROGRAMAS_CNC AREA DE TRABALHO PROJETO: confere e apaga se for igual (22/12/2026)
 - Usuário: "precisa ver para quando acontecer conferir se é o mesmo e se for apagar" (047193A ficou nessa pasta, já estando na Programas_CNC).
 - `Iniciar/limpar-copias.ps1`, na tarefa de 10 min: .PIT dessa pasta com o mesmo nome e o mesmo conteúdo (byte a byte) do que está na

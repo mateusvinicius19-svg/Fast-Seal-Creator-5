@@ -5,6 +5,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.349.0 — Telinha nova ao abrir o Simulador (22/12/2026)
+- Usuário: "melhore o carregar ao abrir o simulador, essa telinha que aparece é muito feia".
+- `Iniciar/atualizar.ps1`: janela em WPF (cantos redondos, sombra, anel girando em volta do PS, barra que anda com os passos, versão no canto).
+  Frases simples no lugar do texto técnico, que continua no `log.txt`; sem a rede mostra o aviso da fila em amarelo. Some 1,2 s depois do
+  "Pronto!". Nenhum programa mudou.
+
 ## 5.348.0 — Pasta "Enviar para a I": programa e desenho feitos fora do Simulador, sem rede (22/12/2026)
 - Usuário: "e se for um item que eu não faça pelo Simulador?" → "sim, mas não é nesse PC, é no outro".
 - `Iniciar/enviar-para-i.ps1`: pasta na Área de Trabalho (`Programas_CNC`, `MCS 500`, `DESENHOS\<perfil>`), só no PC em que for criada. Com a

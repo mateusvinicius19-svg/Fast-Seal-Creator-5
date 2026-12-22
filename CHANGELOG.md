@@ -5,6 +5,14 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.356.2 — PSA 108: secção fina, externo não invade mais o interno (22/12/2026)
+- Usuário: "quando eu tenho uma peça alta que tem a secção muito fina na PSA 108 ela acaba o externo comendo o interno na usinagem".
+- Causa: os chanfros externo e interno seguiam o ângulo meio bedame além da peça. Na secção fina os dois canais atrás da peça quase se
+  encontravam (100x103: parede de 0,435 mm) ou se cruzavam (100x102: externo Ø100,65 e interno Ø100,779).
+- Agora, quando sobraria menos da metade da secção, o ângulo para logo depois da peça (0,15 mm ou mais) e segue reto até o mesmo Z de antes
+  (100x103: parede de 0,83 mm). Medidas da peça, chanfros, Z final, corte e G92 iguais. Secção que já deixava metade: programa igual.
+- Aviso quando sobrar menos de 0,3 mm de parede mesmo assim. Só o PSA 108 (SEM PERDA, C/ CORTE e os outros perfis não mudaram).
+
 ## 5.356.1 — Peça pelo WhatsApp: só o número autorizado (22/12/2026)
 - Usuário: "preciso que seja para apenas eu solicitar". O módulo do Kuru (`Kuru - peca WhatsApp`) só responde aos números da lista
   `autorizados`; sem a lista ou sem o número de quem mandou, não responde a ninguém (antes, sem a lista respondia a todos).

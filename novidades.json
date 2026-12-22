@@ -3,7 +3,7 @@
   "id": "2026-12-22",
   "data": "22/12/2026",
   "quando": "",
-  "versao": "5.350.0",
+  "versao": "5.356.2",
   "grupos": [
    {
     "ic": "🔧",
@@ -11,6 +11,10 @@
     "sub": "muda o que vai para a máquina",
     "cor": "#d9480f",
     "itens": [
+     [
+      "PSA 108: secção fina",
+      "Em arruela de <b>secção fina</b> o chanfro externo não invade mais o interno: atrás da peça as ferramentas param o ângulo logo depois do chanfro e seguem reto, deixando <b>mais parede</b> até o corte. As medidas da peça não mudam."
+     ],
      [
       "Arruelas em latão: bedame de 2 mm",
       "Arruelas e guias em <b>Latão</b> (Ciclo, PSA 108/109/110/111, PSG 101/103/104, Tarugo, DHR) agora cortam com a <b>T6D16 (bedame 2 mm)</b> com a conta certa: <b>2 mm entre as peças</b> e <b>G92 1 mm maior</b> (ex.: Z1.1 → Z2.1), igual ao Celeron. Antes trocava só a ferramenta."

@@ -1,4 +1,4 @@
-# Peça pela mensagem do WhatsApp (Kuru) — v5.356.0
+# Peça pela mensagem do WhatsApp (Kuru) — v5.356.1
 
 Este guia é para quem mantém o **Kuru Nuvem**. A pessoa manda a medida no WhatsApp e o Kuru responde com um link que abre o
 Simulador com a peça já preenchida e gerada. **Quem confere e toca em 💾 Salvar é a pessoa**: o Kuru não gera nem grava programa.
@@ -35,11 +35,15 @@ const { pecaWhatsApp } = require("./pecaWhatsApp.js");
 // ao receber uma mensagem de texto, depois do módulo "medidas":
 const resposta = pecaWhatsApp(mensagem.texto, {
   numero: mensagem.numero,
-  autorizados: ["55DDDNUMERO1", "55DDDNUMERO2"],   // só estes recebem o link. Sem esta lista, responde a todos
+  autorizados: ["55DDDNUMERO"],                    // SÓ este número é atendido. Sem a lista, não responde a ninguém
   linkPC: false                                    // true = manda também o link http://localhost:8765 (PC da empresa)
 });
 if (resposta) await enviar(mensagem.numero, resposta);   // null = não é pedido de peça: o Kuru segue como sempre
 ```
+
+**Só o número autorizado pede peça** (pedido do usuário, 22/12/2026). O número fica na configuração do Kuru, **nunca neste
+repositório, que é público**. Em grupo, `numero` é o telefone de **quem escreveu**, não o do grupo. Se o Kuru receber um código
+(`…@lid`) no lugar do telefone, troque pelo telefone antes: com o código o módulo não responde. Responda no privado, não no grupo.
 
 O módulo não usa rede, banco nem arquivos. A medida vai depois do `#` do link, parte que o navegador não envia ao site.
 

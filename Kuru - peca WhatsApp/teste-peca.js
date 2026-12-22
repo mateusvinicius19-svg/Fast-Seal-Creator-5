@@ -15,10 +15,12 @@ for (const [m, k] of [["teflon com bronze", "PTFEBR"], ["ptfe + 25% fibra de vid
 L("PSE 106 100x120x6,5x9 PU", { d: null, D: null, h: null }); L("PSH 106 100,120,12 PU", { d: null }); L("PSE 106 1/2 x 3 PU", { d: null, D: null }); L("PSE 105 100x120x12 HNBR", { mat: "" });
 for (const m of ["PSE 105 120x100x12 PU", 'PSH 106 4" x 5" x 12 PU', "PSE 105 1.250x1300x20 PU", "PSE 105 100x120x12 PU POM"]) ok("avisa " + m, pecaLer(m).avisos.length > 0); L("PSH 106 100x120x12 PU 200", { naoLidos: ["200"] });
 ok("duas peças", /mais de uma/.test(pecaLer("PSH 106 e PSE 106 100x120x12").erro)); ok("sem gerador", /ainda não tem/.test(pecaLer("PSE 130 10x20x5").erro));
-// resposta do bot
-for (const m of ["bom dia", "medidas OP 12345", "medidas programa 46198", "a PSH 106 ficou pronta?", "PSH 106 ficou pronta?", "qual o preço da PSE 105 100x120x12 PU?", "", null, "100x120x12"]) ok("não responde: " + m, pecaWhatsApp(m) === null, pecaWhatsApp(m));
-const r = pecaWhatsApp("fazer PSE 105 100x120x12 PU"); ok("responde com link", r && r.includes("#peca=") && r.includes("PSE 105") && !/Falta/.test(r), r); ok("diz o que falta", /Falta a altura e o material/.test(pecaWhatsApp("PSE 105 100x120")));
-ok("autorizados", pecaWhatsApp("PSE 105 100x120x12 PU", { numero: "5511900000000", autorizados: ["5511911111111"] }) === null && pecaWhatsApp("PSE 105 100x120x12 PU", { numero: "+55 (11) 91111-1111", autorizados: ["5511911111111"] }) !== null);
+// resposta do bot: só para o número autorizado (números de exemplo)
+const EU = { numero: "5511911111111", autorizados: ["5511911111111"] }, bot = m => pecaWhatsApp(m, EU);
+for (const m of ["bom dia", "medidas OP 12345", "medidas programa 46198", "a PSH 106 ficou pronta?", "PSH 106 ficou pronta?", "qual o preço da PSE 105 100x120x12 PU?", "", null, "100x120x12"]) ok("não responde: " + m, bot(m) === null, bot(m));
+const r = bot("fazer PSE 105 100x120x12 PU"); ok("responde com link", r && r.includes("#peca=") && r.includes("PSE 105") && !/Falta/.test(r), r); ok("diz o que falta", /Falta a altura e o material/.test(bot("PSE 105 100x120")));
+const P = "PSE 105 100x120x12 PU"; for (const [n, o, sim] of [["sem opções", undefined, 0], ["sem lista", { numero: EU.numero }, 0], ["lista vazia", { numero: EU.numero, autorizados: [] }, 0], ["sem número", { autorizados: EU.autorizados }, 0], ["número vazio dos dois lados", { numero: "", autorizados: [""] }, 0],
+  ["outra pessoa", { ...EU, numero: "5511922222222" }, 0], ["mesmo final, outro DDD", { ...EU, numero: "5521911111111" }, 0], ["id de grupo", { ...EU, numero: "120363000000000000@g.us" }, 0], ["eu", EU, 1], ["eu escrito com sinais", { ...EU, numero: "+55 (11) 91111-1111" }, 1], ["eu sem o 9", { ...EU, numero: "551111111111@s.whatsapp.net" }, 1]]) ok("autorizado: " + n, (pecaWhatsApp(P, o) !== null) === !!sim);
 ok("link volta igual", decodeURIComponent(link("PSH 106 Ø100 & 120 + #1").split("#peca=")[1]) === "PSH 106 Ø100 & 120 + #1");
 const html = path.join(__dirname, "..", "Simulador CNC.html"), bloco = f => { const t = fs.readFileSync(f, "utf8").replace(/\r\n/g, "\n"); return t.slice(t.indexOf("// >>> LEITOR DA MENSAGEM"), t.indexOf("// <<< LEITOR DA MENSAGEM")); };
 if (fs.existsSync(html)) ok("leitor igual ao do Simulador", bloco(html).length > 1000 && bloco(html) === bloco(path.join(__dirname, "pecaWhatsApp.js")));

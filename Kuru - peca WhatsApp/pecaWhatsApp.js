@@ -79,12 +79,15 @@ function pecaLer(txt){
 // <<< LEITOR DA MENSAGEM
 const v = x => String(x).replace(".", ",");
 function link(texto, base){ return (base || CONFIG.celular) + "#peca=" + encodeURIComponent(String(texto).replace(/\s+/g, " ").trim().slice(0, 300)); }
+// só o número com DDD, com ou sem 55, espaços e o 9 na frente (o WhatsApp às vezes guarda sem o 9): 5511911111111 = 11 1111-1111
+function soNumero(x){ let n = String(x || "").replace(/@.*$/, "").replace(/:\d+$/, "").replace(/\D/g, ""); if (/^55\d{10,11}$/.test(n)) n = n.slice(2); if (/^\d{2}9\d{8}$/.test(n)) n = n.slice(0, 2) + n.slice(3); return /^\d{10}$/.test(n) ? n : ""; }
+// SÓ responde aos números de opcoes.autorizados. Sem a lista, ou sem o número de quem mandou, não responde a ninguém.
+function autorizado(op){ const n = soNumero(op.numero); return !!n && Array.isArray(op.autorizados) && op.autorizados.some(x => soNumero(x) === n); }
 // devolve o texto da resposta, ou null quando a mensagem não é pedido de peça (o Kuru segue como sempre)
 function pecaWhatsApp(mensagem, opcoes){
-  const op = opcoes || {}, txt = String(mensagem || "").trim();
+  const op = opcoes || {}, txt = String(mensagem || "").trim(); if (!autorizado(op)) return null;
   if (!/^[*_\s]*(?:(?:fazer|faz|gerar|criar|nova|pe[cç]a|programa)\s+)*(?:gaxeta\s+)?(?:ps[a-z]\s*[-.]?\s*\d{2,3}|dual\s*seal|arruela|tarugo|o[\s'-]?ring|dhr?|dpr?|dpd)(?![a-z])/i.test(txt)) return null;
   const r = pecaLer(txt); if (!r.erro && r.d === null && r.D === null && r.h === null) return null;   // só citou o perfil na conversa
-  if (Array.isArray(op.autorizados) && !op.autorizados.map(x => String(x).replace(/\D/g, "")).includes(String(op.numero || "").replace(/\D/g, ""))) return null;
   if (r.erro) return `⚠️ ${r.erro}`;
   const med = [["Ø interno", r.tipo === "tarugo" ? null : r.d], ["Ø externo", r.D], ["Altura", r.tipo === "pso" ? null : r.h], ["Secção", r.tipo === "pso" ? r.sec : null]].filter(x => x[1] !== null).map(x => `• ${x[0]}: *${v(x[1])} mm*`);
   const falta = []; if (r.D === null || (r.d === null && r.tipo !== "tarugo")) falta.push("os diâmetros"); if (r.h === null && !["pso", "dp", "pse142", "dhr", "lip", "dpr"].includes(r.tipo)) falta.push("a altura"); if (!r.mat) falta.push("o material");

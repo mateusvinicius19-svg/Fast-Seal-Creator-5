@@ -5,6 +5,15 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.358.0 — 📎 Juntar PDFs do item (Mastor) e gravar no ARGUS (22/12/2026)
+- Usuário: "vários itens que gero mais de um PDF para o item via Mastor e precisaria gerar o PDF de todos juntos para colocar no ARGUS".
+- Botão **📎 Juntar PDFs do item** no topo (Administrador e Programador): acha a pasta na DESENHOS pelo número do programa (ou pelas
+  medidas), mostra os PDFs em ordem (conjunto, peça, A, B, C…) para conferir, desmarcar e mudar a ordem; **Ver** abre cada um ou o junto.
+- Grava `COMPLETO\<PERFIL (medidas) número>.pdf` (os separados ficam na pasta; se já existe, pergunta) e, com o Cód. interno, grava no
+  ARGUS pelo mesmo caminho do Salvar do desenho (`pedidoGravar`, tirado do `pedidoArgus`: mesmas conferências, fila do Kuru e Desfazer).
+- Vem desmarcado o que parece outra versão: outro número, ATUALIZADO / NOVO / MASTOR / AJUSTADO e "- MATERIAL" repetido da mesma peça.
+- Testado com itens reais (47193, 47183, 47184, 38212…) gravando em pasta de teste e com o ARGUS simulado. Nenhum programa mudou.
+
 ## 5.357.1 — MCS do Mastor: vigia religado já na primeira atualização (22/12/2026)
 - O atualizador antigo copiava o vigia novo sem religar; a conversão na hora só valeria depois de reiniciar o PC. Nenhum programa mudou.
 

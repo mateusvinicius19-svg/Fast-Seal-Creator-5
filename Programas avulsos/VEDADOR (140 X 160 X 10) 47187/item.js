@@ -96,7 +96,7 @@ window.desConj140160 = function(numero){
     const vt = (x, y, t) => `<text x="${x}" y="${y}" class="vt" text-anchor="middle">${t}</text>`;
     // ---------- lista das peças ----------
     { const L = [`1 · ANEL CENTRAL Ø138,6 x Ø148,2 x 7 · PTFE+BR · PROG. ${num}`,
-        `2 · ARRUELA Ø140 x Ø160 x 2,7 (2 por conjunto) · POM · PROG. ${num}A`,
+        `2 · ARRUELA Ø140 x Ø160 x 2,7 (2 por conjunto) · POM · CORTE 45° · PROG. ${num}A`,
         `3 · O-RING Ø int. 146,6 x secção 7 (do 3D) · não usinado`];
       L.forEach((t, k) => g += `<text x="40" y="${470 + 14 * k}" class="t">${esc(t)}</text>`); }
     // ---------- SECÇÃO DO ANEL CENTRAL (ampliada) ----------
@@ -134,7 +134,7 @@ window.desConj140160 = function(numero){
       const xl1 = X(0) - 26, xl2 = X(0) - 50, xr = X(P.h) + 30, yD = Y(r0) + 16;
       g += ext(X(0) - 3, Y(r0), xl1 - 6, Y(r0)) + ext(X(0) - 3, Y(P.de / 2), xl2 - 6, Y(P.de / 2)) + ext(X(P.h) + 3, Y(P.dReb / 2), xr + 6, Y(P.dReb / 2));
       g += dimV(xl1, Y(r0), yD, "Ø 140", -1) + dimV(xl2, Y(P.de / 2), yD, "Ø 160", -1) + dimV(xr, Y(P.dReb / 2), yD, "Ø 142,2", 1);
-      g += vt(X(P.h / 2), yB2 + 37, "ARRUELA (2)") + vt(X(P.h / 2), yB2 + 52, "SECÇÃO (ampliada)"); }
+      g += vt(X(P.h / 2), yB2 + 37, "ARRUELA (2) · CORTE 45°") + vt(X(P.h / 2), yB2 + 52, "SECÇÃO (ampliada)"); }
     // ---------- CONJUNTO MONTADO (ampliado): a = 0 na face de fora da arruela da esquerda (Z −10 do 3D) ----------
     { const s = 12, r0 = 70, ox = 590, oy = 700, X = a => ox + a * s, Y = r => oy - (r - r0) * s, W = 9.4;
       const cen = secao140160(36).map(([z, r]) => [8.2 + z, r]);
@@ -148,7 +148,7 @@ window.desConj140160 = function(numero){
     return g;
   };
   p.customViews = views;
-  p.customNotes = `CONJUNTO: 1 anel central PTFE+BR + 2 arruelas POM (iguais) + 3 O-ring secção 7 · cód. interno 47160 · cotas em mm`;
+  p.customNotes = `CONJUNTO: 1 anel central PTFE+BR + 2 arruelas POM (iguais, corte 45°) + 3 O-ring secção 7 · cód. interno 47160 · cotas em mm`;
   p.desc = "VEDADOR"; p.mat = "PTFE+BR / ARRUELAS POM"; p.dint = I.NOM[0]; p.dext = I.NOM[1]; p.h = I.NOM[2];   // carimbo / nome pela medida do alojamento
   return p;
 };

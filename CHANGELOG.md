@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.346.2 — Avulso VEDADOR (140 X 160 X 10) 47187: Teflon faceia com a T7D7 (22/12/2026)
+- Usuário: "o Teflon você colocou para facear com T3, faceamos com a T7 e já faz o externo". 047187 (anel central PTFE+BR): sem a
+  T3D3; a T7D7 faceia (Ø155,7 → Ø131,1) e segue no externo; depois T4D4, T4D74 e T8D8. 047187A e o desenho iguais (só as
+  ferramentas no carimbo). Nenhum perfil mudou.
+
 ## 5.346.1 — Avulso VEDADOR (140 X 160 X 10) 47187, cód. 47160 (22/12/2026)
 - Usuário: desenho e programas da vedação de haste em 4 peças (STL do Inventor). `Programas avulsos/VEDADOR (140 X 160 X 10) 47187/`:
   anel central PTFE+BR (047187: T3D3 / T4D4 / T4D74 no rebaixo interno de trás / T7D7 com o canal do O-ring em arco / T8D8),

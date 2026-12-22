@@ -114,6 +114,7 @@ $SEMREDE = if ($env:FSC_SEMREDE) { $env:FSC_SEMREDE } else { Join-Path ([Environ
 $PROGS = if ($env:FSC_PROGS) { $env:FSC_PROGS } else { Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'FastSealCreator\programas' }
 # 5.352.0: botao "Salvar na area de trabalho" da tela Programas da I:
 $MESA = if ($env:FSC_MESA) { $env:FSC_MESA } else { [Environment]::GetFolderPath('Desktop') }
+$EDITOR = if ($env:FSC_EDITOR) { $env:FSC_EDITOR } else { 'notepad.exe' }
 function FullLocal([string]$rel) {   # so dentro de "Programas sem rede"
   $rel = $rel.Replace('/', '\').Trim('\')
   if (-not $rel -or $rel -match '(^|\\)\.\.?(\\|$)' -or $rel.Contains(':') -or $rel.IndexOfAny([IO.Path]::GetInvalidPathChars()) -ge 0) { throw "caminho invalido: $rel" }
@@ -185,6 +186,20 @@ function Atender($ctx) {
           if (-not $n -or $n.IndexOfAny([IO.Path]::GetInvalidFileNameChars()) -ge 0 -or $n -notmatch '\.(pit|txt)$') { SendText $ctx 400 'nome invalido'; break }
           $fp = Join-Path (Join-Path $PROGS $(if ((Arg $ctx 'd') -eq 'M') { 'MCS 500' } else { 'Programas_CNC' })) $n
           if ([IO.File]::Exists($fp)) { Send $ctx 200 ([IO.File]::ReadAllBytes($fp)) 'application/octet-stream' } else { SendText $ctx 404 'nao esta na copia' }
+        }
+        { $_ -in 'caminho', 'alterar' } {   # 5.353.0: caminho do arquivo ORIGINAL da rede (para colar no RGDNC) / abre ele no Bloco de Notas
+          if (-not $q.IsLocal -or $q.HttpMethod -ne 'POST' -or $q.Headers['X-Simulador'] -ne '1') { SendText $ctx 403 'so no PC'; break }
+          $n = Arg $ctx 'n'
+          if (-not $n -or $n.IndexOfAny([IO.Path]::GetInvalidFileNameChars()) -ge 0 -or $n -notmatch '\.(pit|txt)$') { SendText $ctx 400 'nome invalido'; break }
+          $mcs = (Arg $ctx 'd') -eq 'M'
+          $fr = Join-Path (Join-Path $ROOT $(if ($mcs) { 'Programas_CNC\MCS 500' } else { 'Programas_CNC' })) $n
+          $na = $S['rede'] -and [IO.File]::Exists($fr)
+          if ($_ -eq 'alterar') {   # nunca abre a copia do PC: a alteracao nao chegaria na rede
+            if (-not $na) { SendText $ctx 409 $(if ($S['rede']) { 'o programa nao esta mais na I:' } else { 'sem rede' }); break }
+            Start-Process -FilePath $EDITOR -ArgumentList "`"$fr`""; SendText $ctx 200 $fr; break
+          }
+          $fl = Join-Path (Join-Path $PROGS $(if ($mcs) { 'MCS 500' } else { 'Programas_CNC' })) $n
+          if ($na) { SendText $ctx 200 ("I`t" + $fr) } elseif ([IO.File]::Exists($fl)) { SendText $ctx 200 ("C`t" + $fl) } else { SendText $ctx 404 'nao esta na I: nem na copia deste PC' }
         }
         'mesa' {   # grava o programa na Area de Trabalho; ja existe um diferente = 409 (a tela pergunta) e so troca com troca=1
           if (-not $q.IsLocal -or $q.HttpMethod -ne 'POST' -or $q.Headers['X-Simulador'] -ne '1') { SendText $ctx 403 'so no PC'; break }
@@ -360,7 +375,7 @@ foreach ($n in 'Send', 'SendText', 'JStr', 'Arg', 'Full', 'SimArquivo', 'Atender
   $iss.Commands.Add((New-Object Management.Automation.Runspaces.SessionStateFunctionEntry $n, (Get-Content "function:$n")))
 }
 $ARGUS = Join-Path $PSScriptRoot 'argus\Argus.ps1'
-foreach ($v in 'LOCAL', 'APPDIR', 'KEY', 'enc', 'S', 'ARGUS', 'SEMREDE', 'PROGS', 'MESA', 'PastaRedeJson', 'RaizesPadrao') {
+foreach ($v in 'LOCAL', 'APPDIR', 'KEY', 'enc', 'S', 'ARGUS', 'SEMREDE', 'PROGS', 'MESA', 'EDITOR', 'PastaRedeJson', 'RaizesPadrao') {
   if (-not (Test-Path "variable:$v")) { continue }
   $iss.Variables.Add((New-Object Management.Automation.Runspaces.SessionStateVariableEntry $v, (Get-Variable $v -ValueOnly), ''))
 }

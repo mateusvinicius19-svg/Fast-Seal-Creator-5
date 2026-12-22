@@ -5,6 +5,14 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.346.0 — Desenho do 3D sem rede vai para a fila (22/12/2026)
+- Usuário (I: fora do ar, TI mexendo): "o desenho, acabei de salvar um, para onde ele foi?" — o 💾 Salvar do 🧊 Desenho do 3D gravava
+  direto na pasta DESENHOS e, sem a rede, não ia para lugar nenhum. Agora, sem a pasta da rede (ou no celular), ele guarda na 📤 Fila:
+  perfil do STL/DXF, ajustes das cotas, família, material, campos do carimbo e a opção "Gerar o programa também" (número reservado na
+  nuvem; número digitado é mantido). O PC da empresa com rede monta a peça de novo na cópia escondida (`?fila=`) e roda o mesmo Salvar
+  do desenho do 3D (programa + MCS 500 + PDF + histórico + ARGUS); número já usado na rede = próximo livre. Avisos do programa são
+  perguntados ao guardar. `save3DDrawing(fromPrint, daFila)`, `FILA.semRede` / `FILA.guardar3D` / `rodar3D`. Nenhum perfil mudou.
+
 ## 5.345.8 — Avulso VEDADOR (86 X 118.5 X 8) 47170: programas das arruelas (21/12/2026)
 - Usuário: programas das arruelas do conjunto em POM. Gerados pelo Simulador: 047170A (PSA 111, 112,5/118,5/2, chanfro 0,98 a 70°)
   e 047170B (PSA 110, 86,2/92,2/2,2, chanfro 1,89 a 55°), no lugar dos do Mastor (PTFE). Anotado no LEIA-ME. Nenhum perfil mudou.

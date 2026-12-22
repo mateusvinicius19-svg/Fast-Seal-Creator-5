@@ -448,7 +448,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.345.8</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.346.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -11455,12 +11455,15 @@ function prog3DTexto(r){
   const ascii = t => t.replace(/°/g, " GRAUS").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\x20-\x7e]/g, "-").toUpperCase();
   return r.text.replace(/\nG90 \n/, "\n" + r.avisos.map(a => ";ATENCAO: " + ascii(a)).join("\n") + (r.avisos.length ? "\n" : "") + "G90 \n");
 }
-async function save3DDrawing(fromPrint){
+async function save3DDrawing(fromPrint, daFila){
   const p = state.genParams; if (!p || !(p.from3D || p.fromProg)) return false;
   const tit = p.fromProg ? "Desenho do programa" : "Desenho do 3D";
   const so3D = p.from3D && !p.fromProg;
   if (tipoBloq(so3D ? "prog" : "oper", so3D ? "criar programa e desenho novo do 3D" : "salvar desenhos")) return false;   // 5.227.0
-  if (so3D && !fromPrint && !(await form3D(true))) return false;   // 5.187.0: tudo numa janela, já na folha
+  if (so3D && !fromPrint && !daFila && !(await form3D(true))) return false;   // 5.187.0: tudo numa janela, já na folha
+  // 5.346.0 (usuário 22/12/2026, I: fora do ar: "o desenho, acabei de salvar um, para onde ele foi?"): sem a pasta da rede o desenho
+  // do 3D vai para a FILA (peça + carimbo + opção de programa, número reservado); o PC da empresa com rede grava igual a este Salvar
+  if (so3D && !fromPrint && !daFila && typeof FILA !== "undefined" && !FILA.F.modo && await FILA.semRede()){ if (!askDes()) return false; return FILA.guardar3D(); }
   if (p.tipoGen === "custom" && !so3D){   // perfil padrão reconhecido (PSH 129…) já tem a família certa
     const fam = prompt("Família / pasta em DESENHOS (ex.: VEDADOR, PSE 124 E, PSO 11 E R):", p.desc || "");
     if (fam === null) return false;
@@ -14343,6 +14346,36 @@ const FILA = (() => {
       + (ciclo ? " Ciclo de várias peças: o número sai na hora de gravar (o do programa de 1 peça)." : "");
     $("genMsg").style.color = "#1c5fb4";
   }
+  // 5.346.0: DESENHO DO 3D sem rede — guarda a peça (perfil do STL/DXF, ajustes das cotas, família, material), os campos do carimbo e a
+  // opção "Gerar o programa também"; o PC com rede monta a peça de novo e roda o mesmo Salvar (programa + MCS + PDF + histórico + ARGUS)
+  async function semRede(){ return CEL || (!!SRV && !(await redeOk())); }
+  async function guardar3D(){
+    const p = state.genParams; if (!p || !p.from3D || p.fromProg) return false;
+    const g3 = state.gerar3D && state.gerar3D.on ? Object.assign({}, state.gerar3D) : { on: false };
+    if (g3.on){ let r; try { r = prog3DBuild(p, { mat: p.mat, frente: g3.frente, bucha: g3.bucha }); } catch(e){ alert("Programa NÃO gerado: " + e.message + "\n\nO desenho pode ser salvo sem programa (desmarque a opção)."); return false; }
+      if (r.avisos.length && !confirm(`Programa gerado (está no simulador) com avisos:\n\n• ${r.avisos.join("\n• ")}\n\nOK = guardar na fila assim (CONFIRA no simulador antes de rodar)\nCancelar = não guardar nada`)) return false; }
+    const dwg = {}; document.querySelectorAll("#dwgFields input[data-d], #dwgFields select[data-d], #dwgFields textarea[data-d]").forEach(el => dwg[el.dataset.d] = el.value);
+    const pv = {}; document.querySelectorAll("#pvSide [data-dd]").forEach(el => pv[el.dataset.dd] = el.value);
+    let num = String(dwg.prog || pv.prog || "").replace(/\D/g, ""), r = null;
+    if (!num && g3.on){ $("genMsg").textContent = "Sem rede: reservando o número…"; $("genMsg").style.color = ""; r = await reserva(); num = String(r.n); }
+    else if (num) publica(+num);   // número digitado: a nuvem fica sabendo (não reserva de novo)
+    const fora = new Set(["customNotes", "customProfile", "customViews", "furos3D", "dint", "dext", "h", "from3D"]), extra = {};
+    for (const k of Object.keys(p)) if (!fora.has(k) && typeof p[k] !== "function") extra[k] = p[k];
+    const numero = num ? num.padStart(6, "0") : "";
+    const it = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), criado: new Date().toISOString(), pc: F.pc || (CEL ? "celular" : ""), user: state.user || "",
+      tipo: "3d", numero, numNuvem: !r || !!r.nuvem, nome: `${numero ? numero + " " : ""}${String(p.customNotes).split(" · ")[0]}${g3.on ? "" : " (só desenho)"}`,
+      peca: { name: p.from3D, poly: p.customProfile.map(([z, rr]) => [-z, rr]), L: p.h, furos: p.furos3D || [], extra }, gerar3D: g3, dwg: Object.assign(dwg, { prog: num }), pv: Object.assign(pv, { prog: num }) };
+    for (const el of [document.querySelector("#dwgFields input[data-d=prog]"), document.querySelector("#pvSide [data-dd=prog]")]) if (el) el.value = num;
+    try { rerenderDrawing(); } catch(e){}
+    lsS(LS_PEND, [...pend(), it]); meuSet(it, "aqui"); await enviar();
+    const naNuvem = !pend().some(x => x.id === it.id);
+    const t = `📤 ${CEL ? "Guardado" : "SEM REDE — desenho do 3D guardado"} na fila${numero ? ` como ${numero}` : ""}${r && !r.nuvem ? " (número provisório: sem internet)" : ""}. `
+      + (naNuvem ? `O PC da empresa grava sozinho na rede (${g3.on ? "programa, MCS, " : ""}PDF em DESENHOS${dwg.cod ? " e ARGUS" : ""}) — em até uns 10 minutos depois que a rede voltar. Acompanhe em 📤 Fila.`
+                 : "Está neste PC: vai para a nuvem quando tiver internet, ou grava sozinho quando este PC entrar na rede.");
+    $("genMsg").textContent = t; $("genMsg").style.color = "#1c5fb4";
+    alert(t.replace(/^📤 /, ""));
+    return true;
+  }
   // ---- PC com rede: grava a fila ----
   let rodando = false;
   async function processar(){
@@ -14398,6 +14431,7 @@ const FILA = (() => {
     try {
       window.escolhaDup = async () => "novo"; window.openPreview = () => {}; window.printDrawings = () => {}; window.print = () => {}; window.podeSalvarProg = () => true;
       if (it.user) state.user = it.user;
+      if (it.tipo === "3d") return await rodar3D(it, Fz);
       formRestore(it.snap);
       document.querySelectorAll("#dwgFields input[data-d], #dwgFields select[data-d], #dwgFields textarea[data-d]").forEach(el => { if (it.dwg && it.dwg[el.dataset.d] !== undefined) el.value = it.dwg[el.dataset.d]; });
       if (it.texto && it.gerado && it.texto !== it.gerado){ const ta = $("code").querySelector("textarea"); if (ta) ta.value = it.texto; else state.src = it.texto; }   // programa editado à mão
@@ -14415,6 +14449,25 @@ const FILA = (() => {
       try { for (const k of Object.keys(ls)) if (k !== "ps_lastProg" && localStorage.getItem(k) !== ls[k]) localStorage.setItem(k, ls[k]);
             for (let i = localStorage.length - 1; i >= 0; i--){ const k = localStorage.key(i); if (!(k in ls) && k !== "ps_lastProg") localStorage.removeItem(k); } } catch(e){}
     }
+  }
+  // 5.346.0: desenho do 3D da fila — monta a peça de novo e roda o Salvar do desenho do 3D (sem a janela de dados: os campos vêm do item)
+  async function rodar3D(it, Fz){
+    const k = it.peca || {}, g3 = it.gerar3D || { on: false };
+    const p = rev3DParams(k.name, k.poly, k.L, undefined, k.furos); Object.assign(p, k.extra || {});
+    state.genParams = p; state.gerar3D = g3;
+    const put = (d, v) => { const a = document.querySelector(`#dwgFields [data-d="${d}"]`), b = document.querySelector(`#pvSide [data-dd="${d}"]`); if (a) a.value = v; if (b) b.value = v; };
+    Object.entries(it.dwg || {}).forEach(([d, v]) => put(d, v));
+    Fz.cod = (it.dwg && it.dwg.cod) || ""; Fz.des = (it.dwg && it.dwg.des) || "";
+    let troca = "";
+    if (it.numero && g3.on){ const dir = await progDir(false, true); let usado = !dir;   // número já usado na rede (outro PC salvou antes): o próximo livre
+      if (dir) try { usado = await fileExists(dir, it.numero + ".PIT"); if (!usado) for await (const [nm] of dir.entries(it.numero + "*")) if (nm.startsWith(it.numero)){ usado = true; break; } } catch(e){ usado = true; }
+      if (usado){ put("prog", ""); troca = ` (o ${it.numero} já estava usado na rede: gravado com o próximo livre)`; } }
+    const conf = window.confirm; window.confirm = m => /com avisos:/.test(String(m)) ? true : conf(m);   // os avisos do programa já foram aceitos ao guardar
+    $("genMsg").textContent = "";
+    let ok; try { ok = await save3DDrawing(false, true); } finally { window.confirm = conf; }
+    const msg = $("genMsg").textContent.trim(), bom = ok && /^Desenho do 3D/.test(msg) && !/NÃO|não salvo/.test(msg);
+    const num = (msg.match(/(\d{6})\.PIT/) || [])[1] || (String((document.querySelector("#dwgFields [data-d=prog]") || {}).value || "").replace(/\D/g, "").padStart(6, "0").replace(/^0{6}$/, ""));
+    return { ok: bom, num, msg: bom ? `${it.nome} gravado${troca}` : (msg || Fz.log.slice(-3).join(" · ") || "não gravou") };
   }
   if (modo){
     addEventListener("message", async e => { if (e.origin !== location.origin || !e.data || e.data.filaItem !== modo) return;
@@ -14479,7 +14532,7 @@ const FILA = (() => {
     setTimeout(ciclo, CEL ? 2000 : 8000); setInterval(ciclo, 120000);
     setInterval(() => { if (F.rede) publicaLivre(); }, 15 * 60000);
   });
-  return { publica, processar, janela, F };
+  return { publica, processar, janela, F, semRede, guardar3D };
 })();
 </script>
 </body>

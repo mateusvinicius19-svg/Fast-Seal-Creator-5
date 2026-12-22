@@ -103,8 +103,14 @@ if (-not $ok -and (Test-Path -LiteralPath $srv)) {
 # 5.340.0 (usuario 20/12/2026: "cara de aplicativo de verdade"): abre numa janela de aplicativo do Edge (sem abas nem barra de
 # endereco, icone proprio na barra de tarefas); sem Edge, abre no navegador padrao como antes
 if ($ok) {
-  $edge = @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe", "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe", "$env:LOCALAPPDATA\Microsoft\Edge\Application\msedge.exe") | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | Select-Object -First 1
-  if ($edge) { Start-Process -FilePath $edge -ArgumentList "--app=$url/" } else { Start-Process "$url/" }
+  # 5.346.5 (usuario 22/12/2026: "o Simulador esta abrindo pelo navegador"): neste PC o Edge nao existe / da acesso negado e caia
+  # no navegador padrao (Chrome, aba comum). Agora: Edge e, sem ele, o Chrome tambem em janela de aplicativo (--app); so sem os
+  # dois abre no navegador padrao. Test-Path com acesso negado nao para o script.
+  $existe = { param($c) try { [bool]($c -and (Test-Path -LiteralPath $c -ErrorAction Stop)) } catch { $false } }
+  $nav = @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe", "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe", "$env:LOCALAPPDATA\Microsoft\Edge\Application\msedge.exe",
+           "$env:ProgramFiles\Google\Chrome\Application\chrome.exe", "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe", "$env:LOCALAPPDATA\Google\Chrome\Application\chrome.exe") |
+         Where-Object { & $existe $_ } | Select-Object -First 1
+  if ($nav) { Start-Process -FilePath $nav -ArgumentList "--app=$url/" } else { Start-Process "$url/" }
   Write-Host 'Simulador aberto.'
 }
 else {

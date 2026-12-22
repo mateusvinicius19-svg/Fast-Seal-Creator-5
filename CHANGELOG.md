@@ -5,6 +5,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.361.1 — O Simulador abre sempre maximizado (22/12/2026)
+- Usuário: "pq está abrindo apenas a metade da tela o simulador?". Desde a 5.340.0 ele abre em janela de aplicativo do Edge, que usava o
+  último tamanho guardado (1050 x 700). O `--start-maximized` sozinho é ignorado quando o Edge já está rodando em segundo plano.
+- `Iniciar/janela.ps1` (chamado pelo `abrir.ps1`): acha a janela nova do Simulador e maximiza; as outras janelas não mudam. Se não achar
+  em 6 s, fica como o navegador abriu. Testado com o Edge aberto e fechado. Nenhum programa mudou.
+
 ## 5.361.0 — Modelos RPT (Fagor e MCS) em Documentos, com botão de copiar (22/12/2026)
 - Usuário: "coloca esses dois também no documento para eu poder copiar" (`RPT FAGOR.txt` e `RPT MCS.txt`). Copiar tudo ou só um trecho. Nenhum programa mudou.
 

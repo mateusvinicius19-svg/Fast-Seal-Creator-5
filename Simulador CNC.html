@@ -449,7 +449,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.360.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.361.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -6233,6 +6233,19 @@ Q("res").innerHTML=o.length?"<table><thead><tr><th>Nº Parker</th><th>D.I.</th><
 ["n","d","w"].forEach(function(i){Q(i).addEventListener("input",go)});`);
 }
 DOCS_BUILTIN.push({ name: "Tolerâncias das gaxetas", html: docTolHtml }, { name: "Tabela de O-rings Parker", html: docOringHtml });
+// 5.361.0 (usuário 22/12/2026: "coloca esses dois também no documento para eu poder copiar"): RPT FAGOR.txt e RPT MCS.txt da área de trabalho, texto igual ao original
+const RPT_MODELOS = [["RPT FAGOR", "%PSH 117 171.45X184.1,MX---,\n;DATE OF FILE: 28/03/2022 @ 09:01:01\n;INTERVALO    MM\nG90 \nG95 \nG54\nN10\nG97S1500M3\nG0 Z100\n\n\nG90 \nG95 \nG54\nG97 S1500 M3\nN10\nG0 Z100\nT7D7\n\n\nG92 Z1.05\nN20 G00 Z100\n(RPT N10,N20)N3\nG54\nG00 X300 Z250\nM05\nM30\n\n\nG92 Z1.5\nN20 G00 Z100\n(RPT N10,N20)N4\nT2D2\nG0 X25 Z3\nG1 Z-3.6 F.15\nX-2\nG0 Z3\nG54\nG00 Z250\nM05\nM30"], ["RPT MCS", "MCS ENGENHARIA                  SERIE 500\n:%0.2104\n\n:CYC CALL    0\n:(EXTERNA)\n:CYC CALL    2  M 39   M 69   \n T     7 D     7\n:0004.G95\n:G54\n:M3 S1500\n:G0 Z100\n:LBS SET1\n:T7D7\n\n\n\n\n:G0 Z100\n:CYC CALL 4 \n\tZ0;(INTERVALO PEÇA)\n:LBS SET 0\n:LBR CALL 1 REP0\n:G00 Z100\n:M30\n:"]];
+function docRptHtml(){
+  const b = RPT_MODELOS.map(([nome, txt], i) => { const P = txt.split(/\n(?:[ \t]*\n){2,}/);
+    return `<div class="cx"><div class="cab"><h2>${nome}</h2><button type="button" data-t="${i}">Copiar tudo</button></div>${P.map((p, k) => `<div class="pt"><button type="button" data-t="${i}" data-p="${k}">Copiar</button><pre>${esc(p)}</pre></div>`).join("")}</div>`; }).join("");
+  return docTabPagina("Modelos RPT", "Fagor e MCS 500 · para copiar e colar no programa", `.duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.cab{display:flex;align-items:center}.cab h2{flex:1;margin:0}.pt{position:relative;margin-top:12px}.pt button{position:absolute;top:8px;right:8px;padding:5px 11px}pre{margin:0;background:#f6f7f9;border:1px solid #e3e6eb;border-radius:8px;padding:12px 14px;font:14px/1.5 Consolas,monospace;white-space:pre-wrap;tab-size:4}button.ok{background:#1f7a45;border-color:#1f7a45;color:#fff}@media screen and (max-width:760px){.duo{grid-template-columns:1fr}}@media print{button{display:none}}`,
+    `<div class="duo">${b}</div>`,
+`var M=${JSON.stringify(RPT_MODELOS.map(m => m[1])).replace(/</g, "\\u003c")};
+document.querySelectorAll("[data-t]").forEach(function(b){var n=b.textContent;b.onclick=async function(){var t=M[+b.dataset.t];if(b.dataset.p)t=t.split(/\\n(?:[ \\t]*\\n){2,}/)[+b.dataset.p];t=t.replace(/\\n/g,"\\r\\n")+"\\r\\n";var ok=true;
+try{await navigator.clipboard.writeText(t)}catch(e){var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();ok=document.execCommand("copy");a.remove()}
+b.textContent=ok?"Copiado":"Não copiou";b.classList.toggle("ok",ok);setTimeout(function(){b.textContent=n;b.classList.remove("ok")},1500)}});`);
+}
+DOCS_BUILTIN.push({ name: "Modelos RPT (Fagor e MCS)", html: docRptHtml });
 async function docsDir(){ return await simDir(["Documentos"], false); }
 async function docsOpen(){
   let m = $("docsModal"); if (m) m.remove();

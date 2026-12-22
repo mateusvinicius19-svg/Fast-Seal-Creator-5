@@ -5,6 +5,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.361.0 — Modelos RPT (Fagor e MCS) em Documentos, com botão de copiar (22/12/2026)
+- Usuário: "coloca esses dois também no documento para eu poder copiar" (`RPT FAGOR.txt` e `RPT MCS.txt`). Copiar tudo ou só um trecho. Nenhum programa mudou.
+
 ## 5.360.0 — Tabelas de tolerâncias das gaxetas e de O-rings Parker em Documentos (22/12/2026)
 - Usuário: "as de tolerância e O-ring coloca no Simulador, mas melhora o layout delas". Vêm de `Tolerâncias - Gaxetas.doc` e `TABELA ORING PADRAO.pdf`.
 - 📄 Documentos → Tolerâncias das gaxetas (figura, cotas, folga por pressão e cálculo de uma peça) e Tabela de O-rings Parker (séries 2-XXX e 3-XXX,

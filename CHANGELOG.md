@@ -5,6 +5,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.355.0 — Programas da I:: selecionar, ver o gráfico e o programa, e então fazer (22/12/2026)
+- Usuário: "ficaria melhor se pudesse selecionar e ver o gráfico, o programa e depois disto poder fazer".
+- A janela ficou em duas partes: lista à esquerda; à direita o programa selecionado com gráfico do percurso (cores por ferramenta, Ø e Z), o
+  código original e os botões 📋 Caminho, ✏️ Alterar, 💾 Área de trabalho, ⬇ Baixar, 📄 Desenho e 🔎 Abrir no simulador. Abas Fagor / MCS.
+- Setas ↑ ↓ passam de um programa para outro. Ao voltar do Bloco de Notas, o gráfico e o código são lidos de novo.
+- Não mexe no programa aberto na tela do Simulador. Nenhum programa mudou.
+
 ## 5.354.0 — Programas da I:: botões também antes da cópia ficar pronta (22/12/2026)
 - Usuário (PCs das máquinas): "não está aparecendo para salvar".
 - Enquanto a primeira cópia dos programas não termina, a busca pelo número mostrava a lista antiga, só com Abrir. Agora tem os mesmos botões:

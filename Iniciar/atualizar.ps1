@@ -135,11 +135,11 @@ function Instala-ExplorerAuto([string]$app) {
 }
 # 5.342.0 (usuario 20/12/2026: "a partir do momento que tiver um computador conectado a rede ja quero que consiga salvar mesmo os
 # outros nao estando conectados" / "ja temos um PC que fica ligado direto"): na tarefa de 10 min (-Sincronizar), se a fila da nuvem
-# (repositorio privado do nuvem.json) tiver itens, liga o servidor (se precisar) e abre o Simulador num Edge ESCONDIDO com ?filaAuto=1:
+# (repositorio privado do nuvem.json) tiver itens, liga o servidor (se precisar) e abre o Simulador num Edge (ou Chrome) ESCONDIDO com ?filaAuto=1:
 # ele grava a fila na rede (programa, MCS, desenho, historico, ARGUS) e o Edge e fechado quando a fila esvazia (ou em 8 min).
 function Fila-Contar($c, $h) {
   $n = 0
-  foreach ($d in 'fila', 'gravando') {
+  foreach ($d in 'fila', 'filaDes', 'gravando') {
     try { $l = Invoke-RestMethod -Uri ("https://api.github.com/repos/$($c.repo)/contents/$d" + '?t=' + [DateTime]::Now.Ticks) -Headers $h -TimeoutSec 20 -UseBasicParsing; $n += @($l | Where-Object { $_.name -like '*.json' }).Count }
     catch { $st = 0; try { $st = [int]$_.Exception.Response.StatusCode } catch {}; if ($st -ne 404) { throw } }
   }
@@ -163,10 +163,13 @@ function Fila-Auto([string]$app) {
       for ($i = 0; $i -lt 40 -and -not $ok; $i++) { Start-Sleep -Milliseconds 500; try { Invoke-WebRequest "$url/ping" -UseBasicParsing -TimeoutSec 2 | Out-Null; $ok = $true } catch {} }
     }
     if (-not $ok) { Log 'fila: o servidor nao ligou'; return }
-    $edge = @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe", "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe") | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | Select-Object -First 1
-    if (-not $edge) { Log 'fila: Edge nao encontrado'; return }
-    $perfil = Join-Path $Root 'edge-fila'
-    $mata = { Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -like '*edge-fila*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue } }
+    # 5.347.0: PC sem Edge (ex.: PARTSSEALS1) usa o Chrome; antes a fila nao era gravada nele ("Edge nao encontrado")
+    $existe = { param($p) try { [bool]($p -and (Test-Path -LiteralPath $p -ErrorAction Stop)) } catch { $false } }
+    $edge = @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe", "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe",
+              "$env:ProgramFiles\Google\Chrome\Application\chrome.exe", "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe", "$env:LOCALAPPDATA\Google\Chrome\Application\chrome.exe") | Where-Object { & $existe $_ } | Select-Object -First 1
+    if (-not $edge) { Log 'fila: nem Edge nem Chrome neste PC'; return }
+    $perfil = Join-Path $Root $(if ($edge -like '*chrome.exe') { 'chrome-fila' } else { 'edge-fila' })
+    $mata = { Get-CimInstance Win32_Process -Filter "Name='msedge.exe' or Name='chrome.exe'" -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -like "*$perfil*" } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue } }
     & $mata
     Start-Process -FilePath $edge -WindowStyle Hidden -ArgumentList @('--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', "--user-data-dir=`"$perfil`"", "$url/?filaAuto=1")
     $fim = (Get-Date).AddMinutes(8)

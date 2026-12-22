@@ -91,12 +91,16 @@ if (-not $ok -and (Test-Path -LiteralPath $srv)) {
   # 5.344.4 (usuario 21/12/2026: "esta demorando muito para abrir"): com o servidor da 5.343.0 travado a espera chegava a 1,5 min
   # (40 x ping de 2 s). Agora: no maximo 20 s, para na hora se o servidor fechou, e o tempo vai para o log.
   Write-Host 'Ligando o servidor...'
+  # 5.347.0 (usuario 22/12/2026): nao ligou -> tenta mais uma vez antes de abrir o arquivo direto (la nao tem a fila sem rede)
+  for ($tenta = 1; $tenta -le 2 -and -not $ok; $tenta++) {
+  if ($tenta -eq 2) { Write-Host 'O servidor nao respondeu - tentando mais uma vez...'; Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object { $_.CommandLine -like "*$srv*" -and $_.ProcessId -ne $PID } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }; Start-Sleep -Milliseconds 600 }
   $relS = [Diagnostics.Stopwatch]::StartNew()
   $ps = Start-Process powershell.exe -WindowStyle Hidden -PassThru -WorkingDirectory ([Environment]::GetFolderPath('LocalApplicationData')) -ArgumentList $args2
   while (-not $ok -and $relS.ElapsedMilliseconds -lt 20000) {
     Start-Sleep -Milliseconds 200
     try { Invoke-WebRequest "$url/ping" -UseBasicParsing -TimeoutSec 1 | Out-Null; $ok = $true } catch {}
     if (-not $ok -and $ps -and $ps.HasExited) { break }
+  }
   }
   if ($ok) { Write-Host ("Servidor ligado ({0:0.0} s)." -f ($relS.ElapsedMilliseconds / 1000)) }
 }

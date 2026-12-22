@@ -271,7 +271,10 @@ if ($Sincronizar) {
     $shaE = if (Test-Path "$Root\sha.txt") { (Get-Content "$Root\sha.txt" -Raw).Trim() } else { '' }
     $envI = if ($shaE) { Join-Path $Root ('app-' + $shaE.Substring(0, 10) + '\Iniciar\enviar-para-i.ps1') } else { '' }
     if ($envI -and (Test-Path -LiteralPath $envI)) { & $envI | ForEach-Object { Log "tarefa: $_" } }
-  } catch { Log "enviar para a I: $($_.Exception.Message)" }
+    # 5.351.0: copia dos programas da I: neste PC (processo proprio: a primeira vez demora e nao pode segurar a tarefa)
+    $copP = if ($envI) { Join-Path (Split-Path -Parent $envI) 'copiar-programas.ps1' } else { '' }
+    if ($copP -and (Test-Path -LiteralPath $copP)) { Start-Process powershell.exe -WindowStyle Hidden -WorkingDirectory $Root -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$copP`"" }
+  } catch { Log "enviar para a I / copia dos programas: $($_.Exception.Message)" }
 }
 try {
   Write-Host 'Procurando a versao mais nova no GitHub...'

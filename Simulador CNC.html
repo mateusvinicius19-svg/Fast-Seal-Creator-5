@@ -449,7 +449,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.349.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.351.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -6329,7 +6329,7 @@ function homeShow(){
     <div class="hsearch"><span>&#x1F50E;</span><input id="hFind" type="search" autocomplete="off" placeholder="Pesquisar perfil, atalho ou nº do programa (ex.: PSH 106, raspador, O-ring, 46025)"><kbd>Enter</kbd></div>
     <div class="hgrid">
       ${card("novo", "&#x2795;", "Novo programa", "Escolher o perfil e gerar programa + desenho")}
-      ${card("ver", "&#x1F50E;", "Ver programa", "Abrir pelo número (Programas_CNC / MCS 500)")}
+      ${card("ver", "&#x1F50E;", "Programas da I:", "Procurar por número, perfil ou medida (abre também sem rede)")}
       ${card("alt", "&#x270F;&#xFE0F;", "Alterar programa", "Trocar a bucha, as peças por ciclo ou o bedame")}
       ${card("past", "&#x1F9F0;", "Pastilhas", "Estoque, entrada e baixa")}
       ${card("abrir", "&#x1F4C2;", "Abrir arquivo", "Simular um .PIT / .txt do computador")}
@@ -6356,14 +6356,15 @@ function homeShow(){
   const filt = () => { const q = norm(fi.value).trim(), words = q.split(/\s+/).filter(Boolean), num = /^\d{1,6}$/.test(q);
     const qc = q.replace(/\s+/g, ""), exact = [...h.querySelectorAll(".hprof")].some(b => b.dataset.c === qc);   // código exato (ex.: "psh 106"): só ele
     const hit = el => exact ? el.dataset.c === qc : !words.length || words.every(w => el.dataset.q.includes(w));
-    h.querySelectorAll(".hcard").forEach(b => b.style.display = num ? (b.dataset.h === "ver" ? "" : "none") : hit(b) ? "" : "none");
+    h.querySelectorAll(".hcard").forEach(b => b.style.display = num ? (b.dataset.h === "ver" ? "" : "none") : hit(b) || (SRV && b.dataset.h === "ver" && /\d/.test(q)) ? "" : "none");
     h.querySelectorAll(".hprofs").forEach(g => { let n = 0; g.querySelectorAll(".hprof").forEach(b => { const v = !num && hit(b); b.style.display = v ? "" : "none"; n += v; });
       g.style.display = n ? "" : "none"; const t = g.previousElementSibling; if (t && t.classList.contains("hfam")) t.style.display = n ? "" : "none"; });
     const sec = h.querySelector(".hsec"); if (sec) sec.style.display = num || !h.querySelector('.hprof:not([style*="none"])') ? "none" : ""; };
   fi.oninput = filt;
   fi.onkeydown = e => { if (e.key === "Escape"){ fi.value = ""; filt(); return; } if (e.key !== "Enter") return; e.preventDefault();
     const q = fi.value.trim();
-    if (/^\d{1,6}$/.test(q)){ homeHide(); $("btnVer").click(); setTimeout(() => { const v = $("verNum"); if (v){ v.value = q; $("verForm").requestSubmit(); } }, 50); return; }
+    // 5.351.0: número, ou perfil/medida que não é nome de perfil da tela (ex.: "pse 106 100x120") → Programas da I:
+    if (/^\d{1,6}$/.test(q) || (SRV && /\d/.test(q) && ![...h.querySelectorAll(".hprof,.hcard")].some(b => b.dataset.h !== "ver" && b.offsetParent !== null))){ homeHide(); $("btnVer").click(); setTimeout(() => { const v = $("verNum"); if (v){ v.value = q; $("verForm").requestSubmit(); } }, 50); return; }
     const vis1 = s => [...h.querySelectorAll(s)].find(b => b.offsetParent !== null), first = vis1(".hprof") || vis1(".hcard"); if (first) first.click(); };   // 5.228.0: só o que aparece (tipo de usuário)
   setTimeout(() => fi.focus(), 30);
   h.querySelectorAll("[data-prof]").forEach(b => b.onclick = () => { chooseProf(b.dataset.prof); homeHide(); });
@@ -7652,31 +7653,140 @@ async function verSearch(raw, D, out){
   try { const idx = await (VER_SCAN || (VER_SCAN = verScan(D, i => { const e = out.querySelector("div:last-child"); if (e) e.textContent = `Lendo a lista das pastas… ${i} arquivos`; }))); VER_SCAN = null; addIdx(idx); if (out.isConnected) render("Lista das pastas lida e guardada."); }
   catch(e){ VER_SCAN = null; render("Não consegui ler a lista das pastas: " + e.message); }
 }
-async function verOpen(D, k, name){
+// ---- 5.351.0: Programas da I: (usuário 22/12/2026: "quero que tenhamos os programas para fácil acesso todos da pasta I") ----
+// O PC guarda uma cópia dos programas (Iniciar\copiar-programas.ps1, tarefa de 10 min) e o indice.tsv. A busca é toda aqui: número, perfil,
+// medidas e material, na hora e sem rede. Abrir: com rede lê o arquivo da I: (o que vale); sem rede, a cópia deste PC, avisando a data.
+let PROG_IDX = null;
+const progNorm = s => String(s || "").toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/,/g, ".").replace(/\b(PS[A-Z])[\s-]*(\d{2,3})\b/g, "$1 $2").replace(/\s+/g, " ").trim();
+const progDims = s => (String(s).replace(/,/g, ".").match(/\d+(?:\.\d+)?/g) || []).map(Number);
+function progIdxLer(txt){
+  const L = {}, des = {}, des0 = {}; let quando = "", total = 0;
+  const key = n => n.replace(/\.(pit|txt)$/i, "").replace(/^0+(?=\d)/, "").toUpperCase().trim();
+  for (const l of txt.split("\n")){
+    const c = l.split("\t");
+    if (c[0] === "#"){ quando = c[1]; total = +c[2] || 0; continue; }
+    if (c[0] === "D"){ const m = /^(.*?)\s*\((\s*\d[^)]*)\)\s*(\d{1,6}[A-Z]?)?/i.exec(c[2]); if (m && m[3]){ const k = m[3].replace(/^0+(?=\d)/, "").toUpperCase(), d = { base: m[1].trim(), dims: progDims(m[2]), txt: m[2], dir: c[1] + "/" + c[2] }; if (!des[k]) des[k] = d; const k0 = k.replace(/[A-Z]$/, ""); if (!des0[k0]) des0[k0] = d; } continue; }
+    if (c[0] !== "P" && c[0] !== "M") continue;
+    const k = key(c[1]), r = L[k] || (L[k] = { k, P: "", M: "", dt: "", tit: "", med: "", mat: "" });
+    r[c[0]] = c[1]; if (c[2] > r.dt) r.dt = c[2];
+    if (c[0] === "P"){ r.tit = c[3] || ""; r.med = c[4] || ""; r.mat = (c[5] || "").trim(); }
+  }
+  const rows = Object.values(L);
+  for (const r of rows){
+    const n = (/^\d+[A-Z]?(?![A-Z])/.exec(r.k) || [""])[0], d = des[n] || des0[n.replace(/[A-Z]$/, "")];
+    r.num = +(/^\d+/.exec(r.k) || [-1])[0];
+    let perf = "", dims = [], dtx = "";
+    const t = /^(.*?)[\s_]+(\d[\d.]*\s*[xX\/]\s*[\d.xX\/\s]*)/.exec(r.tit);
+    if (t){ perf = t[1]; dims = progDims(t[2]); if (r.tit.length === 20 && dims.length){ dims.pop(); r.falta = true; } }   // o nome do Fagor antigo corta em 20 letras: a última medida pode estar pela metade
+    else perf = r.tit;
+    const m = /^(.*?)_([\d.\/]+)/.exec(r.med); if (m){ const q = progDims(m[2]); if (q.length > dims.length){ dims = q; r.falta = false; } if (!perf) perf = m[1]; }
+    if (d){ perf = d.base; dims = d.dims; r.falta = false; r.des = d.dir; }
+    const mt = /^(?:USER DEFINED\s+)?([^\d]*?)\s*(?:\d[\d.]*\/.*)?$/i.exec(r.mat); r.matN = (mt ? mt[1] : r.mat).replace(/\s*\(mesmas.*$/i, "").trim();
+    r.perf = progNorm(perf); r.dims = dims; dtx = dims.map(v => String(+v.toFixed(3)).replace(".", ",")).join(" × ") + (r.falta && dims.length ? " × ?" : ""); r.dtx = dtx;
+    r.q = progNorm([r.k, r.perf, r.tit, r.med.replace(/_.*/, ""), r.matN, r.des ? r.des.split("/")[0] : "", r.des ? r.des.split("/")[1].replace(/\(\s*\d.*$/, "") : ""].join(" ")); r.qc = r.q.replace(/ /g, "");
+  }
+  return { rows, quando, total };
+}
+async function progIdx(){
+  if (!SRV) return null;
+  if (PROG_IDX && Date.now() - PROG_IDX.lido < 60000) return PROG_IDX;
+  try { const r = await srvFetch(SRV + "/prog/indice", { cache: "no-store" }); if (!r.ok) return PROG_IDX; const j = progIdxLer(await r.text()); j.lido = Date.now(); PROG_IDX = j; } catch(e){}
+  return PROG_IDX;
+}
+function progBusca(I, raw){   // devolve as linhas em ordem: número exato, começo do número, depois as mais novas
+  const novo = (a, b) => b.dt.localeCompare(a.dt) || b.num - a.num, q0 = raw.trim().replace(/\.(pit|txt)$/i, "");
+  if (/^\d{1,6}[A-Za-z]?$/.test(q0)){
+    const q = q0.replace(/^0+(?=\d)/, "").toUpperCase(), n = +q.replace(/\D/g, ""), let1 = /[A-Z]$/.test(q);
+    const ex = I.rows.filter(r => let1 ? r.k === q || r.k.startsWith(q + " ") : r.num === n).sort((a, b) => a.k.localeCompare(b.k, "pt", { numeric: true }));
+    const ini = !let1 && q.length >= 3 ? I.rows.filter(r => r.num !== n && String(r.num).startsWith(q)).sort((a, b) => a.num - b.num) : [];
+    return ex.concat(ini);
+  }
+  let q = progNorm(q0).replace(/[Øø]/g, " "); const perf = [];
+  q = q.replace(/\bPS[A-Z] \d{2,3}\b/g, m => { perf.push(m); return " "; });
+  q = q.replace(/(\d)\s*[X×*\/]\s*(?=\d)/g, "$1 ");
+  const nums = [], pal = []; for (const w of q.split(/\s+/).filter(Boolean)) if (w !== "X") (/^\d+(\.\d+)?$/.test(w) ? nums : pal).push(w);
+  if (!perf.length && !nums.length && !pal.length) return [];
+  return I.rows.filter(r => {
+    for (const p of perf) if (!new RegExp("(^| )" + p + "(?!\\d)").test(r.q)) return false;
+    for (const w of pal) if (!r.qc.includes(w)) return false;
+    let i = 0; for (const n of nums){ while (i < r.dims.length && Math.abs(r.dims[i] - +n) > 0.02) i++; if (i++ >= r.dims.length) return !!r.falta && i === r.dims.length + 1 && n === nums[nums.length - 1] && nums.length > 1 && Math.abs(r.dims[r.dims.length - 1] - +nums[nums.length - 2]) <= 0.02; }   // "× ?": a última medida foi cortada no cabeçalho — mostra também   // na ordem: Ø int., Ø ext., altura
+    return true;
+  }).sort((a, b) => (nums.length ? (Math.abs(a.dims[0] - +nums[0]) > 0.02) - (Math.abs(b.dims[0] - +nums[0]) > 0.02) : 0) || (nums.length > 1 ? !!a.falta - !!b.falta : 0) || novo(a, b));
+}
+async function progRede(){ try { const j = await (await fetch(SRV + "/ping", { cache: "no-store" })).json(); return j.rede === true; } catch(e){ return false; } }
+async function progBytes(k, name){   // { buf, local }
+  if (await progRede()) try { const r = await srvFetch(srvUrl("read", k === "P" ? "Programas_CNC/" + name : "Programas_CNC/MCS 500/" + name)); if (r.ok) return { buf: new Uint8Array(await r.arrayBuffer()), local: "" }; } catch(e){}
+  const r = await fetch(`${SRV}/prog/ler?d=${k}&n=${encodeURIComponent(name)}`, { cache: "no-store" }); if (!r.ok) throw new Error("não está na I: nem na cópia deste PC");
+  return { buf: new Uint8Array(await r.arrayBuffer()), local: (PROG_IDX && PROG_IDX.quando) || "?" };
+}
+async function progAbrir(k, name){
   try {
-    const dir = k === "P" ? D.P : D.M, buf = new Uint8Array(await (await (await dir.getFileHandle(name)).getFile()).arrayBuffer());
+    const { buf, local } = await progBytes(k, name); verMostra(k, name, buf);
+    if (local){ $("genMsg").textContent += ` ⚠ SEM REDE: é a cópia deste PC (de ${local}). Se alguém alterou o programa depois, confira na I: antes de usinar.`; $("genMsg").style.color = "#b45309"; }
+  } catch(e){ const o = $("verMsg"); if (o) o.textContent = "Não consegui abrir " + name + ": " + e.message; }
+}
+async function progBaixar(k, name){
+  const o = $("verMsg"); try { const { buf, local } = await progBytes(k, name), a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf])); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 20000);
+    if (o) o.textContent = `${name} baixado${local ? ` — SEM REDE: é a cópia deste PC (de ${local})` : ""}.`; } catch(e){ if (o) o.textContent = "Não consegui baixar " + name + ": " + e.message; }
+}
+async function progDesenho(dir){
+  const o = $("verMsg"), w = window.open("", "_blank");
+  try { if (!(await progRede())) throw new Error("os desenhos ficam só na I: (sem rede agora)");
+    const base = "DESENHOS/" + dir, L = (await (await srvFetch(srvUrl("list", base))).json()).filter(e => e.k === "f" && /\.pdf$/i.test(e.n)).map(e => e.n).sort((a, b) => a.length - b.length);
+    if (!L.length) throw new Error("a pasta do desenho não tem PDF");
+    const r = await srvFetch(srvUrl("read", base + "/" + L[0])); if (!r.ok) throw new Error("não consegui ler o PDF");
+    const u = URL.createObjectURL(new Blob([await r.arrayBuffer()], { type: "application/pdf" })); if (w) w.location = u; else { const a = document.createElement("a"); a.href = u; a.download = L[0]; a.click(); }
+    if (o) o.textContent = "Desenho: " + L[0] + (L.length > 1 ? ` (a pasta tem ${L.length} PDFs)` : "");
+  } catch(e){ if (w) w.close(); if (o) o.textContent = "Desenho: " + e.message; }
+}
+function progLista(I, raw, out){
+  const R = progBusca(I, raw), MAX = 150, b = (a, r, n, t, x) => `<button class="btn" type="button" data-a="${a}" data-n="${esc(n)}" title="${esc(x)}" style="padding:4px 9px;margin:1px">${t}</button>`;
+  const dia = d => d ? `${d.slice(6, 8)}/${d.slice(4, 6)}/${d.slice(0, 4)}` : "";
+  out.innerHTML = !R.length ? `<p style="color:#666;margin:14px 2px">Nenhum programa com “${esc(raw)}”. Tente só o perfil, ou só as medidas (Ø interno, Ø externo e altura, nessa ordem).</p>`
+    : `<div style="color:#666;font-size:12px;margin:2px 2px 6px">${R.length} programa(s)${R.length > MAX ? ` — mostrando os ${MAX} primeiros; ponha mais uma medida para diminuir` : ""}</div>
+    <table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="text-align:left;color:#666;font-size:12px">${["Programa", "Perfil", "Medidas", "Material", "Data", "Abrir"].map(h => `<th style="position:sticky;top:0;background:#fff;padding:5px 6px;border-bottom:1px solid #dde">${h}</th>`).join("")}</tr></thead><tbody>` +
+    R.slice(0, MAX).map(r => `<tr style="border-top:1px solid #eef"><td style="padding:4px 6px;font-weight:600">${esc(r.k)}</td><td style="padding:4px 6px">${esc(r.perf) || "<span style='color:#999'>sem nome no programa</span>"}</td><td style="padding:4px 6px;white-space:nowrap">${r.dtx}</td><td style="padding:4px 6px">${esc(r.matN)}</td><td style="padding:4px 6px;white-space:nowrap;color:#666">${dia(r.dt)}</td><td style="padding:3px 6px;white-space:nowrap">` +
+      (r.P ? b("P", r, r.P, "Fagor", "Abrir " + r.P + " no simulador") + b("bP", r, r.P, "⬇", "Baixar " + r.P) : "") + (r.M ? b("M", r, r.M, "MCS", "Abrir " + r.M + " no simulador") + b("bM", r, r.M, "⬇", "Baixar " + r.M) : "") + (r.des ? b("D", r, r.des, "Desenho", "Abrir o PDF: " + r.des) : "") + `</td></tr>`).join("") + "</tbody></table>";
+  out.querySelectorAll("button[data-a]").forEach(x => x.onclick = () => { const a = x.dataset.a, n = x.dataset.n; a === "D" ? progDesenho(n) : a[0] === "b" ? progBaixar(a[1], n) : progAbrir(a, n); });
+  return R.length;
+}
+function verMostra(k, name, buf){
     let s = ""; for (const b of buf) s += String.fromCharCode(b);
     s = s.replace(/\r\n/g, "\n").replace(/\n+$/, "");
-    load(k === "P" ? s : mcsToFagor(s), name.replace(/\.(PIT|txt)$/i, "") + (k === "M" ? " (MCS 500)" : "")); state.progExt = true;
+    load(k === "P" && !/^MCS ENGENHARIA/.test(s) ? s : mcsToFagor(s), name.replace(/\.(PIT|txt)$/i, "") + (k === "M" ? " (MCS 500)" : "")); state.progExt = true;   // 5.351.0: .PIT antigo que na verdade é MCS também abre
     if ($("verModal")) $("verModal").remove();
     $("genMsg").textContent = `Aberto para conferência: ${name} (${k === "P" ? "Programas_CNC" : "MCS 500"}).`; $("genMsg").style.color = "";
     window.scrollTo({ top: 0, behavior: "smooth" });
+}
+async function verOpen(D, k, name){
+  try {
+    const dir = k === "P" ? D.P : D.M, buf = new Uint8Array(await (await (await dir.getFileHandle(name)).getFile()).arrayBuffer());
+    verMostra(k, name, buf);
   } catch(e){ $("genMsg").textContent = "Não consegui abrir " + name + ": " + e.message; $("genMsg").style.color = "#b2221f"; }
 }
 $("btnVer").onclick = () => {   // janela abre na hora; a pasta é pedida no Buscar (clique do usuário), como no Alterar programa
   let m = $("verModal"); if (m) m.remove();
   m = document.createElement("div"); m.id = "verModal"; m.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:flex-start;justify-content:center;padding:60px 12px";
-  m.innerHTML = `<form id="verForm" style="background:#fff;border-radius:12px;max-width:420px;width:100%;padding:16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.35);color:#222;font:13px Segoe UI,Arial;display:grid;gap:10px">
-    <b style="font:700 16px Segoe UI,Arial">🔎 Ver programa</b>
-    <div style="display:flex;gap:8px"><input id="verNum" placeholder="número, ex.: 46025" autocomplete="off" style="flex:1;padding:7px 9px;border:1px solid #ccd;border-radius:6px;font:14px Segoe UI,Arial"><button class="btn primary" type="submit">Buscar</button></div>
-    <div id="verOut" style="max-height:50vh;overflow:auto"></div>
-    <div style="text-align:right"><button class="btn" type="button" id="verClose">Fechar</button></div></form>`;
+  m.innerHTML = `<form id="verForm" style="background:#fff;border-radius:12px;max-width:${SRV ? 940 : 420}px;width:100%;padding:16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.35);color:#222;font:13px Segoe UI,Arial;display:grid;gap:10px">
+    <b style="font:700 16px Segoe UI,Arial">🔎 ${SRV ? "Programas da I:" : "Ver programa"}</b>
+    <div style="display:flex;gap:8px"><input id="verNum" placeholder="${SRV ? "número, perfil ou medida — ex.: 46025 · PSE 106 · PSE 106 100x120x12 · 100 120 PU" : "número, ex.: 46025"}" autocomplete="off" style="flex:1;padding:7px 9px;border:1px solid #ccd;border-radius:6px;font:14px Segoe UI,Arial"><button class="btn primary" type="submit">Buscar</button></div>
+    <div id="verOut" style="max-height:${SRV ? 58 : 50}vh;overflow:auto"></div>
+    <div id="verMsg" style="color:#b45309;font-size:12.5px"></div>
+    <div style="display:flex;align-items:center;gap:8px"><span id="verCopia" style="flex:1;color:#666;font-size:12px"></span>${SRV ? `<button class="btn" type="button" id="verPasta" style="display:none" title="Abre no Windows a cópia dos programas guardada neste PC">📁 Cópia neste PC</button>` : ""}<button class="btn" type="button" id="verClose">Fechar</button></div></form>`;
   document.body.appendChild(m);
   m.onclick = e => { if (e.target === m) m.remove(); };
   $("verClose").onclick = () => m.remove();
   $("verNum").focus();
+  // 5.351.0: com o índice deste PC a lista aparece enquanto digita
+  let tDig = 0; const digitou = async () => { const I = await progIdx(), v = $("verNum"), out = $("verOut"); if (!I || !v || !out || !m.isConnected) return 0; $("verMsg").textContent = ""; if (v.value.trim().length < 2){ out.innerHTML = ""; return 0; } return progLista(I, v.value, out); };
+  $("verNum").oninput = () => { clearTimeout(tDig); tDig = setTimeout(digitou, 180); };
+  if (SRV) progIdx().then(async I => { const c = $("verCopia"); if (!c || !m.isConnected) return; const on = await progRede();
+    c.textContent = I ? `${I.rows.length.toLocaleString("pt-BR")} programas · cópia neste PC de ${I.quando}${on ? "" : " · SEM REDE: abrindo pela cópia"}` : "A cópia dos programas deste PC ainda está sendo feita (até uns 30 min na primeira vez): por enquanto, busque pelo número.";
+    if (I && !CELULAR && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)){ $("verPasta").style.display = ""; $("verPasta").onclick = () => fetch(SRV + "/prog/abrir", { method: "POST", headers: { "X-Simulador": "1" } }); } });
   $("verForm").onsubmit = async e => {
-    e.preventDefault(); const out = $("verOut"), n = $("verNum").value.trim().replace(/\.(pit|txt)$/i, "");
+    e.preventDefault(); clearTimeout(tDig); const out = $("verOut"), n = $("verNum").value.trim().replace(/\.(pit|txt)$/i, "");
+    if (await progIdx()){ const q = await digitou(); if (!/^\d{1,6}$/.test(n) || PROG_IDX.rows.some(r => r.num === +n)) return q;
+      if (!(await progRede())) return; }   // número que ainda não está na cópia (acabou de ser salvo): procura direto na I:
     if (!/^\d{1,6}$/.test(n)) return out.innerHTML = "<i>Digite só o número (ex.: 46025).</i>";
     out.innerHTML = "<i>Abrindo as pastas…</i>";
     try {

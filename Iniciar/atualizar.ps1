@@ -166,7 +166,11 @@ function Instala-ExplorerAuto([string]$app) {
   try {
     $src = Join-Path $app 'Iniciar\explorer-auto.ps1'; if (-not (Test-Path -LiteralPath $src)) { return }
     $dst = Join-Path $Root 'explorer'; New-Item -ItemType Directory -Force (Join-Path $dst 'Iniciar') | Out-Null
-    Copy-Item -LiteralPath $src -Destination (Join-Path $dst 'Iniciar\explorer-auto.ps1') -Force
+    # 5.357.0: mcs-auto.ps1 vai junto; vigia que mudou de versao e religado (antes so valia depois de sair e entrar no Windows)
+    $velho = Join-Path $dst 'Iniciar\explorer-auto.ps1'
+    $mudouV = (Test-Path -LiteralPath $velho) -and (Get-FileHash -LiteralPath $velho).Hash -ne (Get-FileHash -LiteralPath $src).Hash
+    Copy-Item -LiteralPath $src -Destination $velho -Force
+    $mcsA = Join-Path $app 'Iniciar\mcs-auto.ps1'; if (Test-Path -LiteralPath $mcsA) { Copy-Item -LiteralPath $mcsA -Destination (Join-Path $dst 'Iniciar\mcs-auto.ps1') -Force }
     Copy-Item -LiteralPath (Join-Path $app 'Iniciar\pasta-rede.ps1') -Destination (Join-Path $dst 'Iniciar\pasta-rede.ps1') -Force
     if (Test-Path -LiteralPath (Join-Path $app 'pasta-rede.json')) { Copy-Item -LiteralPath (Join-Path $app 'pasta-rede.json') -Destination (Join-Path $dst 'pasta-rede.json') -Force }
     $vbs = Join-Path $Root 'explorer-auto.vbs'
@@ -184,6 +188,7 @@ function Instala-ExplorerAuto([string]$app) {
       Log 'tarefa do Windows criada: F5 automatico do Explorer na Programas_CNC'
     }
     $roda = @(Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -like '*explorer-auto.ps1*' })
+    if ($mudouV) { $roda | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }; $roda = @() }
     if (-not $roda.Count) { Start-Process wscript.exe -ArgumentList ('"' + $vbs + '"') }
   } catch { Log "nao liguei o F5 automatico do Explorer: $($_.Exception.Message)" }
 }
@@ -274,6 +279,9 @@ if ($Sincronizar) {
     # 5.351.0: copia dos programas da I: neste PC (processo proprio: a primeira vez demora e nao pode segurar a tarefa)
     $copP = if ($envI) { Join-Path (Split-Path -Parent $envI) 'copiar-programas.ps1' } else { '' }
     if ($copP -and (Test-Path -LiteralPath $copP)) { Start-Process powershell.exe -WindowStyle Hidden -WorkingDirectory $Root -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$copP`"" }
+    # 5.357.0: programa do Mastor sem o .txt do MCS 500 (tambem o que acabou de sair da pasta "Enviar para a I")
+    $mcsA = if ($envI) { Join-Path (Split-Path -Parent $envI) 'mcs-auto.ps1' } else { '' }
+    if ($mcsA -and (Test-Path -LiteralPath $mcsA)) { Start-Process powershell.exe -WindowStyle Hidden -WorkingDirectory $Root -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$mcsA`" -Esperar 10" }
   } catch { Log "enviar para a I / copia dos programas: $($_.Exception.Message)" }
 }
 try {

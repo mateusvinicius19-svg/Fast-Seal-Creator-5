@@ -5,6 +5,14 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.357.0 — Programa salvo pelo Mastor já ganha o .txt do MCS 500 (22/12/2026)
+- Usuário: "eu salvei esse direto pelo Mastor, tem como assim que eu salvar também já fazer a conversão para o MCS".
+- `Iniciar/mcs-auto.ps1`: .PIT do Mastor (linha `;DATE OF FILE:`) salvo na `Programas_CNC` sem o .txt → cria o `MCS 500\<nº>.txt` com a mesma
+  conversão do Simulador (`fagorToMcs`). **Nunca grava por cima** de um .txt que já existe (os operadores editam) e não mexe no .PIT.
+- Na hora (uns 15 s): chamado pelo vigia `explorer-auto.ps1`; reserva na tarefa de 10 min (também o que sai da pasta "Enviar para a I").
+  O vigia agora é religado quando muda de versão. Só programas salvos depois da instalação. Para um só: `mcs-auto.ps1 -So 047193A`.
+- .PIT incompleto (sem N10, G97 S ou G92) não é convertido; fica no log. Conferido com 500 pares reais. Nenhum programa do Simulador mudou.
+
 ## 5.356.2 — PSA 108: secção fina, externo não invade mais o interno (22/12/2026)
 - Usuário: "quando eu tenho uma peça alta que tem a secção muito fina na PSA 108 ela acaba o externo comendo o interno na usinagem".
 - Causa: os chanfros externo e interno seguiam o ângulo meio bedame além da peça. Na secção fina os dois canais atrás da peça quase se

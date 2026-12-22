@@ -2,6 +2,7 @@
 # ela so atualiza se eu apertar F5"). O Explorer nao atualiza sozinho a Programas_CNC da rede (51 mil arquivos). Este vigia roda
 # escondido (tarefa do Windows "FastSealCreator\Atualizar Explorer", ao entrar no Windows; criada pelo atualizar.ps1) e, quando
 # um arquivo muda na pasta, faz o mesmo que o F5 nas janelas do Explorer abertas nela. Nao mexe em arquivo nenhum.
+# 5.357.0: a mesma mudanca chama o mcs-auto.ps1 (programa salvo pelo Mastor ganha o .txt do MCS 500 na hora; so cria, nunca troca).
 # Arquivo so com ASCII (PowerShell 5.1).
 param([string[]]$Pastas = @('Programas_CNC'), [int]$Seg = 3)
 $ErrorActionPreference = 'Continue'
@@ -42,9 +43,14 @@ function Atualiza([string]$nome) {
   }
   if ($env:FSC_EXPLORER_TESTE) { Log "mudou $nome -> $n janela(s) atualizada(s)" }
 }
+$mcsPs = Join-Path $PSScriptRoot 'mcs-auto.ps1'; $mcsQuer = $false; $mcsP = $null   # um de cada vez; mudou no meio = roda de novo depois
 Liga
 $ultimo = Get-Date
 while ($true) {
+  if ($mcsQuer -and (-not $mcsP -or $mcsP.HasExited)) {
+    $mcsQuer = $false
+    try { if (Test-Path -LiteralPath $mcsPs) { $mcsP = Start-Process powershell.exe -PassThru -WindowStyle Hidden -WorkingDirectory $root -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$mcsPs`" -Esperar 10" } } catch { Log "mcs-auto: $($_.Exception.Message)" }
+  }
   $mudou = @{}
   foreach ($d in @($w.Keys)) {
     $r = $w[$d].WaitForChanged([IO.WatcherChangeTypes]::All, 200)
@@ -57,6 +63,7 @@ while ($true) {
     foreach ($d in @($w.Keys)) { try { $t = (Get-Item -LiteralPath $d).LastWriteTimeUtc; if ($t -ne $marca[$d]) { $marca[$d] = $t; $mudou[$d] = $true } } catch {} }
   }
   if ($mudou.Count) {
+    $mcsQuer = $true
     Start-Sleep -Seconds $Seg   # junta varias gravacoes seguidas (programa + .txt do MCS)
     foreach ($d in @($w.Keys)) { while (-not $w[$d].WaitForChanged([IO.WatcherChangeTypes]::All, 50).TimedOut) {} ; try { $marca[$d] = (Get-Item -LiteralPath $d).LastWriteTimeUtc } catch {} }
     foreach ($d in $mudou.Keys) { Atualiza (Split-Path -Leaf $d) }

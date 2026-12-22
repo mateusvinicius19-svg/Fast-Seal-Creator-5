@@ -449,7 +449,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.366.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.367.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -6342,6 +6342,234 @@ Q("gb").onclick=function(){I.forEach(function(e){M(e,"= "+F(E[+e.dataset.i])+" m
 Q("lp").onclick=function(){I.forEach(function(e){e.value="";M(e,"")});Q("nota").textContent=""};`);
 }
 DOCS_BUILTIN.push({ name: "Apostila: Conhecendo o Paquímetro", html: docPaqHtml });
+// ---- 5.367.0 (usuário 22/12/2026: "coloque esse documento no simulador melhorando ele … esse segundo que é mais longo deixa mais reduzido"):
+// MANUAL BÁSICO DE OPERAÇÃO MCS.doc (19 pág.) e Manual_de_Operacao_ MCS Serie 500.pdf (200 pág.) → só o que serve para torno.
+// No texto: [ENT] = tecla do painel, {MODOS} = botão da tela (softkey). Só consulta, não muda programa.
+const mcsTx = s => s.replace(/\[([^\[\]]{1,6})\]/g, "<kbd>$1</kbd>").replace(/\{([^{}]+)\}/g, "<b class=\"sk\">$1</b>");
+const MCS_CSS = `kbd{display:inline-block;min-width:26px;text-align:center;font:700 12px/1.3 "Segoe UI",Arial;background:#fff;border:1px solid #9aa3af;border-bottom-width:3px;border-radius:5px;padding:1px 6px}.sk{display:inline-block;font:700 11.5px/1.4 "Segoe UI",Arial;background:#dfe3e8;border-radius:3px;padding:1px 7px;white-space:nowrap}
+.nav{display:flex;flex-wrap:wrap;gap:6px;position:sticky;top:0;z-index:3;background:#eef0f3;padding:8px 0;margin-bottom:8px}.nav a{color:#1d232c;text-decoration:none;background:#fff;border:1px solid #cfd4db;border-radius:8px;padding:5px 10px;font-size:13px}.nav a:hover,.nav a:focus-visible{border-color:#b2221f;color:#b2221f}
+.gr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:16px;align-items:start;margin-bottom:16px}.gr .cx{margin:0;height:100%}.cx{scroll-margin-top:96px}.cx h2 em{font-style:normal;color:#b2221f;margin-right:7px}.cx h3{font-size:14px;margin:16px 0 6px}.cx p{margin:6px 0}
+ol{margin:0;padding-left:24px}li{margin:5px 0;padding-left:3px}li::marker{font-weight:700;color:#b2221f}ul{margin:6px 0;padding-left:20px}
+.av{background:#fff4d6;border-radius:8px;padding:9px 12px;margin:10px 0 0!important}.av b:first-child{color:#8f1a17}
+.e td{text-align:left;vertical-align:top}.e th{text-align:left}.e td:first-child{white-space:nowrap}code{font:13px Consolas,"Courier New",monospace}pre{font:13px/1.5 Consolas,"Courier New",monospace;background:#f6f7f9;border-radius:8px;padding:10px 14px;margin:8px 0;overflow-x:auto}
+.d2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:6px 22px;align-items:start}svg{display:block;width:100%;max-width:430px;margin:8px auto}svg text{font:600 13px "Segoe UI",Arial;fill:#1d232c}.vazio{display:none}
+@media print{.gr{gap:6px;grid-template-columns:1fr 1fr}.cx{break-inside:avoid}.cx.lg{break-inside:auto}tr{break-inside:avoid}.av{padding:4px 8px}kbd,.sk{font-size:9px}pre,code{font-size:9.5px}svg{max-width:300px}}`;
+const mcsCx = (id, n, t, h, lg) => `<div class="cx${lg ? " lg" : ""}" id="${id}"><h2><em>${n}</em>${t}</h2>${h}</div>`;
+const mcsOl = a => `<ol>${a.map(x => `<li>${x}</li>`).join("")}</ol>`;
+const mcsTab = (cab, L) => `<div class="rol e"><table>${cab ? `<thead><tr>${cab.map(c => `<th>${c}</th>`).join("")}</tr></thead>` : ""}<tbody>${L.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+const mcsNav = a => `<nav class="nav np" aria-label="Assuntos">${a.map(([id, t]) => `<a href="#${id}">${t}</a>`).join("")}</nav>`;
+const MCS_SETA = `<defs><marker id="s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1.5L10 5L0 8.5z" fill="#1d232c"/></marker></defs>`;
+function docMcsBasicoHtml(){
+  const zero = `<svg viewBox="0 0 430 205" role="img" aria-label="Ferramenta encostada no diâmetro para zerar X e na face para zerar Z">${MCS_SETA}<path d="M10 20H40V170H10z" fill="#9aa3af"/><path d="M40 45H150V145H40z" fill="#e3b7b5" stroke="#1d232c"/><path d="M5 95H175" stroke="#5b6472" stroke-dasharray="12 4 3 4"/><path d="M110 145L122 157V180H98V157z" fill="#5b6472"/><path d="M165 47V143" stroke="#1d232c" marker-start="url(#s)" marker-end="url(#s)"/><text x="172" y="90">Ø 80</text><text x="60" y="198">LX = 80 (o Ø)</text>
+<path d="M235 20H265V170H235z" fill="#9aa3af"/><path d="M265 45H345V145H265z" fill="#e3b7b5" stroke="#1d232c"/><path d="M230 95H400" stroke="#5b6472" stroke-dasharray="12 4 3 4"/><path d="M345 125L357 113H382V137H357z" fill="#5b6472"/><path d="M267 32H343" stroke="#1d232c" marker-start="url(#s)" marker-end="url(#s)"/><text x="300" y="25">5</text><text x="262" y="198">LZ = 5 (o comprimento)</text></svg>`;
+  const canal = `<svg viewBox="0 0 430 215" role="img" aria-label="Canal com as cotas X1, Z1, A, B, W e os ângulos A1 e A2">${MCS_SETA}<path d="M20 60H130L160 140H270L300 60H410V182H20z" fill="#e3b7b5" stroke="#1d232c"/><path d="M130 60V145M300 60V145" stroke="#5b6472" stroke-dasharray="4 4"/><path d="M160 158H270" stroke="#1d232c" marker-start="url(#s)" marker-end="url(#s)"/><text x="196" y="172">B</text><path d="M378 62V138" stroke="#1d232c" marker-start="url(#s)" marker-end="url(#s)"/><path d="M270 140H386" stroke="#9aa3af"/><text x="385" y="106">A</text><text x="137" y="132">A1</text><text x="277" y="132">A2</text><path d="M215 30V152" stroke="#1f7a45" stroke-dasharray="7 4"/><text x="222" y="42">Z1 (centro)</text><path d="M172 72H202V138H172z" fill="#5b6472"/><path d="M172 64H202" stroke="#1d232c"/><text x="180" y="58">W</text><text x="24" y="52">X1 (Ø externo)</text><text x="60" y="78">R1/-B1</text><text x="306" y="78">R2/-B2</text><path d="M5 200H425" stroke="#5b6472" stroke-dasharray="12 4 3 4"/></svg>`;
+  const gr = (...a) => `<div class="gr">${a.join("")}</div>`;
+  const corpo = mcsNav([["ligar", "Ligar"], ["mover", "Mover eixos"], ["placa", "Placa"], ["torre", "Torre"], ["zx", "Zerar X"], ["zz", "Zerar Z"], ["desg", "Desgaste"], ["graf", "Gráfico"], ["dry", "Dry run"], ["prim", "Primeira peça"], ["meio", "Meio do programa"], ["cic", "Ciclos"], ["m", "Códigos M"], ["rpm", "RPM"]]) +
+`<div class="cx"><h2>Ordem do trabalho</h2><p>Ver o desenho e escolher ferramentas e fixação → rpm e avanço → zero da peça → programa → zerar as ferramentas → conferir os códigos → gráfico → dry run → primeira peça → produção.</p><p class="nt"><kbd>ENT</kbd> é tecla do painel. <b class="sk">MODOS</b> é botão da tela (softkey).</p></div>` +
+gr(mcsCx("ligar", 1, "Ligar e referenciar", mcsOl(["Ligue a chave geral e espere a tela carregar toda.", "Destrave o botão de emergência.", "{INICIALIZA}", "{REFERÊNCIA} → {BUSCA}", "Avanço (potenciômetro) em 100%.", "[F1] (Start)", "Depois da referência, movimente os dois eixos no manual."])),
+   mcsCx("mover", 2, "Mover os eixos no manual", mcsOl(["{MODOS} → {MANUAL}", "[→] → {MOV. EIXOS}", "Mova com {XMAIS} {XMENOS} {ZMAIS} {ZMENOS}."]) + `<p class="av"><b>Atenção:</b> comece com o avanço baixo e a ferramenta longe da placa.</p>`)) +
+gr(mcsCx("placa", 3, "Gravar a rotação e ligar a placa", `<h3>Gravar a rotação</h3>` + mcsOl(["{MODOS} → {M.D.I.}", "CYC CALL 2: teclas [4] [2] e [ENT]", "Cursor até a letra <b>S</b>, digite a rpm (ex.: 1000) e [ENT]", "[END] → [F1] (Start)", "Depois de 30 s, [F3] desliga a placa."]) + `<h3>Ligar no manual (depois de gravar a rotação)</h3>` + mcsOl(["{MODOS} → {MANUAL}", "[→] → {GIRO ARV.}", "{M3} ou {M4} liga. {M5} desliga."])),
+   mcsCx("torre", 4, "Mudar a posição da torre", mcsOl(["{MODOS} → {M.D.I.}", "CYC CALL 2: teclas [4] [2] e [ENT]", "Cursor até <b>T</b>, digite a ferramenta (ex.: 7) e [ENT]", "Cursor até <b>D</b>, digite o corretor (ex.: 7) e [ENT]", "[END] → [F1] (Start)"]) + `<p class="av"><b>Atenção:</b> afaste a torre antes de girar.</p><p>Para zerar as nossas peças o padrão é a <b>T7D7</b>. Se usar outra, chame a ferramenta com o corretor dela (T2D2, T3D3).</p>`)) +
+`<div class="cx">${zero}</div>` +
+gr(mcsCx("zx", 5, "Zerar a ferramenta em X", mcsOl(["Chame a ferramenta e o corretor (ex.: T1 D1), como no item 4.", "Prenda uma peça e usine de 10 a 15 mm, até ficar cilíndrica. Se já estiver usinada, só encoste no Ø.", "<b>Não mexa mais no X.</b> Pare a placa e meça o Ø (ex.: 80).", "{MODOS} → {M.D.I.} → [TDF] (tecla 3)", "Digite o número do corretor (ex.: 1) e [ENT]", "Cursor até <b>LX</b> e digite o Ø medido (ex.: 80)", "[2nd] [TDF] → [END] → [ENT]"])),
+   mcsCx("zz", 6, "Zerar a ferramenta em Z", mcsOl(["Chame a ferramenta e o corretor (ex.: T1 D1).", "Faceie a peça, de preferência dos dois lados. Se já estiver faceada, só encoste na face de fora.", "<b>Não mexa mais no Z.</b> Pare a placa e meça o comprimento (ex.: 5).", "{MODOS} → {M.D.I.} → [TDF] (tecla 3)", "Digite o número do corretor e [ENT]", "Cursor até <b>LZ</b> e digite o comprimento medido (ex.: 5)", "[2nd] [TDF]: o cursor vai para <b>R</b>", "Digite o raio da pastilha (ex.: 0.8) e [ENT]", "Digite o lado de corte (figura no Manual MCS Série 500)", "[END] → [ENT]"]) + `<p class="nt">O valor do LZ é a cota que aquela face tem no programa. Com o zero na face da frente, é 0.</p>`)) +
+gr(mcsCx("desg", 7, "Corrigir o desgaste da pastilha", mcsOl(["{MODOS} → {EX. CONT.}", "[TDF], número do corretor (ex.: 1) e [ENT]", "Cursor até <b>LX</b> (diâmetro) ou <b>LZ</b> (comprimento)", "[2nd] [H] e digite a correção", "[ENT] → [END]"]) + `<p class="av"><b>No X a correção é no raio</b>, metade da diferença do Ø. Peça 0,20 maior no Ø: −0.10. No Z é a medida normal.</p><p class="nt">Máximo de 1 mm por vez. Confira na próxima peça.</p>`),
+   mcsCx("graf", 8, "Simular no gráfico", mcsOl(["{MODOS} → {EX. CONT.} → {DIRETÓRIO}", "Número do programa (ex.: 5) e [ENT]", "{GRÁFICO}", "Deixe em <b>GRÁFICO ON</b> e formato <b>PLANO ZX</b>.", "Em MUDAR ESCALAS, ponha 10 mm de folga em cada lado:"]) + mcsTab(null, [["X mín", "10 mm abaixo do centro da peça"], ["X máx", "10 mm acima do Ø bruto"], ["Z mín", "10 mm atrás da face de trás"], ["Z máx", "10 mm à frente da face da frente"]]) + `<p>Depois aperte {SIMULA}. LIMPAR TELA apaga o desenho anterior.</p>`)) +
+gr(mcsCx("dry", 9, "Testar em rápido (dry run)", `<p>Só depois de zerar as ferramentas.</p>` + mcsOl(["{MODOS} → {EX. CONT.} ou {EX. PASSO} (no passo a passo, [F1] a cada linha)", "{DIRETÓRIO}, número do programa e [ENT]", "{GRÁFICO} → {DRY RUN}", "Avanço fechado, [F1] (Start) e abra devagar.", "No fim, {GRÁFICO} → {DRY RUN} de novo para desligar."]) + `<p class="av"><b>Atenção:</b> no dry run tudo anda em rápido (F0). Fique com a mão no potenciômetro.</p>`),
+   mcsCx("prim", 10, "Primeira peça", mcsOl(["{MODOS} → {EX. CONT.} ou {EX. PASSO}", "{DIRETÓRIO}, número do programa e [ENT]", "Feche o avanço em 0%.", "[F1] (Start)", "Abra devagar e veja para onde a ferramenta vai.", "Tudo certo, libere até 100%."]) + `<h3 id="meio" style="scroll-margin-top:96px"><span style="color:#b2221f">11</span> Começar no meio do programa</h3>` + mcsOl(["{MODOS} → {EX. CONT.}", "Desça o cursor até a ferramenta e pare no CYC CALL 2 dela.", "[F1] (Start)"]) + `<p class="nt">Antes, afaste a torre. Se der ERRO 74, use a Retomada de ciclo (Manual MCS Série 500).</p>`)) +
+mcsCx("cic", 12, "Ciclos fixos", `<div class="d2"><div><h3>CYC CALL 24: desbaste</h3>${mcsTab(null, [["X0", "2 mm maior que o Ø bruto"], ["Z0", "1 mm afastado da face bruta"], ["X1", "menor Ø da peça acabada"], ["Z1", "menor cota Z da peça acabada"], ["INCR", "profundidade de corte, no raio"], ["PERFIL", "número do label com a peça acabada"], ["SOBREMX", "sobremetal em X"], ["SOBREMZ", "sobremetal em Z"], ["TIPO", "0 desbaste · 1 desbaste e acabamento · 2 acabamento"], ["FERR", "0 ferramenta no lado X+ · 1 no lado X−"]])}</div>
+<div><h3>CYC CALL 33: rosca</h3>${mcsTab(null, [["X1 Z1", "ponto inicial da rosca"], ["X2 Z2", "ponto final (rosca reta: X2 = X1)"], ["AFAST", "aceleração: no mínimo 2 × o passo"], ["PASSO", "passo da rosca"], ["PROF", "altura do filete = 0,65 × passo. Externa +, interna −"], ["ACABAMEN", "material da última passada"], ["TIPO", "0 entra a 90° · 1 pela lateral do filete"], ["ANG. FERR", "metade do ângulo da ferramenta"], ["N. PASSA", "número de passadas"], ["N. VAZIO", "passadas repetidas sem aprofundar"], ["ANG. SAI", "saída: 0 = 90° · 1 = 45° · 2 = 60°"], ["FERR", "0 lado X+ · 1 lado X−"]])}</div>
+<div><h3>CYC CALL 22: canal</h3>${canal}${mcsTab(null, [["X1", "Ø externo do canal"], ["Z1", "cota Z no centro da base"], ["A", "altura do canal"], ["RECUO", "profundidade para alívio da ferramenta"], ["B", "largura da base"], ["A1 / A2", "ângulo da face esquerda / direita"], ["RI", "raios internos"], ["R1/-B1", "canto externo esquerdo: + raio, − chanfro"], ["R2/-B2", "canto externo direito: + raio, − chanfro"], ["W", "largura do bedame"], ["FERR", "0 lado X+ · 1 lado X−"], ["NCANAIS", "quantos canais"], ["DIST", "distância entre centros"]])}</div>
+<div><h3>CYC CALL 23: furação profunda</h3>${mcsTab(null, [["Z1", "ponto de aproximação"], ["Z2", "onde começa o furo"], ["PROF", "profundidade (passante: maior que a peça)"], ["INCR", "quanto fura antes de aliviar (quebra o cavaco)"], ["DIAM", "Ø da broca"], ["V.CORTE", "velocidade de corte"], ["TEMPO", "espera no fundo do furo"]])}</div></div>`, 1) +
+mcsCx("m", 13, "Códigos M da máquina", (() => { const L = [["M00", "parada programada"], ["M02 / M30", "fim de programa"], ["M03", "placa no sentido horário"], ["M04", "placa no anti-horário"], ["M05", "para a placa"], ["M08 / M09", "liga / desliga refrigeração"], ["M13", "M03 + M08"], ["M14", "M04 + M08"], ["M15", "M05 + M09"], ["M28 / M29", "testa contraponto recuado / avançado"], ["M37", "gama baixa"], ["M38", "gama média"], ["M39", "gama alta"], ["M40 / M41", "recua / avança o contraponto"], ["M46 / M47", "abre / fecha a placa"], ["M58", "liga velocidade de corte constante"], ["M59", "volta para rpm; com S depois do M58, limita a rpm"], ["M68 / M69", "testa placa aberta / fechada"], ["M90", "cancela compensação de raio"], ["M91 / M92", "compensação à direita / esquerda"], ["M97", "parada precisa"]]; return `<div class="d2">${mcsTab(null, L.slice(0, 11))}${mcsTab(null, L.slice(11))}</div>`; })()) +
+mcsCx("rpm", 14, "Rotação e filete", `<p><b>rpm = Vc × 318 ÷ Ø</b> · <b>altura do filete = 0,65 × passo</b></p><div class="np"><label>Vc (m/min)<input id="vc" inputmode="decimal"></label><label>Ø da peça (mm)<input id="di" inputmode="decimal"></label><label>Passo da rosca (mm)<input id="ps" inputmode="decimal"></label><p id="rs" aria-live="polite" style="font-size:18px;font-weight:700;min-height:27px"></p></div><p class="nt">Rotação das nossas peças: Tabela de RPM do Simulador.</p>`);
+  return docTabPagina("Manual básico MCS", "Passo a passo do dia a dia na máquina MCS", MCS_CSS, mcsTx(corpo),
+`function N(i){var v=parseFloat(document.getElementById(i).value.replace(",","."));return v>0?v:0}function X(v,c){return v.toLocaleString("pt-BR",{maximumFractionDigits:c})}
+function go(){var v=N("vc"),d=N("di"),p=N("ps"),o=[];if(v&&d)o.push(X(v*318/d,0)+" rpm");if(p)o.push("filete "+X(p*.65,3)+" mm");document.getElementById("rs").textContent=o.join(" · ")}["vc","di","ps"].forEach(function(i){document.getElementById(i).addEventListener("input",go)});`);
+}
+// lista do Anexo A do manual, com o texto que aparece na tela
+const MCS_ERROS = `00|ERRO DE OPERAÇÃO
+01|LABEL NÃO ENCONTRADO
+03|ERRO DE FORMATO
+04|STACK USUÁRIO
+05|REFERÊNCIA A LABEL INVÁLIDO
+06|LABEL JÁ EXISTE
+07|MEMÓRIA CHEIA
+08|FINS DE CURSO EM SOFT. ERRADOS
+09|ERRO DE SUPERVISÃO DE ENTRADA/SAÍDA
+10|BATERIA FRACA
+11|FIM DE CURSO EIXO 1 POSITIVO
+12|FIM DE CURSO EIXO 1 NEGATIVO
+13|FIM DE CURSO EIXO 2 POSITIVO
+14|FIM DE CURSO EIXO 2 NEGATIVO
+15|EMERGÊNCIA EXTERNA
+17|MARCAS DE REFERÊNCIA ERRADAS
+18|ENTRAR COM TODOS OS PARÂMETROS
+19|INCONSISTÊNCIA NO PROGRAMA
+20|FIM DE CURSO NA BUSCA DE REFERÊNCIA
+21|FALHA TRANSDUTOR EIXO 1
+22|FALHA TRANSDUTOR EIXO 2
+23|TEMPERATURA EXCESSIVA
+24|ULTRAPASSADO LAG EIXO 1
+25|ULTRAPASSADO LAG EIXO 2
+26|FALTAM 24 V EXTERNOS
+27|PERDA DE PARÂMETROS EM CICLO
+28|DEFEITO NO CIRC. DE EMERGÊNCIA
+29|ERRO INTERNO RST1
+30|ERRO INTERNO RP
+31|ERRO INTERNO RV
+32|ERRO INTERNO RV1
+39|ERRO INTERNO S1
+40|ERRO INTERNO EP
+41|ERRO INTERNO EBP
+42|ERRO INTERNO EV
+43|ERRO INTERNO EBV
+44|ULTRAPASSADO LAG EIXO 4
+45|ULTRAPASSADO LAG EIXO 5
+46|ULTRAPASSADO LAG EIXO 6
+47|INSTRUÇÃO INVÁLIDA
+49|PGM CALL INVÁLIDO VIA PLC
+50|CÓDIGO INCOMPLETO
+51|PONTO FORA DA CIRCUNFERÊNCIA
+52|FERRAMENTA JÁ DEFINIDA
+53|FERRAMENTA NÃO DEFINIDA
+54|REFERÊNCIA INATIVA
+55|STOP NO CICLO DE VERIFICAÇÃO DE CHAVES
+56|INCOERÊNCIA NO DESLOCAMENTO MANUAL
+57|FALHA TRANSDUTOR S
+58|DSR DESATIVADO DURANTE COMUNICAÇÃO
+59|FORMATO ERRADO NA RECEPÇÃO RS-232
+60|ERRO NA RECEPÇÃO SERIAL
+61|INCOMPATIBILIDADE NA ROSCA
+62|ÁRVORE NÃO CONSEGUIU ATINGIR ROTAÇÃO APÓS 10S
+63|PERFIL MUITO COMPRIDO
+64|ERRO SINCRONISMO DE ROSCA
+66|COMPENSAÇÃO DE RAIO NA ROSCA
+67|RAIO DE FERRAMENTA MUITO GRANDE
+68|OVERFLOW NA COMPENSAÇÃO DE RAIO
+70|FIM DE CURSO EIXO 3 POSITIVO
+71|FIM DE CURSO EIXO 3 NEGATIVO
+72|FALHA TRANSDUTOR EIXO 3
+73|ULTRAPASSADO LAG EIXO 3
+74|RETOMADA DE CICLO OU EXECUÇÃO INVÁLIDA
+75|FALHA TRANSDUTOR EIXO 4
+76|FALHA TRANSDUTOR EIXO 5
+77|FALHA TRANSDUTOR EIXO 6
+78|ERRO INTERNO V2
+80|ERRO NA FILA DE EXECUÇÃO
+81|ERRO NO POSICIONAMENTO COM CENTRAGEM
+82|PERDA DE PARÂMETROS H
+83|PROGRAMA SELECIONADO NÃO EXISTE
+84|PROGRAMA NÃO DEFINIDO
+85|NÃO EXISTE ESPAÇO PARA ALTERAÇÕES DE PROGRAMA
+86|PERDA DE PROGRAMA SELECIONADO
+87|SENTENÇA INVÁLIDA PARA PROGRAMA 0
+88|FUNÇÕES NÃO PODEM ESTAR NUMA MESMA SENTENÇA
+89|ERRO DE MONTAGEM DE SENTENÇA NA EXECUÇÃO ISO
+91|ERRO S1
+92|ERRO S2
+93|PASSO ERRADO NA EXECUÇÃO
+94|IMPOSSIBILIDADE DE EXECUTAR FILA DE PASSOS
+95|ERRO DE ROUND
+96|ERRO DE CHANFRO
+97|ERRO DE CHECK SUM DE OFFSETS
+98|ERRO NO PLC OU TEMPO DO PLC MUITO GRANDE
+99|SENTENÇA ISO MUITO GRANDE
+100|FIM DE CURSO EIXO 4 POSITIVO
+101|FIM DE CURSO EIXO 4 NEGATIVO
+102|FIM DE CURSO EIXO 5 POSITIVO
+103|FIM DE CURSO EIXO 5 NEGATIVO
+104|FIM DE CURSO EIXO 6 POSITIVO
+105|FIM DE CURSO EIXO 6 NEGATIVO
+106|ERRO INTERNO PV
+107|ERRO INTERNO T1
+108|ERRO INTERNO T2
+109|OPERAÇÃO DE PROGRAMA INVÁLIDA
+110|ERRO PROCESSO AUXILIAR
+111|PERDA DE PARÂMETROS L
+112|PERDA DE PARÂMETROS C
+113|EIXO RESTRITO A PROCESSO AUXILIAR
+114|ERRO PROCESSO AUXILIAR
+115|INCONSISTÊNCIA NO MOVIMENTO ROTATIVO
+116|SENHA PERDIDA
+117|SENHA INVÁLIDA
+118|SENHA NOVA NÃO CONFERE
+119|PERDA DE PARÂMETROS DE FUSO
+120|TAXA DE RS MUITO ELEVADA
+121|MÁXIMA ESCALA GRÁFICA EXCEDIDA
+122|FALTA MEMÓRIA PARA CRIAR RASCUNHO
+123|NÃO EXISTE NADA PARA INSERIR
+124|OS PROGRAMAS SÃO DIFERENTES
+125|ELEMENTO DE FERRAMENTA INEXISTENTE
+126|POSICIONAMENTO NÃO PERMITIDO EM EROSÃO
+127|EIXOS AUXILIARES NÃO ESTÃO NA ORIGEM
+128|PROCEDIMENTO DE DEPOSIÇÃO LIGADO
+129|INCONSISTÊNCIA NA ESCALA DEFINIDA
+130|SEM MEMÓRIA PARA ALOCAR BUFFER DE DADOS
+131|EIXO NÃO PERMITIDO NA SPLINE
+132|AVANÇO MUITO RÁPIDO EM SPLINE
+133|SPLINE EM MODO INVÁLIDO
+134|VARIAÇÃO MUITO GRANDE DOS PONTOS PARA SPLINE
+135|G70 OU G71 EM MODO INVÁLIDO
+136|ERRO DE CHECK-SUM NOS DADOS DA COMUNICAÇÃO
+137|NÃO HÁ DADOS PARA LER DA COMUNICAÇÃO
+138|FILA INTERNA DE TRANSMISSÃO CHEIA
+139|DEFEITO NO TECLADO
+140|DISPOSITIVO EXTERNO NÃO RESPONDE
+141|ERRO NA INICIALIZAÇÃO DE CICLO DE DESBASTE
+142|SENTENÇA INVÁLIDA EM CICLO DE DESBASTE
+143|ERRO NA CAPTAÇÃO DE PONTOS OU EM TRANSMISSÃO
+143|PERDA DE PARÂMETROS DE BALANÇAS
+143|ERRO EM CÁLCULO DA LENTE
+144|PARÂMETROS DE CAPTAÇÃO INVÁLIDOS
+145|NÃO ESTÁ EM MODO DE CAPTAÇÃO
+146|NÃO PODE EDITAR PROGRAMA PEDIDO
+147|PERFIL NÃO EXISTE
+148|PARÂMETROS DE CALIBRAÇÃO INVÁLIDOS
+150|ERRO DE LEITURA EM PONTA DIGITAL
+D0|FIM DE CARACTERES INESPERADO
+D1|FIM DE SENTENÇA INESPERADO
+D2|SENTENÇA INVÁLIDA
+D3|MUITAS TECLAS NA SENTENÇA
+D4|BUFFER DE COMANDOS LOTADO
+D5|OVERFLOW DO BUFFER DE TRANSMISSÃO`;
+// o que olhar nos erros mais comuns (do próprio manual ou conferência simples)
+const MCS_DICAS = { "00": "O comando não aceita isso neste modo. Volte por MODOS.", "01": "O programa chama um LBS que não existe.", "04": "Sub-rotina sem LBS SET 0 no fim. Para sair: [CE], no ERRO 50 [CE] [±] [2] [4] [ENT].", "08": "A referência foi abandonada. [CE] e referencie de novo.", "10": "Avise a manutenção: a bateria guarda os parâmetros.", "11": "X no limite. No manual, saia para X−.", "12": "X no limite. No manual, saia para X+.", "13": "Z no limite. No manual, saia para Z−.", "14": "Z no limite. No manual, saia para Z+.", "15": "Veja o botão de emergência. Depois inicialize e referencie.", "17": "Os valores de referência se perderam. Chame o responsável.", "18": "Os parâmetros se perderam. Chame a manutenção.", "50": "Programação incompleta. Depois do ERRO 04: [CE] [±] [2] [4] [ENT].", "53": "O corretor D não existe no programa nem no %0. Zere a ferramenta.", "54": "Falta referenciar a máquina.", "62": "Confira a rotação pedida e a gama (M37 a M39).", "67": "Confira o R do corretor e os raios internos da peça.", "74": "O programa não está no passo 0. Volte ao início ou faça a retomada de ciclo.", "84": "O subprograma ou ciclo chamado não está na memória.", "95": "Confira o valor do RND ou do B.", "96": "Confira o valor do CHF ou do −B.", "123": "Copie um bloco antes de inserir.", "124": "Resultado do COMPARAR: há diferença." };
+function docMcs500Html(){
+  const lc = (L, cima) => { const c = [55, 105, 155], y = [50, 95, 140];
+    return `<svg viewBox="0 0 330 185" role="img" aria-label="Códigos de lado de corte com a torre ${cima ? "atrás" : "na frente"}">${MCS_SETA}<path d="M20 72.5H190M20 117.5H190M80 30V160M130 30V160" stroke="#9aa3af"/>${L.map((r, i) => r.map((n, j) => `<circle cx="${c[j]}" cy="${y[i]}" r="17" fill="${n === "11" ? "#fff" : "#e3b7b5"}" stroke="#1d232c"/><text x="${c[j]}" y="${y[i] + 5}" text-anchor="middle">${n}</text>`).join("")).join("")}
+<path d="M215 95H305" stroke="#1d232c" marker-end="url(#s)"/><text x="309" y="100">Z</text><path d="M235 95V${cima ? 40 : 150}" stroke="#1d232c" marker-end="url(#s)"/><text x="242" y="${cima ? 48 : 152}">X</text><path d="M255 ${cima ? 35 : 125}H310V${cima ? 60 : 150}H255z" fill="none" stroke="#5b6472"/><text x="282" y="${cima ? 52 : 142}" text-anchor="middle">Torre</text></svg>`; };
+  const er = MCS_ERROS.split("\n").map(l => l.split("|"));
+  const corpo = mcsNav([["tela", "Tela e teclas"], ["man", "Manual"], ["prog", "Programas"], ["ling", "Linguagem MCS"], ["rep", "Repetição"], ["g", "Códigos G"], ["m", "Funções M"], ["ferr", "Ferramentas"], ["comp", "Compensação"], ["zero", "Zero da peça"], ["exec", "Execução"], ["erro", "Erros"]]) +
+mcsCx("tela", 1, "Tela e teclas", `<div class="d2"><div>${mcsTab(["Na tela", "Significa"], [["EXEC", "executando. Piscando: interrompido"], ["INC", "modo incremental ativo"], ["2ND", "segunda função da tecla ativada"], ["SKP", "pula as linhas marcadas com /"], [": na borda", "há mais botões para aquele lado: [←] [→]"], ["Linhas de cima", "modo e mensagens de erro"], ["Linhas de baixo", "rotação, ferramenta, corretor, avanço e botões"]])}</div>
+<div>${mcsTab(["Tecla", "Faz"], [["[ENT]", "confirma"], ["[NO ENT]", "responde não / deixa o campo fora"], ["[END]", "termina a linha"], ["[CE]", "limpa o valor ou o erro"], ["[DEL]", "apaga linha ou programa"], ["[GOTO]", "vai para uma linha, label ou corretor"], ["[2nd] [H]", "valor incremental"], ["[2nd] [5]", "STOP"], ["[0]", "ISO (códigos G)"], ["[3]", "TDF (corretor)"], ["[4]", "CYC (ciclos)"], ["[7] / [8]", "LBS (marca) / LBC (chamada)"], ["[9] / [.]", "CIR (arco) / CC (centro)"], ["[±]", "SKIP (linha com /)"]])}</div></div>`) +
+`<div class="gr">` + mcsCx("man", 2, "Referência e modo manual", `<h3>Referenciar</h3><p>Depois de inicializar, dê a partida e espere os eixos acharem a marca. No fim o comando entra no Manual sozinho.</p><p>Para repetir: {MANUAL} → {REFERÊNCIA} → {DESATIVA}; depois {REFERÊNCIA} → {BUSCA} e partida.</p><h3>Mover um valor certo</h3><p>{INCREMENT.}: escolha o valor com [↑] [↓]. Cada toque no botão do eixo anda esse valor.</p><h3>Manivela</h3><p>{MANIVELA}: escolha o eixo com [X] ou [Z] e o valor por pulso com [↑] [↓].</p><p>Para voltar: {MODOS} → {MANUAL}.</p>`) +
+mcsCx("modos", "•", "Modos", mcsTab(["Botão", "Para quê"], [["{MANUAL}", "mover eixos, ligar a placa"], ["{PROGRAM.}", "criar e alterar programas"], ["{EX. PASSO}", "uma linha a cada partida"], ["{EX. CONT.}", "programa inteiro"], ["{M.D.I.}", "executar uma linha digitada; zerar ferramentas"]]) + `<p class="nt">Todos ficam em {MODOS}. A calculadora fica em {CALCULAD.} e sai em {SAÍDA}.</p>`) + `</div>` +
+mcsCx("prog", 3, "Programas na memória", `<p>Cada programa é <b>% + número</b> (1 a 65534). O <b>%0</b> guarda os corretores das ferramentas. O diretório 1 é dos subprogramas e o 2 é dos ciclos fixos.</p>` +
+mcsTab(["Quero", "Faço (no modo PROGRAM.)"], [["Abrir ou criar", "{DIRETÓRIO}, número e [ENT]. Se o número não existir, ele é criado."], ["Ir para uma linha", "[GOTO], número da linha e [ENT]"], ["Mudar um valor", "Cursor na linha, [→] até o valor, [ENT], valor novo, [ENT] e [END]"], ["Inserir linha", "Pare na linha que vai ficar depois, [ENT] e digite a nova"], ["Apagar linha", "[DEL] e [ENT]"], ["Copiar ou mover um trecho", "[END], marque com [↑] [↓], [END] e escolha: 1 copia · 2 copia e apaga · 3 insere · 4 apaga"], ["Pular uma linha", "Na linha, [±]: o ponto vira / e ela não roda com SKP ligado"], ["Copiar, comparar, renomear", "Na lista: {OPERAÇÕES} → 2 COPIAR · 3 COMPARAR · 4 RENOMEAR"], ["Proteger contra edição", "Na lista: {OPERAÇÕES} → 5 ATRIBUTO → 1. O 0 libera."], ["Apagar o programa", "Na lista, cursor no programa, [DEL] e [ENT]"]]) + `<p class="av"><b>Atenção:</b> depois do [DEL], não aperte o ponto [.]. Ele muda a pergunta para apagar o diretório e depois a memória toda. Errou? Cancele com [NO ENT]. O atributo 2 não pode ser desfeito.</p>`) +
+mcsCx("ling", 4, "Linguagem MCS", `<p><b>A</b> = absoluto, <b>I</b> = incremental. <b>F inteiro</b> = mm/min, <b>F com ponto</b> = mm/rotação (F1. é diferente de F1). <b>F0 = rápido.</b></p>` +
+mcsTab(["Linha", "O que faz"], [["<code>:POS X A 32.5 F 0.15 M 03</code>", "move um eixo"], ["<code>:POS L X A 10.3 Z A -55.3 F 0.1</code>", "reta com os dois eixos"], ["<code>:POS C H X A 30 Z A -50 R 36 F 0.1</code>", "arco pelo ponto final e raio. H horário, AH anti-horário. R negativo faz o arco maior"], ["<code>:POL X A 20 Z A 5</code>", "centro do arco, quando não usa R"], ["<code>:RND 5.0</code>", "raio entre dois movimentos"], ["<code>:CHF 1.0</code>", "chanfro entre dois movimentos"], ["<code>:CYC CALL 0</code>", "limpa os estados. Primeira linha do programa principal; nunca em subprograma"], ["<code>:CYC CALL 1 T 10</code>", "espera, em décimos de segundo (10 = 1 s)"], ["<code>:CYC CALL 2 M 03 T 07 D 07 S 1500</code>", "até 3 M, ferramenta, corretor e rotação. B + raio, B − chanfro"], ["<code>:CYC CALL 3 X I 0 Z A -60 P 2 A 45 U 2</code>", "uma passada de rosca. O ciclo 33 faz a rosca toda"], ["<code>:CYC CALL 4 Z 0</code>", "muda o zero do eixo: a posição atual passa a ter esse valor"], ["<code>:STP</code>", "para o programa"]]) + `<p class="nt">Linguagem MCS e códigos G podem ficar no mesmo programa.</p>`) +
+mcsCx("rep", 5, "Repetição e sub-rotina", `<div class="d2"><div><h3>Repetir um trecho</h3><pre>:LBS SET 1
+   … trecho …
+:LBR CALL 1 REP 2</pre><p class="av"><b>REP 2 faz 3 vezes:</b> a primeira passagem mais 2 repetições. Para 10 peças, REP 9.</p></div><div><h3>Sub-rotina</h3><pre>:LBS SET 5
+   … sub-rotina …
+:LBS SET 0
+
+:LBC CALL 5</pre><p>LBS SET 0 fecha a sub-rotina. Para usar em outra posição, programe em incremental ou mude o zero antes. Até 8 níveis, uma dentro da outra.</p></div></div><p><code>:LBP PGM 10</code> chama o programa %10: primeiro procura no diretório 1, depois no do programa principal.</p>`) +
+mcsCx("g", 6, "Códigos G para torno", (() => { const L = [["G00", "rápido"], ["G01", "reta com avanço"], ["G02 / G03", "arco horário / anti-horário"], ["G04", "espera (F em 0,1 s)"], ["G20 / G21", "X em diâmetro / em raio"], ["G33", "uma passada de rosca"], ["G40", "cancela a compensação de raio"], ["G41 / G42", "compensação à esquerda / direita"], ["G53", "move pelo zero máquina, só naquela linha"], ["G54 a G57", "zeros da peça"], ["G58 / G59", "deslocamento somado ao zero"], ["G09 / G60", "aproximação precisa: na linha / sempre"], ["G64", "aproximação não precisa"], ["G70 / G71", "polegadas / milímetros"], ["G90 / G91", "absoluto / incremental"], ["G92", "limite de rpm (S) na velocidade de corte constante"], ["G94", "avanço em mm/min"], ["G95", "avanço em mm/rotação"], ["G96", "velocidade de corte constante (S em m/min)"], ["G97", "S em rpm"]]; return `<div class="d2">${mcsTab(null, L.slice(0, 10))}${mcsTab(null, L.slice(10))}</div>`; })() + `<p class="av"><b>Diferente da Fagor:</b> na MCS o G92 só limita a rotação. O intervalo entre peças é feito com CYC CALL 4.</p>`) +
+mcsCx("m", 7, "Outras funções M", mcsTab(null, [["M01", "parada opcional"], ["M19", "para a placa em posição"], ["M58 / M59", "liga velocidade de corte constante (S em m/min) / limita a rpm ou, sem S, desliga"], ["M75 / M76 / M77", "gráfico: pausa / continua / limpa e começa"], ["M78 / M79", "passo da rosca normal / × 10"], ["M88 / M89", "avanço normal / dividido por 10"], ["M93 / M94", "liga / desliga o arco nos cantos externos com compensação"], ["M95", "a posição da linha vale pelo zero máquina"], ["M96 / M97", "não para / para com precisão entre as linhas"], ["M99", "repete o último ciclo fixo"]]) + `<p class="nt">M00 a M15, placa, contraponto e gamas: Manual básico MCS.</p>`) +
+mcsCx("ferr", 8, "Ferramentas e corretores", `<p><b>T</b> é a posição da torre. <b>D</b> é o corretor com as medidas. O comando procura o D no programa e depois no %0.</p><pre>:TDF 1 LX 85.000 LZ -58.340 R 0.800 LC 01</pre><p>LX e LZ: comprimentos · R: raio da pastilha · LC: lado de corte. Ver um corretor: [GOTO] [3], número e [ENT].</p><h3>Lado de corte (LC)</h3><div class="d2"><div><p>Torre na frente, X para baixo</p>${lc([["22", "12", "02"], ["21", "11", "01"], ["20", "10", "00"]], 0)}</div><div><p>Torre atrás, X para cima</p>${lc([["20", "12", "00"], ["21", "11", "01"], ["22", "10", "02"]], 1)}</div></div><p class="nt">Cada círculo é a pastilha no lado da peça em que corta. LC 11 é para medida tirada no centro do raio. Números iguais aos da figura do fabricante; com a torre atrás, confira o 10 e o 12 na máquina antes de usar.</p>`) +
+`<div class="gr">` + mcsCx("comp", 9, "Compensação de raio", `<p>O comando desconta o raio da pastilha e o perfil sai igual ao programado. Precisa do R e do LC certos no corretor.</p><ul><li>Olhando no sentido do corte: ferramenta à direita da peça = <b>M91</b> ou G42; à esquerda = <b>M92</b> ou G41. Desliga com <b>M90</b> ou G40.</li><li>Ligue e desligue numa reta, fora da peça.</li><li>Raio ou degrau interno menor que o raio da pastilha: ela entra na peça.</li><li>No desbaste, recuo curto com compensação ligada também entra na peça. Desligue no fim do recuo.</li></ul><p class="av"><b>Confira no gráfico:</b> com o parâmetro P97 = 1 (norma ISO) os lados se invertem.</p>`) +
+mcsCx("zero", 10, "Zero da peça", `<p>Ao ligar e referenciar vale o <b>G54</b>. O X0 é o centro da placa. O Z0 pode ser na face da frente ou junto à placa.</p><h3>Mudar o Z do G54</h3>` + mcsOl(["Sem corretor ativo, meça a distância entre o zero que quer e a referência da torre.", "Em {M.D.I.}, execute G54 com Z igual a essa distância."]) + `<p>Para ver os valores: [GOTO] [0]. Só os usuários 0 e 1 alteram nessa tela.</p><p class="nt">CYC CALL 0, M02 e M30 voltam para o G54. Dependendo do parâmetro P50, o CYC CALL 4 e o zero feito no manual mudam o próprio G54.</p>`) + `</div>` +
+mcsCx("exec", 11, "Execução", `<div class="d2"><div><h3>Parar e continuar</h3><ul><li>{STOP} uma vez: para, e EXEC pisca. A partida continua.</li><li>{STOP} duas vezes: larga a linha. A partida começa essa linha de novo.</li><li>{EX. PASSO} durante o programa passa para linha a linha.</li></ul><h3>Gráfico</h3><p>{GRÁFICO} → {CONFIG.}. DEFORMAÇÃO ON mostra mais detalhe, mas estica a figura.</p></div>
+<div><h3>Retomada de ciclo (voltar no meio)</h3>${mcsOl(["{EX. CONT.} com o programa no passo 0", "[GOTO] e a tecla da manivela (desenho de volante)", "PGM DESTINO: número do programa e [ENT]", "PASSO: linha para retomar e [ENT]", "REP: repetição em que parou, ou só [ENT]", "Partida para continuar"])}<p class="nt">Escolha uma linha de posicionamento, com a ferramenta longe da peça. O comando recupera rotação, corretor e zero, se a máquina estiver preparada para isso.</p></div></div>`) +
+mcsCx("erro", 12, "Erros", `<div class="np"><label>Número ou palavra<input id="q" placeholder="ex.: 53" autocomplete="off"></label><span id="qn" class="nt" aria-live="polite"></span></div><div class="rol e"><table id="te"><thead><tr><th>Erro</th><th>Na tela</th><th>O que olhar</th></tr></thead><tbody>${er.map(([n, t]) => `<tr><td>${n}</td><td>${t}</td><td>${MCS_DICAS[n] || ""}</td></tr>`).join("")}</tbody></table></div><p class="nt">Eixo 1 = X, eixo 2 = Z. Falha de transdutor, LAG, temperatura, 24 V e erro interno: chame a manutenção.</p>`, 1) +
+`<div class="cx"><p class="nt" style="margin:0">Resumo do manual do fabricante (versão 2.2, 08/03). Ficaram fora: fresadora, spline, espelhamento, escala, rotação, coordenadas polares, programação paramétrica, comunicação serial, senhas e parâmetros de máquina. O manual completo está em PROJETOS\\MANUAL - OPERAÇÃO E PROGRAMAÇÃO\\MCS.</p></div>`;
+  return docTabPagina("Manual MCS Série 500", "Resumo para torno", MCS_CSS, mcsTx(corpo),
+`var q=document.getElementById("q"),L=[].slice.call(document.querySelectorAll("#te tbody tr"));function S(t){return t.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"")}
+q.addEventListener("input",function(){var v=S(q.value.trim()).replace(/^erro */,""),k=0,num=v!==""&&!isNaN(v);L.forEach(function(r){var c=r.cells[0].textContent,ok=!v||(num?+c===+v:S(r.textContent).indexOf(v)>=0);r.classList.toggle("vazio",!ok);if(ok)k++});document.getElementById("qn").textContent=v&&!k?"Nenhum erro com esse número ou palavra.":""});`);
+}
+DOCS_BUILTIN.push({ name: "Manual básico MCS (passo a passo)", html: docMcsBasicoHtml }, { name: "Manual MCS Série 500 (resumo para torno)", html: docMcs500Html });
 async function docsDir(){ return await simDir(["Documentos"], false); }
 async function docsOpen(){
   let m = $("docsModal"); if (m) m.remove();

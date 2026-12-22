@@ -5,6 +5,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.367.0 — Documentos: Manual básico MCS e Manual MCS Série 500 resumido (22/12/2026)
+- Usuário: "coloque esse documento no simulador melhorando ele e … esse segundo que é mais longo deixa ele mais reduzido".
+- 📄 Documentos → **Manual básico MCS (passo a passo)**: o .doc da pasta MCS em passos curtos, com as teclas e botões, figura do zeramento e do canal
+  e cálculo de rpm. Corrigido: no zeramento em Z digita-se o comprimento (o original dizia diâmetro). Fora: os 3 desenhos de exemplo sem programa.
+- 📄 Documentos → **Manual MCS Série 500 (resumo para torno)**: as 200 páginas do fabricante em uma página, com busca nos 145 erros. Fora: fresadora,
+  programação paramétrica, comunicação serial, senhas e parâmetros de máquina. Nenhum programa mudou.
+
 ## 5.366.0 — 📄 Documentos: apostila Conhecendo o Paquímetro (22/12/2026)
 - Usuário: "coloque esse documento no simulador e melhora a qualidade dele" (Apostila Mateus Paquimetros.docx, da pasta MANUAL da I:).
 - Texto revisado e figuras redesenhadas em vetor (as do .docx eram escaneadas). Corrigido: "1'' 128" → 1/128", "N.1" → N − 1 (explicado pela

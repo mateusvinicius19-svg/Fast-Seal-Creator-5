@@ -5,6 +5,17 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.356.0 — Peça pela mensagem do WhatsApp (22/12/2026)
+- Usuário: "quero poder mandar a medida e fazer a peça e já salvar" (pelo WhatsApp), conferindo antes de salvar.
+- **📲 Peça pela mensagem** (tela inicial, PC e celular): cola a mensagem, ex. `PSE 105 100x120x12 PU`, e o Simulador preenche o perfil e gera.
+  Entende também bucha, peças por ciclo, RPT, item do ARGUS, "medidas do alojamento" e medidas com nome (interno / externo / altura).
+- Não inventa: medida ou material que falta fica em amarelo e tem que ser preenchido; valor de exemplo do perfil e configurações do último
+  item (bucha, tolerâncias, chanfros, Cód. interno) não entram. Polegada, ordem trocada, número que sobrou e material fora da lista avisam.
+- Faixa em cima do formulário com a mensagem e o que conferir; some quando a peça muda. O 💾 Salvar é o de sempre (rede ou fila).
+- Link `#peca=<mensagem>` abre já preenchido (espera o login). Operador e Consulta não criam por aqui. Fora: ciclos de arruelas e FLANGE.
+- `Kuru - peca WhatsApp/`: módulo, teste e guia para o Kuru responder a mensagem com o link. Falta instalar no Kuru.
+- Nenhum programa mudou.
+
 ## 5.355.1 — Novidades: folha de 22/12 (manhã) (22/12/2026)
 - Folha nova no `NOVIDADES` do Simulador com as mudanças de 5.345.3 a 5.355.0 (latão com bedame 2, Programas da I:, sem rede,
   pasta Enviar para a I, abertura). Avulsos não entram. Nenhum programa mudou.

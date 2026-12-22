@@ -90,5 +90,6 @@ escondido com `?filaAuto=1` quando a fila tem item. Nada de segredo no repositó
 - `Claude contexto/` — regras de usinagem, catálogo de perfis, rotina em lote (`Rotina/*.ps1`).
 - `RODAR FILA DE PROGRAMAS.md` + `Kuru - fila ARGUS/` — guia e módulo testado para o Kuru aplicar a fila `SIMULADOR CNC\ARGUS\Pedidos` no ARGUS.
 - `Kuru - medidas WhatsApp/` — módulo (só leitura) para o Kuru responder no WhatsApp "medidas OP …/programa …" ao PCP (5.258.0); medida real (aperto/folga) = coluna "Medidas reais" do histórico (5.259.0); programas antigos em Programas_CNCMedidas reais.csv (5.260.0); antigos fora do histórico pelos movimentos do .PIT (5.261.0).
+- `Kuru - peca WhatsApp/` — mensagem → link `#peca=` que abre o Simulador preenchido; o leitor (`pecaLer`) é o mesmo do HTML (`node teste-peca.js` confere).
 - `Desenhos custom/`, `Desenhos avulsos/` — desenhos especiais na folha Parts Seals.
 - Idioma: português do Brasil; escrever "secção" (com ç) nos desenhos.

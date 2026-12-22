@@ -3,7 +3,7 @@
   "id": "2026-12-22",
   "data": "22/12/2026",
   "quando": "",
-  "versao": "5.365.0",
+  "versao": "5.366.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -27,6 +27,10 @@
     "sub": "",
     "cor": "#2b8a3e",
     "itens": [
+     [
+      "Manuais da MCS",
+      "Em <b>📄 Documentos</b>: <b>Manual básico MCS</b> (passo a passo: ligar, zerar, desgaste, gráfico, ciclos) e <b>Manual MCS Série 500</b> resumido para torno, com <b>busca de erros</b> pelo número."
+     ],
      [
       "Mandar para a Fagor",
       "No PC da máquina, em <b>🔎 Ver programa</b> (aba Fagor), <b>📤 Mandar para a Fagor</b> grava o programa direto no <b>C:\\programas</b>. Na primeira vez, escolha essa pasta. No <b>WinDNC</b> clique em <b>Atualizar</b> e envie."

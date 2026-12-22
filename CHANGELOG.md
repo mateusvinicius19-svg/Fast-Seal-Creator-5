@@ -5,6 +5,22 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.347.0 — Sem rede: cópia na Área de Trabalho, volta sozinho quando a rede volta e o desenho também vai para a fila (22/12/2026)
+- Usuário (I: fora das 15h de 21/12 às 8h45 de 22/12): "quero que possamos resolver essa questão de quando estiver sem rede… tive que criar
+  em minha área de trabalho um atalho para poder salvar e depois compartilhar com a pasta I".
+- **Cópia neste PC**: o que vai para a 📤 Fila também fica em arquivo em `Área de Trabalho\Programas sem rede\<nº peça>` (.PIT, .txt do MCS e
+  PDF). Gravou na rede → a pastinha vai para `Ja gravados na rede` (nº trocado: "- GRAVADO COMO …"; nada é apagado). Botão 📁 Cópias neste PC
+  na janela da fila. Conjunto (PSH 110, PSE 102…): a cópia tem só a peça da tela; na rede grava o conjunto. Servidor: `/local/write|feito|abrir`.
+- **Servidor ligado sem rede ficava "sem rede" para sempre**: prendia no 1º endereço do `pasta-rede.json` (que não existe). Agora procura a
+  pasta de novo a cada 15 s (`$S['raiz']`) e volta a gravar sem reabrir o Simulador.
+- **📐 Salvar só o desenho** e **FLANGE** sem rede vão para a fila (antes: erro). Sobem em `filaDes/`, que PC em versão antiga não lê.
+- Na hora de salvar confere a pasta de verdade; se a rede cair no meio do Salvar, oferece guardar na fila.
+- Fila: o item só sai deste PC depois de gravado (antes, fechar no meio perdia); falhou = tenta 3 vezes; conjunto não aparece mais como
+  "não gravou" tendo gravado, e o que já gravou o .PIT não é repetido.
+- PC sem Edge (PARTSSEALS1) grava a fila pelo Chrome escondido. `abrir.ps1`: servidor não ligou = tenta mais uma vez; Simulador aberto como
+  arquivo avisa que está sem a fila e mostra o caminho certo.
+- Nenhum programa mudou.
+
 ## 5.346.5 — Abridor: sem o Edge, abre no Chrome em janela de aplicativo (22/12/2026)
 - Usuário: "o Simulador está abrindo pelo navegador". Neste PC o Edge não existe (Test-Path dá acesso negado) e o `abrir.ps1` caía no
   navegador padrão (Chrome, aba comum). Agora procura o Edge e, sem ele, o Chrome, os dois com `--app` (janela de aplicativo); só sem

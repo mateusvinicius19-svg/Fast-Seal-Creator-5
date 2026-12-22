@@ -411,9 +411,10 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 if (/[?&]fila=/.test(location.search)){
   window.__fila = { num: null, cod: "", des: "", log: [] };
   window.prompt = (m, d) => { const F = window.__fila, t = String(m || ""), dd = d == null ? "" : String(d); F.log.push("? " + t.slice(0, 80));
+    if (F.desNum != null && /^(Número do programa que JÁ EXISTE|FLANGE)/i.test(t)) return F.desNum;   // 5.347.0: só o desenho
     if (/^Número do programa/i.test(t)) return F.num ? (/^\d+/.test(dd) ? dd.replace(/^\d+/, F.num) : F.num) : dd;
     if (/Cód\. interno/i.test(t)) return F.cod; if (/Quem desenhou/i.test(t)) return F.des; if (/^Já existe o desenho/i.test(t)) return null; return dd; };
-  window.confirm = m => { window.__fila.log.push("confirm: " + String(m).slice(0, 120)); return false; };
+  window.confirm = m => { const F = window.__fila; F.log.push("confirm: " + String(m).slice(0, 120)); return F.desNum != null && (/^Não achei o /.test(String(m)) || (!!F.subst && /já existe\. Substituir\?/.test(String(m)))); };
   window.alert = m => { window.__fila.log.push("alert: " + String(m).slice(0, 200)); };
   window.print = () => {};
 }
@@ -448,7 +449,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.346.5</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.347.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -14296,10 +14297,43 @@ const FILA = (() => {
   async function redeOk(){
     if (!SRV) return false;
     for (let i = 0; i < 8; i++){
-      try { const j = await (await fetch(SRV + "/ping", { cache: "no-store" })).json(); F.pc = j.pc || F.pc; if (j.rede !== null){ F.rede = j.rede !== false; return F.rede; } } catch(e){ return false; }
+      try { const j = await (await fetch(SRV + "/ping", { cache: "no-store" })).json(); F.pc = j.pc || F.pc; if (j.raiz) DESENHOS_W = j.raiz.replace(/\\+$/, "") + "\\DESENHOS";   /* 5.347.0: aberto sem rede, a pasta certa só aparece quando ela volta */ if (j.rede !== null){ F.rede = j.rede !== false; return F.rede; } } catch(e){ return false; }
       await new Promise(r => setTimeout(r, 1500));
     }
     return false;
+  }
+  // 5.347.0: na hora de salvar confere a pasta de verdade (o /ping pode estar até 15 s atrasado: a rede caiu agora)
+  async function redeAgora(){
+    if (!(await redeOk())) return false;
+    const ac = new AbortController(), t = setTimeout(() => ac.abort(), 8000);
+    try { F.rede = (await fetch(srvUrl("stat", "Programas_CNC"), { cache: "no-store", signal: ac.signal })).ok; } catch(e){ F.rede = false; } finally { clearTimeout(t); }
+    return F.rede;
+  }
+  // ---- 5.347.0 (usuário 22/12/2026, I: fora do ar: "tive que criar em minha área de trabalho um atalho para poder salvar e depois
+  // compartilhar com a pasta I"): o que vai para a fila também fica em arquivo neste PC, em Área de Trabalho\Programas sem rede\<nº peça>
+  // (.PIT, .txt do MCS e PDF). Gravou na rede → a pastinha vai sozinha para "Ja gravados na rede". Falhou a cópia: a fila continua valendo.
+  const LS_LOC = "ps_filaLocal", limpa = s => String(s).replace(/[\\/:*?"<>|]/g, "-").replace(/\s+/g, " ").trim().replace(/[. ]+$/, "");
+  const locReq = (op, p, opt = {}, q = "") => fetch(`${SRV}/local/${op}?p=${encodeURIComponent(p)}${q}`, { method: "POST", ...opt, headers: { "X-Simulador": "1" } });
+  async function copiaLocal(it, prog, nomeProg, p){
+    if (!SRV) return "";
+    const pasta = limpa(it.nome || it.id) + " " + it.id.slice(-4), ok = [];
+    const grava = async (n, b) => { const r = await locReq("write", pasta + "/" + limpa(n), { method: "PUT", body: new Blob([b]) }); if (!r.ok) throw new Error(await r.text()); ok.push(n.split(".").pop()); };
+    try {
+      if (prog){ await grava(nomeProg + ".PIT", toCp1252(prog.replace(/\n/g, "\r\n") + "\r\n")); await grava(nomeProg.replace(/^0+(?=\d)/, "") + ".txt", toCp1252(fagorToMcs(prog))); }
+    } catch(e){}
+    if (p) try {
+      const el = document.querySelector("#dwgFields input[data-d=prog]"), antes = el ? el.value : ""; if (el && it.numero) el.value = nomeProg.match(/^\d+[AB]?/) ? nomeProg.match(/^\d+[AB]?/)[0] : it.numero;
+      let b; try { b = await Promise.race([drawingPdfBytes(p), new Promise((_, rej) => setTimeout(() => rej(new Error("tempo")), 25000))]); } finally { if (el && it.tipo !== "3d") el.value = antes; }
+      await grava(limpa(it.nome) + ".pdf", b);
+    } catch(e){}
+    if (!ok.length) return "";
+    const L = lsJ(LS_LOC, {}); L[it.id] = pasta; lsS(LS_LOC, L);
+    return ` Cópia neste PC: Área de Trabalho\\Programas sem rede\\${pasta} (${ok.map(x => x === "PIT" ? "Fagor" : x === "txt" ? "MCS" : "PDF").join(", ")}${p && !ok.includes("pdf") ? "; sem o PDF: precisa de internet" : ""}).`;
+  }
+  async function localFeito(id, numero, num){
+    const L = lsJ(LS_LOC, {}), pasta = L[id]; if (!pasta || !SRV) return;
+    const nota = num && numero && String(num).slice(0, 6) !== String(numero).slice(0, 6) ? ` - GRAVADO COMO ${num}` : "";
+    try { const r = await locReq("feito", pasta, {}, "&nota=" + encodeURIComponent(nota)); if (!r.ok) return; const M = lsJ(LS_LOC, {}); delete M[id]; lsS(LS_LOC, M); } catch(e){}
   }
   // configuração da nuvem: SIMULADOR CNC\Cadastros\nuvem.json (rede) → cópia neste PC
   async function cfgDaRede(){ try { const d = await simDir(["Cadastros"], false); if (!d) return; const j = JSON.parse(await (await (await d.getFileHandle("nuvem.json")).getFile()).text()); if (j && j.repo && j.token) lsS(LS_CFG, { repo: j.repo, token: j.token }); } catch(e){} }
@@ -14322,11 +14356,15 @@ const FILA = (() => {
   }
   // ---- fila local (este PC) e envio para a nuvem ----
   const pend = () => lsJ(LS_PEND, []), meus = () => lsJ(LS_MEUS, []);
-  function meuSet(it, st, extra){ const M = meus().filter(x => x.id !== it.id); M.unshift({ id: it.id, numero: it.numero, nome: it.nome, criado: it.criado, st, ...(extra || {}) }); lsS(LS_MEUS, M.slice(0, 60)); botao(); }
+  function meuSet(it, st, extra){ const M = meus().filter(x => x.id !== it.id); M.unshift({ id: it.id, numero: it.numero, nome: it.nome, criado: it.criado, st, ...(extra || {}) }); lsS(LS_MEUS, M.slice(0, 60)); botao(); if (st === "gravado" && !/NÃO salvo|não salvo/.test((extra || {}).msg || "")) localFeito(it.id, it.numero, (extra || {}).num); }
+  // 5.347.0: "só o desenho" sobe em filaDes/ (PC ainda na versão antiga só lê fila/ e gravaria como programa novo)
+  const dirFila = it => it.tipo === "des" ? "filaDes" : "fila", listFila = async c => [...await listJ(c, "fila"), ...await listJ(c, "filaDes")];
+  const tiraPend = id => lsS(LS_PEND, pend().filter(y => y.id !== id)), mudaPend = (id, o) => lsS(LS_PEND, pend().map(y => y.id === id ? Object.assign(y, o) : y));
+  const emCurso = x => x.pegoEm && Date.now() - Date.parse(x.pegoEm) < 6 * 60000;   // sendo gravado agora (por esta janela ou outra)
   async function enviar(){
-    const c = cfg(); if (!c) return; const P = pend(); if (!P.length) return; const fica = [];
-    for (const it of P){ try { if (await putJ(c, `fila/${it.id}.json`, it, null, "fila " + (it.numero || it.id)) || (await getJ(c, `fila/${it.id}.json`))) meuSet(it, "nuvem"); else fica.push(it); } catch(e){ fica.push(it); } }
-    lsS(LS_PEND, fica); botao();
+    const c = cfg(); if (!c) return; const P = pend().filter(x => !emCurso(x)); if (!P.length) return;   // 5.347.0: tira só o que subiu (item guardado durante o envio não se perde)
+    for (const it of P){ try { if (await putJ(c, `${dirFila(it)}/${it.id}.json`, it, null, "fila " + (it.numero || it.id)) || (await getJ(c, `${dirFila(it)}/${it.id}.json`))) { tiraPend(it.id); meuSet(it, "nuvem"); } } catch(e){} }
+    botao();
   }
   async function guardar(){
     if (!state.genParams) generate(); if (!state.genParams) return;
@@ -14340,15 +14378,40 @@ const FILA = (() => {
       numero: num, numNuvem: !!(r && r.nuvem), nome: `${num ? num + " " : ""}${pieceFile(gp)}`, snap: formSnapshot(), dwg, texto: currentText(), gerado: String(state.src || "").replace(/\r\n?/g, "\n") };
     lsS(LS_PEND, [...pend(), it]); meuSet(it, "aqui"); await enviar();
     const naNuvem = !pend().some(x => x.id === it.id);
+    const sfB = ["tarugo", "pso"].includes(gp.tipoGen) && state.fileName === pieceFile(gp) ? null : (state.fileName || "").match(/ (\d+(?:\.\d+)?X\d+(?:\.\d+)?)$/i);
+    const letra = ["psh110","psh110t","pse22"].includes(gp.tipoGen) ? ({ A: "A", B: "B" })[psh110Piece(gp)] || "" : ["pse102r","pse104r","pse102","pse104","pse120","psh120","pse138","psh138","pse300"].includes(gp.tipoGen) && pse102rPiece(gp) === "A" ? "A" : "";
+    const conj = !letra && (["psh110","pse22"].includes(gp.tipoGen) || conj2(gp.tipoGen));
+    const loc = await copiaLocal(it, String(it.texto || "").replace(/\r\n?/g, "\n"), num ? num + letra + (sfB ? " " + sfB[1] : "") : limpa(it.nome), DESENHO_TYPES.includes(gp.tipoGen) ? gp : null);
     $("genMsg").innerHTML = `📤 <b>${CEL ? "Guardado" : "SEM REDE — guardado"} na fila${num ? ` como ${num}` : ""}</b>${num && !(r && r.nuvem) ? " (número provisório: sem internet)" : ""}. `
       + (naNuvem ? "O PC da empresa grava sozinho na rede (programa, MCS, desenho, histórico e ARGUS) — em até uns 10 minutos. Acompanhe em 📤 Fila."
                  : "Está neste PC: vai para a nuvem quando tiver internet, ou grava sozinho quando este PC entrar na rede.")
+      + esc(loc) + (loc && conj ? " Na cópia vai só a peça da tela; na rede grava o conjunto todo." : "")
       + (ciclo ? " Ciclo de várias peças: o número sai na hora de gravar (o do programa de 1 peça)." : "");
+    $("genMsg").style.color = "#1c5fb4";
+  }
+  // 5.347.0: 📐 Salvar só o desenho e FLANGE sem rede — antes davam erro e o desenho se perdia. Pergunta aqui o que o PC com rede perguntaria.
+  async function guardarDes(){
+    const nao = t => { $("genMsg").textContent = "NÃO salvo: " + t; $("genMsg").style.color = "#b2221f"; };
+    if (tipoBloq("oper", "salvar desenhos")) return;
+    const aco = $("genType").value === "psa108a"; if (aco || !state.genParams) generate();
+    const gp = state.genParams; if (!gp || !DESENHO_TYPES.includes(gp.tipoGen)) return nao("gere a peça primeiro.");
+    const v = prompt(aco ? "SEM REDE — FLANGE, só o desenho.\nNúmero no carimbo e no nome do desenho (vazio = AÇO):" : "SEM REDE — só o desenho.\nNúmero do programa que JÁ EXISTE (desenho ajustado: número + texto, ex.: 46815 AJUSTADO INTERNO):", aco ? "" : state.alterNum || "");
+    if (v === null) return nao("cancelado.");
+    if (!aco && !/^\d{1,6}[A-Z]?(\.pit)?(\s+.+)?$/i.test(v.trim())) return nao("digite o número do programa (ex.: 000830).");
+    if (!askCod()) return nao("Cód. interno cancelado."); if (!askDes()) return nao("\"Quem desenhou?\" cancelado.");
+    const subst = confirm("Se já existir na rede um desenho com esse nome, substituir por este?\n\nOK = substituir\nCancelar = manter o que está lá");
+    const dwg = {}; document.querySelectorAll("#dwgFields input[data-d], #dwgFields select[data-d], #dwgFields textarea[data-d]").forEach(el => dwg[el.dataset.d] = el.value);
+    const n = v.trim().toUpperCase(), numero = (n.match(/^\d{1,6}(?=[A-Z]?(\s|\.|$))/) || [""])[0].padStart(6, "0").replace(/^0{6}$/, "");
+    const it = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), criado: new Date().toISOString(), pc: F.pc || (CEL ? "celular" : ""), user: state.user || "",
+      tipo: "des", aco, desNum: v.trim(), subst, numero, numNuvem: true, nome: `${numero ? numero + " " : ""}${pieceFile(gp)} (só desenho)`, snap: formSnapshot(), dwg };
+    lsS(LS_PEND, [...pend(), it]); meuSet(it, "aqui"); await enviar();
+    const naNuvem = !pend().some(x => x.id === it.id), loc = await copiaLocal(it, "", numero, gp);
+    $("genMsg").textContent = `📤 ${CEL ? "Guardado" : "SEM REDE — desenho guardado"} na fila. ${naNuvem ? "O PC da empresa grava sozinho quando a rede voltar." : "Está neste PC: grava sozinho quando a rede voltar."}${loc}`;
     $("genMsg").style.color = "#1c5fb4";
   }
   // 5.346.0: DESENHO DO 3D sem rede — guarda a peça (perfil do STL/DXF, ajustes das cotas, família, material), os campos do carimbo e a
   // opção "Gerar o programa também"; o PC com rede monta a peça de novo e roda o mesmo Salvar (programa + MCS + PDF + histórico + ARGUS)
-  async function semRede(){ return CEL || (!!SRV && !(await redeOk())); }
+  async function semRede(){ return CEL || (!!SRV && !(await redeAgora())); }
   async function guardar3D(){
     const p = state.genParams; if (!p || !p.from3D || p.fromProg) return false;
     const g3 = state.gerar3D && state.gerar3D.on ? Object.assign({}, state.gerar3D) : { on: false };
@@ -14366,34 +14429,36 @@ const FILA = (() => {
       tipo: "3d", numero, numNuvem: !r || !!r.nuvem, nome: `${numero ? numero + " " : ""}${String(p.customNotes).split(" · ")[0]}${g3.on ? "" : " (só desenho)"}`,
       peca: { name: p.from3D, poly: p.customProfile.map(([z, rr]) => [-z, rr]), L: p.h, furos: p.furos3D || [], extra }, gerar3D: g3, dwg: Object.assign(dwg, { prog: num }), pv: Object.assign(pv, { prog: num }) };
     for (const el of [document.querySelector("#dwgFields input[data-d=prog]"), document.querySelector("#pvSide [data-dd=prog]")]) if (el) el.value = num;
+    let prog3 = ""; if (g3.on) try { prog3 = prog3DTexto(prog3DBuild(p, { mat: p.mat, frente: g3.frente, bucha: g3.bucha })); } catch(e){}
     try { rerenderDrawing(); } catch(e){}
     lsS(LS_PEND, [...pend(), it]); meuSet(it, "aqui"); await enviar();
     const naNuvem = !pend().some(x => x.id === it.id);
+    const loc = await copiaLocal(it, prog3, numero || limpa(it.nome), p);
     const t = `📤 ${CEL ? "Guardado" : "SEM REDE — desenho do 3D guardado"} na fila${numero ? ` como ${numero}` : ""}${r && !r.nuvem ? " (número provisório: sem internet)" : ""}. `
       + (naNuvem ? `O PC da empresa grava sozinho na rede (${g3.on ? "programa, MCS, " : ""}PDF em DESENHOS${dwg.cod ? " e ARGUS" : ""}) — em até uns 10 minutos depois que a rede voltar. Acompanhe em 📤 Fila.`
-                 : "Está neste PC: vai para a nuvem quando tiver internet, ou grava sozinho quando este PC entrar na rede.");
+                 : "Está neste PC: vai para a nuvem quando tiver internet, ou grava sozinho quando este PC entrar na rede.") + loc;
     $("genMsg").textContent = t; $("genMsg").style.color = "#1c5fb4";
     alert(t.replace(/^📤 /, ""));
     return true;
   }
   // ---- PC com rede: grava a fila ----
   let rodando = false;
-  async function processar(){
+  async function processar(manual){
     if (modo || rodando || !SRV) return; rodando = true;
     try {
       if (!(await redeOk())) return;
       await cfgDaRede(); await enviar();
       const c = cfg(), L = [];
-      for (const it of pend()) L.push({ it });
+      for (const it of pend()) if (!emCurso(it) && (manual || (it.tent || 0) < 3)) L.push({ it });
       if (c) try {
-        for (const f of await listJ(c, "fila")) L.push({ p: f.path });
+        for (const f of await listFila(c)) L.push({ p: f.path });
         for (const f of await listJ(c, "gravando")){   // pego há mais de 30 min e não terminou (PC desligou no meio): volta para a fila
-          const g = await getJ(c, f.path); if (g && Date.now() - Date.parse(g.data.pegoEm || 0) > 30 * 60000){ if (await putJ(c, `fila/${g.data.id}.json`, g.data, null, "volta " + g.data.id)) await delJ(c, f.path, g.sha); }
+          const g = await getJ(c, f.path); if (g && Date.now() - Date.parse(g.data.pegoEm || 0) > 30 * 60000){ if (await putJ(c, `${dirFila(g.data)}/${g.data.id}.json`, g.data, null, "volta " + g.data.id)) await delJ(c, f.path, g.sha); }
         }
       } catch(e){}
       for (const x of L){
         let it = x.it;
-        if (it){ lsS(LS_PEND, pend().filter(y => y.id !== it.id)); }
+        if (it){ if (!pend().some(y => y.id === it.id && !emCurso(y))) continue; it.pegoEm = new Date().toISOString(); mudaPend(it.id, { pegoEm: it.pegoEm }); }   // 5.347.0: só sai da fila deste PC DEPOIS de gravar
         else {
           const g = await getJ(c, x.p).catch(() => null); if (!g) continue; it = g.data;
           it.pegoPor = F.pc; it.pegoEm = new Date().toISOString();
@@ -14403,7 +14468,8 @@ const FILA = (() => {
         avisoTela(`📤 Gravando da fila: ${it.nome}…`);
         const res = await gravarItem(it);
         Object.assign(it, { resultado: res, gravadoEm: new Date().toISOString(), gravadoPor: F.pc });
-        if (c) try { const g = await getJ(c, `gravando/${it.id}.json`); if (g) await delJ(c, `gravando/${it.id}.json`, g.sha); await putJ(c, `${res.ok ? "feitos" : "erros"}/${it.id}.json`, it, null, (res.ok ? "gravado " : "erro ") + (res.num || it.id)); } catch(e){}
+        if (x.it){ if (res.ok || res.parcial) tiraPend(it.id); else mudaPend(it.id, { pegoEm: "", tent: res.demorou ? 3 : (it.tent || 0) + 1 }); }   // falhou: fica guardado (tenta 3 vezes; depois, ↻ Conferir agora)
+        if (c && !x.it) try { const g = await getJ(c, `gravando/${it.id}.json`); if (g) await delJ(c, `gravando/${it.id}.json`, g.sha); await putJ(c, `${res.ok ? "feitos" : "erros"}/${it.id}.json`, it, null, (res.ok ? "gravado " : "erro ") + (res.num || it.id)); } catch(e){}
         if (meus().some(y => y.id === it.id)) meuSet(it, res.ok ? "gravado" : "erro", { num: res.num, msg: res.msg });
         avisoTela(res.ok ? `📤 Da fila: ${res.msg}` : `📤 Fila: ${it.nome} NÃO gravou — ${res.msg}`, !res.ok);
         if (res.ok && /^\d{6}/.test(res.num || "")) publica(+res.num.slice(0, 6));
@@ -14421,7 +14487,7 @@ const FILA = (() => {
         if (e.data.filaPronto === id) fr.contentWindow.postMessage({ filaItem: id, it }, location.origin);
         if (e.data.filaFim === id) fim(e.data.r); };
       addEventListener("message", on);
-      const t = setTimeout(() => fim({ ok: false, msg: "passou de 5 minutos sem terminar" }), 300000);
+      const t = setTimeout(() => fim({ ok: false, demorou: true, msg: "passou de 5 minutos sem terminar — confira na rede se gravou antes de usar ↻ Conferir agora" }), 300000);
       document.body.appendChild(fr);
     });
   }
@@ -14433,6 +14499,14 @@ const FILA = (() => {
       if (it.user) state.user = it.user;
       if (it.tipo === "3d") return await rodar3D(it, Fz);
       formRestore(it.snap);
+      if (it.tipo === "des"){   // 5.347.0: só o desenho / FLANGE
+        document.querySelectorAll("#dwgFields input[data-d], #dwgFields select[data-d], #dwgFields textarea[data-d]").forEach(el => { if (it.dwg && it.dwg[el.dataset.d] !== undefined) el.value = it.dwg[el.dataset.d]; });
+        Fz.cod = (it.dwg && it.dwg.cod) || ""; Fz.des = (it.dwg && it.dwg.des) || ""; Fz.desNum = it.desNum || ""; Fz.subst = !!it.subst;
+        window.escolhaDup = async () => it.subst ? "sub" : "novo"; if (!state.genParams) generate();
+        $("genMsg").textContent = ""; await (it.aco ? saveDrawingAco() : saveDrawingOnly());
+        const m = $("genMsg").textContent.trim(), bom = /^Só o desenho/.test(m) && !/NÃO salvo|não salvo/.test(m);
+        return { ok: bom, num: it.numero, msg: bom ? `${it.nome}: ${/mantido/.test(m) ? "já existia na rede, foi mantido o que estava lá" : "gravado"}` : (m || Fz.log.slice(-3).join(" · ") || "não gravou") };
+      }
       document.querySelectorAll("#dwgFields input[data-d], #dwgFields select[data-d], #dwgFields textarea[data-d]").forEach(el => { if (it.dwg && it.dwg[el.dataset.d] !== undefined) el.value = it.dwg[el.dataset.d]; });
       if (it.texto && it.gerado && it.texto !== it.gerado){ const ta = $("code").querySelector("textarea"); if (ta) ta.value = it.texto; else state.src = it.texto; }   // programa editado à mão
       Fz.cod = (it.dwg && it.dwg.cod) || ""; Fz.des = (it.dwg && it.dwg.des) || ""; Fz.num = null; let troca = "";
@@ -14440,14 +14514,20 @@ const FILA = (() => {
         if (dir) try { usado = await fileExists(dir, it.numero + ".PIT"); if (!usado) for await (const [nm] of dir.entries(it.numero + "*")) if (nm.startsWith(it.numero)){ usado = true; break; } } catch(e){ usado = true; }
         if (!usado) Fz.num = it.numero; else troca = ` (o ${it.numero} já estava usado na rede: gravado com o próximo livre)`; }
       $("genMsg").textContent = "";
-      await $("btnSave").onclick();
+      // 5.347.0: guarda o que já foi gravado — falhou depois do .PIT na rede = não tenta de novo (criaria outro programa igual)
+      const wf = window.writeFile, pits = []; window.writeFile = async (d, n, b) => { await wf(d, n, b); if (/\.PIT$/i.test(n)) pits.push(n); };
+      try { await $("btnSave").onclick(); } finally { window.writeFile = wf; }
+      // conjunto (PSH 110, PSE 102…): a mensagem final só aparece uns 0,3 s depois — antes a fila lia cedo demais e marcava "não gravou"
+      for (let i = 0; i < 20 && pits.length && !/Salvo:/.test($("genMsg").textContent); i++) await new Promise(r => setTimeout(r, 250));
       const msg = $("genMsg").textContent.trim(), ok = /Salvo:/.test(msg) && !/^NÃO salvo/.test(msg);   // programa gravado; PDF/ARGUS com problema vem na mensagem
       const num = (msg.match(/(\d{6}[A-Z]?)[^.]*?\.PIT/) || [])[1] || "";
+      if (!ok && pits.length) return { ok, num: pits[0].slice(0, 6), parcial: true, msg: `gravou só ${pits.join(", ")} — confira na rede. ${msg}` };
       return { ok, num, msg: ok ? `${num || it.nome} gravado${troca}${/NÃO salvo|não salvo/.test(msg) ? " — ATENÇÃO: " + (msg.match(/[^·]*(NÃO salvo|não salvo)[^·]*/) || [""])[0].trim() : ""}` : (msg || Fz.log.slice(-3).join(" · ") || "não gravou") };
     } catch(e){ return { ok: false, msg: String(e && e.message || e) }; }
     finally {
-      try { for (const k of Object.keys(ls)) if (k !== "ps_lastProg" && localStorage.getItem(k) !== ls[k]) localStorage.setItem(k, ls[k]);
-            for (let i = localStorage.length - 1; i >= 0; i--){ const k = localStorage.key(i); if (!(k in ls) && k !== "ps_lastProg") localStorage.removeItem(k); } } catch(e){}
+      try { const fica = k => k === "ps_lastProg" || /^ps_(fila|nuvem)/.test(k);   // 5.347.0: a fila não volta atrás (item guardado enquanto este gravava)
+            for (const k of Object.keys(ls)) if (!fica(k) && localStorage.getItem(k) !== ls[k]) localStorage.setItem(k, ls[k]);
+            for (let i = localStorage.length - 1; i >= 0; i--){ const k = localStorage.key(i); if (!(k in ls) && !fica(k)) localStorage.removeItem(k); } } catch(e){}
     }
   }
   // 5.346.0: desenho do 3D da fila — monta a peça de novo e roda o Salvar do desenho do 3D (sem a janela de dados: os campos vêm do item)
@@ -14486,14 +14566,15 @@ const FILA = (() => {
       <div style="display:flex;align-items:center;gap:8px"><b style="font-size:16px">📤 Fila de programas salvos sem rede</b><span style="flex:1"></span><button class="btn" id="filaFechar">Fechar</button></div>
       <p style="color:#555;margin:6px 0 10px">Rede: <b>${F.rede ? "conectada" : "sem a pasta da rede"}</b> · Nuvem: <b>${c ? c.repo : "não configurada"}</b> · último número conhecido: <b>${String(ultLocal()).padStart(6, "0")}</b></p>
       ${M.length ? `<table style="width:100%;border-collapse:collapse;font-size:13px">${M.map(x => `<tr style="border-top:1px solid #eee"><td style="padding:4px 6px">${esc(x.nome || x.id)}</td><td style="padding:4px 6px;white-space:nowrap">${new Date(x.criado).toLocaleString("pt-BR")}</td><td style="padding:4px 6px">${nomes[x.st] || x.st}${x.st === "gravado" || x.st === "erro" ? " — " + esc(x.msg || x.num || "") : ""}</td></tr>`).join("")}</table>` : `<p>Nenhum programa salvo sem rede neste PC.</p>`}
-      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="filaAgora">↻ Conferir agora</button>${M.some(x => x.st === "gravado") ? `<button class="btn" id="filaLimpa">Limpar os gravados</button>` : ""}</div>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="filaAgora">↻ Conferir agora</button>${SRV ? `<button class="btn" id="filaPasta" title="Área de Trabalho\\Programas sem rede: cópia em arquivo do que foi salvo sem rede">📁 Cópias neste PC</button>` : ""}${M.some(x => x.st === "gravado") ? `<button class="btn" id="filaLimpa">Limpar os gravados</button>` : ""}</div>
       <details style="margin-top:14px"${c ? "" : " open"}><summary><b>⚙ Nuvem da fila</b> (uma vez, num PC da empresa)</summary>
         <p style="color:#555">Repositório <b>privado</b> do GitHub e um token com acesso só a ele (Contents: leitura e escrita). Fica em SIMULADOR CNC\\Cadastros\\nuvem.json (vale para todos os PCs da empresa; o notebook guarda uma cópia quando abre na rede).</p>
         <label>Repositório <input id="filaRepo" value="${esc(c ? c.repo : "mateusvinicius19-svg/simulador-fila")}" style="width:100%"></label>
         <label>Token <input id="filaTok" type="password" placeholder="${c ? "(já configurado — deixe vazio para manter)" : "github_pat_…"}" style="width:100%"></label>
         <div style="margin-top:8px"><button class="btn" id="filaCfg">Salvar e testar</button> <span id="filaCfgMsg"></span></div></details></div>`;
     m.querySelector("#filaFechar").onclick = () => m.remove();
-    m.querySelector("#filaAgora").onclick = async () => { await enviar(); await processar(); await atualizaMeus(); janela(); };
+    m.querySelector("#filaAgora").onclick = async () => { await enviar(); await processar(true); await atualizaMeus(); janela(); };
+    const pt = m.querySelector("#filaPasta"); if (pt) pt.onclick = () => locReq("abrir", "");
     const lp = m.querySelector("#filaLimpa"); if (lp) lp.onclick = () => { lsS(LS_MEUS, meus().filter(x => x.st !== "gravado")); botao(); janela(); };
     m.querySelector("#filaCfg").onclick = async () => {
       const out = m.querySelector("#filaCfgMsg"), repo = m.querySelector("#filaRepo").value.trim(), tok = m.querySelector("#filaTok").value.trim() || (c && c.token) || "";
@@ -14523,16 +14604,28 @@ const FILA = (() => {
       b.title = "Programas salvos sem rede (gravam sozinhos quando um PC da empresa estiver com o Simulador aberto)"; b.onclick = janela; h.parentNode.insertBefore(b, h); }
     // 💾 Salvar sem rede → fila (com rede: igual a antes)
     const sv = $("btnSave"), orig = sv.onclick;
-    sv.onclick = async () => { if (!CEL && ($("genType").value === "psa108a" || await redeOk())) return orig(); if (!podeSalvarProg()) return; return guardar(); };
+    // 5.347.0: a rede caiu no meio do Salvar → oferece guardar na fila; FLANGE e 📐 Salvar só o desenho também vão para a fila
+    const caiu = async f => { if (!CEL && /^NÃO salvo/.test($("genMsg").textContent) && !(await redeAgora()) && confirm("A pasta da rede parou de responder e NÃO foi salvo.\n\nGuardar na fila? Grava sozinho quando a rede voltar.")) return f(); };
+    sv.onclick = async () => { const aco = $("genType").value === "psa108a", f = aco ? guardarDes : guardar;
+      if (!CEL && await redeAgora()){ const r = await orig(); await caiu(f); return r; } if (!aco && !podeSalvarProg()) return; return f(); };
+    const sd = $("btnSaveDes"), origD = sd && sd.onclick;
+    if (sd) sd.onclick = async () => { if (!CEL && await redeAgora()){ const r = await origD(); await caiu(guardarDes); return r; } return guardarDes(); };
     if (CEL){ sv.title = "Celular: guarda na fila com o número reservado; um PC da empresa grava na rede (programa, MCS, desenho, histórico e ARGUS)";
       const t = () => { if (!/fila/.test(sv.textContent)) sv.innerHTML = "&#x1F4BE; Salvar (fila)"; }; t(); new MutationObserver(t).observe(sv, { childList: true }); }
     const ciclo = async () => { await redeOk(); botao(); if (F.rede){ await cfgDaRede(); if (cfg()) await publicaLivre(); } await enviar(); await atualizaMeus(); await processar(); };
     // 5.342.0: aberto pela tarefa do Windows (Edge escondido, ?filaAuto=1): grava a fila até esvaziar e avisa no título
-    if (AUTO){ (async () => { for (let i = 0; i < 20; i++){ await processar(); const c = cfg(); let n = 0; try { n = c ? (await listJ(c, "fila")).length : 0; } catch(e){} if (!n) break; } document.title = "FILA-FIM"; })(); return; }
+    if (AUTO){ (async () => { for (let i = 0; i < 20; i++){ await processar(); const c = cfg(); let n = 0; try { n = c ? (await listFila(c)).length : 0; } catch(e){} if (!n) break; } document.title = "FILA-FIM"; })(); return; }
     setTimeout(ciclo, CEL ? 2000 : 8000); setInterval(ciclo, 120000);
     setInterval(() => { if (F.rede) publicaLivre(); }, 15 * 60000);
   });
-  return { publica, processar, janela, F, semRede, guardar3D };
+  // 5.347.0: aberto como ARQUIVO (o servidor não ligou): aqui não tem fila e o Salvar pede pasta. Avisa, e mostra o caminho assim que o servidor responde
+  if (!modo && location.protocol === "file:" && window.top === window) addEventListener("load", () => {
+    let b = null; const ver = async () => { let on = false; try { on = (await fetch("http://localhost:8765/ping", { cache: "no-store" })).ok; } catch(e){}
+      if (!b){ b = document.createElement("div"); b.id = "semServidor"; b.style.cssText = "position:fixed;left:12px;bottom:12px;z-index:99997;max-width:460px;background:#8a4b00;color:#fff;padding:10px 14px;border-radius:8px;font:13px 'Segoe UI',Arial,sans-serif;box-shadow:0 2px 12px rgba(0,0,0,.35)"; document.body.appendChild(b); }
+      b.innerHTML = on ? `⚠ Esta janela está sem o servidor (não guarda na fila sem rede). <a href="http://localhost:8765/" style="color:#fff;font-weight:700">Abrir o Simulador certo</a>` : "⚠ Aberto sem o servidor: o 💾 Salvar pede pasta e não guarda na fila sem rede. Feche e abra de novo pelo atalho <b>Simulador CNC</b>."; };
+    ver(); setInterval(ver, 15000);
+  });
+  return { publica, processar, janela, F, semRede, guardar3D, guardarDes };
 })();
 </script>
 </body>

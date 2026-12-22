@@ -11,6 +11,8 @@
 #   powershell -ExecutionPolicy Bypass -File "Servidor Simulador.ps1" -Desinstalar
 #   powershell -ExecutionPolicy Bypass -File "Servidor Simulador.ps1"             -> roda agora (janela aberta; fechar = desliga)
 # Segurança: só dentro de PROJETOS, não apaga nada, recusa pedidos vindos de outros sites; sem -Rede só o próprio PC;
+# 5.347.0 (usuário 22/12/2026, sem a I: das 15h às 8h45): ligado sem rede, procura a pasta de novo a cada 15 s ($S['raiz']) e volta a gravar
+# sozinho; e guarda uma cópia do que foi salvo sem rede na Área de Trabalho, em "Programas sem rede" (/local/...).
 # com -Rede, outro aparelho só entra com a senha (cookie gravado ao abrir o link /entrar?k=SENHA).
 # v5.87.0 (usuário 20/11/2026, 3 PCs + Kuru): atende vários pedidos ao mesmo tempo (um pedido preso no W: não segura os
 # outros) e se religa sozinho: o processo "vigia" liga o servidor (-Filho) e, se ele cair, liga de novo em 3 s.
@@ -107,6 +109,14 @@ function Full([string]$rel) {
 $LOCAL = Join-Path $PSScriptRoot 'Simulador CNC.html'
 # 5.340.0 (usuario 20/12/2026: "cara de aplicativo de verdade"): manifesto, icones e service worker para instalar como aplicativo
 $APPDIR = Join-Path $PSScriptRoot 'app'
+$SEMREDE = if ($env:FSC_SEMREDE) { $env:FSC_SEMREDE } else { Join-Path ([Environment]::GetFolderPath('Desktop')) 'Programas sem rede' }
+function FullLocal([string]$rel) {   # so dentro de "Programas sem rede"
+  $rel = $rel.Replace('/', '\').Trim('\')
+  if (-not $rel -or $rel -match '(^|\\)\.\.?(\\|$)' -or $rel.Contains(':') -or $rel.IndexOfAny([IO.Path]::GetInvalidPathChars()) -ge 0) { throw "caminho invalido: $rel" }
+  $f = [IO.Path]::GetFullPath([IO.Path]::Combine($SEMREDE, $rel))
+  if (-not $f.StartsWith($SEMREDE.TrimEnd('\') + '\', 'OrdinalIgnoreCase')) { throw "fora da pasta: $rel" }
+  return $f
+}
 function SimArquivo {
   $loc = $null; $w = $null
   try { if ([IO.File]::Exists($LOCAL)) { $loc = New-Object IO.FileInfo $LOCAL } } catch {}
@@ -119,6 +129,7 @@ function SimArquivo {
 # $S = memoria compartilhada entre os atendentes (pagina guardada).
 function Atender($ctx) {
   $ErrorActionPreference = 'Stop'
+  $ROOT = $S['raiz']; $SIM = Join-Path $ROOT 'SIMULADOR CNC\Programa\Simulador CNC.html'   # 5.347.0: a pasta de agora (Rede troca quando a rede volta)
   try {
     $q = $ctx.Request; $path = $q.Url.AbsolutePath
     $site = $q.Headers['Sec-Fetch-Site']
@@ -160,6 +171,31 @@ function Atender($ctx) {
       $corpo = (New-Object IO.StreamReader($q.InputStream, $enc)).ReadToEnd()
       . $ARGUS
       SendText $ctx 200 (ArgusAtender $path.Substring(7) $corpo) 'application/json; charset=utf-8'; return
+    }
+    # 5.347.0: copia no proprio PC do que foi salvo sem rede (Area de Trabalho\Programas sem rede)
+    if ($path.StartsWith('/local/')) {
+      if (-not $q.IsLocal -or ($site -and $site -ne 'same-origin') -or $q.Headers['X-Simulador'] -ne '1') { SendText $ctx 403 'origem recusada'; return }
+      if ($q.HttpMethod -notin 'PUT', 'POST') { SendText $ctx 405 'use PUT/POST'; return }
+      switch ($path.Substring(7)) {
+        'write' {
+          $f = FullLocal (Arg $ctx 'p'); $ms = New-Object IO.MemoryStream; $q.InputStream.CopyTo($ms)
+          [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($f)) | Out-Null
+          [IO.File]::WriteAllBytes($f, $ms.ToArray()); SendText $ctx 200 $f
+        }
+        'feito' {   # gravou na rede: a copia vai para "Ja gravados na rede" (nao apaga)
+          $f = FullLocal (Arg $ctx 'p')
+          if ([IO.Directory]::Exists($f)) {
+            $to = FullLocal ('Ja gravados na rede\' + [IO.Path]::GetFileName($f) + (Arg $ctx 'nota'))
+            [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($to)) | Out-Null
+            if ([IO.Directory]::Exists($to)) { $to += ' ' + [DateTime]::Now.ToString('ddMM-HHmmss') }
+            [IO.Directory]::Move($f, $to)
+          }
+          SendText $ctx 200 'ok'
+        }
+        'abrir' { [IO.Directory]::CreateDirectory($SEMREDE) | Out-Null; Start-Process explorer.exe -ArgumentList "`"$SEMREDE`""; SendText $ctx 200 'ok' }
+        default { SendText $ctx 404 'nao existe' }
+      }
+      return
     }
     if (-not $path.StartsWith('/fs/')) { SendText $ctx 404 'nao existe'; return }
     # so o proprio Simulador (mesmo endereco); pedido de outro site -> recusa
@@ -224,11 +260,11 @@ function Atender($ctx) {
 # filtro "046*" responde da memoria por busca binaria. O que este servidor grava entra na hora ('novo|'); o que outro PC gravou
 # aparece em ate 30 s (o Simulador confere o numero sugerido direto no W: antes de usar). Lista com mais de 2 min (W: fora,
 # leitura presa) ou filtro que nao e "prefixo*" -> le o W: como antes.
-$IDX = @((Join-Path $ROOT 'Programas_CNC'), (Join-Path $ROOT 'Programas_CNC\MCS 500'))
+function IdxPastas([string]$r) { return @((Join-Path $r 'Programas_CNC'), (Join-Path $r 'Programas_CNC\MCS 500')) }
 function Indexar {
   $ErrorActionPreference = 'Stop'
   try {
-    foreach ($d in $IDX) {
+    foreach ($d in (IdxPastas $S['raiz'])) {
       $key = $d.ToLowerInvariant()
       try {
         $t0 = [DateTime]::UtcNow
@@ -268,16 +304,32 @@ $KEY = if ($Rede) { Token } else { '' }
 try { $l.Start() } catch { Write-Warning "Nao consegui abrir a porta $Porta ($_). Outro servidor ja esta ligado?"; exit 2 }
 
 # 5.343.1: Rede tem que existir ANTES de ser copiada para os atendentes (na 5.341.0 vinha depois e o servidor caia ao ligar)
-function Rede { try { $S['rede'] = [IO.Directory]::Exists((Join-Path $ROOT 'Programas_CNC')) } catch { $S['rede'] = $false }; $S['redeFim'] = [DateTime]::UtcNow; $S['redeRodando'] = $false }
+# 5.347.0: sem a pasta, procura de novo na lista do pasta-rede.json. Antes o servidor ligado sem rede ficava preso no 1o endereco da
+# lista (que pode nem existir) e, quando a rede voltava, continuava "sem rede" ate alguem abrir o Simulador de novo.
+function Rede {
+  $ok = $false
+  try {
+    $ok = [IO.Directory]::Exists((Join-Path $S['raiz'] 'Programas_CNC'))
+    if (-not $ok -and (Get-Command Get-RaizProjetos -ErrorAction SilentlyContinue)) {
+      $n = Get-RaizProjetos
+      if ([IO.Directory]::Exists((Join-Path $n 'Programas_CNC'))) {
+        foreach ($d in (IdxPastas $n)) { $k = 'novo|' + $d.ToLowerInvariant(); if (-not $S[$k]) { $S[$k] = [hashtable]::Synchronized(@{}) } }
+        $S['raiz'] = $n; $ok = $true
+      }
+    }
+  } catch { $ok = $false }
+  $S['rede'] = $ok; $S['redeFim'] = [DateTime]::UtcNow; $S['redeRodando'] = $false }
 # atendentes: cada um recebe as funcoes e as variaveis acima
-$S = [hashtable]::Synchronized(@{})
-foreach ($d in $IDX) { $S['novo|' + $d.ToLowerInvariant()] = [hashtable]::Synchronized(@{}) }
+$S = [hashtable]::Synchronized(@{}); $S['raiz'] = $ROOT
+foreach ($d in (IdxPastas $ROOT)) { $S['novo|' + $d.ToLowerInvariant()] = [hashtable]::Synchronized(@{}) }
 $iss = [Management.Automation.Runspaces.InitialSessionState]::CreateDefault()
-foreach ($n in 'Send', 'SendText', 'JStr', 'Arg', 'Full', 'SimArquivo', 'Atender', 'Indexar', 'IdxLista', 'Rede') {
+foreach ($n in 'Send', 'SendText', 'JStr', 'Arg', 'Full', 'SimArquivo', 'Atender', 'Indexar', 'IdxLista', 'Rede', 'IdxPastas', 'FullLocal', 'Get-RaizProjetos', 'Get-RaizesProjetos', 'Limpa-Raiz') {
+  if (-not (Test-Path "function:$n")) { continue }   # sem o pasta-rede.ps1
   $iss.Commands.Add((New-Object Management.Automation.Runspaces.SessionStateFunctionEntry $n, (Get-Content "function:$n")))
 }
 $ARGUS = Join-Path $PSScriptRoot 'argus\Argus.ps1'
-foreach ($v in 'ROOT', 'SIM', 'LOCAL', 'APPDIR', 'KEY', 'enc', 'S', 'ARGUS', 'IDX') {
+foreach ($v in 'LOCAL', 'APPDIR', 'KEY', 'enc', 'S', 'ARGUS', 'SEMREDE', 'PastaRedeJson', 'RaizesPadrao') {
+  if (-not (Test-Path "variable:$v")) { continue }
   $iss.Variables.Add((New-Object Management.Automation.Runspaces.SessionStateVariableEntry $v, (Get-Variable $v -ValueOnly), ''))
 }
 $pool = [RunspaceFactory]::CreateRunspacePool(1, 16, $iss, $Host); $pool.Open()
@@ -311,7 +363,7 @@ while ($l.IsListening) {
   $ctx = $t.Result
   # /ping do proprio PC responde aqui mesmo (nao passa pelo W:): o "Abrir Simulador" e o aviso da tela sempre tem resposta
   if ($ctx.Request.Url.AbsolutePath -eq '/ping' -and $ctx.Request.IsLocal -and $ctx.Request.Url.Host -in 'localhost', '127.0.0.1') {
-    try { $ctx.Response.Headers['Access-Control-Allow-Origin'] = '*'; SendText $ctx 200 ('{"ok":true,"raiz":' + (JStr $ROOT) + ',"rede":' + $(if ($null -eq $S['rede']) { 'null' } elseif ($S['rede']) { 'true' } else { 'false' }) + ',"pc":' + (JStr $env:COMPUTERNAME) + '}') 'application/json' } catch {}
+    try { $ctx.Response.Headers['Access-Control-Allow-Origin'] = '*'; SendText $ctx 200 ('{"ok":true,"raiz":' + (JStr $S['raiz']) + ',"rede":' + $(if ($null -eq $S['rede']) { 'null' } elseif ($S['rede']) { 'true' } else { 'false' }) + ',"pc":' + (JStr $env:COMPUTERNAME) + '}') 'application/json' } catch {}
     continue
   }
   $ps = [PowerShell]::Create(); $ps.RunspacePool = $pool

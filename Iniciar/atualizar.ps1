@@ -22,28 +22,82 @@ function Falha($onde, $e) { $m = "$onde -> $e"; [void]$erros.Add($m); Log $m }
 $ui = $null; $conOculto = $false; $avisos = New-Object System.Collections.ArrayList
 if (-not $SoBaixar) {
   try {
-    $ui = [hashtable]::Synchronized(@{ Texto = 'Procurando a versao mais nova...'; Fim = $false })
+    $ui = [hashtable]::Synchronized(@{ Fila = [Collections.ArrayList]::Synchronized((New-Object Collections.ArrayList)); Fim = $false })
     $rsp = [runspacefactory]::CreateRunspace(); $rsp.ApartmentState = 'STA'; $rsp.ThreadOptions = 'ReuseThread'; $rsp.Open()
     $rsp.SessionStateProxy.SetVariable('ui', $ui)
     $uiPs = [powershell]::Create(); $uiPs.Runspace = $rsp
     [void]$uiPs.AddScript({
-      Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-      [Windows.Forms.Application]::EnableVisualStyles()
-      $f = New-Object Windows.Forms.Form
-      $f.FormBorderStyle = 'None'; $f.StartPosition = 'CenterScreen'; $f.Size = New-Object Drawing.Size(440, 150); $f.TopMost = $true
-      $f.BackColor = [Drawing.Color]::FromArgb(30, 41, 59); $f.ShowInTaskbar = $true; $f.Text = 'Simulador CNC'
+      # 5.349.0 (usuario 22/12/2026: "essa telinha que aparece e muito feia"): tela nova em WPF - cantos redondos, sombra, anel girando
+      # em volta do PS, barra que anda de verdade e frases simples (o texto tecnico continua no log.txt)
+      Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
+      $u = { param($s) [regex]::Unescape($s) }
+      $w = [Windows.Markup.XamlReader]::Parse(@'
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  Title="Simulador CNC" Width="560" Height="270" WindowStyle="None" AllowsTransparency="True" Background="Transparent" ResizeMode="NoResize"
+  WindowStartupLocation="CenterScreen" Topmost="True" ShowInTaskbar="True" Opacity="0" FontFamily="Segoe UI" TextOptions.TextFormattingMode="Ideal">
+  <Border Margin="24" CornerRadius="18" BorderThickness="1" BorderBrush="#2B3A55">
+    <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#1C2A44" Offset="0"/><GradientStop Color="#0D1524" Offset="1"/></LinearGradientBrush></Border.Background>
+    <Border.Effect><DropShadowEffect BlurRadius="24" ShadowDepth="4" Opacity="0.45" Color="Black"/></Border.Effect>
+    <Grid Margin="30,26,30,24">
+      <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+      <Grid Width="96" Height="96" VerticalAlignment="Center">
+        <Ellipse Stroke="#2C3C5A" StrokeThickness="7"/>
+        <Path Data="M 48,3.5 A 44.5,44.5 0 0 1 92.5,48" Stroke="#E11D3A" StrokeThickness="7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" RenderTransformOrigin="0.5,0.5" Width="96" Height="96">
+          <Path.RenderTransform><RotateTransform/></Path.RenderTransform>
+          <Path.Triggers><EventTrigger RoutedEvent="Loaded"><BeginStoryboard><Storyboard RepeatBehavior="Forever">
+            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)" From="0" To="360" Duration="0:0:1.4"/></Storyboard></BeginStoryboard></EventTrigger></Path.Triggers>
+        </Path>
+        <Ellipse Margin="15" Fill="#C8102E"/>
+        <TextBlock Text="PS" Foreground="White" FontSize="27" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,3"/>
+      </Grid>
+      <StackPanel Grid.Column="1" Margin="26,0,0,0" VerticalAlignment="Center">
+        <TextBlock Text="PARTS SEALS" Foreground="#8FA3C4" FontSize="11.5" FontWeight="SemiBold"/>
+        <TextBlock Text="Simulador CNC" Foreground="White" FontSize="29" FontWeight="SemiBold" Margin="0,0,0,6"/>
+        <TextBlock x:Name="msg" Foreground="#CBD5E1" FontSize="14.5" TextWrapping="Wrap"/>
+        <TextBlock x:Name="rede" Foreground="#FBBF24" FontSize="12.5" TextWrapping="Wrap" Margin="0,3,0,0" Visibility="Collapsed"/>
+      </StackPanel>
+      <Grid Grid.Row="1" Grid.ColumnSpan="2" Margin="0,16,0,0">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <Border Height="6" CornerRadius="3" Background="#26354F" VerticalAlignment="Center"/>
+        <Border x:Name="bar" Height="6" Width="6" CornerRadius="3" HorizontalAlignment="Left" VerticalAlignment="Center">
+          <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#C8102E" Offset="0"/><GradientStop Color="#FF4D63" Offset="1"/></LinearGradientBrush></Border.Background></Border>
+        <TextBlock x:Name="ver" Grid.Column="1" Foreground="#7F92B2" FontSize="12" MinWidth="58" TextAlignment="Right"/>
+      </Grid>
+    </Grid>
+  </Border>
+</Window>
+'@)
       $ic = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'FastSealCreator\simulador.ico'
-      if (Test-Path -LiteralPath $ic) { try { $f.Icon = New-Object Drawing.Icon($ic) } catch {} }
-      $t1 = New-Object Windows.Forms.Label; $t1.Text = 'Abrindo o Simulador CNC'; $t1.ForeColor = [Drawing.Color]::White
-      $t1.Font = New-Object Drawing.Font('Segoe UI', 14, [Drawing.FontStyle]::Bold); $t1.SetBounds(24, 20, 400, 32)
-      $t2 = New-Object Windows.Forms.Label; $t2.Text = $ui.Texto; $t2.ForeColor = [Drawing.Color]::FromArgb(203, 213, 225)
-      $t2.Font = New-Object Drawing.Font('Segoe UI', 10); $t2.SetBounds(24, 60, 400, 40)
-      $pb = New-Object Windows.Forms.ProgressBar; $pb.Style = 'Marquee'; $pb.MarqueeAnimationSpeed = 25; $pb.SetBounds(24, 108, 392, 10)
-      $f.Controls.AddRange(@($t1, $t2, $pb))
-      $tm = New-Object Windows.Forms.Timer; $tm.Interval = 120
-      $tm.Add_Tick({ if ($t2.Text -ne $ui.Texto) { $t2.Text = $ui.Texto }; if ($ui.Fim) { $tm.Stop(); $f.Close() } })
-      $f.Add_Shown({ $tm.Start(); $f.Activate() })
-      [Windows.Forms.Application]::Run($f)
+      if (Test-Path -LiteralPath $ic) { try { $w.Icon = [Windows.Media.Imaging.BitmapFrame]::Create([uri]$ic) } catch {} }
+      $msg = $w.FindName('msg'); $bar = $w.FindName('bar'); $ver = $w.FindName('ver'); $rede = $w.FindName('rede')
+      # texto do andamento -> frase da tela e quanto a barra anda; texto sem par aqui nao muda a frase
+      $passos = @(
+        @('^Procurando a versao', 'Procurando atualiza\u00e7\u00f5es\u2026', 15), @('^Baixando a versao', 'Baixando a vers\u00e3o nova\u2026', 35),
+        @('^Ja esta na versao', 'Voc\u00ea j\u00e1 tem a vers\u00e3o mais nova', 45), @('GitHub', 'Sem internet: usando a vers\u00e3o deste computador', 45),
+        @('^Abrindo\.\.\.', 'Preparando o Simulador\u2026', 55), @('^Pasta da rede', 'Conectado \u00e0 pasta da rede', 65), @('^Sem a pasta da rede', 'Preparando o Simulador\u2026', 65),
+        @('na rede \(|ja esta com a versao', 'Conferindo a pasta da rede\u2026', 72), @('^Ligando o servidor', 'Ligando o Simulador\u2026', 82),
+        @('^O servidor nao respondeu', 'Tentando ligar mais uma vez\u2026', 82), @('^Servidor ligado', 'Abrindo a janela\u2026', 93), @('^Simulador aberto', 'Pronto!', 100))
+      $script:visto = ''; $script:pct = 0; $script:pronto = $null; $script:saindo = $false
+      $anda = { param($p) $a = New-Object Windows.Media.Animation.DoubleAnimation; $a.To = [Math]::Max(6, 392 * $p / 100); $a.Duration = [Windows.Duration][TimeSpan]::FromMilliseconds(600)
+        $q = New-Object Windows.Media.Animation.CubicEase; $q.EasingMode = 'EaseOut'; $a.EasingFunction = $q; $bar.BeginAnimation([Windows.FrameworkElement]::WidthProperty, $a) }
+      $some = { param($de, $ate) $a = New-Object Windows.Media.Animation.DoubleAnimation $de, $ate, ([Windows.Duration][TimeSpan]::FromMilliseconds(200)); if ($ate -eq 0) { $a.Add_Completed({ $w.Close() }) }; $w.BeginAnimation([Windows.Window]::OpacityProperty, $a) }
+      $atualiza = {
+        # o andamento as vezes passa mais rapido que o relogio: le a lista inteira, nao so o ultimo texto
+        while ($ui.Fila.Count) {
+          $t = [string]$ui.Fila[0]; $ui.Fila.RemoveAt(0)
+          if ($t -match '(\d+\.\d+\.\d+)') { $ver.Text = "v$($Matches[1])" }
+          if ($t -match '^Sem a pasta da rede') { $rede.Text = & $u 'Sem rede: o que voc\u00ea salvar fica na fila e grava depois.'; $rede.Visibility = 'Visible' }
+          foreach ($p in $passos) { if ($t -match $p[0]) { $msg.Text = & $u $p[1]; if ($p[2] -gt $script:pct) { $script:pct = $p[2]; & $anda $script:pct }; if ($p[2] -eq 100) { $script:pronto = Get-Date }; break } }
+        }
+        # some sozinha 1,2 s depois do "Pronto!" (antes ficava na frente do Simulador ate a limpeza das versoes antigas terminar)
+        if (-not $script:saindo -and ($ui.Fim -or ($script:pronto -and ((Get-Date) - $script:pronto).TotalSeconds -gt 1.2))) { $script:saindo = $true; $tm.Stop(); & $some $w.Opacity 0 }
+      }
+      $msg.Text = & $u 'Procurando atualiza\u00e7\u00f5es\u2026'
+      $tm = New-Object Windows.Threading.DispatcherTimer; $tm.Interval = [TimeSpan]::FromMilliseconds(100); $tm.Add_Tick($atualiza)
+      $w.Add_Loaded({ & $some 0 1; $tm.Start(); [void]$w.Activate() })
+      $w.Add_MouseLeftButtonDown({ try { $w.DragMove() } catch {} })
+      [void]$w.ShowDialog()
     })
     $uiH = $uiPs.BeginInvoke()
     # esconde a janela preta (a do .bat; aberto pelo atalho novo ja nao tem)
@@ -53,7 +107,7 @@ if (-not $SoBaixar) {
     function global:Write-Host {
       param([Parameter(Position = 0)]$Object, $ForegroundColor, $BackgroundColor, [switch]$NoNewline)
       $tx = ([string]$Object).Trim(); if (-not $tx) { return }
-      $ui.Texto = $tx; Log "tela: $tx"
+      [void]$ui.Fila.Add($tx); Log "tela: $tx"
       if ("$ForegroundColor" -eq 'Red' -or ("$ForegroundColor" -eq 'Yellow' -and $tx -notmatch 'GitHub') -or $tx -match '^ATENCAO') { [void]$avisos.Add($tx) }
     }
   } catch { $ui = $null; Log "janelinha de abertura nao abriu: $($_.Exception.Message)" }

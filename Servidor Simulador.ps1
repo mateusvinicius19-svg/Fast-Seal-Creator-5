@@ -110,6 +110,8 @@ $LOCAL = Join-Path $PSScriptRoot 'Simulador CNC.html'
 # 5.340.0 (usuario 20/12/2026: "cara de aplicativo de verdade"): manifesto, icones e service worker para instalar como aplicativo
 $APPDIR = Join-Path $PSScriptRoot 'app'
 $SEMREDE = if ($env:FSC_SEMREDE) { $env:FSC_SEMREDE } else { Join-Path ([Environment]::GetFolderPath('Desktop')) 'Programas sem rede' }
+# 5.351.0: copia dos programas da rede neste PC (Iniciar\copiar-programas.ps1), para a tela "Programas da I:"
+$PROGS = if ($env:FSC_PROGS) { $env:FSC_PROGS } else { Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'FastSealCreator\programas' }
 function FullLocal([string]$rel) {   # so dentro de "Programas sem rede"
   $rel = $rel.Replace('/', '\').Trim('\')
   if (-not $rel -or $rel -match '(^|\\)\.\.?(\\|$)' -or $rel.Contains(':') -or $rel.IndexOfAny([IO.Path]::GetInvalidPathChars()) -ge 0) { throw "caminho invalido: $rel" }
@@ -171,6 +173,21 @@ function Atender($ctx) {
       $corpo = (New-Object IO.StreamReader($q.InputStream, $enc)).ReadToEnd()
       . $ARGUS
       SendText $ctx 200 (ArgusAtender $path.Substring(7) $corpo) 'application/json; charset=utf-8'; return
+    }
+    if ($path.StartsWith('/prog/')) {
+      if ($site -and $site -ne 'same-origin') { SendText $ctx 403 'origem recusada'; return }
+      switch ($path.Substring(6)) {
+        'indice' { $fi = Join-Path $PROGS 'indice.tsv'; if ([IO.File]::Exists($fi)) { Send $ctx 200 ([IO.File]::ReadAllBytes($fi)) 'text/plain; charset=utf-8' } else { SendText $ctx 404 'ainda nao tem copia' } }
+        'ler' {
+          $n = Arg $ctx 'n'
+          if (-not $n -or $n.IndexOfAny([IO.Path]::GetInvalidFileNameChars()) -ge 0 -or $n -notmatch '\.(pit|txt)$') { SendText $ctx 400 'nome invalido'; break }
+          $fp = Join-Path (Join-Path $PROGS $(if ((Arg $ctx 'd') -eq 'M') { 'MCS 500' } else { 'Programas_CNC' })) $n
+          if ([IO.File]::Exists($fp)) { Send $ctx 200 ([IO.File]::ReadAllBytes($fp)) 'application/octet-stream' } else { SendText $ctx 404 'nao esta na copia' }
+        }
+        'abrir' { if ($q.IsLocal -and $q.HttpMethod -eq 'POST' -and $q.Headers['X-Simulador'] -eq '1') { Start-Process explorer.exe -ArgumentList "`"$PROGS`""; SendText $ctx 200 'ok' } else { SendText $ctx 403 'so no PC' } }
+        default { SendText $ctx 404 'nao existe' }
+      }
+      return
     }
     # 5.347.0: copia no proprio PC do que foi salvo sem rede (Area de Trabalho\Programas sem rede)
     if ($path.StartsWith('/local/')) {
@@ -328,7 +345,7 @@ foreach ($n in 'Send', 'SendText', 'JStr', 'Arg', 'Full', 'SimArquivo', 'Atender
   $iss.Commands.Add((New-Object Management.Automation.Runspaces.SessionStateFunctionEntry $n, (Get-Content "function:$n")))
 }
 $ARGUS = Join-Path $PSScriptRoot 'argus\Argus.ps1'
-foreach ($v in 'LOCAL', 'APPDIR', 'KEY', 'enc', 'S', 'ARGUS', 'SEMREDE', 'PastaRedeJson', 'RaizesPadrao') {
+foreach ($v in 'LOCAL', 'APPDIR', 'KEY', 'enc', 'S', 'ARGUS', 'SEMREDE', 'PROGS', 'PastaRedeJson', 'RaizesPadrao') {
   if (-not (Test-Path "variable:$v")) { continue }
   $iss.Variables.Add((New-Object Management.Automation.Runspaces.SessionStateVariableEntry $v, (Get-Variable $v -ValueOnly), ''))
 }

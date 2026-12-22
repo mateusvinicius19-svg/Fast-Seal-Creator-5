@@ -5,6 +5,16 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.351.0 — Programas da I: busca por número, perfil ou medida, também sem rede (22/12/2026)
+- Usuário: "quero que tenhamos os programas para fácil acesso todos da pasta I" → escolheu busca + cópia no PC, em todos os computadores.
+- 🔎 Ver programa virou **Programas da I:**: a lista aparece enquanto digita — número (46025), perfil (PSE 106), medidas na ordem Ø int. / Ø ext. /
+  altura (100x120x12) e material (PU). Botões Fagor / MCS (abre no simulador), ⬇ (baixa) e Desenho (PDF, só com rede). A pesquisa da tela
+  inicial também leva para ela.
+- `Iniciar/copiar-programas.ps1` (tarefa de 10 min): copia Programas_CNC e MCS 500 (~76 mil arquivos, 130 MB) para
+  `%LOCALAPPDATA%\FastSealCreator\programas`, só o que mudou, e monta o `indice.tsv` (cabeçalho do .PIT + nomes das pastas de DESENHOS).
+  Só lê a rede. Com rede o Simulador abre o arquivo da I:; sem rede, a cópia, avisando a data. Servidor: `/prog/indice|ler|abrir`.
+- .PIT antigo que na verdade é MCS também abre. Programa sem nome no cabeçalho e sem desenho só aparece pelo número. Nenhum programa mudou.
+
 ## 5.350.0 — Arruelas em latão: corte com o bedame de 2 mm (22/12/2026)
 - Usuário: "para arruelas em latão mantém como padrão cortar com o bedame de 2 mm".
 - Material **Latão** (todas as arruelas/guias com o campo de material: Ciclo, PSA 108/108 c/ corte/109/110/111, PSG 101/103/104,

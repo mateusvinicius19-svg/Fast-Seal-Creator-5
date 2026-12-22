@@ -449,7 +449,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.355.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.355.1</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -12692,6 +12692,20 @@ document.addEventListener("change", e => { const d = e.target.dataset || {}; if 
 // no GitHub ao abrir e a cada 5 min (bolinha); esta cópia só vale sem internet. Toda alteração entra no novidades.json.
 const NOV_URL = "https://raw.githubusercontent.com/mateusvinicius19-svg/Fast-Seal-Creator-5/main/novidades.json";
 const NOVIDADES = [
+ { id: "2026-12-22-manha", data: "22/12/2026", quando: "manhã", versao: "5.355.1", grupos: [
+  { ic: "🔧", t: "Programas", sub: "muda o que vai para a máquina", cor: "#d9480f", itens: [
+   ["Arruelas e guias em Latão", "Corte com a <b>T6D16 (bedame 2 mm)</b> com a conta certa: <b>2 mm entre as peças</b> e <b>G92 1 mm maior</b> (ex.: Z1.1 → Z2.1), igual ao Celeron. Vale para Ciclo, PSA 108/109/110/111, PSG 101/103/104, Tarugo e DHR. Os outros materiais não mudam."]
+  ] },
+  { ic: "🖥", t: "Telas e botões", sub: "", cor: "#2b8a3e", itens: [
+   ["Programas da I: (antigo 🔎 Ver programa)", "Busca enquanto digita: <b>número, perfil, medidas</b> (ex.: 100x120x12) ou material. Funciona <b>também sem rede</b>, pela cópia guardada no PC (avisa a data da cópia)."],
+   ["Programas da I: — ver antes de fazer", "Clique no programa e veja à direita o <b>gráfico do percurso e o código</b>; setas ↑ ↓ passam de um para outro. Abas Fagor / MCS."],
+   ["Programas da I: — botões", "<b>💾 Área de trabalho</b> grava o arquivo na área de trabalho do PC; <b>📋 Caminho</b> copia o caminho para colar no <b>Enviar do RGDNC</b>; <b>✏️ Alterar</b> abre o arquivo original da I: no Bloco de Notas (só com rede)."],
+   ["Sem rede: cópia na Área de Trabalho", "O que vai para a 📤 Fila também fica em <b>Área de Trabalho\\Programas sem rede</b>. Quando a rede volta, o Simulador <b>volta a gravar sozinho</b>, sem precisar fechar e abrir."],
+   ["Sem rede: desenho também vai para a fila", "<b>🧊 Desenho do 3D</b>, <b>📐 Salvar só o desenho</b> e <b>FLANGE</b> sem rede agora vão para a <b>📤 Fila</b> (antes dava erro ou não ia para lugar nenhum)."],
+   ["Pasta “Enviar para a I”", "Para programa ou desenho <b>feito fora do Simulador</b> sem rede: põe na pasta da área de trabalho e, quando a rede volta, <b>vai sozinho para a I:</b>. Nunca grava por cima de outro arquivo."],
+   ["Abertura do Simulador", "<b>Telinha nova</b> ao abrir, com frases simples e a barra dos passos. No PC sem Edge abre no <b>Chrome em janela própria</b>, não numa aba."]
+  ] }
+ ] },
  { id: "2026-12-21-manha", data: "21/12/2026", quando: "manhã", versao: "5.345.2", grupos: [
   { ic: "🔧", t: "Programas", sub: "muda o que vai para a máquina", cor: "#d9480f", itens: [
    ["Face sempre primeiro (todos os perfis)", "Quando o programa faz o interno antes do externo, agora <b>sempre faceia primeiro</b>. Corrigido no <b>PSE 102, PSE 104, PSE 102 R, PSE 104 R, PSE 120, PSR 118, PSH 110 e PSH 110 30°</b>."],

@@ -408,9 +408,17 @@ while ($l.IsListening) {
   Aquecer; VerRede
   while (-not $t.Wait(1000)) { Limpar; Aquecer; VerRede }
   $ctx = $t.Result
+  # 5.362.0: o "Abrir Simulador" da versao nova pede para este desligar (serve tambem quando este foi aberto como administrador e o
+  # atalho nao consegue fechar). So do proprio PC, POST, com o cabecalho do Simulador. Saida 0 = o vigia nao religa.
+  if ($ctx.Request.Url.AbsolutePath -eq '/desligar' -and $ctx.Request.IsLocal -and $ctx.Request.Url.Host -in 'localhost', '127.0.0.1') {
+    $pode = $ctx.Request.HttpMethod -eq 'POST' -and $ctx.Request.Headers['X-Simulador'] -eq '1' -and (-not $ctx.Request.Headers['Sec-Fetch-Site'] -or $ctx.Request.Headers['Sec-Fetch-Site'] -eq 'same-origin')
+    try { if ($pode) { SendText $ctx 200 'desligando' } else { SendText $ctx 403 'origem recusada' } } catch {}
+    if ($pode) { $fim = (Get-Date).AddSeconds(10); while ($fila.Count -and (Get-Date) -lt $fim) { Start-Sleep -Milliseconds 50; Limpar }; $l.Stop(); exit 0 }
+    continue
+  }
   # /ping do proprio PC responde aqui mesmo (nao passa pelo W:): o "Abrir Simulador" e o aviso da tela sempre tem resposta
   if ($ctx.Request.Url.AbsolutePath -eq '/ping' -and $ctx.Request.IsLocal -and $ctx.Request.Url.Host -in 'localhost', '127.0.0.1') {
-    try { $ctx.Response.Headers['Access-Control-Allow-Origin'] = '*'; SendText $ctx 200 ('{"ok":true,"raiz":' + (JStr $S['raiz']) + ',"rede":' + $(if ($null -eq $S['rede']) { 'null' } elseif ($S['rede']) { 'true' } else { 'false' }) + ',"pc":' + (JStr $env:COMPUTERNAME) + '}') 'application/json' } catch {}
+    try { $ctx.Response.Headers['Access-Control-Allow-Origin'] = '*'; SendText $ctx 200 ('{"ok":true,"raiz":' + (JStr $S['raiz']) + ',"rede":' + $(if ($null -eq $S['rede']) { 'null' } elseif ($S['rede']) { 'true' } else { 'false' }) + ',"pc":' + (JStr $env:COMPUTERNAME) + ',"app":' + (JStr (Split-Path -Leaf $PSScriptRoot)) + '}') 'application/json' } catch {}
     continue
   }
   $ps = [PowerShell]::Create(); $ps.RunspacePool = $pool

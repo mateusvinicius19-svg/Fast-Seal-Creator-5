@@ -3634,7 +3634,9 @@ function generateCore(fromInput){
   // v5.17.0 (usuário 11/11/2026): T8D8 (bedame 1 mm) corta secção de no máximo 14,8 → acima disso corta com a T6D16 (bedame 2 mm).
   // A lâmina é 1 mm mais grossa: nas arruelas o "bed" vira 2 (intervalo entre as peças acompanha) e o G92 sobe 1 mm.
   // v5.21.11 (usuário 11/11): Celeron sempre corta com a T6D16 → bedame 2 nas peças e G92 +1, igual à secção > 14,8
-  const secCorte = (Number(p.dext) - Number(p.dint)) / 2, celD16 = p.matA === "CELERON" && "bed" in p;
+  // 5.347.0 (usuário 22/12/2026: "para arruelas em latão mantém como padrão cortar com o bedame de 2 mm"): latão segue a mesma
+  // regra do Celeron — T6D16 (bedame 2 mm), bedame 2 entre as peças e G92 +1. Antes só trocava a ferramenta (ficava 1 mm e G92 igual).
+  const secCorte = (Number(p.dext) - Number(p.dint)) / 2, celD16 = (p.matA === "CELERON" || p.matA === "LATAO") && "bed" in p;
   // v5.79.4 (usuário 19/11/2026: "PU e NBR só se corta com a T5D5"): PSA 108 em PU / NBR / Viton corta com a faca → sem bedame 2
   // v5.98.1 (usuário 24/11/2026): PSA 108 com VÁRIAS peças por ciclo não corta com a faca (só de 1 em 1) → bedame, regra normal
   // v5.99.32: PSG 104 (sempre 1 peça por ciclo) em PU / NBR / Viton também corta com a faca
@@ -3647,7 +3649,7 @@ function generateCore(fromInput){
   { // v5.21.12 (usuário 11/11): no Celeron o campo do bedame mostra 2 (travado); ao trocar de material volta para o que era
     const bi = document.querySelector('#genBox [data-k="bed"]');
     if (bi && bed2 && !bi.readOnly){ bi.dataset.prev = ["2", "3.2"].includes(String(bi.value).trim()) ? "1" : bi.value; bi.readOnly = true; }
-    if (bi && bed2){ bi.value = String(bedW); bi.title = d76 ? "Corte com a T6D76 (secção > 22) — lâmina 3,2" : "Corte com a T6D16 (Celeron ou secção > 14,8) — bedame 2"; }
+    if (bi && bed2){ bi.value = String(bedW); bi.title = d76 ? "Corte com a T6D76 (secção > 22) — lâmina 3,2" : "Corte com a T6D16 (Celeron, latão ou secção > 14,8) — bedame 2"; }
     else if (bi && !bed2 && bi.readOnly){ bi.value = bi.dataset.prev || "1"; bi.readOnly = false; bi.title = ""; p.bed = Number(String(bi.value).replace(",", ".")) || 1; } }
   if (bed2 && "bed" in p && !["psr211","psr212"].includes(type)){ p.bedOrig = p.bed; p.bed = bedW; p.bedD16 = true; }
   if ("oSug" in p) oringSugSync(p);
@@ -3752,7 +3754,7 @@ function generateCore(fromInput){
   if (!g.check(p)) try { $("genMsg").textContent += costTxt(pieceCost(lines.join("\n"), ["ciclo", "semch"].includes(type) ? xround(p.n, 0) : (isPSA(type) || type === "iso" || type === "dhr" || type === "tarugo") ? cicloPcs(p) : 1)); } catch(e){}
   // 🧰 T8D8 → T6D16 quando a secção passa de 14,8 (feito acima, antes de montar o programa)
   if ((isPSG(type) || type === "psa108c") && p.corte !== "N") $("genMsg").textContent += (psgAcr(p) > 0 ? ` · ${(ARR_MAT[p.matA] || [p.matA])[0].split(" ")[0]}: usinado ${fmtN(psgAcr(p), 2)} mm maior nos diâmetros (Ø${fmtN(p.dint + psgAcr(p), 3)} / Ø${fmtN(p.dext + psgAcr(p), 3)}) por causa da serra de ${fmtN(PSG_SERRA, 1)}; desenho com a medida nominal` : "") + ` · corte da ${type === "psa108c" ? "arruela" : "guia"} a ${fmtN(psgAng(p), 0)}° no acabamento${psgAcr(p) > 0 ? "" : " (sem perda)"}.`;
-  if (d16 && celD16 && secCorte <= 14.8 + 1e-9){ $("genMsg").textContent += ` · Celeron: corte com a T6D16 — bedame 2 nas peças, G92 +1 mm, desbaste e acabamento terminam no mesmo Z (sem passar para a peça seguinte).`; }
+  if (d16 && celD16 && secCorte <= 14.8 + 1e-9){ $("genMsg").textContent += ` · ${p.matA === "LATAO" ? "Latão: corte com a T6D16 (bedame 2 mm)" : "Celeron: corte com a T6D16"} — bedame 2 nas peças, G92 +1 mm, desbaste e acabamento terminam no mesmo Z (sem passar para a peça seguinte).`; }
   if (celRpm) $("genMsg").textContent += ` · ${celMat ? "Celeron" : rpmMat + " com secção > 7"}: corte com metade da rotação (S${celRpm[1]}; o resto em S${celRpm[0]}).`;
   if (d16 && d76){ $("genMsg").textContent += ` · Secção ${fmtN(secCorte, 2)} > 22: corte com a T6D76 (lâmina 3,2) no lugar do bedame — G92 +2,2 mm${p.bedD16 ? ", 3,2 entre as peças" : ""}.`; }
   else if (d16 && !(celD16 && secCorte <= 14.8 + 1e-9)){ $("genMsg").textContent += ` · Secção ${fmtN(secCorte, 2)} > 14,8: corte com a T6D16 (bedame 2 mm) no lugar da T8D8 — G92 +1 mm${p.bedD16 ? ", bedame 2 nas peças" : ""}.`; }

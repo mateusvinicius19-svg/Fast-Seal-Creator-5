@@ -10,7 +10,7 @@
 #        (cria na área de trabalho "Simulador no celular.txt" com o link; abra esse link uma vez no celular)
 #   powershell -ExecutionPolicy Bypass -File "Servidor Simulador.ps1" -Desinstalar
 #   powershell -ExecutionPolicy Bypass -File "Servidor Simulador.ps1"             -> roda agora (janela aberta; fechar = desliga)
-# Segurança: só dentro de PROJETOS, não apaga nada, recusa pedidos vindos de outros sites; sem -Rede só o próprio PC;
+# Segurança: só dentro de PROJETOS, não apaga nada (5.363.0: o Administrador manda programas para SIMULADOR CNC\Programas apagados), recusa pedidos vindos de outros sites; sem -Rede só o próprio PC;
 # 5.347.0 (usuário 22/12/2026, sem a I: das 15h às 8h45): ligado sem rede, procura a pasta de novo a cada 15 s ($S['raiz']) e volta a gravar
 # sozinho; e guarda uma cópia do que foi salvo sem rede na Área de Trabalho, em "Programas sem rede" (/local/...).
 # com -Rede, outro aparelho só entra com a senha (cookie gravado ao abrir o link /entrar?k=SENHA).
@@ -200,6 +200,43 @@ function Atender($ctx) {
           }
           $fl = Join-Path (Join-Path $PROGS $(if ($mcs) { 'MCS 500' } else { 'Programas_CNC' })) $n
           if ($na) { SendText $ctx 200 ("I`t" + $fr) } elseif ([IO.File]::Exists($fl)) { SendText $ctx 200 ("C`t" + $fl) } else { SendText $ctx 404 'nao esta na I: nem na copia deste PC' }
+        }
+        'apagar' {   # 5.363.0 (so o Administrador ve o botao): tira o programa da I: -> SIMULADOR CNC\Programas apagados\AAAA-MM-DD (da para voltar)
+          if (-not $q.IsLocal -or $q.HttpMethod -ne 'POST' -or $q.Headers['X-Simulador'] -ne '1') { SendText $ctx 403 'so no PC'; break }
+          if (-not $S['rede']) { SendText $ctx 409 'sem rede'; break }
+          $quem = (Arg $ctx 'u') -replace '[\t\r\n]', ' '
+          $linhas = @((New-Object IO.StreamReader($q.InputStream, $enc)).ReadToEnd().Split("`n") | Where-Object { $_ })
+          $lix = Join-Path $ROOT 'SIMULADOR CNC\Programas apagados'; $sai = New-Object Collections.Generic.List[string]; $foi = @{}
+          foreach ($l in $linhas) {   # cada linha: P ou M <tab> nome do arquivo
+            $c = $l.Split("`t"); $n = [string]$c[1]
+            try {
+              if ($c.Length -ne 2 -or $c[0] -cnotin 'P', 'M' -or -not $n -or $n.IndexOfAny([IO.Path]::GetInvalidFileNameChars()) -ge 0 -or $n -notmatch $(if ($c[0] -ceq 'M') { '\.txt$' } else { '\.pit$' })) { throw 'nome invalido' }
+              $sub = if ($c[0] -ceq 'M') { 'MCS 500' } else { '' }
+              $de = Join-Path (Join-Path (Join-Path $ROOT 'Programas_CNC') $sub) $n
+              if ([IO.File]::Exists($de)) {
+                $pd = Join-Path (Join-Path $lix ([DateTime]::Now.ToString('yyyy-MM-dd'))) $sub; [IO.Directory]::CreateDirectory($pd) | Out-Null
+                $para = Join-Path $pd $n
+                if ([IO.File]::Exists($para)) { $para = Join-Path $pd ([IO.Path]::GetFileNameWithoutExtension($n) + ' - ' + [DateTime]::Now.ToString('HHmmssfff') + [IO.Path]::GetExtension($n)) }
+                [IO.File]::Move($de, $para)
+                try { [IO.File]::AppendAllText((Join-Path $lix 'Apagados.txt'), ("{0:dd/MM/yyyy HH:mm:ss}`t{1}`t{2}`t{3}`t{4}`r`n" -f [DateTime]::Now, $quem, $env:COMPUTERNAME, $de, $para), $enc) } catch {}
+                $r = 'ok'
+              } elseif (-not [IO.Directory]::Exists([IO.Path]::GetDirectoryName($de))) { throw 'a pasta da rede nao respondeu' } else { $r = 'ja nao estava' }
+              $foi["$($c[0])`t$n"] = 1
+              $nov = $S['novo|' + [IO.Path]::GetDirectoryName($de).ToLowerInvariant()]; if ($nov) { $nov.Remove($n) }   # nao usar $N: e a mesma variavel que $n
+              try { [IO.File]::Delete((Join-Path (Join-Path $PROGS $(if ($sub) { $sub } else { 'Programas_CNC' })) $n)) } catch {}   # a copia deste PC
+              $sai.Add("$l`t$r")
+            } catch { $e = $_.Exception; while ($e.InnerException) { $e = $e.InnerException }; $sai.Add("$l`terro: " + ($e.Message -replace '\s+', ' ')) }
+          }
+          # tira do indice deste PC ja (os outros PCs: na proxima copia, ate 10 min)
+          try {
+            $fi = Join-Path $PROGS 'indice.tsv'
+            if ($foi.Count -and [IO.File]::Exists($fi)) {
+              $fica = New-Object Collections.Generic.List[string]
+              foreach ($x in [IO.File]::ReadAllLines($fi, $enc)) { $c = $x.Split("`t"); if (-not ($c.Length -gt 1 -and $foi.ContainsKey("$($c[0])`t$($c[1])"))) { $fica.Add($x) } }
+              [IO.File]::WriteAllText($fi, (($fica -join "`n") + "`n"), $enc)
+            }
+          } catch {}
+          SendText $ctx 200 ($sai -join "`n")
         }
         'mesa' {   # grava o programa na Area de Trabalho; ja existe um diferente = 409 (a tela pergunta) e so troca com troca=1
           if (-not $q.IsLocal -or $q.HttpMethod -ne 'POST' -or $q.Headers['X-Simulador'] -ne '1') { SendText $ctx 403 'so no PC'; break }

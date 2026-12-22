@@ -5,6 +5,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.363.0 — Programas da I:: o Administrador apaga um ou vários programas (22/12/2026)
+- Usuário: "coloca uma opção para o adm apagar também um programa ou vários de uma vez na parte de programas da I:".
+- Só para o Administrador logado, no PC e com rede: **🗑 Apagar** no programa aberto e caixinhas na lista (marcar todos, Shift + clique em sequência)
+  com **🗑 Apagar marcados**. Mostra os números e pede confirmação. Saem juntos o Fagor (.PIT) e o MCS (.txt).
+- Nada some de vez: o servidor (`/prog/apagar`) move para `SIMULADOR CNC\Programas apagados\AAAA-MM-DD` e anota data, usuário e PC em
+  `Apagados.txt`. Sai na hora da lista deste PC; nos outros, na próxima cópia (até 10 min). Desenho, histórico e ARGUS não mudam. Nenhum programa mudou.
+
 ## 5.362.0 — Programas da I: Fagor sem zeros na frente aparece; servidor antigo ligado é percebido (22/12/2026)
 - Usuário: "aqui não está aparecendo os programas do Fagor" (629 CICLO 3 PÇ). A busca pelo número só aceitava o .PIT com 6 dígitos (000629…);
   agora aceita também sem os zeros (629 CICLO 3 PÇ.PIT), como já era no MCS.

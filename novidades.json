@@ -3,7 +3,7 @@
   "id": "2026-12-22",
   "data": "22/12/2026",
   "quando": "",
-  "versao": "5.362.0",
+  "versao": "5.363.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -27,6 +27,10 @@
     "sub": "",
     "cor": "#2b8a3e",
     "itens": [
+     [
+      "Programas da I: apagar (Administrador)",
+      "O Administrador pode <b>🗑 Apagar</b> um programa ou <b>vários de uma vez</b> (caixinhas na lista). Saem o Fagor e o MCS; ficam guardados em <b>SIMULADOR CNC\\Programas apagados</b>. Desenho e ARGUS não mudam."
+     ],
      [
       "Programas da I: Fagor sem zeros",
       "A busca pelo número acha também o programa Fagor gravado <b>sem os zeros</b> na frente (ex.: <b>629 CICLO 3 PÇ</b>)."

@@ -10,6 +10,7 @@
 window.ITEM140160 = (() => {
   const H = 7, rB = 74.1, rF = 73.4, zA = -0.6, zB = -6.4, w = (zA - zB) / 2, dep = rB - rF, R = (w * w + dep * dep) / (2 * dep);
   return { H, rB, rF, zA, zB, R, C: [(zA + zB) / 2, rF + R],
+    ch: 0.2,                                              // usuário 22/12/2026: chanfro 0,2 x 45° nos 2 cantos do externo
     rI: 69.3, rS: 71.1, zN1: -1.5, zN2: -5.5,            // nariz Ø138,6 de Z −1,5 a −5,5; rebaixos Ø142,2 dos dois lados
     tI: 135.1, tO: 151.7, r: 0.4, NOM: [140, 160, 10],    // bucha do Teflon (Ø int − 3,5 / Ø ext + 3,5, como o PSH 106 em PTFE+BR)
     pom: { di: 140, de: 160, h: 2.7, dReb: 142.2, hReb: 1.5 },
@@ -20,7 +21,7 @@ window.secao140160 = function(nArc){
   const I = ITEM140160, n = nArc || 24, arc = [];
   const a0 = Math.atan2(I.rB - I.C[1], I.zA - I.C[0]), a1 = Math.atan2(I.rB - I.C[1], I.zB - I.C[0]);
   for (let k = 1; k < n; k++){ const a = a0 + (a1 - a0) * k / n; arc.push([I.C[0] + I.R * Math.cos(a), I.C[1] + I.R * Math.sin(a)]); }
-  return [[0, I.rS], [0, I.rB], [I.zA, I.rB], ...arc, [I.zB, I.rB], [-I.H, I.rB], [-I.H, I.rS], [I.zN2, I.rS], [I.zN2, I.rI], [I.zN1, I.rI], [I.zN1, I.rS]];
+  return [[0, I.rS], [0, I.rB - I.ch], [-I.ch, I.rB], [I.zA, I.rB], ...arc, [I.zB, I.rB], [-I.H + I.ch, I.rB], [-I.H, I.rB - I.ch], [-I.H, I.rS], [I.zN2, I.rS], [I.zN2, I.rI], [I.zN1, I.rI], [I.zN1, I.rS]];
 };
 window.prog140160 = function(numero){
   const I = ITEM140160, f3 = v => fx(v, 3), r = I.r, H = I.H, { tI, tO } = I, now = new Date(), pad = n => String(n).padStart(2, "0");
@@ -36,13 +37,18 @@ window.prog140160 = function(numero){
   //      Centro da ponta: reta a r do Ø, rola nos 2 cantos (R0,4) e arco R − r no mesmo centro; ponto programado = centro − (r, r) ----
   const C = I.C, nrm = q => { const dz = C[0] - q[0], dr = C[1] - q[1], d = Math.hypot(dz, dr); return [dz / d, dr / d]; };
   const V1 = [I.zA, I.rB], V2 = [I.zB, I.rB], n1 = nrm(V1), n2 = nrm(V2), sh = q => [q[0] - r, q[1] - r];
-  const pout = [
-    { t: "L", p: sh([1, I.rB + r]) }, { t: "L", p: sh([I.zA, I.rB + r]) },
+  // chanfros 0,2 x 45° nos 2 cantos (usuário 22/12/2026): retas pelo tipPath do Simulador (frente: chanfro prolongado 1 mm à frente da
+  // face; trás: chanfro 0,3 além da face e reto até Z −8) e o canal em arco entre elas
+  const ch = I.ch, frente = tipPath(extendStart([[0, I.rB - ch], [-ch, I.rB], V1], 1.0), r, "right", [-r, -r]);
+  const zT = -H - 0.3, tras = tipPath([V2, [-H + ch, I.rB], [zT, I.rB - ch - 0.3], [-H - 1 + r, I.rB - ch - 0.3]], r, "right", [-r, -r]);
+  const pout = [...frente,
     { t: "A", p: sh([V1[0] + r * n1[0], V1[1] + r * n1[1]]), ccw: true, R: r },
     { t: "A", p: sh([V2[0] + r * n2[0], V2[1] + r * n2[1]]), ccw: false, R: I.R - r },
     { t: "A", p: sh([I.zB, I.rB + r]), ccw: true, R: r },
-    { t: "L", p: sh([-H - 1 + r, I.rB + r]) }];
-  const rOut = roughPasses(pout, tO, "od", "0.160", 3, 3, r), xS = tO + 1;
+    ...tras.slice(1)];
+  // desbaste só se tirar material de verdade: com o chanfro, o roughPasses criava um passe no Ø da bucha (151,7) que só pegava 0,07 no
+  // início do chanfro — passe no ar; sem ele o acabamento vem logo depois da face, como antes do chanfro
+  const rOut0 = roughPasses(pout, tO, "od", "0.160", 3, 3, r), rOut = rOut0.filter(l => /^G[01] X/.test(l)).every(l => +l.match(/X([\d.]+)/)[1] >= tO - 0.2) ? [] : rOut0, xS = tO + 1;
   // usuário 22/12/2026: "no Teflon faceia com a T7 e já faz o externo" — sem a T3D3: a T7D7 faceia do Ø tO + 4 ao tI − 4 e segue no externo
   L.push(...sec("FACING + OUTSIDE"), "G0 Z70", TL.ext, ";", ";", `G0 X${f3(tO + 4)} Z0.690`, `G1 X${f3(tO + 4)} Z0.000`, ";( FACING )",
          `G1 X${f3(tI - 4)} Z0.000 F0.150`, `G0 X${f3(tI - 4)} Z0.690`, ...rOut,
@@ -121,6 +127,7 @@ window.desConj140160 = function(numero){
       // raio do canal do O-ring
       const aR = H / 2 - 1.6, rR = I.C[1] - Math.sqrt(I.R * I.R - (aR - H / 2) ** 2), lx = X(aR) - 30, ly = Y(I.rB) - 58;
       g += `<line x1="${X(aR)}" y1="${Y(rR)}" x2="${lx}" y2="${ly}" class="d" marker-start="url(#a)"/><line x1="${lx}" y1="${ly}" x2="${lx - 46}" y2="${ly}" class="e"/>` + txt(lx - 23, ly - 4, "R 6,357");
+      g += `<line x1="${X(H - 0.1)}" y1="${Y(I.rB - 0.1)}" x2="${X(H) + 22}" y2="${Y(I.rB) - 44}" class="d" marker-start="url(#a)"/><line x1="${X(H) + 22}" y1="${Y(I.rB) - 44}" x2="${X(H) + 72}" y2="${Y(I.rB) - 44}" class="e"/>` + txt(X(H) + 47, Y(I.rB) - 48, "0,2 x 45° (2x)");
       g += vt(X(H / 2), yB + 50, "ANEL CENTRAL (1)") + vt(X(H / 2), yB + 65, "SECÇÃO (ampliada)"); }
     // ---------- SECÇÃO DA ARRUELA DE POM (ampliada) ----------
     { const s = 14, r0 = P.di / 2, ox = 380, oy = 702, X = a => ox + a * s, Y = r => oy - (r - r0) * s;

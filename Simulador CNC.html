@@ -449,7 +449,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.356.1</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.356.2</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -4378,6 +4378,13 @@ function psaFill(p){
   { const a = Number(p.angIT); p.angIB = p.angIT !== "" && p.angIT !== undefined && a > 0 && a < 90 ? a : 30; }   // v5.21.22: ângulo do chanfro interno de trás (com o eixo)   // perfil/desenho usam o mesmo meio perfil da arruela (chI em Z, 30° com o eixo)
   return s;
 }
+// 5.356.2: PSA 108 — parede que sobra atrás da peça com o chanfro passando e mm (em Z) da peça; e quanto ele pode passar (prol = meio bedame)
+// sem deixar menos da metade da secção. Mínimo 0,15 (o raio 0,4 da ferramenta não deixa resto no chanfro) e, encurtando, pelo menos 0,25 a
+// menos (trecho reto entre as peças maior que o raio da ferramenta, senão a compensação G41/G42 dá alarme).
+const psa108Ti = p => p.broca === "S" ? 0 : Math.tan(Math.max(30, p.angIB || 30) * Math.PI / 180);
+function psa108Parede(p, e){ return (p.dext - p.dint) / 2 - (p.chE + e) - (p.chI + e) * psa108Ti(p); }
+function psa108Passa(p, prol){ const sec = (p.dext - p.dint) / 2; if (!(prol > 0.4 - 0.03) || psa108Parede(p, prol) >= sec / 2 - 1e-9) return prol;
+  return Math.floor(1000 * Math.max(0.15, Math.min(prol - 0.25, (sec / 2 - p.chE - p.chI * psa108Ti(p)) / (1 + psa108Ti(p)))) + 1e-6) / 1000; }
 GEN.psa108 = {
   name: "PSA 108 (arruela)",
   main: [["n","Peças por ciclo (1 a 10)",1],["dint","Diâmetro interno (mm)",52],["dext","Diâmetro externo (mm)",57.1],["h","Altura da peça (mm)",2.9],
@@ -4402,9 +4409,14 @@ GEN.psa108 = {
     const bed2f = p.matA === "CELERON" || !!p.bedD16;
     const N = Math.max(1, Math.min(10, xround(p.n, 0), psaMaxN(p)));
     const aE = p.angE > 0 && p.angE < 90 ? p.angE : 45;                           // v5.21.2: PSG 101 em Celeron = 30° (com o eixo, cE em Z)
-    const E3 = rounddown3(2 * (cE + prol) * TAN(aE)), E4 = cE + prol;             // externo: em X (diâm.) = 2 × Z × tg(ângulo); 45° = 2 × Z
-    const I3 = rounddown3(2 * (cI + prol) * TAN(30)), I4 = cI + prol;             // interno 30° com o eixo
-    const IB = rounddown3(2 * (cI + prol) * TAN(p.angIB || 30));                  // v5.21.22: chanfro interno de TRÁS no ângulo escolhido (mesmo comprimento em Z)
+    // 5.356.2 (usuário 22/12/2026: "peça alta com a secção muito fina, o externo acaba comendo o interno"): os chanfros seguiam o ângulo
+    // meio bedame (prol) além da peça nos dois lados — na secção fina os dois canais quase se encontravam (100x103: parede de 0,435) ou
+    // se cruzavam (secção 1). Agora, se sobrar menos da metade da secção, o ângulo para logo depois da peça (prA) e segue reto até o
+    // mesmo Z de antes. A peça pronta não muda. Só o PSA 108.
+    const prA = so108 ? psa108Passa(p, prol) : prol, reto = +(prol - prA).toFixed(3);
+    const E3 = rounddown3(2 * (cE + prA) * TAN(aE)), E4 = cE + prA;             // externo: em X (diâm.) = 2 × Z × tg(ângulo); 45° = 2 × Z
+    const I3 = rounddown3(2 * (cI + prA) * TAN(30)), I4 = cI + prA;             // interno 30° com o eixo
+    const IB = rounddown3(2 * (cI + prA) * TAN(p.angIB || 30));                  // v5.21.22: chanfro interno de TRÁS no ângulo escolhido (mesmo comprimento em Z)
     const B6 = p.h + 2 * prol;
     // v5.21.15 (usuário 11/11): "aumentar um pouco o desbaste em Z" — com bedame 2 o desbaste vai até o FIM DA FAIXA DO CORTE
     // (último corte + bedame = N × B6 + sobreposição); fica 0,1 antes da peça seguinte (avanço = N × B6 − 2 × prol + G92)
@@ -4439,8 +4451,9 @@ GEN.psa108 = {
       ...(p.posExtAntigo
         ? ["T7D7; (EXTERNO) PECA 1", "G0 X" + c(p.dext) + " Z" + c(p.zAp) + "; (DIAMETRO EXTERNO) PECA 1", "G91", "X" + c(B7 - p.dext)]
         : ["T7D7; (EXTERNO) PECA 1", "G0 X" + c(B7) + " Z" + c(p.zAp) + "; (DIAMETRO DE INICIO DO FACEAMENTO) PECA 1", "G91"]),
-      "Z" + c(-p.zAp), "G1 X" + c(-B9) + " F" + gF(p.fExt), "G0 Z" + c(p.zAp), ...odSeq, "G1 Z" + c(-(p.zAp - prol))];
-    for (let i = 1; i <= N; i++) L.push(";(INICIO PERFIL PEÇA " + i + ")", "G42 X" + c(E3) + " Z" + c(-E4), "Z" + c(-(p.h - 2 * cE)) + " ;(VALOR PARA ALTERAR NA ALTURA)", "X" + c(-E3) + " Z" + c(-E4), "; (FIM DO PERFIL PEÇA " + i + ")");
+      "Z" + c(-p.zAp), "G1 X" + c(-B9) + " F" + gF(p.fExt), "G0 Z" + c(p.zAp), ...odSeq, "G1 Z" + c(-(p.zAp - prA))];
+    const retoZ = i => reto > 0 && i < N ? ["Z" + c(-2 * reto) + " ;(RETO ENTRE AS PEÇAS)"] : [];
+    for (let i = 1; i <= N; i++) L.push(";(INICIO PERFIL PEÇA " + i + ")", "G42 X" + c(E3) + " Z" + c(-E4), "Z" + c(-(p.h - 2 * cE)) + " ;(VALOR PARA ALTERAR NA ALTURA)", "X" + c(-E3) + " Z" + c(-E4), "; (FIM DO PERFIL PEÇA " + i + ")", ...retoZ(i));
     // v5.21.16 (usuário 11/11): com bedame 2 o acabamento termina no MESMO Z do desbaste (fim da faixa do corte), sem degrau:
     // paralelo no fundo do chanfro = meio bedame + sobreposição → fim em −(N × B6 + sobreposição), 0,1 antes da peça seguinte
     const parA = bed2f ? prol + p.sobrep : p.par, kF = Math.max(p.recE, FACA_MIN);   // faca: no mínimo 10 acima
@@ -4448,7 +4461,7 @@ GEN.psa108 = {
     // (Ø ext − E3); com bedame grosso o E3 fica grande e o G0 Z de volta passava a 0,1 mm da peça. Agora sobe até Ø ext + recE.
     // Só o PSA 108 (C/ CORTE, PSG, PSA 109/110/111 e SEM PERDA continuam iguais).
     const rE108 = so108 ? E3 : 0;
-    const endE = ["G1 Z" + c(-parA), "X" + c(p.recE + rE108)], endI = ["G1 Z" + c(-parA), "X" + c(-p.recI)];   // acabamento: como sempre (5.21.14 desfez o trecho a mais)
+    const endE = ["G1 Z" + c(-(parA + reto)), "X" + c(p.recE + rE108)], endI = ["G1 Z" + c(-(parA + reto)), "X" + c(-p.recI)];   // acabamento: como sempre (5.21.14 desfez o trecho a mais)
     // v5.79.2 (usuário 19/11/2026, PSA 108 34x40x2,5 bucha 13x46): o interno ia em G0 até X(Ø int da peça) a 3 mm da face, com a
     // bucha ainda fechada (furo 13), e só depois descia para o 1º desbaste. Agora já posiciona no Ø do 1º desbaste. Só o PSA 108
     // (os perfis que usam este build mandam soPSA108: false); sem desbaste interno, como antes.
@@ -4458,9 +4471,9 @@ GEN.psa108 = {
       "G1 Z" + c(zRough - 0.3 * p.dint) + " F" + gF(0.14), "G0 Z" + c(p.zAp), "Z" + c(p.zInt), "T8D8",
       "G0 X" + c(p.dext) + " Z" + c(p.zAp), "G91", "X" + c(kF));
     else {
-    L.push(...endE, "G90", "G0 G40 Z" + c(p.zAp), "Z" + c(p.zExt), "T4D4", "G0 X" + c(xI0) + " Z" + c(p.zAp), ...rID, "G91", "X" + c(I3), "G1 Z" + c(-(p.zAp - prol)) + " F" + gF(p.fInt));
+    L.push(...endE, "G90", "G0 G40 Z" + c(p.zAp), "Z" + c(p.zExt), "T4D4", "G0 X" + c(xI0) + " Z" + c(p.zAp), ...rID, "G91", "X" + c(I3), "G1 Z" + c(-(p.zAp - prA)) + " F" + gF(p.fInt));
     for (let i = 1; i <= N; i++){ if (i > 1 && IB !== I3) L.push("X" + c(I3 - IB) + " ;(AJUSTE DO CHANFRO DE TRAS NO MEIO DO BEDAME)");
-      L.push("; (INICIO DO PERFIL PEÇA " + i + ")", "G41 X" + c(-I3) + " Z" + c(-I4), "Z" + c(-(p.h - 2 * cI)) + " ;(VALOR PARA ALTERAR NA ALTURA)", "X" + c(IB) + " Z" + c(-I4), "; (FIM DO PERFIL PEÇA " + i + ")"); }
+      L.push("; (INICIO DO PERFIL PEÇA " + i + ")", "G41 X" + c(-I3) + " Z" + c(-I4), "Z" + c(-(p.h - 2 * cI)) + " ;(VALOR PARA ALTERAR NA ALTURA)", "X" + c(IB) + " Z" + c(-I4), "; (FIM DO PERFIL PEÇA " + i + ")", ...retoZ(i)); }
     L.push(...endI, "G90", "G0 G40 Z" + c(p.zAp), "Z" + c(p.zInt), "T8D8", "G0 X" + c(p.dext) + " Z" + c(p.zAp), "G91", "X" + c(kF));
     }   // 5.256.0: fim do interno com a ferramenta de sempre (sem broca)
     const xAbC = p.corteGuia ? p.xAb : ARR_CORTE_ABAIXO;   // 5.234.0: arruelas Ø int − 2; guias PSG continuam com xAb
@@ -4477,6 +4490,7 @@ GEN.psa108 = {
     if (p.tipoGen === "psa108" && !p.bedD16){ if (p.bed < 0.8 || p.bed > 1.5) m.push("bedame fora de 0,8 a 1,5 mm"); }   // 5.198.0 (usuário 07/12/2026): PSA 108 aceita bedame 1,5 (T8D8)
     else if (!p.bedD16 && (p.bed < 0.8 || p.bed > 1)) m.push("bedame fora de 0,8 a 1 mm"); if (!(p.h > 2 * Math.max(p.chE, p.chI))) m.push("chanfros maiores que a metade da altura");
     if (p.chI * TAN(Math.max(30, p.angIB || 30)) > (p.dext - p.dint) / 4) m.push("chanfro interno grande para a secção");
+    if (p.tipoGen === "psa108" && !p.semPerda108 && $("genType").value === "psa108"){ const w = psa108Parede(p, psa108Passa(p, (p.bed - p.sobrep) / 2)); if (w < 0.3) m.push(`secção fina: sobra só ${fmtN(Math.max(0, w), 2)} mm de parede entre os chanfros atrás da peça — diminua os chanfros`); }   // 5.356.2
     if ((p.angIB || 30) > 30) m.push(`chanfro interno de trás a ${fmtN(p.angIB, 0)}°: a T4D4 faz no máximo 30° nas costas`); return m.length ? "ATENÇÃO: " + m.join("; ") + "." : ""; }
 };
 for (const k of ["ciclo", "semch", "psa108"]){

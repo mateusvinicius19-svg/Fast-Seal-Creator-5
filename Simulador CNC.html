@@ -449,7 +449,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.355.1</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.356.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -6331,6 +6331,7 @@ function homeShow(){
     <div class="hsearch"><span>&#x1F50E;</span><input id="hFind" type="search" autocomplete="off" placeholder="Pesquisar perfil, atalho ou nº do programa (ex.: PSH 106, raspador, O-ring, 46025)"><kbd>Enter</kbd></div>
     <div class="hgrid">
       ${card("novo", "&#x2795;", "Novo programa", "Escolher o perfil e gerar programa + desenho")}
+      ${card("msg", "&#x1F4F2;", "Peça pela mensagem", "Colar a medida que veio no WhatsApp: a peça sai pronta para conferir e salvar")}
       ${card("ver", "&#x1F50E;", "Programas da I:", "Procurar por número, perfil ou medida (abre também sem rede)")}
       ${card("alt", "&#x270F;&#xFE0F;", "Alterar programa", "Trocar a bucha, as peças por ciclo ou o bedame")}
       ${card("past", "&#x1F9F0;", "Pastilhas", "Estoque, entrada e baixa")}
@@ -6373,7 +6374,7 @@ function homeShow(){
   h.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => catInfo(b.dataset.cat));   // 5.127.0: catálogo sem gerador
   h.querySelectorAll("[data-h]").forEach(b => b.onclick = () => {
     const k = b.dataset.h; homeHide();
-    if (k === "novo") openProfPicker(); else if (k === "ver") $("btnVer").click(); else if (k === "alt") $("btnAlt").click();
+    if (k === "novo") openProfPicker(); else if (k === "msg") pecaAbrir(""); else if (k === "ver") $("btnVer").click(); else if (k === "alt") $("btnAlt").click();
     else if (k === "past") pastOpen(); else if (k === "abrir") $("file").click(); else if (k === "colar") $("btnPaste").click();
     else if (k === "des3d") $("file3D").click();   // 5.183.0 (usuário: "precisa ser na tela inicial, não dentro de um perfil")
     else if (k === "mesa") mesaAbrir();   // 5.298.0: Mesa de desenho (2D + 3D)
@@ -8044,6 +8045,190 @@ function kuruAlterar(){
 }
 window.addEventListener("hashchange", kuruAlterar);   // Kuru reaproveita a mesma aba do Simulador
 setTimeout(kuruAlterar, 0);
+// 5.356.0 (usuário 22/12/2026: "quero poder mandar a medida e fazer a peça e já salvar", pelo WhatsApp): a mensagem vira a peça.
+// >>> LEITOR DA MENSAGEM (o mesmo texto está no Simulador CNC.html e no pecaWhatsApp.js; teste-peca.js confere que são iguais)
+// "PSE 105 100x120x12 PU" → { tipo, cod, d, D, h, sec, mat, bi, bo, n, rpt, item, op, qtd, extra, avisos, naoLidos, erro }.
+// Não inventa nada: o que não entendeu vai em naoLidos / avisos e a medida fica vazia (a tela pede para completar).
+const PECA_COD = { PSH131: "psh131", PSH106: "psh106", PSH108: "psh108", PSH101: "psh101", PSH105: "psh105", PSH117: "psh117", PSH125: "psh125", PSH107: "psh107", PSH121: "psh121",
+  PSH103: "psh103", PSH110: "psh110", PSH129: "lip", PSH124: "dhr", PSH138: "psh138", PSH120: "psh120", PSE127: "pse127", PSE106: "pse106", PSE101: "pse101", PSE105: "pse105",
+  PSE102R: "pse102r", PSE104R: "pse104r", PSE102: "pse102", PSE104: "pse104", PSE120: "pse120", PSE138: "pse138", PSE300: "pse300", PSE22: "pse22", PSE107: "pse107", PSE118: "pse118",
+  PSE103: "pse103", PSE108: "dp", PSE142: "pse142", PSE125: "dpr", PSR101: "psr101", PSR102: "psr102", PSR118: "psr118", PSR211: "psr211", PSR212: "psr212", PSO109: "pso",
+  PSG101: "psg101", PSG103: "psg103", PSG104: "psg104", PSA108: "psa108", PSA109: "psa109", PSA110: "psa110", PSA111: "psa111" };
+const PECA_NOME = [[/\bdual(?:\s*seal)?\b/, "dual", "DUAL SEAL"], [/\bdhr\b/, "dhr", "PSH 124"], [/\bdh\b/, "lip", "PSH 129"], [/\bdpr\b/, "dpr", "PSE 125"], [/\bdpd\b/, "pse142", "PSE 142"], [/\bdp\b/, "dp", "PSE 108"],
+  [/\barruela\s*iso\b/, "iso", "ARRUELA ISO"], [/\barruelas?\b/, "psa108", "PSA 108"], [/\bo[\s'-]?rings?\b/, "pso", "PSO 109"], [/\btarugos?\b/, "tarugo", "TARUGO"]];
+const PECA_MAT = (() => { const T = "(?:ptfe|teflon)\\s*(?:\\+|com|c\\/|e|-)?\\s*(?:\\d+\\s*%)?\\s*(?:de\\s+)?"; return [
+  [new RegExp(T + "(?:bronze|bz|br)\\b"), "PTFEBR"], [new RegExp(T + "(?:grafite|gr)\\b"), "PTFEGR"], [new RegExp(T + "(?:fibra(?:\\s+de\\s+vidro)?|f\\.?v)\\b"), "PTFEFV"], [new RegExp(T + "(?:carbono|cb)\\b"), "PTFECB"],
+  [new RegExp(T + "t\\s?-?46\\b"), "PTFET46"], [new RegExp(T + "mol(?:ibdenio)?\\b"), "PTFEMOL"], [/\b(?:ptfe|teflon)(?:\s*(?:puro|virgem))?(?![\w+])(?!\s*\+)/, "PTFE"], [/\bpe[ek]k\b/, "PEEK"], [/\b(?:pom|poliacetal|delrin)\b/, "POM"],
+  [/\buhmw\b/, "UHMW"], [/\b(?:pa\s?6(?:\.0)?|nylon\s?6(?:\.0)?|poliamida)(?![\d.])/, "PA6"], [/\b(?:nylon\s*\/\s*pead|nylon|pead)\b/, "NYLON"], [/\bceleron\b/, "CELERON"], [/\blatao\b/, "LATAO"],
+  [/\b(?:viton|fkm|fpm)\b/, "VITON"], [/\b(?:nbr|buna(?:\s?-?n)?|nitrilica|borracha\s+nitrilica|borracha)\b(?:\s+\d{2}\s*(?:shore\s*a?|sh\s*a?|a)\b)?/, "NBR"], [/\b(?:pu|poliuretano)\b(?:\s+\d{2}\s*(?:shore\s*a?|sh\s*a?|a)\b)?/, "PU"]]; })();
+function pecaLer(txt){
+  const R = { tipo: "", cod: "", d: null, D: null, h: null, sec: null, mat: "", bi: null, bo: null, n: null, rpt: null, item: "", op: "", qtd: null, aloj: "", extra: {}, avisos: [], naoLidos: [], erro: "" };
+  let s = String(txt || "").replace(/[\u00d7\u2715\u2716]/g, "x").replace(/[\u00d8\u00f8\u2300\u2205]/g, " ").replace(/[\u00a0\u200b-\u200f\u202a-\u202e\u2060]/g, " ").replace(/[\u201c\u201d\u2033]/g, '"').replace(/(\d)\s*\*\s*(?=\d)/g, "$1x").replace(/[*_~`]/g, " ");
+  if (/\d\s*(?:"|''|pol\b|polegadas?\b)/i.test(s)) R.avisos.push("A mensagem fala em polegada: escreva as medidas em milímetros.");
+  if (/(?:^|[^\w])d\s*[=:]\s*\d/.test(s) && /(?:^|[^\w])D\s*[=:]\s*\d/.test(s)) s = s.replace(/(^|[^\w])d\s*[=:]\s*(?=\d)/g, "$1 interno ").replace(/(^|[^\w])D\s*[=:]\s*(?=\d)/g, "$1 externo ");   // d = 100  D = 120
+  let t = s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/(\d),(?=\d)/g, "$1.");
+  const N = "(\\d+(?:\\.\\d+)?)(?![\\d.]*\\d)", num = x => Number(x), pega = re => { const m = re.exec(t); if (m) t = t.slice(0, m.index) + " ; " + t.slice(m.index + m[0].length); return m; };
+  // perfil
+  const achou = new Map(); let m;
+  while ((m = pega(/\b(ps[a-z])\s*[-.]?\s*(\d{2,3})(?!\d)(?:\s*(r)\b)?/))){ const c = (m[1] + m[2] + (m[3] || "")).toUpperCase(), nome = `${m[1].toUpperCase()} ${m[2]}${m[3] ? " R" : ""}`; achou.set(c, [PECA_COD[c] || "", nome]); }
+  if (!achou.size) for (const [re, tipo, nome] of PECA_NOME) if (pega(re)){ achou.set(tipo, [tipo, nome]); break; }
+  if (achou.size > 1){ R.erro = `A mensagem tem mais de uma peça (${[...achou.values()].map(x => x[1]).join(", ")}): mande uma de cada vez.`; return R; }
+  if (achou.size){ const [tipo, nome] = [...achou.values()][0]; R.tipo = tipo; R.cod = nome; if (!tipo) R.erro = `${nome}: o Simulador ainda não tem gerador deste perfil.`; }
+  else pega(/\bgaxetas?\b/);
+  if (R.tipo === "psa108"){ if (pega(/\bsem\s+perda\b/)){ R.tipo = "psa108f"; R.cod = "PSA 108 SEM PERDA"; } else if (pega(/\b(?:com|c\/)\s*corte\b/)){ R.tipo = "psa108c"; R.cod = "PSA 108 C/ CORTE"; } }
+  if (R.tipo === "psh110" && pega(/\b30\s*(?:\u00b0|\u00ba|graus?\b)/)){ R.tipo = "psh110t"; R.cod = "PSH 110 30\u00b0"; }
+  // material
+  const mats = new Set(); for (const [re, k] of PECA_MAT) while (pega(re)) mats.add(k);
+  if (mats.size === 1) R.mat = [...mats][0]; else if (mats.size > 1) R.avisos.push("A mensagem fala em mais de um material: escolha o certo.");
+  if ((m = pega(/\b(?:hnbr|epdm|silicone|hpu|h-pu|bronze|aluminio|inox)\b/))) R.avisos.push(`Material "${m[0].toUpperCase()}" não está na lista do Simulador: escolha o material.`);
+  if (/\d\.\d{3}(?!\d)/.test(s)) R.avisos.push("Número com ponto e três casas (ex.: 1.250) é lido como 1,25: se for mil, escreva 1250.");
+  if (/^(?:psh|psr|dual|dhr|lip)/.test(R.tipo) && (m = pega(new RegExp("\\balojamento\\s*(?:[:=]|de\\b)?\\s*" + N + "(?!\\s*x)")))) R.D = num(m[1]);   // haste: o alojamento é o Ø externo
+  if (pega(/\b(?:medidas?\s+d[ao]\s+)?alojamento\b/)) R.aloj = "S"; else if (pega(/\bmedidas?\s+da\s+peca\b/)) R.aloj = "N";
+  // opções
+  if ((m = pega(new RegExp("\\b(?:bucha|tubo)\\s*[:=]?\\s*(?:de\\s+)?" + N + "\\s*(?:mm)?\\s*(?:x|por|\\/)\\s*" + N)))){ R.bi = num(m[1]); R.bo = num(m[2]); if (!(R.bo > R.bi)){ R.avisos.push("Bucha com o Ø externo menor que o interno: ficou no automático."); R.bi = R.bo = null; } }
+  if ((m = pega(new RegExp(N + "\\s*(?:pecas?|pcs?|pc)?\\s*(?:por|\\/|no)\\s*ciclo\\b")) || pega(new RegExp("\\bciclo\\s*(?:de|com|:|=)?\\s*" + N + "(?:\\s*(?:pecas?|pcs?|pc)\\b)?")))) R.n = num(m[1]);
+  if ((m = pega(new RegExp("\\b(?:rpt|repeticoes)\\s*[:=]?\\s*" + N)))) R.rpt = num(m[1]);
+  if ((m = pega(/\b(?:item|codigo(?:\s+interno)?|cod)\.?\s*[:=]?\s*(\d{3,7})(?![\d.])/))) R.item = m[1];
+  if ((m = pega(/\bop\s*(?:n[o\u00ba\u00b0.]*)?\s*[:=]?\s*(\d{3,8})(?![\d.])/))) R.op = m[1];
+  if ((m = pega(new RegExp("\\b(?:qtde?|quantidade)\\.?\\s*[:=]?\\s*" + N + "(?:\\s*(?:pecas?|pcs?|pc|un)\\b)?")) || pega(new RegExp("(?<![x\\d.])" + N + "\\s*(?:pecas?|pcs?|pc|un)\\b")))) R.qtd = num(m[1]);
+  // medidas com nome. "100 interno 120 externo" (número antes do nome) ou "interno 100 externo 120"
+  const L = { hb: "(?:altura\\s+(?:do\\s+)?)?corpo", hh: "(?:altura\\s+(?:do\\s+)?)?calcanhar", h1: "h1", h2: "h2", d: "(?:diametro\\s+)?(?:interno|interna|int|di|furo|haste)", D: "(?:diametro\\s+)?(?:externo|externa|ext|de(?=\\s*[:=])|camisa|cilindro)",
+    sec: "(?:seccao|secao|sec)", h: "(?:altura\\s+total|altura|alt|largura|h)" };
+  if ((m = pega(new RegExp("\\brebaixo\\s*[:=]?\\s*(?:de\\s+)?" + N + "\\s*x\\s*" + N)))){ R.extra.dReb = num(m[1]); R.extra.hReb = num(m[2]); }
+  if ((m = pega(new RegExp(N + "\\s*intermediarias?\\b")) || pega(new RegExp("\\bintermediarias?\\s*[:=]?\\s*" + N)))) R.extra.nm = num(m[1]);
+  const todos = Object.values(L).join("|"), prim = new RegExp("(\\d\\s*(?:mm)?\\s*(?:de\\s+)?)?\\b(?:" + todos + ")\\b").exec(t), antes = !!(prim && prim[1]) && !new RegExp("\\b(?:" + todos + ")\\b\\.?\\s*(?:[:=]|de\\b)?\\s*\\d[\\d.]*\\s*(?:mm)?\\s*[;,\\n]?\\s*$").test(t);
+  for (const k of Object.keys(L)){
+    const re = antes ? new RegExp(N + "\\s*(?:mm)?\\s*(?:de\\s+)?\\b" + L[k] + "\\b") : new RegExp("\\b" + L[k] + "\\b\\.?\\s*(?:[:=]|de\\b)?\\s*" + N + "(?!\\s*x\\s*\\d)");
+    const a = pega(re); if (!a) continue; const v = num(a[1]);
+    if (k in R) R[k] = v; else R.extra[k] = v;
+  }
+  // medidas em sequência: 100x120x12 · 100 x 120 x 12 mm · 100/120/12 · 100 120 12
+  t = t.replace(/(\d)\s*mm\b/g, "$1 ");
+  const X = "\\d+(?:\\.\\d+)?"; m = pega(new RegExp("(?<![\\d./])" + X + "(?:\\s*(?:x|por)\\s*" + X + ")+(?![\\d.])")) || pega(new RegExp("(?<![\\d./])" + X + "(?:\\s*\\/\\s*" + X + "){2,}(?![\\d./])")) || pega(new RegExp("(?<![\\d.])" + X + "(?:\\s+" + X + "){1,}(?![\\d.])"));
+  if (m){
+    const v = m[0].match(/\d+(?:\.\d+)?/g).map(Number), por = (k, x) => { if (R[k] !== null && R[k] !== x) R.avisos.push(`Medida repetida com valor diferente (${String(R[k]).replace(".", ",")} e ${String(x).replace(".", ",")}): confira.`); R[k] = x; };
+    if (R.tipo === "pso" && v.length === 2){ por("d", v[0]); por("sec", v[1]); }
+    else if (R.tipo === "tarugo" && v.length === 2){ por("D", v[0]); por("h", v[1]); }
+    else if (v.length === 2 || (v.length === 3 && R.tipo !== "pso" && R.tipo !== "tarugo")){ por("d", v[0]); por("D", v[1]); if (v.length === 3) por("h", v[2]); }
+    else R.avisos.push(`Não sei a ordem de "${m[0].trim()}": preencha as medidas.`);
+  }
+  const r3 = x => Math.round(x * 1000) / 1000;
+  if (R.sec !== null){ if (R.d !== null && R.D === null) R.D = r3(R.d + 2 * R.sec); else if (R.D !== null && R.d === null && R.tipo !== "tarugo") R.d = r3(R.D - 2 * R.sec); else if (R.d !== null && R.D !== null && Math.abs((R.D - R.d) / 2 - R.sec) > 0.011) R.avisos.push("A secção não bate com os diâmetros: confira."); }
+  else if (R.d !== null && R.D !== null) R.sec = r3((R.D - R.d) / 2);
+  if (R.d !== null && R.D !== null && R.D <= R.d) R.avisos.push("O Ø externo está menor ou igual ao interno: confira a ordem.");
+  R.naoLidos = (t.match(/[^\s;,()]*\d[^\s;,()]*/g) || []).filter(x => !/^\d{1,2}[:/h]\d{2}/.test(x));
+  return R;
+}
+// <<< LEITOR DA MENSAGEM
+// tela "Peça pela mensagem": cola (ou chega pelo link) → mostra o que entendeu → ▶ Gerar a peça → a pessoa confere e clica em 💾 Salvar.
+// O que falta fica em amarelo e NÃO vem do último item nem do exemplo do perfil. Nada é salvo sozinho.
+//   http://localhost:8765/#peca=PSE%20105%20100x120x12%20PU   ·   (celular) https://…github.io/Fast-Seal-Creator-5/#peca=…
+const PECA_FICA = new Set(["n", "bed", "n0", "angI", "angE", "angC", "angG", "qtd"]);   // com valor padrão que não é medida da peça
+const PECA_SEL = new Set(["peca", "med", "aloj"]);
+const pecaMatN = x => String(x).toUpperCase().replace(/[^A-Z0-9]/g, "").replace(/^PTFEPURO$/, "PTFE");
+function pecaTipos(){ return PROF_GROUPS.flatMap(x => x[1]).filter(t => !["ciclo", "semch", "psa108a"].includes(t)); }
+function pecaCampos(tipo, R){   // campos que a mensagem precisa trazer neste perfil: [chave, rótulo, valor, obrigatório, html do select]
+  const gt = tipo === "dp" || tipo === "pse142" ? "iso" : tipo, dp = gt !== tipo, g = GEN[gt], out = [], sel = $("genType"), era = sel.value;
+  const val = { dint: R.d, dext: R.D, h: R.h, sec: R.sec, ...(gt === "psr101" && R.extra.hb ? { h1: R.extra.hb } : {}), ...R.extra };
+  let main = g.main.slice(); if (dp) main = main.filter(f => f[0] !== "dint" && !/^ch/.test(f[0])).flatMap(f => f[0] === "dext" ? [f, ["sec", "Secção (mm)", ""]] : f[0] === "h" ? [["h", "Altura (mm) (vazio = tabela)", ""]] : [f]);
+  if (gt === "dhr") main = main.filter(f => f[0] !== "dext").flatMap(f => f[0] === "dint" && !g.main.some(x => x[0] === "sec") ? [f, ["sec", "Secção (mm)", ""]] : f[0] === "h" ? [["h", "Altura (vazio = tabela)", ""]] : [f]);
+  if (ALOJ_GAX.includes(gt) || ALOJ_RASP[gt]) main.push(["aloj", ALOJ_RASP[gt] ? "Medidas do alojamento? (só a altura menor)" : "Medidas do alojamento?", "N"]);
+  try { sel.value = gt; let m1 = false;
+    for (const f of main){ const [k, l, def] = f;
+      if (MAT_KEYS.includes(k) || k === "matR"){ const prim = !m1; m1 = true;   // o 1º material tem que vir da mensagem; os do conjunto mostram o padrão
+        const tmp = document.createElement("div"); tmp.innerHTML = fieldHTML([k, l, def]); const s = tmp.querySelector("select"); if (!s) continue;
+        const o = prim && R.mat ? [...s.options].find(x => pecaMatN(x.value) === R.mat) : null; [...s.options].forEach(x => x.removeAttribute("selected"));
+        if (prim){ if (o) o.setAttribute("selected", ""); else s.insertAdjacentHTML("afterbegin", `<option value="" selected>— escolha o material —</option>`); } else { const d = [...s.options].find(x => x.value === def); if (d) d.setAttribute("selected", ""); }
+        out.push([k, l, o ? o.value : prim ? "" : def, prim, s.innerHTML]); continue; }
+      if (PECA_SEL.has(k)){ const tmp = document.createElement("div"); tmp.innerHTML = fieldHTML([k, l, k === "aloj" && R.aloj ? R.aloj : def]); const s = tmp.querySelector("select"); if (s) out.push([k, l, s.value, false, s.innerHTML]); continue; }
+      if (TEXT_KEYS.has(k) || PECA_FICA.has(k)) continue;
+      // campo com valor de exemplo (ex.: corpo do PSR 211) é medida: tem que vir da mensagem
+      const opc = /vazio/i.test(l || "") || (OPT_KEYS.has(k) && String(def ?? "") === ""); if (opc && !["h", "sec"].includes(k) && !(k in R.extra)) continue;
+      out.push([k, l, val[k] ?? "", !opc, ""]); }
+  } finally { sel.value = era; }
+  return out;
+}
+function pecaAplicar(tipo, vals, R, txt){   // preenche o formulário de verdade (perfil limpo: sem as configurações do último item) e gera
+  const dp = tipo === "dp" || tipo === "pse142"; homeHide(); state.dpdSet = tipo === "pse142"; pecaFaixa(null);
+  $("genType").value = dp ? "iso" : tipo; $("genType").onchange();
+  if (dp){ const tp = document.querySelector("#genBox [data-k=tipoP]"); tp.value = "dp"; if (state.tolVals) state.tolVals.tipoP = "dp"; syncTolRows(); generate(); }
+  const todos = { ...vals }, tem = k => document.querySelector(`#genBox [data-k="${k}"]`);
+  if (R.bi !== null){ todos.bi = R.bi; todos.bo = R.bo; } if (R.n !== null) todos.n = R.n; if (R.rpt !== null) todos[tem("rpt") ? "rpt" : "n0"] = R.rpt; if (R.qtd !== null && tem("qtd")) todos.qtd = R.qtd;
+  for (const [k, l, def] of GEN[$("genType").value].main) if (String(def ?? "") !== "" && /vazio/i.test(l || "") && !TEXT_KEYS.has(k) && !PECA_FICA.has(k) && !(k in todos)) todos[k] = "";   // valor de exemplo num campo "vazio = tabela" não vai para a peça
+  const fora = []; for (let i = 0; i < 2; i++){ fora.length = 0; for (const [k, v] of Object.entries(todos)){ const e = tem(k); if (e && !e.readOnly) e.value = e.tagName === "SELECT" ? v : String(v).replace(".", ","); else if (v !== "") fora.push(k); } try { syncTolRows(); } catch(e){} }
+  state.tolResetPending = state.paramResetPending = false; state.src = ""; $("genMsg").textContent = ""; generate(); updateProfBtn();
+  const cod = document.querySelector("#dwgFields [data-d=cod]"), q = document.querySelector("#dwgFields [data-d=qtd]");
+  if (cod) cod.value = R.item || ""; if (q && R.qtd !== null) q.value = R.qtd;
+  if (state.genParams) try { state.codKey = pieceFile(state.genParams); saveForm(); } catch(e){}
+  const ok = !!state.src && !/^Falta preencher|ERRO/.test($("genMsg").textContent);
+  pecaFaixa({ tipo, R, txt, ok, fora, vals });
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  return ok;
+}
+const pecaChave = () => { const p = state.genParams || {}; return JSON.stringify([$("genType").value, p.tipoP, p.dint, p.dext, p.h, p.mat, p.matA, p.matM]); };
+function pecaFaixa(o){   // faixa em cima do formulário: de onde veio a peça e o que conferir (some quando a peça muda)
+  let b = $("pecaFaixa"); if (b) b.remove(); state.pecaMsg = null; if (!o) return;
+  const p = state.genParams || {}, f = v => String(v).replace(".", ","), R = o.R, medidas = [p.dint, p.dext, p.h].filter(v => typeof v === "number" && !isNaN(v)).map(f).join(" × ");
+  const conf = []; if (R.item) conf.push(`o item do ARGUS: <b>${esc(R.item)}</b>`); if (R.bi !== null) conf.push(`a bucha pedida: <b>${f(R.bi)} × ${f(R.bo)}</b>`); if (R.n !== null) conf.push(`as peças por ciclo: <b>${f(R.n)}</b>`);
+  if (o.vals.peca) { const s = document.querySelector("#genBox [data-k=peca]"); if (s && s.selectedOptions[0]) conf.push(`a peça do conjunto: <b>${esc(s.selectedOptions[0].textContent)}</b>`); }
+  if (o.vals.aloj) conf.push(`a altura: <b>${o.vals.aloj === "S" ? "medidas do alojamento (sai menor)" : "medidas da peça"}</b>`);
+  b = document.createElement("div"); b.id = "pecaFaixa"; b.style.cssText = `background:${o.ok ? "#eaf7ee" : "#fdecea"};border:1px solid ${o.ok ? "#9fd4ae" : "#e7a8a3"};color:#1f2937;border-radius:10px;padding:10px 12px;margin:0 0 10px;font:13.5px/1.45 'Segoe UI',Arial`;
+  b.innerHTML = `<div style="font-weight:700;font-size:15px">📲 ${o.ok ? `${esc(R.cod || profCode(o.tipo))} · ${medidas} · ${esc(R.mat || "")}`.replace(/ · $/, "") : "A peça da mensagem não foi gerada"}</div>
+    ${o.txt ? `<div style="color:#555;white-space:pre-wrap;overflow-wrap:anywhere">“${esc(o.txt.slice(0, 300))}”</div>` : ""}
+    <div>${o.ok ? `Confira as medidas, o desenho e a simulação${conf.length ? " e também " + conf.join(", ") : ""}. Se estiver certo, clique em <b>💾 Salvar</b>.` : esc($("genMsg").textContent || "Veja o aviso no topo e complete os campos.")}</div>
+    ${o.fora.length ? `<div style="color:#b45309">Este perfil não tem: ${esc(o.fora.join(", "))}.</div>` : ""}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" type="button" data-a="ver">📄 Ver desenho</button><button class="btn" type="button" data-a="cor">✏️ Corrigir a mensagem</button></div>`;
+  const gb = $("genBox"); gb.parentNode.insertBefore(b, gb); state.pecaMsg = o.ok ? pecaChave() : null;
+  b.onclick = e => { const x = e.target.closest("button"); if (!x) return; if (x.dataset.a === "ver") $("btnPreview").click(); else pecaAbrir(o.txt); };
+}
+{ const _g = generate; generate = function(...a){ const r = _g.apply(this, a); if (state.pecaMsg && state.pecaMsg !== pecaChave()) pecaFaixa(null); return r; }; }
+function pecaAbrir(txt, auto){
+  if (tipoBloq("prog", "criar programas")) return;
+  let m = $("pecaModal"); if (m) m.remove();
+  m = document.createElement("div"); m.id = "pecaModal"; m.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:min(50px,6vh) 10px";
+  const inp = "padding:8px 9px;border:1px solid #ccd;border-radius:6px;font:16px 'Segoe UI',Arial;width:100%;box-sizing:border-box;background:#fff;color:#222";
+  m.innerHTML = `<form id="pecaForm" style="background:#fff;border-radius:12px;max-width:560px;width:100%;box-sizing:border-box;padding:16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.35);color:#222;font:13.5px 'Segoe UI',Arial;display:grid;gap:10px">
+    <b style="font:700 17px 'Segoe UI',Arial">📲 Peça pela mensagem</b>
+    <label>Cole a mensagem do WhatsApp<textarea id="pecaTxt" rows="3" style="${inp};resize:vertical" placeholder="ex.: PSE 105 100x120x12 PU"></textarea></label>
+    <div id="pecaLido"></div><div id="pecaErr" role="alert" style="color:#a2231d;font-weight:600"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="btn" type="button" id="pecaX">Fechar</button><button class="btn primary" type="submit" id="pecaOk">▶ Gerar a peça</button></div></form>`;
+  document.body.appendChild(m); const ta = $("pecaTxt"); ta.value = txt || ""; let R = null, tipo = "";
+  const falta = () => { const r = []; m.querySelectorAll("[data-mk]").forEach(e => { const vz = !String(e.value).trim() || (e.tagName === "INPUT" && !(parseFloat(e.value.replace(",", ".")) >= 0)), ruim = vz && (e.dataset.ob === "1" || !!String(e.value).trim()); e.style.background = ruim ? "#fff4d6" : "#fff"; e.style.borderColor = ruim ? "#d97706" : "#ccd"; if (ruim) r.push(e.dataset.nm); });
+    const v = k => { const e = m.querySelector(`[data-mk="${k}"]`); return e ? parseFloat(e.value.replace(",", ".")) : NaN; };
+    if (v("dext") <= v("dint")) r.push("Ø externo maior que o interno"); if (v("dext") <= 2 * v("sec") && !m.querySelector('[data-mk="dint"]')) r.push("secção menor que a metade do Ø externo"); return r; };
+  const mostra = () => {
+    const c = $("pecaLido"); $("pecaErr").textContent = "";
+    if (!R || (!ta.value.trim() && !tipo)){ c.innerHTML = `<div style="color:#555">Escreva o perfil, as medidas (Ø interno × Ø externo × altura) e o material. Também entende <b>bucha 90x130</b>, <b>3 por ciclo</b> e <b>item 46110</b>.</div>`; $("pecaOk").disabled = true; return; }
+    const cs = tipo ? pecaCampos(tipo, R) : [], av = [...R.avisos, ...(R.naoLidos.length ? [`Não entendi: ${R.naoLidos.join(" · ")}. Confira se falta alguma coisa.`] : []), ...(R.mat && cs.some(x => x[3] && x[4] && !x[2]) ? [`Este perfil não tem o material ${R.mat === "NYLON" ? "Nylon / PEAD" : R.mat} na lista: escolha outro.`] : [])];
+    c.innerHTML = `<label>Perfil<select id="pecaTipo" style="${inp}${tipo ? "" : ";background:#fff4d6;border-color:#d97706"}"><option value="">— escolha o perfil —</option>${pecaTipos().map(t => `<option value="${t}"${t === tipo ? " selected" : ""}>${esc(profOptText(t))}</option>`).join("")}</select></label>
+      ${R.erro ? `<div style="color:#a2231d;font-weight:600;margin-top:8px">${esc(R.erro)}</div>` : ""}
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:8px;align-items:end">${cs.map(([k, l, v, ob, h]) => { const nm = esc(String(l).replace(/\s*\((?!mm|vazio|peça).*$/, "").replace(/\s*\(mm\)/, "")), a = `data-mk="${k}" data-ob="${ob ? 1 : 0}" data-nm="${nm}" style="${inp}"`; return h ? `<label style="grid-column:1/-1">${nm}<select ${a}>${h}</select></label>` : `<label>${nm}<input ${a} type="text" inputmode="decimal" autocomplete="off" value="${esc(String(v).replace(".", ","))}"></label>`; }).join("")}</div>
+      ${av.length ? `<div style="background:#fff7e6;border:1px solid #f0c67a;border-radius:8px;padding:8px 10px;margin-top:8px">${av.map(x => "⚠ " + esc(x)).join("<br>")}</div>` : ""}`;
+    $("pecaTipo").onchange = e => { tipo = e.target.value; if (R.tipo !== tipo){ R.cod = tipo ? profCode(tipo) : ""; R.erro = ""; } mostra(); };
+    m.querySelectorAll("[data-mk]").forEach(e => e.addEventListener(e.tagName === "SELECT" ? "change" : "input", () => { falta(); $("pecaErr").textContent = ""; }));
+    $("pecaOk").disabled = !tipo; if (tipo) falta();
+  };
+  const ler = () => { R = pecaLer(ta.value); tipo = R.tipo; mostra(); };
+  const gera = () => { if (!tipo) return; const f = falta(); if (f.length){ $("pecaErr").textContent = `Falta conferir: ${f.join(", ")}.`; const e = m.querySelector('[data-mk][style*="rgb(255, 244, 214)"]'); if (e) e.focus(); return; }
+    const vals = {}; m.querySelectorAll("[data-mk]").forEach(e => vals[e.dataset.mk] = e.value.trim()); const prim = [...m.querySelectorAll('select[data-ob="1"]')][0];
+    m.remove(); pecaAplicar(tipo, vals, { ...R, mat: prim ? prim.selectedOptions[0].textContent.replace(/\s*[(·].*$/, "") : R.mat }, ta.value.trim()); };
+  ta.oninput = ler; $("pecaX").onclick = () => m.remove(); $("pecaForm").onsubmit = e => { e.preventDefault(); gera(); };
+  m.addEventListener("keydown", e => { if (e.key === "Escape") m.remove(); }); ler();
+  if (auto && tipo && !R.erro && !R.avisos.length && !R.naoLidos.length && !falta().length) return gera();
+  ta.focus();
+}
+function pecaDoLink(){
+  if (!/^#peca=/i.test(location.hash)) return;
+  let txt = location.hash.slice(6); try { txt = decodeURIComponent(txt.replace(/\+/g, "%20")); } catch(e){} txt = txt.slice(0, 600);
+  try { history.replaceState(null, "", location.pathname + location.search); } catch(e){}
+  const t0 = Date.now(); let viu = false;   // espera o login (no celular: o botão Entrar)
+  const abre = () => { const lg = !!$("loginOv"); viu = viu || lg; if (Date.now() - t0 > 600000) return;
+    if (lg || !(state.user || navigator.webdriver || viu || (CELULAR && Date.now() - t0 > 8000))) return setTimeout(abre, 400);
+    pecaAbrir(txt, true); };
+  setTimeout(abre, 600);
+}
+window.addEventListener("hashchange", pecaDoLink); setTimeout(pecaDoLink, 0);
+// ---- fim da peça pela mensagem ----
 // ---- 🧰 Biblioteca de ferramentas (v5.15.0, usuário 11/11/2026): as que já usamos, pelo corretor (T posição · D corretor) ----
 // Fotos: o usuário manda a foto de cada uma → embutir em FERR_FOTO[código] = "data:image/jpeg;base64,..." (vale em todos os PCs).
 const FERR_TIPOS = { face: "Faceamento", ext: "Externo", int: "Interno", corte: "Corte / bedame", canal: "Canal frontal (anel)", ranhura: "Ranhura externa" };
@@ -12145,7 +12330,7 @@ function podeSalvarProg(){
 }
 { const st = document.createElement("style"), sel = (tps, s) => tps.flatMap(t => s.map(x => `body.tp-${t} ${x}`)).join(",");
   st.textContent = sel(["prog", "oper", "cons"], [".soAdm", "#buchaList a[data-rm]", "#buchaList a[data-restore]", ".ferrEd", ".ferrPick", "#pastOut button[data-a=editar]"]) + "{display:none!important}"
-    + sel(["oper", "cons"], ['.hcard[data-h="novo"]', '.hcard[data-h="des3d"]', '.hcard[data-h="mesa"]', "#btnMesa", "#btnMesaNova", "#peca3DMesa", "#peca3DSalvar", "#home .hsec", "#home .hfam", "#home .hprofs", "#btnProf", "#btn3D", '.step[data-step="perfil"]']) + "{display:none!important}"
+    + sel(["oper", "cons"], ['.hcard[data-h="novo"]', '.hcard[data-h="msg"]', '.hcard[data-h="des3d"]', '.hcard[data-h="mesa"]', "#btnMesa", "#btnMesaNova", "#peca3DMesa", "#peca3DSalvar", "#home .hsec", "#home .hfam", "#home .hprofs", "#btnProf", "#btn3D", '.step[data-step="perfil"]']) + "{display:none!important}"
     + sel(["cons"], ["#btnSave", "#btnSaveDes", "#pvSave3D", "#btnAlt", '.hcard[data-h="alt"]', "#argusDesf", "#pastOut button[data-a=baixa]", "#pastOut button[data-a=entrada]", "#btnCopyMcs", '.step[data-step="salvar"]']) + "{display:none!important}"
     + "body.tp-oper:not(.alterando) #btnSave,body.tp-oper:not(.alterando) .step[data-step=salvar]{display:none!important}";   // 5.228.0: Operador vê o Salvar só no Alterar programa
   document.head.appendChild(st); }

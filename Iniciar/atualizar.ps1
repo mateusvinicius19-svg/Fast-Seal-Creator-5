@@ -211,6 +211,14 @@ function Instala-Atalho([string]$app) {
     }
   } catch { Log "nao criei o atalho Simulador CNC: $($_.Exception.Message)" }
 }
+# 5.348.0: pasta "Enviar para a I" (so no PC que tem ela): envia antes de falar com o GitHub (a rede pode voltar sem internet)
+if ($Sincronizar) {
+  try {
+    $shaE = if (Test-Path "$Root\sha.txt") { (Get-Content "$Root\sha.txt" -Raw).Trim() } else { '' }
+    $envI = if ($shaE) { Join-Path $Root ('app-' + $shaE.Substring(0, 10) + '\Iniciar\enviar-para-i.ps1') } else { '' }
+    if ($envI -and (Test-Path -LiteralPath $envI)) { & $envI | ForEach-Object { Log "tarefa: $_" } }
+  } catch { Log "enviar para a I: $($_.Exception.Message)" }
+}
 try {
   Write-Host 'Procurando a versao mais nova no GitHub...'
   $best = $null

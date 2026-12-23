@@ -14,6 +14,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
   (antes `50/2` virava 50 sem avisar). A conta digitada no comprimento / ângulo fica guardada na cota (`fx: 25`).
 - Conserto: digitando logo depois de escolher a ╱ Linha, sem mexer o mouse, os primeiros números se perdiam.
 - Perfis, desenhos e programas: sem mudança.
+## 5.380.1 — Broca T2D31 fura em M4 (PSA 108 e Ciclo SEM CHANFRO) (23/12/2026)
+- Usuário: "a broca a rotação precisa ser em M4". Saía em M3, na rotação do começo do programa.
+- Com "Furar o interno com broca" = Sim: `G97 S… M4` com a ferramenta em Z150, antes da T2D31, e `G97 S… M3` depois que ela afasta, antes da
+  próxima ferramenta (corte, ou externo quando o interno vem primeiro). Mesma rpm, F.14, profundidade e Z150 iguais.
+- Sem broca, o PSA 108, o SEM CHANFRO e os outros perfis não mudam. Programas já salvos com a broca continuam em M3: gerar de novo.
 ## 5.380.0 — Mesa de desenho: cotas que mandam, restrições, equações e folha já medida (23/12/2026)
 - Usuário: "ver a questão do Inventor para deixar o mais próximo possível em todos os aspectos e para eu poder gerar os desenhos por
   dentro do simulador sem precisar do Inventor mais". A Mesa só mudava ponto a ponto ou uma linha por vez. Agora, como no Sketch:

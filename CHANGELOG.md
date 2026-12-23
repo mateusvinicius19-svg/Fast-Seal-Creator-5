@@ -5,6 +5,21 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.387.0 — Mesa de desenho: conjunto de peças (23/12/2026)
+- Usuário: gerar os desenhos por dentro do Simulador "sem precisar do Inventor mais". Faltava a montagem.
+- **Conjunto** (fita, grupo Montar): várias peças no mesmo eixo. + Desenhar, Anel, STL / DXF, O-ring (Ø int. x secção) ou Cópia para mudar.
+  A peça escolhida é desenhada com as mesmas ferramentas; as outras ficam por baixo, em cor, e dão encaixe. Clicou na outra → passa para ela.
+- **Encostar**: clica na face da peça que anda e na face onde encosta. Ou digita o Z na aba Conjunto (aceita conta).
+  "Mais uma igual / virada" repete a peça na montagem (as duas arruelas do 47187). Peça comprada: desmarca Usinar.
+- 3D com todas as peças, cada uma na sua cor.
+- 📐 Fazer desenho: folha do conjunto (lista de peças, vista, corte, montagem ampliada com cotas de encosto e balões) + uma folha por peça
+  usinada. Abas em cima da visualização escolhem a folha que as cotas mudam. Carimbo: `47187 / 47187A`, material e quantidade de cada uma.
+- Salvar: um programa por peça usinada (N, NA, NB…, cada um com o seu material e bucha), PDF do conjunto, PDF de cada peça
+  (`… 47187A - PEÇA 2 POM.pdf`) e `COMPLETO` com todas as folhas = Anexo 1 do ARGUS. Peça com número em "Prog." não gera programa.
+  Fila sem rede: leva o conjunto inteiro.
+- A fita da Mesa cabe numa linha em tela pequena (1280 e 1366).
+- Conferido numa pasta de mentira (programas, MCS 500, histórico e PDFs); na rede de verdade ainda não. Não faz: isométrica e STL do conjunto.
+- Perfis, desenhos padrão e programas: sem mudança.
 ## 5.386.0 — Mesa de desenho: furo e rosca (23/12/2026)
 - Usuário: gerar os desenhos por dentro do Simulador "sem precisar do Inventor mais". Faltavam o furo e a rosca.
 - **Furo (H)**: no centro (broca 118° ou passante: vira parte do perfil), **radial** na parede (1 ou 2 paredes, ou N em volta) e **na face**

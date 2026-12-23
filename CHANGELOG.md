@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.367.1 — Item avulso: PSH 107 165,1 x 184,15 x 12,7 com calço na frente (23/12/2026)
+- Usuário: "vou usar a psh 107 e ela vai com o calço na frente contornando o perfil"; PU; calço com 6,35 no total. Itens 47194 (gaxeta) e 47193 (calço).
+- `Programas avulsos/PSH 107 + CALCO (165.1 X 184.15 X 18.25) 47194/`: programas Fagor e MCS 500 das duas peças, desenhos e PDF junto (`item.js`) e LEIA-ME.
+- Nenhum perfil do Simulador mudou.
 ## 5.367.0 — Documentos: Manual básico MCS e Manual MCS Série 500 resumido (22/12/2026)
 - Usuário: "coloque esse documento no simulador melhorando ele e … esse segundo que é mais longo deixa ele mais reduzido".
 - 📄 Documentos → **Manual básico MCS (passo a passo)**: o .doc da pasta MCS em passos curtos, com as teclas e botões, figura do zeramento e do canal

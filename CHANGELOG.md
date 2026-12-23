@@ -5,6 +5,18 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.384.0 — Mesa de desenho: retângulo, círculo e linha que somam ou cortam, aparar, estender, deslocar (23/12/2026)
+- Usuário: "preciso que melhore a parte de desenhar 2D e 3D também" (parte do 2D).
+- **▭ Retângulo (T)** e **◯ Círculo (O)**: por dentro da peça cortam, por fora somam (Automático, ➕ Somar ou ✂ Cortar; Espaço troca).
+  Clica ou digita Z e Ø, depois largura e altura / Ø, com conta; a medida digitada vira cota. Sem peça na Mesa, a forma é a peça
+  (O-ring; centro no eixo = esfera).
+- **╱ Linha** com peça na Mesa: pergunta se corta da peça, soma ou começa outra; a peça fica em cinza por baixo enquanto desenha.
+- **✂ Aparar (X)**, **Estender (E)** e **Deslocar (F)**: uma linha em paralelo ou a peça toda; as cotas acompanham.
+- Encaixe novo no meio das linhas (△) e em cima de rampa / arco. Fita de ferramentas em grupos, como a do Inventor, e a faixa de opções
+  da ferramenta fixa em cima: a área do desenho não muda mais de tamanho.
+- Consertos: as teclas de atalho valem assim que a Mesa abre; Ctrl+Z na Mesa não apaga mais cota da folha que ficou aberta por baixo.
+- Motor `combinar` (retas e arcos exatos): 16.503 contas ao acaso conferidas ponto a ponto; 5 casos no limite da tangência não
+  fecham e são recusados (a peça fica como estava). Perfis, desenhos e programas: sem mudança.
 ## 5.383.0 — Perfis novos PSH 102 R, PSH 104 R e PSH 117 R (EM TESTE) (23/12/2026)
 - Usuário: "veja para criar o psh 102 r, psh 104 r, psh 117 r, psh 139 … faça 1 por vez e deixa o melhor possível". Primeira parte: os três de
   haste com anel de apoio reto por dentro (PSE 102 R invertido). Aba Veio (haste), selo EM TESTE.

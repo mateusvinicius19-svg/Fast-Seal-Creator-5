@@ -450,7 +450,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.383.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.384.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -14626,7 +14626,7 @@ const NOVIDADES = [
   ] },
   { ic: "📐", t: "Desenhos", sub: "", cor: "#1c64b4", itens: [
    ["PSE 22 — desenhos", "Os 3 desenhos mostram o <b>conjunto montado</b> no alojamento (arruelas espelhadas), cada um com <b>só as ferramentas da sua peça</b>. O ativador ganha a <b>altura menor h</b> e a <b>secção menor</b>."],
-   ["✏️ Mesa de desenho (novo)", "Lugar para <b>desenhar a peça</b>: perfil 2D com chanfros e raios e o <b>3D</b> ao lado. Começa de peça nova, do <b>perfil da tela</b> ou de <b>STL / DXF</b>; sai o <b>desenho em PDF + programa</b> e baixa STL / DXF. Todo campo de medida aceita <b>conta</b>, como no Inventor (50/2 · (50-6)/2 · d0/2). Botão na tela inicial, ao lado do 🧊 e embaixo do 🖼 Escolher pela imagem (<b>⬅ Voltar ao Simulador</b> para sair)."],
+   ["✏️ Mesa de desenho (novo)", "Lugar para <b>desenhar a peça</b>: perfil 2D (linha, retângulo, círculo, canal, chanfro, raio, aparar, deslocar; as formas <b>somam ou cortam</b> na peça) e o <b>3D</b> ao lado, onde o duplo clique na face muda a medida. Começa de peça nova, do <b>perfil da tela</b> ou de <b>STL / DXF</b>; sai o <b>desenho em PDF + programa</b> e baixa STL / DXF. Todo campo de medida aceita <b>conta</b>, como no Inventor (50/2 · (50-6)/2 · d0/2). Botão na tela inicial, ao lado do 🧊 e embaixo do 🖼 Escolher pela imagem (<b>⬅ Voltar ao Simulador</b> para sair)."],
    ["Mesa — Linha, Arco e cotas", "<b>╱ Linha</b>: aponte o mouse, <b>digite o comprimento</b> (Tab = ângulo) e Enter; a medida fica <b>cotada</b>. Ângulo entre a linha anterior e a nova (180 = reta, 90 = esquadro). <b>◠ Arco</b>: clique na linha e digite o <b>raio</b>. Clique numa cota, mude a medida e a peça <b>estica</b>."],
    ["Mesa — Z0, chanfro e apagar", "Eixos <b>Z</b> e <b>X (Ø)</b>; <b>Z0 é a face da peça</b> (direita). Peça nova <b>ponto a ponto</b>. <b>◺ Chanfro</b> (tecla C). <b>Botão direito</b> arrastando marca linhas e <b>Delete</b> apaga; <b>Esc</b> para um pedaço e <b>⛓ Juntar</b> fecha o perfil."],
    ["Mesa — cotas à mão na folha", "Na <b>Visualizar impressão</b> do desenho da Mesa (ou do 🧊 3D): <b>📏 Cota manual</b> = clique nos 2 pontos (encaixa nas pontas das linhas; Alt solta), depois onde fica a linha de cota (<b>Shift</b> = alinhada) e digite o texto (ex.: <b>4 ±0,1</b>, <b>Ø 40</b>). <b>∠ Cota de ângulo</b> = clique no vértice, num ponto de cada linha e onde fica o arco (o lado do mouse escolhe o ângulo; o ângulo medido já vem no texto). <b>↖️ Nota com seta</b> = clique onde a seta aponta e onde fica o texto (ex.: <b>0,5 x 45° (2x)</b>). Clique numa cota feita à mão para mudar o texto (vazio apaga); <b>Ctrl+Z</b> tira a última; lista com ✕ no painel da direita. Vão no PDF salvo na pasta da rede e na impressão. Peça trazida de um <b>perfil</b> (↩️ Perfil da tela / De um perfil) e não alterada: o 📐 Fazer desenho sai no <b>desenho padrão do perfil</b> (o mesmo do Simulador), também com as cotas à mão."]
@@ -15463,12 +15463,12 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
     M.pts.forEach(v => { v.a = rd4(v.a + d); }); if (M.vw) M.vw.cx += d; }
 
   // ---------- estado / desfazer ----------
-  const foto = () => JSON.stringify({ pts: M.pts, nome: M.nome, aberto: M.aberto, ped: M.ped || [], cts: M.cts || [], par: M.par || [] });
+  const foto = () => JSON.stringify({ pts: M.pts, nome: M.nome, aberto: M.aberto, ped: M.ped || [], cts: M.cts || [], par: M.par || [], base: M.base || null });
   const snap = () => { M.undo.push(foto()); if (M.undo.length > 200) M.undo.shift(); M.redo = []; };
   const guardar = () => { try { if (!M.aberto) localStorage.setItem(KA, JSON.stringify({ pts: M.pts, nome: M.nome, cts: M.cts || [], par: M.par || [] })); } catch(e){} };
-  const restaurar = (pilha, outra) => { if (!pilha.length) return; outra.push(foto()); const o = JSON.parse(pilha.pop()); M.pts = o.pts; M.nome = o.nome; M.aberto = !!o.aberto; M.ped = o.ped || []; M.cts = o.cts || []; M.par = o.par || []; M.selC = ""; M.selE = []; M.fant = null; M.sel = Math.min(M.sel, M.pts.length - 1); M.selSeg = -1; tudo(true); };
+  const restaurar = (pilha, outra) => { if (!pilha.length) return; outra.push(foto()); const o = JSON.parse(pilha.pop()); M.pts = o.pts; M.nome = o.nome; M.aberto = !!o.aberto; M.ped = o.ped || []; M.cts = o.cts || []; M.par = o.par || []; M.base = o.base || null; M.fo = {}; M.deH = -1; M.selC = ""; M.selE = []; M.fant = null; M.sel = Math.min(M.sel, M.pts.length - 1); M.selSeg = -1; tudo(true); };
   const retang = (di, de, L) => [{ a: -L, r: di / 2, ch: 0, rd: 0 }, { a: 0, r: di / 2, ch: 0, rd: 0 }, { a: 0, r: de / 2, ch: 0, rd: 0 }, { a: -L, r: de / 2, ch: 0, rd: 0 }];
-  function carregar(pts, nome, zoom = true, ex){ snap(); M.perfil = null; M.redeNome = ""; M.cts = ex && ex.cts ? JSON.parse(JSON.stringify(ex.cts)) : []; M.par = ex && ex.par ? JSON.parse(JSON.stringify(ex.par)) : []; M.selC = ""; M.selE = []; M.fant = null; M.pts = pts.map(v => ({ id: v.id || "", a: rd4(+v.a), r: rd4(+v.r), ch: +v.ch || 0, cha: +v.cha || 0, rd: +v.rd || 0, ar: +v.ar || 0 })); idsPts(); faceZ0();
+  function carregar(pts, nome, zoom = true, ex){ snap(); M.base = null; M.fo = {}; M.deH = -1; M.perfil = null; M.redeNome = ""; M.cts = ex && ex.cts ? JSON.parse(JSON.stringify(ex.cts)) : []; M.par = ex && ex.par ? JSON.parse(JSON.stringify(ex.par)) : []; M.selC = ""; M.selE = []; M.fant = null; M.pts = pts.map(v => ({ id: v.id || "", a: rd4(+v.a), r: rd4(+v.r), ch: +v.ch || 0, cha: +v.cha || 0, rd: +v.rd || 0, ar: +v.ar || 0 })); idsPts(); faceZ0();
     if (nome !== undefined) M.nome = nome; M.sel = -1; M.selSeg = -1; M.selSet = []; M.selL = []; M.aberto = false; M.ped = []; if (zoom) M.vw = null; tudo(true); }
 
   // ========== 5.380.0 (usuário 23/12/2026: "deixar o mais próximo possível [do Inventor] em todos os aspectos e … gerar os desenhos por
@@ -15838,6 +15838,7 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
     const st = document.createElement("style");
     st.textContent = `#mesaModal{position:fixed;inset:0;z-index:9000;background:var(--bg);display:none;flex-direction:column;font:13px "Segoe UI",Arial,sans-serif;color:var(--text)}
 #mesaModal .mbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--card)}
+#mesaSalvos{max-width:150px} @media (max-width:1560px){#mesaModal .mtitulo{display:none}} #mesaModal .mbar .btn{padding-left:10px;padding-right:10px}
 #mesaModal .mbar .sep{width:1px;height:24px;background:var(--line);margin:0 2px}
 #mesaModal input,#mesaModal select{font:13px "Segoe UI",Arial;padding:5px 7px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--text)}
 #mesaModal .mbody{flex:1;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);gap:8px;padding:8px;min-height:0}
@@ -15846,6 +15847,12 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
 #mesaModal .mtit small{font-weight:400;color:var(--muted)}
 #mesa2D{flex:1;display:block;width:100%;min-height:0;touch-action:none;cursor:crosshair;user-select:none}
 #mesa3D{flex:1;display:block;width:100%;min-height:0;cursor:grab;touch-action:none}
+#mesaOp{min-height:37px;display:flex;flex-direction:column;justify-content:center;background:var(--accent-bg);border-bottom:1px solid var(--line)} #mesaOp>div{border-top:0!important;padding:3px 10px!important} #mesaDica{color:var(--muted);font-size:12px} #mesaDica b{color:var(--text)}
+#mesaModal .mrib{display:flex;flex-wrap:wrap;gap:0;align-items:stretch;padding:4px 8px 3px;border-bottom:1px solid var(--line);background:var(--card)}
+#mesaModal .mg{display:flex;flex-direction:column;align-items:center;padding:0 7px;border-right:1px solid var(--line)} #mesaModal .mg:last-child{border-right:0} #mesaModal .mg>div{display:flex;gap:1px;flex:1;align-items:stretch} #mesaModal .mg>small{color:var(--muted);font-size:10.5px;line-height:14px}
+#mesaModal .mb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:50px;padding:4px 5px 3px;border:1px solid transparent;border-radius:7px;background:none;color:var(--text);font:600 11px Segoe UI,Arial;cursor:pointer;white-space:nowrap} #mesaModal .mb:hover{background:var(--accent-bg);border-color:var(--line)} #mesaModal .mb.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+#mesaModal .mb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round} #mesaModal .mb svg .k{stroke:#e8590c} #mesaModal .mb.on svg .k{stroke:#ffd8a8} #mesaModal .mb svg .z{stroke-dasharray:2.5 2.5}
+#mesaModal .mops{flex-direction:column!important;gap:2px!important;justify-content:center;padding-left:6px;font-size:12px} #mesaModal .mops select{padding:1px 4px}
 #mesaModal .btn.mini{padding:3px 8px} #mesaModal .mtit select{padding:3px 6px;font-weight:400}
 #mesa3D{background:radial-gradient(ellipse at 50% 35%,rgba(150,170,195,.10),rgba(110,135,165,.30))} #mesaCubo{position:absolute;top:42px;right:8px;width:92px;height:92px;overflow:visible;pointer-events:none} #mesaCubo [data-v]{pointer-events:auto;cursor:pointer} #mesaCubo [data-v]:hover rect{fill:#ffd8a8}
 #mesa3Di{position:absolute;left:8px;bottom:6px;right:8px;color:var(--muted);font-size:12px;pointer-events:none;text-shadow:0 0 3px var(--card),0 0 3px var(--card)} #mesa3Di b{color:var(--text)}
@@ -15873,15 +15880,16 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
 #mesaNovo .nvTabs button.on{border-color:#b2221f;background:var(--accent-bg);color:#b2221f} #mesaNovo [data-nvp]{display:flex;flex-direction:column;gap:6px}
 #mesaNovo #mesaNpf{width:230px} #mesaNpfCampos label{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:12px} #mesaNpfCampos input,#mesaNpfCampos select{width:120px}
 #mesaCx .cxg{display:inline-flex;gap:6px;align-items:center;padding:2px 6px;border:1px solid var(--line);border-radius:7px} #mesaCx .cxg>b{font-size:11px;color:var(--muted)}
-#mesaModal .mmodo.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 #mesaCh{display:none;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:6px 10px;border-top:1px solid var(--line);background:var(--accent-bg)}
 #mesaCh input{width:70px;padding:3px 6px} #mesaCh small{color:var(--muted)} #mesaCh .tp{display:inline-flex;gap:3px} #mesaCh .tp button{padding:3px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--text);cursor:pointer;font:600 12px Segoe UI,Arial}
 #mesaCh .tp button.on{border-color:#b2221f;color:#b2221f;background:var(--card)} #mesaVolta{background:#1f3b5c!important;color:#fff!important;border-color:#1f3b5c!important}
 #mesaCx,#mesaSeg{display:none;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:6px 10px;border-top:1px solid var(--line);background:var(--accent-bg)}
-#mesaCx input,#mesaSeg input{width:78px;padding:3px 6px} #mesaSeg select{padding:3px 6px}
+#mesaCx input,#mesaSeg input{width:66px;padding:3px 6px} #mesaSeg select{padding:3px 6px}
 #mesaCx small,#mesaSeg small{color:var(--muted)}
 #mesa2D text[data-s]{cursor:pointer}
-#mesaCo,#mesaRe,#mesaRa,#mesaKa{display:none;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:6px 10px;border-top:1px solid var(--line);background:var(--accent-bg)}
+#mesaLq{position:absolute;z-index:5;left:50%;top:60px;transform:translateX(-50%);display:none;flex-direction:column;gap:10px;background:var(--card);border:1.5px solid #1c4f9c;border-radius:10px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.3)} #mesaLq>div{display:flex;gap:6px;flex-wrap:wrap}
+#mesaDe input{width:70px;padding:3px 6px} #mesaFo small,#mesaAp small,#mesaDe small{color:var(--muted)} #mesaFo .tp,#mesaDe .tp{display:inline-flex;gap:3px} #mesaFo .tp button,#mesaDe .tp button{padding:3px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--text);cursor:pointer} #mesaFo .tp button.on,#mesaDe .tp button.on{border-color:#b2221f;color:#b2221f;font-weight:600}
+#mesaFo,#mesaAp,#mesaDe,#mesaCo,#mesaRe,#mesaRa,#mesaKa{display:none;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:6px 10px;border-top:1px solid var(--line);background:var(--accent-bg)}
 #mesaCo small,#mesaRe small,#mesaRa small,#mesaKa small{color:var(--muted)} #mesaRa input,#mesaKa input{width:62px;padding:3px 6px} #mesaKa select{padding:3px 6px}
 #mesaCo .tp,#mesaRe .tp{display:inline-flex;gap:3px;flex-wrap:wrap} #mesaCo .tp button,#mesaRe .tp button{padding:3px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--text);cursor:pointer}
 #mesaCo .tp button.on,#mesaRe .tp button.on{border-color:#b2221f;color:#b2221f;font-weight:600}
@@ -15893,37 +15901,16 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
     document.head.appendChild(st);
     m = document.createElement("div"); m.id = "mesaModal";
     m.innerHTML = `<div class="mbar">
-      <button class="btn" id="mesaVolta" title="Voltar ao Simulador (a peça fica guardada para a próxima vez)">&#x2B05; Voltar ao Simulador</button>
-      <b style="font-size:15px">&#x270F;&#xFE0F; Mesa de desenho</b>
-      <input id="mesaNome" placeholder="Nome / descrição da peça" style="width:230px" title="Vai no desenho como descrição (ex.: RASPADOR ESPECIAL)">
+      <button class="btn" id="mesaVolta" title="Voltar ao Simulador (a peça fica guardada para a próxima vez)">&#x2B05; Simulador</button>
+      <b class="mtitulo" style="font-size:15px">&#x270F;&#xFE0F; Mesa de desenho</b>
+      <input id="mesaNome" placeholder="Nome / descrição da peça" style="width:190px" title="Vai no desenho como descrição (ex.: RASPADOR ESPECIAL)">
       <span class="sep"></span>
       <button class="btn" id="mesaBNovo" title="Começar uma peça nova: Ø interno, Ø externo e comprimento (um anel retangular para ir ajustando)">&#x2795; Nova</button>
       <button class="btn" id="mesaBTela" title="Trazer o perfil que está na tela (perfil gerado ou desenho do 3D) para alterar aqui">&#x21A9;&#xFE0F; Perfil da tela</button>
       <button class="btn" id="mesaBArq" title="Abrir STL ou DXF do perfil (Inventor) para alterar aqui">&#x1F4C2; Abrir STL / DXF</button>
       <select id="mesaSalvos" title="Peças guardadas (neste computador e na pasta da rede)"><option value="">Peças salvas…</option></select>
       <button class="btn" id="mesaBSalvar" title="Guardar esta peça, com as cotas e equações (neste computador e na pasta da rede, para todos os PCs)">&#x1F4BE; Guardar</button>
-      <span class="sep"></span>
       <button class="btn" id="mesaBDesf" title="Desfazer (Ctrl+Z)">&#x21B6;</button><button class="btn" id="mesaBRef" title="Refazer (Ctrl+Y)">&#x21B7;</button>
-      <button class="btn" id="mesaBVirar" title="Virar a peça (esquerda ↔ direita)">&#x21C4; Virar</button>
-      <span class="sep"></span>
-      <button class="btn mmodo on" data-modo="sel" title="Selecionar e arrastar pontos, escolher um segmento para mudar comprimento / ângulo / raio (Esc)">&#x2196; Selecionar</button>
-      <button class="btn mmodo" data-modo="linha" title="Desenhar o perfil com linhas, como no esboço do Inventor: clique os pontos ou digite comprimento e ângulo + Enter; clique no 1º ponto para fechar (tecla L)">&#x2571; Linha</button>
-      <button class="btn mmodo" data-modo="chanfro" title="Chanfro como no Inventor: escolha distância igual, distância e ângulo ou duas distâncias e clique nos cantos (pontos) da peça (tecla C)">&#x25FA; Chanfro</button>
-      <button class="btn mmodo" data-modo="arco" title="Clique numa linha do perfil para virar arco; arraste o quadradinho do meio ou digite o raio (tecla A)">&#x25E0; Arco</button>
-      <button class="btn mmodo" data-modo="raio" title="Arredondar o canto (Fillet): digite o raio e clique nos cantos (tecla R)">&#x25DC; Raio</button>
-      <button class="btn mmodo" data-modo="canal" title="Abrir um canal numa linha: reto, em V ou redondo, com largura, profundidade e posição (tecla K)">&#x2A06; Canal</button>
-      <span class="sep"></span>
-      <button class="btn mmodo" data-modo="cota" title="Cota que manda na peça, como no Inventor: clique na linha, em 2 linhas / pontos ou no eixo, depois onde fica a cota, e digite a medida (tecla D)">&#x1F4CF; Cota</button>
-      <button class="btn mmodo" data-modo="restr" title="Restrições: horizontal, vertical, paralela, perpendicular, colinear, igual, tangente (tecla G)">&#x22A5; Restrições</button>
-      <button class="btn" id="mesaBAuto" title="Coloca sozinho as cotas que faltam para a peça ficar totalmente cotada">&#x2728; Cotar tudo</button>
-      <button class="btn" id="mesaBEsp" title="Espelhar pela face da esquerda: desenhe metade e saia com a peça inteira, igual dos dois lados">&#x25E8; Espelhar</button>
-      <label title="Ligado (como no Inventor): arrastando um ponto, as retas continuam na horizontal / vertical e as cotas são respeitadas. Desligado: só o ponto anda"><input type="checkbox" id="mesaPren" checked> Manter esquadro</label>
-      <label title="Comprimento, ângulo e raio de cada segmento na tela (clique na cota para mudar)"><input type="checkbox" id="mesaCotas" checked> Cotas</label>
-      <label title="Passo do arraste dos pontos com o mouse (segure Alt para soltar)">Passo <select id="mesaGrade"><option>0.01</option><option>0.05</option><option selected>0.1</option><option>0.5</option><option>1</option></select></label>
-      <span class="sep"></span>
-      <button class="btn" id="mesaBStl" title="Baixar o 3D em STL (mm, eixo da peça em Z) — abre no Inventor">&#x2B07;&#xFE0F; STL</button>
-      <button class="btn" id="mesaBStp" title="Baixar o 3D como sólido (STEP), para mandar para quem usa CAD">&#x2B07;&#xFE0F; STEP</button>
-      <button class="btn" id="mesaBDxf" title="Baixar o perfil em DXF (mm; raios como ARC)">&#x2B07;&#xFE0F; DXF</button>
       <span style="flex:1"></span>
       <button class="btn primary" id="mesaBIr" title="Faz a folha de desenho com as cotas (PDF) e abre a tela de Salvar programa + desenho, como no Desenho do 3D">&#x1F4D0; Fazer desenho + programa</button>
       <button class="btn" id="mesaBFechar" title="Fechar (a peça fica guardada para a próxima vez)">&#x2715;</button>
@@ -15941,17 +15928,16 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
           <small>As medidas vão também para o formulário do perfil (o perfil da tela passa a ser este); o contorno vem para a Mesa para mudar.</small></div>
         <div style="display:flex;gap:6px;justify-content:flex-end"><button class="btn" id="mesaNCanc">Cancelar</button><button class="btn primary" id="mesaNOk">Criar</button></div></div>
     </div>
-    <div class="mbody">
-      <div class="mpane"><div class="mtit">Perfil 2D (meia secção) <span style="flex:1"></span><button class="btn mini" type="button" id="mesaAj" title="Mostrar / esconder a ajuda do mouse">&#x2754; Ajuda</button><button class="btn mini" type="button" id="mesaFull2" title="2D na tela toda (clique de novo para voltar)">&#x26F6;</button><small id="mesaAjTx" style="flex-basis:100%;display:none">arraste os pontos · clique numa linha ou cota = muda comprimento / ângulo / raio · duplo clique numa linha = ponto novo · Delete apaga o ponto · roda = zoom · arraste a rodinha = mover · 2 cliques na rodinha (ou no fundo) = enquadrar · botão esquerdo arrastando no fundo = caixa para marcar linhas (Delete apaga) · botão direito arrastando = apaga as linhas por onde passar · clique numa linha + Delete = apaga a linha</small></div>
-        <svg id="mesa2D"></svg><div id="mesaPos"></div>
-        <div id="mesaDin" title="Digite o comprimento e Enter: a linha segue a direção do mouse (Tab = digitar o ângulo; Esc = limpar). Aceita conta: 50/2 · 12,5*2+3 · (50-6)/2 · d0/2"><span class="dl"><small id="mesaDinT1"></small><input id="mesaDinL" inputmode="decimal"><small id="mesaDinU1">mm</small></span><span class="dl da"><small id="mesaDinT2"></small><input id="mesaDinA" inputmode="decimal"><small id="mesaDinU2">°</small></span></div>
-        <div id="mesaCed"></div><div id="mesaConta"></div>
+    <div class="mrib"><div class="mg"><div><button class="mb mmodo on" type="button" data-modo="sel" title="Selecionar e arrastar pontos, escolher uma linha para mudar comprimento / ângulo / raio (Esc)"><svg viewBox="0 0 24 24"><path d="M6 3l13 8.2-6 1.4L9.8 19z"/></svg>Selecionar</button></div><small>Esboço</small></div><div class="mg"><div><button class="mb mmodo" type="button" data-modo="linha" title="Desenhar com linhas, como no esboço do Inventor: clique os pontos ou digite comprimento e ângulo + Enter; feche no 1º ponto. Com uma peça na Mesa: corta, soma ou começa outra (tecla L)"><svg viewBox="0 0 24 24"><path d="M5 19L19 5"/><circle cx="5" cy="19" r="1.8" class="k"/><circle cx="19" cy="5" r="1.8" class="k"/></svg>Linha</button><button class="mb mmodo" type="button" data-modo="arco" title="Clique numa linha do perfil para virar arco; arraste o quadradinho do meio ou digite o raio (tecla A)"><svg viewBox="0 0 24 24"><path d="M4 18C5 9 12 5 20 7"/><circle cx="4" cy="18" r="1.8" class="k"/><circle cx="20" cy="7" r="1.8" class="k"/></svg>Arco</button><button class="mb mmodo" type="button" data-modo="ret" title="Dois cantos, ou digite Z e Ø, depois largura e altura. Por dentro da peça corta, por fora soma (tecla T)"><svg viewBox="0 0 24 24"><rect x="4" y="6.5" width="16" height="11"/><circle cx="4" cy="17.5" r="1.8" class="k"/><circle cx="20" cy="6.5" r="1.8" class="k"/></svg>Retângulo</button><button class="mb mmodo" type="button" data-modo="circ" title="Centro e Ø: canal redondo, lóbulo, O-ring, ponta esférica (centro no eixo). Por dentro da peça corta, por fora soma (tecla O)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="1" class="k"/><path d="M12 12l5.6-5.6" class="k"/></svg>Círculo</button><button class="mb mmodo" type="button" data-modo="canal" title="Abrir um canal numa linha: reto, em V ou redondo, com largura, profundidade e posição (tecla K)"><svg viewBox="0 0 24 24"><path d="M3 7h5v10h8V7h5"/></svg>Canal</button></div><small>Criar</small></div><div class="mg"><div><button class="mb mmodo" type="button" data-modo="chanfro" title="Distância igual, distância e ângulo ou duas distâncias: clique nos cantos da peça (tecla C)"><svg viewBox="0 0 24 24"><path d="M4 20v-9M11 4h9"/><path d="M4 11l7-7" class="k"/></svg>Chanfro</button><button class="mb mmodo" type="button" data-modo="raio" title="Arredondar o canto (Fillet): digite o raio e clique nos cantos (tecla R)"><svg viewBox="0 0 24 24"><path d="M4 20v-7M13 4h7"/><path d="M4 13a9 9 0 0 1 9-9" class="k"/></svg>Raio</button><button class="mb mmodo" type="button" data-modo="aparar" title="Tira o pedaço da linha até o encontro com as outras (Trim, tecla X)"><svg viewBox="0 0 24 24"><circle cx="6" cy="6.5" r="2.6"/><circle cx="6" cy="17.5" r="2.6"/><path d="M8.2 8L20 17M8.2 16L20 7"/></svg>Aparar</button><button class="mb mmodo" type="button" data-modo="estender" title="Leva a ponta de uma linha solta até a próxima linha (Extend, tecla E)"><svg viewBox="0 0 24 24"><path d="M3 12h8"/><path d="M11 12h7M15 9l3 3-3 3" class="k"/><path d="M20.5 4v16"/></svg>Estender</button><button class="mb mmodo" type="button" data-modo="deslocar" title="Move uma linha em paralelo (as vizinhas esticam) ou aumenta / diminui a peça toda (Offset, tecla F)"><svg viewBox="0 0 24 24"><path d="M4 20V10a6 6 0 0 1 6-6h10"/><path d="M9 20v-8a3 3 0 0 1 3-3h8" class="k"/></svg>Deslocar</button><button class="mb" type="button" id="mesaBEsp" title="Espelhar pela face da esquerda: desenhe metade e saia com a peça inteira, igual dos dois lados"><svg viewBox="0 0 24 24"><path d="M12 3v18" class="z"/><path d="M9 6L3 18h6z"/><path d="M15 6l6 12h-6z" class="k"/></svg>Espelhar</button><button class="mb" type="button" id="mesaBVirar" title="Virar a peça (esquerda ↔ direita)"><svg viewBox="0 0 24 24"><path d="M4 8h15M15.5 4.5L19 8l-3.500 3.500"/><path d="M20 16H5M8.500 12.500L5 16l3.500 3.500" class="k"/></svg>Virar</button></div><small>Modificar</small></div><div class="mg"><div><button class="mb mmodo" type="button" data-modo="cota" title="Cota que manda na peça: clique na linha, em 2 linhas / pontos ou no eixo, depois onde fica a cota, e digite a medida (tecla D)"><svg viewBox="0 0 24 24"><path d="M4 5v14M20 5v14"/><path d="M5 12h14M8 9l-3 3 3 3M16 9l3 3-3 3" class="k"/></svg>Cota</button><button class="mb mmodo" type="button" data-modo="restr" title="Horizontal, vertical, paralela, perpendicular, colinear, igual, tangente (tecla G)"><svg viewBox="0 0 24 24"><path d="M11 4v15M4 19h16"/><path d="M11 14h5v5" class="k"/></svg>Restrições</button><button class="mb" type="button" id="mesaBAuto" title="Coloca sozinho as cotas que faltam para a peça ficar totalmente cotada"><svg viewBox="0 0 24 24"><path d="M11 4l1.800 5.200L18 11l-5.200 1.800L11 18l-1.800-5.200L4 11l5.200-1.800z"/><path d="M19 15v5M16.500 17.500h5" class="k"/></svg>Cotar tudo</button></div><small>Cotar</small></div><div class="mg"><div class="mops"><label title="Ligado (como no Inventor): arrastando um ponto, as retas continuam na horizontal / vertical e as cotas são respeitadas. Desligado: só o ponto anda"><input type="checkbox" id="mesaPren" checked> Manter esquadro</label>
+      <span><label title="Comprimento, ângulo e raio de cada linha na tela (clique na cota para mudar)"><input type="checkbox" id="mesaCotas" checked> Cotas</label> <label title="Passo do arraste dos pontos com o mouse (segure Alt para soltar)">Passo <select id="mesaGrade"><option>0.01</option><option>0.05</option><option selected>0.1</option><option>0.5</option><option>1</option></select></label></span></div><small>Opções</small></div><div class="mg"><div><button class="mb" type="button" id="mesaBStl" title="Baixar o 3D em STL (mm, eixo da peça em Z) — abre no Inventor"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/></svg>STL</button><button class="mb" type="button" id="mesaBStp" title="Baixar o 3D como sólido (STEP), para mandar para quem usa CAD"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/><path d="M8 5.300l8 4.500" class="k"/></svg>STEP</button><button class="mb" type="button" id="mesaBDxf" title="Baixar o perfil em DXF (mm; raios como ARC)"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M9 17l6-6" class="k"/><path d="M14 3v4h4"/></svg>DXF</button></div><small>Exportar</small></div></div>
+    <div id="mesaOp">
+        <div id="mesaDica"></div>
         <div id="mesaCx"><b>&#x2571; Linha</b> <small id="mesaCxMsg">clique o ponto de partida</small>
           <span class="cxg" title="Incremental (como G91): quanto o ponto anda a partir do último. ΔZ + = para a direita, − = para a esquerda; ΔX no diâmetro, + = sobe, − = desce"><b>Incremental</b><label>ΔZ <input id="mesaCxW" inputmode="decimal"></label><label>ΔX (Ø) <input id="mesaCxU" inputmode="decimal"></label></span>
           <span class="cxg" title="Absoluto (como G90): Z do ponto (Z0 = face da peça, para dentro negativo) e X no diâmetro. Vazio = o mesmo do último ponto"><b>Absoluto</b><label>Z <input id="mesaCxZ" inputmode="decimal"></label><label>X (Ø) <input id="mesaCxX" inputmode="decimal"></label></span>
-          <span class="cxg" title="Comprimento da linha e direção: 0° = → · 90° = ↑ · 180° = ← · 270° = ↓ (vazio = para onde está o mouse)"><b>Polar</b><label>Comprimento <input id="mesaCxL" inputmode="decimal"></label><label>Ângulo <input id="mesaCxA" inputmode="decimal" placeholder="do mouse">°</label></span>
+          <span class="cxg" title="Comprimento da linha e direção: 0° = → · 90° = ↑ · 180° = ← · 270° = ↓ (vazio = para onde está o mouse)"><b>Polar</b><label>Compr. <input id="mesaCxL" inputmode="decimal"></label><label>Ângulo <input id="mesaCxA" inputmode="decimal" placeholder="do mouse">°</label></span>
           <button class="btn" type="button" id="mesaJuntar" title="Liga os pedaços abertos pela ponta mais perto (linha reta) e fecha o perfil">&#x26D3;&#xFE0F; Juntar</button>
-          <small>aceita conta: <b>50/2</b> · <b>(50-6)/2</b> · <b>d0/2</b> · Esc = parar o pedaço (depois clique numa ponta para continuar ou em outro lugar para outro pedaço) · Enter = colocar o ponto (preencha um grupo) · Tab = próximo campo · clique no 1º ponto ou Esc = fechar · Delete = tira o último · Alt = sem encaixe</small></div>
+          <small title="Esc = parar o pedaço (depois clique numa ponta para continuar ou em outro lugar para outro pedaço) · Enter = colocar o ponto (preencha um grupo) · Tab = próximo campo · clique no 1º ponto ou Esc = fechar · Delete = tira o último · Alt = sem encaixe" style="cursor:help">aceita conta (50/2) &#x2754;</small></div>
         <div id="mesaCh"><b>&#x25FA; Chanfro</b> <small>clique nos cantos (pontos) da peça</small>
           <span class="tp"><button type="button" data-tc="igual" class="on" title="Mesma distância nos dois lados">= Distância igual</button><button type="button" data-tc="ang" title="Distância (no lado do Z) e ângulo com esse lado">Distância e ângulo</button><button type="button" data-tc="duas" title="Uma distância em cada lado">Duas distâncias</button></span>
           <label id="mesaChL1">Distância <input id="mesaChD1" inputmode="decimal" value="1"></label>
@@ -15962,7 +15948,17 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
         <div id="mesaRe"><b>&#x22A5; Restrições</b> <span class="tp"><button type="button" data-tr="h" class="on">─ Horizontal</button><button type="button" data-tr="v">│ Vertical</button><button type="button" data-tr="par">∥ Paralela</button><button type="button" data-tr="perp">⊥ Perpendicular</button><button type="button" data-tr="col">⋯ Colinear</button><button type="button" data-tr="eq">= Igual</button><button type="button" data-tr="tan">◠ Tangente</button></span> <small id="mesaReMsg"></small> <small>· clique no quadradinho laranja = tirar</small></div>
         <div id="mesaRa"><b>&#x25DC; Raio</b> <label>R <input id="mesaRaR" inputmode="decimal" value="1"></label> <small>clique nos cantos · 0 = tira o raio</small></div>
         <div id="mesaKa"><b>&#x2A06; Canal</b> <select id="mesaKaT"><option value="reto">Reto</option><option value="v">V</option><option value="redondo">Redondo</option></select><label>Largura <input id="mesaKaL" inputmode="decimal" value="3"></label><label>Profundidade <input id="mesaKaP" inputmode="decimal" value="1,5"></label><label title="Da ponta da linha mais perto do clique até o canal. Vazio = no meio da linha">Distância <input id="mesaKaD" inputmode="decimal" placeholder="meio"></label><label data-kr title="Inclinação de cada parede (0 = parede reta; 20 = 40° de abertura)">Parede <input id="mesaKaA" inputmode="decimal" placeholder="0">°</label><label data-kr2 title="Raio nos cantos do fundo">R fundo <input id="mesaKaR" inputmode="decimal" placeholder="0"></label> <small>clique na linha onde vai o canal; ele já sai cotado</small></div>
+        <div id="mesaFo"><b id="mesaFoT"></b> <span class="tp"><button type="button" data-fop="auto" class="on" title="Por dentro da peça corta, por fora soma">Automático</button><button type="button" data-fop="soma" title="Junta a forma na peça">&#x2795; Somar</button><button type="button" data-fop="corta" title="Tira a forma da peça">&#x2702; Cortar</button></span> <small id="mesaFoMsg"></small> <small>· aceita conta (50/2) · Espaço = troca somar / cortar · Alt = sem encaixe · Esc = sair</small></div>
+        <div id="mesaAp"></div>
+        <div id="mesaDe"><b>Deslocar</b> <label title="+ = para fora da peça · − = para dentro. Aceita conta">Distância <input id="mesaDeD" inputmode="decimal" value="1"></label> <span class="tp"><button type="button" data-de="0" class="on" title="Só a linha clicada; as vizinhas esticam">Só a linha</button><button type="button" data-de="1" title="O contorno inteiro (sobremetal, folga)">Peça toda</button></span> <small>clique na linha · + para fora da peça, − para dentro</small></div>
         <div id="mesaSeg"></div>
+    </div>
+    <div class="mbody">
+      <div class="mpane"><div class="mtit">Perfil 2D (meia secção) <span style="flex:1"></span><button class="btn mini" type="button" id="mesaAj" title="Mostrar / esconder a ajuda do mouse">&#x2754; Ajuda</button><button class="btn mini" type="button" id="mesaFull2" title="2D na tela toda (clique de novo para voltar)">&#x26F6;</button><small id="mesaAjTx" style="flex-basis:100%;display:none">arraste os pontos · clique numa linha ou cota = muda comprimento / ângulo / raio · duplo clique numa linha = ponto novo · Delete apaga o ponto · roda = zoom · arraste a rodinha = mover · 2 cliques na rodinha (ou no fundo) = enquadrar · botão esquerdo arrastando no fundo = caixa para marcar linhas (Delete apaga) · botão direito arrastando = apaga as linhas por onde passar · clique numa linha + Delete = apaga a linha</small></div>
+        <svg id="mesa2D"></svg><div id="mesaPos"></div>
+        <div id="mesaDin" title="Digite o comprimento e Enter: a linha segue a direção do mouse (Tab = digitar o ângulo; Esc = limpar). Aceita conta: 50/2 · 12,5*2+3 · (50-6)/2 · d0/2"><span class="dl"><small id="mesaDinT1"></small><input id="mesaDinL" inputmode="decimal"><small id="mesaDinU1">mm</small></span><span class="dl da"><small id="mesaDinT2"></small><input id="mesaDinA" inputmode="decimal"><small id="mesaDinU2">°</small></span></div>
+        <div id="mesaCed"></div><div id="mesaConta"></div>
+        <div id="mesaLq"><b>Já tem uma peça na Mesa. O que a linha vai fazer?</b><div><button class="btn" type="button" data-lq="corta" title="Desenhe o contorno fechado do que sai da peça">&#x2702; Cortar da peça</button><button class="btn" type="button" data-lq="soma" title="Desenhe o contorno fechado do que entra na peça">&#x2795; Somar na peça</button><button class="btn" type="button" data-lq="nova" title="A peça atual fica no ↶ Desfazer">&#x1F4C4; Peça nova</button><button class="btn" type="button" data-lq="">Cancelar</button></div></div>
         <div id="mesaInfo"></div></div>
       <div style="display:grid;grid-template-rows:minmax(200px,1.35fr) minmax(130px,1fr);gap:8px;min-height:0">
         <div class="mpane"><div class="mtit">3D <span style="flex:1"></span>
@@ -16057,6 +16053,7 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
       if (M.modo !== "linha") EX.segs.forEach((sg, i) => { if (!sg.arc || !P[i].ar) return; const x = X(sg.arc.mid[0]), y = Y(sg.arc.mid[1]);
         o.push(`<rect data-m="${i}" x="${x - 5}" y="${y - 5}" width="10" height="10" fill="${i === M.selSeg ? "#e8590c" : "var(--card)"}" stroke="#e8590c" stroke-width="2" style="cursor:move"/>`); });
     } else {
+      o.push(svgBase());
       // 5.303.0: pedaços parados (Esc): linha cheia, pontas em laranja (clique numa ponta = continua dali)
       const linhaAb = C => { C.forEach((v, i) => { if (i) o.push(`<polyline points="${segAb(C[i - 1], v).map(q => X(q[0]).toFixed(1) + "," + Y(q[1]).toFixed(1)).join(" ")}" fill="none" stroke="#1f3b5c" stroke-width="1.8"/>`); });
         C.forEach((v, i) => { if (!i) return; const u = C[i - 1], l = Math.hypot(v.a - u.a, v.r - u.r); if (l < 1e-6) return;
@@ -16069,6 +16066,7 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
         C.slice(1, -1).forEach(v => o.push(`<circle cx="${X(v.a)}" cy="${Y(v.r)}" r="3" fill="#1f3b5c" pointer-events="none"/>`)); });
       linhaAb(P);
     }
+    o.push(svgForma(), svgFerr()); if (M.enc && M.cursor && (emForma() || M.modo === "linha")){ const x = X(M.enc.q[0]), y = Y(M.enc.q[1]); o.push(M.enc.t === "meio" ? `<polygon points="${x},${y - 8} ${x - 7},${y + 5} ${x + 7},${y + 5}" fill="none" stroke="#2b8a3e" stroke-width="2" pointer-events="none"/>` : `<path d="M${x - 5},${y - 5}l10,10m0,-10l-10,10" stroke="#2b8a3e" stroke-width="2" pointer-events="none"/>`); }
     // 5.299.0: linha sendo desenhada (do último ponto até o mouse) com comprimento e ângulo
     if (M.modo === "linha" && M.aberto && M.tang && P.length){ const T = arcoTang(M.tang);
       if (T.pts) o.push(`<polyline points="${T.pts.map(q => X(q[0]).toFixed(1) + "," + Y(q[1]).toFixed(1)).join(" ")}" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-dasharray="6 3"/>`, etq(X(M.tang[0]), Y(M.tang[1]) - 12, T.ar ? "arco tangente R" + f3(Math.round(Math.abs(T.ar) * 1000) / 1000) : "reta", undefined, "#e8590c"));
@@ -16078,7 +16076,7 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
       o.push(`<line x1="${X(u.a)}" y1="${Y(u.r)}" x2="${X(c[0])}" y2="${Y(c[1])}" stroke="#e8590c" stroke-width="1.8" stroke-dasharray="6 3"/>`);
       if (l > 1e-6){ const ang = angRel(c).ang; if (P.length >= 2) o.push(cotaAng(u, fimDir(P[P.length - 2], u), c, "#e8590c", true));
         o.push(etq((X(u.a) + X(c[0])) / 2, (Y(u.r) + Y(c[1])) / 2 - 8, `${f3(Math.round(l * 1000) / 1000)} · ${f3(Math.round(ang * 100) / 100)}°${fecha ? " · fecha" : ""}`, undefined, "#e8590c")); } }
-    setTimeout(dinamica, 0);
+    setTimeout(dinamica, 0); clearTimeout(M.tam); M.tam = setTimeout(() => { if (svg.clientHeight && (Math.abs(svg.clientHeight - H) > 0.5 || Math.abs(svg.clientWidth - W) > 0.5)) desenhar2D(); }, 0);   // a faixa de opções mudou de altura depois do desenho
     { const B = new Set(M.borrL || []); if (B.size) linhasLista().forEach(l => { if (B.has(l.key)) o.push(`<polyline points="${l.pts.map(q => X(q[0]).toFixed(1) + "," + Y(q[1]).toFixed(1)).join(" ")}" fill="none" stroke="#e03131" stroke-width="4" stroke-dasharray="7 4" stroke-linecap="round" pointer-events="none"/>`); }); }
     { const S = new Set(M.selL || []); if (S.size) linhasLista().forEach(l => { if (S.has(l.key)) o.push(`<polyline points="${l.pts.map(q => X(q[0]).toFixed(1) + "," + Y(q[1]).toFixed(1)).join(" ")}" fill="none" stroke="#e8590c" stroke-width="4" stroke-linecap="round" pointer-events="none"/>`); }); }
     // 5.305.0: caixa do botão direito (da esquerda p/ a direita = só o que está inteiro dentro; ao contrário = o que toca, como no Inventor)
@@ -16120,8 +16118,8 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
       `<tr data-row="${i}" class="${i === M.sel ? "on" : ""}"><td>${i + 1}</td><td>${inp(i, "a", v.a)}</td><td>${inp(i, "d", 2 * v.r)}</td><td>${inp(i, "ch", v.ch || "")}</td><td>${v.ch ? `<input data-i="${i}" data-k="cha" inputmode="decimal" placeholder="45" value="${v.cha ? f3(v.cha) : ""}">` : ""}</td><td>${inp(i, "rd", v.rd || "")}</td><td>${inp(i, "ar", v.ar || "")}</td>
       <td style="white-space:nowrap"><button data-add="${i}" title="Ponto novo depois deste (no meio do lado)">＋</button><button data-del="${i}" title="Apagar o ponto">✕</button></td></tr>`).join("")}</table>`;
   }
-  function tudo(tab){ arrumarCts(); if (!M.aberto) faceZ0(); desenhar2D(); desenhar3D(); if (tab){ tabela(); tabFx(); } painelSeg(); const n = $("mesaNome"); if (n && document.activeElement !== n) n.value = M.nome || ""; guardar(); }
-  function escolher(i){ M.sel = i; M.selSeg = -1; desenhar2D(); desenhar3D(); painelSeg(); $("mesaTab").querySelectorAll("tr[data-row]").forEach(r => r.classList.toggle("on", +r.dataset.row === i));
+  function tudo(tab){ if (M.base && !M.aberto){ if (M.pts.length >= 3) juntaBase(); else { const b = M.base; M.base = null; M.pts = b.pts; M.cts = b.cts; M.par = b.par; M.redeNome = b.redeNome || ""; } } arrumarCts(); if (!M.aberto) faceZ0(); painelSeg(); desenhar2D(); desenhar3D(); if (tab){ tabela(); tabFx(); } const n = $("mesaNome"); if (n && document.activeElement !== n) n.value = M.nome || ""; guardar(); }
+  function escolher(i){ M.sel = i; M.selSeg = -1; painelSeg(); desenhar2D(); desenhar3D(); $("mesaTab").querySelectorAll("tr[data-row]").forEach(r => r.classList.toggle("on", +r.dataset.row === i));
     const r = $("mesaTab").querySelector(`tr[data-row="${i}"]`); if (r) r.scrollIntoView({ block: "nearest" }); }
   function inserir(i, pt){ const P = M.pts, v = P[i], w = P[(i + 1) % P.length]; snap();
     let q = pt ? pt : [(v.a + w.a) / 2, (v.r + w.r) / 2];
@@ -16153,7 +16151,10 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
 
   // ---------- 5.299.0: segmento escolhido (comprimento, ângulo, reta / arco, raio, lado) — como a cota do esboço do Inventor ----------
   const angDir = (v, w) => { let g = Math.atan2(w.r - v.r, w.a - v.a) * 180 / Math.PI; if (g < 0) g += 360; return Math.round(g * 100) / 100; };
-  function painelSeg(){
+  // faixa de opções: sem ferramenta com opções, mostra o que dá para fazer
+  function dicaOp(){ const e = $("mesaDica"); if (!e) return; const seg = $("mesaSeg").style.display === "flex", m = M.modo; e.style.display = (m === "sel" || m === "arco") && !seg ? "block" : "none"; e.innerHTML = m === "arco" ? "<b>◠ Arco</b> · clique numa linha para virar arco · arraste o quadradinho do meio ou digite o raio" : !M.pts.length ? "<b>Comece uma peça:</b> ╱ Linha, ▭ Retângulo ou ◯ Círculo · ➕ Nova (ponto a ponto, anel ou de um perfil) · 📂 Abrir STL / DXF" : "<b>Selecionar</b> · clique numa linha para mudar a medida · arraste os pontos · duplo clique na linha = ponto novo · Delete apaga · botão direito arrastando = borracha · duplo clique na face do 3D muda a medida"; }
+  function painelSeg(){ painelSeg0(); dicaOp(); }
+  function painelSeg0(){
     const box = $("mesaSeg"); if (!box) return;
     const P = M.pts, i = M.selSeg; if (i < 0 || !P[i] || P.length < 3 || M.aberto){ box.style.display = "none"; return; }
     const j = (i + 1) % P.length, v = P[i], w = P[j], l = Math.hypot(w.a - v.a, w.r - v.r), arco = !!v.ar;
@@ -16206,17 +16207,17 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
 
   // ---------- 5.299.0: ferramenta Linha (como o esboço do Inventor) ----------
   function modo(m){
-    if (M.modo === "linha" && m !== "linha") fecharLinha();
-    M.modo = m; M.cursor = null;
+    const solto = /^(aparar|estender)$/; if ((M.modo === "linha" || solto.test(M.modo)) && m !== "linha" && !solto.test(m)) fecharLinha(); else if (solto.test(m) && M.aberto && M.pts.length){ if (M.pts.length >= 2){ M.pts[M.pts.length - 1].ar = 0; M.ped = (M.ped || []).concat([M.pts]); } M.pts = []; emendar(); }
+    M.modo = m; M.cursor = null; M.fo = {}; M.deH = -1; M.enc = null; dinLimpa();
     document.querySelectorAll("#mesaModal .mmodo").forEach(b => b.classList.toggle("on", b.dataset.modo === m));
     $("mesaCx").style.display = m === "linha" ? "flex" : "none"; $("mesaCh").style.display = m === "chanfro" ? "flex" : "none";
-    [["mesaCo", "cota"], ["mesaRe", "restr"], ["mesaRa", "raio"], ["mesaKa", "canal"]].forEach(([id, k]) => { $(id).style.display = m === k ? "flex" : "none"; }); M.selE = []; M.fant = null; M.chHov = -1; fecharCed(); dicaCota(); dicaRestr();
-    if ((m === "cota" || m === "restr" || m === "raio" || m === "canal") && !fechada()) aviso("Feche o perfil primeiro (clique no 1º ponto ou ⛓ Juntar).");
+    [["mesaCo", "cota"], ["mesaRe", "restr"], ["mesaRa", "raio"], ["mesaKa", "canal"], ["mesaFo", "ret circ"], ["mesaAp", "aparar estender"], ["mesaDe", "deslocar"]].forEach(([id, k]) => { $(id).style.display = k.split(" ").includes(m) ? "flex" : "none"; }); dicaOp(); dicaForma(); if (solto.test(m)) $("mesaAp").innerHTML = m === "aparar" ? "<b>✂ Aparar</b> <small>clique no pedaço da linha que quer tirar: ela é cortada até o encontro com as outras (em vermelho) · as pontas que se encontram emendam sozinhas · Esc = voltar para a ╱ Linha</small>" : `<b>Estender</b> <small>${fechada() ? "a peça está fechada: Estender é para linhas soltas (desenhe com a ╱ Linha e Esc, ou apague uma linha)" : "clique perto da ponta da linha solta: ela vai até encontrar a próxima linha (em azul)"} · Esc = voltar para a ╱ Linha</small>`; M.selE = []; M.fant = null; M.chHov = -1; fecharCed(); dicaCota(); dicaRestr();
+    if ((m === "cota" || m === "restr" || m === "raio" || m === "canal" || m === "deslocar") && !fechada()) aviso("Feche o perfil primeiro (clique no 1º ponto ou ⛓ Juntar).");
     if (m === "cota") requestAnimationFrame(() => { folga(); desenhar2D(); });
-    $("mesa2D").style.cursor = m === "linha" ? "crosshair" : m === "arco" ? "pointer" : "";
+    $("mesa2D").style.cursor = m === "linha" || m === "ret" || m === "circ" ? "crosshair" : m === "aparar" || m === "estender" || m === "deslocar" ? "pointer" : m === "arco" ? "pointer" : "";
     msgLinha(); tudo(false);
   }
-  function msgLinha(){ const e = $("mesaCxMsg"); if (e) e.textContent = !M.aberto ? (M.pts.length >= 3 ? "clique o ponto de partida (começa um perfil novo; o atual fica no ↶ Desfazer)" : "clique o ponto de partida") : `ponto ${M.pts.length + 1}: clique ou digite comprimento e ângulo`; }
+  function msgLinha(){ const e = $("mesaCxMsg"); if (e) e.textContent = !M.aberto ? (M.pts.length >= 3 ? "clique o ponto de partida" : "clique o ponto de partida") : `ponto ${M.pts.length + 1}: clique ou digite${M.base ? (M.base.op === "soma" ? " · somando na peça" : " · cortando da peça") : ""}`; }
   // 5.322.0 (usuário: "o mais parecido do Inventor"): barra de baixo como a do Sketch — posição do mouse, quanto andou desde o
   // último ponto e "N cotas faltando". Conta como no Inventor: cada ponto tem 2 movimentos livres; tiram 1 cada: reta horizontal /
   // vertical, cota de comprimento (digitada na Linha ou confirmada com Enter no painel do segmento), cota de ângulo; a face Z0 e o
@@ -16235,10 +16236,14 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
       if (u) t.push(`andou ΔZ ${f3(Math.round((c[0] - u.a) * 1000) / 1000)} · ΔX (Ø) ${f3(Math.round(2 * (c[1] - u.r) * 1000) / 1000)}`); }
     const f = cotasFaltando(); if (f !== null) t.push(f ? `<b style="color:#e8590c">${f} cota${f > 1 ? "s" : ""} faltando</b>` : `<b style="color:#2b8a3e">totalmente cotado</b>`);
     e.innerHTML = t.join(" &nbsp;│&nbsp; "); e.style.display = t.length ? "" : "none"; }
+  const arestasBase = () => M.base ? arestasV(M.base.pts, "A") : fechada() && emForma() ? arestasV(M.pts, "A") : [];
   // encaixes: ponto existente, grade, horizontal / vertical (até 4°) e alinhado com o Z / Ø de outro ponto
   function encaixeLinha(a, r, solto){
-    const P = M.pts.concat(...(M.ped || [])), tolP = 9 / M.vw.s; M.alin = null;
+    const P = M.pts.concat(...(M.ped || []), M.base ? M.base.pts : []), tolP = 9 / M.vw.s; M.alin = null; M.enc = null;
     for (let k = 0; k < P.length; k++) if (Math.hypot(P[k].a - a, P[k].r - r) < tolP) return [P[k].a, P[k].r];
+    if (!solto){ const E = arestasBase();   // 5.383.0: meio da linha (△) e em cima de rampa / arco da peça
+      for (const e of E){ const q = ptA(e, 0.5); if (e.len * M.vw.s > 40 && Math.hypot(q[0] - a, q[1] - r) < tolP * 0.8){ M.enc = { q, t: "meio" }; return [rd4(q[0]), rd4(q[1])]; } }
+      for (const e of E){ if (!e.c && (Math.abs(e.p[0] - e.q[0]) < 1e-6 || Math.abs(e.p[1] - e.q[1]) < 1e-6)) continue; const [t, d] = pertoT(e, [a, r]); if (d < 6 / M.vw.s){ const q = ptA(e, t); M.enc = { q, t: "linha" }; return [rd4(q[0]), rd4(Math.max(0, q[1]))]; } } }
     if (solto) return [rd4(a), rd4(Math.max(0, r))];
     const al = { z: null, x: null };   // 5.322.0: ponto com o mesmo Z / Ø (desenha o pontilhado, como no Inventor)
     const g = M.grade; let na = Math.round(a / g) * g, nr = Math.round(r / g) * g;
@@ -16292,7 +16297,7 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
     let t = e.value.trim(); if (e.id === "mesaCedV") t = t.replace(/^[A-Za-zÀ-ÿ_][\wÀ-ÿ]*\s*=\s*/, ""); const v = t ? num(t) : null, r = e.getBoundingClientRect(); if (e.id === "mesaCedV" && !ehConta(t)){ b.style.display = "none"; e.style.color = ""; return; }
     b.textContent = v !== null ? "= " + f3(Math.round(v * 1e4) / 1e4) : erroConta(t); b.className = v !== null ? "" : "err"; e.style.color = v !== null || /mesaDin/.test(e.id) ? "" : "#b2221f"; b.style.display = "block"; b.style.left = Math.max(4, Math.min(r.left, innerWidth - 190)) + "px"; b.style.top = r.bottom + 4 + "px"; }
   function dinLimpa(){ mostraConta(null); ["mesaDinL", "mesaDinA"].forEach(id => { const e = $(id); if (e){ e.dataset.dig = ""; } }); }
-  function dinamica(){ const b = $("mesaDin"); if (!b) return; const P = M.pts, c = alvoLinha();
+  function dinamica(){ const b = $("mesaDin"); if (!b) return; if (emForma()) return dinForma(); b.querySelector(".da").style.display = ""; const P = M.pts, c = alvoLinha();
     const rot = (t1, u1, t2, u2, w2) => { $("mesaDinT1").textContent = t1; $("mesaDinU1").textContent = u1; $("mesaDinT2").textContent = t2; $("mesaDinU2").textContent = u2; $("mesaDinA").style.width = w2; };
     if (primeiro() && M.vw && (c || $("mesaDinL").dataset.dig || $("mesaDinA").dataset.dig)){   // 1º ponto: Z e X (Ø) junto do mouse (como o X / Y do Inventor)
       const svg = $("mesa2D"), rs = svg.getBoundingClientRect(), rp = b.parentElement.getBoundingClientRect(), q = c || [M.vw.cx, M.vw.cy];
@@ -16311,7 +16316,7 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
     if (eA.dataset.dig !== "1") eA.value = f3(Math.round(ang * 100) / 100); largDin(); }
   // a caixinha cresce com a conta digitada
   const largDin = () => ["mesaDinL", "mesaDinA"].forEach(id => { const e = $(id), n = e.dataset.dig === "1" ? e.value.length : 0; if (n > 6) e.style.width = Math.min(230, 12 + n * 8.5) + "px"; else if (id === "mesaDinL") e.style.width = ""; if (document.activeElement === e) mostraConta(e); });
-  function dinColocar(){ if (!contasOk(["mesaDinL", "mesaDinA"].filter(id => $(id).dataset.dig === "1"))) return; const q = alvoLinha(); if (!q) return; const exL = $("mesaDinL").value.trim(), exA = $("mesaDinA").value.trim(), P = M.pts, dL = !primeiro() && dinNum("mesaDinL") !== null, dA = !primeiro() && dinNum("mesaDinA") !== null, u0 = M.aberto ? P[P.length - 1] : null, n0 = P.length; dinLimpa();
+  function dinColocar(){ if (emForma()) return formaColocar(); if (!contasOk(["mesaDinL", "mesaDinA"].filter(id => $(id).dataset.dig === "1"))) return; const q = alvoLinha(); if (!q) return; const exL = $("mesaDinL").value.trim(), exA = $("mesaDinA").value.trim(), P = M.pts, dL = !primeiro() && dinNum("mesaDinL") !== null, dA = !primeiro() && dinNum("mesaDinA") !== null, u0 = M.aberto ? P[P.length - 1] : null, n0 = P.length; dinLimpa();
     pontoLinha(P.length >= 3 && Math.hypot(q[0] - P[0].a, q[1] - P[0].r) < 1e-4 ? [P[0].a, P[0].r] : q);
     if (u0 && (dL || dA) && (M.pts.length !== n0 || !M.aberto)){ if (dL){ u0.cL = 1; u0.cLx = ehConta(exL) ? exL : ""; } if (dA){ u0.cA = 1; u0.cAx = ehConta(exA) ? exA : ""; } tudo(false); }   // 5.310.0: como no Inventor, o que foi digitado fica cotado
     if (document.activeElement && /mesaDin/.test(document.activeElement.id)) document.activeElement.blur();
@@ -16343,7 +16348,7 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
       else M.pts = [{ a: rd4(q[0]), r: rd4(q[1]), ch: 0, rd: 0, ar: 0 }];
       msgLinha(); tudo(true); return; }
     if (!M.aberto){
-      if (P.length >= 3 && !confirm("Começar um perfil novo desenhando com a Linha?\nO perfil atual fica no ↶ Desfazer (e nas Peças salvas, se guardou).")) return;
+      if (P.length >= 3) return perguntaLinha(q);   // 5.383.0: cortar da peça, somar ou peça nova
       M.antes = foto(); snap(); M.cts = []; M.par = []; M.redeNome = ""; M.pts = [{ a: q[0], r: q[1], ch: 0, rd: 0, ar: 0 }]; M.aberto = true; M.sel = -1; M.selSeg = -1; msgLinha(); tudo(true); return; }
     const u = P[P.length - 1]; if (Math.hypot(q[0] - u.a, q[1] - u.r) < 1e-6) return;
     if (P.length >= 3 && Math.hypot(q[0] - P[0].a, q[1] - P[0].r) < 1e-6 && !(M.ped || []).length){ snap(); u.ar = arN; viraFech(); M.aberto = false; msgLinha(); modo("sel"); tudo(true); return; }   // fechou no 1º ponto
@@ -16381,6 +16386,7 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
   function fecharLinha(){ if (!M.aberto) return;
     if ((M.ped || []).length){ juntar(); return; }
     if (M.pts.length >= 3){ snap(); M.pts[M.pts.length - 1].ar = 0; viraFech(); M.aberto = false; }
+    else if (M.base){ M.pts = []; M.aberto = false; M.sel = -1; }   // desistiu da linha: a peça volta
     else { const o = JSON.parse(M.antes || '{"pts":[]}'); M.pts = o.pts || []; M.cts = o.cts || []; M.par = o.par || []; M.aberto = false; M.sel = -1; }
     msgLinha(); tudo(true); }
   // 5.309.0 (usuário, foto do 2D Chamfer do Inventor: "clicar no ponto e fazer um chanfro"): distância igual, distância e ângulo
@@ -16403,6 +16409,138 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
   // ferramenta Arco: clicar numa reta vira arco (raio = comprimento, para fora); num arco só escolhe
   function arcoNoSeg(i){ const P = M.pts, v = P[i]; if (!v) return; if (!v.ar){ const w = P[(i + 1) % P.length]; snap(); v.ar = rd4(Math.hypot(w.a - v.a, w.r - v.r)); }
     escolherSeg(i, true); }
+
+  // ========== 5.383.0 (usuário 23/12/2026: "preciso que melhore a parte de desenhar 2D"): SOMAR / CORTAR uma forma (retângulo, círculo ou
+  // linha fechada) na peça, como o Revolve Juntar / Cortar do Inventor. Contas exatas com retas e arcos (nada de facetas): as duas
+  // voltas são partidas nos encontros, cada pedaço é classificado (dentro / fora / em cima) e o que vale é costurado de novo.
+  // Os pontos da peça que continuam ficam com o mesmo id (as cotas deles seguem valendo), chanfro e raio.
+  const virarV = V => { const n = V.length, R = V.map(v => Object.assign({}, v)).reverse(); R.forEach((v, k) => { const o = V[((n - 2 - k) % n + n) % n]; v.ar = o.ar || 0; v.cL = o.cL || 0; v.cLx = o.cLx || ""; v.cA = 0; }); return R; };   // volta ao contrário (o que é da linha passa para o ponto de antes)
+  const EPS = 1e-6;
+  const mkAresta = (p, q, A, o) => Object.assign({ p, q, c: A ? A.c : null, R: A ? A.R : 0, a0: A ? A.a0 : 0, da: A ? A.da : 0, len: A ? A.R * Math.abs(A.da) : Math.hypot(q[0] - p[0], q[1] - p[1]) }, o);
+  const ptA = (e, t) => t <= 0 ? e.p : t >= 1 ? e.q : e.c ? [e.c[0] + e.R * Math.cos(e.a0 + e.da * t), e.c[1] + e.R * Math.sin(e.a0 + e.da * t)] : [e.p[0] + (e.q[0] - e.p[0]) * t, e.p[1] + (e.q[1] - e.p[1]) * t];
+  const tgA = (e, t) => { if (!e.c){ const l = e.len || 1; return [(e.q[0] - e.p[0]) / l, (e.q[1] - e.p[1]) / l]; } const a = e.a0 + e.da * t, s = Math.sign(e.da); return [-Math.sin(a) * s, Math.cos(a) * s]; };
+  // posição (0 a 1) do ponto na aresta, ou null se não está nela
+  function posA(e, x, tol = EPS){ if (Math.hypot(x[0] - e.p[0], x[1] - e.p[1]) < tol) return 0; if (Math.hypot(x[0] - e.q[0], x[1] - e.q[1]) < tol) return 1; const m = tol / Math.max(e.len, tol);
+    if (!e.c){ const dx = e.q[0] - e.p[0], dy = e.q[1] - e.p[1], l2 = dx * dx + dy * dy, t = ((x[0] - e.p[0]) * dx + (x[1] - e.p[1]) * dy) / l2; if (t < -m || t > 1 + m || Math.abs((x[0] - e.p[0]) * dy - (x[1] - e.p[1]) * dx) / Math.sqrt(l2) > tol) return null; return Math.max(0, Math.min(1, t)); }
+    if (Math.abs(Math.hypot(x[0] - e.c[0], x[1] - e.c[1]) - e.R) > tol) return null; let d = (Math.atan2(x[1] - e.c[1], x[0] - e.c[0]) - e.a0) * Math.sign(e.da); d = (d % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI); const D = Math.abs(e.da); if (d > D + m * D) return d > 2 * Math.PI - m * D ? 0 : null; return Math.min(1, d / D); }
+  // encontros de duas arestas (pontos); em cima uma da outra = só as pontas
+  function encontros(e, f){ const L = []; [e.p, e.q].forEach(x => { if (posA(f, x) !== null) L.push(x); }); [f.p, f.q].forEach(x => { if (posA(e, x) !== null) L.push(x); }); const poe = x => { if (posA(e, x) !== null && posA(f, x) !== null) L.push(x); };
+    if (!e.c && !f.c){ const u = [e.q[0] - e.p[0], e.q[1] - e.p[1]], w = [f.q[0] - f.p[0], f.q[1] - f.p[1]], d = u[0] * w[1] - u[1] * w[0]; if (Math.abs(d) > 1e-10 * e.len * f.len){ const t = ((f.p[0] - e.p[0]) * w[1] - (f.p[1] - e.p[1]) * w[0]) / d; poe([e.p[0] + u[0] * t, e.p[1] + u[1] * t]); } return L; }
+    if (e.c && f.c){ const dx = f.c[0] - e.c[0], dy = f.c[1] - e.c[1], d = Math.hypot(dx, dy); if (d < 1e-9) return L; const a = (e.R * e.R - f.R * f.R + d * d) / 2 / d, h2 = e.R * e.R - a * a; if (h2 < -1e-7) return L; const h = Math.sqrt(Math.max(0, h2)), m = [e.c[0] + a * dx / d, e.c[1] + a * dy / d]; poe([m[0] - h * dy / d, m[1] + h * dx / d]); if (h > 1e-9) poe([m[0] + h * dy / d, m[1] - h * dx / d]); return L; }
+    const l = e.c ? f : e, c = e.c ? e : f, u = [(l.q[0] - l.p[0]) / l.len, (l.q[1] - l.p[1]) / l.len], s = (c.c[0] - l.p[0]) * u[0] + (c.c[1] - l.p[1]) * u[1], m = [l.p[0] + u[0] * s, l.p[1] + u[1] * s], h2 = c.R * c.R - (m[0] - c.c[0]) ** 2 - (m[1] - c.c[1]) ** 2; if (h2 < -1e-7) return L; const h = Math.sqrt(Math.max(0, h2)); poe([m[0] + u[0] * h, m[1] + u[1] * h]); if (h > 1e-9) poe([m[0] - u[0] * h, m[1] - u[1] * h]); return L; }
+  // ponto dentro da volta (raio numa direção torta, para não passar por canto)
+  function dentroV(E, x){ const u = [Math.cos(0.7123), Math.sin(0.7123)]; let n = 0; E.forEach(e => {
+      if (!e.c){ const w = [e.q[0] - e.p[0], e.q[1] - e.p[1]], d = u[0] * w[1] - u[1] * w[0]; if (Math.abs(d) < 1e-15) return; const k = [e.p[0] - x[0], e.p[1] - x[1]], t = (k[0] * w[1] - k[1] * w[0]) / d, s = (k[0] * u[1] - k[1] * u[0]) / d; if (t > 0 && s >= 0 && s < 1) n++; return; }
+      const s = (e.c[0] - x[0]) * u[0] + (e.c[1] - x[1]) * u[1], h2 = e.R * e.R - (x[0] + u[0] * s - e.c[0]) ** 2 - (x[1] + u[1] * s - e.c[1]) ** 2; if (h2 <= 0) return; const h = Math.sqrt(h2); [s - h, s + h].forEach(t => { if (t <= 0) return; let d = (Math.atan2(x[1] + u[1] * t - e.c[1], x[0] + u[0] * t - e.c[0]) - e.a0) * Math.sign(e.da); d = (d % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI); if (d < Math.abs(e.da)) n++; }); }); return n % 2 === 1; }
+  function arestasV(V, de){ const W = sentido(V) < 0 ? virarV(V) : V.map(v => Object.assign({}, v)), n = W.length; return W.map((v, i) => { const w = W[(i + 1) % n], p = [v.a, v.r], q = [w.a, w.r]; return mkAresta(p, q, v.ar ? arcoSeg(p, q, v.ar, 1) : null, { de, i, v, w, n }); }).filter(e => e.len > 1e-7); }
+  // op: "soma" | "corta" → { V } ou { erro }; aviso = algo que o usuário precisa saber
+  function combinar(VA, VB, op){
+    const A = arestasV(VA, "A"), B = arestasV(VB, "B"), corte = new Map(); A.concat(B).forEach(e => corte.set(e, [0, 1])); let toca = 0;
+    A.forEach(e => B.forEach(f => encontros(e, f).forEach(x => { const t = posA(e, x), s = posA(f, x); if (t === null || s === null) return; toca++; corte.get(e).push(t); corte.get(f).push(s); })));
+    const parte = e => { const T = corte.get(e).sort((x, y) => x - y), U = []; T.forEach(t => { if (!U.length || (t - U[U.length - 1]) * e.len > 2 * EPS) U.push(t); else if (t === 1) U[U.length - 1] = U.length > 1 ? 1 : 0; }); if (U[U.length - 1] !== 1) U.push(1); return U.slice(1).map((t, k) => ({ e, t0: U[k], t1: t, p: ptA(e, U[k]), q: ptA(e, t) })); };
+    const lado = (s, O) => { const tm = (s.t0 + s.t1) / 2, m = ptA(s.e, tm); let en = false; for (const f of O){ const t = posA(f, m, 3 * EPS); if (t === null) continue; en = true; if (!s.e.c !== !f.c || s.e.c && (Math.hypot(s.e.c[0] - f.c[0], s.e.c[1] - f.c[1]) > 1e-4 || Math.abs(s.e.R - f.R) > 1e-4)) continue; const u = tgA(s.e, tm), w = tgA(f, t), k = u[0] * w[0] + u[1] * w[1]; if (Math.abs(k) > 0.999) return k > 0 ? "igual" : "contra"; }
+      return dentroV(O, en ? ptA(s.e, s.t0 + (s.t1 - s.t0) * 0.3713) : m) ? "dentro" : "fora"; };   // só encosta (tangente) no meio: olha outro ponto
+    const L = []; A.forEach(e => parte(e).forEach(s => { const k = lado(s, B); if (k === "fora" || k === (op === "soma" ? "igual" : "contra")) L.push(s); }));
+    let usouB = 0; B.forEach(e => parte(e).forEach(s => { const k = lado(s, A); if (op === "soma" ? k === "fora" : k === "dentro"){ usouB++; L.push(op === "soma" ? s : { e, t0: s.t1, t1: s.t0, p: s.q, q: s.p, inv: 1 }); } }));
+    if (!usouB && !L.length) return { erro: op === "corta" ? "a forma cobre a peça inteira: não sobraria nada" : "não deu para somar" };
+    if (!usouB) return { erro: op === "corta" ? "a forma não corta a peça (está fora dela)" : "a forma já está toda dentro da peça: não muda nada" };
+    // costura: de ponta em ponta; no cruzamento de duas voltas vira para a esquerda (voltas separadas)
+    const voltas = [], usa = new Set(), perto = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 2e-5, dirI = (s, fim) => { const t = fim ? s.t1 : s.t0, u = tgA(s.e, t); return s.inv ? [-u[0], -u[1]] : u; };
+    for (const s0 of L){ if (usa.has(s0)) continue; const v = [s0]; usa.add(s0); let s = s0, ok = false; while (v.length <= L.length){ if (perto(s.q, s0.p) && !L.some(z => !usa.has(z) && perto(z.p, s.q))){ ok = true; break; }
+        const u = dirI(s, true), C = L.filter(z => !usa.has(z) && perto(z.p, s.q)); if (perto(s.q, s0.p)) C.push(s0); if (!C.length) break; const an = z => { const w = dirI(z, false); return Math.atan2(u[0] * w[1] - u[1] * w[0], u[0] * w[0] + u[1] * w[1]); }; const z = C.sort((x, y) => an(y) - an(x))[0]; if (z === s0){ ok = true; break; } usa.add(z); v.push(z); s = z; }
+      if (ok) voltas.push(v); }
+    const areaV = v => v.reduce((t, s) => { const P = [s.p]; if (s.e.c) for (let k = 1; k < 24; k++) P.push(ptA(s.e, s.t0 + (s.t1 - s.t0) * k / 24)); P.push(s.q); for (let i = 0; i + 1 < P.length; i++) t += P[i][0] * P[i + 1][1] - P[i + 1][0] * P[i][1]; return t; }, 0) / 2;
+    const G = voltas.map(v => ({ v, ar: areaV(v) })).filter(g => Math.abs(g.ar) > 1e-5).sort((x, y) => y.ar - x.ar); if (!G.length || G[0].ar <= 0) return { erro: "não deu para fechar o contorno" };
+    if (G.some(g => g.ar < 0)) return { erro: op === "corta" ? "ficaria um vazio fechado dentro da peça: leve a forma até uma face" : "ficaria um vazio fechado entre a peça e a forma" };
+    if (op === "soma" && G.length > 1) return { erro: "a forma não encosta na peça" };
+    // pontos: junta pedaços da mesma reta / mesmo arco e devolve id, chanfro, raio e cota digitada de quem continuou inteiro
+    let v = G[0].v.slice(); const mesma = (s, z) => { if (s.e.c && z.e.c) return Math.hypot(s.e.c[0] - z.e.c[0], s.e.c[1] - z.e.c[1]) < 1e-5 && Math.abs(s.e.R - z.e.R) < 1e-5; if (s.e.c || z.e.c) return false; const u = dirI(s, true), w = dirI(z, false); return Math.abs(u[0] * w[1] - u[1] * w[0]) < 1e-6 && u[0] * w[0] + u[1] * w[1] > 0; };
+    const original = (s, z) => s.e.de === "A" && z.e.de === "A" && s.e !== z.e && s.t1 === 1 && z.t0 === 0, varre = s => s.e.c ? Math.abs(s.e.da * (s.t1 - s.t0)) : 0, P = v.map((s, i) => { const a = v[(i + v.length - 1) % v.length]; return { s, a, canto: original(a, s) || !mesma(a, s) }; }); let i0 = P.findIndex(q => q.canto); if (i0 < 0) i0 = 0;
+    const R = []; for (let k = 0; k < P.length; k++){ const q = P[(i0 + k) % P.length], u = R[R.length - 1]; if (q.canto || !u || u.var + varre(q.s) > 2.97) R.push({ a: q.a, s: q.s, var: varre(q.s), int: q.s.t0 === 0 && q.s.t1 === 1 || q.s.t0 === 1 && q.s.t1 === 0 }); else { u.var += varre(q.s); u.int = false; } }
+    const V = R.map(({ a, s, int }) => { const o = { a: rd4(s.p[0]), r: Math.max(0, rd4(s.p[1])), ch: 0, cha: 0, rd: 0, ar: 0 }; if (s.e.c) o.ar = rd4(s.e.R) * Math.sign(s.e.da) * (s.inv ? -1 : 1);
+      const x = s.e.de === "A" && s.t0 === 0 ? s.e.v : a.e.de === "A" && a.t1 === 1 ? a.e.w : null; if (x){ o.id = x.id; if (original(a, s)){ o.ch = x.ch || 0; o.cha = x.cha || 0; o.rd = x.rd || 0; } } else { const y = s.e.de === "B" ? (s.t0 === 0 ? s.e.v : s.t0 === 1 ? s.e.w : null) : null; if (y && y.id) o.id = y.id; }
+      if (int && s.e.de === "B" && s.e.v.cL){ o.cL = 1; o.cLx = s.e.v.cLx || ""; } return o; }).filter((q, i, T) => { const w = T[(i + 1) % T.length]; return Math.hypot(q.a - w.a, q.r - w.r) > 1.5e-4; });
+    if (V.length < 3) return { erro: "a peça ficaria sem área" }; return { V, partes: G.length }; }
+
+  // ---------- 5.383.0: ferramentas do 2D — ▭ Retângulo, ◯ Círculo (somam ou cortam na peça), ✂ Aparar, Estender, Deslocar ----------
+  const FORMAS = new Set(["ret", "circ"]), emForma = () => FORMAS.has(M.modo);
+  const temPeca = () => fechada();
+  const retV = (a0, r0, a1, r1) => { const [x0, x1] = [Math.min(a0, a1), Math.max(a0, a1)], [y0, y1] = [Math.min(r0, r1), Math.max(r0, r1)]; return [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(([a, r]) => ({ a: rd4(a), r: rd4(Math.max(0, r)), ch: 0, rd: 0, ar: 0 })); };
+  // círculo em quatro arcos (sem ponta: a linha continua); passando do eixo, fica só a parte de cima
+  function circV(a, r, R){ const pt = t => ({ a: rd4(a + R * Math.cos(t)), r: rd4(Math.max(0, r + R * Math.sin(t))), ch: 0, rd: 0, ar: R }); if (r >= R - 1e-6) return [0, 1, 2, 3].map(k => pt(k * Math.PI / 2)); const t0 = -Math.asin(Math.max(-1, Math.min(1, r / R))), D = Math.PI - 2 * t0, k = Math.max(2, Math.ceil(D / 2.2)), V = []; for (let j = 0; j <= k; j++) V.push(pt(t0 + D * j / k)); V[k].ar = 0; V[0].r = 0; V[k].r = 0; return V; }
+  // cursor da forma com o que foi digitado: 1º = canto / centro (Z e X Ø) · 2º = largura e altura (ou Ø do círculo)
+  function alvoForma(){ const F = M.fo || {}, c = M.cursor, d1 = dinNum("mesaDinL"), d2 = dinNum("mesaDinA"); if (!F.p1){ if (d1 === null && d2 === null) return c ? { p: c } : null; return { p: [rd4(d1 !== null ? d1 : c ? c[0] : 0), rd4(Math.max(0, d2 !== null ? d2 / 2 : c ? c[1] : 0))] }; }
+    const [a, r] = F.p1, q = c || [a - 1, r + 1]; if (M.modo === "circ"){ const D = d1 !== null ? Math.abs(d1) : 2 * Math.hypot(q[0] - a, q[1] - r); return D > 1e-3 ? { D: rd4(D), V: circV(a, r, rd4(D / 2)) } : null; }
+    const w = d1 !== null ? Math.abs(d1) : Math.abs(q[0] - a), h = d2 !== null ? Math.abs(d2) : Math.abs(q[1] - r), sa = (d1 !== null && d1 < 0 ? -1 : 1) * (q[0] >= a ? 1 : -1), sr = (d2 !== null && d2 < 0 ? -1 : 1) * (q[1] >= r ? 1 : -1); if (w < 1e-3 || h < 1e-3) return null; const a2 = rd4(a + sa * w), r2 = rd4(Math.max(0, r + sr * h)); return { w: rd4(w), h: rd4(Math.abs(r2 - r)), a2, r2, V: retV(a, r, a2, r2) }; }
+  // automático: o meio da forma está dentro da peça → corta; fora → soma
+  function opForma(V){ if (!temPeca()) return "nova"; const o = M.fop || "auto"; if (o !== "auto") return o; const E = arestasV(M.pts, "A"), P = expandir(V).poly, A = area(P); let x = 0, y = 0; P.forEach((p, i) => { const q = P[(i + 1) % P.length], k = p[0] * q[1] - q[0] * p[1]; x += (p[0] + q[0]) * k; y += (p[1] + q[1]) * k; }); return dentroV(E, [x / 6 / A, y / 6 / A]) ? "corta" : "soma"; }
+  const NOP = { nova: "peça nova", soma: "somar", corta: "cortar" }, COP = { nova: "#1c4f9c", soma: "#2b8a3e", corta: "#c92a2a" };
+  function svgForma(){ if (!emForma() || !M.vw) return ""; const T = alvoForma(), F = M.fo || {}, o = []; if (F.p1) o.push(`<circle cx="${X(F.p1[0]).toFixed(1)}" cy="${Y(F.p1[1]).toFixed(1)}" r="4" fill="#e8590c" pointer-events="none"/>`); if (!T) return o.join(""); if (T.p){ o.push(`<path d="M${X(T.p[0]) - 7},${Y(T.p[1])}h14M${X(T.p[0])},${Y(T.p[1]) - 7}v14" stroke="#e8590c" stroke-width="1.6" pointer-events="none"/>`); return o.join(""); }
+    const op = opForma(T.V), c = COP[op], P = expandir(T.V).poly, x = P.map(q => X(q[0])), y = P.map(q => Y(q[1])), r = P.map(q => 2 * q[1]); o.push(`<polygon points="${P.map((q, i) => x[i].toFixed(1) + "," + y[i].toFixed(1)).join(" ")}" fill="${c}" fill-opacity=".18" stroke="${c}" stroke-width="1.8" stroke-dasharray="6 3" pointer-events="none"/>`);
+    o.push(`<text x="${((Math.min(...x) + Math.max(...x)) / 2).toFixed(1)}" y="${(Math.max(...y) + 17).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="${c}" stroke="var(--card)" stroke-width="3.5" paint-order="stroke" pointer-events="none">${T.D ? `Ø${f3(T.D)}` : `${f3(T.w)} x ${f3(T.h)} · Ø${f3(rd4(Math.min(...r)))} a Ø${f3(rd4(Math.max(...r)))}`} · ${NOP[op]}</text>`); return o.join(""); }
+  function dinForma(){ const b = $("mesaDin"), F = M.fo || {}, T = alvoForma(), eL = $("mesaDinL"), eA = $("mesaDinA"), da = b.querySelector(".da"), c = M.cursor; if (!c && !eL.dataset.dig && !eA.dataset.dig){ b.style.display = "none"; return; }
+    const t = !F.p1 ? ["Z", "", "X Ø", ""] : M.modo === "circ" ? ["Ø", "mm", "", ""] : ["Largura", "mm", "Altura", "mm"]; $("mesaDinT1").textContent = t[0]; $("mesaDinU1").textContent = t[1]; $("mesaDinT2").textContent = t[2]; $("mesaDinU2").textContent = t[3]; da.style.display = F.p1 && M.modo === "circ" ? "none" : ""; eA.style.width = "64px"; eA.title = "";
+    const svg = $("mesa2D"), rs = svg.getBoundingClientRect(), rp = b.parentElement.getBoundingClientRect(), q = c || (F.p1 || [M.vw.cx, M.vw.cy]); b.style.display = "flex"; b.style.left = Math.max(2, Math.min(rs.left - rp.left + X(q[0]) + 18, rp.width - 150)) + "px"; b.style.top = Math.max(0, Math.min(rs.top - rp.top + Y(q[1]) + 16, rp.height - 70)) + "px";
+    const v = v => f3(Math.round(v * 1000) / 1000); if (eL.dataset.dig !== "1") eL.value = !T ? "" : T.p ? v(T.p[0]) : T.D ? v(T.D) : v(T.w); if (eA.dataset.dig !== "1") eA.value = !T ? "" : T.p ? v(2 * T.p[1]) : T.D ? "" : v(T.h); largDin(); }
+  // coloca o ponto / termina a forma
+  function formaColocar(){ if (!contasOk(["mesaDinL", "mesaDinA"].filter(id => $(id).dataset.dig === "1"))) return; const T = alvoForma(), F = M.fo || (M.fo = {}), ex = ["mesaDinL", "mesaDinA"].map(id => $(id).dataset.dig === "1" ? $(id).value.trim() : ""); if (!T) return; dinLimpa(); if (document.activeElement && /mesaDin/.test(document.activeElement.id)) document.activeElement.blur();
+    if (T.p){ F.p1 = [rd4(T.p[0]), rd4(T.p[1])]; dicaForma(); desenhar2D(); return; } const p1 = F.p1; M.fo = {}; aplicarForma(T.V, opForma(T.V), { ex, T, p1 }); dicaForma(); }
+  function aplicarForma(V, op, o = {}){ snap(); let msg = "";
+    if (op === "nova"){ M.pts = V.map(v => Object.assign({}, v, { id: "" })); M.cts = []; M.par = []; M.perfil = null; M.redeNome = ""; M.aberto = false; M.ped = []; M.vw = null; }
+    else { const R = combinar(M.pts, V.map(v => Object.assign({}, v, { id: "" })), op); if (R.erro){ M.undo.pop(); aviso(`Não deu para ${NOP[op]}: ${R.erro}.`); desenhar2D(); return false; } M.pts = R.V; if (R.partes > 1) msg = `O corte separou a peça em ${R.partes} partes: ficou a maior (↶ desfaz).`; }
+    M.sel = -1; M.selSeg = -1; M.selL = []; idsPts(); const ok = validar(); if (ok.erro){ restaurarSem(); aviso(`Não deu para ${NOP[op]}: ${ok.erro}`); desenhar2D(); return false; }
+    // medida digitada vira cota (como no Inventor), quando os cantos da forma continuam na peça
+    if (o.T && !o.T.D && o.ex){ const at = (a, r) => M.pts.find(v => Math.abs(v.a - a) < 2e-3 && Math.abs(v.r - r) < 2e-3), k = 1 / ((M.vw && M.vw.s) || 20), poe = (t, p, q, ex, dx, dy) => { if (!p || !q || p === q) return; const c = { id: novoId("d"), t, p: [p.id, q.id], dx, dy }; c.v = medir(c); c.ex = ex; try { if (Math.abs(calc(ex, nomeVal)) - c.v > 2e-3) return; } catch(e){ return; } M.cts.push(c); }, { p1 } = o, { a2, r2 } = o.T;
+      if (o.ex[0]){ const A = [[at(p1[0], r2), at(a2, r2), r2], [at(p1[0], p1[1]), at(a2, p1[1]), p1[1]]].find(q => q[0] && q[1]); if (A) poe("dZ", A[0], A[1], o.ex[0], 0, (r2 >= p1[1] ? 1 : -1) * (A[2] === r2 ? 1 : -1) * 24 * k); }
+      if (o.ex[1]){ const A = [[at(a2, p1[1]), at(a2, r2), 1], [at(p1[0], p1[1]), at(p1[0], r2), -1]].find(q => q[0] && q[1]); if (A) poe("dR", A[0], A[1], o.ex[1], (a2 >= p1[0] ? 1 : -1) * A[2] * 26 * k, 0); } tirarSobra(); }
+    if (msg) aviso(msg, "#8a5a00"); tudo(true); return true; }
+  function dicaForma(){ const e = $("mesaFoMsg"); if (!e) return; const p = (M.fo || {}).p1; e.textContent = M.modo === "circ" ? (p ? "clique o tamanho ou digite o Ø + Enter" : "clique o centro, ou digite Z e X (Ø) + Enter") : p ? "clique o outro canto, ou digite largura, Tab, altura + Enter" : "clique o 1º canto, ou digite Z e X (Ø) + Enter"; $("mesaFoT").innerHTML = M.modo === "circ" ? "◯ Círculo" : "▭ Retângulo"; $("mesaFo").querySelectorAll("[data-fop]").forEach(b => b.classList.toggle("on", b.dataset.fop === (M.fop || "auto"))); $("mesaFo").querySelector(".tp").style.display = temPeca() ? "" : "none"; }
+  // ---------- linha fechada somada / cortada na peça que já estava na Mesa ----------
+  function juntaBase(){ const b = M.base, B = M.pts.map(v => Object.assign({}, v, { id: "" })); M.base = null; M.pts = b.pts; M.cts = b.cts; M.par = b.par; M.perfil = b.perfil || null; M.redeNome = b.redeNome || ""; M.fop = b.op; const op = opForma(B); M.fop = "auto"; const R = combinar(M.pts, B, op);
+    if (R.erro){ aviso(`Não deu para ${NOP[op]}: ${R.erro}. A peça ficou como estava (↶ volta para a linha).`); return; } M.pts = R.V; M.sel = -1; M.selSeg = -1; if (R.partes > 1) aviso(`O corte separou a peça em ${R.partes} partes: ficou a maior (↶ desfaz).`, "#8a5a00"); else aviso(op === "soma" ? "Linha somada na peça." : "Linha cortada da peça.", "#2b8a3e"); }
+  // já tem peça e clicou com a ╱ Linha: cortar, somar ou peça nova?
+  function perguntaLinha(q){ const b = $("mesaLq"); b.style.display = "flex"; const fim = op => { b.style.display = "none"; if (!op) return; M.antes = foto(); snap(); if (op !== "nova") M.base = JSON.parse(JSON.stringify({ pts: M.pts, cts: M.cts || [], par: M.par || [], op, redeNome: M.redeNome || "" })); else M.perfil = null; M.cts = []; M.par = []; M.redeNome = ""; M.pts = [{ a: q[0], r: q[1], ch: 0, rd: 0, ar: 0 }]; M.aberto = true; M.sel = -1; M.selSeg = -1; msgLinha(); tudo(true); };
+    b.querySelectorAll("[data-lq]").forEach(x => x.onclick = () => fim(x.dataset.lq)); setTimeout(() => b.querySelector("[data-lq]").focus(), 0); b.onkeydown = e => { e.stopPropagation(); if (e.key === "Escape") fim(""); }; }
+  const svgBase = () => { if (!M.base) return ""; const P = expandir(M.base.pts).poly; return `<polygon points="${P.map(q => X(q[0]).toFixed(1) + "," + Y(q[1]).toFixed(1)).join(" ")}" fill="url(#mesaHach)" fill-opacity=".55" stroke="#8a97a8" stroke-width="1.4" pointer-events="none"/>`; };
+  // ---------- ✂ Aparar / Estender (linhas soltas ou a peça fechada) ----------
+  // trechos do desenho: k = "c" (peça fechada), "a" (pedaço que está sendo desenhado) ou o número do pedaço parado
+  function trechos(){ const L = [], poe = (C, k, f, sF) => { const n = C.length; for (let i = 0; i < (f ? n : n - 1); i++){ const v = C[i], w = C[(i + 1) % n], p = [v.a, v.r], q = [w.a, w.r]; if (Math.hypot(q[0] - p[0], q[1] - p[1]) < 1e-7) continue; L.push({ k, i, n, e: mkAresta(p, q, v.ar ? arcoSeg(p, q, v.ar * sF, 1) : null, {}) }); } }; if (fechada()) poe(M.pts, "c", true, sentido(M.pts)); else { (M.ped || []).forEach((C, k) => poe(C, k, false, 1)); if (M.pts.length > 1) poe(M.pts, "a", false, 1); } return L; }
+  function pertoT(e, x){ if (!e.c){ const dx = e.q[0] - e.p[0], dy = e.q[1] - e.p[1], t = Math.max(0, Math.min(1, ((x[0] - e.p[0]) * dx + (x[1] - e.p[1]) * dy) / (dx * dx + dy * dy))); return [t, Math.hypot(x[0] - e.p[0] - t * dx, x[1] - e.p[1] - t * dy)]; }
+    let d = (Math.atan2(x[1] - e.c[1], x[0] - e.c[0]) - e.a0) * Math.sign(e.da); d = (d % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI); const D = Math.abs(e.da), t = d <= D ? d / D : d - D < 2 * Math.PI - d ? 1 : 0, q = ptA(e, t); return [t, Math.hypot(x[0] - q[0], x[1] - q[1])]; }
+  // o pedaço embaixo do mouse, entre os dois encontros mais perto
+  function achaAparar(m){ const L = trechos(), lim = 10 / M.vw.s; let b = null; L.forEach(s => { const [t, d] = pertoT(s.e, m); if (d < lim && (!b || d < b.d)) b = { s, t, d }; }); if (!b) return null; const T = [0, 1]; L.forEach(o => { if (o !== b.s) encontros(b.s.e, o.e).forEach(x => { const t = posA(b.s.e, x, 1e-4); if (t !== null) T.push(t); }); }); const m0 = 2e-4 / b.s.e.len; b.t0 = Math.max(...T.filter(t => t <= b.t && (t === 0 || t > m0))); b.t1 = Math.min(...T.filter(t => t >= b.t && (t === 1 || t < 1 - m0))); if (!(b.t1 > b.t0)) return null; b.todo = b.t0 === 0 && b.t1 === 1; return b; }
+  const abrePeca = () => { const sF = sentido(M.pts); return M.pts.map(v => Object.assign({}, v, { ar: (v.ar || 0) * sF, ch: v.ch || 0, rd: v.rd || 0 })); };   // peça fechada → linhas soltas (o arco passa a valer pelo lado de quem anda)
+  function aparar(b){ snap(); const pt = t => { const q = ptA(b.s.e, t); return { a: rd4(q[0]), r: rd4(Math.max(0, q[1])), ch: 0, rd: 0, ar: 0 }; }, cp = v => Object.assign({}, v), { k, i } = b.s, limpa = C => { if (C.length){ C[0].ch = C[0].rd = 0; const u = C[C.length - 1]; u.ch = u.rd = 0; u.ar = 0; u.cL = 0; } return C; }; let ch;
+    if (k === "c"){ const P = abrePeca(), n = P.length, C = []; if (b.t1 < 1){ const v = pt(b.t1); v.ar = P[i].ar; C.push(v); } for (let s = 1; s <= n; s++) C.push(cp(P[(i + s) % n])); if (b.t0 > 0) C.push(pt(b.t0)); else C[C.length - 1].ar = 0; M.cts = M.cts || []; M.pts = []; M.ped = [limpa(C)]; }
+    else { const C = (k === "a" ? M.pts : M.ped[k]).map(cp), A = C.slice(0, i + 1), D = C.slice(i + 1); if (b.t0 > 0) A.push(pt(b.t0)); else if (A.length) A[A.length - 1].ar = 0; if (b.t1 < 1){ const v = pt(b.t1); v.ar = C[i].ar || 0; D.unshift(v); } ch = [A, D].filter(z => z.length >= 2).map(limpa); if (k === "a"){ M.pts = []; M.ped = (M.ped || []).concat(ch); } else M.ped.splice(k, 1, ...ch); }
+    M.sel = -1; M.selSeg = -1; M.selL = []; M.aberto = true; emendar(); M.fant = null; tudo(true); }
+  // pontas que se encontram viram uma linha só; deu a volta = peça fechada
+  function emendar(){ const L = (M.ped || []).filter(C => C.length >= 2); let mudou = true; const pert = (v, w) => Math.hypot(v.a - w.a, v.r - w.r) < 3e-4; while (mudou){ mudou = false; fora: for (let i = 0; i < L.length; i++) for (let j = 0; j < L.length; j++){ if (i === j) continue; let A = L[i], B = L[j]; const f = A[A.length - 1]; if (!pert(f, B[0])){ if (pert(f, B[B.length - 1])) B = revC(B); else if (pert(A[0], B[0])){ A = revC(A); } else continue; } if (!pert(A[A.length - 1], B[0])) continue; A[A.length - 1] = Object.assign({}, B[0], { a: A[A.length - 1].a, r: A[A.length - 1].r }); const N = A.concat(B.slice(1)); L.splice(Math.max(i, j), 1); L.splice(Math.min(i, j), 1); L.push(N); mudou = true; break fora; } }
+    M.ped = L; if (!L.length){ if (!M.pts.length) M.aberto = false; return; } if (L.length === 1 && L[0].length >= 4 && pert(L[0][0], L[0][L[0].length - 1]) && !M.pts.length){ const C = L[0]; C[0].ar = C[0].ar || 0; C.pop(); M.pts = C; viraFech(); M.ped = []; M.aberto = false; M.pts = M.pts.filter((v, i, P) => { const p = P[(i + P.length - 1) % P.length], w = P[(i + 1) % P.length]; return v.ar || p.ar || Math.abs((v.a - p.a) * (w.r - v.r) - (v.r - p.r) * (w.a - v.a)) > 1e-7; }); aviso("Fechou o contorno: a peça está pronta.", "#2b8a3e"); } }
+  function achaEstender(m){ if (fechada()) return null; const L = trechos(), lim = 12 / M.vw.s; let b = null; L.forEach(s => { const C = s.k === "a" ? M.pts : M.ped[s.k], ini = s.i === 0, fim = s.i === C.length - 2; if (!ini && !fim) return; const [t, d] = pertoT(s.e, m); if (d < lim && (!b || d < b.d)) b = { s, d, fim: fim && (!ini || t > 0.5), C }; }); if (!b) return null;
+    const e = b.s.e, tg = tgA(e, b.fim ? 1 : 0), o = b.fim ? e.q : e.p, u = b.fim ? tg : [-tg[0], -tg[1]]; let X1 = null; if (!e.c){ const f = mkAresta(o, [o[0] + u[0] * 1e4, o[1] + u[1] * 1e4], null, {}); L.forEach(z => { if (z !== b.s) encontros(f, z.e).forEach(x => { const d = Math.hypot(x[0] - o[0], x[1] - o[1]); if (d > 1e-3 && (!X1 || d < X1.d)) X1 = { x, d }; }); }); if (o[1] > 1e-6 && u[1] < -1e-9){ const d = -o[1] / u[1]; if (!X1 || d < X1.d) X1 = { x: [o[0] + u[0] * d, 0], d }; } }
+    else { const sg = Math.sign(e.da) * (b.fim ? 1 : -1), a1 = b.fim ? e.a0 + e.da : e.a0, f = mkAresta(o, [0, 0], { c: e.c, R: e.R, a0: a1, da: sg * (Math.PI - 1e-3) }, {}); f.q = ptA(Object.assign({}, f, { q: null }), 0.999999); L.forEach(z => { if (z !== b.s) encontros(f, z.e).forEach(x => { const t = posA(f, x, 1e-5); if (t === null) return; const d = t * f.len; if (d > 1e-3 && (!X1 || d < X1.d)) X1 = { x, d }; }); }); }
+    if (!X1) return null; b.x = X1.x; b.o = o; return b; }
+  function estender(b){ snap(); const C = b.C, v = b.fim ? C[C.length - 1] : C[0]; v.a = rd4(b.x[0]); v.r = rd4(Math.max(0, b.x[1])); emendar(); M.fant = null; tudo(true); }
+  // ---------- Deslocar: uma linha (as vizinhas esticam) ou a volta toda; + = para fora ----------
+  function deslocarV(V0, D){ const cw = sentido(V0) < 0, V = V0.map(v => Object.assign({}, v)), n = V.length, sg = cw ? -1 : 1, S = V.map((v, i) => { const w = V[(i + 1) % n], A = v.ar ? arcoSeg([v.a, v.r], [w.a, w.r], v.ar, sg) : null, l = Math.hypot(w.a - v.a, w.r - v.r) || 1; if (A){ const R = A.R + D[i] * Math.sign(v.ar); return { c: A.c, R, A, s: Math.sign(v.ar) }; } const no = [sg * (w.r - v.r) / l, -sg * (w.a - v.a) / l]; return { p: [v.a + no[0] * D[i], v.r + no[1] * D[i]], u: [(w.a - v.a) / l, (w.r - v.r) / l], no }; });
+    if (S.some(s => s.c && s.R < 1e-3)) return { erro: "o raio de um arco sumiria" }; const N = [];
+    for (let i = 0; i < n; i++){ const v = V[i], j = (i + n - 1) % n, a = S[j], b = S[i], nm = s => s.c ? (() => { const r = [v.a - s.c[0], v.r - s.c[1]], l = Math.hypot(...r) || 1; return [r[0] / l * s.s, r[1] / l * s.s]; })() : s.no, na = nm(a), nb = nm(b), g = [v.a + (na[0] * D[j] + nb[0] * D[i]) / (D[j] && D[i] ? 2 : 1), v.r + (na[1] * D[j] + nb[1] * D[i]) / (D[j] && D[i] ? 2 : 1)]; let C = [];
+      if (!D[i] && !D[j]){ N.push([v.a, v.r]); continue; }
+      if (!a.c && !b.c){ const d = a.u[0] * b.u[1] - a.u[1] * b.u[0]; if (Math.abs(d) < 1e-9){ if (Math.abs(D[i] - D[j]) < 1e-9){ N.push(g); continue; } return { erro: "a linha está na mesma reta da vizinha: desloque as duas juntas (peça toda) ou apague o ponto do meio" }; } const t = ((b.p[0] - a.p[0]) * b.u[1] - (b.p[1] - a.p[1]) * b.u[0]) / d; C = [[a.p[0] + a.u[0] * t, a.p[1] + a.u[1] * t]]; }
+      else if (a.c && b.c){ const dx = b.c[0] - a.c[0], dy = b.c[1] - a.c[1], d = Math.hypot(dx, dy); if (d < 1e-7) C = [g]; else { const x = (a.R * a.R - b.R * b.R + d * d) / 2 / d, h2 = a.R * a.R - x * x; if (h2 < -1e-4) return { erro: "dois arcos vizinhos não se encontram mais" }; const h = Math.sqrt(Math.max(0, h2)); C = [1, -1].map(k => [a.c[0] + (x * dx - k * h * dy) / d, a.c[1] + (x * dy + k * h * dx) / d]); } }
+      else { const l = a.c ? b : a, c = a.c ? a : b, s = (c.c[0] - l.p[0]) * l.u[0] + (c.c[1] - l.p[1]) * l.u[1], m = [l.p[0] + l.u[0] * s, l.p[1] + l.u[1] * s], h2 = c.R * c.R - (m[0] - c.c[0]) ** 2 - (m[1] - c.c[1]) ** 2; if (h2 < -1e-4) return { erro: "a linha não encontra mais o arco vizinho" }; const h = Math.sqrt(Math.max(0, h2)); C = [1, -1].map(k => [m[0] + l.u[0] * h * k, m[1] + l.u[1] * h * k]); }
+      N.push(C.sort((x, y) => Math.hypot(x[0] - g[0], x[1] - g[1]) - Math.hypot(y[0] - g[0], y[1] - g[1]))[0]); }
+    for (let i = 0; i < n; i++){ const p = N[i], q = N[(i + 1) % n], v = V[i], w = V[(i + 1) % n]; if (!v.ar && (q[0] - p[0]) * (w.a - v.a) + (q[1] - p[1]) * (w.r - v.r) < 1e-7) return { erro: "uma linha vizinha sumiria com essa distância" }; if (p[1] < -1e-6) return { erro: "passaria do eixo da peça" }; }
+    N.forEach((q, i) => { V[i].a = rd4(q[0]); V[i].r = rd4(Math.max(0, q[1])); }); V.forEach((v, i) => { if (!v.ar) return; const w = V[(i + 1) % n]; v.ar = Math.sign(v.ar) * rd4(Math.max(S[i].R, Math.hypot(w.a - v.a, w.r - v.r) / 2)); });
+    if (D.every(d => d)) V.forEach((v, i) => { if (!(v.rd > 0)) return; const p = V0[(i + n - 1) % n], w = V0[(i + 1) % n], o = V0[i], cr = ((o.a - p.a) * (w.r - o.r) - (o.r - p.r) * (w.a - o.a)) * sg; v.rd = rd4(Math.max(0, v.rd + (cr > 0 ? 1 : -1) * D[i])); });   // canto para fora aumenta o raio, para dentro diminui
+    return { V }; }
+  function deslocar(i){ if (!fechada()) return; if (!contasOk(["mesaDeD"])) return; const d = num($("mesaDeD").value); if (!d) return aviso("Digite a distância (+ = para fora da peça, − = para dentro)."), desenhar2D(); const r = deslocarV(M.pts, M.pts.map((v, k) => M.deT || k === i ? d : 0)); if (r.erro){ aviso(`Não deu para deslocar: ${r.erro}.`); return desenhar2D(); }
+    snap(); M.pts = r.V; M.sel = -1; M.selSeg = -1; let nc = 0; M.cts.forEach(c => { if (!ehCota(c) || c.ref) return; const v = medir(c); if (Math.abs(v - c.v) > 1e-4){ c.v = v; c.ex = f3(Math.round(v * 1000) / 1000); nc++; } }); const ok = validar(); if (ok.erro){ restaurarSem(); aviso(`Não deu para deslocar: ${ok.erro}`); return desenhar2D(); } faceZ0(); aviso(`${M.deT ? "Peça toda" : "Linha"} deslocada ${f3(Math.abs(d))} para ${d > 0 ? "fora" : "dentro"}.${nc ? ` ${nc} cota${nc > 1 ? "s" : ""} mudou${nc > 1 ? "ram" : ""} de valor.` : ""}`, "#2b8a3e"); tudo(true); }
+  // destaque do que vai acontecer com o mouse em cima (aparar em vermelho, estender em azul, deslocar em laranja)
+  function svgFerr(){ if (!M.vw) return ""; const L = (P, c, w = 3.5, d = "") => `<polyline points="${P.map(q => X(q[0]).toFixed(1) + "," + Y(q[1]).toFixed(1)).join(" ")}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"${d ? ` stroke-dasharray="${d}"` : ""} pointer-events="none"/>`, tr = (e, t0, t1) => { const k = e.c ? Math.max(6, Math.ceil(Math.abs(e.da * (t1 - t0)) / 0.1)) : 1; return Array.from({ length: k + 1 }, (_, j) => ptA(e, t0 + (t1 - t0) * j / k)); };
+    if (M.modo === "aparar" && M.mouse){ const b = achaAparar(M.mouse); return b ? L(tr(b.s.e, b.t0, b.t1), "#e03131", 4.5, "7 4") : ""; } if (M.modo === "estender" && M.mouse){ const b = achaEstender(M.mouse); return b ? (b.s.e.c ? "" : L([b.o, b.x], "#1c7ed6", 3, "6 4")) + `<circle cx="${X(b.x[0])}" cy="${Y(b.x[1])}" r="5" fill="none" stroke="#1c7ed6" stroke-width="2" pointer-events="none"/>` : ""; }
+    if (M.modo === "deslocar" && M.deH >= 0 && fechada()){ const d = numVivo($("mesaDeD").value); if (!d) return ""; const r = deslocarV(M.pts, M.pts.map((v, k) => M.deT || k === M.deH ? d : 0)); if (r.erro) return ""; const P = expandir(r.V).poly; return L(P.concat([P[0]]), "#e8590c", 1.8, "6 3"); } return ""; }
 
   // ---------- 3D ----------
   // 5.382.0 (usuário 23/12/2026: "preciso que melhore a parte de desenhar 2D e 3D também"): 3D de verdade (WebGL), no jeito do Inventor:
@@ -16649,7 +16787,7 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
       $("mesaNovo").style.display = "none"; M.nome = ""; carregar(retang(di, de, L), ""); };
     // ponto a ponto: perfil vazio, Linha ligada; com Z / X digitados o 1º ponto já entra
     function novoPP(){ if (!contasOk(["mesaNpZ", "mesaNpX"])) return; const z = num($("mesaNpZ").value), x = num($("mesaNpX").value);
-      $("mesaNovo").style.display = "none"; snap(); M.antes = foto(); M.pts = []; M.cts = []; M.par = []; M.redeNome = ""; M.nome = ""; M.aberto = false; M.sel = -1; M.selSeg = -1; M.vw = null; enquadrar();
+      $("mesaNovo").style.display = "none"; snap(); M.antes = foto(); M.base = null; M.fo = {}; M.pts = []; M.cts = []; M.par = []; M.redeNome = ""; M.nome = ""; M.aberto = false; M.sel = -1; M.selSeg = -1; M.vw = null; enquadrar();
       if (x !== null){ const s = M.vw.s, W = $("mesa2D").clientWidth || 800, H = $("mesa2D").clientHeight || 500;   // ponto de partida no meio da tela
         M.vw.cx = (z ?? 0) - W * 0.6 / s; M.vw.cy = x / 2 + H * 0.5 / s; }
       modo("linha"); if (x !== null) pontoLinha([rd4(z ?? 0), rd4(Math.max(0, x / 2))]); M.cxUlt = "mesaCxW"; if (document.activeElement) document.activeElement.blur(); }   // 5.302.0: números vão para a caixinha do mouse
@@ -16682,7 +16820,7 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
       el.addEventListener("focus", () => el.select());
       el.addEventListener("keydown", e => { e.stopPropagation();
         if (e.key === "Enter"){ e.preventDefault(); dinColocar(); }
-        else if (e.key === "Escape"){ e.preventDefault(); if ($("mesaDinL").dataset.dig || $("mesaDinA").dataset.dig){ dinLimpa(); el.blur(); desenhar2D(); } else { el.blur(); if (M.aberto && M.pts.length) pararPedaco(); else modo("sel"); } }
+        else if (e.key === "Escape"){ e.preventDefault(); if ($("mesaDinL").dataset.dig || $("mesaDinA").dataset.dig){ dinLimpa(); el.blur(); desenhar2D(); } else if (emForma()){ el.blur(); if ((M.fo || {}).p1){ M.fo = {}; dicaForma(); desenhar2D(); } else modo("sel"); } else { el.blur(); if (M.aberto && M.pts.length) pararPedaco(); else modo("sel"); } }
         else if (e.key === "Tab"){ e.preventDefault(); const o = $(id === "mesaDinL" ? "mesaDinA" : "mesaDinL"); o.focus(); } }); });
     $("mesaJuntar").onclick = () => juntar();
     $("mesaCx").addEventListener("keydown", e => { if (e.target.tagName !== "INPUT") return;
@@ -16693,6 +16831,8 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
     $("mesaIso").onclick = () => vista3("iso"); $("mesaFoto3").onclick = foto3; $("mesaFull3").onclick = () => tela3("f3"); $("mesaFull2").onclick = () => tela3("f2"); $("mesaAj").onclick = () => { const e = $("mesaAjTx"); e.style.display = e.style.display === "none" ? "" : "none"; }; $("mesaCubo").addEventListener("click", e => { const g = e.target.closest("[data-v]"); if (g) vista3(g.dataset.v); });
     $("mesaBStl").onclick = stl; $("mesaBDxf").onclick = dxf; $("mesaBStp").onclick = step;
     if (window.ResizeObserver) new ResizeObserver(() => { if (M.vw && $("mesaModal").style.display === "flex") desenhar2D(); }).observe($("mesa2D"));   // barra que muda de altura não desloca o clique
+    $("mesaFo").querySelectorAll("[data-fop]").forEach(b => b.onclick = () => { M.fop = b.dataset.fop; dicaForma(); desenhar2D(); });
+    $("mesaDe").querySelectorAll("[data-de]").forEach(b => b.onclick = () => { M.deT = b.dataset.de === "1"; $("mesaDe").querySelectorAll("[data-de]").forEach(x => x.classList.toggle("on", x === b)); }); $("mesaDeD").addEventListener("input", () => desenhar2D());
     $("mesaBAuto").onclick = cotarTudo; $("mesaBEsp").onclick = espelhar; $("mesaPren").onchange = e => { M.solto = !e.target.checked; };
     $("mesaCo").querySelectorAll("[data-cd]").forEach(b => b.onclick = () => { M.cotaDia = b.dataset.cd === "1"; M.selE = []; M.fant = null; $("mesaCo").querySelectorAll("[data-cd]").forEach(x => x.classList.toggle("on", x === b)); dicaCota(); desenhar2D(); });
     $("mesaRe").querySelectorAll("[data-tr]").forEach(b => b.onclick = () => { M.tr = b.dataset.tr; M.selE = []; $("mesaRe").querySelectorAll("[data-tr]").forEach(x => x.classList.toggle("on", x === b)); dicaRestr(); desenhar2D(); });
@@ -16736,6 +16876,9 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
         if (agora - rodinha < 450){ rodinha = 0; M.vw = null; enquadrar(); desenhar2D(); drag = null; return; }
         rodinha = agora; drag = { tipo: "pan", ini: [x, y], cx: M.vw.cx, cy: M.vw.cy }; svg.setPointerCapture(e.pointerId); return; }
       if (e.button === 2) return;
+      if (emForma()){ M.cursor = encaixeLinha(...inv(x, y), e.altKey); const novo = !(M.fo && M.fo.p1); if (novo) formaColocar(); drag = { tipo: "forma", ini: [x, y], novo }; svg.setPointerCapture(e.pointerId); return; }
+      if (M.modo === "aparar"){ const b = achaAparar(inv(x, y)); if (b) aparar(b); return; } if (M.modo === "estender"){ const b = achaEstender(inv(x, y)); if (b) estender(b); else { aviso("Não achei onde essa ponta encontra outra linha (clique perto da ponta de uma linha solta)."); desenhar2D(); } return; }
+      if (M.modo === "deslocar"){ const i = ds.e !== undefined ? +ds.e : ds.s !== undefined ? +ds.s : -1; if (i >= 0) deslocar(i); return; }
       if (e.button === 0 && M.modo === "linha" && M.aberto && M.pts.length){ const u = M.pts[M.pts.length - 1];
         if (Math.hypot(X(u.a) - x, Y(u.r) - y) < 9){ drag = { tipo: "tang", ini: [x, y], mexeu: false }; svg.setPointerCapture(e.pointerId); return; } }
       // 5.323.0 (usuário: "o apagar ... na verdade é o esquerdo"): botão esquerdo arrastando no fundo = caixa que marca linhas
@@ -16759,6 +16902,8 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
       M.mouse = [a, r];
       if (M.modo === "cota" && (M.selE || []).length && !M.ced && fechada() && !drag){ const c = cotaDe(M.selE, [a, r]); M.fant = c && !c.erro ? Object.assign(c, { id: "_" }) : null; desenhar2D(); }
       if (M.modo === "chanfro" || M.modo === "raio"){ const dv = e.target.dataset ? e.target.dataset.v : undefined, h = dv !== undefined ? +dv : -1; if (h !== M.chHov){ M.chHov = h; desenhar2D(); } }
+      if (emForma()){ M.cursor = encaixeLinha(a, r, e.altKey); desenhar2D(); return; }
+      if ((M.modo === "aparar" || M.modo === "estender") && !drag) desenhar2D(); if (M.modo === "deslocar" && !drag){ const ds = e.target.dataset || {}, h = ds.e !== undefined ? +ds.e : ds.s !== undefined ? +ds.s : -1; if (h !== M.deH){ M.deH = h; desenhar2D(); } }
       if (M.modo === "linha" && !(drag && drag.mexeu)){ M.cursor = encaixeLinha(a, r, e.altKey); desenhar2D(); } else barra();
       if (!drag) return;
       if (drag.tipo === "caixa"){ if (!drag.mexeu && Math.hypot(x - drag.ini[0], y - drag.ini[1]) < 4) return; drag.mexeu = true;
@@ -16791,6 +16936,7 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
       else { p.a = rd4(na); p.r = rd4(nr); }
       M.mouse = [p.a, p.r]; M.alinV =al.z || al.x ? Object.assign(al, { p }) : null; desenhar2D(); desenhar3D(true); });
     svg.addEventListener("pointerup", e => { const d = drag; drag = null; if (M.alinV){ M.alinV = null; desenhar2D(); } if (!d) return;
+      if (d.tipo === "forma"){ const [x, y] = pos(e); if (d.novo && Math.hypot(x - d.ini[0], y - d.ini[1]) < 8) return; M.cursor = encaixeLinha(...inv(x, y), e.altKey); formaColocar(); return; }
       if (d.tipo === "borr"){ const L = M.borrL || []; M.borrL = []; if (L.length) apagarLinhas(L); else desenhar2D(); return; }
       if (d.tipo === "caixa" && !d.mexeu){ M.caixa = null;
         if (d.linha){ const [x, y] = pos(e), [a, r] = inv(x, y); M.cursor = encaixeLinha(a, r, e.altKey); dinColocar(); return; }
@@ -16812,9 +16958,9 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
       if ((d.tipo === "v" || d.tipo === "m") && d.mexeu) tudo(true);
       else if (d.linha && !d.mexeu){ const [x, y] = pos(e), [a, r] = inv(x, y); M.cursor = encaixeLinha(a, r, e.altKey); dinColocar(); }
       else if (d.fundo && !d.mexeu && (M.sel >= 0 || M.selSeg >= 0 || (M.selL || []).length)){ M.sel = -1; M.selSeg = -1; M.selL = []; tudo(true); } });
-    svg.addEventListener("pointerleave", () => { M.mouse = null; M.alin = null; M.chHov = -1; if (M.modo === "linha" || M.modo === "chanfro" || M.modo === "raio" || M.modo === "cota"){ M.cursor = null; M.fant = null; desenhar2D(); } else barra(); });
+    svg.addEventListener("pointerleave", () => { M.mouse = null; M.alin = null; M.enc = null; M.chHov = -1; M.deH = -1; if (emForma() || M.modo === "aparar" || M.modo === "estender" || M.modo === "deslocar" || M.modo === "linha" || M.modo === "chanfro" || M.modo === "raio" || M.modo === "cota"){ M.cursor = null; M.fant = null; desenhar2D(); } else barra(); });
     svg.addEventListener("dblclick", e => { const t = e.target, [x, y] = pos(e);
-      if (M.modo === "linha" || M.modo === "cota" || M.modo === "restr" || M.modo === "canal" || M.modo === "raio" || (t.dataset && t.dataset.c)) return;
+      if (emForma() || M.modo === "aparar" || M.modo === "estender" || M.modo === "deslocar" || M.modo === "linha" || M.modo === "cota" || M.modo === "restr" || M.modo === "canal" || M.modo === "raio" || (t.dataset && t.dataset.c)) return;
       if (t.dataset && t.dataset.e !== undefined){ const [a, r] = inv(x, y), g = M.grade; inserir(+t.dataset.e, [Math.round(a / g) * g, Math.max(0, Math.round(r / g) * g)]); }
       else if (!(t.dataset && t.dataset.v !== undefined)){ M.vw = null; desenhar2D(); } });
     svg.addEventListener("wheel", e => { e.preventDefault(); const [x, y] = pos(e), [a, r] = inv(x, y), k = Math.exp(-e.deltaY * 0.0015);
@@ -16825,13 +16971,16 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
       const campo = /^(INPUT|SELECT|TEXTAREA)$/.test((e.target || {}).tagName || "");
       // 5.299.0: ferramentas pelo teclado (L = linha, A = arco, Esc = selecionar / fecha a linha); na Linha, número digitado vai no comprimento
       if (!campo && !e.ctrlKey && !e.metaKey && !e.altKey){
-        if (M.modo === "linha" && (M.aberto && M.pts.length ? /^[0-9.,(=]$/ : /^[-0-9.,(=]$/).test(e.key)){ e.preventDefault(); $("mesaDin").style.display = "flex"; const c = $("mesaDinL"); c.focus(); c.value = e.key; c.dataset.dig = "1"; c.setSelectionRange(1, 1); desenhar2D(); return; }   // foco antes (o focus seleciona tudo)
+        if (emForma() && e.key === " " && temPeca()){ e.preventDefault(); const T = alvoForma(); M.fop = (T && T.V ? opForma(T.V) : M.fop) === "corta" ? "soma" : "corta"; dicaForma(); desenhar2D(); return; }
+        if ((M.modo === "linha" || emForma()) && (M.aberto && M.pts.length || emForma() && (M.fo || {}).p1 ? /^[0-9.,(=]$/ : /^[-0-9.,(=]$/).test(e.key)){ e.preventDefault(); $("mesaDin").style.display = "flex"; const c = $("mesaDinL"); c.focus(); c.value = e.key; c.dataset.dig = "1"; c.setSelectionRange(1, 1); desenhar2D(); return; }   // foco antes (o focus seleciona tudo)
         if (e.key === "l" || e.key === "L"){ e.preventDefault(); modo("linha"); return; }
         if (e.key === "a" || e.key === "A"){ e.preventDefault(); modo("arco"); return; }
         if (e.key === "c" || e.key === "C"){ e.preventDefault(); modo("chanfro"); return; }
-        { const k = { d: "cota", g: "restr", r: "raio", k: "canal" }[e.key.toLowerCase()]; if (k){ e.preventDefault(); modo(k); return; } }
+        { const k = { d: "cota", g: "restr", r: "raio", k: "canal", t: "ret", o: "circ", x: "aparar", e: "estender", f: "deslocar" }[e.key.toLowerCase()]; if (k){ e.preventDefault(); modo(k); return; } }
         if (e.key === "Escape" && (M.modo === "cota" || M.modo === "restr") && (M.selE || []).length){ e.preventDefault(); M.selE = []; M.fant = null; dicaCota(); dicaRestr(); desenhar2D(); return; }
         if (e.key === "Delete" && M.selC){ e.preventDefault(); const q = M.selC; if (M.ced) fecharCed(); apagarCt(q); return; }
+        if (e.key === "Escape" && emForma() && (M.fo || {}).p1){ e.preventDefault(); M.fo = {}; dinLimpa(); dicaForma(); desenhar2D(); return; }
+        if (e.key === "Escape" && (M.modo === "aparar" || M.modo === "estender") && M.aberto){ e.preventDefault(); modo("linha"); return; }
         if (e.key === "Escape"){ e.preventDefault(); if ((M.selL || []).length){ M.selL = []; tudo(false); } else if (M.modo === "linha" && M.aberto && M.pts.length) pararPedaco(); else if (M.modo !== "sel") modo("sel"); else { M.sel = -1; M.selSeg = -1; M.selL = []; tudo(true); } return; } }
       if ((e.ctrlKey || e.metaKey) && !campo && (e.key === "z" || e.key === "Z")){ e.preventDefault(); restaurar(M.undo, M.redo); }
       else if ((e.ctrlKey || e.metaKey) && !campo && (e.key === "y" || e.key === "Y")){ e.preventDefault(); restaurar(M.redo, M.undo); }
@@ -16879,7 +17028,8 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
     } catch(e){ errShow("Erro ao fazer o desenho da Mesa", e); }
   }
   function abrir(o){
-    const m = janela(); m.style.display = "flex"; try { errHide(); } catch(e){}
+    const m = janela(); m.style.display = "flex"; try { errHide(); closePreview(); } catch(e){}   // a visualização aberta por baixo pegava o Ctrl+Z
+    { const ae = document.activeElement; if (ae && ae.blur && !m.contains(ae)) ae.blur(); }
     if (o && o.pts) carregar(o.pts, o.nome, true, o);
     else if (!M.pts.length){ try { const s = JSON.parse(localStorage.getItem(KA) || "null"); if (s && s.pts && s.pts.length >= 3){ M.pts = s.pts; M.nome = s.nome || ""; M.cts = s.cts || []; M.par = s.par || []; } } catch(e){} }
     listaSalvos(); lerRede(); $("mesaCorte").value = V3.corte;
@@ -16889,7 +17039,7 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
   // abre a Mesa com a peça do desenho do 3D / Mesa que está na tela
   function editarTela(){ abrir(); daTela(); }
   window.mesaAbrir = abrir; window.mesaEditarTela = editarTela;
-  window.mesaGeo = { V3, pega3, vista3, editar3D, faixas3, triang, desenhar3D, num, numVivo, resolver, livres, livAtual, medir, mudarCota, cotaDe, cliqueCota, cliqueRestr, canalEm, raioNo, espelhar, cotarTudo, calc, valores, carregar, cotasFolha, X, Y, tudo, novoId, enviar, arcoTang, angRel, fimDir, apagarLinhas, linhasLista, expandir, validar, juntarRaios, deP, M, modo, pontoLinha, aplicarSeg, escolherSeg };   // testes
+  window.mesaGeo = { combinar, arestasV, dentroV, virarV, deslocarV, deslocar, achaAparar, aparar, achaEstender, estender, trechos, aplicarForma, alvoForma, circV, retV, opForma, V3, pega3, vista3, editar3D, faixas3, triang, desenhar3D, num, numVivo, resolver, livres, livAtual, medir, mudarCota, cotaDe, cliqueCota, cliqueRestr, canalEm, raioNo, espelhar, cotarTudo, calc, valores, carregar, cotasFolha, X, Y, tudo, novoId, enviar, arcoTang, angRel, fimDir, apagarLinhas, linhasLista, expandir, validar, juntarRaios, deP, M, modo, pontoLinha, aplicarSeg, escolherSeg };   // testes
   // 5.306.0 (usuário: "uma opção para iniciar a peça e depois continuar, igual ao iniciar uma nova que temos no perfil"): na tela do
   // perfil, embaixo do 🖼 Escolher pela imagem — abre a Mesa já na ➕ Nova (ponto a ponto: Z / X do 1º ponto e depois as medidas)
   function novaPeca(){ abrir(); const b = $("mesaNovo"); if (b.style.display !== "flex") $("mesaBNovo").click(); const t = b.querySelector('[data-nv="pp"]'); if (t) t.click(); }

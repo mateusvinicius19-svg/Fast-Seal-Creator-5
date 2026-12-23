@@ -450,7 +450,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.378.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.379.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -3973,6 +3973,9 @@ function generateCore(fromInput){
   if (type === "psh107c"){ const q = Object.assign({}, p, { tipoGen: "psh107" }); oringSugSync(q); p.oID = q.oID; } else if ("oSug" in p) oringSugSync(p);
   const faca14 = FACA14_TYPES.includes(type) && p.faca14 === "S";   // 5.325.0: D14 faca = interno reto (sem chanfro interno nem broca)
   if (faca14){ p.chI = 0; p.angIT = ""; p.broca = "N"; }
+  // 5.379.0: broca T2D31 no Ciclo SEM CHANFRO — afastamentos de troca em Z ≥ 150 e externo antes da broca, como no PSA 108
+  const broca31 = type === "semch" && p.broca === "S";
+  if (broca31){ for (const z of ["zExt", "zInt", "zN20"]) p[z] = Math.max(150, Number(p[z]) || 0); if (!p.ordIE) p.ordIE = "E"; }
   let lines = g.build(p), d16 = false;
   const toolTxt = type === "pso" ? "" : (() => { const r = intToolByMin(g, p, lines, type); lines = r.lines; return r.txt; })();   // v5.84.0: interno pelo MENOR Ø trabalhado (PSO 109: ferramentas próprias, o material não muda o programa)
   const cutRe = d76 ? /\bT(8D8|6D16)\b/g : /\bT8D8\b/g;
@@ -4032,7 +4035,7 @@ function generateCore(fromInput){
       celRpm = [S, half];
     }
   }
-  $("genMsg").textContent = (g.check(p) ? g.check(p) + " AVISE O RESPONSÁVEL antes de usar este programa." : `${g.name}: ${lines.length} linhas geradas.`) + (alojTxt ? " · " + alojTxt : "") + (toolTxt ? " · " + toolTxt : "");   // v5.48.1 (usuário): avisos pedem para avisar o responsável
+  $("genMsg").textContent = (g.check(p) ? g.check(p) + " AVISE O RESPONSÁVEL antes de usar este programa." : `${g.name}: ${lines.length} linhas geradas.`) + (alojTxt ? " · " + alojTxt : "") + (toolTxt && !broca31 ? " · " + toolTxt : "");   // v5.48.1 (usuário): avisos pedem para avisar o responsável
   $("genMsg").style.color = g.check(p) ? "#a2231d" : ""; state.lastWarn = g.check(p) || "";   // v5.48.2: vai para a faixa do topo
   if (PROF_TESTE.has(type)){ const a = "PERFIL EM TESTE — confira a primeira peça antes de produzir.";   // 5.134.0
     $("genMsg").textContent = a + " " + $("genMsg").textContent; $("genMsg").style.color = "#a2231d"; state.lastWarn = state.lastWarn ? a + " " + state.lastWarn : a; }
@@ -4063,6 +4066,7 @@ function generateCore(fromInput){
   if (type === "pse22") lines = pse22Piece(p) === "M" ? pse22RecuoInt(pse22ExtFix(lines, pse22Part(p).g.Ls)) : pse22ZBedame(pse22SemPasseVazio(pse22JuntaFaceExt(lines)), pse22Part(p).g.Ls);   // 5.318.0: ativador do PSE 22 — recuo do interno curto   // 5.254.0: Teflon — interno recua só 1 mm abaixo do menor Ø do passe (depois de todas as regras de recuo)
   if (faca14){ lines = faca14Prog(lines, p);   // 5.325.0: depois de todas as regras (recuos, ordem, absoluto)
     $("genMsg").textContent += " · interno com a D14 faca (T4D14 em X-" + fmtN(p.dint, 3) + ") e último corte até X-2" + (p.dint < 4 ? " · ATENÇÃO: D14 só a partir de Ø4" : ""); }
+  if (broca31){ const r = broca31Prog(lines, p); lines = r.lines; $("genMsg").textContent += " · " + r.txt; }   // 5.379.0: depois de todas as regras, como a D14 faca
   if (type === "psg105") lines = psg105D84(lines, p);   // 5.376.0: parte de trás com a D84 em M4 (depois das regras de recuo, ordem e absoluto)
   if (type === "psg106") lines = psg106T1(lines);
   if (isPSG56(type) && psg56Txt(p)) $("genMsg").textContent += " · " + psg56Txt(p);
@@ -6144,6 +6148,22 @@ GEN.psa108.main = GEN.psa108.main.map(f => f[0] === "bed" ? ["bed", "Espessura d
 // T2D31; ela varia mas sempre será o mesmo corretor, na medida do interno da peça; por enquanto só no PSA 108; rotação a mesma, avanço
 // F.14"; "só se eu escolher"): campo "Furar o interno com broca" só no PSA 108 (os perfis que copiaram a lista dele já copiaram antes).
 { const m = GEN.psa108.main.slice(); m.splice(m.findIndex(f => f[0] === "nome"), 0, ["broca", "Furar o interno com broca T2D31 (no Ø interno)", "N"]); GEN.psa108.main = m; }
+// 5.379.0 (usuário 23/12/2026: "coloca a D31 para fazer na arruela várias peças sem chanfro"): o mesmo campo no Ciclo SEM CHANFRO.
+// Sim → no lugar da ferramenta interna, a T2D31 (Ø = Ø int. da peça) fura as N peças num mergulho: último corte (N × altura) + a
+// ponta (0,3 × Ø) + 0,3 mm, F.14, mesma rotação; afastamentos de troca em Z150 (as regras do PSA 108 com broca, 5.372.1).
+{ const m = GEN.semch.main.slice(); m.splice(m.findIndex(f => f[0] === "nome"), 0, ["broca", "Furar o interno com broca T2D31 (no Ø interno)", "N"]); GEN.semch.main = m; }
+function broca31Prog(lines, p){
+  const L = lines.map(String), num = v => gen15(+(+v).toFixed(3)), N = Math.max(1, Math.min(25, xround(p.n, 0))), zAp = Number(p.zAp) || 3;
+  const zF = N * p.h + 0.3 * p.dint + 0.3, isT = l => /^\s*T\d+D\d+\b/.test(l);
+  const iN = L.findIndex(l => l.trim() === "N10"); if (iN >= 0){ const j = L.findIndex((l, i) => i > iN && /^G0 Z[\d.]+$/.test(l.trim())); if (j > 0 && j <= iN + 2) L[j] = "G0 Z150"; }
+  const iT = L.findIndex(l => /^\s*T\d+D(14|81|45|12|4|64)\b/.test(l));
+  if (iT < 0) return { lines: L, txt: "ATENÇÃO: não achei o interno para trocar pela broca" };
+  let iF = iT + 1; while (iF < L.length && !isT(L[iF]) && !/\bG92\b/.test(L[iF])) iF++;
+  L.splice(iT, iF - iT, `T2D31 ;(BROCA D${num(p.dint)})`, "G90", "G0 X0 Z" + num(zAp), "G1 Z" + num(-zF) + " F.14", "G0 Z" + num(zAp), "Z" + num(p.zInt));
+  const iH = L.findIndex(l => /^;T\d+D\d+\s*\(INTERNO/.test(l.trim()));
+  if (iH >= 0) L[iH] = `;T2D31 (BROCA D${num(p.dint)}) - INTERNO SO COM A BROCA`;
+  return { lines: L, txt: `interno com a broca T2D31 Ø${num(p.dint)} até Z-${num(zF)}` + (zF > 5 * p.dint ? ` · ATENÇÃO: furo fundo (${fmtN(zF / p.dint, 1)} × o Ø da broca) num mergulho só, sem alívio de cavaco — se precisar, diminua as peças por ciclo` : "") };
+}
 TEXT_KEYS.add("broca"); PROF_MEM_SKIP.add("broca");   // começa sempre em Não (é escolha da peça)
 // 5.325.0 (usuário 17/12/2026: "acrescenta uma D14 faca, ela vai fazer o interno reto; precisa usinar no X negativo e quando for em
 // ciclo ou em uma peça a faca T5D5 precisa ir até −2 no diâmetro"; "só quando eu escolher"; exemplo: programa 47123): campo

@@ -3,7 +3,7 @@
   "id": "2026-12-23",
   "data": "23/12/2026",
   "quando": "",
-  "versao": "5.382.0",
+  "versao": "5.383.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -11,6 +11,10 @@
     "sub": "muda o que vai para a máquina",
     "cor": "#d9480f",
     "itens": [
+     [
+      "Perfis novos: PSH 102 R, PSH 104 R e PSH 117 R",
+      "Gaxetas de haste com <b>anel de apoio reto</b> por dentro, na aba <b>Veio (haste)</b>. O <b>💾 Salvar</b> grava as duas peças: gaxeta (número) e anel (<b>número + A</b>). A <b>altura do anel</b> sai sozinha e dá para mudar. O degrau é feito com o bedame interno <b>T4D74</b>. Estão <b>EM TESTE</b>: confira a primeira peça."
+     ],
      [
       "Broca T2D31 agora em M4",
       "<b>PSA 108</b> e <b>Arruelas várias peças SEM CHANFRO</b>, com a broca em <b>Sim</b>: a placa <b>inverte para M4</b> em Z150 antes da broca e <b>volta para M3</b> antes da próxima ferramenta. Programa com broca salvo antes de hoje à tarde está em <b>M3</b>: gere de novo. Na primeira peça, confira o sentido da placa antes da broca encostar."

@@ -5,6 +5,15 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.383.0 — Perfis novos PSH 102 R, PSH 104 R e PSH 117 R (EM TESTE) (23/12/2026)
+- Usuário: "veja para criar o psh 102 r, psh 104 r, psh 117 r, psh 139 … faça 1 por vez e deixa o melhor possível". Primeira parte: os três de
+  haste com anel de apoio reto por dentro (PSE 102 R invertido). Aba Veio (haste), selo EM TESTE.
+- **PSH 102 R**: gaxeta do PSH 102 com degrau reto. **PSH 104 R**: 102 R com O-ring no canal. **PSH 117 R**: PSH 117 (V) com o anel atrás do V.
+- Medidas tiradas dos programas do Fast Seal (109 do 102 R, 21 do 104 R e 99 do 117 R): Ø do degrau = Ø ext. − 1,1 × secção; altura do anel
+  1,5 / 2 / 2,5 / 3 pela secção (campo para mudar); degrau pelo bedame interno T4D74; corte T5D5 até o Ø do degrau − 2.
+- 💾 Salvar grava as duas peças: gaxeta (número) e anel (número + A), com desenho das duas. "Imprimir os 2" também vale.
+- Exemplo 66,5 x 76,2 x 9,5 (programa antigo 046378): degrau Ø70,87, lábios Ø77,7 / Ø65, corpo Ø67,04 (era Ø67,00), corte X68,87 (era X68,865).
+- Teste: todos os perfis geraram programa; só os três novos mudaram. Ainda não rodaram na máquina.
 ## 5.382.0 — Mesa de desenho: 3D novo, com medida e edição na própria face (23/12/2026)
 - Usuário: "preciso que melhore a parte de desenhar 2D e 3D também".
 - 3D em WebGL (placa de vídeo): luz e cor do material (PU, PTFE, NBR, bronze, Celeron, aço…), arestas, corte ¼ ou ½ com hachura ou peça

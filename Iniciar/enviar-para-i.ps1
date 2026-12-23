@@ -3,21 +3,24 @@
 # So existe no PC em que foi criada (-Criar, pelo instalar-enviar.ps1). A tarefa do Windows de 10 min (atualizar.ps1 -Sincronizar)
 # roda este arquivo: com a rede de volta, copia para PROJETOS e guarda o original em "Ja enviados". NUNCA grava por cima nem apaga:
 # nome que ja existe na rede com outro conteudo vai para "Conferir" (o .PIT e o .txt do mesmo numero vao juntos).
+# 5.378.0: o vigia (explorer-auto.ps1) tambem chama, na hora que o arquivo e salvo (-Parado 5 -Registrar = escreve no log.txt).
 # Arquivo so com ASCII (PowerShell 5.1).
-param([switch]$Criar, [string]$Pasta = '', [string]$Raiz = '', [int]$Parado = 60, [switch]$SemAviso)
+param([switch]$Criar, [string]$Pasta = '', [string]$Raiz = '', [int]$Parado = 60, [switch]$SemAviso, [switch]$Registrar)
 $ErrorActionPreference = 'Stop'
 if (-not $Pasta) { $Pasta = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Enviar para a I' }
+$leia = @(
+  'ENVIAR PARA A I - programas e desenhos feitos FORA do Simulador (ex.: Mastor).', '',
+  'Programas_CNC  -> os .PIT', 'MCS 500        -> os .txt do MCS', 'DESENHOS       -> dentro da pasta do perfil, igual na I: (ex.: DESENHOS\PSE 106\...)', '',
+  'Com a rede ligada, o PC copia sozinho para a I: em poucos segundos e o arquivo passa para "Ja enviados". Sem rede, ele espera e vai quando ela voltar.',
+  'Ja existe na I: um arquivo diferente com o mesmo nome -> nao grava por cima: fica em "Conferir". Troque o numero e ponha de novo na pasta.',
+  'Arquivo aberto em outro programa espera fechar. Fora dessas pastas nao e enviado (veja SITUACAO.txt).',
+  'O ARGUS nao e preenchido por aqui.') -join "`r`n"
 if ($Criar) {
   foreach ($d in 'Programas_CNC', 'MCS 500', 'DESENHOS', 'Conferir', 'Ja enviados') { [IO.Directory]::CreateDirectory((Join-Path $Pasta $d)) | Out-Null }
-  [IO.File]::WriteAllText((Join-Path $Pasta 'LEIA-ME.txt'), (@(
-    'ENVIAR PARA A I - programas e desenhos feitos FORA do Simulador, quando a rede estiver fora.', '',
-    'Programas_CNC  -> os .PIT', 'MCS 500        -> os .txt do MCS', 'DESENHOS       -> dentro da pasta do perfil, igual na I: (ex.: DESENHOS\PSE 106\...)', '',
-    'Quando a rede volta, o PC copia sozinho para a I: (confere a cada 10 minutos) e o arquivo passa para "Ja enviados".',
-    'Ja existe na I: um arquivo diferente com o mesmo nome -> nao grava por cima: fica em "Conferir". Troque o numero e ponha de novo na pasta.',
-    'Arquivo aberto em outro programa espera fechar. Fora dessas pastas nao e enviado (veja SITUACAO.txt).',
-    'O ARGUS nao e preenchido por aqui.') -join "`r`n"))
+  [IO.File]::WriteAllText((Join-Path $Pasta 'LEIA-ME.txt'), $leia)
 }
 if (-not [IO.Directory]::Exists($Pasta)) { return }
+try { $lm = Join-Path $Pasta 'LEIA-ME.txt'; if ([IO.File]::Exists($lm) -and [IO.File]::ReadAllText($lm) -ne $leia) { [IO.File]::WriteAllText($lm, $leia) } } catch {}
 $mx = New-Object Threading.Mutex $false, 'FastSealEnviarParaI'
 $tem = $false; try { $tem = $mx.WaitOne(0) } catch [Threading.AbandonedMutexException] { $tem = $true }
 if (-not $tem) { return }
@@ -71,9 +74,12 @@ try {
   $faltam = @(); $dc = Join-Path $Pasta 'Conferir'; if ([IO.Directory]::Exists($dc)) { $faltam = @([IO.Directory]::GetFiles($dc, '*', 'AllDirectories') | ForEach-Object { $_.Substring($dc.Length + 1) }) }
   $r = @("Conferido em $(Get-Date -Format 'dd/MM/yyyy HH:mm') - rede: $(if ($rede) { "conectada ($Raiz)" } else { 'FORA (os arquivos esperam aqui)' })")
   if (-not $rede -and $L.Count) { $r += '', "Esperando a rede: $($L.Count) arquivo(s)" }
-  foreach ($b in @('Enviados agora', $ok), @('CONFERIR - ja existe na I: outro arquivo com esse nome (nao gravei por cima)', $faltam), @('Esperando (aberto ou acabou de ser salvo)', $espera), @('NAO ENVIADOS - fora das pastas certas', $fora), @('Deu erro (tenta de novo em 10 min)', $err)) { if ($b[1].Count) { $r += '', "$($b[0]):"; $r += $b[1] | ForEach-Object { "  $_" } } }
+  foreach ($b in @('Enviados agora', $ok), @('CONFERIR - ja existe na I: outro arquivo com esse nome (nao gravei por cima)', $faltam), @('Esperando (aberto ou acabou de ser salvo)', $espera), @('NAO ENVIADOS - fora das pastas certas', $fora), @('Deu erro (tenta de novo sozinho)', $err)) { if ($b[1].Count) { $r += '', "$($b[0]):"; $r += $b[1] | ForEach-Object { "  $_" } } }
   [IO.File]::WriteAllText($sit, ($r -join "`r`n"), (New-Object Text.UTF8Encoding $true))
-  if ($ok.Count -or $conf.Count -or $err.Count) { "enviar para a I: $($ok.Count) enviado(s), $($conf.Count) para conferir, $($err.Count) com erro" }
+  if ($ok.Count -or $conf.Count -or $err.Count) {
+    $res = "enviar para a I: $($ok.Count) enviado(s), $($conf.Count) para conferir, $($err.Count) com erro"; $res
+    if ($Registrar) { try { Add-Content -LiteralPath (Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'FastSealCreator\log.txt') -Value ("{0:dd/MM HH:mm:ss} na hora: {1}" -f (Get-Date), $res) } catch {} }
+  }
   if (-not $SemAviso -and ($ok.Count -or $conf.Count)) { try {
     Add-Type -AssemblyName System.Windows.Forms, System.Drawing
     $n = New-Object Windows.Forms.NotifyIcon; $n.Icon = [Drawing.SystemIcons]::Information; $n.Visible = $true

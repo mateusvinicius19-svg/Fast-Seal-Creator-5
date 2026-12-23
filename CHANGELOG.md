@@ -5,6 +5,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.378.0 — Pasta "Enviar para a I": envia na hora (23/12/2026)
+- Usuário (047216.PIT feito no Mastor ficou parado na pasta): "quero que seja enviado já na hora". Antes só a tarefa de 10 min enviava, e o
+  arquivo salvo menos de 1 min antes esperava a próxima.
+- O vigia `Iniciar/explorer-auto.ps1` olha a pasta e chama o `enviar-para-i.ps1 -Parado 5 -Registrar` uns 6 s depois de o arquivo parar de
+  mudar. Aberto ou sem rede = tenta de novo a cada 60 s. A tarefa de 10 min continua como reserva. No `log.txt`: "na hora: enviar para a I".
+- Continua sem gravar por cima (nome repetido diferente → `Conferir`). LEIA-ME da pasta atualizado sozinho. Nenhum programa mudou.
 ## 5.377.2 — Novidades: folha de 23/12 (manhã) (23/12/2026)
 - Folha para os operadores com o que mudou da 5.356.0 à 5.377.1 (11 itens). Nenhum programa mudou.
 ## 5.377.1 — PSG 105 e PSG 106: chanfro só com o externo e o interno (23/12/2026)

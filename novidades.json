@@ -3,7 +3,7 @@
   "id": "2026-12-23",
   "data": "23/12/2026",
   "quando": "",
-  "versao": "5.369.0",
+  "versao": "5.370.0",
   "grupos": [
    {
     "ic": "🖥",
@@ -11,6 +11,10 @@
     "sub": "",
     "cor": "#2b8a3e",
     "itens": [
+     [
+      "Mandar para a MCS, e sem rede",
+      "Em <b>🔎 Ver programa</b>, na aba MCS, tem o botão <b>📤 Mandar para a MCS</b>, igual ao da Fagor: na primeira vez escolha a pasta do disco C: e ele lembra. Os dois botões agora funcionam <b>sem rede e sem internet</b>, com a cópia guardada no PC: a tela avisa a <b>data da cópia</b>."
+     ],
      [
       "Pesquisa nos Documentos",
       "Em <b>📄 Documentos</b> tem um campo de <b>pesquisa</b> no topo: digite uma ou mais palavras e ele procura no <b>nome</b> e no <b>texto</b>, mostra o trecho e abre o documento já na palavra. PDF e Word são achados só pelo nome."

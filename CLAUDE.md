@@ -89,6 +89,8 @@ escondido com `?filaAuto=1` quando a fila tem item. Nada de segredo no repositó
 
 ## Onde está o quê
 - `Simulador CNC.html` — aplicativo inteiro (geradores, simulador, desenhos).
+- Mesa de desenho (dentro do HTML): peça em `p.mesa = { v, pts, fur }` (`fur` = furos e roscas, 5.386.0); conjunto em `p.mesa.cj.p[]` (5.387.0),
+  folhas em `p.cjG.ps` (0 = conjunto). `mesaPorFolha(p)` monta tudo de novo (fila sem rede): dado novo tem que caber em JSON.
 - `Servidor Simulador.ps1` — servidor local (pastas fixas; `-Rede` = celular).
 - `Iniciar/` — `Abrir Simulador.bat` e `abrir.ps1`.
 - `Claude contexto/` — regras de usinagem, catálogo de perfis, rotina em lote (`Rotina/*.ps1`).

@@ -3,7 +3,7 @@
   "id": "2026-12-23",
   "data": "23/12/2026",
   "quando": "",
-  "versao": "5.386.0",
+  "versao": "5.387.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -75,6 +75,10 @@
     "sub": "",
     "cor": "#2b8a3e",
     "itens": [
+     [
+      "Mesa de desenho — Conjunto de peças",
+      "Botão <b>Conjunto</b> na fita: ponha as peças (<b>Desenhar</b>, <b>Anel</b>, <b>STL / DXF</b>, <b>O-ring</b>) e use <b>Encostar</b> (clique na face de uma e na face da outra). Sai a <b>folha do conjunto</b> com lista e balões, <b>uma folha por peça</b> e <b>um programa por peça</b> (N, NA, NB…). Os PDFs vão separados e juntos em <b>COMPLETO</b>."
+     ],
      [
       "Mesa de desenho — Furo e Rosca",
       "Na fita, <b>Furo (H)</b>: no centro, <b>radial</b> na parede ou <b>na face</b> em círculo, com rosca, rebaixo ou escareado. <b>Rosca (J)</b>: clique na linha. Digite <b>M6</b> e a broca sai sozinha. Sai no 3D e na folha com a chamada pronta. A aba <b>Furos / roscas</b> muda ou apaga. <b>Atenção:</b> furo radial, furo na face e rosca o programa <b>não faz</b> (ele avisa)."

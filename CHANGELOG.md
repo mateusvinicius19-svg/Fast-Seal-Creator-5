@@ -5,6 +5,60 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.387.1 — Novidades: folha de 23/12 (tarde) (23/12/2026)
+- Folha para os operadores com as mudanças da 5.378.0 à 5.387.0. Perfis, desenhos e programas: sem mudança.
+## 5.387.0 — Mesa de desenho: conjunto de peças (23/12/2026)
+- Usuário: gerar os desenhos por dentro do Simulador "sem precisar do Inventor mais". Faltava a montagem.
+- **Conjunto** (fita, grupo Montar): várias peças no mesmo eixo. + Desenhar, Anel, STL / DXF, O-ring (Ø int. x secção) ou Cópia para mudar.
+  A peça escolhida é desenhada com as mesmas ferramentas; as outras ficam por baixo, em cor, e dão encaixe. Clicou na outra → passa para ela.
+- **Encostar**: clica na face da peça que anda e na face onde encosta. Ou digita o Z na aba Conjunto (aceita conta).
+  "Mais uma igual / virada" repete a peça na montagem (as duas arruelas do 47187). Peça comprada: desmarca Usinar.
+- 3D com todas as peças, cada uma na sua cor.
+- 📐 Fazer desenho: folha do conjunto (lista de peças, vista, corte, montagem ampliada com cotas de encosto e balões) + uma folha por peça
+  usinada. Abas em cima da visualização escolhem a folha que as cotas mudam. Carimbo: `47187 / 47187A`, material e quantidade de cada uma.
+- Salvar: um programa por peça usinada (N, NA, NB…, cada um com o seu material e bucha), PDF do conjunto, PDF de cada peça
+  (`… 47187A - PEÇA 2 POM.pdf`) e `COMPLETO` com todas as folhas = Anexo 1 do ARGUS. Peça com número em "Prog." não gera programa.
+  Fila sem rede: leva o conjunto inteiro.
+- A fita da Mesa cabe numa linha em tela pequena (1280 e 1366).
+- Conferido numa pasta de mentira (programas, MCS 500, histórico e PDFs); na rede de verdade ainda não. Não faz: isométrica e STL do conjunto.
+- Perfis, desenhos padrão e programas: sem mudança.
+## 5.386.0 — Mesa de desenho: furo e rosca (23/12/2026)
+- Usuário: gerar os desenhos por dentro do Simulador "sem precisar do Inventor mais". Faltavam o furo e a rosca.
+- **Furo (H)**: no centro (broca 118° ou passante: vira parte do perfil), **radial** na parede (1 ou 2 paredes, ou N em volta) e **na face**
+  em círculo; com rosca, profundidade, rebaixo e escareado. Clica no lugar ou digita a distância; os campos aceitam conta. M6 → broca Ø5
+  sozinha (M8 = 6,8; M12 = 10,2). Furo que sai da peça ou encosta em outro não entra e diz por quê.
+- **Rosca (J)**: clica na linha do furo ou do Ø de fora; comprimento opcional. Ø da linha diferente da rosca → pergunta se acerta.
+- Aba **Furos / roscas**: muda Ø, quantidade, posição e profundidade, ou apaga (Delete também). Virar a peça e desfazer levam os furos.
+- 3D: o furo é furo de verdade (parede, broca, rebaixo, escareado e filetes) e o clique nele escolhe.
+- Folha: vão do furo no corte e na secção, chamada (`6 FUROS Ø 6,5 PASSANTES · REBAIXO Ø 11 x 6`), posição até a face mais perto, Ø do centro
+  na vista frontal, `M6` no lugar do Ø do furo e `ROSCA M6 · FURO Ø 5 · BROCA 118°`, isométrica com furo e filetes. Peça maciça: o eixo
+  não sai mais como linha cheia. Folha deitada: as chamadas usam a largura toda.
+- Abrir STL na Mesa: furos radiais e da face entram na lista sozinhos. Consertado na leitura do STL (vale também no "Desenho do 3D"):
+  furo radial em parede grossa não era achado.
+- O programa **não faz** furo radial, na face nem rosca, e avisa isso; o STL / STEP baixado sai sem eles, com pergunta antes.
+- Perfis, desenhos padrão e programas: sem mudança.
+## 5.385.0 — Mesa de desenho: folha no padrão das que já foram aprovadas (23/12/2026)
+- Usuário: "esse é o melhor que conseguimos?" (desenhos feitos dentro do Simulador, sem o Inventor). A folha da Mesa foi refeita em cima de 36
+  desenhos aprovados de peças que vieram do Inventor: 401 de 489 cotas saem sozinhas (eram 342). O que falta é quase todo de conjunto.
+- Sai da geometria exata (não mais de facetas): canal na face com boca, profundidade e altura dos lábios; altura das duas faces; lóbulo;
+  profundidade do canal; ponta dos arcos na cadeia; Ø do fundo e das pontas; raio com seta (`R0,95 (2x)`, `SR 10`); O-ring com o Ø da secção;
+  peça maciça com os Ø na própria secção. Cotas que se repetem em cima e embaixo saem uma vez. Chanfros numa linha só.
+- Abrir STL: arcos reconhecidos pelos pontos no mesmo círculo (antes quebravam em dois) e ruído do arquivo arredondado (16,004 → 16), com aviso.
+- Ajustes da folha (valor, tolerância, esconder, observação) ficam por peça: duas peças com o mesmo nome dividiam os mesmos. Mudou a peça:
+  valor digitado que não bate mais sai, com aviso; a observação do chanfro acompanha. Comprimento e Ø de peça com arco saíam até 0,003 menores.
+- "Desenho do 3D" (STL / DXF) e desenhos padrão dos perfis: sem mudança. Programas: sem mudança.
+## 5.384.0 — Mesa de desenho: retângulo, círculo e linha que somam ou cortam, aparar, estender, deslocar (23/12/2026)
+- Usuário: "preciso que melhore a parte de desenhar 2D e 3D também" (parte do 2D).
+- **▭ Retângulo (T)** e **◯ Círculo (O)**: por dentro da peça cortam, por fora somam (Automático, ➕ Somar ou ✂ Cortar; Espaço troca).
+  Clica ou digita Z e Ø, depois largura e altura / Ø, com conta; a medida digitada vira cota. Sem peça na Mesa, a forma é a peça
+  (O-ring; centro no eixo = esfera).
+- **╱ Linha** com peça na Mesa: pergunta se corta da peça, soma ou começa outra; a peça fica em cinza por baixo enquanto desenha.
+- **✂ Aparar (X)**, **Estender (E)** e **Deslocar (F)**: uma linha em paralelo ou a peça toda; as cotas acompanham.
+- Encaixe novo no meio das linhas (△) e em cima de rampa / arco. Fita de ferramentas em grupos, como a do Inventor, e a faixa de opções
+  da ferramenta fixa em cima: a área do desenho não muda mais de tamanho.
+- Consertos: as teclas de atalho valem assim que a Mesa abre; Ctrl+Z na Mesa não apaga mais cota da folha que ficou aberta por baixo.
+- Motor `combinar` (retas e arcos exatos): 16.503 contas ao acaso conferidas ponto a ponto; 5 casos no limite da tangência não
+  fecham e são recusados (a peça fica como estava). Perfis, desenhos e programas: sem mudança.
 ## 5.383.0 — Perfis novos PSH 102 R, PSH 104 R e PSH 117 R (EM TESTE) (23/12/2026)
 - Usuário: "veja para criar o psh 102 r, psh 104 r, psh 117 r, psh 139 … faça 1 por vez e deixa o melhor possível". Primeira parte: os três de
   haste com anel de apoio reto por dentro (PSE 102 R invertido). Aba Veio (haste), selo EM TESTE.

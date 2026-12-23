@@ -3,7 +3,7 @@
   "id": "2026-12-23",
   "data": "23/12/2026",
   "quando": "",
-  "versao": "5.383.0",
+  "versao": "5.387.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -60,6 +60,10 @@
     "cor": "#1c64b4",
     "itens": [
      [
+      "Mesa de desenho — folha com mais cotas prontas",
+      "A folha da Mesa agora sai no padrão das peças já aprovadas: <b>canal na face</b> (boca, profundidade e lábios), <b>altura das faces</b>, <b>raio com seta</b>, <b>Ø dos arcos</b>, O-ring e peça maciça. Os <b>ajustes da folha</b> ficam por peça e, se a peça mudar, o valor digitado que não bate mais <b>sai com aviso</b>."
+     ],
+     [
       "PSO 115 e PSO 116: tolerâncias",
       "No desenho, o <b>PSO 115</b> usa a tolerância do <b>PSH 129</b> (Ø para menos) e o <b>PSO 116</b> a do <b>PSE 108</b> (Ø para mais). Altura 0/−0,1. O programa não mudou."
      ]
@@ -71,6 +75,18 @@
     "sub": "",
     "cor": "#2b8a3e",
     "itens": [
+     [
+      "Mesa de desenho — Conjunto de peças",
+      "Botão <b>Conjunto</b> na fita: ponha as peças (<b>Desenhar</b>, <b>Anel</b>, <b>STL / DXF</b>, <b>O-ring</b>) e use <b>Encostar</b> (clique na face de uma e na face da outra). Sai a <b>folha do conjunto</b> com lista e balões, <b>uma folha por peça</b> e <b>um programa por peça</b> (N, NA, NB…). Os PDFs vão separados e juntos em <b>COMPLETO</b>."
+     ],
+     [
+      "Mesa de desenho — Furo e Rosca",
+      "Na fita, <b>Furo (H)</b>: no centro, <b>radial</b> na parede ou <b>na face</b> em círculo, com rosca, rebaixo ou escareado. <b>Rosca (J)</b>: clique na linha. Digite <b>M6</b> e a broca sai sozinha. Sai no 3D e na folha com a chamada pronta. A aba <b>Furos / roscas</b> muda ou apaga. <b>Atenção:</b> furo radial, furo na face e rosca o programa <b>não faz</b> (ele avisa)."
+     ],
+     [
+      "Mesa de desenho — formas que somam e cortam",
+      "<b>Retângulo (T)</b> e <b>Círculo (O)</b>: por dentro da peça <b>cortam</b>, por fora <b>somam</b>. A <b>Linha</b> também corta ou soma na peça que já está na Mesa. Novas: <b>Aparar (X)</b>, <b>Estender (E)</b> e <b>Deslocar (F)</b>. As ferramentas ficaram em grupos, no jeito do Inventor."
+     ],
      [
       "Mesa de desenho — 3D novo",
       "O 3D agora tem <b>cor do material</b>, <b>corte ¼ ou ½</b>, zoom na roda e um <b>cubo de vistas</b>. Passe o mouse na face para ver a medida; <b>duplo clique na face muda a medida</b> ali mesmo. O botão <b>📷</b> copia a foto para colar no WhatsApp (Ctrl+V). Peça na tela toda: <b>⛶</b>."

@@ -450,7 +450,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.377.1</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.377.2</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -14379,6 +14379,23 @@ document.addEventListener("change", e => { const d = e.target.dataset || {}; if 
 // no GitHub ao abrir e a cada 5 min (bolinha); esta cópia só vale sem internet. Toda alteração entra no novidades.json.
 const NOV_URL = "https://raw.githubusercontent.com/mateusvinicius19-svg/Fast-Seal-Creator-5/main/novidades.json";
 const NOVIDADES = [
+ { id: "2026-12-23-manha", data: "23/12/2026", quando: "manhã", versao: "5.377.2", grupos: [
+  { ic: "🔧", t: "Programas", sub: "muda o que vai para a máquina", cor: "#d9480f", itens: [
+   ["Guias novas: PSG 102, PSG 105 e PSG 106", "<b>PSG 102</b>: igual à PSG 101, com <b>metade do chanfro</b>. <b>PSG 105</b> (ressalto por dentro; atrás usa a <b>D84 em M4</b>, volta para M3 antes do corte) e <b>PSG 106</b> (ressalto por fora; atrás usa a <b>T6D6</b>): <b>EM TESTE</b>, confira a primeira peça."],
+   ["PSH 102 — perfil novo (EM TESTE)", "Gaxeta de <b>haste</b> com <b>calço a 45°</b> por dentro (PSE 102 invertida). Um 💾 Salvar grava a gaxeta e o calço (número + A). Abaixo de Ø40 o degrau é terminado com o <b>bedame interno T4D74</b>."],
+   ["PSH 107 com calço — perfil novo (EM TESTE)", "Duas peças: a <b>gaxeta</b> e o <b>calço</b> que contorna o O-ring, cada uma com o <b>seu número</b>. O desenho mostra o <b>conjunto montado</b>. O PSH 107 normal não muda."],
+   ["Rotativos novos: PSO 104, 105, 110, 111, 115 e 116 (EM TESTE)", "Para <b>eixo: 104, 110 e 115</b>; para <b>camisa: 105, 111 e 116</b>. <b>104 / 105</b>: dentes a 45°, padrão em PU. <b>110 / 111</b>: como o PSH 124 e o PSE 108, com <b>canal no centro</b>. <b>115 (TGH) / 116 (TGC)</b>: teflon + bronze com O-ring; tolerância do 115 igual ao PSH 129 e do 116 igual ao PSE 108. Confira a primeira peça."],
+   ["PSA 108 — secção fina", "O externo <b>não invade mais o interno</b>: sobra mais parede atrás da peça até o corte. As medidas da peça não mudam. Se a parede ficar menor que 0,3 mm, o Simulador avisa."],
+   ["PSA 108 — com broca T2D31", "Trocas de ferramenta afastam em <b>Z150</b>. A broca entra menos: passa do último corte só a <b>ponta + 0,3 mm</b>."],
+   ["MCS — alarme na troca de rotação do corte", "Em <b>POM, PEAD e Nylon</b> a linha saía com <b>:</b> no comentário, causa provável do alarme. Agora sai sem; a rotação é a mesma. Em programa antigo apague só o comentário e <b>deixe o G97</b>."]
+  ] },
+  { ic: "🖥", t: "Telas e botões", sub: "", cor: "#2b8a3e", itens: [
+   ["Mandar para a Fagor e para a MCS", "Em <b>🔎 Programas da I:</b>, o botão <b>📤 Mandar para a Fagor</b> / <b>📤 Mandar para a MCS</b> grava o programa na pasta do PC da máquina. Na 1ª vez escolha a pasta (Fagor: <b>C:\\programas</b>). Sem rede manda a cópia guardada no PC e <b>avisa a data dela</b>."],
+   ["📄 Documentos — novos e com pesquisa", "Entraram os <b>manuais da MCS</b> (com busca de erros), a <b>apostila do paquímetro</b>, as <b>tolerâncias das gaxetas</b>, a <b>tabela de O-rings Parker</b> e os <b>modelos RPT</b> para copiar. A <b>pesquisa</b> no topo procura no nome e no texto."],
+   ["📤 Fila sem programa repetido", "O que foi salvo sem rede grava <b>uma vez só</b>. Se salvar a mesma peça de novo sem rede, ela <b>avisa</b> antes de gastar outro número."],
+   ["Para quem programa", "<b>📲 Peça pela mensagem</b>: cole ex. <b>PSE 105 100x120x12 PU</b> e o Simulador preenche e gera. <b>📎 Juntar PDFs do item</b> faz um PDF só e grava no ARGUS. Programa salvo pelo <b>Mastor</b> ganha sozinho o arquivo da <b>MCS</b>."]
+  ] }
+ ] },
  { id: "2026-12-22-manha", data: "22/12/2026", quando: "manhã", versao: "5.355.1", grupos: [
   { ic: "🔧", t: "Programas", sub: "muda o que vai para a máquina", cor: "#d9480f", itens: [
    ["Arruelas e guias em Latão", "Corte com a <b>T6D16 (bedame 2 mm)</b> com a conta certa: <b>2 mm entre as peças</b> e <b>G92 1 mm maior</b> (ex.: Z1.1 → Z2.1), igual ao Celeron. Vale para Ciclo, PSA 108/109/110/111, PSG 101/103/104, Tarugo e DHR. Os outros materiais não mudam."]

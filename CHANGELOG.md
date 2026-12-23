@@ -5,6 +5,8 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.377.2 — Novidades: folha de 23/12 (manhã) (23/12/2026)
+- Folha para os operadores com o que mudou da 5.356.0 à 5.377.1 (11 itens). Nenhum programa mudou.
 ## 5.377.1 — PSG 105 e PSG 106: chanfro só com o externo e o interno (23/12/2026)
 - Usuário: "a psg 105 e 106 nunca fazer chanfro com a ferramenta que faz canal fazer com a ferramenta que faz externo e interno".
 - A D84 (105) e a T6D6 (106) agora só fazem a parede do ressalto e o Ø da ponta de trás. Nenhuma linha delas tem X e Z juntos.

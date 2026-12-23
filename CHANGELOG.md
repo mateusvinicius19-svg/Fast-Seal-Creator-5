@@ -5,6 +5,15 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.381.0 — Mesa de desenho: conta em todos os campos, como no Inventor (23/12/2026)
+- Usuário: "nas criações de linhas quero que possa fazer conta igual no Inventor, tipo o diâmetro é 25 eu poder fazer 50/2".
+- Todo campo de medida da Mesa aceita conta: caixinha do mouse na Linha (comprimento, ângulo, Z e X Ø do 1º ponto), incremental /
+  absoluto / polar, painel da linha, chanfro, raio, canal, tabela de pontos e ➕ Nova. `+ − * / ^ ( )`, vírgula ou ponto, `50x2`, `50:2`,
+  `raiz() sen() cos() tan()` (graus) e o nome das cotas / parâmetros (`d0/2`, `larg-3`).
+- O resultado aparece embaixo do campo (`= 25`) e a linha acompanha enquanto digita. Conta errada ou pela metade avisa e não muda a peça
+  (antes `50/2` virava 50 sem avisar). A conta digitada no comprimento / ângulo fica guardada na cota (`fx: 25`).
+- Conserto: digitando logo depois de escolher a ╱ Linha, sem mexer o mouse, os primeiros números se perdiam.
+- Perfis, desenhos e programas: sem mudança.
 ## 5.380.0 — Mesa de desenho: cotas que mandam, restrições, equações e folha já medida (23/12/2026)
 - Usuário: "ver a questão do Inventor para deixar o mais próximo possível em todos os aspectos e para eu poder gerar os desenhos por
   dentro do simulador sem precisar do Inventor mais". A Mesa só mudava ponto a ponto ou uma linha por vez. Agora, como no Sketch:

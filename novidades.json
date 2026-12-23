@@ -3,7 +3,7 @@
   "id": "2026-12-23",
   "data": "23/12/2026",
   "quando": "",
-  "versao": "5.380.0",
+  "versao": "5.381.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -63,6 +63,10 @@
     "sub": "",
     "cor": "#2b8a3e",
     "itens": [
+     [
+      "Mesa de desenho — conta nos campos",
+      "Todo campo de medida aceita <b>conta</b>, como no Inventor: <b>50/2</b>, <b>(50-6)/2</b>, <b>12,5*2+3</b>, <b>d0/2</b>. O resultado aparece embaixo do campo (<b>= 25</b>). Conta errada <b>avisa e não muda a peça</b>."
+     ],
      [
       "Mesa — cota que manda, como no Inventor",
       "<b>📏 Cota</b> (tecla <b>D</b>): clique na linha, em 2 linhas, em 2 pontos ou no eixo, depois onde fica a cota, e <b>digite a medida</b>: a peça obedece. Vale para comprimento, distância, ângulo, raio e Ø. Aceita <b>conta</b> (ex.: d0/2). <b>✨ Cotar tudo</b> coloca as que faltam."

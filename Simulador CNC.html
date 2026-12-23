@@ -450,7 +450,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.372.1</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.373.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -10760,8 +10760,8 @@ function denteViewsSVG(p, PT){
   });
   return g;
 }
-// tolerâncias dos desenhos do Mastor: Ø que veda pela faixa, altura ±0,1 (±0,2 a partir de 6), secção +0,04/−0,1
-function rotgTol(G){ const d = G.Dv; return { d: d <= 50 ? ["0.2", "-0.1"] : d <= 100 ? ["0.25", "-0.15"] : d <= 130 ? ["0.3", "-0.2"] : d <= 300 ? ["0.4", "-0.3"] : ["0.5", "-0.375"], h: G.H < 6 - 1e-9 ? "0.1" : "0.2" }; }
+// tolerâncias (usuário 23/12/2026): PSO 115 igual ao PSH 129 (Ø para menos), PSO 116 igual ao PSE 108 (Ø para mais), cada Ø pelo seu tamanho (dhTolVal); altura 0/−0,1; secção +0,1/−0,05
+function rotgTol(G){ const d = D => G.EIXO ? [0, -dhTolVal(D)] : [dhTolVal(D), 0]; return { v: d(G.Dv), o: d(G.Ds), h: [0, -0.1], s: [0.1, -0.05] }; }
 function rotgNota(p){ const G = rotgGeom(p), f = v => fmtN(v, 2), T = `${G.EIXO ? "Canaletas no Ø interno (eixo), O-ring por fora" : "Canaletas no Ø externo (camisa), O-ring por dentro"}`;
   return `${T} · O-ring secção ${f(G.oc)}${G.PECA ? "" : ` · alojamento Ø${f(G.I)} x Ø${f(G.O)} x ${f(G.H0)}`} · peça Ø${f(G.minD)} x Ø${f(G.maxD)} x ${f(G.H)} · assento ${G.RETO ? "reto" : "R" + f(G.Ra)} · Cotas em mm`; }
 function rotgViewsSVG(p, PT){
@@ -10775,8 +10775,8 @@ function rotgViewsSVG(p, PT){
   const hdim = (x1, x2, y, txt) => { const a = Math.min(x1, x2), b = Math.max(x1, x2);
     return ln(a, y, b, y) + (b - a >= 22 ? ah(a, y, -1, 0) + ah(b, y, 1, 0) : ln(a - 12, y, a, y) + ln(b, y, b + 12, y) + ah(a, y, 1, 0) + ah(b, y, -1, 0)) + `<text x="${(a + b) / 2}" y="${y - 5}" class="t" text-anchor="middle">${txt}</text>`; };
   const call = (x, y, tx, ty, txt, anchor) => ln(x, y, tx, ty, "e") + `<text x="${tx + (anchor === "end" ? -3 : 3)}" y="${ty + 4}" class="tn" text-anchor="${anchor}">${txt}</text>`;
-  const tH = tem(p.thS, p.thI) ? tolMk("H " + f(H), p.thS, p.thI) : tolMk("H " + f(H), T.h, "-" + T.h), tolV = G.EIXO ? [p.tiS, p.tiI] : [p.teS, p.teI], tolO = G.EIXO ? [p.teS, p.teI] : [p.tiS, p.tiI];
-  const tV = tem(...tolV) ? tolMk("Ø " + f(G.Dv), ...tolV) : tolMk("Ø " + f(G.Dv), ...T.d), tS = secTolOv(p, f(G.secP)) || tolMk(f(G.secP), "0.04", "-0.1");
+  const tH = tem(p.thS, p.thI) ? tolMk("H " + f(H), p.thS, p.thI) : tolMk("H " + f(H), ...T.h), tolV = G.EIXO ? [p.tiS, p.tiI] : [p.teS, p.teI], tolO = G.EIXO ? [p.teS, p.teI] : [p.tiS, p.tiI];
+  const tV = tem(...tolV) ? tolMk("Ø " + f(G.Dv), ...tolV) : tolMk("Ø " + f(G.Dv), ...T.v), tS = secTolOv(p, f(G.secP)) || tolMk(f(G.secP), ...T.s);
   let g = "";
   boxes.forEach((bx, vi) => {
     const x0 = bx[0] + ML + (iw - H * sc) / 2, yT = bx[1] + MT + (ihv[vi] - (rTop - rBot) * sc) / 2, PX = z => x0 + (H + z) * sc, PY = r => yT + (rTop - r) * sc, xb = PX(-H), xf = PX(0), xm = PX(-H / 2);
@@ -10785,7 +10785,7 @@ function rotgViewsSVG(p, PT){
     g += `<path d="${prof.map(([z, r], i) => `${i ? "L" : "M"}${(x0 - z * sc).toFixed(2)},${PY(r).toFixed(2)}`).join("")}Z" class="p"/>`;
     if (vi === 0){
       const odim = (xA, yA, xFe, out, txt) => { const yE = yA + out * (/tspan/.test(txt) ? 25 : 16) * MM; return (Math.abs(xA - xFe) > 0.5 ? ln(xFe, yA, xA + (xA > xFe ? 5 : -5), yA, "e") : "") + ln(xA, yE, xA, yA) + ah(xA, yA, 0, -out) + `<text x="${xA - 5}" y="${(yE + yA) / 2}" class="t" text-anchor="middle" transform="rotate(-90 ${xA - 5} ${(yE + yA) / 2})">${txt}</text>`; };
-      g += odim(xb - 8 * MM, yS, PX(-H + G.cs), o, tem(...tolO) ? tolMk("Ø " + f(G.Ds), ...tolO) : "Ø " + f(G.Ds)) + odim(xm, yF, xm, o, "Ø " + f(G.Dfun)) + odim(xf + 9 * MM, yV, PX(-G.ch), -o, tV);
+      g += odim(xb - 8 * MM, yS, PX(-H + G.cs), o, tem(...tolO) ? tolMk("Ø " + f(G.Ds), ...tolO) : tolMk("Ø " + f(G.Ds), ...T.o)) + odim(xm, yF, xm, o, "Ø " + f(G.Dfun)) + odim(xf + 9 * MM, yV, PX(-G.ch), -o, tV);
       const yh = yV - o * (G.nG > 1 ? 16 : 9) * MM; g += ln(xb, yV, xb, yh - o * 6, "e") + ln(xf, yV, xf, yh - o * 6, "e") + hdim(xb, xf, yh, tH);
       if (G.nG > 1){ const zA = PX(G.zg[0]), zB = PX(G.zg[G.nG - 1]), yp = yV - o * 7 * MM; g += ln(zA, yV - o * 3, zA, yp - o * 6, "e") + ln(zB, yV - o * 3, zB, yp - o * 6, "e") + hdim(zB, zA, yp, f(Math.abs(G.zg[0] - G.zg[G.nG - 1]))); }
     } else {

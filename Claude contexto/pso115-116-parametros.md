@@ -23,6 +23,10 @@ Código: `ROTG_*` / `rotg*` no `Simulador CNC.html`. H = largura do canal; s = s
 
 Secção da peça = s − sobra + fundo. Secções 2,2 e 8,1 têm poucas amostras. Fora do s padrão: calcula igual e avisa.
 
+## Tolerâncias do desenho (usuário 23/12/2026)
+- PSO 115 = PSH 129: Ø interno e externo para menos. PSO 116 = PSE 108: para mais. Cada Ø pelo seu tamanho (`dhTolVal`): 0,2 até 50; 0,3 até 100; 0,4 até 200; 0,6 até 300; 0,8 acima.
+- Nos dois: altura 0/−0,1; secção +0,1/−0,05.
+
 ## Programa
 - PTFE: T7D7 (face + externo na sequência), T4D4 interno (T2D14 abaixo de Ø12, T2D45 até 15), T8D8 corte F0.100. PU e NBR: ferramentas de sempre.
 - Interno, flancos feitos pelas costas da ferramenta: T4D4 32°, T2D12 / T2D1 45°, outras 30°. O desenho mostra 45°.

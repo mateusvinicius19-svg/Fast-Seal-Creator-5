@@ -5,6 +5,19 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.373.0 — Perfis novos PSO 104 e PSO 105 (23/12/2026)
+- Usuário: "veja para criar o pso 104 e o pso 105, basicamente são o mesmo perfil só muda onde vai ficar os detalhes, em sua maioria será feito em PU"
+  e "ver no mastor exemplos". Dois perfis na aba "Rotativos (PSO)", com o selo EM TESTE: PSO 104 = eixo (dentes 45° no Ø interno, liso por
+  fora); PSO 105 = camisa (dentes no Ø externo, liso por dentro). Material padrão PU; os outros materiais usam as ferramentas de sempre.
+- Folgas, altura, passo, quantidade de dentes e chanfro pela regra tirada de 12 programas do Mastor (R05A e R06A). Regras, exceções e
+  conferência em `Claude contexto/pso104-105-parametros.md`. 14 programas reais refeitos: contorno igual até 0,01 mm.
+- Campos: medidas do alojamento ou da peça pronta; o resto é opcional (vazio = automático). PTFE usa folgas próprias e avisa.
+- Programa Fagor, MCS 500, desenho, bucha automática, pastas "PSO 104" / "PSO 105" e pedido pelo WhatsApp. PSO 104 R e 105 R são outros perfis.
+- Os outros perfis não mudaram (teste de todos os perfis). Falta validar a primeira peça na máquina.
+## 5.372.2 — PSO 115 e PSO 116: tolerâncias do PSH 129 e do PSE 108 (23/12/2026)
+- Usuário: "o pso 115 utiliza tolerancia igual ao psh 129 e o pso 116 igual ao pse 108". No desenho, PSO 115: Ø interno e externo para menos;
+  PSO 116: para mais (0,2 até Ø50; 0,3 até 100; 0,4 até 200; 0,6 até 300; 0,8 acima). Nos dois: altura 0/−0,1 e secção +0,1/−0,05.
+- Antes vinha a tolerância dos desenhos do Mastor. Tolerância digitada continua valendo. O programa não mudou.
 ## 5.372.1 — PSA 108 com broca: afastamento Z150 e entrada menor (23/12/2026)
 - Usuário: "afastamento das ferramentas para broca coloca em 150 mm"; a broca "precisa passar o ângulo da broca mais uns 0,3 mm".
 - PSA 108 com "Furar o interno com broca" = Sim: afastamentos de troca (início, externo, broca e N20) em Z150, em todos os materiais.

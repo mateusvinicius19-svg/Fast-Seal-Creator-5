@@ -5,6 +5,21 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.380.0 — Mesa de desenho: cotas que mandam, restrições, equações e folha já medida (23/12/2026)
+- Usuário: "ver a questão do Inventor para deixar o mais próximo possível em todos os aspectos e para eu poder gerar os desenhos por
+  dentro do simulador sem precisar do Inventor mais". A Mesa só mudava ponto a ponto ou uma linha por vez. Agora, como no Sketch:
+  - **📏 Cota (D)**: 1 linha (comprimento, ou na horizontal / vertical conforme o mouse), 2 linhas (distância ou ângulo), 2 pontos, linha +
+    ponto, linha + eixo (ângulo), arco (raio) e Ø; a peça obedece. Clicar na cota muda, arrastar muda de lugar. Cota a mais vira
+    referência "( )"; medida que briga com outra é recusada e a peça fica como estava. A face Z0 e o 1º clicado ficam parados.
+  - **Equações / parâmetros** (aba 📋 Cotas / equações): `d1 = furo + 2*7,5`, nomes, tolerância por cota.
+  - **⊥ Restrições (G)**: horizontal, vertical (linha ou 2 pontos), paralela, perpendicular, colinear, igual, tangente. Verde = ainda se mexe.
+  - **✨ Cotar tudo**, **◜ Raio (R)**, **⨆ Canal (K)** reto / V / redondo já cotado, **◨ Espelhar**, STEP, volume da peça.
+  - Arrastar um ponto leva as retas junto (Manter esquadro; desmarcar = só o ponto, como antes). "N cotas faltando" conta de verdade.
+  - 💾 Guardar grava também em `SIMULADOR CNC\Cadastros\Mesa de desenho` (todos os PCs), com cotas e equações.
+- Folha (Visualizar impressão): cota à mão já vem com a medida da peça; cotas manuais arrastam com o mouse; lista **Cotas do esboço (Mesa)**
+  para marcar as que faltam (ângulos, chanfros, raios); tolerância da Mesa vai na cota automática do Ø e do comprimento.
+- Motor: `resolver` / `livres` na Mesa (mínima mudança, em 3 fases). Teste novo `testes/testar-mesa.js`; 1.526 mudanças de cota nos 64
+  perfis sem erro. Perfis, desenhos padrão e programas: sem mudança.
 ## 5.379.0 — Ciclo arruelas SEM CHANFRO: furar o interno com a broca T2D31 (23/12/2026)
 - Usuário: "coloca a D31 para fazer na arruela várias peças sem chanfro".
 - Ciclo arruelas várias peças SEM CHANFRO: campo "Furar o interno com broca T2D31" (Não / Sim; começa em Não), igual ao do PSA 108. Com

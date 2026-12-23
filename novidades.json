@@ -3,7 +3,7 @@
   "id": "2026-12-23",
   "data": "23/12/2026",
   "quando": "",
-  "versao": "5.379.0",
+  "versao": "5.380.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -63,6 +63,22 @@
     "sub": "",
     "cor": "#2b8a3e",
     "itens": [
+     [
+      "Mesa — cota que manda, como no Inventor",
+      "<b>📏 Cota</b> (tecla <b>D</b>): clique na linha, em 2 linhas, em 2 pontos ou no eixo, depois onde fica a cota, e <b>digite a medida</b>: a peça obedece. Vale para comprimento, distância, ângulo, raio e Ø. Aceita <b>conta</b> (ex.: d0/2). <b>✨ Cotar tudo</b> coloca as que faltam."
+     ],
+     [
+      "Mesa — restrições, raio, canal e espelhar",
+      "<b>⊥ Restrições</b> (paralela, perpendicular, colinear, igual, tangente…), <b>◜ Raio</b> no canto, <b>⨆ Canal</b> reto, em V ou redondo já cotado e <b>◨ Espelhar</b>. Arrastar um ponto agora leva as retas junto: desmarque <b>Manter esquadro</b> para mexer só no ponto."
+     ],
+     [
+      "Mesa — peças guardadas na rede",
+      "O <b>💾 Guardar</b> grava também na pasta da rede: a peça abre em <b>qualquer PC</b>, com as cotas."
+     ],
+     [
+      "Folha — cota à mão já vem medida",
+      "Na <b>Visualizar impressão</b>, a <b>📏 Cota manual</b> já traz a <b>medida da peça</b> e dá para <b>arrastar</b> a cota de lugar. No desenho da Mesa, marque na lista as cotas, ângulos, chanfros e raios que faltam."
+     ],
      [
       "Pasta \"Enviar para a I\": vai na hora",
       "Programa ou desenho feito fora do Simulador (ex.: <b>Mastor</b>) e salvo na pasta <b>Enviar para a I</b> da Área de Trabalho vai para a rede em <b>poucos segundos</b>. Se já existe outro com o mesmo nome, não grava por cima: fica em <b>Conferir</b>."

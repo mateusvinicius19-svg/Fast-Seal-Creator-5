@@ -3,7 +3,7 @@
   "id": "2026-12-23",
   "data": "23/12/2026",
   "quando": "",
-  "versao": "5.384.0",
+  "versao": "5.385.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -59,6 +59,10 @@
     "sub": "",
     "cor": "#1c64b4",
     "itens": [
+     [
+      "Mesa de desenho — folha com mais cotas prontas",
+      "A folha da Mesa agora sai no padrão das peças já aprovadas: <b>canal na face</b> (boca, profundidade e lábios), <b>altura das faces</b>, <b>raio com seta</b>, <b>Ø dos arcos</b>, O-ring e peça maciça. Os <b>ajustes da folha</b> ficam por peça e, se a peça mudar, o valor digitado que não bate mais <b>sai com aviso</b>."
+     ],
      [
       "PSO 115 e PSO 116: tolerâncias",
       "No desenho, o <b>PSO 115</b> usa a tolerância do <b>PSH 129</b> (Ø para menos) e o <b>PSO 116</b> a do <b>PSE 108</b> (Ø para mais). Altura 0/−0,1. O programa não mudou."

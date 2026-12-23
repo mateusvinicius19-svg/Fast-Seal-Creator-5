@@ -450,7 +450,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.384.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.385.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -12650,8 +12650,8 @@ function rev3DParams(name, poly, L, fonte, furos){
 }
 // 5.236.0: ajustes das cotas do desenho do 3D guardados por arquivo (abrir o mesmo STL/DXF de novo traz os ajustes)
 function cotas3DLer(name){ try { return JSON.parse(localStorage.getItem("fsc_cotas3D:" + String(name || "")) || "null"); } catch(e){ return null; } }
-function cotas3DGravar(p){ try { const k = "fsc_cotas3D:" + String(p.from3D || ""), c = p.cotas3D || {}, man = p.cotasMan || [], vazio = !Object.keys(c).length && !String(p.notas3D || "").trim() && !man.length && !p.altFace3D;
-  if (vazio) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify({ cotas: c, notas: p.notas3D || "", man, face: !!p.altFace3D })); } catch(e){} }
+function cotas3DGravar(p){ try { const k = "fsc_cotas3D:" + String(p.chaveAj || p.from3D || ""), c = p.cotas3D || {}, man = p.cotasMan || [], vazio = !Object.keys(c).length && !String(p.notas3D || "").trim() && !man.length && !p.altFace3D;
+  if (vazio) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(Object.assign({ cotas: c, notas: p.notas3D || "", man, face: !!p.altFace3D }, p.notasAuto ? { nAuto: p.notasAuto } : {}))); } catch(e){} }
 // medidas NOMINAIS do desenho do 3D (Ø int, Ø ext e altura total digitados na janela de ajustes; sem ajuste = as do 3D). Vão no
 // nome do PDF / pasta e no carimbo; a geometria (p.dint / p.dext / p.h, programa) continua a do 3D.
 function nom3D(p){ const c = (p && p.cotas3D) || {}, num = (k, d) => { const v = c[k] && String(c[k].v || "").trim().replace(",", "."); return v && isFinite(+v) && +v >= 0 ? +v : d; };
@@ -13509,6 +13509,7 @@ function cotas3DMuda(el){
   if (!el.dataset.c3) return false;
   const k = el.dataset.c3, f = el.dataset.c3k, c = p.cotas3D = p.cotas3D || {}, o = c[k] = c[k] || {};
   if (f === "hide") { o.hide = el.checked; const tr = el.closest("tr"); if (tr) tr.style.opacity = el.checked ? ".45" : ""; } else o[f] = el.value.trim();
+  if (f === "v"){ const q = ((p.cotasM || {}).cotas || []).find(x => x.key === k); if (q && o.v) o.auto = q.auto; else delete o.auto; }   // 5.385.0: a medida que a peça tinha quando o valor foi digitado (mudou a peça = o valor digitado não vale mais)
   if (!o.hide && !o.v && !o.ts && !o.ti) delete c[k];
   cotas3DGravar(p); return true;
 }
@@ -15324,6 +15325,9 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
   // ---------- geometria: vértices com chanfro / raio → contorno (pontos) + segmentos (para o DXF) ----------
   // 5.299.0: segmento em ARCO (v.ar no segmento v → próximo): |ar| = raio, + = curva para FORA da peça, − = para DENTRO (canal).
   // "Fora" pelo sentido da volta (sAr = +1 anti-horário: material à esquerda). Raio menor que meia corda = semicírculo.
+  // facetas do arco: até 6° e 1 mm cada; os pontos mais altos / mais para fora (0, 90, 180, 270°) entram exatos (5.385.0: o
+  // comprimento e o Ø saíam até 0,003 menores)
+  function facetas(c, R, a0, da){ const k = Math.max(3, Math.ceil(Math.abs(da) / 0.105), Math.ceil(R * Math.abs(da) / 1)), T = [], D = Math.abs(da), s = Math.sign(da) || 1, q = Math.PI / 2; for (let j = 1; j < k; j++) T.push(D * j / k); for (let m = -8; m <= 8; m++){ const t = (m * q - a0) * s; if (t > 1e-6 && t < D - 1e-6){ const i = T.findIndex(x => Math.abs(x - t) < D / k * 0.5); if (i >= 0) T[i] = t; else T.push(t); } } return T.sort((x, y) => x - y).map(t => { const an = a0 + s * t, m = Math.round(an / q), e = Math.abs(an - m * q) < 1e-9; return e ? [c[0] + R * [1, 0, -1, 0][(m % 4 + 4) % 4], c[1] + R * [0, 1, 0, -1][(m % 4 + 4) % 4]] : [c[0] + R * Math.cos(an), c[1] + R * Math.sin(an)]; }); }
   function arcoSeg(p, q, ar, sAr){
     const dx = q[0] - p[0], dy = q[1] - p[1], c = Math.hypot(dx, dy); if (c < 1e-9 || !ar) return null;
     const h = c / 2, R = Math.max(Math.abs(ar), h), nOut = [sAr * dy / c, -sAr * dx / c], b = Math.sign(ar), m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
@@ -15331,8 +15335,7 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
     let da = Math.atan2(q[1] - cc[1], q[0] - cc[0]) - a0; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
     const md = a => [cc[0] + R * Math.cos(a0 + a / 2), cc[1] + R * Math.sin(a0 + a / 2)];
     { const t = md(da); if (((t[0] - m[0]) * nOut[0] + (t[1] - m[1]) * nOut[1]) * b < -1e-9) da = da > 0 ? da - 2 * Math.PI : da + 2 * Math.PI; }   // semicírculo: o lado pedido
-    const k = Math.max(3, Math.ceil(Math.abs(da) / 0.105), Math.ceil(R * Math.abs(da) / 1)), pts = [];
-    for (let j = 1; j < k; j++){ const an = a0 + da * j / k; pts.push([cc[0] + R * Math.cos(an), cc[1] + R * Math.sin(an)]); }
+    const pts = facetas(cc, R, a0, da);
     return { c: cc, R, a0, da, pts, mid: md(da), nOut, m, h };
   }
   const sentido = V => area(V.map(v => [v.a, v.r])) < 0 ? -1 : 1;
@@ -15342,6 +15345,10 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
     const sAr = sentido(V);
     // chanfro / raio no canto não vale encostado num segmento em arco
     const mod = V.map((v, i) => ((v.ch > 0) || (v.rd > 0)) && !v.ar && !V[(i + n - 1) % n].ar), cs = [];
+    // 5.385.0: dois cantos trabalhados na mesma linha dividem o comprimento conforme o que cada um pede (antes: metade para cada um)
+    const pede = V.map((v, i) => { if (!mod[i]) return [0, 0]; const p = V[(i + n - 1) % n], q = V[(i + 1) % n], d1 = [p.a - v.a, p.r - v.r], d2 = [q.a - v.a, q.r - v.r], l1 = Math.hypot(...d1) || 1e-9, l2 = Math.hypot(...d2) || 1e-9, th = Math.acos(Math.max(-1, Math.min(1, (d1[0] * d2[0] + d1[1] * d2[1]) / (l1 * l2)))); if (th < 1e-3 || th > Math.PI - 1e-3) return [0, 0];
+      if (v.ch > 0){ const phi = (v.cha > 0 && v.cha < 90 ? v.cha : 45) * Math.PI / 180, d = Math.sin(th + phi) > 1e-6 ? v.ch * Math.sin(phi) / Math.sin(th + phi) : v.ch; return Math.abs(d1[0]) / l1 >= Math.abs(d2[0]) / l2 ? [v.ch, d] : [d, v.ch]; } const t = v.rd / Math.tan(th / 2); return [t, t]; });
+    const cabe = (i, j, l, eu, ele) => eu + ele <= 0.9995 * l || !(ele > 0) ? 0.999 * l : 0.999 * l * eu / (eu + ele);   // i e j = pontas da linha
     for (let i = 0; i < n; i++){
       const v = V[i], p = V[(i + n - 1) % n], q = V[(i + 1) % n];
       const d1 = [p.a - v.a, p.r - v.r], d2 = [q.a - v.a, q.r - v.r], l1 = Math.hypot(...d1), l2 = Math.hypot(...d2);
@@ -15349,7 +15356,7 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
       if (!mod[i] || l1 < 1e-9 || l2 < 1e-9){ cs.push(base); continue; }
       const u1 = [d1[0] / l1, d1[1] / l1], u2 = [d2[0] / l2, d2[1] / l2], th = Math.acos(Math.max(-1, Math.min(1, u1[0] * u2[0] + u1[1] * u2[1])));
       if (th < 1e-3 || th > Math.PI - 1e-3){ cs.push(base); continue; }
-      const lim1 = l1 * (mod[(i + n - 1) % n] ? 0.5 : 0.999), lim2 = l2 * (mod[(i + 1) % n] ? 0.5 : 0.999);
+      const lim1 = cabe(i, (i + n - 1) % n, l1, pede[i][0], pede[(i + n - 1) % n][1]), lim2 = cabe(i, (i + 1) % n, l2, pede[i][1], pede[(i + 1) % n][0]);
       if (v.ch > 0){
         // 5.301.0 (usuário: "chanfros que tenham comprimento e ângulo"): comprimento no lado mais deitado (o do Z) e ângulo com esse
         // lado (= com o eixo quando ele é reto em Z). O outro lado sai do triângulo: d = c·sen φ / sen(θ + φ) (90° → c·tg φ). 45° = igual.
@@ -15363,8 +15370,7 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
       const a0 = Math.atan2(T1[1] - c[1], T1[0] - c[0]); let da = Math.atan2(T2[1] - c[1], T2[0] - c[0]) - a0;
       while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
       // facetas: ≤ 6° e ≤ 1 mm cada (5.299.0; eram 15° / 2 mm: 0,07 mm de erro no STL) (o desenho do 3D reconhece o raio por facetas curtas com a mesma curvatura)
-      const k = Math.max(3, Math.ceil(Math.abs(da) / 0.105), Math.ceil(R * Math.abs(da) / 1)), pts = [];
-      for (let j = 1; j < k; j++){ const an = a0 + da * j / k; pts.push([c[0] + R * Math.cos(an), c[1] + R * Math.sin(an)]); }
+      const pts = facetas(c, R, a0, da);
       cs.push({ pin: T1, pout: T2, arc: { c, R, a0, da, pts } });
     }
     const arcs = [];
@@ -15404,46 +15410,65 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
     const L = rd4(Math.max(...P.map(q => q[0])));
     return { poly: P, L, arcs, a0, rmin: Math.min(...P.map(q => q[1])), rmax: Math.max(...P.map(q => q[1])) };
   }
-  // contorno de pontos (STL / DXF / perfil da tela) → vértices; raios em facetas viram 1 vértice com raio
+  // 5.385.0: ARCOS pelos pontos que estão no mesmo círculo (as facetas do STL do Inventor podem ter tamanhos diferentes e uma delas
+  // cair exatamente na horizontal / vertical: antes o arco quebrava em dois ou nem era reconhecido). Devolve [{ i, k, c, R }]: arco do
+  // ponto i até i + k.
+  function acharArcos(poly){
+    const n = poly.length, L = [], P = k => poly[(k % n + n) % n], len = k => Math.hypot(P(k + 1)[0] - P(k)[0], P(k + 1)[1] - P(k)[1]);
+    const gira = k => { const a = P(k - 1), b = P(k), c = P(k + 1); return Math.atan2((b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]), (b[0] - a[0]) * (c[0] - b[0]) + (b[1] - a[1]) * (c[1] - b[1])); };
+    const circ = (A, B, C) => { const d = 2 * (A[0] * (B[1] - C[1]) + B[0] * (C[1] - A[1]) + C[0] * (A[1] - B[1])); if (Math.abs(d) < 1e-9) return null; const a = A[0] ** 2 + A[1] ** 2, b = B[0] ** 2 + B[1] ** 2, c = C[0] ** 2 + C[1] ** 2;
+      const x = (a * (B[1] - C[1]) + b * (C[1] - A[1]) + c * (A[1] - B[1])) / d, y = (a * (C[0] - B[0]) + b * (A[0] - C[0]) + c * (B[0] - A[0])) / d; return { c: [x, y], R: Math.hypot(A[0] - x, A[1] - y) }; };
+    const eixo = k => Math.abs(P(k + 1)[0] - P(k)[0]) < 1e-6 || Math.abs(P(k + 1)[1] - P(k)[1]) < 1e-6;
+    const T = poly.map((q, k) => gira(k)), G = poly.map((q, k) => len(k));
+    for (let i = 0; i < n; i++){ let k = 1, melhor = null; const s = Math.sign(T[(i + 1) % n]);
+      while (k < n){ const t = T[(i + k) % n]; if (Math.sign(t) !== s || Math.abs(t) < 1e-3 || Math.abs(t) > 0.7) break; k++; if (k < 3) continue;
+        const C = circ(P(i), P(i + (k >> 1)), P(i + k)); if (!C || C.R > 500) { if (k > 4) break; continue; } const tol = 0.0016 + 1e-5 * C.R; let pior = 0, mf = 0, tot = 0;
+        for (let j = 0; j <= k; j++) pior = Math.max(pior, Math.abs(Math.hypot(P(i + j)[0] - C.c[0], P(i + j)[1] - C.c[1]) - C.R)); for (let j = 0; j < k; j++){ mf = Math.max(mf, G[(i + j) % n]); tot += G[(i + j) % n]; }
+        if (pior > tol){ if (k > 4) break; continue; }
+        const g = Array.from({ length: k }, (_, j) => G[(i + j) % n]), md = g.slice().sort((x, y) => x - y)[k >> 1], reg = g.every((v, j) => v < 1.5 * md && (v > md / 1.5 || !j || j === k - 1 || k > 5)), semEixo = g.every((v, j) => !eixo(i + j));   // faceta bem maior que as outras = trecho reto de verdade
+        if (!reg){ if (k > 4 && G[(i + k - 1) % n] > 1.5 * md) break; continue; } if (mf > Math.max(3, 0.75 * C.R) || k === 3 && !semEixo || tot / C.R < 0.15 && k < 6) continue;
+        const h = Math.hypot(P(i + k)[0] - P(i)[0], P(i + k)[1] - P(i)[1]) / 2, fl = tot / C.R > Math.PI ? C.R : C.R - Math.sqrt(Math.max(0, C.R ** 2 - h * h)); if (fl < 6 * tol) continue;   // quase reta: não é arco
+        melhor = { i, k, c: C.c, R: C.R, ang: tot / C.R }; }
+      if (melhor) L.push(melhor); }
+    L.sort((a, b) => b.k - a.k || b.ang - a.ang); const usa = new Set(), R = [];
+    L.forEach(a => { for (let j = 0; j < a.k; j++) if (usa.has((a.i + j) % n)) return; for (let j = 0; j < a.k; j++) usa.add((a.i + j) % n); R.push(a); });
+    // raio: o mais redondo que ainda passa pelos pontos (0,01 → 0,001 → 0,0001), medido com as duas pontas presas
+    R.forEach(a => { const A = P(a.i), B = P(a.i + a.k), h = Math.hypot(B[0] - A[0], B[1] - A[1]) / 2, m = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2], u = h > 1e-6 ? [-(B[1] - A[1]) / 2 / h, (B[0] - A[0]) / 2 / h] : [0, 0], ld = Math.sign((a.c[0] - m[0]) * u[0] + (a.c[1] - m[1]) * u[1]) || 1;
+      a.cheio = h < 1e-3; for (const cs of [100, 1000, 10000]){ const r = Math.round(a.R * cs) / cs; if (r < h - 1e-4) continue; const d = Math.sqrt(Math.max(0, r * r - h * h)) * ld, c = [m[0] + u[0] * d, m[1] + u[1] * d]; let e = 0; for (let j = 0; j <= a.k; j++) e = Math.max(e, Math.abs(Math.hypot(P(a.i + j)[0] - c[0], P(a.i + j)[1] - c[1]) - r)); if (e < (cs === 100 ? 0.0008 : 0.0005) || cs === 10000){ a.Rr = r; break; } } if (!a.Rr) a.Rr = rd4(a.R); });
+    return R;
+  }
+  // contorno de pontos (STL / DXF / perfil da tela) → vértices; raios em facetas viram 1 vértice com raio ou um segmento em arco
   function juntarRaios(poly){
-    const n = poly.length; if (n < 6) return chanfros(poly.map(([a, r]) => ({ a, r, ch: 0, rd: 0 })));   // 5.301.0: peça pequena também acha o chanfro
-    const E = poly.map((p, i) => { const q = poly[(i + 1) % n], da = q[0] - p[0], dr = q[1] - p[1]; return { da, dr, len: Math.hypot(da, dr), hor: Math.abs(dr) < 1e-6, ver: Math.abs(da) < 1e-6 }; });
-    const curta = e => !e.hor && !e.ver && e.len < 3 && e.len > 1e-9;
-    const turn = (a, b) => Math.asin(Math.max(-1, Math.min(1, (a.da * b.dr - a.dr * b.da) / (a.len * b.len))));
-    let s0 = -1; for (let i = 0; i < n; i++) if (!curta(E[i])){ s0 = i; break; }
-    if (s0 < 0) return chanfros(poly.map(([a, r]) => ({ a, r, ch: 0, rd: 0 })));
-    const res = []; const lin = (p, d, q, e) => { const den = d[0] * e[1] - d[1] * e[0]; if (Math.abs(den) < 1e-12) return null; const t = ((q[0] - p[0]) * e[1] - (q[1] - p[1]) * e[0]) / den; return [p[0] + d[0] * t, p[1] + d[1] * t]; };
-    let t = 0;
-    while (t < n){ const i = (s0 + t) % n;
-      // corrida de facetas curtas com a mesma curvatura a partir da aresta i
-      let k = 0;
-      if (curta(E[i])){ k = 1; let t0 = null;
-        while (t + k < n && curta(E[(i + k) % n])){ const a = turn(E[(i + k - 1) % n], E[(i + k) % n]);
-          if (Math.abs(a) < 1e-3 || Math.abs(a) > 0.6 || (t0 !== null && Math.sign(a) !== Math.sign(t0))) break;
-          if (E[(i + k) % n].len > 1.8 * E[(i + k - 1) % n].len || E[(i + k) % n].len < E[(i + k - 1) % n].len / 1.8) break;
-          t0 = a; k++; } }
-      if (k >= 3){
-        const A = poly[i], B = poly[(i + k) % n], Mm = poly[(i + (k >> 1)) % n], ep = E[(i + n - 1) % n], en = E[(i + k) % n];
-        const C = lin(A, [ep.da, ep.dr], B, [en.da, en.dr]);
-        const d = 2 * (A[0] * (Mm[1] - B[1]) + Mm[0] * (B[1] - A[1]) + B[0] * (A[1] - Mm[1]));
-        if (Math.abs(d) > 1e-12){
-          const ux = ((A[0] ** 2 + A[1] ** 2) * (Mm[1] - B[1]) + (Mm[0] ** 2 + Mm[1] ** 2) * (B[1] - A[1]) + (B[0] ** 2 + B[1] ** 2) * (A[1] - Mm[1])) / d;
-          const uy = ((A[0] ** 2 + A[1] ** 2) * (B[0] - Mm[0]) + (Mm[0] ** 2 + Mm[1] ** 2) * (A[0] - B[0]) + (B[0] ** 2 + B[1] ** 2) * (Mm[0] - A[0])) / d;
-          const R = Math.hypot(A[0] - ux, A[1] - uy), rR = Math.abs(R * 100 - Math.round(R * 100)) < 0.3 ? Math.round(R * 100) / 100 : Math.round(R * 1000) / 1000;   // facetas do STL: 1,999 → 2
-          const tA = C ? Math.hypot(C[0] - A[0], C[1] - A[1]) : 0, tB = C ? Math.hypot(C[0] - B[0], C[1] - B[1]) : 1;
-          if (C && !curta(ep) && !curta(en) && Math.abs(tA - tB) < 0.1 * Math.max(tA, tB) + 0.01 && R < 500){
-            res.push({ a: rd4(C[0]), r: rd4(C[1]), ch: 0, rd: rR });   // raio no canto (tangente às duas retas)
-            if (t + k >= n && res.length > 1) res.shift();   // o fim do arco é o 1º ponto da lista (volta fechada): sai
-            t += k + 1;   // o ponto B (fim do arco) também sai
-            continue; }
-          // 5.299.0: arco que não é canto (canal em raio, lóbulo): segmento em arco de A até B (contorno anti-horário: fora = à direita)
-          if (R < 500){ const dx = B[0] - A[0], dy = B[1] - A[1], lado = (Mm[0] - (A[0] + B[0]) / 2) * dy - (Mm[1] - (A[1] + B[1]) / 2) * dx;
-            res.push({ a: A[0], r: A[1], ch: 0, rd: 0, ar: (lado >= 0 ? 1 : -1) * rR }); t += k; continue; } }
-      }
-      res.push({ a: poly[i][0], r: poly[i][1], ch: 0, rd: 0 }); t++; }
-    let V = res.filter((v, i) => { const w = res[(i + res.length - 1) % res.length]; return res.length < 4 || Math.hypot(v.a - w.a, v.r - w.r) > 1e-6; });
+    const n = poly.length, cru = () => chanfros(poly.map(([a, r]) => ({ a, r, ch: 0, rd: 0 }))); if (n < 6) return cru();   // 5.301.0: peça pequena também acha o chanfro
+    const A = acharArcos(poly); if (!A.length) return cru();
+    const em = new Map(); A.forEach(a => em.set(a.i, a)); const dentro = new Set(); A.forEach(a => { for (let j = 0; j < a.k; j++) dentro.add((a.i + j) % n); });
+    const P = k => poly[(k % n + n) % n], dir = k => { const a = P(k), b = P(k + 1), l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
+    let s0 = 0; while (s0 < n && dentro.has(s0)) s0++; if (s0 === n) s0 = A[0].i; else { while (dentro.has((s0 + n - 1) % n) && s0 > 0) s0--; }
+    const cx0 = Math.min(...poly.map(q => q[0])) - 1e-3, cx1 = Math.max(...poly.map(q => q[0])) + 1e-3, cy0 = Math.min(...poly.map(q => q[1])) - 1e-3, cy1 = Math.max(...poly.map(q => q[1])) + 1e-3;   // o canto tem que estar dentro das medidas da peça
+    const res = []; let t = 0; const lin = (p, d, q, e) => { const den = d[0] * e[1] - d[1] * e[0]; if (Math.abs(den) < 1e-9) return null; const w = ((q[0] - p[0]) * e[1] - (q[1] - p[1]) * e[0]) / den; return [p[0] + d[0] * w, p[1] + d[1] * w]; };
+    while (t < n){ const i = (s0 + t) % n, a = em.get(i);
+      if (!a){ if (!dentro.has(i)) res.push({ a: poly[i][0], r: poly[i][1], ch: 0, rd: 0 }); t++; continue; }
+      const B = P(i + a.k), K = P(i), dx = B[0] - K[0], dy = B[1] - K[1], Mm = P(i + (a.k >> 1)), sg = (Mm[0] - (K[0] + B[0]) / 2) * dy - (Mm[1] - (K[1] + B[1]) / 2) * dx >= 0 ? 1 : -1;
+      // raio no canto: tangente às duas retas vizinhas (e não é uma peça toda redonda)
+      const e1 = dir(i - 1), e2 = dir(i + a.k), livre = !dentro.has((i - 1 + n) % n) && !dentro.has((i + a.k) % n), tg = (d, p) => { const rv = [p[0] - a.c[0], p[1] - a.c[1]], l = Math.hypot(...rv) || 1; return Math.abs((d[0] * rv[0] + d[1] * rv[1]) / l); };
+      const C = livre && a.ang < 1.75 && tg(e1, K) < 0.03 && tg(e2, B) < 0.03 ? lin(K, e1, B, e2) : null;
+      if (C && C[0] > cx0 && C[0] < cx1 && C[1] > cy0 && C[1] < cy1){ res.push({ a: rd4(C[0]), r: rd4(C[1]), ch: 0, rd: a.Rr }); t += a.k; em.delete(i); res.push({ fim: 1, a: B[0], r: B[1] }); continue; }
+      // arco com mais de meia volta: em pedaços de até 170°
+      const q = Math.max(a.cheio ? 4 : 1, Math.ceil(a.ang / 2.97)), a0 = Math.atan2(K[1] - a.c[1], K[0] - a.c[0]), gi = Math.sign((K[0] - a.c[0]) * (Mm[1] - K[1]) - (K[1] - a.c[1]) * (Mm[0] - K[0])) || 1, tot = a.cheio ? 2 * Math.PI : a.ang;
+      for (let j = 0; j < q; j++){ const f = a0 + gi * tot * j / q; res.push({ a: j ? rd4(a.c[0] + a.Rr * Math.cos(f)) : K[0], r: j ? rd4(a.c[1] + a.Rr * Math.sin(f)) : K[1], ch: 0, rd: 0, ar: (q > 1 ? (sg > 0 || a.cheio ? 1 : -1) : sg) * a.Rr }); }
+      t += a.k; em.delete(i); if (a.cheio) break; }
+    // o ponto do fim do raio no canto não existe (as retas vão até o canto); o fim de um arco é o começo da próxima linha
+    let V = res.filter((v, k) => !v.fim); { const F = res.filter(v => v.fim); V = V.filter(v => v.rd || !F.some(f => Math.hypot(f.a - v.a, f.r - v.r) < 1e-6 && !v.ar)); }
+    V = V.filter((v, i) => { const w = V[(i + V.length - 1) % V.length]; return V.length < 4 || Math.hypot(v.a - w.a, v.r - w.r) > 1e-6; });
+    // ponta de arco a menos de 0,003 da reta vizinha em esquadro: encosta nela (arredondamento do STL)
+    V.forEach((v, i) => { const w = V[(i + 1) % V.length]; if (v.ar) return; if (Math.abs(v.r - w.r) > 1e-9 && Math.abs(v.r - w.r) < 1.5e-3 && Math.abs(v.a - w.a) > 0.05){ if (v.ar || V[(i + V.length - 1) % V.length].ar) v.r = w.r; else w.r = v.r; } else if (Math.abs(v.a - w.a) > 1e-9 && Math.abs(v.a - w.a) < 1.5e-3 && Math.abs(v.r - w.r) > 0.05){ if (V[(i + V.length - 1) % V.length].ar) v.a = w.a; else w.a = v.a; } });
     return chanfros(V);
   }
+  // 5.385.0: STL do Inventor vem com ruído (16,004 · 1,999): nível de Z / raio que está a menos de 0,0025 de um número redondo (0,05) ou a
+  // menos de 0,0015 de 0,01 vai para ele; todos os pontos do mesmo nível juntos (não desalinha)
+  function limparMedidas(V){ let n = 0; const N0 = V.length, viz = V.map((v, i) => { const p = V[(i + N0 - 1) % N0], w = V[(i + 1) % N0], arc = !!(v.ar || p.ar), hor = !p.ar && Math.abs(p.r - v.r) < 1e-9 || !v.ar && Math.abs(w.r - v.r) < 1e-9, ver = !p.ar && Math.abs(p.a - v.a) < 1e-9 || !v.ar && Math.abs(w.a - v.a) < 1e-9; return { a: !arc || ver, r: !arc || hor }; });   // ponta de arco só anda junto com a reta em esquadro dela
+    ["a", "r"].forEach(k => { const g5 = k === "r" ? 0.025 : 0.05, g1 = k === "r" ? 0.005 : 0.01, S = V.filter((v, i) => viz[i][k]); [...new Set(S.map(v => v[k]))].forEach(x => { let y = x; const p5 = Math.round(x / g5) * g5, p1 = Math.round(x / g1) * g1; if (Math.abs(p5 - x) <= (k === "r" ? 0.0021 : 0.0025)) y = p5; else if (Math.abs(p1 - x) <= (k === "r" ? 0.001 : 0.0015)) y = p1; y = rd4(y); if (y !== x){ S.forEach(v => { if (v[k] === x) v[k] = y; }); n++; } }); });
+    V.forEach((v, i) => { if (!v.ar) return; const w = V[(i + 1) % N0], h = Math.hypot(w.a - v.a, w.r - v.r) / 2; if (Math.abs(v.ar) < h) v.ar = Math.sign(v.ar) * rd4(h); }); return n; }
   // chanfro entre uma reta em Z e uma em Ø (canto reto) → 1 vértice com chanfro: comprimento no Z e ângulo com o eixo
     // (5.301.0: qualquer ângulo de 10° a 80°, até 5 mm; era só 45°)
   function chanfros(V){
@@ -15451,7 +15476,7 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
     for (let j = 0; V.length > 4 && j < V.length; j++){ const m = V.length, p0 = V[(j + m - 1) % m], p1 = V[j], p2 = V[(j + 1) % m], p3 = V[(j + 2) % m];
       const da = p2.a - p1.a, dr = p2.r - p1.r, e1 = ax(p0, p1), e2 = ax(p2, p3), ang = Math.atan2(Math.abs(dr), Math.abs(da)) * 180 / Math.PI;
       if (p1.rd || p1.ch || p2.rd || p2.ch || p0.ar || p1.ar || p2.ar || !e1 || !e2 || e1 === e2 || ang < 10 || ang > 80 || Math.abs(da) < 1e-6 || Math.abs(da) > 5 || Math.abs(dr) > 5) continue;
-      const C = e1 === "h" ? { a: p2.a, r: p1.r } : { a: p1.a, r: p2.r }, g = Math.round(ang * 10) / 10;   // décimo de grau (o STL é float: 29,98 → 30)
+      const C = e1 === "h" ? { a: p2.a, r: p1.r } : { a: p1.a, r: p2.r }, g1 = Math.round(ang * 10) / 10, g = Math.abs(Math.abs(da) * Math.tan(g1 * Math.PI / 180) - Math.abs(dr)) < 0.0012 ? g1 : Math.round(ang * 1000) / 1000;   // décimo de grau (o STL é float: 29,98 → 30), se o outro lado do chanfro continua certo
       V.splice(j, 2, { a: rd4(C.a), r: rd4(C.r), ch: Math.round(Math.abs(da) * 1000) / 1000, cha: Math.abs(g - 45) < 0.05 ? 0 : g, rd: 0 }); if (j === m - 1) V.shift(); }
     return V;
   }
@@ -15463,12 +15488,12 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
     M.pts.forEach(v => { v.a = rd4(v.a + d); }); if (M.vw) M.vw.cx += d; }
 
   // ---------- estado / desfazer ----------
-  const foto = () => JSON.stringify({ pts: M.pts, nome: M.nome, aberto: M.aberto, ped: M.ped || [], cts: M.cts || [], par: M.par || [], base: M.base || null });
+  const foto = () => JSON.stringify({ pts: M.pts, nome: M.nome, aberto: M.aberto, ped: M.ped || [], cts: M.cts || [], par: M.par || [], base: M.base || null, uid: M.uid || "" });
   const snap = () => { M.undo.push(foto()); if (M.undo.length > 200) M.undo.shift(); M.redo = []; };
-  const guardar = () => { try { if (!M.aberto) localStorage.setItem(KA, JSON.stringify({ pts: M.pts, nome: M.nome, cts: M.cts || [], par: M.par || [] })); } catch(e){} };
-  const restaurar = (pilha, outra) => { if (!pilha.length) return; outra.push(foto()); const o = JSON.parse(pilha.pop()); M.pts = o.pts; M.nome = o.nome; M.aberto = !!o.aberto; M.ped = o.ped || []; M.cts = o.cts || []; M.par = o.par || []; M.base = o.base || null; M.fo = {}; M.deH = -1; M.selC = ""; M.selE = []; M.fant = null; M.sel = Math.min(M.sel, M.pts.length - 1); M.selSeg = -1; tudo(true); };
+  const guardar = () => { try { if (!M.aberto) localStorage.setItem(KA, JSON.stringify({ uid: M.uid || "", pts: M.pts, nome: M.nome, cts: M.cts || [], par: M.par || [] })); } catch(e){} };
+  const restaurar = (pilha, outra) => { if (!pilha.length) return; outra.push(foto()); const o = JSON.parse(pilha.pop()); M.pts = o.pts; M.nome = o.nome; M.aberto = !!o.aberto; M.ped = o.ped || []; M.cts = o.cts || []; M.par = o.par || []; M.base = o.base || null; if (o.uid) M.uid = o.uid; M.fo = {}; M.deH = -1; M.selC = ""; M.selE = []; M.fant = null; M.sel = Math.min(M.sel, M.pts.length - 1); M.selSeg = -1; tudo(true); };
   const retang = (di, de, L) => [{ a: -L, r: di / 2, ch: 0, rd: 0 }, { a: 0, r: di / 2, ch: 0, rd: 0 }, { a: 0, r: de / 2, ch: 0, rd: 0 }, { a: -L, r: de / 2, ch: 0, rd: 0 }];
-  function carregar(pts, nome, zoom = true, ex){ snap(); M.base = null; M.fo = {}; M.deH = -1; M.perfil = null; M.redeNome = ""; M.cts = ex && ex.cts ? JSON.parse(JSON.stringify(ex.cts)) : []; M.par = ex && ex.par ? JSON.parse(JSON.stringify(ex.par)) : []; M.selC = ""; M.selE = []; M.fant = null; M.pts = pts.map(v => ({ id: v.id || "", a: rd4(+v.a), r: rd4(+v.r), ch: +v.ch || 0, cha: +v.cha || 0, rd: +v.rd || 0, ar: +v.ar || 0 })); idsPts(); faceZ0();
+  function carregar(pts, nome, zoom = true, ex){ snap(); M.uid = ex && ex.uid || novaUid(); M.base = null; M.fo = {}; M.deH = -1; M.perfil = null; M.redeNome = ""; M.cts = ex && ex.cts ? JSON.parse(JSON.stringify(ex.cts)) : []; M.par = ex && ex.par ? JSON.parse(JSON.stringify(ex.par)) : []; M.selC = ""; M.selE = []; M.fant = null; M.pts = pts.map(v => ({ id: v.id || "", a: rd4(+v.a), r: rd4(+v.r), ch: +v.ch || 0, cha: +v.cha || 0, rd: +v.rd || 0, ar: +v.ar || 0 })); idsPts(); faceZ0();
     if (nome !== undefined) M.nome = nome; M.sel = -1; M.selSeg = -1; M.selSet = []; M.selL = []; M.aberto = false; M.ped = []; if (zoom) M.vw = null; tudo(true); }
 
   // ========== 5.380.0 (usuário 23/12/2026: "deixar o mais próximo possível [do Inventor] em todos os aspectos e … gerar os desenhos por
@@ -16486,7 +16511,7 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
   function formaColocar(){ if (!contasOk(["mesaDinL", "mesaDinA"].filter(id => $(id).dataset.dig === "1"))) return; const T = alvoForma(), F = M.fo || (M.fo = {}), ex = ["mesaDinL", "mesaDinA"].map(id => $(id).dataset.dig === "1" ? $(id).value.trim() : ""); if (!T) return; dinLimpa(); if (document.activeElement && /mesaDin/.test(document.activeElement.id)) document.activeElement.blur();
     if (T.p){ F.p1 = [rd4(T.p[0]), rd4(T.p[1])]; dicaForma(); desenhar2D(); return; } const p1 = F.p1; M.fo = {}; aplicarForma(T.V, opForma(T.V), { ex, T, p1 }); dicaForma(); }
   function aplicarForma(V, op, o = {}){ snap(); let msg = "";
-    if (op === "nova"){ M.pts = V.map(v => Object.assign({}, v, { id: "" })); M.cts = []; M.par = []; M.perfil = null; M.redeNome = ""; M.aberto = false; M.ped = []; M.vw = null; }
+    if (op === "nova"){ M.uid = novaUid(); M.pts = V.map(v => Object.assign({}, v, { id: "" })); M.cts = []; M.par = []; M.perfil = null; M.redeNome = ""; M.aberto = false; M.ped = []; M.vw = null; }
     else { const R = combinar(M.pts, V.map(v => Object.assign({}, v, { id: "" })), op); if (R.erro){ M.undo.pop(); aviso(`Não deu para ${NOP[op]}: ${R.erro}.`); desenhar2D(); return false; } M.pts = R.V; if (R.partes > 1) msg = `O corte separou a peça em ${R.partes} partes: ficou a maior (↶ desfaz).`; }
     M.sel = -1; M.selSeg = -1; M.selL = []; idsPts(); const ok = validar(); if (ok.erro){ restaurarSem(); aviso(`Não deu para ${NOP[op]}: ${ok.erro}`); desenhar2D(); return false; }
     // medida digitada vira cota (como no Inventor), quando os cantos da forma continuam na peça
@@ -16499,7 +16524,7 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
   function juntaBase(){ const b = M.base, B = M.pts.map(v => Object.assign({}, v, { id: "" })); M.base = null; M.pts = b.pts; M.cts = b.cts; M.par = b.par; M.perfil = b.perfil || null; M.redeNome = b.redeNome || ""; M.fop = b.op; const op = opForma(B); M.fop = "auto"; const R = combinar(M.pts, B, op);
     if (R.erro){ aviso(`Não deu para ${NOP[op]}: ${R.erro}. A peça ficou como estava (↶ volta para a linha).`); return; } M.pts = R.V; M.sel = -1; M.selSeg = -1; if (R.partes > 1) aviso(`O corte separou a peça em ${R.partes} partes: ficou a maior (↶ desfaz).`, "#8a5a00"); else aviso(op === "soma" ? "Linha somada na peça." : "Linha cortada da peça.", "#2b8a3e"); }
   // já tem peça e clicou com a ╱ Linha: cortar, somar ou peça nova?
-  function perguntaLinha(q){ const b = $("mesaLq"); b.style.display = "flex"; const fim = op => { b.style.display = "none"; if (!op) return; M.antes = foto(); snap(); if (op !== "nova") M.base = JSON.parse(JSON.stringify({ pts: M.pts, cts: M.cts || [], par: M.par || [], op, redeNome: M.redeNome || "" })); else M.perfil = null; M.cts = []; M.par = []; M.redeNome = ""; M.pts = [{ a: q[0], r: q[1], ch: 0, rd: 0, ar: 0 }]; M.aberto = true; M.sel = -1; M.selSeg = -1; msgLinha(); tudo(true); };
+  function perguntaLinha(q){ const b = $("mesaLq"); b.style.display = "flex"; const fim = op => { b.style.display = "none"; if (!op) return; M.antes = foto(); snap(); if (op !== "nova") M.base = JSON.parse(JSON.stringify({ pts: M.pts, cts: M.cts || [], par: M.par || [], op, redeNome: M.redeNome || "" })); else { M.perfil = null; M.uid = novaUid(); } M.cts = []; M.par = []; M.redeNome = ""; M.pts = [{ a: q[0], r: q[1], ch: 0, rd: 0, ar: 0 }]; M.aberto = true; M.sel = -1; M.selSeg = -1; msgLinha(); tudo(true); };
     b.querySelectorAll("[data-lq]").forEach(x => x.onclick = () => fim(x.dataset.lq)); setTimeout(() => b.querySelector("[data-lq]").focus(), 0); b.onkeydown = e => { e.stopPropagation(); if (e.key === "Escape") fim(""); }; }
   const svgBase = () => { if (!M.base) return ""; const P = expandir(M.base.pts).poly; return `<polygon points="${P.map(q => X(q[0]).toFixed(1) + "," + Y(q[1]).toFixed(1)).join(" ")}" fill="url(#mesaHach)" fill-opacity=".55" stroke="#8a97a8" stroke-width="1.4" pointer-events="none"/>`; };
   // ---------- ✂ Aparar / Estender (linhas soltas ou a peça fechada) ----------
@@ -16748,7 +16773,8 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
       const name = file.name || "";
       if (!/\.(stl|dxf)$/i.test(name)) throw new Error(`"${name}" não é STL nem DXF.`);
       const { poly } = /\.dxf$/i.test(name) ? dxfProfile(await file.text()) : rev3DSection(stlParse(await file.arrayBuffer()));
-      carregar(juntarRaios(deP(poly)), name.replace(/\.(stl|dxf)$/i, "").replace(/\s*\(.*$/, "").toUpperCase());
+      const V = juntarRaios(deP(poly)), n = /\.stl$/i.test(name) ? limparMedidas(V) : 0; if (n) aviso(`STL: ${n} medida${n > 1 ? "s" : ""} com ruído do arquivo arredondada${n > 1 ? "s" : ""} (até 0,004 no Ø).`, "#8a5a00");
+      carregar(V, name.replace(/\.(stl|dxf)$/i, "").replace(/\s*\(.*$/, "").toUpperCase());
     } catch(e){ alert("Não consegui ler o arquivo: " + (e && e.message || e)); }
   }
 
@@ -16759,7 +16785,7 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
   function salvar(){ const nome = (M.nome || "").trim() || prompt("Nome da peça para guardar:", "");
     if (!nome) return; if (M.pts.length < 3) return alert("Desenhe a peça primeiro.");
     const P = projetos(); if (P[nome] && !confirm(`Já tem uma peça "${nome}" guardada. Trocar pela de agora?`)) return;
-    const dados = { pts: M.pts, cts: M.cts || [], par: M.par || [], data: new Date().toISOString() }; P[nome] = dados; try { localStorage.setItem(KP, JSON.stringify(P)); } catch(e){ return alert("Não deu para guardar: " + e.message); }
+    const dados = { uid: uidPeca(), pts: M.pts, cts: M.cts || [], par: M.par || [], data: new Date().toISOString() }; P[nome] = dados; try { localStorage.setItem(KP, JSON.stringify(P)); } catch(e){ return alert("Não deu para guardar: " + e.message); }
     M.nome = nome; $("mesaNome").value = nome; listaSalvos(); guardar(); salvarRede(nome, dados); }
 
   // ---------- eventos ----------
@@ -16787,7 +16813,7 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
       $("mesaNovo").style.display = "none"; M.nome = ""; carregar(retang(di, de, L), ""); };
     // ponto a ponto: perfil vazio, Linha ligada; com Z / X digitados o 1º ponto já entra
     function novoPP(){ if (!contasOk(["mesaNpZ", "mesaNpX"])) return; const z = num($("mesaNpZ").value), x = num($("mesaNpX").value);
-      $("mesaNovo").style.display = "none"; snap(); M.antes = foto(); M.base = null; M.fo = {}; M.pts = []; M.cts = []; M.par = []; M.redeNome = ""; M.nome = ""; M.aberto = false; M.sel = -1; M.selSeg = -1; M.vw = null; enquadrar();
+      $("mesaNovo").style.display = "none"; snap(); M.antes = foto(); M.uid = novaUid(); M.base = null; M.fo = {}; M.pts = []; M.cts = []; M.par = []; M.redeNome = ""; M.nome = ""; M.aberto = false; M.sel = -1; M.selSeg = -1; M.vw = null; enquadrar();
       if (x !== null){ const s = M.vw.s, W = $("mesa2D").clientWidth || 800, H = $("mesa2D").clientHeight || 500;   // ponto de partida no meio da tela
         M.vw.cx = (z ?? 0) - W * 0.6 / s; M.vw.cy = x / 2 + H * 0.5 / s; }
       modo("linha"); if (x !== null) pontoLinha([rd4(z ?? 0), rd4(Math.max(0, x / 2))]); M.cxUlt = "mesaCxW"; if (document.activeElement) document.activeElement.blur(); }   // 5.302.0: números vão para a caixinha do mouse
@@ -16810,7 +16836,7 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
     $("mesaBVirar").onclick = () => { if (M.pts.length < 3 || M.aberto) return; const V = M.pts, n = V.length, L = Math.max(...V.map(v => v.a)), a0 = Math.min(...V.map(v => v.a));
       const R = V.map(v => Object.assign({}, v, { a: rd4(L + a0 - v.a) })).reverse();
       R.forEach((v, k) => { v.ar = V[((n - 2 - k) % n + n) % n].ar || 0; });   // o arco é do segmento: na ordem invertida passa para o ponto de antes
-      const rn = M.redeNome; R.forEach(v => { v.cL = 0; v.cA = 0; }); const cs = JSON.parse(JSON.stringify(M.cts || [])); cs.forEach(c => { if (c.dx !== undefined) c.dx = -c.dx; }); carregar(R, undefined, false, { cts: cs, par: M.par }); M.redeNome = rn; };
+      const rn = M.redeNome; R.forEach(v => { v.cL = 0; v.cA = 0; }); const cs = JSON.parse(JSON.stringify(M.cts || [])); cs.forEach(c => { if (c.dx !== undefined) c.dx = -c.dx; }); carregar(R, undefined, false, { cts: cs, par: M.par, uid: "" }); M.redeNome = rn; };
     document.querySelectorAll("#mesaModal .mmodo").forEach(b => b.onclick = () => modo(b.dataset.modo));
     $("mesaCotas").onchange = e => { M.cotas = e.target.checked; desenhar2D(); };
     { const m = $("mesaModal"), campo = e => e.target && e.target.tagName === "INPUT" && e.target.type === "text" && (e.target.inputMode === "decimal" || e.target.id === "mesaCedV" || e.target.closest("#mesaTab"));
@@ -16994,7 +17020,196 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
     window.addEventListener("resize", () => { const m = $("mesaModal"); if (m && m.style.display === "flex"){ desenhar2D(); desenhar3D(); } });
   }
 
+  // ========== 5.385.0 (usuário 23/12/2026: "esse é o melhor que conseguimos?"): FOLHA DA MESA ==========
+  // Feita em cima das 39 folhas de peças do Inventor que ele já aprovou (Programas avulsos / Desenhos avulsos / Desenhos custom), que até
+  // aqui precisavam de um script à mão cada uma. Sai da geometria exata da Mesa (cantos, arcos, chanfros), não de facetas:
+  //  · Ø só no CORTE A-A (trás à esquerda, frente à direita), também os dos arcos (fundo do canal em raio, pé do lóbulo);
+  //  · SECÇÃO ampliada: comprimentos em cadeia em cima (contorno de fora) e embaixo (de dentro), com as pontas dos arcos; alturas das
+  //    faces dos dois lados, boca e profundidade do canal da face, profundidade do canal radial, altura do lóbulo, raios com seta;
+  //  · furos (radial, na face, de broca) e rosca; conjunto de peças (lista, balões, montado, secção de cada uma).
+  // Cada cota tem uma chave (as mesmas do desenho do 3D): valor, tolerância e esconder na janela "Cotas do desenho".
+  const rd3 = v => Math.round(v * 1000) / 1000;
+  // chanfro grande com ângulo quebrado (47128: 2,2 até o Ø16) é cotado como a peça: comprimento na cadeia e o Ø no corte. Chanfro
+  // pequeno ou de ângulo inteiro (1,5 x 30°) vai na observação. Aqui o grande vira duas pontas.
+  const chGrande = v => v.ch > 0 && !v.ar && Math.abs((v.cha || 45) - Math.round(v.cha || 45)) > 0.105 && v.ch * Math.max(1, Math.tan((v.cha || 45) * Math.PI / 180)) > 1.05;
+  function soltarCh(V){ if (!V.some(chGrande)) return V; const cs = expandir(V).cs; return V.flatMap((v, i) => { const ant = V[(i + V.length - 1) % V.length]; if (!chGrande(v) || ant.ar) return [v]; const c = cs[i], b = { ch: 0, cha: 0, rd: 0 }; return [Object.assign({}, v, b, { a: rd4(c.pin[0]), r: rd4(c.pin[1]), ar: 0 }), Object.assign({}, v, b, { id: "", a: rd4(c.pout[0]), r: rd4(c.pout[1]) })]; }); }
+  // geometria da peça para a folha: a = 0 na face da ESQUERDA, a = L na da direita; volta anti-horária
+  function geoPeca(V0){
+    let W = V0.map(v => ({ id: v.id, a: +v.a, r: +v.r, ch: v.ch || 0, cha: v.cha || 0, rd: v.rd || 0, ar: v.ar || 0 }));
+    W = soltarCh(W); if (sentido(W) < 0) W = virarV(W);
+    const a0 = Math.min(...expandir(W).poly.map(q => q[0])); W.forEach(v => { v.a = rd4(v.a - a0); });
+    const EX = expandir(W), ES = expandir(W.map(v => Object.assign({}, v, { ch: 0, cha: 0, rd: 0 }))), poly = EX.poly, PS = ES.poly, n = W.length;
+    const L = rd4(Math.max(...poly.map(q => q[0]))), rmin = Math.min(...poly.map(q => q[1])), rmax = Math.max(...poly.map(q => q[1])), H = rmax - rmin, mac = rmin < 1e-6;
+    const E = W.map((v, i) => { const w = W[(i + 1) % n], da = w.a - v.a, dr = w.r - v.r, len = Math.hypot(da, dr) || 1e-9, arc = v.ar ? ES.segs[i].arc : null, A = Math.abs(da), R = Math.abs(dr), deg = Math.atan2(R, A) * 180 / Math.PI;
+      return { i, p: [v.a, v.r], q: [w.a, w.r], da, dr, len, arc, hor: !arc && R < 1e-6, ver: !arc && A < 1e-6, deg, ch: !arc && R >= 1e-6 && A >= 1e-6 && (Math.abs(deg - 45) < 3 && Math.max(A, R) <= 0.8 || Math.max(A, R) <= 0.6) && !v.ar && !W[(i + 1) % n].ar && !W[(i + n - 1) % n].ar }; });
+    const ant = i => E[(i + n - 1) % n], tg = (e, fim) => { if (!e.arc) return [e.da / e.len, e.dr / e.len]; const q = fim ? e.q : e.p, k = Math.sign(e.arc.da) / Math.hypot(q[0] - e.arc.c[0], q[1] - e.arc.c[1]); return [-(q[1] - e.arc.c[1]) * k, (q[0] - e.arc.c[0]) * k]; };
+    const liso = i => { const a = tg(ant(i), true), b = tg(E[i], false); return a[0] * b[0] + a[1] * b[1] > Math.cos(6 * Math.PI / 180); };   // a linha só continua (arco tangente): não é canto
+    const naCh = i => E[i].ch || ant(i).ch, nP = PS.length;
+    const cruz = (k, z) => { const v = [], o = 1 - k; for (let i = 0; i < nP; i++){ const A = PS[i], B = PS[(i + 1) % nP], a0 = Math.min(A[k], B[k]), a1 = Math.max(A[k], B[k]); if (z < a0 - 1e-6 || z > a1 + 1e-6) continue; if (Math.abs(B[k] - A[k]) < 1e-9) v.push(A[o], B[o]); else v.push(A[o] + (B[o] - A[o]) * (z - A[k]) / (B[k] - A[k])); } return v; };
+    const rTop = z => Math.max(-1e9, ...cruz(0, z)), rBot = z => Math.min(1e9, ...cruz(0, z)), eps = 1e-3, qb = Math.min(0.3, 0.06 * L), longe = z => z > qb && z < L - qb, naFace = z => z < eps || z > L - eps;
+    // comprimentos: paredes, pontas de rampa e de arco; contorno de fora em cima, de dentro embaixo
+    const zT = new Set(), zB = new Set();
+    E.forEach(e => { if (!e.ver || e.len < 1e-3) return; const z = e.p[0], hi = Math.max(e.p[1], e.q[1]), lo = Math.min(e.p[1], e.q[1]); if (naFace(z) || !longe(z)) return;
+      if (Math.abs(hi - rTop(z)) < eps) zT.add(rd3(z)); else if (Math.abs(lo - rBot(z)) < eps) zB.add(rd3(z)); });
+    E.forEach(e => { if (e.hor || e.ver || e.ch) return; const m = e.arc ? e.arc.mid : [(e.p[0] + e.q[0]) / 2, (e.p[1] + e.q[1]) / 2], tol = e.arc ? 0.02 + 0.004 * e.arc.R : eps, alvo = Math.abs(m[1] - rTop(m[0])) < tol ? zT : Math.abs(m[1] - rBot(m[0])) < tol ? zB : null; if (!alvo) return;
+      [[e.i, e.p], [(e.i + 1) % n, e.q]].forEach(([i, q]) => { if (!naCh(i) && !liso(i) && longe(q[0])) alvo.add(rd3(q[0])); }); });
+    const alem = (r, z, d) => { const e = E.find(e => e.ch && [e.p, e.q].some(q => Math.abs(q[1] - r) < 2e-3 && Math.abs(q[0] - z) < 2e-3)); if (!e) return r; const o = Math.abs(e.p[1] - r) < 2e-3 && Math.abs(e.p[0] - z) < 2e-3 ? e.q : e.p; return (o[1] - r) * d > 0 ? o[1] : r; };
+    const par = new Set(E.filter(e => e.ver && e.len > 1e-3).map(e => rd3(e.p[0]))); if (zB.size && [...zB].every(z => par.has(z) && zT.has(z)) && E.filter(e => e.ver && zB.has(rd3(e.p[0]))).length >= 2 * zB.size) zB.clear();
+    // vista de frente de cada lado (até onde a peça chega em cada raio): boca de canal = vale entre duas pontas
+    const lado = sg => { const R = [...new Set(PS.map(q => rd4(q[1])))].sort((x, y) => x - y), S = [], tol = Math.max(0.15, 0.03 * L);
+      for (let k = 0; k + 1 < R.length; k++){ if (R[k + 1] - R[k] < 3e-4) continue; [[R[k], 1e-4], [R[k + 1], -1e-4]].forEach(([r, d]) => { const c = cruz(1, r + d); if (c.length) S.push([r, sg > 0 ? Math.max(...c) : L - Math.min(...c)]); }); }
+      const ex = []; let dir = 0, iM = 0, im = 0; S.forEach(([, e], i) => { if (e > S[iM][1]) iM = i; if (e < S[im][1]) im = i; if (dir >= 0 && S[iM][1] - e > tol){ ex.push([1, iM]); dir = -1; im = i; } else if (dir <= 0 && e - S[im][1] > tol){ ex.push([-1, im]); dir = 1; iM = i; } }); if (S.length) ex.push(dir >= 0 ? [1, iM] : [-1, im]);
+      const plat = i => { const z = S[i][1]; let a = i, b = i; while (a > 0 && Math.abs(S[a - 1][1] - z) < 2e-3) a--; while (b + 1 < S.length && Math.abs(S[b + 1][1] - z) < 2e-3) b++; return [S[a][0], S[b][0], z]; }, V = [];
+      ex.forEach(([t, i], k) => { if (t > 0 || !k || k === ex.length - 1) return; const A = plat(ex[k - 1][1]), B = plat(ex[k + 1][1]), F = plat(i); if (B[0] - A[1] < 0.15) return; const ref = Math.max(A[2], B[2]) > L - Math.max(0.35, 0.1 * L) ? L : Math.max(A[2], B[2]);
+        const zz = z => sg > 0 ? z : L - z; V.push({ sg, r0: A[1], r1: B[0], A: [alem(A[0], zz(A[2]), -1), A[1], A[2]], B: [B[0], alem(B[1], zz(B[2]), 1), B[2]], rf: (F[0] + F[1]) / 2, fundo: ref - F[2], ref }); });
+      // lóbulo: a parede sobe, passa e volta para o mesmo Z (altura entre as duas paredes)
+      const lo = []; ex.forEach(([t, i], k) => { if (t < 0) return; const F = plat(i); let a = i, b = i, za = null, zb = null; const e0 = k ? ex[k - 1][1] : 0, e1 = k < ex.length - 1 ? ex[k + 1][1] : S.length - 1, p0 = plat(e0), p1 = plat(e1); if (k && k < ex.length - 1 && Math.abs(p0[2] - p1[2]) < 2e-3 && F[2] - p0[2] > 0.1 && p1[0] - p0[1] > 0.3 && p1[0] - p0[1] < 0.8 * H) lo.push({ sg, r0: p0[1], r1: p1[0], a: sg > 0 ? p0[2] : L - p0[2] }); });
+      const f = S.map((s, i) => i).filter(i => S[i][1] > L - 2e-3), face = f.length ? [S[f[0]][0], S[f[f.length - 1]][0]] : null;
+      const zf = sg > 0 ? L : 0; return { V, lo, face: face && face[1] - face[0] > 1e-3 ? [alem(face[0], zf, -1), alem(face[1], zf, 1)] : null }; };
+    const D = lado(1), Q = lado(-1); [...D.V, ...Q.V].forEach(v => [[v.A, zB], [v.B, zT]].forEach(([q, Z]) => { const z = v.sg > 0 ? q[2] : L - q[2]; if (z > 0.02 && z < L - 0.02 && ![...Z].some(y => Math.abs(y - z) < 2e-3)) Z.add(rd3(z)); }));
+    // Ø: retas paralelas ao eixo, pontas de rampa e de arco (cantos), extremo do arco, bordas do canal da face
+    const lv = []; const poe = (r, a, b, len) => { if (r < 1e-6) return; const o = lv.find(q => Math.abs(q.r - r) < 1e-3); if (o){ o.len += len; if (len || !o.len){ o.a = Math.min(o.a, a); o.b = Math.max(o.b, b); } } else lv.push({ r, a, b, len }); };
+    E.filter(e => e.hor && e.len > 1e-3).forEach(e => poe(e.p[1], Math.min(e.p[0], e.q[0]), Math.max(e.p[0], e.q[0]), e.len));
+    const ladoRampa = i => { const a = ant(i), b = E[i]; return a.ch !== b.ch && !(a.ch ? b : a).hor && !(a.ch ? b : a).ver; };   // canto entre a rampa e o chanfro solto
+    E.forEach(e => { if (e.hor || e.ver || e.ch) return; [[e.i, e.p], [(e.i + 1) % n, e.q]].forEach(([i, q]) => { if ((!naCh(i) || ladoRampa(i)) && !liso(i)) poe(q[1], q[0], q[0], 0); });
+      if (e.arc) [1, -1].forEach(s => { const an = s * Math.PI / 2, d = ((an - e.arc.a0) * Math.sign(e.arc.da) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI); if (d > 0.02 && d < Math.abs(e.arc.da) - 0.02) poe(rd4(e.arc.c[1] + s * e.arc.R), e.arc.c[0], e.arc.c[0], 0); }); });
+    for (const r of [rmin, rmax]) if (r > 1e-6 && !lv.some(o => Math.abs(o.r - r) < 1e-3)){ const q = poly.filter(z => Math.abs(z[1] - r) < 1e-6).map(z => z[0]); lv.push({ r, a: Math.min(...q), b: Math.max(...q), len: 0 }); }
+    [...D.V, ...Q.V].forEach(v => [v.r0, v.r1].forEach(r => { if (!lv.some(o => Math.abs(o.r - r) < 1e-3)) lv.push({ r, a: v.sg > 0 ? L : 0, b: v.sg > 0 ? L : 0, len: 0 }); }));
+    // canal radial de fundo reto entre duas paredes (por fora ou por dentro)
+    const can = []; E.forEach(e => { if (!e.hor || e.len < 0.2) return; const a = ant(e.i), b = E[(e.i + 1) % n]; if (!a.ver || !b.ver) return; const r = e.p[1], za = Math.min(e.p[0], e.q[0]), zb = Math.max(e.p[0], e.q[0]), m = (za + zb) / 2, ta = a.p[1], tb = b.q[1]; if (za < eps || zb > L - eps) return;
+      if (ta > r + 0.2 && tb > r + 0.2 && Math.abs(rTop(m) - r) < eps) can.push({ ext: 1, r, ref: Math.max(ta, tb), a0: za, a1: zb }); else if (ta < r - 0.2 && tb < r - 0.2 && Math.abs(rBot(m) - r) < eps) can.push({ ext: 0, r, ref: Math.min(ta, tb), a0: za, a1: zb }); });
+    const lob = [...D.lo, ...Q.lo];
+    if (lob.length > 1 && lob.some(l => l.sg > 0)) for (let k = lob.length - 1; k >= 0; k--) if (lob[k].sg < 0 && lob.some(l => l.sg > 0 && Math.abs(l.r0 - lob[k].r0) < 1e-3 && Math.abs(l.r1 - lob[k].r1) < 1e-3)) lob.splice(k, 1);
+    const raios = []; E.forEach(e => { if (e.arc) raios.push({ R: rd3(e.arc.R), m: e.arc.mid, c: e.arc.c, esf: Math.abs(e.arc.c[1]) < 2e-3 }); }); EX.cs.forEach((c, i) => { if (c.arc && W[i].rd) raios.push({ R: rd3(c.arc.R), m: [c.arc.c[0] + c.arc.R * Math.cos(c.arc.a0 + c.arc.da / 2), c.arc.c[1] + c.arc.R * Math.sin(c.arc.a0 + c.arc.da / 2)], c: c.arc.c }); });
+    return { V: W, EX, poly, PS, L, rmin, rmax, H, mac, E, zT, zB, D, Q, lv, can, lob, raios, cruz, rTop, rBot };
+  }
+  // contorno com os arcos de verdade (mesma escala nos dois eixos); emb = metade de baixo (raio negativo)
+  function camPeca(G, X, Y, s, emb){ const cs = G.EX.cs, sg = G.EX.segs, n = cs.length, y = r => Y(emb ? -r : r), P = q => `${X(q[0]).toFixed(2)},${y(q[1]).toFixed(2)}`, A = (a, q) => `A${(a.R * s).toFixed(2)},${(a.R * s).toFixed(2)} 0 ${Math.abs(a.da) > Math.PI ? 1 : 0} ${(a.da > 0) === !emb ? 0 : 1} ${P(q)}`; let d = "M" + P(cs[0].pin);
+    for (let i = 0; i < n; i++){ const c = cs[i]; if (c.arc) d += A(c.arc, c.pout); else if (Math.hypot(c.pout[0] - c.pin[0], c.pout[1] - c.pin[1]) > 1e-9) d += "L" + P(c.pout); const nx = cs[(i + 1) % n].pin; d += sg[i].arc ? A(sg[i].arc, nx) : i < n - 1 ? "L" + P(nx) : ""; } return d + "Z"; }
+  const camPoly = (P, X, Y) => "M" + P.map(q => `${X(q[0]).toFixed(2)},${Y(q[1]).toFixed(2)}`).join("L") + "Z";
+  // lápis da folha: cotas + caixas ocupadas (texto não cai em cima de texto nem de linha de cota)
+  function lapis(){
+    const B = [], n = v => (Math.round(v * 100) / 100).toString(), larg = t => String(t).replace(/<tspan[^>]*font-size:1px[^>]*>.*?<\/tspan>/g, "").replace(/<tspan[^>]*dx="-[^>]*>.*?<\/tspan>/g, "").replace(/<[^>]*>/g, "").length * 7.1 + 2;
+    const ocupa = (a, b, c, d, pc) => { B.push([Math.min(a, c), Math.min(b, d), Math.max(a, c), Math.max(b, d), pc || 0]); }, bate = (a, b, c, d, sp) => B.some(q => !(sp && q[4]) && a < q[2] && c > q[0] && b < q[3] && d > q[1]);
+    const ln = (a, b, c, d, cl, mk) => `<line x1="${n(a)}" y1="${n(b)}" x2="${n(c)}" y2="${n(d)}" class="${cl}"${mk || ""}/>`, M2 = ' marker-start="url(#a)" marker-end="url(#a)"', M1 = ' marker-end="url(#a)"';
+    const ext = (a, b, c, d) => ln(a, b, c, d, "e"), txt = (x, y, t, anc = "middle") => { const w = larg(t), x0 = anc === "middle" ? x - w / 2 : anc === "end" ? x - w : x; ocupa(x0, y - 11, x0 + w, y + 3); return `<text x="${n(x)}" y="${n(y)}" class="t" text-anchor="${anc}">${t}</text>`; };
+    const vtx = (x, y, t) => { const w = larg(t); ocupa(x - 11, y - w / 2, x + 3, y + w / 2); return `<text x="${n(x)}" y="${n(y)}" class="t" text-anchor="middle" transform="rotate(-90 ${n(x)} ${n(y)})">${t}</text>`; };
+    // linha de cota: setas por dentro; vão pequeno = setas por fora
+    const seta = (a, b, c, d) => { const l = Math.hypot(c - a, d - b) || 1, u = [(c - a) / l, (d - b) / l]; ocupa(a - 3, b - 3, c + 3, d + 3); if (l >= 15) return ln(a, b, c, d, "d", M2); return ln(a - 13 * u[0], b - 13 * u[1], a, b, "d", M1) + ln(c + 13 * u[0], d + 13 * u[1], c, d, "d", M1) + ln(a, b, c, d, "d"); };
+    const dimH = (a, b, y, t, ty) => seta(a, y, b, y) + txt((a + b) / 2, ty ?? y - 5, t);
+    const dimV = (x, a, b, t, sd) => { const h = Math.abs(b - a), w = larg(t), m = (a + b) / 2; return seta(x, Math.min(a, b), x, Math.max(a, b)) + (h < w + 4 && w < 46 ? txt(x + (sd < 0 ? -6 : 6), m + 4.5, t, sd < 0 ? "end" : "start") : vtx(x + (sd < 0 ? -5 : 14), m, t)); };
+    // seta com texto (R, chanfro, furo): procura o lugar livre mais perto, para o lado pedido
+    const chama = (x, y, t, pref, o = {}) => { const w = larg(t), C = []; for (let r = o.r0 || 26; r <= 150; r += 9) for (let k = 0; k < 24; k++){ const an = k * Math.PI / 12, dx = Math.cos(an) * r, dy = Math.sin(an) * r, dir = dx >= -0.01 ? 1 : -1; let c = r + 34 * Math.abs(Math.atan2(Math.sin(an - pref), Math.cos(an - pref))) + (Math.abs(dy) < 8 ? 6 : 0); C.push([c, x + dx, y + dy, dir]); } C.sort((p, q) => p[0] - q[0]);
+      const L = o.lim || [24, 24, 770, 826], ok = C.find(([, tx, ty, d]) => { const x0 = d > 0 ? tx : tx - w - 4, x1 = d > 0 ? tx + w + 4 : tx; if (x0 < L[0] || x1 > L[2] || ty - 15 < L[1] || ty + 2 > L[3] || bate(x0 - 3, ty - 16, x1 + 3, ty + 3, !!o.fora) || (o.fora && o.fora(x0, ty - 14, x1, ty))) return false; for (let k = 3; k < 12; k++){ const px = x + (tx - x) * k / 12, py = y + (ty - y) * k / 12; if (bate(px - 1, py - 1, px + 1, py + 1, true)) return false; } return true; }) || C[0], [, tx, ty, d] = ok;
+      ocupa(d > 0 ? tx : tx - w - 4, ty - 15, d > 0 ? tx + w + 4 : tx, ty + 2); return `<line x1="${n(x)}" y1="${n(y)}" x2="${n(tx)}" y2="${n(ty)}" class="d" marker-start="url(#a)"/>` + ln(tx, ty, tx + d * (w + 4), ty, "e") + `<text x="${n(tx + d * 3)}" y="${n(ty - 4)}" class="t" text-anchor="${d > 0 ? "start" : "end"}">${t}</text>`; };
+    const vt = (x, y, t) => { ocupa(x - t.length * 4.6, y - 12, x + t.length * 4.6, y + 4); return `<text x="${n(x)}" y="${n(y)}" class="vt" text-anchor="middle">${esc(t)}</text>`; };
+    const balao = (x, y, tx, ty, k) => { ocupa(tx - 12, ty - 12, tx + 12, ty + 12); const d = Math.hypot(tx - x, ty - y) || 1; return `<circle cx="${n(x)}" cy="${n(y)}" r="2" fill="#b2221f"/><line x1="${n(x)}" y1="${n(y)}" x2="${n(tx - (tx - x) / d * 10)}" y2="${n(ty - (ty - y) / d * 10)}" class="e"/><circle cx="${n(tx)}" cy="${n(ty)}" r="10" fill="#fff" stroke="#b2221f" stroke-width="1"/><text x="${n(tx)}" y="${n(ty + 4.5)}" class="t" text-anchor="middle">${k}</text>`; };
+    return { B, ocupa, bate, larg, ln, ext, txt, vtx, seta, dimH, dimV, chama, vt, balao, n };
+  }
+  // cotas ajustáveis (mesma janela do desenho do 3D): valor, tolerância, esconder
+  const cotador = (p, CL, pre = "", nomePre = "") => (key, nome, v, tx = "", suf = "") => { const k = pre + key, a = (p.cotas3D || {})[k] || {}, auto = typeof v === "number" ? f3(rd3(v)) : String(v); if (!CL.some(c => c.key === k)) CL.push({ key: k, nome: nomePre + nome, auto }); if (a.v && a.auto !== undefined && a.auto !== auto && !(Math.abs(num(a.auto) - num(auto)) < 0.021)){ (p.cotasVelhas = p.cotasVelhas || []).push(`${nomePre + nome}: ${a.v}`); delete a.v; delete a.auto; if (!a.ts && !a.ti && !a.hide) delete p.cotas3D[k]; }   // a peça mudou: o valor digitado antes não vale mais
+    if (a.hide) return null; const val = a.v !== undefined && String(a.v).trim() !== "" ? String(a.v).trim().replace(".", ",") : auto; return tolMk(tx + val + suf, a.ts, a.ti); };
+  const HACH = [["", "#333"], ["mh2", "#1f5fb2"], ["mh3", "#2a8a3a"], ["mh4", "#555"], ["mh5", "#8a5a00"], ["mh6", "#7a3a9a"]];
+  const defsHach = () => `<defs><pattern id="mh2" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#fff"/><path d="M0,0 L6,6" stroke="#1f5fb2" stroke-width=".8"/></pattern><pattern id="mh3" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#fff"/><path d="M0,6 L6,0 M0,0 L6,6" stroke="#2a8a3a" stroke-width=".6"/></pattern><pattern id="mh4" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="#fff"/><path d="M0,0 L5,5 M5,0 L0,5" stroke="#555" stroke-width=".6"/></pattern><pattern id="mh5" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#fff"/><path d="M0,3 L6,3" stroke="#8a5a00" stroke-width=".8"/></pattern><pattern id="mh6" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#fff"/><path d="M3,0 L3,6" stroke="#7a3a9a" stroke-width=".8"/></pattern></defs>`;
+  const estHach = k => k > 0 ? ` style="fill:url(#${HACH[k % HACH.length][0] || "mh2"})"` : "";
+
+  // ---- SECÇÃO (ampliada) com as cotas. o = { x0, y0, x1, y1 (caixa da peça), PT, diam: Ø também aqui (conjunto / maciça), tit, h: hachura }
+  function secaoPeca(G, K, P, o){
+    const { L, rmin, rmax, H, mac } = G, inteira = mac && !o.meia, alt = inteira ? 2 * rmax : H, s = Math.min((o.x1 - o.x0) / L, (o.y1 - o.y0) / Math.max(alt, 1e-6), o.smax || 60), ox = (o.x0 + o.x1) / 2 - L * s / 2, oyB = (o.y0 + o.y1) / 2 + alt * s / 2, ref = inteira ? -rmax : rmin;
+    const X = a => ox + a * s, Y = r => oyB - (r - ref) * s, yT = Y(rmax), yB = inteira ? Y(-rmax) : Y(rmin), f = v => f3(rd3(v)); let g = "";
+    P.ocupa(X(0) - 2, yT - 2, X(L) + 2, yB + 2, 1);
+    g += `<path d="${camPeca(G, X, Y, s)}" class="p"${estHach(o.h || 0)}/>` + (inteira ? `<path d="${camPeca(G, X, Y, s, true)}" class="p"${estHach(o.h || 0)}/><line x1="${X(0) - 14}" y1="${Y(0)}" x2="${X(L) + 14}" y2="${Y(0)}" class="ax"/>` : "");
+    g += (o.fur ? o.fur(X, Y, s, 1, P) : "") + (inteira && o.fur ? o.fur(X, Y, s, -1, P) : "");
+    // --- comprimentos: em cima o contorno de fora, embaixo o de dentro (em cadeia; altFace3D = a partir da face da esquerda)
+    const linha = (Z, cima) => { const pts = [0, ...[...Z].sort((a, b) => a - b), L]; if (!cima && pts.length === 2) return 0; const yb = cima ? yT - 20 : yB + 28, ys = cima ? -1 : 1;
+      const yp = z => cima ? Y(Math.max(rmin, ...[z - 0.02, z, z + 0.02].map(q => G.rTop(Math.max(0, Math.min(L, q))))))  : inteira ? Y(-Math.max(rmin, G.rTop(Math.max(1e-6, Math.min(L - 1e-6, z))))) : Y(Math.min(rmax, ...[z - 0.02, z, z + 0.02].map(q => G.rBot(Math.max(0, Math.min(L, q))))));
+      if (cima && pts.length === 2){ const t = K("L", "Altura total", L); if (t === null) return 0; g += P.ext(X(0), yp(0) - 4, X(0), yb - 6) + P.ext(X(L), yp(L) - 4, X(L), yb - 6) + P.dimH(X(0), X(L), yb, t); return 1; }
+      if (o.altFace){ const zt = pts.slice(1, cima ? undefined : -1); zt.forEach((z, k) => { const y = yb + ys * 16 * k, t = cima && z === L ? K("L", "Altura total", L) : K(`${cima ? "HT" : "HB"}:${z.toFixed(3)}`, `Altura ${cima ? "em cima" : "embaixo"} (da face da esquerda)`, z); if (t === null) return; g += P.ext(X(z), yp(z) + ys * 4, X(z), y + ys * 6) + P.dimH(X(0), X(z), y, t, cima ? undefined : y + 13); }); g += P.ext(X(0), yp(0) + ys * 4, X(0), yb + ys * (16 * (zt.length - 1) + 6)); return zt.length; }
+      const yL = yb - 28; let row = 0, nr = 1; const esc3 = cima ? [5, 17] : [-13, 5, -25];
+      pts.forEach((z, i) => { g += P.ext(X(z), yp(z) + ys * 4, X(z), (cima && (!i || i === pts.length - 1) ? yL : yb) + ys * 6); });
+      for (let i = 1; i < pts.length; i++){ const z0 = pts[i - 1], z1 = pts[i], t = K(`${cima ? "CT" : "CB"}:${z1.toFixed(3)}`, `Altura ${cima ? "em cima" : "embaixo"} (de um ponto ao outro)`, z1 - z0); const curto = t !== null && X(z1) - X(z0) < P.larg(t) + 4; row = curto ? (row + 1) % (cima ? 2 : 3) : 0; nr = Math.max(nr, row + 1); if (t !== null) g += P.dimH(X(z0), X(z1), yb, t, yb - esc3[curto && !row && !cima ? 0 : row]); }
+      if (cima){ const t = K("L", "Altura total", L); if (t !== null) g += P.dimH(X(0), X(L), yL, t); } return nr; };
+    linha(G.zT, true); const nb = linha(inteira ? new Set([...G.zB]) : G.zB, false);
+    // --- alturas: cada lado (face inteira, ou ponta / boca / ponta quando tem canal aberto na face) e a Secção
+    const lados = {}; [[1, G.D, "S1", "da direita"], [-1, G.Q, "S0", "da esquerda"]].forEach(([sg, F, ks, nm]) => { const C = [];
+      F.V.forEach(v => { [[v.A, "Ponta de dentro"], [v.B, "Ponta de fora"]].forEach(([q, t]) => { if (q[2] > L - Math.max(0.35, 0.1 * L) && q[1] - q[0] > 0.3 && !C.some(c => Math.abs(c.r0 - q[0]) < 1e-3)) C.push({ r0: q[0], r1: q[1], k: `SP${sg > 0 ? "D" : "E"}:${q[0].toFixed(3)}`, n: `${t} do canal na face ${nm}: altura` }); }); C.push({ r0: v.r0, r1: v.r1, k: `SB${sg > 0 ? "D" : "E"}:${v.r0.toFixed(3)}`, n: `Canal na face ${nm}: boca` }); });
+      if (!F.V.length && F.face && !G.lob.some(l => l.sg === sg && F.face[0] > l.r0 - 1e-3 && F.face[1] < l.r1 + 1e-3) && F.face[1] - F.face[0] > 0.3 && Math.abs(F.face[1] - F.face[0] - H) > 1e-3) C.push({ r0: F.face[0], r1: F.face[1], k: ks, n: `Secção na face ${nm}` });
+      G.lob.filter(l => l.sg === sg).forEach(l => C.push({ r0: l.r0, r1: l.r1, k: `LB${sg > 0 ? "D" : "E"}:${l.r0.toFixed(3)}`, n: "Lóbulo: altura", a: l.a })); lados[sg] = C.sort((a, b) => b.r1 - a.r1); });
+    if (lados[1].length && lados[-1].length && !o.diam){ const ig = lados[-1].length === lados[1].length && lados[-1].every((c, i) => Math.abs(c.r0 - lados[1][i].r0) < 1e-3 && Math.abs(c.r1 - lados[1][i].r1) < 1e-3); if (ig) lados[-1] = []; }   // igual dos dois lados: cota só na direita
+    let xR = X(L), xE = X(0);
+    if (!o.diam) [1, -1].forEach(sg => { const C = lados[sg]; if (!C.length) return; const x = sg > 0 ? X(L) + 30 : X(0) - 30; let foi = false; C.forEach(c => { const t = K(c.k, c.n, c.r1 - c.r0); if (t === null) return; foi = true; const xe = c.a !== undefined ? X(c.a) : sg > 0 ? X(L) : X(0); g += P.ext(xe + sg * 4, Y(c.r1), x + sg * 6, Y(c.r1)) + P.ext(xe + sg * 4, Y(c.r0), x + sg * 6, Y(c.r0)) + P.dimV(x, Y(c.r1), Y(c.r0), t, sg); }); if (foi){ if (sg > 0) xR = x + 18; else xE = x - 18; } });
+    if (!o.diam && !inteira && !G.E.every(e => e.arc && Math.hypot(e.arc.c[0] - G.E[0].arc.c[0], e.arc.c[1] - G.E[0].arc.c[1]) < 1e-2)){ const t = K("S", "Secção", H, "Secção "); if (t !== null){ const x = Math.max(X(L) + 34, xR + 22), xa = r => X(Math.max(...G.poly.filter(q => Math.abs(q[1] - r) < 1e-6).map(q => q[0]))); g += P.ext(xa(rmax) + 4, yT, x + 6, yT) + P.ext(xa(rmin) + 4, yB, x + 6, yB) + P.dimV(x, yT, yB, t, 1); } }
+    // --- canal aberto na face: profundidade, dentro dele
+    [...G.D.V, ...G.Q.V].forEach(v => { const zf = v.sg > 0 ? v.ref : L - v.ref, zd = v.sg > 0 ? v.ref - v.fundo : L - v.ref + v.fundo, t = K(`FC:${(v.sg > 0 ? L : 0).toFixed(3)}:${v.r0.toFixed(3)}`, `Canal na face ${v.sg > 0 ? "da direita" : "da esquerda"}: profundidade`, v.fundo); if (t === null) return; const y = Y(v.rf), xa = Math.min(X(zf), X(zd)), xb = Math.max(X(zf), X(zd)), w = P.larg(t), cabe = xb - xa > w + 14 && (v.r1 - v.r0) * s > 24;
+      if (cabe) g += P.dimH(xa, xb, y + 5, t, y); else { g += P.ln(X(zf) + v.sg * 26, y, X(zf), y, "e") + P.seta(xa, y, xb, y) + P.txt(X(zf) + v.sg * 8, y - 4, t, v.sg > 0 ? "start" : "end"); } });
+    // --- canal radial: profundidade, dentro dele
+    G.can.forEach(c => { const t = K(`${c.ext ? "GE" : "GD"}:${c.a0.toFixed(3)}`, `Canal ${c.ext ? "de fora" : "de dentro"}: profundidade`, Math.abs(c.ref - c.r)); if (t === null || o.diam) return; const xa = X(c.a0), xb = X(c.a1), w = xb - xa, y1 = Y(c.ref), y2 = Y(c.r), h = Math.abs(y2 - y1), x = w > 34 ? xb - Math.min(8, w / 5) : (xa + xb) / 2; g += P.ln(xa - 4, y1, xb + 4, y1, "e") + P.seta(x, Math.min(y1, y2), x, Math.max(y1, y2));
+      if (w > 34 && h > P.larg(t)) g += P.vtx(x - 5, (y1 + y2) / 2, t); else if (w > P.larg(t) + 22) g += P.txt(x - 7, (y1 + y2) / 2 + 4.5, t, "end"); else g += P.vtx(xb + 13, (y1 + y2) / 2, t); });
+    // --- Ø na própria secção (conjunto e peça maciça)
+    let yFim = yB + (nb ? 28 + 14 + 12 * (nb - 1) : 8);
+    if (o.diam){ const m = L / 2, E = [], D = []; G.lv.slice().sort((a, b) => a.r - b.r).forEach(q => ((q.a + q.b) / 2 < m - 1e-6 ? E : D).push(q)); if (!E.length && D.length > 2) E.push(...D.splice(0, D.length - 1));
+      const nomeD = q => Math.abs(q.r - rmax) < 1e-6 ? "Ø externo" : Math.abs(q.r - rmin) < 1e-6 ? "Ø interno" : "Ø", yD = inteira ? 0 : yB + (nb ? 50 : 24), compr = Math.max(...G.lv.map(q => P.larg("Ø " + f(2 * q.r)))) + 8;
+      const pe = inteira ? 0 : Math.max(yD, ...G.lv.map(q => Y(q.r) + compr));
+      [[E, -1], [D, 1]].forEach(([A, sg]) => A.forEach((q, k) => { const t = K(`D:${(2 * q.r).toFixed(3)}`, nomeD(q), 2 * q.r, "Ø "); if (t === null) return; const x = (sg > 0 ? X(L) : X(0)) + sg * (24 + 22 * k), xe = X(sg > 0 ? q.b : q.a), y = Y(q.r);
+        if (inteira) g += P.ext(xe + sg * 3, y, x + sg * 6, y) + P.ext(xe + sg * 3, Y(-q.r), x + sg * 6, Y(-q.r)) + P.dimV(x, y, Y(-q.r), t, sg);
+        else { P.ocupa(x - 12, y, x + 4, pe); g += P.ext(xe + sg * 3, y, x + sg * 6, y) + `<line x1="${P.n(x)}" y1="${P.n(y)}" x2="${P.n(x)}" y2="${P.n(pe)}" class="d" marker-start="url(#a)"/>` + P.vtx(x - 5, (Math.max(y, yB - 4) + pe) / 2 > y + compr / 2 ? Math.max(y + compr / 2, pe - compr / 2) : y + compr / 2, t); } }));
+      if (!inteira) yFim = Math.max(yFim, pe + 4); }
+    return { g, X, Y, s, yT, yB, yFim, inteira };
+  }
+  // raios (e SR) com seta, depois de todas as outras cotas
+  function raiosPeca(G, K, P, S, o = {}){ let g = ""; const gr = []; G.raios.forEach(r => { const q = gr.find(x => Math.abs(x.R - r.R) < 6e-4 && x.esf === r.esf); if (q) q.L.push(r); else gr.push({ R: r.R, esf: r.esf, L: [r] }); });
+    const roda = G.E.every(e => e.arc && Math.hypot(e.arc.c[0] - G.E[0].arc.c[0], e.arc.c[1] - G.E[0].arc.c[1]) < 1e-2);   // O-ring: Ø da secção
+    gr.sort((a, b) => b.R - a.R).slice(0, o.max || 6).forEach(q => { const nc = q.L.filter((r, i) => !q.L.slice(0, i).some(z => Math.hypot(z.c[0] - r.c[0], z.c[1] - r.c[1]) < 1e-2)).length, t = roda ? K(`R:${q.R.toFixed(3)}`, "Ø da secção", 2 * q.R, "Ø ") : K(`R:${q.R.toFixed(3)}`, q.esf ? "Raio da esfera" : "Raio", q.R, q.esf ? "SR " : "R", nc > 1 ? ` (${nc}x)` : ""); if (t === null) return; const r = q.L.slice().sort((a, b) => b.m[1] - a.m[1])[0], x = S.X(r.m[0]), y = S.Y(r.m[1]), c = [S.X(r.c[0]), S.Y(r.c[1])];
+      // para o lado de fora da peça: do meio do arco, no rumo que sai do material
+      const u = [x - c[0], y - c[1]], l = Math.hypot(...u) || 1, d = 3 / S.s, den = (a, b) => { const v = G.cruz(0, a).filter(z => z < b).length; return v % 2 === 1; }, foraC = den(r.m[0] + (r.m[0] - r.c[0]) / (l / S.s) * d, r.m[1] + (r.m[1] - r.c[1]) / (l / S.s) * d) ? -1 : 1;
+      g += P.chama(x, y, t, Math.atan2(u[1] * foraC, u[0] * foraC), o); }); return g; }
+  // chanfros num texto só (padrão aprovado: não vão na secção)
+  const txtChanfros = G => { const cs = G.V.filter((v, i) => v.ch > 0 && !v.ar && !G.V[(i + G.V.length - 1) % G.V.length].ar).map(v => `${f3(v.ch)} x ${f3(v.cha || 45)}°`); return [...new Set(cs)].map(c => { const k = cs.filter(q => q === c).length; return c + (k > 1 ? ` (${k}x)` : ""); }); };
+
+  // ---- VISTA FRONTAL + CORTE A-A (Ø só aqui), nas posições do padrão aprovado
+  function frenteCorte(G, K, P, PT, o){
+    const { L, rmin, rmax } = G, f = v => f3(rd3(v)); let g = "", cx = o.cx, cy = o.cy; const Rf = o.R, sc = Rf / rmax, Rr = r => r * sc, n2 = v => v.toFixed(2);
+    const ring = r => `M${n2(cx - r)},${n2(cy)}A${n2(r)},${n2(r)} 0 1 0 ${n2(cx + r)},${n2(cy)}A${n2(r)},${n2(r)} 0 1 0 ${n2(cx - r)},${n2(cy)}Z`;
+    P.ocupa(cx - Rf - 12, cy - Rf - 24, cx + Rf + 26, cy + Rf + 24);
+    g += `<path d="${ring(Rr(rmax))}${rmin > 1e-6 ? ring(Rr(rmin)) : ""}" class="p" fill-rule="evenodd"/>`; const an = G.lv.filter(q => Math.abs(q.r - rmax) > 1e-3 && Math.abs(q.r - rmin) > 1e-3); if (Rr(rmax - rmin) > 14) an.slice(0, 8).forEach(q => { g += `<circle cx="${cx}" cy="${cy}" r="${n2(Rr(q.r))}" class="e" style="fill:none"/>`; });
+    g += (o.furF ? o.furF(cx, cy, sc, P) : "") + `<line x1="${cx - Rf - 12}" y1="${cy}" x2="${cx + Rf + 12}" y2="${cy}" class="ax"/><line x1="${cx}" y1="${cy - Rf - 12}" x2="${cx}" y2="${cy + Rf + 12}" class="ax"/>`; const yA = cy - Rf - 22, yA2 = cy + Rf + 22;
+    g += `<line x1="${cx}" y1="${yA}" x2="${cx}" y2="${yA + 10}" class="p"/><line x1="${cx}" y1="${yA2 - 10}" x2="${cx}" y2="${yA2}" class="p"/><line x1="${cx}" y1="${yA}" x2="${cx + 16}" y2="${yA}" class="p" marker-end="url(#a)"/><line x1="${cx}" y1="${yA2}" x2="${cx + 16}" y2="${yA2}" class="p" marker-end="url(#a)"/><text x="${cx + 22}" y="${yA + 4}" class="t">A</text><text x="${cx + 22}" y="${yA2 + 4}" class="t">A</text>` + P.vt(cx, yA2 + 26, "VISTA FRONTAL");
+    if (o.soFrente) return { g, sc };
+    // corte: Ø até 100 as duas metades; acima só a de cima (o dobro da escala), cota com uma seta só até passar a linha de centro
+    const meio = o.meio !== undefined ? o.meio : 2 * rmax > 100, sR = meio ? 2 * sc : sc, sA = Math.min(sR, (PT ? 180 : 140) / L), yC = meio ? cy + Rf : cy, ox = o.xc, X = a => ox + (a - L / 2) * sA, Y = r => yC - r * sR, iso = Math.abs(sA - sR) < 1e-9;
+    const cam = e => iso ? camPeca(G, X, Y, sR, e) : camPoly(G.poly, X, e ? r => Y(-r) : Y); g += `<path d="${cam(false)}" class="p"${estHach(o.h || 0)}/>` + (meio ? "" : `<path d="${cam(true)}" class="p"${estHach(o.h || 0)}/>`) + (o.furC ? o.furC(X, Y, sA, sR, meio, P) : "") + `<line x1="${n2(X(0) - 10)}" y1="${yC}" x2="${n2(X(L) + 10)}" y2="${yC}" class="ax"/>`;
+    P.ocupa(X(0), Y(rmax), X(L), meio ? yC : Y(-rmax));
+    const Wf = PT ? 794 : 1123, lE = X(0) - (cx + Rf + 34), lD = Wf - 46 - X(L); let E = G.lv.filter(q => (q.a + q.b) / 2 < L / 2 - 1e-6).sort((a, b) => a.r - b.r), D = G.lv.filter(q => !((q.a + q.b) / 2 < L / 2 - 1e-6)).sort((a, b) => a.r - b.r), pE = 20, pD = 20; const cE = () => Math.max(0, Math.floor(lE / pE)), cD = () => Math.max(0, Math.floor(lD / pD));
+    while (E.length > cE() && D.length < cD()) D.push(E.pop()); while (D.length > cD() && E.length < cE()) E.push(D.pop()); E.sort((a, b) => a.r - b.r); D.sort((a, b) => a.r - b.r); if (E.length > cE()) pE = Math.max(14, lE / E.length); if (D.length > cD()) pD = Math.max(14, lD / D.length);
+    [[E, -1, pE], [D, 1, pD]].forEach(([A, sg, passo]) => A.forEach((q, k) => { const t = K(`D:${(2 * q.r).toFixed(3)}`, Math.abs(q.r - rmax) < 1e-6 ? "Ø externo" : Math.abs(q.r - rmin) < 1e-6 ? "Ø interno" : "Ø", 2 * q.r, "Ø "); if (t === null) return; const x = (sg > 0 ? X(L) : X(0)) + sg * (6 + passo * (k + 1)), xe = X(sg > 0 ? q.b : q.a), y = Y(q.r), tx = x + (sg < 0 ? -5 : 16);
+      g += P.ext(xe + sg * 3, y, x + sg * 6, y); if (meio){ const ty = (y + yC) / 2; g += `<line x1="${n2(x)}" y1="${n2(y)}" x2="${n2(x)}" y2="${yC + 14}" class="d" marker-start="url(#a)"/>` + P.vtx(tx, ty, t); } else g += P.ext(xe + sg * 3, Y(-q.r), x + sg * 6, Y(-q.r)) + P.ln(x, y, x, Y(-q.r), "d", ' marker-start="url(#a)" marker-end="url(#a)"') + P.vtx(tx, cy, t); }));
+    { const t = K("L", "Altura total", L), y = Y(rmax); if (t !== null) g += P.ext(X(0), y - 4, X(0), y - 26) + P.ext(X(L), y - 4, X(L), y - 26) + P.dimH(X(0), X(L), y - 20, t); }
+    g += P.vt(ox, yA2 + 26, "CORTE A-A");
+    return { g, X, Y, sA, sR, yC, meio, sc };
+  }
+  const notasCh = V => { const G = geoPeca(V); return G.V.filter(v => v.ch > 0 && !v.ar).map(v => `CHANFRO ${f3(v.ch)} x ${f3(v.cha || 45)}°`).concat(G.E.filter(e => e.ch).map(e => `CHANFRO ${f3(rd3(Math.abs(e.da)))} x ${f3(Math.round(e.deg * 10) / 10)}°`)); };
+  // ---- folha de UMA peça
+  function folhaPeca(p, PT, G, M0, o = {}){
+    const CL = []; M0.cotas = CL; const K = cotador(p, CL), P = lapis(), F = o.F || {}; let g = defsHach();
+    P.ocupa(0, PT ? 838 : 516, 1200, 1200);
+    if (G.mac){   // maciça: corte inteiro grande com as cotas (como o VEDADOR 16 x 23 46912), vista frontal menor em cima
+      const cx = PT ? 175 : 150, cy = PT ? 175 : 175, R = PT ? 95 : 95, fc = frenteCorte(G, K, P, PT, { cx, cy, R, soFrente: true, furF: F.frente }); g += fc.g;
+      const S = secaoPeca(G, K, P, PT ? { x0: 200, x1: 600, y0: 420, y1: 690, diam: true, altFace: p.altFace3D, fur: F.sec, smax: 40 } : { x0: 420, x1: 820, y0: 110, y1: 400, diam: true, altFace: p.altFace3D, fur: F.sec, smax: 40 }); g += S.g; const yt = S.yFim + 22; g += P.vt((S.X(0) + S.X(G.L)) / 2, yt, "CORTE A-A") + notasFolha(p, P, (S.X(0) + S.X(G.L)) / 2, yt + 18, PT);
+      if (F.notas) g += F.notas(S.X, S.Y, S.s, P, K, S); g += raiosPeca(G, K, P, S); M0.vist = [{ n: "corte", x0: S.X(0), x1: S.X(G.L), y0: S.yT, y1: S.yB, kx: S.s, ky: S.s, a: x => (x - S.X(0)) / S.s, r: y => (S.Y(0) - y) / S.s, X: S.X, Y: S.Y, eixo: 1 }]; return g; }
+    const fc = frenteCorte(G, K, P, PT, PT ? { cx: 210, cy: 238, R: 150, xc: 540, furF: F.frente, furC: F.corte } : { cx: 175, cy: 270, R: 125, xc: 410, furF: F.frente, furC: F.corte }); g += fc.g;
+    const S = secaoPeca(G, K, P, PT ? { x0: 170, x1: 600, y0: 530, y1: 715, altFace: p.altFace3D, fur: F.sec } : { x0: 660, x1: 960, y0: 150, y1: 380, altFace: p.altFace3D, fur: F.sec }); g += S.g; const yt = S.yFim + 20, xm = (S.X(0) + S.X(G.L)) / 2; g += P.vt(xm, yt, "SECÇÃO (ampliada)") + notasFolha(p, P, xm, yt + 17, PT); if (F.notas) g += F.notas(S.X, S.Y, S.s, P, K, S); g += raiosPeca(G, K, P, S);
+    const L = G.L; M0.vist = [{ n: "sec", x0: S.X(0), x1: S.X(L), y0: S.yT, y1: S.yB, kx: S.s, ky: S.s, a: x => (x - S.X(0)) / S.s, r: y => G.rmin + (S.Y(G.rmin) - y) / S.s, X: S.X, Y: S.Y }, { n: "corte", x0: fc.X(0), x1: fc.X(L), y0: fc.Y(G.rmax), y1: fc.meio ? fc.yC : fc.Y(-G.rmax), kx: fc.sA, ky: fc.sR, a: x => (x - fc.X(0)) / fc.sA, r: y => (fc.yC - y) / fc.sR, eixo: 1 }, { n: "frente", x0: (PT ? 210 : 175) - fc.sc * G.rmax, x1: (PT ? 210 : 175) + fc.sc * G.rmax, y0: (PT ? 238 : 270) - fc.sc * G.rmax, y1: (PT ? 238 : 270) + fc.sc * G.rmax, kx: fc.sc, ky: fc.sc, r: y => ((PT ? 238 : 270) - y) / fc.sc }];
+    return g;
+  }
+  // observações embaixo do título (até 6 linhas; não passa da linha do rodapé)
+  function notasFolha(p, P, x, y, PT){ const L = String(p.notas3D || "").split(/\r?\n/).map(t => t.trim()).filter(Boolean).slice(0, 6), lim = PT ? 816 : 496, dy = L.length > 1 ? Math.min(14, Math.max(10.5, (lim - y) / (L.length - 1))) : 14; return L.map((t, k) => P.txt(x, Math.min(y + dy * k, lim + 2), esc(t))).join(""); }
+  // liga a folha da Mesa na peça (p.mesa = dados guardados: vai junto na fila offline e é montada de novo aqui)
+  function porFolha(p){ const D = p && p.mesa; if (!D || !D.pts || !p.cotasM) return p; const G = geoPeca(D.pts); p.cotasM.poly = p.cotasM.poly || G.poly; p.customViews = (q, PT) => folhaPeca(q, PT, G, p.cotasM); return p; }
+  window.mesaPorFolha = porFolha;
+
   // ---------- desenho + programa (mesmo caminho do Desenho do 3D) ----------
+  const novaUid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const uidPeca = () => M.uid || (M.uid = novaUid());   // cada peça da Mesa tem a sua chave de ajustes da folha
   function enviar(){
     if (M.perfil){
       const igual = JSON.stringify(M.pts) === M.perfil.pts;
@@ -17012,26 +17227,29 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
     try {
       errHide();
       state.genParams = rev3DParams(nome, ok.poly, ok.L, "na Mesa de desenho");
+      const ajust = (() => { const p = state.genParams, sv = cotas3DLer("mesa:" + uidPeca()) || {}; p.chaveAj = "mesa:" + M.uid; p.cotas3D = sv.cotas || {}; p.notas3D = sv.notas || ""; p.cotasMan = Array.isArray(sv.man) ? sv.man : []; p.altFace3D = !!sv.face; return sv; })();
       // o desenho do 3D não cota chanfros e raios (padrão aprovado 5.184.0): vão nas observações embaixo da secção (dá para mudar lá)
-      if (!String(state.genParams.notas3D || "").trim()){ const L = [], vs = k => [...new Set(M.pts.filter(v => v[k] > 0).map(v => v[k]))].sort((x, y) => y - x);
-        { const cs = M.pts.filter(v => v.ch > 0 && !v.ar).map(v => `CHANFRO ${f3(v.ch)} x ${f3(v.cha || 45)}°`), u = [...new Set(cs)];   // 5.301.0: com o ângulo
-          u.forEach(c => { const n = cs.filter(q => q === c).length; L.push(c + (n > 1 ? ` (${n}x)` : "")); }); }
-        const rs = M.pts.flatMap(v => [v.rd > 0 ? v.rd : 0, v.ar ? Math.abs(v.ar) : 0]).filter(r => r > 0);   // raio no canto e segmento em arco
-        [...new Set(rs)].sort((x, y) => y - x).forEach(r => { const n = rs.filter(q => q === r).length; L.push(`R${f3(r)}${n > 1 ? ` (${n}x)` : ""}`); });
-        if (L.length) state.genParams.notas3D = L.join("\n"); }
+      { const L = [], vs = k => [...new Set(M.pts.filter(v => v[k] > 0).map(v => v[k]))].sort((x, y) => y - x);
+        { const cs = notasCh(M.pts), u = [...new Set(cs)];   // 5.301.0: com o ângulo
+          const T = u.map(c => { const n = cs.filter(q => q === c).length; return c + (n > 1 ? ` (${n}x)` : ""); });   // 5.385.0: numa linha só (até 3 por linha)
+          for (let k = 0; k < T.length; k += 3){ const g = T.slice(k, k + 3); L.push(g.length > 1 ? "CHANFROS " + g.map(t => t.replace("CHANFRO ", "")).join(" · ") : g[0]); } }
+        const p = state.genParams, auto = L.join("\n"), n = String(p.notas3D || ""), ant = String(ajust.nAuto || ""); p.notasAuto = auto;   // 5.385.0: mudou o chanfro na peça → muda na observação também (o que foi escrito à mão fica)
+        p.notas3D = !n.trim() ? auto : ant && n.includes(ant) ? n.replace(ant, auto).replace(/\n{2,}/g, "\n").trim() : n; }
+      state.genParams.mesa = { v: 1, pts: JSON.parse(JSON.stringify(M.pts)) }; porFolha(state.genParams);
       Object.defineProperty(state.genParams, "mesaPts", { value: JSON.parse(JSON.stringify(M.pts)), enumerable: false, configurable: true });
-      Object.defineProperty(state.genParams, "mesaEx", { value: JSON.parse(JSON.stringify({ cts: M.cts || [], par: M.par || [] })), enumerable: false, configurable: true });
+      Object.defineProperty(state.genParams, "mesaEx", { value: JSON.parse(JSON.stringify({ uid: uidPeca(), cts: M.cts || [], par: M.par || [] })), enumerable: false, configurable: true });
       Object.defineProperty(state.genParams, "cotasMesa", { value: cotasFolha(ok.a0), enumerable: false, configurable: true });
       tolFolha(state.genParams, ok); cmMesaAtual(state.genParams);
       state.gerar3D = null; peca3DEntrar(); openPreview();
       $("genMsg").textContent = `Desenho da Mesa: ${state.genParams.customNotes}. Confira as cotas; "Imprimir / PDF" salva o PDF.`; $("genMsg").style.color = "";
+      { const p = state.genParams, V = [...new Set(p.cotasVelhas || [])]; delete p.cotasVelhas; if (V.length){ cotas3DGravar(p); try { buildPvSide(); } catch(e){} alert("A peça mudou: estes valores digitados na folha não valem mais e voltaram para a medida da peça:\n\n• " + V.join("\n• ")); } }
     } catch(e){ errShow("Erro ao fazer o desenho da Mesa", e); }
   }
   function abrir(o){
     const m = janela(); m.style.display = "flex"; try { errHide(); closePreview(); } catch(e){}   // a visualização aberta por baixo pegava o Ctrl+Z
     { const ae = document.activeElement; if (ae && ae.blur && !m.contains(ae)) ae.blur(); }
     if (o && o.pts) carregar(o.pts, o.nome, true, o);
-    else if (!M.pts.length){ try { const s = JSON.parse(localStorage.getItem(KA) || "null"); if (s && s.pts && s.pts.length >= 3){ M.pts = s.pts; M.nome = s.nome || ""; M.cts = s.cts || []; M.par = s.par || []; } } catch(e){} }
+    else if (!M.pts.length){ try { const s = JSON.parse(localStorage.getItem(KA) || "null"); if (s && s.pts && s.pts.length >= 3){ M.uid = s.uid || ""; M.pts = s.pts; M.nome = s.nome || ""; M.cts = s.cts || []; M.par = s.par || []; } } catch(e){} }
     listaSalvos(); lerRede(); $("mesaCorte").value = V3.corte;
     requestAnimationFrame(() => { if (!M.vw) enquadrar(); tudo(true); });
   }
@@ -17039,7 +17257,7 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
   // abre a Mesa com a peça do desenho do 3D / Mesa que está na tela
   function editarTela(){ abrir(); daTela(); }
   window.mesaAbrir = abrir; window.mesaEditarTela = editarTela;
-  window.mesaGeo = { combinar, arestasV, dentroV, virarV, deslocarV, deslocar, achaAparar, aparar, achaEstender, estender, trechos, aplicarForma, alvoForma, circV, retV, opForma, V3, pega3, vista3, editar3D, faixas3, triang, desenhar3D, num, numVivo, resolver, livres, livAtual, medir, mudarCota, cotaDe, cliqueCota, cliqueRestr, canalEm, raioNo, espelhar, cotarTudo, calc, valores, carregar, cotasFolha, X, Y, tudo, novoId, enviar, arcoTang, angRel, fimDir, apagarLinhas, linhasLista, expandir, validar, juntarRaios, deP, M, modo, pontoLinha, aplicarSeg, escolherSeg };   // testes
+  window.mesaGeo = { limparMedidas, geoPeca, combinar, arestasV, dentroV, virarV, deslocarV, deslocar, achaAparar, aparar, achaEstender, estender, trechos, aplicarForma, alvoForma, circV, retV, opForma, V3, pega3, vista3, editar3D, faixas3, triang, desenhar3D, num, numVivo, resolver, livres, livAtual, medir, mudarCota, cotaDe, cliqueCota, cliqueRestr, canalEm, raioNo, espelhar, cotarTudo, calc, valores, carregar, cotasFolha, X, Y, tudo, novoId, enviar, arcoTang, angRel, fimDir, apagarLinhas, linhasLista, expandir, validar, juntarRaios, deP, M, modo, pontoLinha, aplicarSeg, escolherSeg };   // testes
   // 5.306.0 (usuário: "uma opção para iniciar a peça e depois continuar, igual ao iniciar uma nova que temos no perfil"): na tela do
   // perfil, embaixo do 🖼 Escolher pela imagem — abre a Mesa já na ➕ Nova (ponto a ponto: Z / X do 1º ponto e depois as medidas)
   function novaPeca(){ abrir(); const b = $("mesaNovo"); if (b.style.display !== "flex") $("mesaBNovo").click(); const t = b.querySelector('[data-nv="pp"]'); if (t) t.click(); }
@@ -17387,7 +17605,7 @@ const FILA = (() => {
   // 5.346.0: desenho do 3D da fila — monta a peça de novo e roda o Salvar do desenho do 3D (sem a janela de dados: os campos vêm do item)
   async function rodar3D(it, Fz){
     const k = it.peca || {}, g3 = it.gerar3D || { on: false };
-    const p = rev3DParams(k.name, k.poly, k.L, undefined, k.furos); Object.assign(p, k.extra || {});
+    const p = rev3DParams(k.name, k.poly, k.L, undefined, k.furos); Object.assign(p, k.extra || {}); if (p.mesa && window.mesaPorFolha) mesaPorFolha(p);
     state.genParams = p; state.gerar3D = g3;
     const put = (d, v) => { const a = document.querySelector(`#dwgFields [data-d="${d}"]`), b = document.querySelector(`#pvSide [data-dd="${d}"]`); if (a) a.value = v; if (b) b.value = v; };
     Object.entries(it.dwg || {}).forEach(([d, v]) => put(d, v));

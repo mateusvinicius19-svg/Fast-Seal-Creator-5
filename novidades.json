@@ -3,7 +3,7 @@
   "id": "2026-12-23",
   "data": "23/12/2026",
   "quando": "",
-  "versao": "5.377.0",
+  "versao": "5.377.1",
   "grupos": [
    {
     "ic": "🔧",
@@ -17,7 +17,7 @@
      ],
      [
       "Perfis novos: PSG 105 e PSG 106",
-      "Guias com <b>ressalto no meio</b>: <b>PSG 105</b> por dentro (parte de trás com a <b>D84 em M4</b>) e <b>PSG 106</b> por fora (parte de trás com a <b>T6D6</b>), na aba <b>Guias</b>. Na PSG 105 a placa <b>inverte para M4</b> em Z70 e volta para M3 antes do corte. Estão <b>EM TESTE</b>: confira a primeira peça."
+      "Guias com <b>ressalto no meio</b>: <b>PSG 105</b> por dentro (parte de trás com a <b>D84 em M4</b>) e <b>PSG 106</b> por fora (parte de trás com a <b>T6D6</b>), na aba <b>Guias</b>. Na PSG 105 a placa <b>inverte para M4</b> em Z70 e volta para M3 antes do corte. Estão <b>EM TESTE</b>: confira a primeira peça. Os <b>chanfros</b> saem só com o <b>externo</b> e o <b>interno</b>; a D84 e a T6D6 fazem só o canal. Na 105 com ponta curta a peça sai <b>sem o chanfro de trás</b> por dentro (o Simulador avisa)."
      ],
      [
       "Perfil novo: PSH 102",

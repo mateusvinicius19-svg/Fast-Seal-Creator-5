@@ -5,6 +5,27 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.376.0 — Perfis novos PSG 105 e PSG 106: guias com ressalto (23/12/2026)
+- Usuário: "veja para criar a psg 105 usando a t6d6 para fazer a parte de tras, a psg 106 a d84 para fazer a parte de dentro em rotação m4".
+  No catálogo e nos programas antigos a 105 tem o ressalto para dentro e a 106 para fora; perguntado, o usuário escolheu seguir o catálogo:
+  PSG 105 = ressalto interno, parte de trás com a D84 em M4; PSG 106 = ressalto externo, parte de trás com a T6D6.
+- Campos: Ø int., Ø ext., altura, Ø das pontas e altura do ressalto; ponta da frente vazia = ressalto no meio. Corte, +0,9 e buchas como as guias.
+- A ponta da frente sai como na PSG 103 / 104. A de trás: a lâmina desce em passes, faz canto, parede, Ø da ponta e chanfro. Trocas em Z70, absoluto.
+- PSG 105: G97 M4 com a ferramenta em Z70 e volta para M3 antes do corte. D84 num T livre do programa: T2D84 (POM, PTFE, NBR) ou T4D84 (PU).
+- PSG 106: externo 2 mm além da peça e G92 Z2.1 (a lâmina de 2 mm não marca a peça seguinte). Com corte D16 / D76 o corte vai para T1.
+- Avisos: Ø interno < 22 (barra da D84) e degrau > 4 mm (alcance da lâmina). Selo EM TESTE: falta validar a primeira peça na máquina.
+- Conferido em 55 casos (6 materiais): nenhuma ferramenta entra na peça e o contorno sai completo. Os outros perfis não mudaram.
+## 5.375.0 — Perfil novo PSH 102: gaxeta de haste + calço 45° (23/12/2026)
+- Usuário: "faz a psh 102 no mesmo padrão da pse 102". Perfil novo na aba "Veio (haste)", com o selo EM TESTE: PSE 102 invertido — externo sem
+  folga, lábio interno recuado, degrau a 45° + paralelo no Ø interno atrás e o calço (peça A, POM padrão) por dentro.
+- Mesmas regras do PSE 102 (apertos da tabela, folga 0,25 + 0,06 × secção, recuo 0,11 × secção, canal, calço 0,2 de folga para a haste, buchas das
+  duas peças, 💾 Salvar grava gaxeta + calço com número + A, Imprimir os 2). Ø do degrau = Ø ext. − 1,1 × secção.
+- Conferido com os programas PSH 102 R (Fast Seal RS05P): degrau 1,1 × secção em 111 programas; chanfro do lábio interno a 45° em 70 de 70
+  (no PSE 102 são 52°); corte até o Ø do degrau − 2 (018665, 019103).
+- Degrau: com a T2D12 (Ø 40 para cima em PU) sai junto com o interno; com as outras internas (T1D45, T4D4…, no máx. 30° pelas costas) é
+  terminado pelo bedame interno T4D74, na secção INSIDE HAMMER GROOVE. Furo abaixo de Ø20: aviso para conferir se o bedame entra.
+- Exemplo 114x127,3x10: lábios Ø128,8 / Ø112,5, corpo int. Ø114,65, degrau Ø119,99, calço Ø114,2 x Ø119,87 x 3,71.
+- Os outros perfis não mudam (teste: 60 perfis geram, só o PSH 102 é novo). Leitor da mensagem do WhatsApp também entende PSH 102.
 ## 5.374.0 — Perfil novo PSG 102: guia igual à PSG 101 com chanfro menor (23/12/2026)
 - Usuário: "faz a psg 102 mesmo padrão da psg 101 só que quero um chanfro menos nos cantos" (confirmado: metade do sugerido na PSG 101).
 - Aba Guias: mesmos campos, programa absoluto, buchas, trocas em Z70, corte em ângulo e +0,9 nos Ø (POM / Celeron / Poliamida) da PSG 101.

@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.372.1 — PSA 108 com broca: afastamento Z150 e entrada menor (23/12/2026)
+- Usuário: "afastamento das ferramentas para broca coloca em 150 mm"; a broca "precisa passar o ângulo da broca mais uns 0,3 mm".
+- PSA 108 com "Furar o interno com broca" = Sim: afastamentos de troca (início, externo, broca e N20) em Z150, em todos os materiais.
+- Profundidade da T2D31 = último corte + ponta (0,3 × Ø) + 0,3 mm; antes era o fim do desbaste + a ponta. 10x12x9: Z-13.075 → Z-12.3.
+- Sem broca, o PSA 108 e os outros perfis não mudam.
 ## 5.372.0 — Perfis novos PSO 115 (TGH) e PSO 116 (TGC) (23/12/2026)
 - Usuário: "veja para fazer o pso 115 tgh e pso 116 tgc (...) as peças serão em sua maioria em teflon + br". Dois perfis na aba nova
   "Rotativos (PSO)", com o selo EM TESTE: PSO 115 = eixo (canaletas no Ø interno, O-ring por fora); PSO 116 = camisa (canaletas no Ø

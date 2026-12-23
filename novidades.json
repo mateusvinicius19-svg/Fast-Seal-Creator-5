@@ -3,7 +3,7 @@
   "id": "2026-12-23",
   "data": "23/12/2026",
   "quando": "",
-  "versao": "5.368.0",
+  "versao": "5.369.0",
   "grupos": [
    {
     "ic": "🖥",
@@ -11,6 +11,10 @@
     "sub": "",
     "cor": "#2b8a3e",
     "itens": [
+     [
+      "Pesquisa nos Documentos",
+      "Em <b>📄 Documentos</b> tem um campo de <b>pesquisa</b> no topo: digite uma ou mais palavras e ele procura no <b>nome</b> e no <b>texto</b>, mostra o trecho e abre o documento já na palavra. PDF e Word são achados só pelo nome."
+     ],
      [
       "Fila sem programa repetido",
       "O que foi salvo <b>sem rede</b> grava <b>uma vez só</b>: a <b>📤 Fila</b> confere na rede antes de gravar e tira sozinha o que já está lá. Se você salvar a mesma peça duas vezes sem rede, ela <b>avisa</b> antes de gastar outro número."

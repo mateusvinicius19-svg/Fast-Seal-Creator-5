@@ -5,9 +5,21 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
-## 5.367.3 — PSH 107 com calço: item 47194 do ARGUS com o programa 47210 (23/12/2026)
+## 5.368.1 — PSH 107 com calço: item 47194 do ARGUS com o programa 47210 (23/12/2026)
 - Usuário: "Pode trocar". ARGUS 47194: programa 47198 → 47210 e PDF junto no Anexo 2. Nenhum perfil mudou.
 - Usuário: "fez apenas uma medida de bucha para elas e passei mais de uma" — calço 47211 também nas buchas 152x192, 157x198 e 159x198.
+## 5.368.0 — 📤 Fila: item já gravado nunca vira outro programa (23/12/2026)
+- Usuário: "quero que isso seja feito sempre de modo automático para eu não ter que me preocupar". De manhã, sem rede, a fila gravou os 7
+  programas e depois criou cópias (047206 a 047209) e o 047204 ficou fora do histórico.
+- Causa: dois PCs mexendo na nuvem ao mesmo tempo → o GitHub recusa um pedido (409) e o Simulador não via: o item já gravado ficava na fila
+  ou em `gravando/` e, 30 min depois, era gravado de novo com outro número.
+- Nuvem: pedido recusado é repetido; o item é anotado em `feitos/` ANTES de ser solto; depois de pegar um item, confere se já foi feito.
+- Rede: antes de gravar, compara com o .PIT que já tem aquele número. Igual e com histórico = só sai da fila; igual mas parado no meio =
+  termina (PDF, histórico, ARGUS) com o MESMO número.
+- Histórico: depois de gravar confere se a linha ficou (dois PCs salvando juntos) e põe de novo; rede sem responder não grava mais o arquivo do zero.
+- Sem rede, salvar de novo o mesmo programa (mesmo Cód. interno, 12 h) pergunta antes de gastar outro número.
+- Testado com 2 PCs e nuvem de mentira recusando 1 em cada 3 pedidos (a 5.367.1 criava cópias, esta não). Nenhum programa mudou (53 perfis).
+
 ## 5.367.2 — PSH 107 com calço: programas 47210 (gaxeta) e 47211 (calço) gravados (23/12/2026)
 - Programas (Fagor e MCS 500), desenhos e PDF junto na rede; ARGUS: item 47193 com o PDF junto + programa 47211.
 - Corrigido o LEIA-ME do item: os `.PIT` / `.txt` ficam na rede, não na pasta do repositório. Nenhum perfil mudou.

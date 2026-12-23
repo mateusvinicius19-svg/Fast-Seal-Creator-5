@@ -489,7 +489,7 @@ if (/[?&]fila=/.test(location.search)){
           <option value="pse101">PSE 101 (105 com canal mais fundo)</option><option value="pse105">PSE 105 (lábio externo recuado)</option><option value="pse102r">PSE 102 R</option><option value="pse104r">PSE 104 R (102 R com O-ring no canal)</option><option value="pse102">PSE 102 (calço 45°)</option><option value="pse104">PSE 104 (102 com O-ring no canal)</option><option value="pse120">PSE 120</option><option value="psh120">PSH 120</option><option value="pse138">PSE 138 (anel de teflon + anel de borracha)</option><option value="pse22">PSE 22 (ativador NBR + vedador + 2 arruelas)</option><option value="pse300">PSE 300 (anel de PU abaulado + anel de borracha)</option><option value="pse103">PSE 103 (105 com O-ring no canal)</option>
           <option value="pse107">PSE 107 (106 com O-ring no canal)</option><option value="pse118">PSE 118 (107 com chanfro dos lábios 1/4)</option>
           <option value="psh107">PSH 107 (106 com O-ring no canal)</option><option value="psh102">PSH 102 (calço 45°)</option><option value="psh102r">PSH 102 R (anel de apoio reto)</option><option value="psh104r">PSH 104 R (102 R com O-ring no canal)</option><option value="psh107c">PSH 107 com calço (gaxeta + calço na frente)</option><option value="psh110">PSH 110 (chevron: base, intermediárias e tampa)</option><option value="psh110t">PSH 110 30° (chevron a 30°: base, intermediárias e tampa)</option><option value="psh121">PSH 121 (107 com chanfro dos lábios 1/4)</option><option value="psh103">PSH 103 (105 com O-ring no canal)</option>
-          <option value="psr101">PSR 101 (raspador com degrau)</option><option value="psr102">PSR 102 (raspador)</option><option value="psr118">PSR 118 (raspador com O-ring por fora)</option><option value="pse127">PSE 127 (lábio raiado fora, canal dentro)</option><option value="psh131">PSH 131 (lábio raiado dentro, canal fora)</option><option value="psh139">PSH 139 (lábios em ponta)</option><option value="psh141">PSH 141 (pontas cortadas, lábio interno curto)</option><option value="pse141">PSE 141 (pontas cortadas, lábio externo curto)</option><option value="psh205">PSH 205 (lábios com pescoço, canal de fundo reto)</option><option value="pse205">PSE 205 (lábios com pescoço, canal de fundo reto)</option><option value="pso104">PSO 104 (rotativo de eixo, dentes no interno)</option><option value="pso105">PSO 105 (rotativo de camisa, dentes no externo)</option><option value="pso110">PSO 110 (rotativo de eixo: PSH 124 com canal no centro)</option><option value="pso111">PSO 111 (rotativo de camisa: PSE 108 com canal no centro)</option><option value="pso115">PSO 115 (TGH) (rotativo de eixo, O-ring por fora)</option><option value="pso116">PSO 116 (TGC) (rotativo de camisa, O-ring por dentro)</option><option value="dual">DUAL SEAL</option>
+          <option value="psr101">PSR 101 (raspador com degrau)</option><option value="psr102">PSR 102 (raspador)</option><option value="psr118">PSR 118 (raspador com O-ring por fora)</option><option value="pse127">PSE 127 (lábio raiado fora, canal dentro)</option><option value="psh131">PSH 131 (lábio raiado dentro, canal fora)</option><option value="psh139">PSH 139 (lábios em ponta)</option><option value="psh141">PSH 141 (pontas cortadas, lábio interno curto)</option><option value="pse141">PSE 141 (pontas cortadas, lábio externo curto)</option><option value="psh205">PSH 205 (lábios com pescoço, canal de fundo reto)</option><option value="pse205">PSE 205 (lábios com pescoço, canal de fundo reto)</option><option value="psh216">PSH 216 (perfil em L, lábio inclinado por dentro)</option><option value="psh300">PSH 300 (gaxeta com dentes no interno)</option><option value="pse216">PSE 216 (perfil em L, lábio por fora)</option><option value="pse140">PSE 140 (anel com O-ring por dentro)</option><option value="pso108">PSO 108 (rotativo em U, lábio interno)</option><option value="pso112">PSO 112 (rotativo, picos no interno)</option><option value="pso104">PSO 104 (rotativo de eixo, dentes no interno)</option><option value="pso105">PSO 105 (rotativo de camisa, dentes no externo)</option><option value="pso110">PSO 110 (rotativo de eixo: PSH 124 com canal no centro)</option><option value="pso111">PSO 111 (rotativo de camisa: PSE 108 com canal no centro)</option><option value="pso115">PSO 115 (TGH) (rotativo de eixo, O-ring por fora)</option><option value="pso116">PSO 116 (TGC) (rotativo de camisa, O-ring por dentro)</option><option value="dual">DUAL SEAL</option>
           <option value="psr211">PSR 211 (U + raspador a 65°)</option><option value="psr212">PSR 212 (211 com degrau no externo)</option>
         </select>
         <button class="btn" id="btnProf" type="button" title="Escolher o perfil pela imagem" style="margin-top:6px;display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:6px 10px">&#x1F5BC; Escolher pela imagem</button>
@@ -3623,7 +3623,7 @@ function buildForm(){
   if (ALOJ_GAX.includes($("genType").value) || ALOJ_RASP[$("genType").value]) $("genMain").insertAdjacentHTML("beforeend", fieldHTML(["aloj", ALOJ_RASP[$("genType").value] ? "Medidas do alojamento? (só a altura menor)" : "Medidas do alojamento?", "N"]));
   if ($("genType").value === "lip"){ $("genMain").insertAdjacentHTML("afterbegin", LIP_REF_SVG); } if ($("genType").value === "psa108a") $("genMain").insertAdjacentHTML("afterbegin", FLANGE_REF_SVG);   // 5.242.0   // alojamento só no PSE 108 (DP)
   if ($("genType").value !== "tarugo") $("genMain").insertAdjacentHTML("beforeend", fieldHTML(["ordIE", "Ordem externo / interno", ""]));   // 5.113.0: todos os perfis (ver ordIE); 5.191.0: TARUGO não tem interno
-  if (["dual","pse127","psh131","pse205","psh205","pse141","psh141","psh139","pso104","pso105","pso110","pso111","pso115","pso116","iso","dhr","dpr","psh110","psh110t","psr101","psr118","psa108","psa108f","psa108a","psa108c","psa109","psa110","psa111","psg101","psg102","psg103","psg104","psg105","psg106","semch","lip","pso","pse106","psh106","psh108","psh117","psh105","psh101","pse105","pse101","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr211","psr212","pse102r","pse104r","pse102","pse104","psh102","psh102r","psh104r","psh117r","pse120","psh120","psr102"].includes($("genType").value)) $("genMain").insertAdjacentHTML("beforeend", tolBlockHTML("data-k", k => (state.tolVals || {})[k], $("genType").value === "iso"));
+  if (["dual","pse127","psh131","pso112","pso108","pse140","pse216","psh300","psh216","pse205","psh205","pse141","psh141","psh139","pso104","pso105","pso110","pso111","pso115","pso116","iso","dhr","dpr","psh110","psh110t","psr101","psr118","psa108","psa108f","psa108a","psa108c","psa109","psa110","psa111","psg101","psg102","psg103","psg104","psg105","psg106","semch","lip","pso","pse106","psh106","psh108","psh117","psh105","psh101","pse105","pse101","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr211","psr212","pse102r","pse104r","pse102","pse104","psh102","psh102r","psh104r","psh117r","pse120","psh120","psr102"].includes($("genType").value)) $("genMain").insertAdjacentHTML("beforeend", tolBlockHTML("data-k", k => (state.tolVals || {})[k], $("genType").value === "iso"));
   syncTolRows();
   { const aco = $("genType").value === "psa108a";   // 5.241.0: FLANGE grava só o desenho
     $("btnSave").innerHTML = aco ? "&#x1F4BE; Salvar só o desenho" : "&#x1F4BE; Salvar Fagor + MCS 500";
@@ -3632,7 +3632,7 @@ function buildForm(){
   { // 5.125.1 (usuário: "onde fica?"): O-ring (medida do anel, secção, Ø interno) à vista, junto das medidas, antes da ordem ext./int.; 5.125.3: Ø interno fica em Parâmetros fixos
     const ord = $("genMain").querySelector('[data-k="ordIE"]');
     for (const k of ["oSug", "oc"]){ const e = $("genParams").querySelector(`[data-k="${k}"]`); if (e && ord) ord.closest("label").before(e.closest("label")); } }
-  $("btnPreview").style.display = $("btnDraw").style.display = ["psh107c","pse22","dual","pse127","psh131","pse205","psh205","pse141","psh141","psh139","pso104","pso105","pso110","pso111","pso115","pso116","iso","dhr","dpr","psh110","psh110t","psr101","psr118","psa108","psa108f","psa108a","psa108c","psa109","psa110","psa111","psg101","psg102","psg103","psg104","psg105","psg106","semch","lip","pso","pse106","psh106","psh108","psh117","psh105","psh101","pse105","pse101","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr211","psr212","pse102r","pse104r","pse102","pse104","psh102","psh102r","psh104r","psh117r","pse120","psh120","pse138","psh138","pse300","psr102","tarugo"].includes($("genType").value) ? "" : "none";
+  $("btnPreview").style.display = $("btnDraw").style.display = ["psh107c","pse22","dual","pse127","psh131","pso112","pso108","pse140","pse216","psh300","psh216","pse205","psh205","pse141","psh141","psh139","pso104","pso105","pso110","pso111","pso115","pso116","iso","dhr","dpr","psh110","psh110t","psr101","psr118","psa108","psa108f","psa108a","psa108c","psa109","psa110","psa111","psg101","psg102","psg103","psg104","psg105","psg106","semch","lip","pso","pse106","psh106","psh108","psh117","psh105","psh101","pse105","pse101","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr211","psr212","pse102r","pse104r","pse102","pse104","psh102","psh102r","psh104r","psh117r","pse120","psh120","pse138","psh138","pse300","psr102","tarugo"].includes($("genType").value) ? "" : "none";
   state.orient = "portrait"; $("pvOrient").value = $("dwgOrient").value = "portrait";   // padrão: folha em pé (retrato) em todos os perfis
   generate();
   try { updateProfBtn(); } catch(e){}
@@ -6516,17 +6516,17 @@ GEN.pse22 = { name: "PSE 22",
 TEXT_KEYS.add("matV"); TEXT_KEYS.add("matW");
 // ---- escolha do perfil pela imagem (como a galeria do Fast Seal): separado por veio, pistão, raspadores e arruelas ----
 const PROF_GROUPS = [
-  ["Veio (haste)", ["psh131", "psh106", "psh108", "psh101", "psh105", "psh117", "psh117r", "psh139", "psh141", "psh205", "psh125", "psh107", "psh107c", "psh121", "psh103", "psh102", "psh102r", "psh104r", "psh110", "psh110t", "lip", "dhr", "psh138", "psh120"]],
-  ["Pistão (camisa)", ["pse127", "pse106", "pse101", "pse105", "pse141", "pse205", "pse102r","pse104r","pse102","pse104", "pse120", "pse138", "pse300", "pse22", "pse107", "pse118", "pse103", "dp", "pse142", "dpr"]],
+  ["Veio (haste)", ["psh131", "psh106", "psh108", "psh101", "psh105", "psh117", "psh117r", "psh139", "psh141", "psh205", "psh216", "psh300", "psh125", "psh107", "psh107c", "psh121", "psh103", "psh102", "psh102r", "psh104r", "psh110", "psh110t", "lip", "dhr", "psh138", "psh120"]],
+  ["Pistão (camisa)", ["pse127", "pse106", "pse101", "pse105", "pse141", "pse205", "pse216", "pse140", "pse102r","pse104r","pse102","pse104", "pse120", "pse138", "pse300", "pse22", "pse107", "pse118", "pse103", "dp", "pse142", "dpr"]],
   ["Raspadores", ["psr101", "psr102", "psr118", "psr211", "psr212"]],
   ["Estáticos", ["pso", "dual"]],   // DUAL SEAL na aba Estáticos (usuário 18/11/2026)
-  ["Rotativos (PSO)", ["pso104", "pso105", "pso110", "pso111", "pso115", "pso116"]],   // usuário 23/12/2026
+  ["Rotativos (PSO)", ["pso104", "pso105", "pso108", "pso112", "pso110", "pso111", "pso115", "pso116"]],   // usuário 23/12/2026
   ["Guias", ["psg101", "psg102", "psg103", "psg104", "psg105", "psg106"]],
   ["Arruelas", ["psa108", "psa108f", "psa108c", "psa109", "psa110", "psa111", "iso", "ciclo", "semch", "tarugo"]],
   ["Moldagem", ["psa108a"]]];   // 5.269.0 (usuário 14/12/2026: "a parte da flange coloca em uma aba separada; vamos chamar de MOLDAGEM")
 // 5.134.0 (usuário 03/12/2026: "os perfis que acrescentamos hoje colocar como teste"): selo EM TESTE nos cartões e aviso ao gerar.
 // Quando o perfil for aprovado na máquina, é só tirar daqui.
-const PROF_TESTE = new Set(["pse205", "psh205", "pse141", "psh141", "psh139", "pse22", "pse138", "psh138", "pse300", "pse104r", "psr118", "pse102", "pse104", "psh102", "psh102r", "psh104r", "psh117r", "pse142", "psh120", "psh107c", "pso115", "pso116", "pso104", "pso105", "pso110", "pso111", "psg105", "psg106"]);   // 5.333.0: + PSH 120
+const PROF_TESTE = new Set(["pso112", "pso108", "pse140", "pse216", "psh300", "psh216", "pse205", "psh205", "pse141", "psh141", "psh139", "pse22", "pse138", "psh138", "pse300", "pse104r", "psr118", "pse102", "pse104", "psh102", "psh102r", "psh104r", "psh117r", "pse142", "psh120", "psh107c", "pso115", "pso116", "pso104", "pso105", "pso110", "pso111", "psg105", "psg106"]);   // 5.333.0: + PSH 120
 function profTesteTag(t){ return PROF_TESTE.has(t) ? `<b class="tagTeste" style="font:700 9.5px Segoe UI,Arial;color:#fff;background:#d97706;border-radius:4px;padding:1px 5px;letter-spacing:.3px">EM TESTE</b>` : ""; }
 // 5.127.0 (usuário 03/12/2026: "acrescenta essa lista de perfil ao nosso simulador" — catálogo PARTS-SEALS - LISTA DE PERFIS.pdf):
 // CATÁLOGO COMPLETO na janela "Escolha o perfil" e na tela inicial. Imagens do site parts-seals.com.br/produtos (melhores que as do
@@ -7481,6 +7481,12 @@ const PROF_DESC = {
   pse141: "Gaxeta de pistão com o lábio externo mais curto e pontas cortadas a 17°",
   psh205: "Gaxeta de haste com pescoço na raiz dos lábios e canal de fundo reto",
   pse205: "Gaxeta de pistão com pescoço na raiz dos lábios e canal de fundo reto",
+  psh216: "Lábio inclinado no interno e aba atrás",
+  psh300: "Gaxeta de haste com dentes no interno",
+  pse216: "Lábio inclinado no externo e aba atrás",
+  pse140: "Pontas 45° no externo e O-ring por dentro",
+  pso108: "Rotativo: externo reto e lábio interno inclinado",
+  pso112: "Rotativo: dois picos no interno e um no externo",
   pse127: "Lábio raiado fora, canal dentro (pistão)", psh131: "Lábio raiado dentro, canal fora (haste)",
   pso104: "Rotativo de eixo · dentes no interno, liso por fora", pso105: "Rotativo de camisa · dentes no externo, liso por dentro",
   pso110: "Rotativo de eixo · PSH 124 com canal no centro do interno, O-ring por fora", pso111: "Rotativo de camisa · PSE 108 com canal no centro do externo, O-ring por dentro",
@@ -7673,7 +7679,7 @@ function progDir(forceNew, silent){ return pickDir("dirProgramasCNC", "programas
 async function fileExists(dir, name){ try { await dir.getFileHandle(name); return true; } catch(e){ if (e && e.srvFalha) throw e; return false; } }   // v5.87.0: W: sem resposta não vira "não existe"
 async function writeFile(dir, name, bytes){ const fh = await dir.getFileHandle(name, { create: true }); const w = await fh.createWritable(); await w.write(bytes); await w.close(); }
 // ---- desenho em PDF salvo na pasta DESENHOS (padrão: PERFIL\PERFIL (medidas) número\PERFIL (medidas) número.pdf) ----
-const DESENHO_TYPES = ["psh107c","pse22","tarugo","dual","pse127","psh131","pse205","psh205","pse141","psh141","psh139","pso104","pso105","pso110","pso111","pso115","pso116","dhr","dpr","psh110","psh110t","psr101","psr118","psa108","psa108f","psa108a","psa108c","psa109","psa110","psa111","psg101","psg102","psg103","psg104","psg105","psg106","semch","pse106","psh106","psh108","psh117","psh105","psh101","pse105","pse101","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr102","psr211","psr212","pse102r","pse104r","pse102","pse104","psh102","psh102r","psh104r","psh117r","pse120","psh120","pse138","psh138","pse300","iso","lip","pso"];
+const DESENHO_TYPES = ["psh107c","pse22","tarugo","dual","pse127","psh131","pso112","pso108","pse140","pse216","psh300","psh216","pse205","psh205","pse141","psh141","psh139","pso104","pso105","pso110","pso111","pso115","pso116","dhr","dpr","psh110","psh110t","psr101","psr118","psa108","psa108f","psa108a","psa108c","psa109","psa110","psa111","psg101","psg102","psg103","psg104","psg105","psg106","semch","pse106","psh106","psh108","psh117","psh105","psh101","pse105","pse101","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr102","psr211","psr212","pse102r","pse104r","pse102","pse104","psh102","psh102r","psh104r","psh117r","pse120","psh120","pse138","psh138","pse300","iso","lip","pso"];
 // pasta da família e nome base, como já estão no W: (arruela ISO → PSA 108, DH → PSH 129 (DH))
 function desFam(p){ if (p.tipoGen === "psh107c") return psh107cPiece(p) === "A" ? "VEDADOR" : "PSH 107"; if (p.aco108) return "FLANGE"; if (p.tipoGen === "psa108c") return "PSA 108"; if (p.tipoGen === "psa109") return "PSA 109"; if (p.tipoGen === "psa110") return "PSA 110"; if (p.tipoGen === "psa111") return "PSA 111"; if (p.tipoGen === "psa108" || p.tipoGen === "semch") return "PSA 108"; if (p.tipoGen === "psg101") return "PSG 101"; if (p.tipoGen === "psg102") return "PSG 102"; if (p.tipoGen === "psg103") return "PSG 103"; if (p.tipoGen === "psg104") return "PSG 104"; if (p.tipoGen === "psg105") return "PSG 105"; if (p.tipoGen === "psg106") return "PSG 106"; if (p.tipoGen === "iso") return isDPD(p) ? "PSE 142" : pieceKind(p) === "dp" ? "PSE 108 (DP)" : "PSA 108"; if (p.tipoGen === "lip") return "PSH 129 (DH)"; if (p.tipoGen === "dhr") return "PSH 124"; if (p.tipoGen === "dpr") return "PSE 125 (DPR)"; return pieceName(p); }
 function desBase(p){ if (p.aco108) return "FLANGE"; if (p.tipoGen === "psa108c") return "PSA 108 C CORTE"; if (p.tipoGen === "psa109") return "PSA 109"; if (p.tipoGen === "psa110") return "PSA 110"; if (p.tipoGen === "psa111") return "PSA 111"; if (p.tipoGen === "psa108" || p.tipoGen === "semch") return "PSA 108"; if (p.tipoGen === "psg101") return "PSG 101"; if (p.tipoGen === "psg102") return "PSG 102"; if (p.tipoGen === "psg103") return "PSG 103"; if (p.tipoGen === "psg104") return "PSG 104"; if (p.tipoGen === "psg105") return "PSG 105"; if (p.tipoGen === "psg106") return "PSG 106"; if (p.tipoGen === "iso") return isDPD(p) ? "PSE 142" : pieceKind(p) === "dp" ? "PSE 108" : "PSA 108"; if (p.tipoGen === "lip") return "PSH 129"; if (p.tipoGen === "dhr") return "PSH 124"; if (p.tipoGen === "dpr") return "PSE 125"; return pieceName(p); }
@@ -9243,7 +9249,7 @@ setTimeout(kuruAlterar, 0);
 // >>> LEITOR DA MENSAGEM (o mesmo texto está no Simulador CNC.html e no pecaWhatsApp.js; teste-peca.js confere que são iguais)
 // "PSE 105 100x120x12 PU" → { tipo, cod, d, D, h, sec, mat, bi, bo, n, rpt, item, op, qtd, extra, avisos, naoLidos, erro }.
 // Não inventa nada: o que não entendeu vai em naoLidos / avisos e a medida fica vazia (a tela pede para completar).
-const PECA_COD = { PSE205: "pse205", PSH205: "psh205", PSE141: "pse141", PSH141: "psh141", PSH139: "psh139", PSH131: "psh131", PSH106: "psh106", PSH108: "psh108", PSH101: "psh101", PSH105: "psh105", PSH117: "psh117", PSH125: "psh125", PSH107: "psh107", PSH121: "psh121",
+const PECA_COD = { PSO112: "pso112", PSO108: "pso108", PSE140: "pse140", PSE216: "pse216", PSH300: "psh300", PSH216: "psh216", PSE205: "pse205", PSH205: "psh205", PSE141: "pse141", PSH141: "psh141", PSH139: "psh139", PSH131: "psh131", PSH106: "psh106", PSH108: "psh108", PSH101: "psh101", PSH105: "psh105", PSH117: "psh117", PSH125: "psh125", PSH107: "psh107", PSH121: "psh121",
   PSH103: "psh103", PSH110: "psh110", PSH129: "lip", PSH124: "dhr", PSH138: "psh138", PSH120: "psh120", PSE127: "pse127", PSE106: "pse106", PSE101: "pse101", PSE105: "pse105",
   PSE102R: "pse102r", PSE104R: "pse104r", PSE102: "pse102", PSH102: "psh102", PSH102R: "psh102r", PSH104R: "psh104r", PSH117R: "psh117r", PSE104: "pse104", PSE120: "pse120", PSE138: "pse138", PSE300: "pse300", PSE22: "pse22", PSE107: "pse107", PSE118: "pse118",
   PSE103: "pse103", PSE108: "dp", PSE142: "pse142", PSE125: "dpr", PSR101: "psr101", PSR102: "psr102", PSR118: "psr118", PSR211: "psr211", PSR212: "psr212", PSO109: "pso", PSO104: "pso104", PSO105: "pso105", PSO110: "pso110", PSO111: "pso111", PSO115: "pso115", PSO116: "pso116",
@@ -10283,12 +10289,12 @@ function dwgMat(p){
   try { const m = /;MATERIAL:?\s*(?:USER DEFINED\s+)?(.+?)(?:\s+[\d.]+\/[\d.]+.*|\s+-\s+.*)?$/im.exec(currentText().split("\n").slice(0, 12).join("\n")); if (m && m[1].trim()) return m[1].trim(); } catch(e){}
   if (DENTE_TYPES.includes(p.tipoGen)) return "PU";
   if (ROTG_TYPES.includes(p.tipoGen)) return "PTFE+BR";
-  return ["pse106","psh106","psh108","psh117","psh105","psh101","pse105","pse101","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr211","psr212","pse102r","pse104r","pse102","pse104","psh102","psh102r","psh104r","psh117r","pse120","psh120","psr102","dual","pse127","psh131","pse205","psh205","pse141","psh141","psh139"].includes(p.tipoGen) ? "PU" : "";
+  return ["pse106","psh106","psh108","psh117","psh105","psh101","pse105","pse101","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr211","psr212","pse102r","pse104r","pse102","pse104","psh102","psh102r","psh104r","psh117r","pse120","psh120","psr102","dual","pse127","psh131","pso112","pso108","pse140","pse216","psh300","psh216","pse205","psh205","pse141","psh141","psh139"].includes(p.tipoGen) ? "PU" : "";
 }
 // 5.115.0 (usuário 01/12/2026: "acrescenta nos desenhos a medida do material que foi feito o programa"): as gaxetas já mostravam a
 // bucha pela geometria (DWG_BUCHA_GEOM); os outros perfis mostram a bucha da linha ;MATERIAL ... TUBE a/b ou ;BUCHA AXB do programa
 // gerado (p.buchaProg, guardado no generate / desenho do programa). Sem bucha no programa (;BUCHA ----) não escreve nada.
-const DWG_BUCHA_GEOM = ["pse106","psh106","psh108","psh117","psh105","psh101","pse105","pse101","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr211","psr212","pse102r","pse104r","pse102","pse104","psh102","psh102r","psh104r","psh117r","pse120","psh120","psr102","dual","pse127","psh131","pse205","psh205","pse141","psh141","psh139","pso104","pso105","pso115","pso116"];
+const DWG_BUCHA_GEOM = ["pse106","psh106","psh108","psh117","psh105","psh101","pse105","pse101","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr211","psr212","pse102r","pse104r","pse102","pse104","psh102","psh102r","psh104r","psh117r","pse120","psh120","psr102","dual","pse127","psh131","pso112","pso108","pse140","pse216","psh300","psh216","pse205","psh205","pse141","psh141","psh139","pso104","pso105","pso115","pso116"];
 function buchaDoProg(lines){
   for (const l of (lines || []).slice(0, 40)){ const s = String(l), m = s.match(/TUBE\s+([\d.]+)\s*\/\s*([\d.]+)/i) || s.match(/^\s*;\s*BUCHA\s+([\d.]+)\s*X\s*([\d.]+)/i);
     if (m && +m[2] > 0 && +m[2] > +m[1]) return [+m[1], +m[2]]; }
@@ -10930,7 +10936,7 @@ GEN.psh131 = { name: "PSH 131",
 // Cada perfil descreve o contorno da PEÇA em [z, raio] (Z0 = face da frente, −H = trás), sem compensar a ferramenta: externo, interno, face e
 // canal. As funções daqui deslocam o raio da ponta (ctPath), fazem os passes, o desenho e o 3D. Regras medidas nos programas reais das
 // máquinas: Claude contexto/perfis-contorno-parametros.md. Os PSE são o mesmo perfil virado: r' = (Ø int + Ø ext)/2 − r (ctMirror).
-const CT_TYPES = ["psh139", "psh141", "pse141", "psh205", "pse205"];
+const CT_TYPES = ["psh139", "psh141", "pse141", "psh205", "pse205", "psh216", "pse216", "psh300", "pse140", "pso108", "pso112"];
 const CT_GEO = {};
 function isCT(t){ return CT_TYPES.includes(t); }
 // pontos [z, raio, raio do canto (opcional)] → retas e arcos tangentes ({t:"L",a,b} / {t:"A",a,b,c,R})
@@ -11025,12 +11031,31 @@ function ctCanal(gv, r){
   nv.forEach(dz => { lado(A, dz, dz === 0); lado(B, dz, false); });
   return { L, q };
 }
+// desbaste em degraus para perfil em "L" (rebaixo fundo na frente): cada nível desce só até o contorno + sobremetal; o último segue o contorno
+function ctDesb(path, stock, mode, feed, apRad, alRad, above){
+  const f3 = v => fx(v, 3), od = mode === "od", sg = od ? 1 : -1, step = 2 * (apRad > 0 ? apRad : 3), al = 2 * (alRad >= 0 ? alRad : 1.5), az = 0.5, L = []; L.extraZ = [];
+  const pts = path.map(q => ({ t: q.t, z: q.p[0] + az, x: 2 * q.p[1] + sg * al, ccw: q.ccw, R: q.R })), zEnd = path[path.length - 1].p[0], fora = (x, l) => od ? x > l + 1e-9 : x < l - 1e-9; pts[pts.length - 1].z = zEnd;
+  const ate = l => { for (let i = 1; i < pts.length; i++){ const a = pts[i - 1], b = pts[i]; if (!fora(a.x, l) && fora(b.x, l)) return a.z + (b.z - a.z) * (l - a.x) / (b.x - a.x); } return null; };
+  for (let k = 1; ; k++){ loopGuard(k, "desbaste"); const lvl = stock - sg * step * k; if (!fora(lvl, pts[0].x + sg * 0.5)) break;
+    let z = ate(lvl); if (z !== null && z > -0.3) break; if (z === null){ z = zEnd; if (od && above && above.dz > 0 && lvl > above.x + 1e-6){ z = zEnd - above.dz; L.extraZ.push(`Z${f3(z)}`, `Z${f3(z + 0.2)}`); } }
+    L.push(`G0 X${f3(lvl)} Z3.500`, `G1 X${f3(lvl)} Z3.000 F1.000`, `G1 X${f3(lvl)} Z${f3(z)} F${feed}`, `G0 X${f3(lvl + sg * 0.4)} Z${f3(z + 0.2)}`, `G0 X${f3(lvl + sg * 0.4)} Z3.000`); }
+  if (fora(pts[0].x, stock) || pts[0].x === stock) return L;
+  const seq = [pts[0]]; for (let i = 1; i < pts.length; i++){ const a = pts[i - 1], b = pts[i]; if (fora(b.x, stock)){ seq.push({ t: "L", z: a.z + (b.z - a.z) * (stock - a.x) / (b.x - a.x), x: stock }); break; } seq.push(b); }
+  L.push(`G0 X${f3(seq[0].x)} Z3.500`, `G1 X${f3(seq[0].x)} Z3.000 F1.000`, `G1 X${f3(seq[0].x)} Z${f3(seq[0].z)} F${feed}`);
+  seq.slice(1).forEach(q => L.push(q.t === "A" ? `G${q.ccw ? 3 : 2} X${f3(q.x)} Z${f3(q.z)} R${f3(q.R)}` : `G1 X${f3(q.x)} Z${f3(q.z)}`));
+  const u = seq[seq.length - 1]; L.push(`G0 X${f3(u.x + sg * 0.4)} Z${f3(u.z + 0.2)}`, `G0 X${f3(u.x + sg * 0.4)} Z3.000`);
+  return L;
+}
 function ctDados(p){   // medidas do pedido + o que o usuário mudou nos campos (vazio = regra do perfil)
   const opt = v => (v === "" || v === null || v === undefined || isNaN(v)) ? null : Number(v), I = Number(p.dint), O = Number(p.dext), PIST = /^pse/.test(p.tipoGen);
   const dy = PIST ? O : I, es = PIST ? I : O, fa = tgFaixa(dy), fe = tgFaixa(es);
   return { d: I, D: O, H: Number(p.h), s: (O - I) / 2, m: (I + O) / 4, PIST, tA: TG_A[fa], tB: TG_B[fa], tD: TG_D[fe], kE: PIST ? T30 : 1, kD: PIST ? 1 : T30, A: opt(p.ctA), E: opt(p.ctE), F: opt(p.ctF), P: opt(p.ctP), L: opt(p.ctL), p, opt };
 }
 const T30 = Math.tan(D45_COSTAS * Math.PI / 180);
+const ctBucha = (c, minD, maxD) => teflonBucha(c.p, minD, maxD) || buchaPick(minD, maxD);
+// tangente máxima pelas costas da ferramenta interna: 45° só com a T2D12; T1D45 / T4D4 / as pequenas 30° (mesma conta no programa e no desenho)
+function ctCosta(c, minD, maxD){ const t = String(c.p.tInt || "").trim().toUpperCase(); if (t) return /D12$/.test(t) ? 1 : 0.99 * T30; if (isTeflon(c.p) || isBorracha(c.p.mat)) return 0.99 * T30;
+  const h = ctBucha(c, minD, maxD), bi = c.opt(c.p.bi) ?? (h ? h[0] : Math.max(0, Math.floor(minD - 3))); return puIntTool(Math.min(minD - 0.2, bi + 6)) === "T2D12" ? 1 : 0.99 * T30; }
 // ponto em que a reta que sai de P encosta no círculo do fundo do canal (centro F, raio R): sg +1 = lado de fora, −1 = lado de dentro
 function ctTg(P, F, R, sg){ const dz = P[0] - F[0], dr = P[1] - F[1], q = Math.hypot(dz, dr), a = Math.atan2(dr, dz), b = Math.acos(Math.min(1, R / q)), lado = E => ((E[0] - P[0]) * (F[1] - E[1]) - (E[1] - P[1]) * (F[0] - E[0])) * sg;
   return [a + b, a - b].map(t => [F[0] + R * Math.cos(t), F[1] + R * Math.sin(t)]).sort((A, B) => lado(B) - lado(A))[0]; }
@@ -11047,7 +11072,7 @@ function ctGeom(p){
   const cut = L => s15Sample(L).filter(q => q[0] >= -H - 1e-9), so = cut(g.outer), si = cut(g.inner), at = L => { const P = s15Sample(L); for (let i = 0; i + 1 < P.length; i++) if (P[i][0] >= -H && P[i + 1][0] <= -H && P[i][0] !== P[i + 1][0]) return P[i][1] + (P[i + 1][1] - P[i][1]) * (-H - P[i][0]) / (P[i + 1][0] - P[i][0]); return P[P.length - 1][1]; };
   const bO = at(g.outer), bI = at(g.inner), minD = xround(2 * Math.min(...si.map(q => q[1]), bI), 3), maxD = xround(2 * Math.max(...so.map(q => q[1]), bO), 3);
   let bi = c.opt(p.bi), bo = c.opt(p.bo), sobMedida = false;
-  if (bi === null || bo === null){ const hit = teflonBucha(p, minD, maxD) || buchaPick(minD, maxD); if (!hit) sobMedida = true;
+  if (bi === null || bo === null){ const hit = ctBucha(c, minD, maxD); if (!hit) sobMedida = true;
     if (bi === null) bi = hit ? hit[0] : Math.max(0, Math.floor(minD - 3)); if (bo === null) bo = hit ? hit[1] : Math.ceil(maxD + 3); }
   return Object.assign({}, c, g, { minD, maxD, bi, bo, sobMedida, bO, bI, so, si });
 }
@@ -11078,14 +11103,15 @@ function ctBuild(p){
   L.push("");
   // ---- externo ----
   L.push(...sec("OUTSIDE"), "G0 Z70", TL.ext, ";", ";");
-  const pout = ctPath(g.outer, r, -1, [-r, -r], 1.25), rough = g.fundo ? ctDesb(pout, tO, "od", "0.160", r) : roughPasses(pout, tO, "od", "0.160", Number(p.apR), Number(p.alR), r, deepAbove(p, tO));
+  const pout = ctPath(g.outer, r, -1, [-r, -r], 1.25), rough = g.fundo ? ctDesb(pout, tO, "od", "0.160", Number(p.apR), Number(p.alR), deepAbove(p, tO)) : roughPasses(pout, tO, "od", "0.160", Number(p.apR), Number(p.alR), r, deepAbove(p, tO));
   L.push(...rough, ";( FINISH )", `G0 X${f3(2 * pout[0].p[1])} Z3.000`, `G1 X${f3(2 * pout[0].p[1])} Z${f3(pout[0].p[0])}`, ...s15Lines(pout, TL.tf ? "0.120" : "0.130"));
   const xS = puAcimaPeca(p, tO, g.maxD, tO + 1);
   L.push(`G0 X${f3(xS)} Z${f3(pout[pout.length - 1].p[0] + 0.2)}`, `G0 X${f3(xS)} Z5.000`, "");
   // ---- interno ----
   L.push(...sec("INSIDE"), "G0 Z70", TL.int, ";", ";");
   const pin = ctPath(g.inner, r, 1, [-r, r], 1.25);
-  L.push(...(tI > 0 ? roughPasses(pin, tI, "id", "0.150", Number(p.apR), Number(p.alR), r) : furoTarugoPasses(pin, p.dint)));
+  if (g.fundoI){ const xm = Math.min(...pin.map(q => 2 * q.p[1])); if (!(tI > 0)) L.push(...furoTarugoPasses(pin, p.dint)); L.push(...ctDesb(pin, tI > 0 ? tI : Math.round((xm - 2) * 2) / 2, "id", "0.150", Number(p.apR), Number(p.alR))); }
+  else L.push(...(tI > 0 ? roughPasses(pin, tI, "id", "0.150", Number(p.apR), Number(p.alR), r) : furoTarugoPasses(pin, p.dint)));
   L.push(";( FINISH )", `G0 X${f3(2 * pin[0].p[1])} Z3.000`, `G1 X${f3(2 * pin[0].p[1])} Z${f3(pin[0].p[0])}`, ...s15Lines(pin, TL.tf ? "0.140" : "0.150"));
   const xr = Math.max(0, Math.min(...pin.map(q => 2 * q.p[1])) - 2);
   L.push(`G0 X${f3(xr)} Z${f3(pin[pin.length - 1].p[0] + 0.2)}`, `G0 X${f3(xr)} Z5.000`, "");
@@ -11115,7 +11141,7 @@ const ctChTxt = (ch, k) => `${fmtN(ch, 2)} x ${k === 1 ? 45 : D45_COSTAS}°`;
 // nota do desenho: lábios e calcanhar no lado certo (no PSE o lado que trabalha é o externo)
 function ctTxtLab(c, ae, ai, fi){ const f = v => fmtN(v, 2); return c.PIST ? `Lábio ext. Ø${f(c.D + ai)} (+${f(ai)}) · calcanhar ext. Ø${f(c.D - fi)} (−${f(fi)}) · lábio int. Ø${f(c.d - ae)} (−${f(ae)}) · interno sem folga` : `Lábio ext. Ø${f(c.D + ae)} (+${f(ae)}) · lábio int. Ø${f(c.d - ai)} (−${f(ai)}) · calcanhar int. Ø${f(c.d + fi)} (+${f(fi)}) · externo sem folga`; }
 function ctViewsSVG(p, PT){   // DIÂMETROS e SECÇÃO no padrão das gaxetas; as cotas de cada perfil vêm da lista g.cot
-  const G = ctGeom(p), H = G.H, prof = ctProfile(p), C = G.cot, f = v => fmtN(v, 2), rTop = G.maxD / 2, rBot = G.minD / 2, tem = (a, b) => tolNum(a) !== null || tolNum(b) !== null;
+  const G = ctGeom(p), H = G.H, prof = ctProfile(p), C = G.cot, f = v => fmtN(v, 2), rTop = G.maxD / 2, rBot = Math.min(G.minD / 2, C.rMin ?? Infinity), tem = (a, b) => tolNum(a) !== null || tolNum(b) !== null;
   const boxes = PT ? [[30, 28, 764, 452], [30, 458, 764, 814]] : [[30, 30, 555, 495], [568, 30, 1093, 495]];
   const ML = 118, MR = 150, MT = 108, MBv = [120, 62], ihv = boxes.map((b, i) => b[3] - b[1] - MT - MBv[i]), iw = boxes[0][2] - boxes[0][0] - ML - MR, sc = Math.min(iw / H, Math.min(...ihv) / (rTop - rBot));
   const ah = (x, y, dx, dy) => { const L = 9, w = 2.6; return `<path d="M${x},${y} L${x - dx * L - dy * w},${y - dy * L + dx * w} L${x - dx * L + dy * w},${y - dy * L - dx * w} Z" fill="#b2221f"/>`; };
@@ -11155,7 +11181,7 @@ function ctViewsSVG(p, PT){   // DIÂMETROS e SECÇÃO no padrão das gaxetas; a
 // PSH 139 (Mastor SS13B-P; reais 046981, 044367, 046992, 044366): U simétrico, lábios em ponta aguda. Face de dentro de cada lábio = arco de
 // raio = secção que passa na ponta e encosta no raio do fundo (0,2 × secção, mín. 0,5); lábio = 0,667 × secção, no máx. 0,45 × altura.
 CT_GEO["139"] = c => {
-  const { d, D, H, s, m } = c, ae = c.E ?? xround(Math.min(c.tD[0], 0.4 * s), 2), ai = c.A ?? xround(Math.min(c.tA[0], 0.4 * s), 2), fi = c.F ?? Math.max(0.5, c.tB[0]), lb = xround(c.L ?? Math.min(s * 2 / 3, 0.45 * H), 2), pr = xround(c.P ?? lb, 2);
+  const { d, D, H, s, m } = c, ae = c.E ?? xround(Math.min(c.tD[0], 0.4 * s), 2), fi = c.F ?? Math.max(0.5, c.tB[0]), lb = xround(c.L ?? Math.min(s * 2 / 3, 0.45 * H), 2), ai = c.A ?? xround(Math.max(0.2, Math.min(c.tA[0], 0.4 * s, 1.97 * T30 * lb - fi)), 2), pr = xround(c.P ?? lb, 2);
   const rb = xround(Math.max(0.5, 0.2 * s), 2), ch = s < 10 ? 0.5 : 0.8, rO = (D + ae) / 2, rI = (d - ai) / 2, rc = (d + fi) / 2, rm = (rO + rI) / 2, F = [-pr + rb, rm], Rl = s;
   const T = [0, rO], dz = F[0] - T[0], dr = F[1] - T[1], q = Math.hypot(dz, dr), x = (q * q + Rl * Rl - (Rl + rb) ** 2) / (2 * q), h = Math.sqrt(Math.max(0, Rl * Rl - x * x)), M = [T[0] + dz * x / q, T[1] + dr * x / q];
   const C = [[M[0] - dr * h / q, M[1] + dz * h / q], [M[0] + dr * h / q, M[1] - dz * h / q]].sort((a, b) => (b[1] - b[0]) - (a[1] - a[0]))[0], U = [(C[0] - F[0]) / (Rl + rb), (C[1] - F[1]) / (Rl + rb)], E = [F[0] + U[0] * rb, F[1] + U[1] * rb];
@@ -11171,13 +11197,29 @@ CT_GEO["139"] = c => {
 };
 GEN.psh139 = ctGen("PSH 139", [["ctE","PSH 139: aperto do lábio externo no Ø (vazio = tabela pelo Ø externo, no máximo 0,4 × secção)",""],["ctA","PSH 139: aperto do lábio interno no Ø (vazio = tabela pelo Ø interno, no máximo 0,4 × secção)",""],["ctF","PSH 139: folga do calcanhar interno no Ø (vazio = tabela, mínimo 0,5)",""],
   ["ctL","PSH 139: comprimento do lábio (vazio = 0,67 × secção, no máximo 0,45 × altura)",""],["ctP","PSH 139: profundidade do canal (vazio = igual ao lábio)",""]], ctMain(50, 64, 8));
+// PSE 140 (Mastor PS18F-1; 16 reais: 046731, 044868, 043188, 045374, 036536, 030252 …): anel de pistão com duas pontas 45° no externo e assento para
+// O-ring por dentro (o O-ring empurra o anel). Secção do anel no assento = secção − 0,8 × O-ring; medida do anel pela secção do alojamento.
+const CT140_OR = [[3, 1.78], [4.6, 2.62], [6.6, 3.53], [9, 5.33], [13.2, 6.99], [1e9, 8.40]];
+CT_GEO["140"] = c => {
+  const { d, D, p } = c, AL = String(p.aloj || "S").toUpperCase() !== "N", oc = c.opt(p.ctO) ?? (AL ? CT140_OR.find(q => c.s < q[0])[1] : (CT140_OR.find(q => c.s + 0.8 * q[1] < q[0]) || CT140_OR[5])[1]);
+  const H = xround(AL ? c.H - (c.H >= 6 ? 0.3 : 0.2) : c.H, 2), dA = AL ? xround(D - 2 * (c.s - 0.8 * oc), 2) : d, sA = (D - dA) / 2, zp = xround(c.P ?? Math.min(0.14 * H, 0.35 * sA), 2), rD = D / 2, ld = zp / 2, h = xround(Math.min(0.1 * oc, 0.25 * sA), 2), w = xround(0.15 * H, 2), rS = dA / 2, rO = rS - h, b = Math.min(0.1, w / 3);
+  return { H, s: sA, outer: ctPoly([[0, rD - zp], [-zp, rD], [-2 * zp, rD - zp], [-2 * zp - ld, rD - ld], [-H + 2 * zp + ld, rD - ld], [-H + 2 * zp, rD - zp], [-H + zp, rD], [-H - 0.3, rD - zp - 0.3]]),
+    inner: ctPoly([[0, rO + b * T30], [-b, rO], [-w, rO], [-w - h / T30, rS], [-H + w + h, rS], [-H + w, rO], [-H + b, rO], [-H - 0.3, rO + (b + 0.3) * T30]]), fo: [[0, rD - zp]], fi: [[0, rO + b * T30]], gv: null,
+    av: sA < 0.8 ? ["parede do anel muito fina: confira o O-ring"] : [],
+    nota: `${AL ? `Alojamento Ø${fmtN(d, 2)} x Ø${fmtN(D, 2)} x ${fmtN(c.H, 2)} · peça Ø${fmtN(2 * rO, 2)} x Ø${fmtN(D, 2)} x ${fmtN(H, 2)}` : "Medidas da peça"} · assento Ø${fmtN(dA, 2)} para O-ring secção ${fmtN(oc, 2)}${AL ? ` (Ø int. perto de ${fmtN(d, 2)})` : ""} · pontas e canaletas ${fmtN(zp, 2)} x 45°`,
+    cot: { rF: rD - zp, rMin: rS - oc, oring: [{ z: -H / 2, r: rS - oc / 2, R: oc / 2 }], dL: [{ z: -H + b, r: rO, lado: "I" }, { z: -H / 2, r: rD - ld }], dR: [{ z: -w - h / T30, r: rS }, { z: -zp, r: rD, lado: "E" }], hT: [{ z1: -H + zp, r1: rD, z2: -zp, r2: rD }, { z1: -zp, r1: rD, z2: 0, r2: rD - zp }],
+      hB: [], vL: [{ z1: -H + zp, r1: rD, z2: -H + b, r2: rO, sec: 1, menos: tgSecTol(sA) }], vR: [{ z1: -zp, r1: rD, z2: -w - h / T30, r2: rS }],
+      ca: [{ z: -zp / 2, r: rD - zp / 2, txt: `${fmtN(zp, 2)} x 45° (4x)`, pos: "TR" }] } };
+};
+{ const m = ctMain(44, 55, 4.2, "PU", "Diâmetro interno – fundo do canal do êmbolo (mm)", "Diâmetro externo – camisa (mm)"); m[2] = ["h","Altura – largura do canal (mm)",4.2]; m.splice(3, 0, ["aloj","Medidas do alojamento? (não = Ø do assento do O-ring e altura da peça)","S"]);
+  GEN.pse140 = ctGen("PSE 140", [["ctO","PSE 140: secção do O-ring (vazio = pela secção do alojamento: 1,78 · 2,62 · 3,53 · 5,33 · 6,99 · 8,40)",""],["ctP","PSE 140: altura das pontas 45° (vazio = 0,14 × altura da peça)",""]], m); }
 // PSH 141 (Mastor RS19P-P; reais 045990, 045564, 040490, 029967) e PSE 141 (PS19A-P, o mesmo virado; 045997, 045421, 005372, 025085):
 // U com as pontas cortadas a 17° e o lábio que trabalha mais curto (recuado 0,4 × secção).
 CT_GEO["141"] = c => {
   const { d, D, H, s, m } = c, k = 0.3058, tb = (t, o) => o < 250 ? Math.min(t, 1.5) : 0.75 * t;   // PSE: 1,5 e 1,2 nos reais de Ø81 a Ø195
-  const lO = xround(c.L ?? Math.min(0.6 * H, 1.1 * s), 2), lI = xround(lO - 0.08 * s, 2), zI = -xround(Math.min(0.4 * s, 0.3 * H), 2), eO = 0.29 * s, eI = 0.35 * s, fi = c.F ?? xround(0.6 * c.tB[0], 2);
-  const curto = 2 * (!c.PIST && intD45(c.p) ? 0.99 * T30 : 0.7) * (lI + zI - eI * k) - fi;   // altura baixa: lábio curto demais não pode ficar com inclinação acima de 35° (30° na T1D45)
-  const ae = c.E ?? xround(c.PIST ? tb(c.tD[0], d) : 0.8 * c.tD[0], 2), ai = c.A ?? xround(Math.max(0.2, Math.min(curto, c.PIST ? 0.8 * tb(c.tA[0], D) : Math.min(0.4 * s, Math.max(2, 1.25 * c.tA[0])))), 2);
+  const lO = xround(c.L ?? Math.min(0.6 * H, 1.1 * s), 2), lI = xround(lO - 0.08 * s, 2), eO = 0.29 * s, eI = 0.35 * s, fi = c.F ?? xround(0.6 * c.tB[0], 2), zI = -xround(Math.max(0, Math.min(0.4 * s, 0.3 * H, lI - eI * k - (fi + 0.4) / 2 / 0.56)), 2);
+  const curto = 2 * (c.PIST ? 0.7 : Math.min(0.7, ctCosta(c, d - 0.4 * s, D + c.tD[0]))) * (lI + zI - eI * k) - fi;   // altura baixa: lábio curto demais não pode ficar com inclinação acima de 35° (30° na T1D45)
+  const ae = c.E ?? xround(c.PIST ? Math.min(tb(c.tD[0], d), 1.97 * T30 * (lO - eO * k)) : 0.8 * c.tD[0], 2), ai = c.A ?? xround(Math.max(0.2, Math.min(curto, c.PIST ? 0.8 * tb(c.tA[0], D) : Math.min(0.4 * s, Math.max(2, 1.25 * c.tA[0])))), 2);
   const pr = xround(c.P ?? Math.min(0.5 * H, 0.92 * s), 2), rCO = (D + ae) / 2 - eO, rCI = (d - ai) / 2 + eI, rb = xround(Math.max(0.4, Math.min(Math.max(0.5, 0.15 * s), 0.4 * (rCO - rCI))), 2), ch = s < 10 ? 0.5 : 0.8, rO = (D + ae) / 2, rI = (d - ai) / 2, rc = (d + fi) / 2;
   const TO = [-eO * k, rO], CO = [0, rO - eO], CI = [zI, rI + eI], TI = [zI - eI * k, rI], F = [-pr + rb, Math.min(rCO - rb - 0.05, Math.max(rCI + rb + 0.05, m - 0.04 * s))], E = ctTg(CO, F, rb, 1), G = ctTg(CI, F, rb, -1), fu = [-pr, F[1]];
   return { espelha: c.PIST, outer: ctPoly([TO, [-lO, D / 2], [-H + ch, D / 2], [-H - 0.3, D / 2 - (ch + 0.3) * c.kE]]), inner: ctPoly([TI, [-lI, rc], [-H + ch, rc], [-H - 0.3, rc + (ch + 0.3) * c.kD]]), fo: [TO, CO], fi: [CI, TI],
@@ -11211,6 +11253,72 @@ CT_GEO["205"] = c => {
 };
 { const P = n => [["ctA",`${n}: aperto do lábio que trabalha no Ø (vazio = 0,25 × secção)`,""],["ctE",`${n}: aperto do outro lábio no Ø (vazio = 0,16 × secção)`,""],["ctF",`${n}: folga do calcanhar do lado que trabalha no Ø (vazio = tabela)`,""],["ctL",`${n}: distância da face até o pescoço (vazio = 0,71 × secção, no máximo 0,58 × altura)`,""],["ctP",`${n}: profundidade do canal (vazio = igual ao pescoço)`,""]];
   GEN.psh205 = ctGen("PSH 205", P("PSH 205"), ctMain(35, 45, 8)); GEN.pse205 = ctGen("PSE 205", P("PSE 205"), ctMain(85, 100, 12, "PU", "Diâmetro interno – alojamento (mm)", "Diâmetro externo – camisa (mm)")); }
+// PSH 216 (Mastor RS21A; reais 018149, 024211, 020143, 043007, 045895) e PSE 216 (PS21A; reais 045327, 041855, 040144, 042967, 044910): perfil em
+// "L" — aba atrás e um lábio só, inclinado. Nos programas reais a ponta do lábio sai no Ø pedido; medidas do alojamento = ponta com aperto.
+CT_GEO.psh216 = c => {
+  const { d, D, H, s, p } = c, tf = isTeflon(p), AL = String(p.aloj || "N").toUpperCase() === "S", ap = c.A ?? (AL ? xround(c.tA[0] * 2 / 3, 2) : 0), e = xround(c.P ?? (tf ? Math.min(1, 0.25 * H) : Math.max(1, 0.2 * H)), 2), t = xround(c.E ?? (tf ? Math.min(1, 0.2 * s) : Math.max(1, 0.12 * s)), 2);
+  const hc = 0.5 * Math.min(1, e), cone = xround(c.L ?? Math.min(5, 0.8 * s, 1.96 * T30 * (H - hc)), 2), rI = (d - ap) / 2, rB = rI + cone / 2, zf = -(H - e), k = cone / 2 / (H - hc), tb = 1.18 * t, rf = rI + k * (H - e) + tb, Rr = Math.min(1, 0.6 * (D / 2 - rf), 0.4 * (H - e));
+  return { fundo: true, outer: ctPoly([[0, rI + t], [zf, rf, Rr], [zf, D / 2], [-H - 0.3, D / 2]]), inner: ctPoly([[0, rI], [-H + hc, rB], [-H - 0.3, rB + (hc + 0.3) * T30]]), fo: [[0, rI + t]], fi: [[0, rI]], gv: null,
+    av: D / 2 - rf < 1 ? ["secção pequena: sobra pouca aba atrás do lábio"] : [],
+    nota: `Lábio Ø${fmtN(2 * rI, 2)} na ponta${ap ? ` (−${fmtN(ap, 2)})` : " (medida da peça)"} · abre ${fmtN(cone, 2)} no Ø até trás (${fmtN(Math.atan(k) * 180 / Math.PI, 1)}°) · parede do lábio ${fmtN(t, 2)} · aba ${fmtN(e, 2)} · canto R${fmtN(Rr, 2)}`,
+    cot: { rF: rI + t, dL: [{ z: -H + hc, r: rB, lado: "" }, { z: -H + e / 2, r: D / 2, lado: "E" }], dR: [{ z: 0, r: rI, tol: ap ? c.tA[1] : 0, lado: "I" }, { z: 0, r: rI + t }], hT: [{ z1: -H, r1: D / 2, z2: zf, r2: D / 2 }], vL: [{ z1: -H, r1: D / 2, z2: -H + hc, r2: rB, sec: 1, menos: tgSecTol(s) }], vR: [{ z1: 0, r1: rI + t, z2: 0, r2: rI }],
+      ca: [{ z: zf + 0.29 * Rr, r: rf - k * 0.29 * Rr + 0.29 * Rr, txt: `R${fmtN(Rr, 2)}`, pos: "MR", dy: -26 }, { z: -H + hc / 2, r: rB + hc / 2 * T30, txt: `${fmtN(hc, 2)} x 30°`, pos: "BL" }] } };
+};
+CT_GEO.pse216 = c => {
+  const { d, D, H, s, p } = c, AL = String(p.aloj || "N").toUpperCase() === "S", ap = c.A ?? (AL ? xround(c.tA[0] * 2 / 3, 2) : 0), e = xround(c.P ?? Math.min(4.5, Math.max(1.2, 0.3 * H)), 2), t = xround(c.E ?? Math.min(2.7, Math.max(1.45, 0.34 * H), 0.4 * s), 2), cone = xround(c.L ?? 0.4 + 0.1 * H, 2);
+  const ch = xround(Math.min(1, Math.max(0.4, 0.08 * H)), 2), rO = (D + ap) / 2, rB = rO - cone / 2, zf = -(H - e), kE = cone / 2 / (H - ch), a = 0.4 * t, z1 = -0.6 * t, rb = rO + kE * zf - 1.1 * t, r1 = Math.max(rO + kE * z1 - t, rb + 0.05), Rr = Math.min(1, 0.6 * (rb - d / 2), 0.4 * (H - e));
+  return { fundoI: true, outer: ctPoly([[0, rO], [-H + ch, rB], [-H - 0.3, rB - ch - 0.3]]), inner: ctPoly([[0, rO - a], [z1, r1], [zf, rb, Rr], [zf, d / 2], [-H - 0.3, d / 2]]), fo: [[0, rO]], fi: [[0, rO - a]], gv: null,
+    av: rb - d / 2 < 1 ? ["secção pequena: sobra pouca aba atrás do lábio"] : [],
+    nota: `Lábio Ø${fmtN(2 * rO, 2)} na ponta${ap ? ` (+${fmtN(ap, 2)})` : " (medida da peça)"} · corpo atrás Ø${fmtN(2 * rB, 2)} · parede do lábio ${fmtN(t, 2)} · aba ${fmtN(e, 2)} · canto R${fmtN(Rr, 2)}`,
+    cot: { rF: rO, dL: [{ z: -H + e / 2, r: d / 2, lado: "I" }, { z: -H + ch, r: rB }], dR: [{ z: zf, r: rb }, { z: 0, r: rO, tol: ap ? c.tA[1] : 0, lado: "E" }], hB: [{ z1: -H, r1: d / 2, z2: zf, r2: d / 2 }], vL: [{ z1: -H + ch, r1: rB, z2: -H, r2: d / 2, sec: 1, menos: tgSecTol(s) }], vR: [{ z1: 0, r1: rO, z2: z1, r2: r1 }],
+      ca: [{ z: -H + ch / 2, r: rB - ch / 2, txt: `${fmtN(ch, 2)} x 45°`, pos: "TL" }, { z: zf + 0.29 * Rr, r: rb - 0.29 * Rr, txt: `R${fmtN(Rr, 2)}`, pos: "MR", dy: 26 }] } };
+};
+{ const P = (n, l) => [["ctA",`${n}: aperto da ponta do lábio no Ø (vazio = 0 com medidas da peça; 2/3 da tabela com medidas do alojamento)`,""],["ctE",`${n}: parede do lábio (vazio = ${l[0]})`,""],["ctL",`${n}: quanto o lábio abre no Ø (vazio = ${l[1]})`,""],["ctP",`${n}: espessura da aba de trás (vazio = ${l[2]})`,""]];
+  const al = m => { m.splice(3, 0, ["aloj","Medidas do alojamento? (ponta do lábio com aperto)","N"]); return m; };
+  GEN.psh216 = ctGen("PSH 216", P("PSH 216", ["1 em Teflon; 0,12 × secção em PU", "5, menor em secção ou altura pequena", "1 em Teflon; 0,2 × altura em PU"]), al(ctMain(74, 93.5, 7, "PTFE+BR")));
+  GEN.pse216 = ctGen("PSE 216", P("PSE 216", ["0,34 × altura, de 1,45 a 2,7, no máximo 0,4 × secção", "0,4 + 0,1 × altura", "0,3 × altura, de 1,2 a 4,5"]), al(ctMain(32.5, 44.5, 6, "PU", "Diâmetro interno – furo da aba (mm)", "Diâmetro externo – camisa (mm)"))); }
+// PSH 300 (Mastor RS24P-P; reais 027309 e 029738): PSH 105 com "dentinhos" no interno. Dentes a cada 0,23 × altura, subindo 21,5° atrás de cada um.
+CT_GEO["300"] = c => {
+  const { d, D, H, s, m } = c, a1 = c.A ?? xround(c.tA[0] * 2 / 3, 2), ae = c.E ?? xround(Math.min(c.tD[0], 0.3 * s), 2), fi = c.F ?? xround(1.5 * c.tB[0], 2), ch = xround(0.16 * s, 2), cb = 0.5, lO = xround(c.L ?? Math.min(0.61 * s, 0.4 * H), 2), zI = -xround(0.125 * s, 2), ci = xround(0.14 * s, 2), kt = 0.395;
+  const rO = (D + ae) / 2, r1 = (d - a1) / 2, rc = (d + fi) / 2, rCO = rO - 0.345 * s, rCI = r1 + 0.37 * s, rb = 0.5, pr = xround(c.P ?? Math.min(0.7 * s, 0.4 * H), 2), F = [-pr + rb, (rCO + rCI) / 2], CO = [0, rCO], CI = [zI, rCI], E = ctTg(CO, F, rb, 1), G = ctTg(CI, F, rb, -1), fu = [-pr, F[1]];
+  const z1 = zI - ci, livre = H - cb - 0.3 + z1; let n = 3; while (n > 1 && livre / n < 0.95) n--; const P = Math.min(0.23 * H, livre / n);
+  const sobe = Math.max(0, Math.min(a1 / 4, kt * (P - 0.3) - 0.06)), dz = Array.from({ length: n }, (_, i) => [z1 - P * i, r1 + sobe * i]), pts = [[zI, r1 + ci], dz[0]];
+  for (let i = 1; i < n; i++){ const v = dz[i - 1][1] + kt * (P - 0.3); if (v > dz[i][1] + 0.05) pts.push([dz[i][0] + 0.3, v]); pts.push(dz[i]); }
+  const u = dz[n - 1], zc = Math.max(-H + cb, u[0] - (rc - u[1]) / kt), rz = Math.min(rc, u[1] + kt * (u[0] - zc)); pts.push([zc, rz], [-H + cb, rz], [-H - 0.3, rz + (cb + 0.3) * T30]);
+  return { outer: ctPoly([[0, rO - ch], [-ch, rO], [-lO, D / 2], [-H + cb, D / 2], [-H - 0.3, D / 2 - cb - 0.3]]), inner: ctPoly(pts), fo: [[0, rO - ch], CO], fi: [CI, [zI, r1 + ci]], gv: [{ t: "L", a: CO, b: E }, { t: "A", a: E, b: fu, c: F, R: rb }, { t: "A", a: fu, b: G, c: F, R: rb }, { t: "L", a: G, b: CI }],
+    av: n < 3 ? [`altura pequena: só ${n} dente${n > 1 ? "s" : ""} no interno`] : [],
+    nota: ctTxtLab(c, ae, a1, fi) + ` · ${n} dente${n > 1 ? "s" : ""} no interno: ${dz.map(q => "Ø" + fmtN(2 * q[1], 2)).join(", ")}${n > 1 ? `, a cada ${fmtN(P, 2)}` : ""}`,
+    cot: { rF: rO - ch, dL: [{ z: -H + cb, r: rz, tol: c.tB[1], lado: "I" }, { z: -H + cb, r: D / 2, lado: "E" }], dR: [{ z: z1, r: r1, tol: c.tA[1] }, { z: zI, r: rCI }, { z: 0, r: rCO }, { z: -ch, r: rO, tol: c.tD[1] }], hT: [{ z1: -lO, r1: D / 2, z2: 0, r2: rO - ch }], hB: [...dz.slice(1).map((q, i) => ({ z1: q[0], r1: q[1], z2: dz[i][0], r2: dz[i][1] })), { z1, r1, z2: 0, r2: r1 + ci }],
+      vL: [{ z1: -H + cb, r1: D / 2, z2: -H + cb, r2: rz, menos: tgSecTol(s), sec: 1 }], vR: [{ z1: -ch, r1: rO, z2: 0, r2: rCO }, { z1: 0, r1: rCO, z2: zI, r2: rCI }, { z1: zI, r1: rCI, z2: z1, r2: r1 }, { z1: -ch, r1: rO, z2: z1, r2: r1, tol: tgSecTol(s), n: 1 }], canal: { z: F[0], r: F[1], R: rb },
+      ca: [{ z: -H + cb / 2, r: D / 2 - cb / 2, txt: ctChTxt(cb, 1), pos: "TL" }, { z: -H + cb / 2, r: rz + cb / 2 * T30, txt: ctChTxt(cb, T30), pos: "BL" }, { z: -ch / 2, r: rO - ch / 2, txt: `${fmtN(ch, 2)} x 45°`, pos: "TR" }] } };
+};
+GEN.psh300 = ctGen("PSH 300", [["ctA","PSH 300: aperto do 1º dente (lábio) no Ø (vazio = 2/3 da tabela; o 2º tem metade e o 3º zero)",""],["ctE","PSH 300: aperto do lábio externo no Ø (vazio = tabela, no máximo 0,3 × secção)",""],["ctF","PSH 300: folga do calcanhar interno no Ø (vazio = 1,5 × tabela)",""],["ctL","PSH 300: comprimento do lábio externo (vazio = 0,61 × secção, no máximo 0,4 × altura)",""],["ctP","PSH 300: profundidade do canal (vazio = 0,7 × secção, no máximo 0,4 × altura)",""]], ctMain(50, 58, 8));
+// PSO 108 (Mastor R09P-P; reais 030617, 030618, 032745, 032746): rotativo em U com o externo reto e o lábio interno inclinado; canal em V no pé do lábio.
+CT_GEO.pso108 = c => {
+  const { d, D, H, s, p } = c, AL = String(p.aloj || "N").toUpperCase() === "S", ai = c.A ?? (AL ? xround(c.tA[0] / 2, 2) : 0), ae = c.E ?? (AL ? xround(c.tD[0] / 2, 2) : 0), cf = xround(Math.min(0.4, 0.05 * s), 2), cb = xround(Math.min(0.5, 0.1 * H), 2), rc = xround(Math.max(0, Math.min(0.13 * s - 0.4, 0.15 * H)), 2), ci = xround(0.065 * s, 2);
+  const rO = (D + ae) / 2, rI = (d - ai) / 2, zI = -rc, zt = zI - ci, k = Math.min(0.317, 0.22 * s / (H + zt)), rb = 0.5, Fr = rI + 0.38 * s, tE = Math.tan(18.3 * Math.PI / 180), cs = Math.cos(18.3 * Math.PI / 180), pr = xround(c.P ?? Math.max(1, Math.min(0.62 * H, rb + (rO - cf - Math.max(0.4, 0.1 * s) - Fr - rb / cs) / tE)), 2), F = [-pr + rb, Fr], CO = [0, Fr + rb / cs + (pr - rb) * tE], CI = [zI, rI + ci + Math.max(0.15, 0.03 * s)], E = ctTg(CO, F, rb, 1), G = ctTg(CI, F, rb, -1), fu = [-pr, Fr], rB = rI + k * (H + zt);
+  return { H, outer: ctPoly([[0, rO - cf], [-cf, rO], [-H + cb, rO], [-H - 0.3, rO - cb - 0.3]]), inner: ctPoly([[zI, rI + ci], [zt, rI], [-H - 0.3, rB + 0.3 * k]]), fo: [[0, rO - cf], CO], fi: [CI, [zI, rI + ci]], gv: [{ t: "L", a: CO, b: E }, { t: "A", a: E, b: fu, c: F, R: rb }, { t: "A", a: fu, b: G, c: F, R: rb }, { t: "L", a: G, b: CI }],
+    av: rO - cf - CO[1] < 0.3 ? ["secção pequena para a altura: parede externa fina, diminua a profundidade do canal"] : [],
+    nota: `Lábio int. Ø${fmtN(2 * rI, 2)} na ponta${ai ? ` (−${fmtN(ai, 2)})` : " (medida da peça)"}, abrindo ${fmtN(Math.atan(k) * 180 / Math.PI, 1)}° até Ø${fmtN(2 * rB, 2)} atrás · externo Ø${fmtN(2 * rO, 2)} · canal R${fmtN(rb, 2)}`,
+    cot: { rF: rO - cf, dL: [{ z: -H, r: rB }, { z: -H + cb, r: rO, lado: "E" }], dR: [{ z: zt, r: rI, tol: ai ? c.tA[1] : 0, lado: "I" }, { z: zI, r: CI[1] }, { z: 0, r: CO[1] }], hB: [{ z1: zt, r1: rI, z2: 0, r2: rO - cf }], vL: [{ z1: -H + cb, r1: rO, z2: -H, r2: rB, sec: 1, menos: tgSecTol(s) }],
+      vR: [{ z1: -cf, r1: rO, z2: 0, r2: CO[1] }, { z1: 0, r1: CO[1], z2: zI, r2: CI[1] }, { z1: -cf, r1: rO, z2: zt, r2: rI, n: 1, tol: tgSecTol(s) }], canal: { z: F[0], r: Fr, R: rb },
+      ca: [{ z: -H + cb / 2, r: rO - cb / 2, txt: `${fmtN(cb, 2)} x 45°`, pos: "TL" }, { z: -cf / 2, r: rO - cf / 2, txt: `${fmtN(cf, 2)} x 45°`, pos: "TR" }] } };
+};
+{ const m = ctMain(25, 47, 10, "PU", "Diâmetro interno – eixo (mm)"); m.splice(3, 0, ["aloj","Medidas do alojamento? (lábio e externo com aperto)","N"]);
+  GEN.pso108 = ctGen("PSO 108", [["ctA","PSO 108: aperto do lábio interno no Ø (vazio = 0 com medidas da peça; metade da tabela com medidas do alojamento)",""],["ctE","PSO 108: aperto do externo no Ø (vazio = 0 com medidas da peça; metade da tabela com medidas do alojamento)",""],["ctP","PSO 108: profundidade do canal (vazio = 0,62 × altura, menos quando a secção é pequena)",""]], m); }
+// PSO 112 (Mastor R05C; reais 024412, 027741, 035899, 036557, 037264): bloco com um pico no meio do externo e dois no interno, com uma canaleta
+// entre eles. Ângulos do lado de trás da ferramenta: 45° na T2D12, 30° na T1D45.
+CT_GEO.pso112 = c => {
+  const { d, D, s, p } = c, AL = String(p.aloj || "N").toUpperCase() === "S", H = xround(AL ? c.H - Math.min(0.5, 0.15 * c.H) : c.H, 2), ch = xround(Math.max(0.15, 0.036 * s), 2), ae = c.E ?? xround(Math.min(0.055 * s, 0.53), 2), pe = xround(0.06 * s, 2), fi = c.F ?? xround(0.167 * s, 2), ai = c.A ?? 0, rn = Number(p.rn) || 0.4, zm = -H / 2, w = 0.213 * H;
+  const rO = (D + ae) / 2, rI = (d + fi) / 2, rP = (d - ai) / 2, a = ctCosta(c, 2 * rP, 2 * rO + pe), h0 = xround(c.P ?? Math.max(Math.min(0.45, 0.13 * H), 0.05 * H + 0.1), 2), w1 = h0 / a, folga = Math.max(0.1, (rI - rP) / 0.55), cabe = (v, m) => Math.max(m + 0.1, Math.min(v, H / 2 - 0.15)), wr = cabe(Math.max(w, w1 + folga), w1), wt = Math.min(Math.max(w, h0 + folga), H / 2 + 0.2);
+  return { H, outer: ctPoly([[0, rO - ch], [-ch, rO], [zm + w, rO], [zm, rO + pe / 2], [zm - w, rO], [-H + ch, rO], [-H - 0.3, rO - ch - 0.3]]), inner: ctPoly([[0, rI], [zm + wr, rI], [zm + w1, rP], [zm, rP + h0, rn], [zm - h0, rP], [zm - wt, rI], [-H - 0.3, rI]]), fo: [[0, rO - ch]], fi: [[0, rI]], gv: null,
+    av: wr > H / 2 - 0.16 ? ["altura pequena: a canaleta do meio ocupa quase toda a altura"] : [],
+    nota: `${AL ? `Alojamento ${fmtN(c.H, 2)} de largura · altura da peça ${fmtN(H, 2)} · ` : ""}Externo Ø${fmtN(2 * rO, 2)} (+${fmtN(ae, 2)}), pico Ø${fmtN(2 * rO + pe, 2)} no meio · interno Ø${fmtN(2 * rI, 2)}, picos Ø${fmtN(2 * rP, 2)} · canaleta do meio ${fmtN(h0 - rn * (Math.SQRT2 - 1), 2)} de fundo`,
+    cot: { rF: rO - ch, dL: [{ z: -H + ch, r: rI }, { z: -H + ch, r: rO, tol: 0.1 }], dR: [{ z: zm + w1, r: rP, lado: "I" }, { z: zm, r: rO + pe / 2, lado: "E" }], hT: [{ z1: zm - w, r1: rO, z2: zm + w, r2: rO }], hB: [{ z1: zm - h0, r1: rP, z2: zm + w1, r2: rP }],
+      vL: [{ z1: -H + ch, r1: rO, z2: -H + ch, r2: rI }], vR: [{ z1: zm, r1: rO + pe / 2, z2: zm + w1, r2: rP, sec: 1, tol: tgSecTol(s) }], ca: [{ z: -H + ch / 2, r: rO - ch / 2, txt: `${fmtN(ch, 2)} x 45° (2x)`, pos: "TL" }] } };
+};
+{ const m = ctMain(55.2, 64.1, 6.1, "PU", "Diâmetro interno – eixo (mm)"); m.splice(3, 0, ["aloj","Medidas do alojamento? (altura da peça 0,5 menor)","N"]);
+  GEN.pso112 = ctGen("PSO 112", [["ctE","PSO 112: aperto do externo no Ø (vazio = 0,055 × secção, no máximo 0,53)",""],["ctF","PSO 112: folga do interno no Ø (vazio = 0,167 × secção)",""],["ctA","PSO 112: aperto dos picos internos no Ø (vazio = 0)",""],["ctP","PSO 112: fundo da canaleta do meio, antes do raio (vazio = 0,05 × altura + 0,1, mínimo 0,45)",""]], m); }
 // ---- PSO 115 (TGH) e PSO 116 (TGC), usuário 23/12/2026: "peças em sua maioria em teflon + br" ----
 // Anel de vedação rotativo com O-ring: de um lado canaletas em V (lado que veda), do outro o assento do O-ring.
 //  · PSO 115 (haste/eixo): canaletas no Ø INTERNO, O-ring por fora (Mastor R10B; TGH = assento reto);
@@ -13755,8 +13863,8 @@ function rerenderDrawing(){
 function setOrient(v){ state.orient = v; $("pvOrient").value = v; $("dwgOrient").value = v; rerenderDrawing(); }
 function renderBuchas(){
   const box = $("buchaBox"); if (!box) return;
-  const on = ["psh107c","pse106","psh106","psh108","psh117","psh105","psh101","pse105","pse101","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr211","psr212","pse102r","pse104r","pse102","pse104","psh102","psh102r","psh104r","psh117r","pse120","psh120","psr102","psr101","psr118","dual","pse127","psh131","pse205","psh205","pse141","psh141","psh139","pso104","pso105","pso115","pso116"].includes($("genType").value); box.style.display = on ? "" : "none"; if (!on) return;
-  let cur = null, curC = ""; try { if (state.genParams && ["pse106","psh106","psh108","psh117","psh105","psh101","pse105","pse101","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr211","psr212","pse102r","pse104r","pse102","pse104","psh102","psh102r","psh104r","psh117r","pse120","psh120","psr102","psr101","psr118","dual","pse127","psh131","pse205","psh205","pse141","psh141","psh139","pso104","pso105","pso115","pso116"].includes(state.genParams.tipoGen)){ const g = state.genParams.tipoGen === "dual" ? dualGeom(state.genParams) : ROT_TYPES.includes(state.genParams.tipoGen) ? rotG(state.genParams) : S15_TYPES.includes(state.genParams.tipoGen) ? s15Geom(state.genParams) : state.genParams.tipoGen === "psr101" ? psr101Geom(state.genParams) : state.genParams.tipoGen === "psr118" ? psr118Geom(state.genParams) : state.genParams.tipoGen === "psr102" ? psr102Geom(state.genParams) : pseG(state.genParams); cur = g.bi + "/" + g.bo; } } catch(e){}
+  const on = ["psh107c","pse106","psh106","psh108","psh117","psh105","psh101","pse105","pse101","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr211","psr212","pse102r","pse104r","pse102","pse104","psh102","psh102r","psh104r","psh117r","pse120","psh120","psr102","psr101","psr118","dual","pse127","psh131","pso112","pso108","pse140","pse216","psh300","psh216","pse205","psh205","pse141","psh141","psh139","pso104","pso105","pso115","pso116"].includes($("genType").value); box.style.display = on ? "" : "none"; if (!on) return;
+  let cur = null, curC = ""; try { if (state.genParams && ["pse106","psh106","psh108","psh117","psh105","psh101","pse105","pse101","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr211","psr212","pse102r","pse104r","pse102","pse104","psh102","psh102r","psh104r","psh117r","pse120","psh120","psr102","psr101","psr118","dual","pse127","psh131","pso112","pso108","pse140","pse216","psh300","psh216","pse205","psh205","pse141","psh141","psh139","pso104","pso105","pso115","pso116"].includes(state.genParams.tipoGen)){ const g = state.genParams.tipoGen === "dual" ? dualGeom(state.genParams) : ROT_TYPES.includes(state.genParams.tipoGen) ? rotG(state.genParams) : S15_TYPES.includes(state.genParams.tipoGen) ? s15Geom(state.genParams) : state.genParams.tipoGen === "psr101" ? psr101Geom(state.genParams) : state.genParams.tipoGen === "psr118" ? psr118Geom(state.genParams) : state.genParams.tipoGen === "psr102" ? psr102Geom(state.genParams) : pseG(state.genParams); cur = g.bi + "/" + g.bo; } } catch(e){}
   if ($("genType").value === "psh107c" && state.genParams && state.genParams.tipoGen === "psh107c") try { const g = psh107cGeom(Object.assign({}, state.genParams, { bi: "", bo: "", biK: "", boK: "" })), A = psh107cPiece(state.genParams) === "A", G = psh107cGeom(state.genParams);
     for (const [k, v] of [["bi", g.bi], ["bo", g.bo], ["biK", g.biK], ["boK", g.boK]]){ const e = document.querySelector(`#genBox [data-k=${k}]`); if (e) e.placeholder = "automática: " + v; } curC = A ? G.biK + "/" + G.boK : G.bi + "/" + G.bo; } catch(e){}
   const ex = new Set(buchasAll().extra.map(([a, b]) => a + "/" + b));

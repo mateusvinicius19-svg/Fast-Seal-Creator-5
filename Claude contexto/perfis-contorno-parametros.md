@@ -25,3 +25,32 @@ Letras: s = secção = (D − d)/2 · H = altura · apertos e folgas em mm no Ø
 - "Pescoço" na raiz dos lábios a 0,71 s da face (máx. 0,58 H): lado parado 0,1 s para dentro; lado que trabalha 0,19 s, com no máximo 30°.
 - Lado parado: aperto 0,16 s, chanfro 0,1 s, parede 0,2 s. Lado que trabalha: aperto 0,25 s, face recuada 0,05 s, ponta com raio 0,09 s + 0,1, parede 0,23 s.
 - Canal de fundo reto na altura do pescoço; lados 17,5° (o lado que trabalha começa a 20°).
+
+## Regra comum — ângulo pelas costas da ferramenta interna (`ctCosta`)
+45° só com a T2D12; T1D45, T4D4 e as pequenas no máximo 30°. O programa e o desenho usam a mesma conta. Perfis em "L" (`fundo` / `fundoI`)
+usam o desbaste em degraus `ctDesb`: cada nível desce até o contorno + sobremetal, e o último segue o contorno.
+
+## PSH 216 (RS21A) — 018149, 024211, 020143, 043007, 045895
+- Medidas da peça: ponta do lábio no Ø interno pedido. Aba atrás 1 mm (PU 0,2 H), lábio com 1 mm de parede (PU 0,12 s).
+- O interno abre 5 mm no Ø da ponta até trás (no máximo 30°, a T4D4 corta pelas costas). Canto R1. Material padrão PTFE+BR.
+- "Medidas do alojamento? S" = ponta com 2/3 do aperto da tabela.
+
+## PSE 216 (PS21A) — 045327, 041855, 040144, 042967, 044910
+- Aba 0,3 H (1,2 a 4,5); parede do lábio 0,34 H (1,45 a 2,7, máx. 0,4 s); externo fecha 0,4 + 0,1 H no Ø até trás; boca com chanfro.
+
+## PSH 300 (RS24P-P) — 027309, 029738
+- PSH 105 com dentes no interno: 1º dente com 2/3 do aperto da tabela, 2º com metade, 3º no Ø nominal; passo 0,23 H, subida 21,5° atrás do dente
+  e queda 45° de 0,3. Lábio interno recuado 0,125 s. Folga do calcanhar 1,5 × tabela. Altura baixa: menos dentes, com aviso.
+
+## PSE 140 (PS18F-1) — 046731, 044868, 043188, 045374, 036536
+- Medidas do alojamento (padrão). O-ring pela secção: <3 → 1,78 · <4,6 → 2,62 · <6,6 → 3,53 · <9 → 5,33 · <13,2 → 6,99 · senão 8,40.
+- Assento = secção − 0,8 × O-ring; ombros 0,1 × O-ring; altura da peça = canal − 0,2 (−0,3 a partir de 6 mm).
+- Externo: duas pontas 45° no Ø da camisa a 0,14 H das faces, V de 0,14 H e centro rebaixado 0,07 H.
+
+## PSO 108 (R09P-P) — 030617, 030618, 032745, 032746
+- Externo reto; lábio interno com a ponta no Ø pedido e abrindo até 17,6° para trás; face do lábio recuada 0,13 s − 0,4 (máx. 0,15 H).
+- Canal 0,62 H (menos quando a secção é pequena), lado de fora a 18,3°, R0,5.
+
+## PSO 112 (R05C) — 024412, 027741, 035899, 036557, 037264
+- Externo +0,055 s no Ø (máx. 0,53) com um pico de +0,06 s no meio; interno +0,167 s com dois picos no Ø do eixo e canaleta no meio.
+- Medidas da peça; com "medidas do alojamento" a altura sai 0,5 menor (0,15 H em canal pequeno).

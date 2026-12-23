@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.374.0 — Perfil novo PSG 102: guia igual à PSG 101 com chanfro menor (23/12/2026)
+- Usuário: "faz a psg 102 mesmo padrão da psg 101 só que quero um chanfro menos nos cantos" (confirmado: metade do sugerido na PSG 101).
+- Aba Guias: mesmos campos, programa absoluto, buchas, trocas em Z70, corte em ângulo e +0,9 nos Ø (POM / Celeron / Poliamida) da PSG 101.
+- Chanfro sugerido nos 4 cantos = metade da PSG 101, de 0,1 a 0,5 (50x55x9,7: 0,4 → 0,2). Valor digitado no campo continua valendo.
+- Os outros perfis não mudam (teste: 59 perfis geram, só o PSG 102 é novo). Leitor da mensagem do WhatsApp também entende PSG 102.
 ## 5.373.0 — Perfis novos PSO 104 e PSO 105 (23/12/2026)
 - Usuário: "veja para criar o pso 104 e o pso 105, basicamente são o mesmo perfil só muda onde vai ficar os detalhes, em sua maioria será feito em PU"
   e "ver no mastor exemplos". Dois perfis na aba "Rotativos (PSO)", com o selo EM TESTE: PSO 104 = eixo (dentes 45° no Ø interno, liso por

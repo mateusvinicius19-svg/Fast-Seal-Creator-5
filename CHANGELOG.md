@@ -5,6 +5,14 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.377.0 — Perfis novos PSO 110 e PSO 111 (23/12/2026)
+- Usuário: "cria o perfil pso 110 e pso 111, será no mesmo padrão do pse 108 e psh 124 mais com um canal no centro".
+- Aba "Rotativos (PSO)", selo EM TESTE: PSO 110 = eixo (PSH 124 + canal no centro do Ø interno); PSO 111 = camisa (PSE 108 + canal
+  no centro do Ø externo). Campos, chanfros, ferramentas, buchas, tolerâncias e corte são os do perfil de origem.
+- Canal em V de fundo redondo, no mesmo passe de acabamento. Sugestão tirada dos programas da rede: profundidade 0,06 × altura no
+  PSO 110 e 0,08 × altura no PSO 111, fundo R0,5, lados a 30° (110) e 45° (111). Os três valores podem ser digitados.
+- Regras e conferência em `Claude contexto/pso110-111-parametros.md`. Teste: 64 perfis geram, só os dois novos mudam; em 142
+  combinações de medida, material e quantidade o programa é igual ao do perfil de origem, fora as linhas do canal.
 ## 5.376.0 — Perfis novos PSG 105 e PSG 106: guias com ressalto (23/12/2026)
 - Usuário: "veja para criar a psg 105 usando a t6d6 para fazer a parte de tras, a psg 106 a d84 para fazer a parte de dentro em rotação m4".
   No catálogo e nos programas antigos a 105 tem o ressalto para dentro e a 106 para fora; perguntado, o usuário escolheu seguir o catálogo:

@@ -3,7 +3,7 @@
   "id": "2026-12-23",
   "data": "23/12/2026",
   "quando": "",
-  "versao": "5.376.0",
+  "versao": "5.377.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -11,6 +11,10 @@
     "sub": "muda o que vai para a máquina",
     "cor": "#d9480f",
     "itens": [
+     [
+      "Perfis novos: PSO 110 e PSO 111",
+      "Iguais ao <b>PSH 124</b> e ao <b>PSE 108</b>, com um <b>canal no centro</b>: <b>PSO 110</b> para eixo (canal por dentro) e <b>PSO 111</b> para camisa (canal por fora), na aba <b>Rotativos (PSO)</b>. O canal sai sozinho e dá para mudar profundidade, ângulo e raio. Estão <b>EM TESTE</b>: confira a primeira peça."
+     ],
      [
       "Perfis novos: PSG 105 e PSG 106",
       "Guias com <b>ressalto no meio</b>: <b>PSG 105</b> por dentro (parte de trás com a <b>D84 em M4</b>) e <b>PSG 106</b> por fora (parte de trás com a <b>T6D6</b>), na aba <b>Guias</b>. Na PSG 105 a placa <b>inverte para M4</b> em Z70 e volta para M3 antes do corte. Estão <b>EM TESTE</b>: confira a primeira peça."

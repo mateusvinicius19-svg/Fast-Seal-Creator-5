@@ -43,4 +43,5 @@ metadata:
 Related: [[cnc-program-release-process]] [[fastseal-access]]
 - DUAL SEAL DONE ("dual", user 2026-11-17, v5.69.0, FSC base S03): symmetric, 2 lips OD + 2 lips ID at H/4 and 3H/4, valleys at 0, H/2, H; radial lip height d = 0.1·sec + 0.23 (fit on 49 S03 programs). Field med: A = standard (lips O+d / I−d, valleys O−d / I+d, height as typed), P = piece (lip tips = typed Ø, valleys lip ∓ 2d), T = all housing (as A + height −10 %, max 0.7 up to H10, else gasket rule; applyAloj). Header %S03; tools T3D3/T2D2/int by Ø/T5D5; inner lip capped at 30° for T1D45/T4D14/T4D4. Drawing dualViewsSVG, section ±0.1, H ±0.2.
 - PSO 104 e PSO 105: gerador desde a 5.373.0; no Mastor R05A = PSO 104 e R06A = PSO 105. Medidas em `pso104-105-parametros.md`.
+- PSO 110 (= PSH 124 + canal no interno) e PSO 111 (= PSE 108 + canal no externo): gerador desde a 5.377.0; no Mastor R10C e R11C. Medidas em `pso110-111-parametros.md`.
 - PSO 115 (TGH) e PSO 116 (TGC): gerador desde a 5.372.0; no Mastor R10B / TGH = PSO 115 e R11B / R11A = PSO 116. Medidas em `pso115-116-parametros.md`.

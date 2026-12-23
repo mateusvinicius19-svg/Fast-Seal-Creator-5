@@ -450,7 +450,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.372.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.372.1</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -4609,8 +4609,8 @@ GEN.psa108 = {
     const rOD = p.soPSA108 === false ? [] : arrRough(p, "od", zRough, B10, p.fExt, dzA);
     const odSeq = rOD.length ? rOD : [...arrRough(p, "od", zRough, B8, p.fExt), "X" + g3(B10 - B8)];
     const c = g3, name = p.nome ? p.nome : `%PSA108 ${fx3(p.dint)}/${fx3(p.dext)}/${fx3(p.h)},MX,`;
-    // 5.256.0: PSA 108 com "Furar o interno com broca" = Sim → a broca T2D31 (Ø = Ø int. da peça) fura até o fim do desbaste + a ponta
-    // (118°: 0,3 × Ø) com F.14 na mesma rotação, no lugar da ferramenta interna (desbaste, acabamento e chanfros internos). Só o PSA 108.
+    // 5.256.0: PSA 108 com "Furar o interno com broca" = Sim → a broca T2D31 (Ø = Ø int. da peça) fura até o último corte + a ponta
+    // (118°: 0,3 × Ø) + 0,3 mm (usuário 23/12/2026: "precisa passar o ângulo da broca mais uns 0,3 mm"; antes: fim do desbaste + a ponta) com F.14 na mesma rotação, no lugar da ferramenta interna (desbaste, acabamento e chanfros internos). Só o PSA 108.
     const brk = p.broca === "S" && p.tipoGen === "psa108" && p.soPSA108 !== false && !p.semPerda108;
     const L = [name,
       ";T7D7 (EXTERNO)  CUTA 93 - NOSEA 35 - NOSEW 16  - R0.4 - F3",
@@ -4642,7 +4642,7 @@ GEN.psa108 = {
     let rID = arrRough(p, "id", zRough, p.dint, p.fInt).slice(0, -1), xI0 = p.dint;
     if (p.soPSA108 !== false || p.posDesb){ const j = rID.findIndex(l => /^G0 X[\d.]+$/.test(l)); if (j >= 0){ xI0 = +rID[j].slice(4); rID.splice(j, 1); } }
     if (brk) L.push(...endE, "G90", "G0 G40 Z" + c(p.zAp), "Z" + c(p.zExt), `T2D31 ;(BROCA D${gen15(p.dint)})`, "G0 X0 Z" + c(p.zAp),
-      "G1 Z" + c(zRough - 0.3 * p.dint) + " F" + gF(0.14), "G0 Z" + c(p.zAp), "Z" + c(p.zInt), "T8D8",
+      "G1 Z" + c(-((N - 1) * B6 + p.h + 0.3 * p.dint + 0.3)) + " F" + gF(0.14), "G0 Z" + c(p.zAp), "Z" + c(p.zInt), "T8D8",
       "G0 X" + c(p.dext) + " Z" + c(p.zAp), "G91", "X" + c(kF));
     else {
     L.push(...endE, "G90", "G0 G40 Z" + c(p.zAp), "Z" + c(p.zExt), "T4D4", "G0 X" + c(xI0) + " Z" + c(p.zAp), ...rID, "G91", "X" + c(I3), "G1 Z" + c(-(p.zAp - prA)) + " F" + gF(p.fInt));
@@ -4725,9 +4725,13 @@ for (const k of ["psa108", "semch"]){
     // PSG 101 (5.221.0) e o PSA 109. Só o PSA 108 chamado direto (zCont ainda vazio): PSA 108 SEM PERDA, C/ CORTE, PSG, PSA 109/110/111
     // usam este build com zCont, soPSA108: false ou semPerda108 e continuam iguais
     if (k === "psa108" && p.zCont == null && p.soPSA108 !== false && !p.semPerda108){ const zT = v => Math.max(70, Number(v) || 0); p.z0 = zT(p.z0); p.zExt = zT(p.zExt); p.zInt = zT(p.zInt); }
+    // usuário 23/12/2026 ("afastamento das ferramentas para broca coloca em 150 mm"; o 047124 D31 já tinha sido mudado à mão de Z70 para Z150):
+    // PSA 108 com a broca T2D31 → todos os afastamentos de troca (início, externo, broca e N20) em Z ≥ 150. Sem broca, como antes.
+    const brk = k === "psa108" && p.broca === "S" && p.tipoGen === "psa108" && p.soPSA108 !== false && !p.semPerda108;
+    if (brk) for (const z of ["z0", "zExt", "zInt", "zN20"]) p[z] = Math.max(150, Number(p[z]) || 0);
     const L = b.call(this, p); if (k === "psa108" && p.soPSA108 === false) return L;
     // 5.148.0 (usuário 03/12/2026): PSA 108 com as ferramentas de PU — 1º afastamento depois do N10 em Z100 (como o SEM CHANFRO, 5.147.0)
-    if (k === "psa108" && !p.semPerda108 && (p.matA || "PU") === "PU"){ const i = L.findIndex(s => String(s).trim() === "N10"); if (i >= 0 && /^G0 Z[\d.]+$/.test(String(L[i + 1]).trim())) L[i + 1] = "G0 Z100"; }
+    if (k === "psa108" && !brk && !p.semPerda108 && (p.matA || "PU") === "PU"){ const i = L.findIndex(s => String(s).trim() === "N10"); if (i >= 0 && /^G0 Z[\d.]+$/.test(String(L[i + 1]).trim())) L[i + 1] = "G0 Z100"; }
     return arrPuTools(L, p, k === "psa108" && psa108Varias(p)); };
 }
 // v5.75.0 (usuário 19/11/2026): PSE 108 (DP) com MATERIAL em lista (mesma lista e ferramentas das arruelas: linha ;MATERIAL,

@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.371.2 — PSH 107 com calço: conjunto montado no desenho (23/12/2026)
+- Usuário: "no perfil novo o desenho não mostra as peças montadas". O desenho da gaxeta e o do calço agora trazem o CONJUNTO MONTADO
+  (gaxeta + O-ring + calço, com a altura montada) ao lado da secção; a peça do desenho fica com a linha mais grossa. Em pé e deitado.
+- A folha grande do conjunto continua no PDF junto (COMPLETO) e no 🖨 Imprimir os 3. Nenhum programa mudou.
 ## 5.371.1 — Histórico: a linha nova entra no fim do arquivo travado (23/12/2026)
 - Completa a 5.368.0. Em 23/12 o 047204 e o 047209 ficaram sem linha: cada PC regravava o CSV inteiro por cima do outro. Agora o servidor põe só a linha
   nova no fim, com o arquivo travado para os outros PCs (`/fs/append`, só .csv). Servidor antigo ainda ligado: grava como antes.

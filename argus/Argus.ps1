@@ -116,7 +116,7 @@ function ArgusPerfil([string]$s) {
   $t = ($s -replace '\([^)]*\)', '').Trim(); if ($t) { $s = $t }
   $v = ($s.ToUpperInvariant() -replace '[^A-Z0-9]', '')
   # 5.281.0: PSA 108 C/ CORTE -- o PDF sai "PSA 108 C CORTE (...)", o pedido leva "PSA 108" (pasta) e o item no ARGUS e PSA 108
-  $m = @{ PSE108DP = 'PSE108'; DP = 'PSE108'; PSH129DH = 'PSH129'; DHPSH129 = 'PSH129'; DH = 'PSH129'; PSA108CCORTE = 'PSA108'; PSA108CORTE = 'PSA108' }
+  $m = @{ PSE108DP = 'PSE108'; DP = 'PSE108'; PSH129DH = 'PSH129'; DHPSH129 = 'PSH129'; DH = 'PSH129'; PSA108CCORTE = 'PSA108'; PSA108CORTE = 'PSA108'; PSH107CCALCO = 'PSH107' }   # 5.371.0: PSH 107 com calco
   if ($m.ContainsKey($v)) { return $m[$v] }; return $v
 }
 function ArgusMesmoCaminho($a, $b) {

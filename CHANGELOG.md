@@ -5,6 +5,18 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.371.0 — Perfil novo: PSH 107 com calço (23/12/2026)
+- Usuário: "veja para colocar o perfil que fizemos com calço nos nossos perfis". Cartão novo em Veio (haste), selo EM TESTE.
+- Duas peças para qualquer medida: a GAXETA (o PSH 107 + chanfro 45° na boca do canal) e o CALÇO (vedador), que contorna o O-ring.
+  Campos: Ø interno, Ø externo, altura da gaxeta, altura TOTAL do calço (com as pontas) e a bucha de cada peça (vazio = automática).
+- Chanfro, pontas, rebaixo e folgas acompanham a secção do O-ring (no 5,33: chanfro 1, pontas 0,8, rebaixo R2,815). Chanfro e pontas
+  podem ser mudados nos parâmetros.
+- 💾 Salvar grava a gaxeta e passa sozinho para o calço, que é outro item: outro número e outro Cód. interno (pasta VEDADOR).
+  O PDF junto (conjunto montado + gaxeta + calço) fica no COMPLETO da gaxeta e é refeito com o número do calço quando ele é salvo.
+- 🖨 Imprimir os 3: conjunto, gaxeta e calço.
+- ARGUS: "PSH 107 C CALCO" vale como PSH 107 (argus\Argus.ps1).
+- Conferido: refaz os cortes dos programas 47210 e 47211 (mudam os recuos, que seguem a regra normal, e a faca, que vai 0,1 além do Ø
+  interno em vez de 1); de Ø8 a Ø330, em PU, NBR e Viton, a ferramenta não entra na peça. Falta provar na máquina. O PSH 107 normal não muda.
 ## 5.369.0 — 📄 Documentos: pesquisa pelo nome e pelo texto (23/12/2026)
 - Usuário: "na parte dos documentos do simulador quero uma pesquisa, já estamos com bastante".
 - Campo no topo da janela 📄 Documentos: filtra enquanto digita, sem diferenciar acento nem maiúscula, várias palavras em qualquer ordem;

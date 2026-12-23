@@ -310,12 +310,12 @@ function Atender($ctx) {
       'read' {
         if (-not [IO.File]::Exists($f)) { SendText $ctx 404 'arquivo nao existe'; break }
         $ctx.Response.Headers['X-Mtime'] = [string]([DateTimeOffset][IO.File]::GetLastWriteTimeUtc($f)).ToUnixTimeMilliseconds()
-        # 5.369.1: outro PC gravando o arquivo neste instante -> espera ate 5 s (antes dava erro e o historico podia ser lido como vazio)
+        # 5.371.1: outro PC gravando o arquivo neste instante -> espera ate 5 s (antes dava erro e o historico podia ser lido como vazio)
         $lim = [DateTime]::UtcNow.AddSeconds(5); $bt = $null
         while ($null -eq $bt) { try { $bt = [IO.File]::ReadAllBytes($f) } catch { if ([DateTime]::UtcNow -gt $lim -or -not ($_.Exception.GetBaseException() -is [IO.IOException])) { throw }; Start-Sleep -Milliseconds 150 } }
         Send $ctx 200 $bt 'application/octet-stream'
       }
-      # 5.369.1 (23/12/2026: dois PCs gravando a fila juntos perderam linhas do historico): poe a linha no FIM do CSV com o arquivo
+      # 5.371.1 (23/12/2026: dois PCs gravando a fila juntos perderam linhas do historico): poe a linha no FIM do CSV com o arquivo
       # travado para os outros PCs, em vez de cada PC regravar o arquivo inteiro por cima do outro
       'append' {
         if ($q.HttpMethod -ne 'PUT') { SendText $ctx 405 'use PUT'; break }

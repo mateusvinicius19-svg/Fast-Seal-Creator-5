@@ -450,7 +450,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.369.1</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.371.1</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -488,7 +488,7 @@ if (/[?&]fila=/.test(location.search)){
           <option value="psh117">PSH 117 (lábio interno recuado + V)</option><option value="psh125">PSH 125 (117 com O-ring no canal)</option>
           <option value="pse101">PSE 101 (105 com canal mais fundo)</option><option value="pse105">PSE 105 (lábio externo recuado)</option><option value="pse102r">PSE 102 R</option><option value="pse104r">PSE 104 R (102 R com O-ring no canal)</option><option value="pse102">PSE 102 (calço 45°)</option><option value="pse104">PSE 104 (102 com O-ring no canal)</option><option value="pse120">PSE 120</option><option value="psh120">PSH 120</option><option value="pse138">PSE 138 (anel de teflon + anel de borracha)</option><option value="pse22">PSE 22 (ativador NBR + vedador + 2 arruelas)</option><option value="pse300">PSE 300 (anel de PU abaulado + anel de borracha)</option><option value="pse103">PSE 103 (105 com O-ring no canal)</option>
           <option value="pse107">PSE 107 (106 com O-ring no canal)</option><option value="pse118">PSE 118 (107 com chanfro dos lábios 1/4)</option>
-          <option value="psh107">PSH 107 (106 com O-ring no canal)</option><option value="psh110">PSH 110 (chevron: base, intermediárias e tampa)</option><option value="psh110t">PSH 110 30° (chevron a 30°: base, intermediárias e tampa)</option><option value="psh121">PSH 121 (107 com chanfro dos lábios 1/4)</option><option value="psh103">PSH 103 (105 com O-ring no canal)</option>
+          <option value="psh107">PSH 107 (106 com O-ring no canal)</option><option value="psh107c">PSH 107 com calço (gaxeta + calço na frente)</option><option value="psh110">PSH 110 (chevron: base, intermediárias e tampa)</option><option value="psh110t">PSH 110 30° (chevron a 30°: base, intermediárias e tampa)</option><option value="psh121">PSH 121 (107 com chanfro dos lábios 1/4)</option><option value="psh103">PSH 103 (105 com O-ring no canal)</option>
           <option value="psr101">PSR 101 (raspador com degrau)</option><option value="psr102">PSR 102 (raspador)</option><option value="psr118">PSR 118 (raspador com O-ring por fora)</option><option value="pse127">PSE 127 (lábio raiado fora, canal dentro)</option><option value="psh131">PSH 131 (lábio raiado dentro, canal fora)</option><option value="dual">DUAL SEAL</option>
           <option value="psr211">PSR 211 (U + raspador a 65°)</option><option value="psr212">PSR 212 (211 com degrau no externo)</option>
         </select>
@@ -1639,6 +1639,144 @@ GEN.psh103 = Object.assign({}, GEN.psh105, { name: "PSH 103", params: [...GEN.ps
 GEN.psh121 = Object.assign({}, GEN.psh107, { name: "PSH 121", params: GEN.psh107.params.map(f => f[0] === "cLab" ? ["cLab","ESPECIAL: chanfro frontal 45° dos lábios (vazio = 1/4 do PSH 107 = espessura ÷ 12)",""] : f) });
 // PSH 125 (usuário 12/11/2026): PSH 117 (lábio interno recuado + lábio de estabilidade V atrás) + O-ring do PSH 107 no canal (centrado no Ø médio)
 GEN.psh125 = Object.assign({}, GEN.psh117, { name: "PSH 125", params: [...GEN.psh117.params.filter(f => !["fO","fI"].includes(f[0])).map(f => [f[0], f[1].replace("PSH 117", "PSH 125"), f[2]]), ["oSug","O-ring: medida do anel","S"],["oc","O-ring: secção (1,78 · 2,62 · 3,53 · 5,33 · 6,99 — vazio = automático)",""],["oID","O-ring: Ø interno (vazio = Ø médio − secção)",""]] });
+// ==== PSH 107 COM CALÇO (usuário 23/12/2026: "veja para colocar o perfil que fizemos com calço nos nossos perfis") ====
+// PSH 107 com um CALÇO (vedador) na frente, no lado do O-ring: as pontas do calço entram na boca do canal. Duas peças, cada uma com o SEU
+// número e o SEU Cód. interno (gaxeta na pasta PSH 107, calço na pasta VEDADOR). Saiu do item 47194 / 47193 (165,1 x 184,15 x 12,7 +
+// 6,35, programas 47210 / 47211), que este perfil refaz igual. A gaxeta é o PSH 107 (mesma conta, mesmo programa) + chanfro 45° na boca do
+// canal; o PSH 107 normal não muda. Proporções pelo O-ring (k = secção / 5,33): chanfro 1 x k, pontas 0,8 x chanfro, folga das pontas
+// 0,1 x k (mín. 0,05), rebaixo = raio do O-ring + 0,15 x k (mín. 0,1), no mesmo centro do O-ring.
+const PSH107C_PECAS = { M: "GAXETA (PSH 107 com chanfro)", A: "CALÇO (vedador)" };
+GEN.psh107c = { name: "PSH 107 com calço",
+  main: [["peca","Peça do conjunto","M"],["dint","Diâmetro interno (mm)",165.1],["dext","Diâmetro externo (mm)",184.15],["h","Altura da GAXETA (mm)",12.7],["hK","Altura TOTAL do CALÇO, já com as pontas (mm)",6.35],
+    ["rpt","Nº de repetições RPT (vazio = 0)",""],["mat","Material","PU"],["bi","GAXETA: bucha Ø interno (vazio = automática)",""],["bo","GAXETA: bucha Ø externo (vazio = automática)",""],
+    ["biK","CALÇO: bucha Ø interno (vazio = automática)",""],["boK","CALÇO: bucha Ø externo (vazio = automática)",""]],
+  params: [...GEN.psh107.params.filter(f => !["pCan","wCan","rCan"].includes(f[0])),
+    ["chB","Chanfro 45° da boca do canal, na gaxeta (vazio = 1 mm no O-ring 5,33, proporcional nos outros)",""],["ptK","Altura das pontas do calço (vazio = 0,8 × chanfro)",""]],
+  build(p){ return psh107cPiece(p) === "A" ? psh107cCalco(p) : psh107cGax(p); },
+  check(p){ const G = psh107cGeom(p), g = G.g, A = psh107cPiece(p) === "A", m = [];
+    const base = GEN.psh107.check(A ? Object.assign({}, G.q, { bi: G.bi, bo: G.bo }) : G.q); if (base) m.push(base.replace(/^ATENÇÃO:\s*/, "").replace(/\.$/, ""));
+    if (Math.min(g.xo1 / 2 - (G.c + G.can + G.ch), G.c - G.can - G.ch - g.xi1 / 2) < 0.3 - 1e-9) m.push("chanfro da boca do canal deixa menos de 0,3 mm de face no lábio");
+    if (!(G.ch >= G.pt + 0.02 && G.pt > 0)) m.push("as pontas do calço têm que ser mais baixas que o chanfro da gaxeta");
+    if (!(G.sPt - G.sIn > 0.15)) m.push("pontas do calço finas demais para este O-ring");
+    if (!(G.c + G.sBase < G.D / 2 - 0.2 && G.c - G.sBase > G.d / 2 + 0.2)) m.push("as pontas do calço passam da largura dele");
+    if (!(G.hK > G.pt + 1 && G.hK > G.Rp - G.zc + 1)) m.push("calço baixo demais: sobra menos de 1 mm atrás das pontas");
+    if (A && G.sobMedidaK) m.push(`nenhuma bucha da lista serve no calço — usando tubo sob medida Ø${fmtN(G.biK, 0)} x Ø${fmtN(G.boK, 0)} (confira ou adicione a bucha)`);
+    return m.length ? "ATENÇÃO: " + m.join("; ") + "." : ""; } };
+function psh107cPiece(p){ return String(p.peca || "M").toUpperCase() === "A" ? "A" : "M"; }
+function psh107cGeom(p){
+  const opt = v => (v === "" || v === null || v === undefined || isNaN(v)) ? null : Number(v), r5 = v => +(Math.round(v / 0.05) * 0.05).toFixed(2);
+  const q = Object.assign({}, p, { tipoGen: "psh107", pCan: "", wCan: "", rCan: "" }), g = pseFscGeom(q), k = g.OC / 5.33;
+  const ch = opt(p.chB) ?? r5(k), pt = opt(p.ptK) ?? r5(0.8 * ch), can = g.OC / 2, gap = Math.max(0.05, 0.1 * k), Rp = can + Math.max(0.1, 0.15 * k), zc = g.prof - can - pt;
+  const sBase = can + ch - gap, d = Number(p.dint), D = Number(p.dext), hG = Number(p.h), hK = Number(p.hK);
+  let biK = opt(p.biK), boK = opt(p.boK), sobMedidaK = false;
+  if (biK === null || boK === null){ const hit = teflonBucha(q, d, D) || buchaPick(d, D); sobMedidaK = !hit;
+    if (biK === null) biK = hit ? hit[0] : Math.max(0, Math.floor(d - 3)); if (boK === null) boK = hit ? hit[1] : Math.ceil(D + 3); }
+  return { q, g, d, D, hG, hK, ch, pt, can, Rp, zc, c: g.Dm / 2, sBase, sPt: sBase - pt, sIn: Math.sqrt(Math.max(0, Rp * Rp - zc * zc)), r: Number(p.rn) || 0.4, bi: g.bi, bo: g.bo, biK, boK, sobMedidaK, T: +(hG + hK - pt).toFixed(3) };
+}
+function psh107cBucha(p){ const A = psh107cPiece(p) === "A"; return Object.assign({}, p, A ? { bi: p.biK, bo: p.boK } : {}); }
+// contorno com a T3D3 no lado do O-ring: desbaste 0,3 maior e acabamento; path = centro da ponta
+function psh107cPassada(path, fd, r){ const f3 = v => fx(v, 3), X = q => f3(2 * q.p[1]), a = path[0], z = path[path.length - 1];
+  return [`G0 X${X(a)} Z3.000`, `G1 X${X(a)} Z${f3(a.p[0])} F1.000`, ...path.slice(1).map((q, i) => q.t === "A" ? `G${q.ccw ? 3 : 2} X${X(q)} Z${f3(q.p[0])} R${f3(q.R ?? r)}` : `G1 X${X(q)} Z${f3(q.p[0])}` + (i === 0 ? ` F${fd}` : "")), `G0 X${X(z)} Z3.000`]; }
+function psh107cTip(pts, off, r){ return tipPath(pts, r + off, "left", [-r, -r]).map(q => q.t === "A" ? Object.assign({}, q, { R: r + off }) : q); }
+function psh107cGax(p){
+  const G = psh107cGeom(p), { r, c, can, ch } = G, L = pseFscBuild(G.q).slice(), a = can + ch, add = [], tx = gen15(ch);
+  const k = L.findIndex((l, i) => i > L.indexOf(";( FINISH )") && /^G0 X\S+ Z0\.690$/.test(l)); if (k < 0) throw new Error("PSH 107 com calço: face da gaxeta não encontrada");
+  const pts = [[1, c + a + 1], [-ch, c + can], [-ch, c - can], [1, c - a - 1]];
+  for (const [off, fd, t] of [[0.3, "0.120", `;( CHANFRO ${tx}X45 DOS LABIOS, LADO DO ORING )`], [0, "0.100", ";( FINISH )"]]) add.push(t, ...psh107cPassada(psh107cTip(pts, off, r), fd, r));
+  L.splice(k + 1, 0, ...add);
+  L.splice(1, 0, `;PSH 107 COM CALCO NA FRENTE - GAXETA - CHANFRO ${tx}X45 NOS LABIOS DO LADO DO ORING`);
+  return L;
+}
+// frente do calço, Z0 = topo das pontas (lado da gaxeta), do Ø de fora para o de dentro
+function psh107cFrente(G, off){
+  const { r, c, pt, Rp, zc, sIn, sBase, sPt } = G, rho = r + off, tI = G.biK, fim = tI >= 8 ? tI / 2 - 2 : Math.max(0.5, G.d / 2 - 4);
+  const meio = s => [zc / Rp * rho - r, c + s * sIn - s * sIn / Rp * rho - r];   // centro da ponta no canto entre a ponta do calço e o rebaixo
+  const A = psh107cTip([[-pt, G.boK / 2 + 3], [-pt, c + sBase], [0, c + sPt], [0, c + sIn]], off, r), B = psh107cTip([[0, c - sIn], [0, c - sPt], [-pt, c - sBase], [-pt, fim]], off, r);
+  return [...A, { t: "A", p: meio(1), ccw: false, R: rho }, { t: "A", p: meio(-1), ccw: true, R: Rp - rho }, { t: "A", p: B[0].p, ccw: false, R: rho }, ...B.slice(1)];
+}
+function psh107cCalco(p){   // o programa do PSH 107 (face, interno, externo, corte, G92, material) com paredes retas e a frente no lugar do canal
+  const G = psh107cGeom(p), { d, D, hK, r } = G, reta = R => [[0, R], [-hK - 0.5, R]];
+  const L = pseFscBuild(Object.assign({}, G.q, { h: hK }), Object.assign({}, G.g, { bi: G.biK, bo: G.boK, intAp: d, extAp: D, intCalc: d, extCalc: D, outer: reta(D / 2), inner: reta(d / 2) }));
+  const at = t => L.findIndex(l => String(l).startsWith(";( " + t)), a = at("FRONT GROOVE") - 1, b = at("INSIDE") - 1; if (a < 1 || b < a) throw new Error("PSH 107 com calço: secções do programa não encontradas");
+  const s = ";( *********************** )";
+  L.splice(a, b - a, s, ";( " + "FRONT CONTOUR".padEnd(24, " ") + ")", s, ...psh107cPassada(psh107cFrente(G, 0.3), "0.120", r), ";( FINISH )", ...psh107cPassada(psh107cFrente(G, 0), "0.100", r), "");
+  L[0] = String(L[0]).replace(/^%PSH107/, "%VEDADOR");
+  L.splice(1, 0, ";VEDADOR - CALCO DA PSH 107 - Z0 = FACE DAS PONTAS (LADO DA GAXETA)");
+  return L;
+}
+// contornos fechados [z, raio], Z0 = face da frente na usinagem
+function psh107cPoly(G){
+  const { g, c, can, ch, pt, Rp, zc, hG, hK, d, D } = G, R = x => x / 2, aro = (z0, R0, a, b) => Array.from({ length: 25 }, (_, i) => { const t = a + (b - a) * i / 24; return [z0 + R0 * Math.cos(t), c + R0 * Math.sin(t)]; });
+  const gax = [[0, R(g.xo1)], [-g.chO, R(g.extAp)], [-g.lipLen, R(g.extCalc)], [-hG + g.chc, R(g.extCalc)], [-hG, R(g.extCalc) - g.chc], [-hG, R(g.xiBack)], [-hG + (g.chcZ ?? g.chc), R(g.intCalc)], [-g.lipLen, R(g.intCalc)], [-g.chI, R(g.intAp)], [0, R(g.xi1)],
+    [0, c - can - ch], [-ch, c - can], ...aro(-(g.prof - can), can, Math.PI * 1.5, Math.PI / 2), [-ch, c + can], [0, c + can + ch]];
+  const t = Math.asin(Math.min(1, G.sIn / Rp));
+  const calco = [[-pt, D / 2], [-hK, D / 2], [-hK, d / 2], [-pt, d / 2], [-pt, c - G.sBase], [0, c - G.sPt], ...aro(zc, Rp, Math.PI + t, Math.PI - t), [0, c + G.sPt], [-pt, c + G.sBase]];
+  return { gax, calco };
+}
+function psh107cProfile(p){ const G = psh107cGeom(p), A = psh107cPiece(p) === "A", H = A ? G.hK : G.hG; return psh107cPoly(G)[A ? "calco" : "gax"].map(([z, r]) => [-H - z, r]); }
+function psh107cNota(p, t){ return Object.defineProperty(p, "customNotes", { value: t, writable: true, configurable: true, enumerable: true }); }
+function psh107cDrawP(p){
+  const G = psh107cGeom(p), g = G.g, A = psh107cPiece(p) === "A", H = A ? G.hK : G.hG, f = fv3, n = v => gen15(+Number(v).toFixed(3));
+  const q = rev3DParams(`${A ? "VEDADOR" : "PSH 107 C CALCO"} (${n(G.d)} X ${n(G.D)} X ${n(H)})`, psh107cPoly(G)[A ? "calco" : "gax"].map(([z, r]) => [+(H + z).toFixed(6), r]), H, "pelo Simulador");
+  q.desc = A ? "VEDADOR (CALÇO DA PSH 107)" : "PSH 107 COM CALÇO"; q.mat = p.mat || "PU"; q.dint = G.d; q.dext = G.D; q.buchaProg = A ? [G.biK, G.boK] : [G.bi, G.bo];
+  const tl = []; GEN.psh107c.build(p).forEach(l => { const m = /^(T\d+D\d+)\b/.exec(String(l).trim()); if (m && !tl.includes(m[1])) tl.push(m[1]); }); q.customTools = tl;
+  if (!A){ const T = g.tol, pm = v => ({ ts: String(v), ti: "-" + v }), kD = v => `D:${Number(v).toFixed(3)}`;   // as tolerâncias do PSH 107
+    q.cotas3D = Object.assign({ L: { ts: "0", ti: "-" + T.sec }, S: pm(T.sec), [kD(g.extAp)]: pm(T.D), [kD(g.intAp)]: pm(T.A), [kD(g.intCalc)]: pm(T.B) }, q.cotas3D || {}); }
+  return psh107cNota(q, A ? `Pontas: ${f(G.pt)} de altura, chanfro 45°, face reta Ø${f(2 * (G.c - G.sPt))} a Ø${f(2 * (G.c - G.sIn))} e Ø${f(2 * (G.c + G.sIn))} a Ø${f(2 * (G.c + G.sPt))} · rebaixo R${f(G.Rp)} no Ø${f(2 * G.c)} · altura ${f(G.hK)} já com as pontas · cotas em mm`
+    : `Igual à PSH 107, com chanfro ${f(G.ch)} x 45° nos dois lábios do lado do O-ring (encaixe do calço) · O-ring ${f(g.OC)} x Ø int. ${f(g.Dm - g.OC)} · canal R${f(G.can)} · cotas em mm`);
+}
+// conjunto montado: 1 gaxeta (calcanhar à esquerda) + 2 calço + 3 O-ring; folha em pé
+function psh107cConjP(p, n = {}){
+  const G = psh107cGeom(p), P = psh107cPoly(G), q = psh107cDrawP(Object.assign({}, p, { peca: "A" })), { c, can, hG, hK, pt, T, d, D, g } = G, f = fv3, mat = p.mat || "PU";
+  const GX = P.gax.map(([z, r]) => [hG + z, r]), K = P.calco.map(([z, r]) => [hG - pt - z, r]), aO = hG - (g.prof - can), rA = g.intAp / 2, rB = g.extAp / 2, cod = v => v ? ` · cód. interno ${v}` : "";
+  q.customViews = () => {
+    const arr = (a, b, u, v) => `<line x1="${a}" y1="${b}" x2="${u}" y2="${v}" class="d" marker-start="url(#a)" marker-end="url(#a)"/>`, ext = (a, b, u, v) => `<line x1="${a}" y1="${b}" x2="${u}" y2="${v}" class="e"/>`;
+    const dH = (a, b, y, t) => arr(a, y, b, y) + `<text x="${(a + b) / 2}" y="${y - 5}" class="t" text-anchor="middle">${t}</text>`, dV = (x, a, b, t) => arr(x, a, x, b) + `<text x="${x - 5}" y="${(a + b) / 2}" class="t" text-anchor="middle" transform="rotate(-90 ${x - 5} ${(a + b) / 2})">${t}</text>`;
+    const path = (Q, X, Y, h) => `<path d="${Q.map(([a, r], i) => `${i ? "L" : "M"}${X(a).toFixed(2)},${Y(r).toFixed(2)}`).join("")}Z" class="p" style="fill:url(#${h})"/>`, anel = (X, Y, s) => `<circle cx="${X(aO)}" cy="${Y(c)}" r="${can * s}" class="p" style="fill:url(#hO107)"/>`;
+    const bal = (x, y, u, v, t) => `<line x1="${x}" y1="${y}" x2="${u}" y2="${v}" class="e"/><circle cx="${u}" cy="${v}" r="11" fill="#fff" stroke="#b2221f"/><text x="${u}" y="${v + 4.5}" class="t" text-anchor="middle">${t}</text>`;
+    let o = `<defs><pattern id="hC107" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#fff"/><path d="M0,0 L6,6" stroke="#1f5fb2" stroke-width=".7"/></pattern><pattern id="hO107" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#fff"/><path d="M0,4 L4,0 M0,0 L4,4" stroke="#444" stroke-width=".5"/></pattern></defs>`;
+    { const s = Math.min(134 / rB, 120 / T), ox = 630 - T * s, cy = 235, X = a => ox + a * s, yT = cy - rB * s;   // corte do conjunto
+      for (const sg of [1, -1]){ const Y = r => cy - sg * r * s; o += path(GX, X, Y, "hatch") + path(K, X, Y, "hC107") + anel(X, Y, s); }
+      for (const [r, dx] of [[d / 2, 34], [D / 2, 62]]){ const x = X(T) + dx; o += ext(X(T) + 2, cy - r * s, x + 5, cy - r * s) + ext(X(T) + 2, cy + r * s, x + 5, cy + r * s) + dV(x, cy - r * s, cy + r * s, `Ø ${f(2 * r)}`); }
+      o += ext(X(0), yT - 4, X(0), yT - 26) + ext(X(T), yT - 4, X(T), yT - 26) + dH(X(0), X(T), yT - 20, f(T));
+      o += `<line x1="${X(0) - 15}" y1="${cy}" x2="${X(T) + 15}" y2="${cy}" class="ax"/><text x="${X(T / 2)}" y="${cy + rB * s + 28}" class="vt" text-anchor="middle">CORTE DO CONJUNTO</text>`; }
+    ["LISTA DE PEÇAS (1 CONJUNTO)", `1 · PSH 107 Ø${f(d)} x Ø${f(D)} x ${f(hG)} · ${esc(mat)}${cod(n.cod)}`, `2 · CALÇO (VEDADOR) Ø${f(d)} x Ø${f(D)} x ${f(hK)} · ${esc(mat)}${cod(n.codK)}`, `3 · O-RING ${f(g.OC)} x Ø int. ${f(g.Dm - g.OC)}`, "", `Calço: ${f(hK)} no total, com as pontas de ${f(pt)}`, `Pontas do calço entram nos lábios (chanfro ${f(G.ch)} x 45°)`, `Altura montada: ${f(hG)} + ${f(hK - pt)} = ${f(T)}`]
+      .forEach((t, i) => o += `<text x="50" y="${130 + 20 * i}" class="${i ? "t" : "vt"}">${t}</text>`);
+    { const s = Math.min(420 / T, 265 / (rB - rA)), ox = 185 + (420 - T * s) / 2, oy = 750, X = a => ox + a * s, Y = r => oy - (r - rA) * s, yt = Y(rB), yb = Y(d / 2) + 42;   // secção ampliada
+      o += path(GX, X, Y, "hatch") + path(K, X, Y, "hC107") + anel(X, Y, s);
+      for (const a of [0, hG, T]) o += ext(X(a), yt - 2, X(a), yt - (a === hG ? 24 : 48));
+      o += dH(X(0), X(hG), yt - 18, f(hG)) + dH(X(hG), X(T), yt - 18, f(hK - pt)) + dH(X(0), X(T), yt - 42, f(T));
+      o += ext(X(hG - pt), Y(c - G.sPt), X(hG - pt), yb + 6) + ext(X(T), Y(d / 2) + 3, X(T), yb + 6) + dH(X(hG - pt), X(T), yb, f(hK));
+      o += bal(X(hG * 0.3), Y(c), X(0) - 60, Y(c), 1) + bal(X(T - (hK - pt) * 0.35), Y(c), X(T) + 60, Y(c), 2) + bal(X(aO), Y(c), X(0) - 60, Y(c + (rB - rA) * 0.28), 3);
+      o += `<text x="${X(T / 2)}" y="${yb + 34}" class="vt" text-anchor="middle">SECÇÃO DO CONJUNTO MONTADO (ampliada)</text>`; }
+    return o; };
+  psh107cNota(q, `CONJUNTO: 1 PSH 107 + 2 calço (vedador) + 3 O-ring ${f(g.OC)} · cotas em mm`); q.desc = "PSH 107 + CALÇO"; q.h = T; q.customTools = []; q.buchaProg = null; q.isoPropria = true; return q;   // sem a isométrica (seria só a do calço)
+}
+// as 3 folhas (conjunto, gaxeta, calço) com os números e o Cód. interno de cada uma; faz = o que fazer com cada peça (SVG ou PDF)
+async function psh107cFolhas(p, n, faz){
+  const el = k => document.querySelector(`#dwgFields [data-d=${k}]`), ks = ["prog", "cod", "folha"], old = ks.map(k => el(k) ? el(k).value : ""), or = state.orient, out = [];
+  const pon = v => ks.forEach((k, i) => { if (el(k)) el(k).value = v[i]; });
+  try { for (const [q, prog, cod, i] of [[psh107cConjP(p, n), [n.num, n.numK].filter(Boolean).join(" / "), [n.cod, n.codK].filter(Boolean).join(" / "), 1], [psh107cDrawP(Object.assign({}, p, { peca: "M" })), n.num || "", n.cod || "", 2], [psh107cDrawP(Object.assign({}, p, { peca: "A" })), n.numK || "", n.codK || "", 3]]){
+      pon([prog, cod, i + "/3"]); state.orient = i === 1 ? "portrait" : or; out.push(await faz(q)); } }
+  finally { pon(old); state.orient = or; }
+  return out;
+}
+// gaxeta salva → o formulário passa para o calço (é outro item: número novo e o Cód. interno dele)
+function psh107cVaiCalco(pit){ const sel = document.querySelector('#genBox [data-k=peca]'); if (!sel || $("genType").value !== "psh107c") return; sel.value = "A";
+  for (const k of ["prog", "cod"]){ const e = document.querySelector(`#dwgFields [data-d=${k}]`); if (e) e.value = ""; } generate();
+  setTimeout(() => { $("genMsg").textContent = `Salva a gaxeta ${pit}. Agora o CALÇO (vedador): confira a bucha dele e clique em 💾 Salvar — é outro número e outro Cód. interno.`; }, 300); }
+const psh107cKey = p => { const c = psh107cGeom(p); return [c.d, c.D, c.hG, c.hK, c.ch, c.pt, c.g.OC, c.g.Dm, p.mat].join("|"); };
+function psh107cSalvo(p){ try { const s = JSON.parse(localStorage.getItem("ps_psh107c") || "null"); return s && s.key === psh107cKey(p) ? s : null; } catch(e){ return null; } }
+// PDF junto (conjunto + gaxeta + calço) na subpasta COMPLETO da gaxeta: sai ao salvar a gaxeta e é refeito, com o número do calço, ao salvar o calço
+async function psh107cCompleto(dd, fam, fd, p, num){
+  const cod = String((document.querySelector("#dwgFields [data-d=cod]") || {}).value || "").trim(), lim = v => String(v || "").replace(/^0+(?=\d)/, "");
+  let s = psh107cSalvo(p); if (psh107cPiece(p) === "A"){ if (!s) return null; s.numK = lim(num); s.codK = cod; } else s = Object.assign(s && s.num === lim(num) ? s : {}, { key: psh107cKey(p), num: lim(num), cod, fd });
+  let sub; try { sub = await (await dd.getDirectoryHandle("PSH 107")).getDirectoryHandle(s.fd); } catch(e){ if (e && e.srvFalha) throw e; return null; }   // pasta da gaxeta não existe mais
+  const J = await pdfJuntar(await psh107cFolhas(p, s, q => drawingPdfBytes(q)));
+  await writeFile(await sub.getDirectoryHandle(PDF_COMPLETO, { create: true }), s.fd + ".pdf", await J.save());
+  try { localStorage.setItem("ps_psh107c", JSON.stringify(s)); } catch(e){}
+  return { n: 3, fd: s.fd, path: `${DESENHOS_W}\\PSH 107\\${s.fd}\\${PDF_COMPLETO}\\${s.fd}.pdf` };
+}
 GEN.psr211 = Object.assign({}, GEN.psh105, { name: "PSR 211",
   main: [["dint","Diâmetro interno – haste (mm)",100],["dext","Diâmetro externo (mm)",112.5],["hb","Altura do corpo (mm)",6.5],["h","Altura total com o raspador (mm)",9.5],
          ["wAng","Ângulo do raspador com a face (°) (vazio = automático: o maior entre 65° e 75° com espessura mínima de 1 mm)",""],["rpt","Nº de repetições RPT (vazio = 0)",""],["mat","Material","PU"],["bi","Bucha Ø interno (vazio = automática)",""],["bo","Bucha Ø externo (vazio = automática)",""]],
@@ -3011,8 +3149,8 @@ function psr211Profile(p){
           [-g.Hb, R(g.rootOut)], [-H, R(g.tipOut)], ...(g.cT > 0 ? [[-H, R(g.tipIn) + g.cT], [-H + g.cTz, R(g.tipIn)]] : [[-H, R(g.tipIn)]]), [-H + g.rampL, R(g.intCalc)],
           [g.zI - g.lipLen, R(g.intCalc)], [g.zI - g.chI, R(g.intAp)], [g.zI, R(g.xi1)], [g.zI, R(g.xgIn)], ...arc.reverse(), [g.zO, R(g.xgOut)], [g.zO, R(g.xo1)]].map(([z, r]) => [-H - z, r]);
 }
-function pieceName(p){ if (p.aco108) return "FLANGE"; if (p.tipoGen === "tarugo") return "TARUGO"; if (p.tipoGen === "psa108c") return "PSA 108 C/ CORTE"; if (p.tipoGen === "dual") return "DUAL SEAL"; if (p.tipoGen === "pse127") return "PSE 127"; if (p.tipoGen === "psh131") return "PSH 131"; if (is120(p.tipoGen)) return p.tipoGen === "psh120" ? "PSH 120" : "PSE 120"; if (p.tipoGen === "pse138") return "PSE 138"; if (p.tipoGen === "psh138") return "PSH 138"; if (p.tipoGen === "pse300") return "PSE 300"; if (p.tipoGen === "psr101") return "PSR 101"; if (p.tipoGen === "psh110") return "PSH 110"; if (p.tipoGen === "pse22") return "PSE 22"; if (p.tipoGen === "psh110t") return "PSH 110 30°"; if (p.tipoGen === "dhr") return "PSH 124 (DHR)"; if (p.tipoGen === "dpr") return (p.desc || "PSE 125 (DPR)").toUpperCase(); if (p.tipoGen === "custom") return p.desc || "PERFIL ESPECIAL"; if (p.tipoGen === "psa109") return "PSA 109"; if (p.tipoGen === "psa110") return "PSA 110"; if (p.tipoGen === "psa111") return "PSA 111"; if (p.tipoGen === "psa108" || p.tipoGen === "semch") return "PSA 108"; if (p.tipoGen === "psg101") return "PSG 101"; if (p.tipoGen === "psg103") return "PSG 103"; if (p.tipoGen === "psg104") return "PSG 104"; if (p.tipoGen === "pso") return "PSO 109"; if (p.tipoGen === "psr102") return "PSR 102"; if (p.tipoGen === "pse102r") return "PSE 102 R"; if (p.tipoGen === "pse104r") return "PSE 104 R"; if (p.tipoGen === "pse102") return "PSE 102"; if (p.tipoGen === "pse104") return "PSE 104"; if (p.tipoGen === "psr118") return "PSR 118"; if (p.tipoGen === "psr212") return "PSR 212"; if (p.tipoGen === "psr211") return "PSR 211"; if (p.tipoGen === "psh117") return "PSH 117"; if (p.tipoGen === "psh125") return "PSH 125"; if (p.tipoGen === "psh105") return "PSH 105"; if (p.tipoGen === "psh101") return "PSH 101"; if (p.tipoGen === "pse101") return "PSE 101"; if (p.tipoGen === "pse105") return "PSE 105"; if (p.tipoGen === "pse103") return "PSE 103"; if (p.tipoGen === "pse107") return "PSE 107"; if (p.tipoGen === "pse118") return "PSE 118"; if (p.tipoGen === "psh107") return "PSH 107"; if (p.tipoGen === "psh121") return "PSH 121"; if (p.tipoGen === "psh103") return "PSH 103"; if (p.tipoGen === "psh108") return "PSH 108"; if (["pse106","psh106","psh108","psh117","psh105","psh101","pse105","pse101","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr211","psr212","pse102r","pse104r","pse102","pse104"].includes(p.tipoGen)) return isPSH(p) ? "PSH 106" : "PSE 106"; if (p.tipoGen === "lip") return (p.desc || "DH PSH 129").toUpperCase(); return isDPD(p) ? "PSE 142 (DPD)" : pieceKind(p) === "dp" ? "PSE 108 (DP)" : "ARRUELA ISO"; }
-function pieceFile(p){ if (p.tipoGen === "tarugo") return `TARUGO ${gen15(p.dext)}x${gen15(p.h)}`; if (p.tipoGen === "psa108c") return `PSA 108 C CORTE ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}`; if (p.tipoGen === "dual") return `DUAL SEAL ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}`; if (S15_TYPES.includes(p.tipoGen)) return `${pieceName(p)} ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}`; if (is138(p.tipoGen)) return `${pieceName(p)} ${gen15(p.ringA ? p.dAl : p.dint)}x${gen15(p.ringA ? p.DAl : p.dext)}x${gen15(p.ringA ? p.hAl : p.h)}` + (pse102rPiece(p) === "A" ? " A (BORRACHA)" : p.tipoGen === "pse300" ? " (PU)" : " (TEFLON)"); if (is120(p.tipoGen)) return `${pieceName(p)} ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}` + (pse102rPiece(p) === "A" ? " A (ANEL)" : ""); if (p.tipoGen === "psr118") return `PSR 118 ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}`; if (p.tipoGen === "pse104r") return `PSE 104 R ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}` + (pse102rPiece(p) === "A" ? " A (ANEL)" : ""); if (p.tipoGen === "pse102") return `PSE 102 ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}` + (pse102rPiece(p) === "A" ? " A (CALÇO)" : ""); if (p.tipoGen === "pse104") return `PSE 104 ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}` + (pse102rPiece(p) === "A" ? " A (CALÇO)" : ""); if (p.tipoGen === "pse102r") return `PSE 102 R ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}` + (pse102rPiece(p) === "A" ? " A (ANEL)" : ""); if (p.tipoGen === "psr101") return `PSR 101 ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h1)}x${gen15(p.h2)}x${gen15(p.h)}`; if (p.tipoGen === "pse22") return `PSE 22 ${gen15(p.dAl ?? p.dint)}x${gen15(p.DAl ?? p.dext)}x${gen15(p.hAl ?? pse22H(p))}` + ({ M: "", A: " A (VEDADOR)", B: " B (ARRUELA)" })[pse22Piece(p)]; if (p.tipoGen === "psh110") return `PSH 110 ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}` + ({ M: " INTERMEDIARIA", A: " A (BASE)", B: " B (TAMPA)" })[psh110Piece(p)]; if (p.tipoGen === "psh110t") return `PSH 110 30° ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}` + ({ M: " INTERMEDIARIA", A: " A (BASE)", B: " B (TAMPA)" })[psh110Piece(p)]; if (p.tipoGen === "dpr") return `${safeName(p.desc || "PSE 125 (DPR)")} ${gen15(p.dext - 2 * p.sec)}x${gen15(p.dext)}x${gen15(p.h)}`; if (p.tipoGen === "dhr") return `PSH 124 ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}`; if (p.tipoGen === "psa108" || p.tipoGen === "psa109" || p.tipoGen === "psa110" || p.tipoGen === "psa111" || p.tipoGen === "psg101" || p.tipoGen === "psg103" || p.tipoGen === "psg104" || p.tipoGen === "semch") return `${pieceName(p)} ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}`; if (p.tipoGen === "pso") return `PSO 109 ${gen15(p.sec)}x${gen15(p.dint)}`; if (p.tipoGen === "psr211" || p.tipoGen === "psr212") return `PSR ${p.tipoGen === "psr212" ? "212" : "211"} ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.hb)}x${gen15(p.h)}`; if (p.tipoGen === "psr102") return `PSR 102 ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.hh)}x${gen15(p.h)}`; if (["pse106","psh106","psh108","psh117","psh105","psh101","pse105","pse101","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr211","psr212","pse102r","pse104r","pse102","pse104"].includes(p.tipoGen)) return `${pieceName(p)} ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}`; if (p.tipoGen === "lip") return `${safeName(p.desc || "DH PSH 129")} ${gen15(p.dint)}x${gen15(p.dint + 2 * p.sec)}x${gen15(p.h)}`; return (isDPD(p) ? "DPD " : pieceKind(p) === "dp" ? "DP " : "Arruela ISO ") + `${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}`; }
+function pieceName(p){ if (p.tipoGen === "psh107c") return psh107cPiece(p) === "A" ? "VEDADOR" : "PSH 107 C CALCO"; if (p.aco108) return "FLANGE"; if (p.tipoGen === "tarugo") return "TARUGO"; if (p.tipoGen === "psa108c") return "PSA 108 C/ CORTE"; if (p.tipoGen === "dual") return "DUAL SEAL"; if (p.tipoGen === "pse127") return "PSE 127"; if (p.tipoGen === "psh131") return "PSH 131"; if (is120(p.tipoGen)) return p.tipoGen === "psh120" ? "PSH 120" : "PSE 120"; if (p.tipoGen === "pse138") return "PSE 138"; if (p.tipoGen === "psh138") return "PSH 138"; if (p.tipoGen === "pse300") return "PSE 300"; if (p.tipoGen === "psr101") return "PSR 101"; if (p.tipoGen === "psh110") return "PSH 110"; if (p.tipoGen === "pse22") return "PSE 22"; if (p.tipoGen === "psh110t") return "PSH 110 30°"; if (p.tipoGen === "dhr") return "PSH 124 (DHR)"; if (p.tipoGen === "dpr") return (p.desc || "PSE 125 (DPR)").toUpperCase(); if (p.tipoGen === "custom") return p.desc || "PERFIL ESPECIAL"; if (p.tipoGen === "psa109") return "PSA 109"; if (p.tipoGen === "psa110") return "PSA 110"; if (p.tipoGen === "psa111") return "PSA 111"; if (p.tipoGen === "psa108" || p.tipoGen === "semch") return "PSA 108"; if (p.tipoGen === "psg101") return "PSG 101"; if (p.tipoGen === "psg103") return "PSG 103"; if (p.tipoGen === "psg104") return "PSG 104"; if (p.tipoGen === "pso") return "PSO 109"; if (p.tipoGen === "psr102") return "PSR 102"; if (p.tipoGen === "pse102r") return "PSE 102 R"; if (p.tipoGen === "pse104r") return "PSE 104 R"; if (p.tipoGen === "pse102") return "PSE 102"; if (p.tipoGen === "pse104") return "PSE 104"; if (p.tipoGen === "psr118") return "PSR 118"; if (p.tipoGen === "psr212") return "PSR 212"; if (p.tipoGen === "psr211") return "PSR 211"; if (p.tipoGen === "psh117") return "PSH 117"; if (p.tipoGen === "psh125") return "PSH 125"; if (p.tipoGen === "psh105") return "PSH 105"; if (p.tipoGen === "psh101") return "PSH 101"; if (p.tipoGen === "pse101") return "PSE 101"; if (p.tipoGen === "pse105") return "PSE 105"; if (p.tipoGen === "pse103") return "PSE 103"; if (p.tipoGen === "pse107") return "PSE 107"; if (p.tipoGen === "pse118") return "PSE 118"; if (p.tipoGen === "psh107") return "PSH 107"; if (p.tipoGen === "psh121") return "PSH 121"; if (p.tipoGen === "psh103") return "PSH 103"; if (p.tipoGen === "psh108") return "PSH 108"; if (["pse106","psh106","psh108","psh117","psh105","psh101","pse105","pse101","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr211","psr212","pse102r","pse104r","pse102","pse104"].includes(p.tipoGen)) return isPSH(p) ? "PSH 106" : "PSE 106"; if (p.tipoGen === "lip") return (p.desc || "DH PSH 129").toUpperCase(); return isDPD(p) ? "PSE 142 (DPD)" : pieceKind(p) === "dp" ? "PSE 108 (DP)" : "ARRUELA ISO"; }
+function pieceFile(p){ if (p.tipoGen === "psh107c") return `${pieceName(p)} ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(psh107cPiece(p) === "A" ? p.hK : p.h)}`; if (p.tipoGen === "tarugo") return `TARUGO ${gen15(p.dext)}x${gen15(p.h)}`; if (p.tipoGen === "psa108c") return `PSA 108 C CORTE ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}`; if (p.tipoGen === "dual") return `DUAL SEAL ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}`; if (S15_TYPES.includes(p.tipoGen)) return `${pieceName(p)} ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}`; if (is138(p.tipoGen)) return `${pieceName(p)} ${gen15(p.ringA ? p.dAl : p.dint)}x${gen15(p.ringA ? p.DAl : p.dext)}x${gen15(p.ringA ? p.hAl : p.h)}` + (pse102rPiece(p) === "A" ? " A (BORRACHA)" : p.tipoGen === "pse300" ? " (PU)" : " (TEFLON)"); if (is120(p.tipoGen)) return `${pieceName(p)} ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}` + (pse102rPiece(p) === "A" ? " A (ANEL)" : ""); if (p.tipoGen === "psr118") return `PSR 118 ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}`; if (p.tipoGen === "pse104r") return `PSE 104 R ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}` + (pse102rPiece(p) === "A" ? " A (ANEL)" : ""); if (p.tipoGen === "pse102") return `PSE 102 ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}` + (pse102rPiece(p) === "A" ? " A (CALÇO)" : ""); if (p.tipoGen === "pse104") return `PSE 104 ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}` + (pse102rPiece(p) === "A" ? " A (CALÇO)" : ""); if (p.tipoGen === "pse102r") return `PSE 102 R ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}` + (pse102rPiece(p) === "A" ? " A (ANEL)" : ""); if (p.tipoGen === "psr101") return `PSR 101 ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h1)}x${gen15(p.h2)}x${gen15(p.h)}`; if (p.tipoGen === "pse22") return `PSE 22 ${gen15(p.dAl ?? p.dint)}x${gen15(p.DAl ?? p.dext)}x${gen15(p.hAl ?? pse22H(p))}` + ({ M: "", A: " A (VEDADOR)", B: " B (ARRUELA)" })[pse22Piece(p)]; if (p.tipoGen === "psh110") return `PSH 110 ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}` + ({ M: " INTERMEDIARIA", A: " A (BASE)", B: " B (TAMPA)" })[psh110Piece(p)]; if (p.tipoGen === "psh110t") return `PSH 110 30° ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}` + ({ M: " INTERMEDIARIA", A: " A (BASE)", B: " B (TAMPA)" })[psh110Piece(p)]; if (p.tipoGen === "dpr") return `${safeName(p.desc || "PSE 125 (DPR)")} ${gen15(p.dext - 2 * p.sec)}x${gen15(p.dext)}x${gen15(p.h)}`; if (p.tipoGen === "dhr") return `PSH 124 ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}`; if (p.tipoGen === "psa108" || p.tipoGen === "psa109" || p.tipoGen === "psa110" || p.tipoGen === "psa111" || p.tipoGen === "psg101" || p.tipoGen === "psg103" || p.tipoGen === "psg104" || p.tipoGen === "semch") return `${pieceName(p)} ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}`; if (p.tipoGen === "pso") return `PSO 109 ${gen15(p.sec)}x${gen15(p.dint)}`; if (p.tipoGen === "psr211" || p.tipoGen === "psr212") return `PSR ${p.tipoGen === "psr212" ? "212" : "211"} ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.hb)}x${gen15(p.h)}`; if (p.tipoGen === "psr102") return `PSR 102 ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.hh)}x${gen15(p.h)}`; if (["pse106","psh106","psh108","psh117","psh105","psh101","pse105","pse101","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr211","psr212","pse102r","pse104r","pse102","pse104"].includes(p.tipoGen)) return `${pieceName(p)} ${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}`; if (p.tipoGen === "lip") return `${safeName(p.desc || "DH PSH 129")} ${gen15(p.dint)}x${gen15(p.dint + 2 * p.sec)}x${gen15(p.h)}`; return (isDPD(p) ? "DPD " : pieceKind(p) === "dp" ? "DP " : "Arruela ISO ") + `${gen15(p.dint)}x${gen15(p.dext)}x${gen15(p.h)}`; }
 // bloco de tolerâncias: tipo (sem, ±, +, −, + e −) + valor(es); attr = "data-k" (formulário) ou "data-src" (visualização)
 function tolBlockHTML(attr, get, withKind = true){
   const tp = get("tipoP") || "";
@@ -3197,7 +3335,7 @@ function fieldHTML([k, label, def], wide){
   if (k === "aloj") return `<label>${label}<select data-k="aloj" class="orient" style="width:100%"><option value="N"${def !== "S" ? " selected" : ""}>Não · medidas da peça</option><option value="S"${def === "S" ? " selected" : ""}>${S15_TYPES.includes($("genType").value) ? "Sim · altura menor como o Fast Seal (8,5 → 8,19)" : ALOJ_RASP[$("genType").value] ? "Sim · altura menor −4 % (0,3 a 1 mm)" : "Sim · altura −10 % (máx. 1 mm até 20; máx. 2 mm acima)"}</option></select></label>`;
   if (k === "sec" && $("genType").value === "pso") return `<label>${label}<input data-k="sec" type="text" inputmode="decimal" list="psoSecList" value="${String(def).replace(".", ",")}" placeholder="1,78 · 2,62 · 3,53 · 5,33 · 6,99 · 8,4 ou outra"><datalist id="psoSecList">${[1.78, 2.62, 3.53, 5.33, 6.99, 8.4].map(v => `<option value="${String(v).replace(".", ",")}">Parker ±${String(parkerTol(50, v).wTol).replace(".", ",")}</option>`).join("")}</datalist></label>`;   // PSO 109: secção livre, 5 padrão Parker sugeridas
   if (k === "med") return `<label>${label}<select data-k="med" class="orient" style="width:100%"><option value="A"${!["P","T"].includes(def) ? " selected" : ""}>Padrão · Ø de haste/alojamento, altura da peça</option><option value="P"${def === "P" ? " selected" : ""}>Medidas da peça · pontas dos lábios no Ø digitado</option><option value="T"${def === "T" ? " selected" : ""}>Tudo alojamento · altura menor (−10 %, máx. 0,7 até H10)</option></select></label>`;   // DUAL SEAL (usuário 17/11/2026)
-  if (k === "peca") return `<label>${label}<select data-k="peca" class="orient" style="width:100%">${Object.entries($("genType").value === "pse22" ? PSE22_PECAS : $("genType").value === "pse300" ? PSE300_PECAS : is138($("genType").value) ? PSE138_PECAS : is120($("genType").value) ? PSE120_PECAS : ["pse102r","pse104r","pse102","pse104"].includes($("genType").value) ? PSE102R_PECAS : PSH110_PECAS).map(([v, t]) => `<option value="${v}"${def === v ? " selected" : ""}>${t}</option>`).join("")}</select></label>`;
+  if (k === "peca") return `<label>${label}<select data-k="peca" class="orient" style="width:100%">${Object.entries($("genType").value === "psh107c" ? PSH107C_PECAS : $("genType").value === "pse22" ? PSE22_PECAS : $("genType").value === "pse300" ? PSE300_PECAS : is138($("genType").value) ? PSE138_PECAS : is120($("genType").value) ? PSE120_PECAS : ["pse102r","pse104r","pse102","pse104"].includes($("genType").value) ? PSE102R_PECAS : PSH110_PECAS).map(([v, t]) => `<option value="${v}"${def === v ? " selected" : ""}>${t}</option>`).join("")}</select></label>`;
   if (k === "matM" || k === "matF" || ((k === "matV" || k === "matW") && $("genType").value === "pse22") || (k === "matR" && ["pse120","psh120","pse102r","pse104r","pse102","pse104","pse138","pse300"].includes($("genType").value)) || (k === "mat" && is138($("genType").value))) return `<label>${label}<select data-k="${k}" class="orient" style="width:100%">${Object.entries(ARR_MAT).map(([v, a]) => `<option value="${v}"${def === v ? " selected" : ""}>${v === "NYLON" ? "PEAD (Nylon / PEAD)" : a[0]}</option>`).join("")}</select></label>`;
   if (k === "corte") return `<label>${label}<select data-k="corte" class="orient" style="width:100%"><option value="S"${def !== "N" ? " selected" : ""}>Com corte${$("genType").value === "psg101" ? "" : " (como o PSG 101)"}</option><option value="N"${def === "N" ? " selected" : ""}>Sem corte</option></select></label>`;
   if (k === "angC") return `<label>${label}<input data-k="angC" type="text" inputmode="decimal" list="angCList" value="${String(def).replace(".", ",")}" placeholder="30 · 45 · 60"><datalist id="angCList"><option value="30"><option value="45"><option value="60"></datalist></label>`;
@@ -3259,7 +3397,7 @@ function buildForm(){
   { // 5.125.1 (usuário: "onde fica?"): O-ring (medida do anel, secção, Ø interno) à vista, junto das medidas, antes da ordem ext./int.; 5.125.3: Ø interno fica em Parâmetros fixos
     const ord = $("genMain").querySelector('[data-k="ordIE"]');
     for (const k of ["oSug", "oc"]){ const e = $("genParams").querySelector(`[data-k="${k}"]`); if (e && ord) ord.closest("label").before(e.closest("label")); } }
-  $("btnPreview").style.display = $("btnDraw").style.display = ["pse22","dual","pse127","psh131","iso","dhr","dpr","psh110","psh110t","psr101","psr118","psa108","psa108f","psa108a","psa108c","psa109","psa110","psa111","psg101","psg103","psg104","semch","lip","pso","pse106","psh106","psh108","psh117","psh105","psh101","pse105","pse101","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr211","psr212","pse102r","pse104r","pse102","pse104","pse120","psh120","pse138","psh138","pse300","psr102","tarugo"].includes($("genType").value) ? "" : "none";
+  $("btnPreview").style.display = $("btnDraw").style.display = ["psh107c","pse22","dual","pse127","psh131","iso","dhr","dpr","psh110","psh110t","psr101","psr118","psa108","psa108f","psa108a","psa108c","psa109","psa110","psa111","psg101","psg103","psg104","semch","lip","pso","pse106","psh106","psh108","psh117","psh105","psh101","pse105","pse101","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr211","psr212","pse102r","pse104r","pse102","pse104","pse120","psh120","pse138","psh138","pse300","psr102","tarugo"].includes($("genType").value) ? "" : "none";
   state.orient = "portrait"; $("pvOrient").value = $("dwgOrient").value = "portrait";   // padrão: folha em pé (retrato) em todos os perfis
   generate();
   try { updateProfBtn(); } catch(e){}
@@ -3316,7 +3454,7 @@ function dpFormSync(){
   const box = $("genMain"); if (!box) return;
   const tp = document.querySelector("#genBox [data-k=tipoP]"), dhr = $("genType").value === "dhr", on = dhr || ($("genType").value === "iso" && tp && tp.value === "dp");
   { const b = $("btnSaveDes"); if (b) b.style.display = on || DESENHO_TYPES.includes($("genType").value) ? "" : "none"; }   // 5.104.0 (usuário 27/11/2026): em todos os perfis com desenho
-  { const b = $("btnPrint110"), t = $("genType").value; if (b){ b.style.display = t === "psh110" || t === "pse22" || is138(t) || ["pse102r","pse102","pse104","pse120","psh120"].includes(t) ? "" : "none"; b.innerHTML = is138(t) || ["pse102r","pse102","pse104","pse120","psh120"].includes(t) ? "&#x1F5A8; Imprimir os 2" : "&#x1F5A8; Imprimir os 3"; b.title = is120(t) ? (t === "psh120" ? "PSH" : "PSE") + " 120: imprime os 2 desenhos (ANEL GT e anel A) com as medidas da tela" : t === "pse102r" ? "PSE 102 R: imprime os 2 desenhos (gaxeta e anel A) com as medidas da tela" : t === "pse102" || t === "pse104" ? (t === "pse104" ? "PSE 104" : "PSE 102") + ": imprime os 2 desenhos (gaxeta e calço A) com as medidas da tela" : is138(t) ? "PSE / PSH 138: imprime os 2 desenhos (anel de teflon e anel de borracha A) com as medidas da tela" : t === "pse22" ? "PSE 22: imprime os 3 desenhos do conjunto (ativador, vedador A e arruela B) com as medidas da tela" : "PSH 110: imprime os 3 desenhos do conjunto (intermediária, base A e tampa B) com as medidas da tela"; } }   // 5.128.4: PSE 138 também   // 5.99.16   // 5.99.8: "Salvar só o desenho" no PSE 108 (5.99.9: e no PSG 101; 5.99.13: e no PSA 108)
+  { const b = $("btnPrint110"), t = $("genType").value; if (b){ b.style.display = t === "psh107c" || t === "psh110" || t === "pse22" || is138(t) || ["pse102r","pse102","pse104","pse120","psh120"].includes(t) ? "" : "none"; b.innerHTML = is138(t) || ["pse102r","pse102","pse104","pse120","psh120"].includes(t) ? "&#x1F5A8; Imprimir os 2" : "&#x1F5A8; Imprimir os 3"; b.title = t === "psh107c" ? "PSH 107 com calço: imprime as 3 folhas (conjunto, gaxeta e calço) com as medidas da tela" : is120(t) ? (t === "psh120" ? "PSH" : "PSE") + " 120: imprime os 2 desenhos (ANEL GT e anel A) com as medidas da tela" : t === "pse102r" ? "PSE 102 R: imprime os 2 desenhos (gaxeta e anel A) com as medidas da tela" : t === "pse102" || t === "pse104" ? (t === "pse104" ? "PSE 104" : "PSE 102") + ": imprime os 2 desenhos (gaxeta e calço A) com as medidas da tela" : is138(t) ? "PSE / PSH 138: imprime os 2 desenhos (anel de teflon e anel de borracha A) com as medidas da tela" : t === "pse22" ? "PSE 22: imprime os 3 desenhos do conjunto (ativador, vedador A e arruela B) com as medidas da tela" : "PSH 110: imprime os 3 desenhos do conjunto (intermediária, base A e tampa B) com as medidas da tela"; } }   // 5.128.4: PSE 138 também   // 5.99.16   // 5.99.8: "Salvar só o desenho" no PSE 108 (5.99.9: e no PSG 101; 5.99.13: e no PSA 108)
   const lab = k => { const e = box.querySelector(`[data-k="${k}"]`); return e ? e.closest("label") : null; };
   let sec = box.querySelector("[data-k=sec][data-dpsec]");   // só o campo criado aqui (lip, dpr, pso têm secção própria)
   const di = box.querySelector("[data-k=dint]"), de = box.querySelector("[data-k=dext]"), hh = box.querySelector("[data-k=h]");
@@ -3465,7 +3603,7 @@ function saveForm(){
 // bucha digitada (é da medida daquele item). PSE 108 (DP) e Arruela ISO são o mesmo gerador: chaves separadas.
 // 5.250.0 (usuário 10/12/2026: "a bucha em NBR não está voltando, fica a última digitada" → "corrige todos"): biR / boR (bucha da 2ª peça:
 // calço do PSE 102/104, borracha do PSE 138/PSH 138/PSE 300) também não voltam — vazio = automática, como bi / bo
-const PROF_MEM_SKIP = new Set(["bi", "bo", "biR", "boR", "biF", "boF", "ordIE", "angG", "chG", "cOut", "cExtF", "cExtT", "cIntF", "cIntT"]);   // 5.166.0: PSA 110 abre sempre com 45°
+const PROF_MEM_SKIP = new Set(["bi", "bo", "biR", "boR", "biF", "boF", "biK", "boK", "ordIE", "angG", "chG", "cOut", "cExtF", "cExtT", "cIntF", "cIntT"]);   // 5.166.0: PSA 110 abre sempre com 45°
 // 5.121.0 (usuário 02/12/2026): campos "ESPECIAL: …" não voltam ao abrir o Simulador nem ao escolher o perfil de novo (começam vazios = regra)
 function especialKey(type, k){ const G = GEN[type]; return !!G && [...(G.main || []), ...(G.params || [])].some(f => f[0] === k && /^ESPECIAL/i.test(String(f[1]))); }
 function profMemKey(){ const t = $("genType").value, tp = document.querySelector("#genBox [data-k=tipoP]"); return t === "iso" && tp && tp.value === "dp" ? ((document.querySelector("#genBox [data-k=dpd]") || {}).value === "S" ? "pse142" : "dp") : t; }
@@ -3668,7 +3806,7 @@ function generateCore(fromInput){
     if (bi && bed2){ bi.value = String(bedW); bi.title = d76 ? "Corte com a T6D76 (secção > 22) — lâmina 3,2" : "Corte com a T6D16 (Celeron, latão ou secção > 14,8) — bedame 2"; }
     else if (bi && !bed2 && bi.readOnly){ bi.value = bi.dataset.prev || "1"; bi.readOnly = false; bi.title = ""; p.bed = Number(String(bi.value).replace(",", ".")) || 1; } }
   if (bed2 && "bed" in p && !["psr211","psr212"].includes(type)){ p.bedOrig = p.bed; p.bed = bedW; p.bedD16 = true; }
-  if ("oSug" in p) oringSugSync(p);
+  if (type === "psh107c"){ const q = Object.assign({}, p, { tipoGen: "psh107" }); oringSugSync(q); p.oID = q.oID; } else if ("oSug" in p) oringSugSync(p);
   const faca14 = FACA14_TYPES.includes(type) && p.faca14 === "S";   // 5.325.0: D14 faca = interno reto (sem chanfro interno nem broca)
   if (faca14){ p.chI = 0; p.angIT = ""; p.broca = "N"; }
   let lines = g.build(p), d16 = false;
@@ -3765,7 +3903,7 @@ function generateCore(fromInput){
   // e os afastamentos em Z (G0 Z50 do início, Z70 / Z50 antes de trocar a ferramenta) vão para Z100. Só no Celeron.
   if (type !== "pso" && (p.matA === "CELERON" || /CELERON/i.test(String(p.mat || ""))))
     lines = lines.map(l => { l = String(l).replace(/:/g, ""); return /^\s*(G0+\s+)?Z(50|70)(\.0+)?\s*$/.test(l) ? l.replace(/Z(50|70)(\.0+)?/, "Z100") : l; });
-  const fname = (type === "pse22" || type === "dual" || type === "pse127" || type === "psh131" || type === "iso" || type === "dhr" || type === "dpr" || type === "psh110" || type === "psh110t" || type === "psr101" || type === "psr118" || type === "psa108" || type === "psa108f" || type === "psa108a" || type === "psa108c" || type === "psa109" || type === "psa110" || type === "psa111" || type === "psg101" || type === "psg103" || type === "psg104" || type === "lip" || type === "pso" || type === "pse106" || type === "psh106" || type === "psh108" || type === "psh117" || type === "psh125" || type === "psh105" || type === "psh101" || type === "pse105" || type === "pse101" || type === "pse103" || type === "pse107" || type === "pse118" || type === "psh107" || type === "psh121" || type === "psh103" || type === "psr102" || type === "psr211" || type === "psr212" || type === "pse102r" || type === "pse104r" || type === "pse102" || type === "pse104" || is120(type) || type === "tarugo" || is138(type)) ? pieceFile(p) + ((pb => buchaIsException(pb) || (state.alterNum && pb.bi !== "" && pb.bo !== "") ? ` ${gen15(pb.bi)}X${gen15(pb.bo)}` : "")(is138(type) ? pse138Q(p) : type === "pse102r" || type === "pse102" || type === "pse104" ? pse102Q(p) : p)) : `PSA108 ${gen15(p.dint)}X${gen15(p.dext)}X${gen15(p.h)} - ${xround(p.n,0)} pcs`;
+  const fname = (type === "psh107c" || type === "pse22" || type === "dual" || type === "pse127" || type === "psh131" || type === "iso" || type === "dhr" || type === "dpr" || type === "psh110" || type === "psh110t" || type === "psr101" || type === "psr118" || type === "psa108" || type === "psa108f" || type === "psa108a" || type === "psa108c" || type === "psa109" || type === "psa110" || type === "psa111" || type === "psg101" || type === "psg103" || type === "psg104" || type === "lip" || type === "pso" || type === "pse106" || type === "psh106" || type === "psh108" || type === "psh117" || type === "psh125" || type === "psh105" || type === "psh101" || type === "pse105" || type === "pse101" || type === "pse103" || type === "pse107" || type === "pse118" || type === "psh107" || type === "psh121" || type === "psh103" || type === "psr102" || type === "psr211" || type === "psr212" || type === "pse102r" || type === "pse104r" || type === "pse102" || type === "pse104" || is120(type) || type === "tarugo" || is138(type)) ? pieceFile(p) + ((pb => buchaIsException(pb) || (state.alterNum && pb.bi !== "" && pb.bo !== "") ? ` ${gen15(pb.bi)}X${gen15(pb.bo)}` : "")(type === "psh107c" ? psh107cBucha(p) : is138(type) ? pse138Q(p) : type === "pse102r" || type === "pse102" || type === "pse104" ? pse102Q(p) : p)) : `PSA108 ${gen15(p.dint)}X${gen15(p.dext)}X${gen15(p.h)} - ${xround(p.n,0)} pcs`;
   load(lines.join("\n"), fname); state.progExt = false; state.genSrc = lines.join("\n");   // 5.255.0: programa como o Simulador gerou (registro das alterações do adm) · 5.99.2: programa do formulário → desenho do formulário
   if (!g.check(p)) try { $("genMsg").textContent += costTxt(pieceCost(lines.join("\n"), ["ciclo", "semch"].includes(type) ? xround(p.n, 0) : (isPSA(type) || type === "iso" || type === "dhr" || type === "tarugo") ? cicloPcs(p) : 1)); } catch(e){}
   // 🧰 T8D8 → T6D16 quando a secção passa de 14,8 (feito acima, antes de montar o programa)
@@ -4057,6 +4195,7 @@ function autoBucha(p){
   const q = Object.assign({}, p, { bi: "", bo: "" });
   try {
     if (["pse106","psh106","psh108","psh117","psh105","psh101","pse105","pse101","pse107","psh107","psh103","pse103","pse118","psh121","psh125"].includes(p.tipoGen)){ const g = pseFscGeom(q); return [g.bi, g.bo]; }
+    if (p.tipoGen === "psh107c"){ const g = psh107cGeom(Object.assign(q, { biK: "", boK: "" })); return psh107cPiece(p) === "A" ? [g.biK, g.boK] : [g.bi, g.bo]; }
     if (["psr211","psr212"].includes(p.tipoGen)){ const g = psr211Geom(q); return [g.bi, g.bo]; }
     if (p.tipoGen === "pse102r"){ if (pse102rPiece(p) === "A") return null; const g = pse102rGeom(q); return [g.bi, g.bo]; } if (p.tipoGen === "pse104r"){ const g = pse104rGeom(q); return [g.bi, g.bo]; } if (p.tipoGen === "pse102" || p.tipoGen === "pse104"){ if (pse102rPiece(p) === "A") return null; const g = (p.tipoGen === "pse104" ? pse104Geom : pse102Geom)(q); return [g.bi, g.bo]; }
     if (is120(p.tipoGen)){ if (pse102rPiece(p) === "A") return null; const g = pse120Geom(q); return [g.bi, g.bo]; }   // 5.332.0: anel A com bucha biR / boR (como o PSE 102 R)
@@ -5971,7 +6110,7 @@ GEN.pse22 = { name: "PSE 22",
 TEXT_KEYS.add("matV"); TEXT_KEYS.add("matW");
 // ---- escolha do perfil pela imagem (como a galeria do Fast Seal): separado por veio, pistão, raspadores e arruelas ----
 const PROF_GROUPS = [
-  ["Veio (haste)", ["psh131", "psh106", "psh108", "psh101", "psh105", "psh117", "psh125", "psh107", "psh121", "psh103", "psh110", "psh110t", "lip", "dhr", "psh138", "psh120"]],
+  ["Veio (haste)", ["psh131", "psh106", "psh108", "psh101", "psh105", "psh117", "psh125", "psh107", "psh107c", "psh121", "psh103", "psh110", "psh110t", "lip", "dhr", "psh138", "psh120"]],
   ["Pistão (camisa)", ["pse127", "pse106", "pse101", "pse105", "pse102r","pse104r","pse102","pse104", "pse120", "pse138", "pse300", "pse22", "pse107", "pse118", "pse103", "dp", "pse142", "dpr"]],
   ["Raspadores", ["psr101", "psr102", "psr118", "psr211", "psr212"]],
   ["Estáticos", ["pso", "dual"]],   // DUAL SEAL na aba Estáticos (usuário 18/11/2026)
@@ -5980,7 +6119,7 @@ const PROF_GROUPS = [
   ["Moldagem", ["psa108a"]]];   // 5.269.0 (usuário 14/12/2026: "a parte da flange coloca em uma aba separada; vamos chamar de MOLDAGEM")
 // 5.134.0 (usuário 03/12/2026: "os perfis que acrescentamos hoje colocar como teste"): selo EM TESTE nos cartões e aviso ao gerar.
 // Quando o perfil for aprovado na máquina, é só tirar daqui.
-const PROF_TESTE = new Set(["pse22", "pse138", "psh138", "pse300", "pse104r", "psr118", "pse102", "pse104", "pse142", "psh120"]);   // 5.333.0: + PSH 120
+const PROF_TESTE = new Set(["pse22", "pse138", "psh138", "pse300", "pse104r", "psr118", "pse102", "pse104", "pse142", "psh120", "psh107c"]);   // 5.333.0: + PSH 120
 function profTesteTag(t){ return PROF_TESTE.has(t) ? `<b class="tagTeste" style="font:700 9.5px Segoe UI,Arial;color:#fff;background:#d97706;border-radius:4px;padding:1px 5px;letter-spacing:.3px">EM TESTE</b>` : ""; }
 // 5.127.0 (usuário 03/12/2026: "acrescenta essa lista de perfil ao nosso simulador" — catálogo PARTS-SEALS - LISTA DE PERFIS.pdf):
 // CATÁLOGO COMPLETO na janela "Escolha o perfil" e na tela inicial. Imagens do site parts-seals.com.br/produtos (melhores que as do
@@ -6085,6 +6224,7 @@ function profThumb(type){
   if (is138(type)) try { const P = profDefaults(type), H = Number(P.h), sh = (q, L) => ringProfile(pse138DrawP(Object.assign({}, P, { peca: q }))).map(([z, r]) => [z - (H - L) / 2, r]);
     const G = pse138Geom(P); pts = sh("A", G.nbr.Ls); ring = sh("U", G.ptfe.Ls); } catch(e){ ring = null; }
   let ring3 = null;
+  if (type === "psh107c") try { const G = psh107cGeom(profDefaults(type)), P = psh107cPoly(G); pts = P.gax; ring = P.calco.map(([z, r]) => [-G.pt - z, r]); } catch(e){ ring = null; }   // gaxeta + calço montados
   if (type === "pse22") try { const C = pse22Conjunto(profDefaults("pse22")); pts = C.at; ring = C.ved; ring2 = C.a1; ring3 = C.a2; } catch(e){ ring = ring2 = ring3 = null; }   // PSE 22: o conjunto montado
   // 5.138.0: PSR 118 — o O-ring entra no enquadramento (a bolinha saía cortada do quadro)
   const oBox = type === "psr118" ? (G => [[-G.H - G.za - G.R, G.rC - G.R], [-G.H - G.za + G.R, G.rC + G.R]])(psr118Geom(profDefaults(type))) : [];
@@ -6909,7 +7049,7 @@ const PROF_DESC = {
   psh106: "Gaxeta U de haste · externo sem folga", pse106: "Gaxeta U de pistão · interno sem folga",
   psh105: "Gaxeta de haste · lábio interno recuado", psh101: "Gaxeta de haste · como o 105, face plana", pse101: "Gaxeta de pistão · como o 105, canal mais fundo", pse105: "Gaxeta de pistão · lábio externo recuado",
   psh117: "Gaxeta de haste com lábio V atrás", psh125: "PSH 117 com canal de O-ring",
-  psh107: "Gaxeta de haste com O-ring ativador", pse107: "Gaxeta de pistão com O-ring ativador",
+  psh107: "Gaxeta de haste com O-ring ativador", psh107c: "PSH 107 + calço na frente contornando o O-ring (2 peças)", pse107: "Gaxeta de pistão com O-ring ativador",
   psh121: "PSH 107 com chanfros menores nos lábios", pse118: "PSE 107 com chanfros menores nos lábios",
   psh103: "Lábio interno recuado + canal de O-ring", pse103: "Lábio externo recuado + canal de O-ring",
   psh108: "Gaxeta de haste · canal raso de fundo reto", psh110: "Chevron 45° · base, intermediárias e tampa",
@@ -7109,9 +7249,9 @@ function progDir(forceNew, silent){ return pickDir("dirProgramasCNC", "programas
 async function fileExists(dir, name){ try { await dir.getFileHandle(name); return true; } catch(e){ if (e && e.srvFalha) throw e; return false; } }   // v5.87.0: W: sem resposta não vira "não existe"
 async function writeFile(dir, name, bytes){ const fh = await dir.getFileHandle(name, { create: true }); const w = await fh.createWritable(); await w.write(bytes); await w.close(); }
 // ---- desenho em PDF salvo na pasta DESENHOS (padrão: PERFIL\PERFIL (medidas) número\PERFIL (medidas) número.pdf) ----
-const DESENHO_TYPES = ["pse22","tarugo","dual","pse127","psh131","dhr","dpr","psh110","psh110t","psr101","psr118","psa108","psa108f","psa108a","psa108c","psa109","psa110","psa111","psg101","psg103","psg104","semch","pse106","psh106","psh108","psh117","psh105","psh101","pse105","pse101","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr102","psr211","psr212","pse102r","pse104r","pse102","pse104","pse120","psh120","pse138","psh138","pse300","iso","lip","pso"];
+const DESENHO_TYPES = ["psh107c","pse22","tarugo","dual","pse127","psh131","dhr","dpr","psh110","psh110t","psr101","psr118","psa108","psa108f","psa108a","psa108c","psa109","psa110","psa111","psg101","psg103","psg104","semch","pse106","psh106","psh108","psh117","psh105","psh101","pse105","pse101","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr102","psr211","psr212","pse102r","pse104r","pse102","pse104","pse120","psh120","pse138","psh138","pse300","iso","lip","pso"];
 // pasta da família e nome base, como já estão no W: (arruela ISO → PSA 108, DH → PSH 129 (DH))
-function desFam(p){ if (p.aco108) return "FLANGE"; if (p.tipoGen === "psa108c") return "PSA 108"; if (p.tipoGen === "psa109") return "PSA 109"; if (p.tipoGen === "psa110") return "PSA 110"; if (p.tipoGen === "psa111") return "PSA 111"; if (p.tipoGen === "psa108" || p.tipoGen === "semch") return "PSA 108"; if (p.tipoGen === "psg101") return "PSG 101"; if (p.tipoGen === "psg103") return "PSG 103"; if (p.tipoGen === "psg104") return "PSG 104"; if (p.tipoGen === "iso") return isDPD(p) ? "PSE 142" : pieceKind(p) === "dp" ? "PSE 108 (DP)" : "PSA 108"; if (p.tipoGen === "lip") return "PSH 129 (DH)"; if (p.tipoGen === "dhr") return "PSH 124"; if (p.tipoGen === "dpr") return "PSE 125 (DPR)"; return pieceName(p); }
+function desFam(p){ if (p.tipoGen === "psh107c") return psh107cPiece(p) === "A" ? "VEDADOR" : "PSH 107"; if (p.aco108) return "FLANGE"; if (p.tipoGen === "psa108c") return "PSA 108"; if (p.tipoGen === "psa109") return "PSA 109"; if (p.tipoGen === "psa110") return "PSA 110"; if (p.tipoGen === "psa111") return "PSA 111"; if (p.tipoGen === "psa108" || p.tipoGen === "semch") return "PSA 108"; if (p.tipoGen === "psg101") return "PSG 101"; if (p.tipoGen === "psg103") return "PSG 103"; if (p.tipoGen === "psg104") return "PSG 104"; if (p.tipoGen === "iso") return isDPD(p) ? "PSE 142" : pieceKind(p) === "dp" ? "PSE 108 (DP)" : "PSA 108"; if (p.tipoGen === "lip") return "PSH 129 (DH)"; if (p.tipoGen === "dhr") return "PSH 124"; if (p.tipoGen === "dpr") return "PSE 125 (DPR)"; return pieceName(p); }
 function desBase(p){ if (p.aco108) return "FLANGE"; if (p.tipoGen === "psa108c") return "PSA 108 C CORTE"; if (p.tipoGen === "psa109") return "PSA 109"; if (p.tipoGen === "psa110") return "PSA 110"; if (p.tipoGen === "psa111") return "PSA 111"; if (p.tipoGen === "psa108" || p.tipoGen === "semch") return "PSA 108"; if (p.tipoGen === "psg101") return "PSG 101"; if (p.tipoGen === "psg103") return "PSG 103"; if (p.tipoGen === "psg104") return "PSG 104"; if (p.tipoGen === "iso") return isDPD(p) ? "PSE 142" : pieceKind(p) === "dp" ? "PSE 108" : "PSA 108"; if (p.tipoGen === "lip") return "PSH 129"; if (p.tipoGen === "dhr") return "PSH 124"; if (p.tipoGen === "dpr") return "PSE 125"; return pieceName(p); }
 // 5.263.0: uma promessa por endereço — quem pede enquanto a biblioteca ainda está baixando espera ela terminar (antes resolvia na hora,
 // sem o jsPDF pronto); falhou (sem internet) → tira a tag e tenta de novo no próximo pedido
@@ -7149,7 +7289,7 @@ function desenhoFolderName(p, num){
   // ALOJAMENTO (usuário 07/11/2026): o nome da pasta/arquivo do desenho fica com a altura do ALOJAMENTO (igual ao cadastro); dentro do desenho, a altura final
   const a = key => (p.alojDone && p.alojK === key && p.alojH0 > 0) ? p.alojH0 : p[key];
   // n arredonda (DH: 47,62 + 2 × 3,24 dava 54.099999999999994 — usuário 09/11)
-  const n = v => String(+Number(v).toFixed(3)), dims = p.tipoGen === "pso" ? [p.sec, p.dint] : p.tipoGen === "psr101" ? [p.dint, p.dext, p.h1, p.h2, p.h] : p.tipoGen === "psr102" ? [p.dint, p.dext, a("hh"), p.h] : ["psr211","psr212"].includes(p.tipoGen) ? [p.dint, p.dext, a("hb"), p.h] : p.from3D && !p.fromProg && p.cotas3D ? (q => [q.dint, q.dext, q.h])(nom3D(p)) : [p.dint, p.dext, a("h")];   // 5.236.0: 3D com as medidas nominais da janela de ajustes
+  const n = v => String(+Number(v).toFixed(3)), dims = p.tipoGen === "psh107c" ? [p.dint, p.dext, psh107cPiece(p) === "A" ? p.hK : p.h] : p.tipoGen === "pso" ? [p.sec, p.dint] : p.tipoGen === "psr101" ? [p.dint, p.dext, p.h1, p.h2, p.h] : p.tipoGen === "psr102" ? [p.dint, p.dext, a("hh"), p.h] : ["psr211","psr212"].includes(p.tipoGen) ? [p.dint, p.dext, a("hb"), p.h] : p.from3D && !p.fromProg && p.cotas3D ? (q => [q.dint, q.dext, q.h])(nom3D(p)) : [p.dint, p.dext, a("h")];   // 5.236.0: 3D com as medidas nominais da janela de ajustes
   return `${desBase(p)} (${dims.map(n).join(" X ")}) ${String(num).replace(/^0+(?=\d)/, "")}`.replace(/\s+$/, "");
 }
 // ---- Programa já existente pela pasta DESENHOS (usuário 17/11/2026) ----
@@ -7253,6 +7393,7 @@ async function saveDrawingPdf(p, num, dd, keepIfExists, pitName, extra){
   if (extra) return ` · desenho: DESENHOS\\${desFam(p)}\\${fd}\\${fn} (o desenho correto e o pedido ARGUS ficaram como estavam)`;
   state.lastDrawing = { dd, p, num, pit: pitName || "", pdf: `${DESENHOS_W}\\${desFam(p)}\\${fd}\\${fn}` };   // imprimir depois (pvPrint) também grava o pedido
   let comp = "";
+  if (p.tipoGen === "psh107c") try { const c = await psh107cCompleto(dd, fam, fd, p, num); if (c){ if (psh107cPiece(p) !== "A") state.lastDrawing.anexo = c.path; comp = ` · conjunto + gaxeta + calço juntos em DESENHOS\\PSH 107\\${c.fd}\\${PDF_COMPLETO}\\${c.fd}.pdf`; } } catch(e){ comp = " · PDF com as 3 folhas NÃO gravado: " + e.message; }
   if (PDF_VARIAS.includes(p.tipoGen)) try { const c = await pdfCompleto(sub, fd, p); if (c){ state.lastDrawing.anexo = c.path; comp = ` · ${c.n} folha(s) juntas em DESENHOS\\${desFam(p)}\\${fd}\\${PDF_COMPLETO}\\${fd}.pdf`; } } catch(e){ comp = " · PDF com todas as folhas NÃO gravado: " + e.message; }
   try { ped = await pedidoArgus(dd, p, num, state.lastDrawing.anexo || state.lastDrawing.pdf, pitName); } catch(e){ ped = " · pedido ARGUS NÃO gravado: " + e.message; }
   return ` · desenho: DESENHOS\\${desFam(p)}\\${fd}\\${fn}${comp}${ped}`;
@@ -7495,7 +7636,7 @@ async function histAppend(dir, rec){
     await histPoe(dir, rec);
   } } catch(e){} })();
 }
-// 5.369.1: com o servidor, só a linha nova vai para o FIM do arquivo travado (/fs/append): dois PCs juntos não apagam mais a linha um do outro.
+// 5.371.1: com o servidor, só a linha nova vai para o FIM do arquivo travado (/fs/append): dois PCs juntos não apagam mais a linha um do outro.
 // Servidor antigo ainda ligado (404), arquivo que não existe ou sem as colunas novas: regrava o arquivo inteiro, como antes
 async function histPoe(dir, rec){
   const rows = await histRead(dir, true), dH = await histDir(dir);
@@ -7775,7 +7916,7 @@ async function saveProgram0(auto){
     // 5.100.1 (usuário 27/11/2026): PSE 102 R — depois da gaxeta (U) o formulário passa para o anel A (POM)
     const u102 = !auto && gp && ["pse102r","pse104r","pse102","pse104","pse120","psh120","pse138","psh138","pse300"].includes(gp.tipoGen) && pse102rPiece(gp) === "U";   // 5.103.0: + PSE 120
     if (auto) $("genMsg").textContent = `✏️ ${state.alterNote || ""} Salvo: ${pitName} (Programas_CNC) e ${mcsName} (MCS 500)${pdfMsg}${tempo()}. O ${state.alterNum} original não mudou.`;
-    if (!auto && !desCiclo && !s110 && gp && DESENHO_TYPES.includes(gp.tipoGen) && !/NÃO salvo|não salvo/.test(pdfMsg)) setTimeout(() => { openPreview(); setTimeout(() => { updatePrintCss(); window.print(); if (u102) setTimeout(() => { const sel = document.querySelector('#genBox [data-k=peca]'); if (sel){ sel.value = "A"; generate(); setTimeout(() => { $("genMsg").textContent = `Salvo ${gp.tipoGen === "pse300" ? "o anel de PU" : is138(gp.tipoGen) ? "o anel de teflon" : is120(gp.tipoGen) ? "o ANEL GT" : "a gaxeta"} ${pitName}. Agora ${is138(gp.tipoGen) ? "o ANEL DE BORRACHA" : "o ANEL DE APOIO"} (A, ${ringMatLabel(is138(gp.tipoGen) ? pse138Q(Object.assign({}, gp, { peca: "A" })) : gp)}): clique em 💾 Salvar — sugere ${(base.match(/^\d+/) || [base])[0]}A.`; }, 300); } }, 300); }, 400); }, 100);   // imprime o desenho salvo
+    if (!auto && !desCiclo && !s110 && gp && DESENHO_TYPES.includes(gp.tipoGen) && !/NÃO salvo|não salvo/.test(pdfMsg)) setTimeout(() => { openPreview(); setTimeout(() => { updatePrintCss(); window.print(); if (gp.tipoGen === "psh107c" && psh107cPiece(gp) === "M") setTimeout(() => psh107cVaiCalco(pitName), 400); if (u102) setTimeout(() => { const sel = document.querySelector('#genBox [data-k=peca]'); if (sel){ sel.value = "A"; generate(); setTimeout(() => { $("genMsg").textContent = `Salvo ${gp.tipoGen === "pse300" ? "o anel de PU" : is138(gp.tipoGen) ? "o anel de teflon" : is120(gp.tipoGen) ? "o ANEL GT" : "a gaxeta"} ${pitName}. Agora ${is138(gp.tipoGen) ? "o ANEL DE BORRACHA" : "o ANEL DE APOIO"} (A, ${ringMatLabel(is138(gp.tipoGen) ? pse138Q(Object.assign({}, gp, { peca: "A" })) : gp)}): clique em 💾 Salvar — sugere ${(base.match(/^\d+/) || [base])[0]}A.`; }, 300); } }, 300); }, 400); }, 100);   // imprime o desenho salvo
     return true;
   } catch(e){ alert("Não foi possível salvar: " + e.message); }
   return false;
@@ -7863,7 +8004,8 @@ function printDrawings(svgs){
   let at = $("pvPage"); for (const s of svgs.slice(1)){ const d = document.createElement("div"); d.className = "pvpage pvExtra"; d.innerHTML = s; at.after(d); at = d; }
   pvLayout(); setTimeout(() => { updatePrintCss(); window.print(); }, 400);
 }
-$("btnPrint110").onclick = () => {
+$("btnPrint110").onclick = async () => {
+  if ($("genType").value === "psh107c"){ generate(); const p = state.genParams; if (!p || p.tipoGen !== "psh107c") return; return printDrawings(await psh107cFolhas(p, psh107cSalvo(p) || {}, q => drawingSVG(q))); }   // conjunto, gaxeta e calço
   if (conj2($("genType").value)){   // 5.128.4: PSE 138 — anel de teflon (número) e anel de borracha (número + A) · 5.164.0: PSE 102 — gaxeta e calço (A)
     const fp = document.querySelector("#dwgFields input[data-d=prog]"), v = prompt(is120($("genType").value) ? "Número do programa do ANEL GT (anel de apoio = número + A):" : $("genType").value === "pse102r" ? "Número do programa da gaxeta (anel = número + A):" : ["pse102","pse104"].includes($("genType").value) ? "Número do programa da gaxeta (calço = número + A):" : "Número do programa do anel de teflon (anel de borracha = número + A):", String(fp && fp.value || "").replace(/A$/i, ""));
     if (v === null) return; const num = v.trim().replace(/^(d+)/, d => d.padStart(6, "0")), k0 = (document.querySelector("#genBox [data-k=peca]") || {}).value || "U";
@@ -8113,6 +8255,7 @@ async function altRegen(dir, num, bi, bo, msg){
   if (!snap || !snap.vals || !("bi" in snap.vals) || !("bo" in snap.vals) || !GEN[snap.type]) return false;
   const back = (() => { try { return formSnapshot(); } catch(e){ return null; } })();
   snap.vals.bi = String(bi); snap.vals.bo = String(bo);
+  if (snap.type === "psh107c" && snap.vals.peca === "A"){ snap.vals.biK = String(bi); snap.vals.boK = String(bo); }
   if (snap.type === "psh110" && snap.vals.peca && snap.vals.peca !== "M"){ snap.vals.biF = String(bi); snap.vals.boF = String(bo); }   // base / tampa: bucha nos campos delas (5.113.3)
   formRestore(snap);
   const b = buchaDoProg(currentText().split("\n"));
@@ -8348,37 +8491,52 @@ async function progApagar(R, out){
   if (out.isConnected && out._todos && foi.size) progLinhas(out._todos.filter(r => r.P || r.M), out);
   progDiz((feitos ? `🗑 ${feitos} arquivo(s) apagado(s) da I: — guardados em SIMULADOR CNC\\Programas apagados.` : "Nada foi apagado.") + (erros.length ? ` ⚠ Não apagou: ${erros.join(" · ")}` : ""), erros.length ? "#b91c1c" : "#15803d");
 }
-// 5.365.0 (usuário 22/12/2026: "não enviou, a pasta está direto no PC, disco C"): 📤 grava o .PIT original da I: direto na pasta que o WinDNC
-// deste PC lê (C:\programas). Escolhida uma vez pelo navegador e lembrada neste PC (o Edge pode pedir "Permitir" ao abrir de novo).
-// O envio para o comando continua no WinDNC (a porta serial só aceita um programa por vez).
-async function progFagorPasta(nova){   // chamar logo depois do clique: abre a janela da pasta / da permissão
+// 5.365.0 (usuário 22/12/2026: "não enviou, a pasta está direto no PC, disco C"): 📤 grava o programa original da I: direto na pasta que o
+// aplicativo de envio deste PC lê (Fagor: WinDNC, C:\programas). Escolhida uma vez pelo navegador e lembrada neste PC (o Edge pode pedir
+// "Permitir" ao abrir de novo). O envio para o comando continua no WinDNC / RGDNC.
+// 5.370.0 (usuário 23/12/2026: "preciso de um botão para salvar no mcs igual o fagor e quando está sem rede e internet não está
+// funcionando"): MCS 500 com pasta própria e, sem a I:, vai a cópia deste PC, avisando a data (antes recusava).
+const PROG_CMD = {
+  P: { nome: "Fagor", app: "WinDNC", kv: "dirWinDNC", id: "windnc", dir: "Programas_CNC/", ex: "programas", fim: "No WinDNC clique em Atualizar e envie." },
+  M: { nome: "MCS", app: "RGDNC", kv: "dirRGDNC", id: "rgdnc", dir: "Programas_CNC/MCS 500/", ex: "a pasta do RGDNC", fim: "No RGDNC clique em Enviar e escolha o programa nessa pasta." } };
+async function progCmdPasta(k, nova){   // chamar logo depois do clique: abre a janela da pasta / da permissão
+  const C = PROG_CMD[k];
   if (!window.showDirectoryPicker) throw new Error("este navegador não grava em pasta: abra o Simulador pelo atalho (Edge)");
-  let h = nova ? null : await kvGet("dirWinDNC");
+  let h = nova ? null : await kvGet(C.kv);
   if (h){ let q = await h.queryPermission({ mode: "readwrite" }); if (q !== "granted") q = await h.requestPermission({ mode: "readwrite" });
     if (q !== "granted") throw new Error("sem permissão para gravar na pasta: clique de novo e escolha Permitir");
     try { for await (const x of h.keys()) break; return h; } catch(e){ h = null; } }   // pasta apagada ou trocada de nome: escolhe de novo
-  progDiz("Escolha a pasta que o WinDNC deste PC usa: Este Computador → Disco C: → programas.", "#666");
-  try { h = await window.showDirectoryPicker({ id: "windnc", mode: "readwrite" }); } catch(e){ throw new Error(e.name === "AbortError" ? "a pasta não foi escolhida" : e.message); }
-  await kvSet("dirWinDNC", h); return h;
+  progDiz(`Escolha a pasta que o ${C.app} deste PC usa: Este Computador → Disco C: → ${C.ex} (uma pasta dentro do disco, não o disco inteiro).`, "#666");
+  try { h = await window.showDirectoryPicker({ id: C.id, mode: "readwrite" }); } catch(e){ throw new Error(e.name === "AbortError" ? "a pasta não foi escolhida" : e.message); }
+  await kvSet(C.kv, h); return h;
 }
-async function progFagorManda(name){
+async function progCmdLer(k, name){   // { buf, lm, local }: o original da I:; só quando a I: não responde, a cópia deste PC (local = data dela)
+  if (await progRede()) try {
+    const r = await srvFetch(srvUrl("read", PROG_CMD[k].dir + name)); if (r.ok) return { buf: new Uint8Array(await r.arrayBuffer()), lm: +r.headers.get("X-Mtime"), local: "" };
+    if (r.status === 404 && await srvStat("Programas_CNC")) throw Object.assign(new Error("não está mais na I:"), { sumiu: true });   // apagado da I: ≠ rede que acabou de cair
+  } catch(e){ if (e.sumiu) throw e; }
+  const r = await srvFetch(`${SRV}/prog/ler?d=${k}&n=${encodeURIComponent(name)}`, { cache: "no-store" }); if (!r.ok) throw new Error("sem rede, e este programa não está na cópia deste PC");
+  return { buf: new Uint8Array(await r.arrayBuffer()), lm: 0, local: (PROG_IDX && PROG_IDX.quando) || "?" };
+}
+async function progCmdManda(k, name){
+  const C = PROG_CMD[k];
   try {
-    const dir = await progFagorPasta(false), pasta = `pasta "${dir.name}" deste PC`;
+    const dir = await progCmdPasta(k, false), pasta = `pasta "${dir.name}" deste PC`;
     progDiz(`Mandando ${name} para a ${pasta}…`, "#666");
-    if (!(await progRede())) return progDiz("SEM REDE: não dá para mandar agora. Só vai o programa original da I:, nunca a cópia deste PC.", "#b91c1c");
-    const r = await srvFetch(srvUrl("read", "Programas_CNC/" + name)); if (!r.ok) throw new Error("não está mais na I:");
-    const buf = new Uint8Array(await r.arrayBuffer()), igual = b => b.length === buf.length && b.every((v, i) => v === buf[i]), lm = +r.headers.get("X-Mtime");
+    const { buf, lm, local } = await progCmdLer(k, name), igual = b => b.length === buf.length && b.every((v, i) => v === buf[i]);
     if (!buf.length) throw new Error("o programa está vazio");
-    if (/^\s*MCS ENGENHARIA/.test(progTexto(buf))) throw new Error("este arquivo é de MCS, não serve para a Fagor");
+    const ini = progTexto(buf.subarray(0, 200)).replace(/^\u00ef\u00bb\u00bf/, ""), mcs = /^\s*MCS ?ENGENHARIA/.test(ini);
+    if (k === "P" && mcs) throw new Error("este arquivo é de MCS, não serve para a Fagor");
+    if (k === "M" && !mcs && /^\s*%/.test(ini)) throw new Error("este arquivo é de Fagor, não serve para a MCS");   // há alguns guardados na pasta MCS 500
     const le = async () => await (await dir.getFileHandle(name)).getFile(), bytes = async f => new Uint8Array(await f.arrayBuffer()), dt = t => t ? new Date(t).toLocaleString("pt-BR").slice(0, 17) : "?";
     let f = null; try { f = await le(); } catch(e){ if (e.name !== "NotFoundError") throw e; }
-    const mesmo = !!f && igual(await bytes(f));
-    if (f && !mesmo && !confirm(`Já existe um ${name} DIFERENTE na ${pasta}.\n\nNeste PC: ${dt(f.lastModified)}\nNa I:: ${dt(lm)}\n\nPode ser um programa corrigido na máquina. Trocar pelo da I:?`)) return progDiz(`${name} não foi trocado: ficou o que já estava na ${pasta}.`);
+    const mesmo = !!f && igual(await bytes(f)), av = local ? ` ⚠ SEM REDE: é a cópia deste PC (de ${local}); se alguém alterou o programa depois, confira na I: antes de usinar.` : "";
+    if (f && !mesmo && !confirm(`Já existe um ${name} DIFERENTE na ${pasta}.\n\nNa pasta: ${dt(f.lastModified)}\n${local ? `SEM REDE - cópia da I: feita em ${local}` : `Na I:: ${dt(lm)}`}\n\nPode ser um programa corrigido na máquina. Trocar pelo ${local ? "da cópia" : "da I:"}?`)) return progDiz(`${name} não foi trocado: ficou o que já estava na ${pasta}.`);
     if (!mesmo){ await writeFile(dir, name, buf); if (!igual(await bytes(await le()))) throw new Error("a cópia ficou diferente do original: mande de novo antes de usar"); }
-    progDiz(`✔ ${name} ${mesmo ? "já estava, igual, na" : "gravado na"} ${pasta}. No WinDNC clique em Atualizar e envie. Se alguém corrigiu esse programa na máquina, receba antes de enviar.`, "#15803d");
-  } catch(e){ progDiz(`Não consegui mandar ${name} para a Fagor: ${e.message}.`, "#b91c1c"); }
+    progDiz(`✔ ${name} ${mesmo ? "já estava, igual, na" : "gravado na"} ${pasta}. ${C.fim} Se alguém corrigiu esse programa na máquina, receba antes de enviar.${av}`, av ? "#b45309" : "#15803d");
+  } catch(e){ progDiz(`Não consegui mandar ${name} para a ${C.nome}: ${e.message}.`, "#b91c1c"); }
 }
-async function progFagorTroca(){ try { const h = await progFagorPasta(true); progDiz(`Pasta do WinDNC deste PC: ${h.name}`, "#15803d"); } catch(e){ progDiz("Pasta do WinDNC: " + e.message + ".", "#b91c1c"); } }
+async function progCmdTroca(k){ const a = PROG_CMD[k].app; try { const h = await progCmdPasta(k, true); progDiz(`Pasta do ${a} deste PC: ${h.name}`, "#15803d"); } catch(e){ progDiz(`Pasta do ${a}: ${e.message}.`, "#b91c1c"); } }
 async function progDesenho(dir){
   const o = $("verMsg"), w = window.open("", "_blank");
   try { if (!(await progRede())) throw new Error("os desenhos ficam só na I: (sem rede agora)");
@@ -8427,11 +8585,11 @@ async function progVer(r, k, denovo){   // denovo = releitura ao voltar do Bloco
     <canvas style="display:block;width:100%;flex:3 1 150px;min-height:130px;border:1px solid #dde;border-radius:8px"></canvas>
     <div style="display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:#555">${Object.keys(cor).map(t => `<span><i style="display:inline-block;width:12px;height:4px;border-radius:2px;background:${cor[t]};vertical-align:middle;margin-right:4px"></i>${esc(t)}</span>`).join("")}</div>
     <pre style="flex:2 1 100px;min-height:90px;overflow:auto;margin:0;padding:8px 10px;background:#f7f8fb;border:1px solid #dde;border-radius:8px;font:12px Consolas,monospace;color:#222;white-space:pre">${esc(txt)}</pre>
-    <div style="display:flex;gap:6px;flex-wrap:wrap">${PROG_MESA() ? b("c", "📋 Caminho", "Copiar o caminho para colar no aplicativo de envio", " primary") + (state.userTipo === "cons" ? "" : b("e", "✏️ Alterar", "Abrir o original da I: no Bloco de Notas")) + b("s", "💾 Área de trabalho", "Salvar na área de trabalho deste computador") : ""}${PROG_MESA() && k === "P" ? b("f", "📤 Mandar para a Fagor", "Grava este programa direto na pasta do WinDNC deste PC (C:\\programas)") + b("g", "📁 Pasta do WinDNC", "Escolher de novo a pasta que o WinDNC deste PC usa") : ""}${b("b", "⬇ Baixar", "Baixar " + name)}${r.des ? b("D", "📄 Desenho", "Abrir o PDF: " + r.des) : ""}${b("o", "🔎 Abrir no simulador", "Carregar na tela do Simulador, com a simulação passo a passo")}${PROG_APAGA() ? b("x", "🗑 Apagar", "Só o Administrador: tira este programa (Fagor e MCS) da I:") : ""}</div>`;
+    <div style="display:flex;gap:6px;flex-wrap:wrap">${PROG_MESA() ? b("c", "📋 Caminho", "Copiar o caminho para colar no aplicativo de envio", " primary") + (state.userTipo === "cons" ? "" : b("e", "✏️ Alterar", "Abrir o original da I: no Bloco de Notas")) + b("s", "💾 Área de trabalho", "Salvar na área de trabalho deste computador") : ""}${PROG_MESA() ? b("f", "📤 Mandar para a " + PROG_CMD[k].nome, `Grava este programa direto na pasta do ${PROG_CMD[k].app} deste PC (funciona também sem rede)`) + b("g", "📁 Pasta do " + PROG_CMD[k].app, `Escolher de novo a pasta que o ${PROG_CMD[k].app} deste PC usa`) : ""}${b("b", "⬇ Baixar", "Baixar " + name)}${r.des ? b("D", "📄 Desenho", "Abrir o PDF: " + r.des) : ""}${b("o", "🔎 Abrir no simulador", "Carregar na tela do Simulador, com a simulação passo a passo")}${PROG_APAGA() ? b("x", "🗑 Apagar", "Só o Administrador: tira este programa (Fagor e MCS) da I:") : ""}</div>`;
   const cv = v.querySelector("canvas"); progGraf(cv, p, cor);
   if (window.ResizeObserver){ const ro = new ResizeObserver(() => cv.isConnected ? progGraf(cv, p, cor) : ro.disconnect()); ro.observe(cv); }
   v.querySelectorAll("button[data-a]").forEach(x => x.onclick = () => { const a = x.dataset.a;
-    a[0] === "v" ? progVer(r, a[1]) : a === "f" ? progFagorManda(name) : a === "g" ? progFagorTroca() : a === "x" ? progApagar([r], $("verOut")) : a === "c" ? progCaminho(k, name) : a === "e" ? progAlterar(k, name) : a === "s" ? progMesa(k, name) : a === "b" ? progBaixar(k, name) : a === "D" ? progDesenho(r.des) : progAbrir(k, name); });
+    a[0] === "v" ? progVer(r, a[1]) : a === "f" ? progCmdManda(k, name) : a === "g" ? progCmdTroca(k) : a === "x" ? progApagar([r], $("verOut")) : a === "c" ? progCaminho(k, name) : a === "e" ? progAlterar(k, name) : a === "s" ? progMesa(k, name) : a === "b" ? progBaixar(k, name) : a === "D" ? progDesenho(r.des) : progAbrir(k, name); });
 }
 window.addEventListener("focus", () => { if (SRV && PROG_SEL && PROG_SEL.txt !== null && $("verVis")) progVer(PROG_SEL.r, PROG_SEL.k, true); });
 function progLinhas(R, out, nota){   // R = linhas { k, P, M, perf, dtx, matN, dt, des }
@@ -9668,7 +9826,7 @@ function lipProfile(p){
   return m.map(([z, r]) => [-H - z, r]);
 }
 function psoProfile(p){ const R = p.sec / 2, cr = (p.dint + p.sec) / 2, o = []; for (let k = 0; k < 48; k++){ const a = 2 * Math.PI * k / 48; o.push([-R + R * Math.cos(a), cr + R * Math.sin(a)]); } return o; }
-function profileOf(p){ return p.tipoGen === "tarugo" ? tarugoProfile(p) : p.ringA ? ringProfile(p) : is138(p.tipoGen) ? ringProfile(pse138DrawP(p)) : p.tipoGen === "dual" ? dualProfile(p) : S15_TYPES.includes(p.tipoGen) ? s15Profile(p) : is120(p.tipoGen) ? pse120Profile(p) : p.tipoGen === "psr101" ? psr101Profile(p) : p.tipoGen === "psr118" ? psr118Profile(p) : p.tipoGen === "pso" ? psoProfile(p) : p.tipoGen === "custom" ? p.customProfile : p.tipoGen === "psr102" ? psrProfile(p) : p.tipoGen === "pse102r" ? pse102rProfile(p) : p.tipoGen === "pse104r" ? pse102rProfile(p, pse104rGeom(p)) : p.tipoGen === "pse102" ? pse102rProfile(p, pse102Geom(p)) : p.tipoGen === "pse104" ? pse102rProfile(p, pse104Geom(p)) : ["psr211","psr212"].includes(p.tipoGen) ? psr211Profile(p) : p.tipoGen === "lip" ? lipProfile(p) : p.tipoGen === "dhr" ? dhrProfile(p) : p.tipoGen === "dpr" ? dprProfile(p) : p.tipoGen === "pse22" ? pse22Profile(p) : p.tipoGen === "psh110" ? psh110Profile(p) : p.tipoGen === "psh110t" ? psh110tProfile(p) : p.tipoGen === "psg103" ? psg103Profile(p) : p.tipoGen === "psg104" ? psg104Profile(p) : p.tipoGen === "psa109" ? psa109Profile(p) : p.tipoGen === "psa110" ? psa110Profile(p) : p.tipoGen === "psa111" ? psa111Profile(p) : ["pse106","psh106","psh108","psh117","psh105","psh101","pse105","pse101","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr211","psr212","pse102r","pse104r","pse102","pse104"].includes(p.tipoGen) ? pseFscProfile(p) : isoProfile(p); }
+function profileOf(p){ return p.tipoGen === "psh107c" ? psh107cProfile(p) : p.tipoGen === "tarugo" ? tarugoProfile(p) : p.ringA ? ringProfile(p) : is138(p.tipoGen) ? ringProfile(pse138DrawP(p)) : p.tipoGen === "dual" ? dualProfile(p) : S15_TYPES.includes(p.tipoGen) ? s15Profile(p) : is120(p.tipoGen) ? pse120Profile(p) : p.tipoGen === "psr101" ? psr101Profile(p) : p.tipoGen === "psr118" ? psr118Profile(p) : p.tipoGen === "pso" ? psoProfile(p) : p.tipoGen === "custom" ? p.customProfile : p.tipoGen === "psr102" ? psrProfile(p) : p.tipoGen === "pse102r" ? pse102rProfile(p) : p.tipoGen === "pse104r" ? pse102rProfile(p, pse104rGeom(p)) : p.tipoGen === "pse102" ? pse102rProfile(p, pse102Geom(p)) : p.tipoGen === "pse104" ? pse102rProfile(p, pse104Geom(p)) : ["psr211","psr212"].includes(p.tipoGen) ? psr211Profile(p) : p.tipoGen === "lip" ? lipProfile(p) : p.tipoGen === "dhr" ? dhrProfile(p) : p.tipoGen === "dpr" ? dprProfile(p) : p.tipoGen === "pse22" ? pse22Profile(p) : p.tipoGen === "psh110" ? psh110Profile(p) : p.tipoGen === "psh110t" ? psh110tProfile(p) : p.tipoGen === "psg103" ? psg103Profile(p) : p.tipoGen === "psg104" ? psg104Profile(p) : p.tipoGen === "psa109" ? psa109Profile(p) : p.tipoGen === "psa110" ? psa110Profile(p) : p.tipoGen === "psa111" ? psa111Profile(p) : ["pse106","psh106","psh108","psh117","psh105","psh101","pse105","pse101","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr211","psr212","pse102r","pse104r","pse102","pse104"].includes(p.tipoGen) ? pseFscProfile(p) : isoProfile(p); }
 function isoProfile(p){
   const eT = p.angE > 0 && p.angE < 90 ? TAN(p.angE) : 1;   // chanfro externo: chF em Z, chF × tg(ângulo) no raio (45° = igual)
   // meio perfil (corte) no plano Z x R: z de 0 (frente) a -h; r de Dint/2 a Dext/2
@@ -10469,6 +10627,7 @@ function drawingSVG(p){   // v5.48.0: erro no desenho aparece na tela (e o PDF n
 }
 function drawingSVGCore(p){ // PSE 120 (usuário 16/11/2026): UM desenho só para as duas peças (ANEL GT e anel de apoio) — o do conjunto; ringDrawP não é mais usado aqui
   if (p && is138(p.tipoGen)) p = pse138DrawP(p);   // PSE 138 (03/12/2026): desenho da peça escolhida (anel PTFE ou arruela A) com as medidas dela
+   if (p && p.tipoGen === "psh107c") p = psh107cDrawP(p);   // PSH 107 com calço: folha da peça escolhida
    if (p && p.tipoGen === "pse22") p = pse22DrawP(p); if (p && p.tipoGen === "psh110") p = psh110DrawP(p); if (p && p.tipoGen === "psh110t") p = psh110tDrawP(p);   // PSH 110: desenho com as medidas da peça escolhida
   const PT = state.orient === "portrait";
   const info = dwgInfo();
@@ -12553,12 +12712,14 @@ function rerenderDrawing(){
 function setOrient(v){ state.orient = v; $("pvOrient").value = v; $("dwgOrient").value = v; rerenderDrawing(); }
 function renderBuchas(){
   const box = $("buchaBox"); if (!box) return;
-  const on = ["pse106","psh106","psh108","psh117","psh105","psh101","pse105","pse101","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr211","psr212","pse102r","pse104r","pse102","pse104","pse120","psh120","psr102","psr101","psr118","dual","pse127","psh131"].includes($("genType").value); box.style.display = on ? "" : "none"; if (!on) return;
-  let cur = null; try { if (state.genParams && ["pse106","psh106","psh108","psh117","psh105","psh101","pse105","pse101","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr211","psr212","pse102r","pse104r","pse102","pse104","pse120","psh120","psr102","psr101","psr118","dual","pse127","psh131"].includes(state.genParams.tipoGen)){ const g = state.genParams.tipoGen === "dual" ? dualGeom(state.genParams) : S15_TYPES.includes(state.genParams.tipoGen) ? s15Geom(state.genParams) : state.genParams.tipoGen === "psr101" ? psr101Geom(state.genParams) : state.genParams.tipoGen === "psr118" ? psr118Geom(state.genParams) : state.genParams.tipoGen === "psr102" ? psr102Geom(state.genParams) : pseG(state.genParams); cur = g.bi + "/" + g.bo; } } catch(e){}
+  const on = ["psh107c","pse106","psh106","psh108","psh117","psh105","psh101","pse105","pse101","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr211","psr212","pse102r","pse104r","pse102","pse104","pse120","psh120","psr102","psr101","psr118","dual","pse127","psh131"].includes($("genType").value); box.style.display = on ? "" : "none"; if (!on) return;
+  let cur = null, curC = ""; try { if (state.genParams && ["pse106","psh106","psh108","psh117","psh105","psh101","pse105","pse101","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr211","psr212","pse102r","pse104r","pse102","pse104","pse120","psh120","psr102","psr101","psr118","dual","pse127","psh131"].includes(state.genParams.tipoGen)){ const g = state.genParams.tipoGen === "dual" ? dualGeom(state.genParams) : S15_TYPES.includes(state.genParams.tipoGen) ? s15Geom(state.genParams) : state.genParams.tipoGen === "psr101" ? psr101Geom(state.genParams) : state.genParams.tipoGen === "psr118" ? psr118Geom(state.genParams) : state.genParams.tipoGen === "psr102" ? psr102Geom(state.genParams) : pseG(state.genParams); cur = g.bi + "/" + g.bo; } } catch(e){}
+  if ($("genType").value === "psh107c" && state.genParams && state.genParams.tipoGen === "psh107c") try { const g = psh107cGeom(Object.assign({}, state.genParams, { bi: "", bo: "", biK: "", boK: "" })), A = psh107cPiece(state.genParams) === "A", G = psh107cGeom(state.genParams);
+    for (const [k, v] of [["bi", g.bi], ["bo", g.bo], ["biK", g.biK], ["boK", g.boK]]){ const e = document.querySelector(`#genBox [data-k=${k}]`); if (e) e.placeholder = "automática: " + v; } curC = A ? G.biK + "/" + G.boK : G.bi + "/" + G.bo; } catch(e){}
   const ex = new Set(buchasAll().extra.map(([a, b]) => a + "/" + b));
   if (cur){ const [ci, co] = cur.split("/"); const iI = document.querySelector("#genBox [data-k=bi]"), iO = document.querySelector("#genBox [data-k=bo]"); if (iI) iI.placeholder = "automática: " + ci; if (iO) iO.placeholder = "automática: " + co; }
   $("buchaSum").textContent = BUCHA_MAT ? "Buchas ROT (" + (BUCHA_MAT === "VITON" ? "Viton" : "NBR") + ")" : "Buchas (tabela + adicionadas)";
-  $("buchaList").innerHTML = buchasList().map(([a, b]) => { const k = a + "/" + b, nm = BUCHA_MAT ? (buchaPriceOf(a, b) || {}).cod : BUCHA_NOMINAL[k], pr = buchaPriceOf(a, b); return `<span class="${ex.has(k) ? "x" : ""} ${k === cur ? "on" : ""}" title="${a ? "bucha" : "tarugo"}${BUCHA_MAT ? " ROT " + BUCHA_MAT : ""}${nm ? " (" + (BUCHA_MAT ? "cód. " : "compra ") + nm + ")" : ""}${pr ? " · R$ " + pr.price.toFixed(2).replace(".", ",") + " / " + pr.len + " mm (R$ " + pr.perMm.toFixed(2).replace(".", ",") + "/mm)" : " · sem preço"}">${a ? a + "/" + b : "T Ø" + b}${nm ? ` (${nm})` : ""}<a href="#" data-rm="${k}" title="remover">✕</a></span>`; }).join("")
+  $("buchaList").innerHTML = buchasList().map(([a, b]) => { const k = a + "/" + b, nm = BUCHA_MAT ? (buchaPriceOf(a, b) || {}).cod : BUCHA_NOMINAL[k], pr = buchaPriceOf(a, b); return `<span class="${ex.has(k) ? "x" : ""} ${k === (curC || cur) ? "on" : ""}" title="${a ? "bucha" : "tarugo"}${BUCHA_MAT ? " ROT " + BUCHA_MAT : ""}${nm ? " (" + (BUCHA_MAT ? "cód. " : "compra ") + nm + ")" : ""}${pr ? " · R$ " + pr.price.toFixed(2).replace(".", ",") + " / " + pr.len + " mm (R$ " + pr.perMm.toFixed(2).replace(".", ",") + "/mm)" : " · sem preço"}">${a ? a + "/" + b : "T Ø" + b}${nm ? ` (${nm})` : ""}<a href="#" data-rm="${k}" title="remover">✕</a></span>`; }).join("")
     + (buchasAll().hide.size ? ` <a href="#" data-restore="1" style="font-size:12px">restaurar removidas (${buchasAll().hide.size})</a>` : "");
 }
 $("bAdd").onclick = () => {

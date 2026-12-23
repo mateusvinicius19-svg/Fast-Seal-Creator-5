@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.372.2 — PSO 115 e PSO 116: tolerâncias do PSH 129 e do PSE 108 (23/12/2026)
+- Usuário: "o pso 115 utiliza tolerancia igual ao psh 129 e o pso 116 igual ao pse 108". No desenho, PSO 115: Ø interno e externo para menos;
+  PSO 116: para mais (0,2 até Ø50; 0,3 até 100; 0,4 até 200; 0,6 até 300; 0,8 acima). Nos dois: altura 0/−0,1 e secção +0,1/−0,05.
+- Antes vinha a tolerância dos desenhos do Mastor. Tolerância digitada continua valendo. O programa não mudou.
 ## 5.372.1 — PSA 108 com broca: afastamento Z150 e entrada menor (23/12/2026)
 - Usuário: "afastamento das ferramentas para broca coloca em 150 mm"; a broca "precisa passar o ângulo da broca mais uns 0,3 mm".
 - PSA 108 com "Furar o interno com broca" = Sim: afastamentos de troca (início, externo, broca e N20) em Z150, em todos os materiais.

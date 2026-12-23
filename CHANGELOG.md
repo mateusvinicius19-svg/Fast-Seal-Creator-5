@@ -5,6 +5,15 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.382.0 — Mesa de desenho: 3D novo, com medida e edição na própria face (23/12/2026)
+- Usuário: "preciso que melhore a parte de desenhar 2D e 3D também".
+- 3D em WebGL (placa de vídeo): luz e cor do material (PU, PTFE, NBR, bronze, Celeron, aço…), arestas, corte ¼ ou ½ com hachura ou peça
+  inteira, roda aproxima no mouse, botão do meio / direito move, cubo de vistas (FRENTE = face Z0), 🏠 isométrica, ⛶ tela toda.
+- Mouse na face mostra a medida (Ø, comprimento, posição, cone, raio). Clique escolhe a linha no 2D. **Duplo clique muda a medida ali**
+  (Ø, comprimento, ângulo, raio, chanfro), aceita conta e vira cota da peça.
+- 📷 copia a foto do 3D (Ctrl+V no WhatsApp / e-mail). PC sem WebGL continua com o 3D simples.
+- Mais espaço para o 2D: a ajuda do mouse foi para o botão ❔ Ajuda; ⛶ deixa o 2D na tela toda; o 3D não encolhe mais no notebook.
+- Testes: 3D no `testes/testar-mesa.js`. Perfis, desenhos e programas: sem mudança.
 ## 5.381.0 — Mesa de desenho: conta em todos os campos, como no Inventor (23/12/2026)
 - Usuário: "nas criações de linhas quero que possa fazer conta igual no Inventor, tipo o diâmetro é 25 eu poder fazer 50/2".
 - Todo campo de medida da Mesa aceita conta: caixinha do mouse na Linha (comprimento, ângulo, Z e X Ø do 1º ponto), incremental /

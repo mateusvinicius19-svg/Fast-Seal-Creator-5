@@ -3,7 +3,7 @@
   "id": "2026-12-23",
   "data": "23/12/2026",
   "quando": "",
-  "versao": "5.377.1",
+  "versao": "5.378.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -59,6 +59,10 @@
     "sub": "",
     "cor": "#2b8a3e",
     "itens": [
+     [
+      "Pasta \"Enviar para a I\": vai na hora",
+      "Programa ou desenho feito fora do Simulador (ex.: <b>Mastor</b>) e salvo na pasta <b>Enviar para a I</b> da Área de Trabalho vai para a rede em <b>poucos segundos</b>. Se já existe outro com o mesmo nome, não grava por cima: fica em <b>Conferir</b>."
+     ],
      [
       "Mandar para a MCS, e sem rede",
       "Em <b>🔎 Ver programa</b>, na aba MCS, tem o botão <b>📤 Mandar para a MCS</b>, igual ao da Fagor: na primeira vez escolha a pasta do disco C: e ele lembra. Os dois botões agora funcionam <b>sem rede e sem internet</b>, com a cópia guardada no PC: a tela avisa a <b>data da cópia</b>."

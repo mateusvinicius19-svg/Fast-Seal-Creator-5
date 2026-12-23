@@ -3,7 +3,7 @@
   "id": "2026-12-23",
   "data": "23/12/2026",
   "quando": "",
-  "versao": "5.371.3",
+  "versao": "5.372.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -11,6 +11,10 @@
     "sub": "muda o que vai para a máquina",
     "cor": "#d9480f",
     "itens": [
+     [
+      "Perfis novos: PSO 115 e PSO 116",
+      "Vedações rotativas em <b>teflon + bronze</b> com O-ring: <b>PSO 115 (TGH)</b> para eixo e <b>PSO 116 (TGC)</b> para camisa, na aba <b>Rotativos (PSO)</b>. Digite as medidas do <b>alojamento</b> e ele calcula a peça. Estão <b>EM TESTE</b>: confira a primeira peça."
+     ],
      [
       "MCS: troca de rotação no corte",
       "Em <b>POM, PEAD e Nylon</b> a linha que baixa a rotação para o corte saía com <b>:</b> no comentário, o que pode dar <b>alarme na MCS</b>. Agora sai sem. A rotação não mudou. Em programa antigo, apague só o comentário e <b>deixe o G97</b>."

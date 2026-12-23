@@ -5,6 +5,16 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.372.0 — Perfis novos PSO 115 (TGH) e PSO 116 (TGC) (23/12/2026)
+- Usuário: "veja para fazer o pso 115 tgh e pso 116 tgc (...) as peças serão em sua maioria em teflon + br". Dois perfis na aba nova
+  "Rotativos (PSO)", com o selo EM TESTE: PSO 115 = eixo (canaletas no Ø interno, O-ring por fora); PSO 116 = camisa (canaletas no Ø
+  externo, O-ring por dentro). Material padrão PTFE+BR; os outros materiais usam as ferramentas de sempre.
+- Medidas dos desenhos do Mastor e de 62 programas da rede: altura = canal − 0,3; Ø do lado do O-ring pelo aperto do O-ring (1,78 a 6,99,
+  escolhido pela largura do canal); 1 canaleta, 2 a partir do canal 5,9. Regras em `Claude contexto/pso115-116-parametros.md`.
+- Campos: medidas do alojamento ou da peça; assento do O-ring côncavo (padrão) ou reto a 45°; o resto é opcional (vazio = automático).
+  Alojamento com secção fora do padrão gera com aviso.
+- Programa Fagor, MCS 500, desenho (duas vistas, em pé e deitado), bucha automática e pastas "PSO 115" / "PSO 116".
+- Os outros perfis não mudaram (teste de todos os perfis). Falta validar a primeira peça na máquina.
 ## 5.371.3 — MCS: sem ":" nos comentários (alarme na troca de rotação do corte) (23/12/2026)
 - Usuário: "nos programas do MCS estou com alarme na linha que troca a rotação para corte". A linha saía
   `G97 S600 M3 ;(POM: METADE DA ROTACAO NO CORTE)`; no MCS o ":" começa um bloco. Causa provável, tirada dos programas da rede

@@ -450,7 +450,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.371.1</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.371.2</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -1715,10 +1715,26 @@ function psh107cPoly(G){
 }
 function psh107cProfile(p){ const G = psh107cGeom(p), A = psh107cPiece(p) === "A", H = A ? G.hK : G.hG; return psh107cPoly(G)[A ? "calco" : "gax"].map(([z, r]) => [-H - z, r]); }
 function psh107cNota(p, t){ return Object.defineProperty(p, "customNotes", { value: t, writable: true, configurable: true, enumerable: true }); }
+// 5.371.2 (usuário 23/12/2026: "no perfil novo o desenho não mostra as peças montadas"): gaxeta + O-ring + calço montados na folha de cada
+// peça, ao lado da secção (como no PSE 120 / 138); a peça do desenho fica com a linha mais grossa. Caixa [x, y, largura, altura].
+function psh107cMontado(G, A, PT){
+  const P = psh107cPoly(G), { hG, hK, pt, T, c, can, g } = G, rA = g.intAp / 2, rB = g.extAp / 2, f = fv3;
+  // em pé: à direita da cota "Secção" da vista ampliada (caixa 170 a 600 do rev3DViews; peça comprida → conjunto mais estreito, texto em 2 linhas)
+  const larg = Math.min(430, A ? hK * 185 / (G.D / 2 - G.d / 2) : hG * 185 / (rB - rA)), x1 = Math.max(585, 385 + larg / 2 + 64), [bx, by, bw, bh] = PT ? [x1, 520, 750 - x1, 150] : [925, 230, 160, 130], est = bw < 150;
+  const k = Math.min(bw / T, bh / (rB - rA)), x0 = bx + (bw - T * k) / 2, X = a => x0 + a * k, Y = r => by + (rB - r) * k, yb = Y(rA), xm = X(T / 2);
+  const path = (Q, fill, on) => `<path d="${Q.map(([a, r], i) => `${i ? "L" : "M"}${X(a).toFixed(2)},${Y(r).toFixed(2)}`).join("")}Z" class="p" style="stroke-width:${on ? 1.8 : 0.8};fill:${fill}"/>`;
+  const v = a => `<line x1="${X(a)}" y1="${by - 3}" x2="${X(a)}" y2="${by - 17}" class="e"/>`;
+  return path(P.gax.map(([z, r]) => [hG + z, r]), "#f0c9c6", !A) + path(P.calco.map(([z, r]) => [hG - pt - z, r]), "#c9dbf0", A) +
+    `<circle cx="${X(hG - (g.prof - can))}" cy="${Y(c)}" r="${can * k}" class="p" style="stroke-width:.8;fill:#8c8c8c"/>` + v(0) + v(T) +
+    `<line x1="${X(0)}" y1="${by - 13}" x2="${X(T)}" y2="${by - 13}" class="d" marker-start="url(#a)" marker-end="url(#a)"/><text x="${xm}" y="${by - 18}" class="t" text-anchor="middle">${f(T)}</text>` +
+    `` + [...(est ? ["CONJUNTO", "MONTADO"] : ["CONJUNTO MONTADO"]).map(t => [t, 1]), ...(est ? ["gaxeta + O-ring", f(g.OC) + " + calço", "este desenho:", A ? "calço (azul)" : "gaxeta (vermelha)"] : [`gaxeta + O-ring ${f(g.OC)} + calço`, `este desenho: ${A ? "calço (azul)" : "gaxeta (vermelha)"}`]).map(t => [t, 0])]
+      .map(([t, b], i) => `<text x="${xm}" y="${yb + 20 + 13 * i}" class="${b ? "vt" : "n"}" text-anchor="middle"${b ? ' style="font-size:12px"' : ""}>${t}</text>`).join("");
+}
 function psh107cDrawP(p){
   const G = psh107cGeom(p), g = G.g, A = psh107cPiece(p) === "A", H = A ? G.hK : G.hG, f = fv3, n = v => gen15(+Number(v).toFixed(3));
   const q = rev3DParams(`${A ? "VEDADOR" : "PSH 107 C CALCO"} (${n(G.d)} X ${n(G.D)} X ${n(H)})`, psh107cPoly(G)[A ? "calco" : "gax"].map(([z, r]) => [+(H + z).toFixed(6), r]), H, "pelo Simulador");
   q.desc = A ? "VEDADOR (CALÇO DA PSH 107)" : "PSH 107 COM CALÇO"; q.mat = p.mat || "PU"; q.dint = G.d; q.dext = G.D; q.buchaProg = A ? [G.biK, G.boK] : [G.bi, G.bo];
+  const vistas = q.customViews; q.customViews = (a, PT) => (PT ? vistas(a, PT) : `<g transform="translate(6,62) scale(.8)">${vistas(a, PT)}</g>`) + psh107cMontado(G, A, PT);
   const tl = []; GEN.psh107c.build(p).forEach(l => { const m = /^(T\d+D\d+)\b/.exec(String(l).trim()); if (m && !tl.includes(m[1])) tl.push(m[1]); }); q.customTools = tl;
   if (!A){ const T = g.tol, pm = v => ({ ts: String(v), ti: "-" + v }), kD = v => `D:${Number(v).toFixed(3)}`;   // as tolerâncias do PSH 107
     q.cotas3D = Object.assign({ L: { ts: "0", ti: "-" + T.sec }, S: pm(T.sec), [kD(g.extAp)]: pm(T.D), [kD(g.intAp)]: pm(T.A), [kD(g.intCalc)]: pm(T.B) }, q.cotas3D || {}); }

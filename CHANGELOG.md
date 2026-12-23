@@ -5,6 +5,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.369.0 — 📄 Documentos: pesquisa pelo nome e pelo texto (23/12/2026)
+- Usuário: "na parte dos documentos do simulador quero uma pesquisa, já estamos com bastante".
+- Campo no topo da janela 📄 Documentos: filtra enquanto digita, sem diferenciar acento nem maiúscula, várias palavras em qualquer ordem;
+  mostra quantos achou e um trecho com a palavra marcada. ✕ Limpar (ou Esc) volta à lista toda; Enter abre o primeiro.
+- Procura no nome de todos e no texto dos que vêm no Simulador e dos .html/.txt/.csv/.md da rede. PDF, Word, Excel e imagem: só pelo nome.
+- A lista aparece na hora; a pasta da rede e os textos são lidos depois e ficam na memória (os da rede são relidos após 10 min).
+- Documento em HTML aberto a partir da pesquisa já para na palavra, pintada de amarelo (não sai na impressão). Nenhum programa mudou.
 ## 5.368.1 — PSH 107 com calço: item 47194 do ARGUS com o programa 47210 (23/12/2026)
 - Usuário: "Pode trocar". ARGUS 47194: programa 47198 → 47210 e PDF junto no Anexo 2. Nenhum perfil mudou.
 - Usuário: "fez apenas uma medida de bucha para elas e passei mais de uma" — calço 47211 também nas buchas 152x192, 157x198 e 159x198.

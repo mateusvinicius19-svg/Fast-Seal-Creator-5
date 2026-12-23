@@ -263,6 +263,7 @@ header .logo{background:linear-gradient(135deg,#c8102e,#8f1a17);box-shadow:0 2px
 .hcard .hic{width:48px;height:48px;flex:none;border-radius:12px;display:grid;place-items:center;font-size:24px;background:var(--brand-soft)}
 .hcard b{display:block;font-size:16px}
 .hcard small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.hcard .doctr{display:block;font-size:13px;line-height:1.4;margin-top:4px}.hcard mark{background:var(--hl);color:inherit;font-weight:700;border-radius:3px;box-shadow:0 0 0 1px var(--hl-line)}
 .hsec{font:700 15px "Segoe UI",Arial;margin:26px 0 4px;color:var(--text)}
 .hfam{margin:14px 0 8px;font:700 12.5px "Segoe UI",Arial;color:var(--brand);text-transform:uppercase;letter-spacing:.5px}
 .hprofs{display:flex;flex-wrap:wrap;gap:10px}
@@ -449,7 +450,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.368.1</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.369.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -6570,34 +6571,114 @@ mcsCx("erro", 12, "Erros", `<div class="np"><label>Número ou palavra<input id="
 q.addEventListener("input",function(){var v=S(q.value.trim()).replace(/^erro */,""),k=0,num=v!==""&&!isNaN(v);L.forEach(function(r){var c=r.cells[0].textContent,ok=!v||(num?+c===+v:S(r.textContent).indexOf(v)>=0);r.classList.toggle("vazio",!ok);if(ok)k++});document.getElementById("qn").textContent=v&&!k?"Nenhum erro com esse número ou palavra.":""});`);
 }
 DOCS_BUILTIN.push({ name: "Manual básico MCS (passo a passo)", html: docMcsBasicoHtml }, { name: "Manual MCS Série 500 (resumo para torno)", html: docMcs500Html });
+// 5.369.0 (usuário 23/12/2026: "quero uma pesquisa, já estamos com bastante"): pesquisa nos documentos, pelo nome e pelo texto.
+// docNos/docFold/docPos/docIr também vão (toString) dentro do documento aberto, para parar na palavra: não usar nada de fora nelas.
+function docFold(s){ return s.replace(/[^\x00-\x7f]|[A-Z]+/g, c => { const b = c.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); return b.length === c.length ? b : c; }); }   // sem acento e minúsculo, SEM mudar o tamanho (a posição vale no texto original)
+function docNos(doc){   // texto do documento + onde começa cada pedaço; blocos diferentes (células, linhas) ficam separados por espaço
+  const dentro = /^(a|b|i|u|em|strong|small|sub|sup|code|kbd|mark|font|label|tspan)$/i, w = doc.createTreeWalker(doc.body, 5), N = []; let t = "", bl = null, sep = false, n;
+  while ((n = w.nextNode())){
+    if (n.nodeType === 1){ if (/^br$/i.test(n.nodeName)) sep = true; continue; }
+    let p = n.parentNode; if (p.closest("script,style,noscript,template,title")) continue;
+    while (dentro.test(p.nodeName)) p = p.parentNode;
+    if (p !== bl || sep || (/\p{Ll}/u.test(t.slice(-1)) && /^\p{Lu}/u.test(n.data)) || (/\d/.test(t.slice(-1)) && /^\p{Lu}\p{Ll}/u.test(n.data))) t += " ";   // "12" + "Ciclos" em pedaços separados
+    bl = p; sep = false;
+    N.push([t.length, n]); t += n.data;
+  }
+  return { t, N };
+}
+function docPos(f, W){   // 1º lugar com mais palavras juntas (começo de palavra vale mais); -1 = nenhuma
+  const P = W.filter(w => f.includes(w)), max = P.length * 2 + 1; let best = -1, bn = -1;
+  for (const w of P) for (let i = f.indexOf(w), k = 0; i >= 0 && k < 400; i = f.indexOf(w, i + w.length), k++){
+    const v = f.slice(Math.max(0, i - 20), i + 120), n = P.filter(x => v.includes(x)).length * 2 + (/[a-z0-9]/.test(f[i - 1] || " ") ? 0 : 1);
+    if (n > bn || (n === bn && i < best)){ bn = n; best = i; }
+    if (n === max) break;
+  }
+  return best;
+}
+function docIr(W){   // roda no documento aberto: pinta as palavras (sem mexer no conteúdo; não sai na impressão) e rola até a 1ª
+  const { t, N } = docNos(document), f = docFold(t), pos = docPos(f, W); if (pos < 0) return;
+  const R = []; let alvo = null;
+  for (const w of W) for (let i = f.indexOf(w), k = 0, q = 0; i >= 0 && q < 2000; i = f.indexOf(w, i + w.length), q++){
+    while (k + 1 < N.length && N[k + 1][0] <= i) k++;
+    let j = k; const fim = i + w.length; while (j + 1 < N.length && N[j + 1][0] < fim) j++;
+    const r = document.createRange(); r.setStart(N[k][1], i - N[k][0]); r.setEnd(N[j][1], fim - N[j][0]); R.push(r); if (i === pos) alvo = r;
+  }
+  if (window.CSS && CSS.highlights && window.Highlight){ const s = document.createElement("style"); s.textContent = "@media screen{::highlight(pesquisa){background:#ffe066;color:#1d232c}}"; document.head.appendChild(s); CSS.highlights.set("pesquisa", new Highlight(...R)); }
+  const e = alvo.startContainer.parentElement; for (let d = e; d; d = d.parentElement) if (d.tagName === "DETAILS") d.open = true;
+  e.scrollIntoView({ block: "center" }); window.scrollBy(0, alvo.getBoundingClientRect().top - innerHeight / 3);
+}
+const docComBusca = (html, W) => html + `<script>${[docFold, docNos, docPos, docIr].join("\n")}\naddEventListener("load",function(){docIr(${JSON.stringify(W).replace(/</g, "\\u003c")})});<\/script>`;
+const DOC_TXT = {}, DOC_LE = /^(html?|txt|csv|md)$/;   // texto já lido (fica na memória); PDF/Word = só pelo nome
+const docExt = n => (n.split(".").pop() || "").toLowerCase(), docHtmlDe = d => typeof d.html === "function" ? d.html() : d.html;
+async function docDecod(file){ const b = new Uint8Array(await file.arrayBuffer()); let s;
+  if (b[0] === 0xFF && b[1] === 0xFE) s = new TextDecoder("utf-16le").decode(b); else try { s = new TextDecoder("utf-8", { fatal: true }).decode(b); } catch(e){ s = new TextDecoder("windows-1252").decode(b); }
+  return s.normalize("NFC"); }
+function docGuarda(k, s, html){ const t = html ? docNos(new DOMParser().parseFromString(s.replace(/data:[\w\/+.-]+;base64,[A-Za-z0-9+\/=]+/g, ""), "text/html")).t : s; DOC_TXT[k] = { t, f: docFold(t), em: Date.now() }; }
+function docMarca(s, W){ const f = docFold(s), on = []; for (const w of W) for (let i = f.indexOf(w); i >= 0; i = f.indexOf(w, i + 1)) for (let k = 0; k < w.length; k++) on[i + k] = 1;
+  let h = "", d = false; for (let i = 0; i < s.length; i++){ if (!!on[i] !== d){ d = !d; h += d ? "<mark>" : "</mark>"; } h += esc(s[i]); } return h + (d ? "</mark>" : ""); }
+function docTrecho(x, W){ const i = docPos(x.f, W); if (i < 0) return "";
+  let a = Math.max(0, i - 45), b = Math.min(x.t.length, i + 125); if (a) while (a < i && /\S/.test(x.t[a - 1])) a++; if (b < x.t.length) while (b > i + 60 && /\S/.test(x.t[b])) b--;
+  return (a ? "… " : "") + docMarca(x.t.slice(a, b), W).replace(/\s+/g, " ").trim() + (b < x.t.length ? " …" : ""); }
 async function docsDir(){ return await simDir(["Documentos"], false); }
 async function docsOpen(){
   let m = $("docsModal"); if (m) m.remove();
   m = document.createElement("div"); m.id = "docsModal"; m.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:flex-start;justify-content:center;padding:50px 12px;overflow:auto";
-  m.innerHTML = `<div style="background:#fff;border-radius:12px;max-width:640px;width:100%;padding:16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.35);color:#222;font:13px Segoe UI,Arial;display:grid;gap:10px">
+  m.innerHTML = `<div style="background:#fff;border-radius:12px;max-width:640px;width:100%;padding:16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.35);color:#222;font:13px Segoe UI,Arial;display:grid;grid-template-columns:minmax(0,1fr);gap:10px">
     <div style="display:flex;align-items:center;gap:8px"><b style="font:700 16px Segoe UI,Arial;flex:1">📄 Documentos</b><button class="btn" id="docsFechar" type="button">Fechar</button></div>
-    <div id="docsOut"><i>Abrindo a pasta…</i></div>
+    <div style="display:flex;gap:8px"><input id="docsQ" type="text" placeholder="🔎 Pesquisar no nome e no texto" aria-label="Pesquisar nos documentos" autocomplete="off" spellcheck="false" style="flex:1;min-width:0;font:16px Segoe UI,Arial;padding:8px 12px;border:1px solid var(--line);border-radius:8px"><button class="btn" id="docsLimpar" type="button" style="display:none">✕ Limpar</button></div>
+    <div id="docsN" aria-live="polite" style="color:var(--muted);display:none"></div>
+    <div id="docsOut"></div>
     <div class="note">Os documentos azuis vêm com o Simulador (todos os PCs). Para pôr outro documento sem atualizar o Simulador, salve o arquivo na rede, em PROJETOS\\SIMULADOR CNC\\Documentos.</div></div>`;
   document.body.appendChild(m);
   m.onclick = e => { if (e.target === m) m.remove(); };
   $("docsFechar").onclick = () => m.remove();
-  const out = $("docsOut"), dd = await docsDir().catch(() => null);
-  const L = []; if (dd) for await (const [n, h] of dd.entries()) if (h.kind === "file" && !/^~\$|^thumbs\.db$/i.test(n)) L.push(n);
-  L.sort((a, b) => a.localeCompare(b, "pt-BR", { numeric: true }));
-  const bi = DOCS_BUILTIN.map((d, i) => `<button type="button" class="hcard" data-bdoc="${i}" style="width:100%;margin-bottom:8px;padding:10px 14px"><span class="hic" style="width:38px;height:38px;font-size:19px">&#x1F4D8;</span><span><b style="font-size:14px">${esc(d.name)}</b><small>Faz parte do Simulador · abre para ler e imprimir / salvar em PDF</small></span></button>`).join("");
-  out.innerHTML = bi + (L.length ? `<div style="margin:8px 0 6px;font:700 12px Segoe UI,Arial;color:var(--muted);text-transform:uppercase">Pasta Documentos da rede</div>` : "") + L.map((n, i) => { const ext = (n.split(".").pop() || "").toLowerCase(), ic = ext === "pdf" ? "📕" : /png|jpe?g/.test(ext) ? "🖼️" : /xlsx?|csv/.test(ext) ? "📗" : /docx?/.test(ext) ? "📘" : "📄";
-    return `<button type="button" class="hcard" data-doc="${i}" style="width:100%;margin-bottom:8px;padding:10px 14px"><span class="hic" style="width:38px;height:38px;font-size:19px">${ic}</span><span><b style="font-size:14px">${esc(n.replace(/\.[^.]+$/, ""))}</b><small>${esc(ext.toUpperCase())}</small></span></button>`; }).join("");
-  out.querySelectorAll("[data-bdoc]").forEach(b => b.onclick = () => {
-    const d = DOCS_BUILTIN[+b.dataset.bdoc], u = URL.createObjectURL(new Blob([(typeof d.html === "function" ? d.html() : d.html).split("{{LOGO}}").join(LOGO)], { type: "text/html" }));
-    window.open(u, "_blank"); setTimeout(() => URL.revokeObjectURL(u), 120000);
-  });
-  out.querySelectorAll("[data-doc]").forEach(b => b.onclick = async () => {
-    const n = L[+b.dataset.doc], ext = (n.split(".").pop() || "").toLowerCase();
-    try { const f = await (await dd.getFileHandle(n)).getFile(), bl = new Blob([f], { type: DOC_MIME[ext] || f.type || "application/octet-stream" }), u = URL.createObjectURL(bl);
+  const out = $("docsOut"), q = $("docsQ"), cont = $("docsN"), limpar = $("docsLimpar"), L = [];
+  let dd = null, listando = true, lendo = true, semRede = false;
+  const palavras = () => [...new Set(docFold(q.value.normalize("NFC")).split(/\s+/).filter(Boolean))];
+  const cartao = (attr, ic, nome, sub, tr, W) => `<button type="button" class="hcard" ${attr} style="width:100%;margin-bottom:8px;padding:10px 14px"><span class="hic" style="width:38px;height:38px;font-size:19px">${ic}</span><span style="min-width:0;overflow-wrap:anywhere"><b style="font-size:14px">${docMarca(nome, W)}</b><small>${esc(sub)}</small>${tr ? `<span class="doctr">${tr}</span>` : ""}</span></button>`;
+  const filtra = (itens, W) => { if (!W.length) return itens;   // todas as palavras, no nome ou no texto; nome primeiro
+    return itens.map(d => { const fn = docFold(d.nome), x = DOC_TXT[d.k]; return W.every(w => fn.includes(w) || (x && x.f.includes(w))) ? { ...d, tr: x ? docTrecho(x, W) : "", no: W.every(w => fn.includes(w)) ? 0 : 1 } : null; }).filter(Boolean).sort((a, b) => a.no - b.no); };
+  const mostra = () => {
+    if (!m.isConnected) return;
+    const W = palavras(), B = filtra(DOCS_BUILTIN.map((d, i) => ({ i, nome: d.name, k: "b:" + d.name })), W), D = filtra(L.map((n, i) => ({ i, nome: n.replace(/\.[^.]+$/, ""), n, k: "r:" + n })), W), tot = B.length + D.length;
+    out.innerHTML = B.map(d => cartao(`data-bdoc="${d.i}"`, "&#x1F4D8;", d.nome, "Faz parte do Simulador · abre para ler e imprimir / salvar em PDF", d.tr, W)).join("")
+      + (D.length ? `<div style="margin:8px 0 6px;font:700 12px Segoe UI,Arial;color:var(--muted);text-transform:uppercase">Pasta Documentos da rede</div>` : "")
+      + D.map(d => { const ext = docExt(d.n), ic = ext === "pdf" ? "📕" : /png|jpe?g/.test(ext) ? "🖼️" : /xlsx?|csv/.test(ext) ? "📗" : /docx?/.test(ext) ? "📘" : "📄"; return cartao(`data-doc="${d.i}"`, ic, d.nome, ext.toUpperCase(), d.tr, W); }).join("")
+      + (!W.length && listando ? "<i>Abrindo a pasta da rede…</i>" : "");
+    limpar.style.display = q.value ? "" : "none"; cont.style.display = W.length ? "" : "none";
+    const resto = (listando || lendo ? " · ainda lendo os documentos…" : "") + (semRede ? " · a pasta da rede não abriu" : "");
+    cont.textContent = tot ? (tot === 1 ? "1 documento encontrado" : tot + " documentos encontrados") + resto
+      : listando || lendo ? "Procurando…" : `Nenhum documento com “${q.value.trim()}”. Tente outra palavra ou menos palavras.` + (semRede ? " A pasta da rede não abriu." : "");
+  };
+  q.oninput = mostra;
+  limpar.onclick = () => { q.value = ""; mostra(); q.focus(); };
+  q.onkeydown = e => { if (e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); if (q.value) limpar.onclick(); else m.remove(); }
+    else if (e.key === "Enter" && palavras().length){ e.preventDefault(); const b = out.querySelector(".hcard"); if (b) b.click(); } };
+  const abre = async b => {
+    const W = palavras();
+    if (b.dataset.bdoc){
+      const d = DOCS_BUILTIN[+b.dataset.bdoc]; let h = docHtmlDe(d).split("{{LOGO}}").join(LOGO); if (W.length) h = docComBusca(h, W);
+      const u = URL.createObjectURL(new Blob([h], { type: "text/html" }));
+      window.open(u, "_blank"); setTimeout(() => URL.revokeObjectURL(u), 120000); return;
+    }
+    const n = L[+b.dataset.doc], ext = docExt(n);
+    try { const f = await (await dd.getFileHandle(n)).getFile(), bl = W.length && /^html?$/.test(ext) ? new Blob([docComBusca(await docDecod(f), W)], { type: "text/html;charset=utf-8" }) : new Blob([f], { type: DOC_MIME[ext] || f.type || "application/octet-stream" }), u = URL.createObjectURL(bl);
       if (DOC_MIME[ext]) window.open(u, "_blank"); else { const a = document.createElement("a"); a.href = u; a.download = n; a.click(); }
       setTimeout(() => URL.revokeObjectURL(u), 60000);
     } catch(e){ alert("Não consegui abrir " + n + ": " + e.message); }
-  });
+  };
+  out.onclick = e => { const b = e.target.closest(".hcard"); if (b) abre(b); };
+  mostra(); if (!CELULAR) q.focus();   // no celular o teclado taparia a lista
+  // a lista aparece já; a pasta da rede e o texto dos documentos vêm depois, um de cada vez
+  const embutidos = (async () => { for (const d of DOCS_BUILTIN){ if (DOC_TXT["b:" + d.name]) continue; await new Promise(r => setTimeout(r)); try { docGuarda("b:" + d.name, docHtmlDe(d), true); } catch(e){} if (q.value) mostra(); } })();
+  try { dd = await docsDir(); if (dd) for await (const [n, h] of dd.entries()) if (h.kind === "file" && !/^~\$|^thumbs\.db$/i.test(n)) L.push(n); } catch(e){ dd = null; }
+  semRede = !dd && !!SRV; listando = false; L.sort((a, b) => a.localeCompare(b, "pt-BR", { numeric: true })); mostra();
+  await embutidos;
+  for (const n of L){
+    const k = "r:" + n; if (!m.isConnected) return; if (!DOC_LE.test(docExt(n)) || (DOC_TXT[k] && Date.now() - DOC_TXT[k].em < 600000)) continue;   // relê depois de 10 min (arquivo pode ter mudado)
+    try { docGuarda(k, await docDecod(await (await dd.getFileHandle(n)).getFile()), /^html?$/.test(docExt(n))); } catch(e){} if (q.value) mostra();
+  }
+  lendo = false; if (q.value) mostra();
 }
 // ---- ⚙️ Tabela de RPM (usuário 30/11/2026): mostra a RPM_TABLE (rotação usada quando o campo "Rotação S" fica vazio) ----
 function rpmOpen(){

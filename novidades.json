@@ -3,7 +3,7 @@
   "id": "2026-12-23",
   "data": "23/12/2026",
   "quando": "",
-  "versao": "5.372.1",
+  "versao": "5.372.2",
   "grupos": [
    {
     "ic": "🔧",
@@ -22,6 +22,18 @@
      [
       "MCS: troca de rotação no corte",
       "Em <b>POM, PEAD e Nylon</b> a linha que baixa a rotação para o corte saía com <b>:</b> no comentário, o que pode dar <b>alarme na MCS</b>. Agora sai sem. A rotação não mudou. Em programa antigo, apague só o comentário e <b>deixe o G97</b>."
+     ]
+    ]
+   },
+   {
+    "ic": "📐",
+    "t": "Desenhos",
+    "sub": "",
+    "cor": "#1c64b4",
+    "itens": [
+     [
+      "PSO 115 e PSO 116: tolerâncias",
+      "No desenho, o <b>PSO 115</b> usa a tolerância do <b>PSH 129</b> (Ø para menos) e o <b>PSO 116</b> a do <b>PSE 108</b> (Ø para mais). Altura 0/−0,1. O programa não mudou."
      ]
     ]
    },

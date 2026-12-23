@@ -5,6 +5,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.379.0 — Ciclo arruelas SEM CHANFRO: furar o interno com a broca T2D31 (23/12/2026)
+- Usuário: "coloca a D31 para fazer na arruela várias peças sem chanfro".
+- Ciclo arruelas várias peças SEM CHANFRO: campo "Furar o interno com broca T2D31" (Não / Sim; começa em Não), igual ao do PSA 108. Com
+  Sim, no lugar da ferramenta interna: T2D31 ;(BROCA D…), X0, um mergulho em todas as peças até N × altura + ponta (0,3 × Ø) + 0,3 mm, F.14
+  na mesma rotação. Afastamentos de troca (início, externo, broca e N20) em Z150. Ordem automática = externo antes da broca.
+- Furo mais fundo que 5 × o Ø da broca avisa na mensagem (não tem alívio de cavaco). Junto com a D14 faca = vale a D14 faca.
+- Sem broca, o SEM CHANFRO e os outros perfis não mudam.
 ## 5.378.0 — Pasta "Enviar para a I": envia na hora (23/12/2026)
 - Usuário (047216.PIT feito no Mastor ficou parado na pasta): "quero que seja enviado já na hora". Antes só a tarefa de 10 min enviava, e o
   arquivo salvo menos de 1 min antes esperava a próxima.

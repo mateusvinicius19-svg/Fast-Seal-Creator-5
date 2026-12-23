@@ -3,7 +3,7 @@
   "id": "2026-12-23",
   "data": "23/12/2026",
   "quando": "",
-  "versao": "5.378.0",
+  "versao": "5.379.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -11,6 +11,10 @@
     "sub": "muda o que vai para a máquina",
     "cor": "#d9480f",
     "itens": [
+     [
+      "Arruelas várias peças SEM CHANFRO — broca",
+      "Campo novo <b>\"Furar o interno com broca T2D31\"</b> (começa em Não). Com <b>Sim</b>, a <b>broca T2D31</b> (corretor D31, na medida do interno) fura <b>todas as peças de uma vez</b>, com <b>F.14</b> e trocas de ferramenta em <b>Z150</b>. Furo muito fundo: o Simulador avisa."
+     ],
      [
       "Perfis novos: PSO 110 e PSO 111",
       "Iguais ao <b>PSH 124</b> e ao <b>PSE 108</b>, com um <b>canal no centro</b>: <b>PSO 110</b> para eixo (canal por dentro) e <b>PSO 111</b> para camisa (canal por fora), na aba <b>Rotativos (PSO)</b>. O canal sai sozinho e dá para mudar profundidade, ângulo e raio. Estão <b>EM TESTE</b>: confira a primeira peça."

@@ -450,7 +450,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.380.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.380.1</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -3489,7 +3489,7 @@ function matFromText(v){ const m = String(v || "").toUpperCase().trim(); return 
 function fieldHTML([k, label, def], wide){
   if (k === "ordIE") return `<label>${label}<select data-k="ordIE" class="orient" style="width:100%"><option value=""${!["E","I"].includes(def) ? " selected" : ""}>Automático · sobremetal &lt; ${fmtN(ORD_SOBRA, 0)} mm no Ø: esse lado primeiro</option><option value="E"${def === "E" ? " selected" : ""}>Externo primeiro, depois o interno</option><option value="I"${def === "I" ? " selected" : ""}>Interno primeiro, depois o externo</option></select></label>`;
   if (k === "faca14") return `<label>${label}<select data-k="faca14" class="orient" style="width:100%"><option value="N"${def !== "S" ? " selected" : ""}>Não · interno com a ferramenta de sempre</option><option value="S"${def === "S" ? " selected" : ""}>Sim · D14 faca (T4D14) em X negativo · último corte até X-2</option></select></label>`;   // 5.325.0
-  if (k === "broca") return `<label>${label}<select data-k="broca" class="orient" style="width:100%"><option value="N"${def !== "S" ? " selected" : ""}>Não · interno com a ferramenta de sempre</option><option value="S"${def === "S" ? " selected" : ""}>Sim · broca T2D31 no Ø interno da peça (F.14)</option></select></label>`;   // 5.256.0: PSA 108
+  if (k === "broca") return `<label>${label}<select data-k="broca" class="orient" style="width:100%"><option value="N"${def !== "S" ? " selected" : ""}>Não · interno com a ferramenta de sempre</option><option value="S"${def === "S" ? " selected" : ""}>Sim · broca T2D31 no Ø interno da peça (F.14, em M4)</option></select></label>`;   // 5.256.0: PSA 108
   if (k === "aloj") return `<label>${label}<select data-k="aloj" class="orient" style="width:100%"><option value="N"${def !== "S" ? " selected" : ""}>Não · medidas da peça</option><option value="S"${def === "S" ? " selected" : ""}>${S15_TYPES.includes($("genType").value) ? "Sim · altura menor como o Fast Seal (8,5 → 8,19)" : ALOJ_RASP[$("genType").value] ? "Sim · altura menor −4 % (0,3 a 1 mm)" : "Sim · altura −10 % (máx. 1 mm até 20; máx. 2 mm acima)"}</option></select></label>`;
   if (k === "sec" && $("genType").value === "pso") return `<label>${label}<input data-k="sec" type="text" inputmode="decimal" list="psoSecList" value="${String(def).replace(".", ",")}" placeholder="1,78 · 2,62 · 3,53 · 5,33 · 6,99 · 8,4 ou outra"><datalist id="psoSecList">${[1.78, 2.62, 3.53, 5.33, 6.99, 8.4].map(v => `<option value="${String(v).replace(".", ",")}">Parker ±${String(parkerTol(50, v).wTol).replace(".", ",")}</option>`).join("")}</datalist></label>`;   // PSO 109: secção livre, 5 padrão Parker sugeridas
   if (k === "med") return `<label>${label}<select data-k="med" class="orient" style="width:100%"><option value="A"${!["P","T"].includes(def) ? " selected" : ""}>Padrão · Ø de haste/alojamento, altura da peça</option><option value="P"${def === "P" ? " selected" : ""}>Medidas da peça · pontas dos lábios no Ø digitado</option><option value="T"${def === "T" ? " selected" : ""}>Tudo alojamento · altura menor (−10 %, máx. 0,7 até H10)</option></select></label>`;   // DUAL SEAL (usuário 17/11/2026)
@@ -4067,6 +4067,7 @@ function generateCore(fromInput){
   if (faca14){ lines = faca14Prog(lines, p);   // 5.325.0: depois de todas as regras (recuos, ordem, absoluto)
     $("genMsg").textContent += " · interno com a D14 faca (T4D14 em X-" + fmtN(p.dint, 3) + ") e último corte até X-2" + (p.dint < 4 ? " · ATENÇÃO: D14 só a partir de Ø4" : ""); }
   if (broca31){ const r = broca31Prog(lines, p); lines = r.lines; $("genMsg").textContent += " · " + r.txt; }   // 5.379.0: depois de todas as regras, como a D14 faca
+  if (p.broca === "S" && (type === "psa108" || type === "semch")){ const r = brocaM4(lines); lines = r.lines; $("genMsg").textContent += " · " + r.txt; }   // 5.380.1: a broca fura em M4 (por último, depois de todas as regras)
   if (type === "psg105") lines = psg105D84(lines, p);   // 5.376.0: parte de trás com a D84 em M4 (depois das regras de recuo, ordem e absoluto)
   if (type === "psg106") lines = psg106T1(lines);
   if (isPSG56(type) && psg56Txt(p)) $("genMsg").textContent += " · " + psg56Txt(p);
@@ -6163,6 +6164,17 @@ function broca31Prog(lines, p){
   const iH = L.findIndex(l => /^;T\d+D\d+\s*\(INTERNO/.test(l.trim()));
   if (iH >= 0) L[iH] = `;T2D31 (BROCA D${num(p.dint)}) - INTERNO SO COM A BROCA`;
   return { lines: L, txt: `interno com a broca T2D31 Ø${num(p.dint)} até Z-${num(zF)}` + (zF > 5 * p.dint ? ` · ATENÇÃO: furo fundo (${fmtN(zF / p.dint, 1)} × o Ø da broca) num mergulho só, sem alívio de cavaco — se precisar, diminua as peças por ciclo` : "") };
+}
+// 5.380.1 (usuário 23/12/2026: "a broca a rotação precisa ser em M4"): PSA 108 e Ciclo SEM CHANFRO — com a ferramenta afastada (Z150) a
+// placa vira para M4 antes da T2D31, na mesma rpm, e volta para M3 antes da próxima ferramenta (corte ou externo), como a D84 da PSG 105.
+function brocaM4(lines){
+  const L = lines.map(String), isT = l => /^\s*T\d+D\d+\b/.test(l), iB = L.findIndex(l => /^\s*T2D31\b/.test(l));
+  const iS = L.findIndex(l => /^\s*G97\s*S\s*[\d.]+/.test(l)); let iF = iB + 1; while (iB >= 0 && iF < L.length && !isT(L[iF])) iF++;
+  if (iB < 0 || iS < 0 || iS > iB || iF >= L.length) throw new Error("Broca T2D31: não achei a broca, a rotação ou a ferramenta seguinte para colocar o M4");
+  const S = L[iS].match(/S\s*([\d.]+)/)[1];
+  L.splice(iF, 0, `G97 S${S} M3 ;(VOLTA PARA M3)`); L.splice(iB, 0, `G97 S${S} M4 ;(BROCA - ROTACAO M4)`);
+  const iH = L.findIndex(l => /^;T2D31 \(BROCA/.test(l)); if (iH >= 0) L[iH] += " - M4";
+  return { lines: L, txt: "broca em M4 (volta para M3 antes da ferramenta seguinte)" };
 }
 TEXT_KEYS.add("broca"); PROF_MEM_SKIP.add("broca");   // começa sempre em Não (é escolha da peça)
 // 5.325.0 (usuário 17/12/2026: "acrescenta uma D14 faca, ela vai fazer o interno reto; precisa usinar no X negativo e quando for em

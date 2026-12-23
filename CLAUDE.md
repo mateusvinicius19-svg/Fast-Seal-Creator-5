@@ -45,6 +45,7 @@ merge na main que mexa no `Simulador CNC.html`:
 2. Depois da mudança: `node testes/testar-perfis.js --comparar <scratchpad>/base.json` — tem que dar "Todos os N perfis
    geraram programa" e só podem mudar os perfis pedidos.
 3. Mexeu no desenho do 3D (`rev3D*`)? `node testes/testar-3d.js` tem que dar ok.
+4. Mexeu na Mesa de desenho ou nas cotas à mão da folha (`cm*`)? `node testes/testar-mesa.js` tem que dar "tudo certo".
 - **Sempre com `-SemAbrir`** (usuário 25/11/2026): sem ele o script abre o navegador do usuário a cada teste e atrapalha o trabalho
   dele. Rode em background e abra `http://localhost:8790/` no navegador interno do app; desligue o servidor ao terminar.
 - Sem node/Playwright (PC do usuário): `powershell -ExecutionPolicy Bypass -File testes\testar-perfis.ps1 -SemAbrir` compara a pasta com a

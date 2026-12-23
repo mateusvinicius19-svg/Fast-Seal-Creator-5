@@ -5,6 +5,16 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.376.0 — Perfis novos PSG 105 e PSG 106: guias com ressalto (23/12/2026)
+- Usuário: "veja para criar a psg 105 usando a t6d6 para fazer a parte de tras, a psg 106 a d84 para fazer a parte de dentro em rotação m4".
+  No catálogo e nos programas antigos a 105 tem o ressalto para dentro e a 106 para fora; perguntado, o usuário escolheu seguir o catálogo:
+  PSG 105 = ressalto interno, parte de trás com a D84 em M4; PSG 106 = ressalto externo, parte de trás com a T6D6.
+- Campos: Ø int., Ø ext., altura, Ø das pontas e altura do ressalto; ponta da frente vazia = ressalto no meio. Corte, +0,9 e buchas como as guias.
+- A ponta da frente sai como na PSG 103 / 104. A de trás: a lâmina desce em passes, faz canto, parede, Ø da ponta e chanfro. Trocas em Z70, absoluto.
+- PSG 105: G97 M4 com a ferramenta em Z70 e volta para M3 antes do corte. D84 num T livre do programa: T2D84 (POM, PTFE, NBR) ou T4D84 (PU).
+- PSG 106: externo 2 mm além da peça e G92 Z2.1 (a lâmina de 2 mm não marca a peça seguinte). Com corte D16 / D76 o corte vai para T1.
+- Avisos: Ø interno < 22 (barra da D84) e degrau > 4 mm (alcance da lâmina). Selo EM TESTE: falta validar a primeira peça na máquina.
+- Conferido em 55 casos (6 materiais): nenhuma ferramenta entra na peça e o contorno sai completo. Os outros perfis não mudaram.
 ## 5.375.0 — Perfil novo PSH 102: gaxeta de haste + calço 45° (23/12/2026)
 - Usuário: "faz a psh 102 no mesmo padrão da pse 102". Perfil novo na aba "Veio (haste)", com o selo EM TESTE: PSE 102 invertido — externo sem
   folga, lábio interno recuado, degrau a 45° + paralelo no Ø interno atrás e o calço (peça A, POM padrão) por dentro.

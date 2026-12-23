@@ -17,6 +17,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - ARGUS: "PSH 107 C CALCO" vale como PSH 107 (argus\Argus.ps1).
 - Conferido: refaz os cortes dos programas 47210 e 47211 (mudam os recuos, que seguem a regra normal, e a faca, que vai 0,1 além do Ø
   interno em vez de 1); de Ø8 a Ø330, em PU, NBR e Viton, a ferramenta não entra na peça. Falta provar na máquina. O PSH 107 normal não muda.
+## 5.370.0 — 🔎 Programas da I:: 📤 Mandar para a MCS, e os dois botões também sem rede (23/12/2026)
+- Usuário: "preciso de um botão para salvar no mcs igual o fagor e quando está sem rede e internet não está funcionando esse botão".
+- Aba MCS: **📤 Mandar para a MCS** grava o .txt na pasta que o RGDNC deste PC usa e **📁 Pasta do RGDNC** troca. A pasta é escolhida na 1ª vez e
+  lembrada, separada da pasta do WinDNC. Recusa arquivo de Fagor guardado na pasta MCS 500 (há 49 .txt assim).
+- Causa da falha: sem a I: o botão da Fagor recusava de propósito ("só vai o original da I:"). Agora, sem a I:, os dois mandam a cópia guardada
+  neste PC e avisam a data dela. Com rede continua indo o original; programa apagado da I: não vai pela cópia.
+- Arquivo diferente na pasta continua perguntando antes de trocar. Fila, Salvar e programas gerados não mudaram (53 perfis iguais).
 ## 5.369.0 — 📄 Documentos: pesquisa pelo nome e pelo texto (23/12/2026)
 - Usuário: "na parte dos documentos do simulador quero uma pesquisa, já estamos com bastante".
 - Campo no topo da janela 📄 Documentos: filtra enquanto digita, sem diferenciar acento nem maiúscula, várias palavras em qualquer ordem;

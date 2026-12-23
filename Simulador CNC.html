@@ -414,7 +414,7 @@ if (/[?&]fila=/.test(location.search)){
     if (F.desNum != null && /^(Número do programa que JÁ EXISTE|FLANGE)/i.test(t)) return F.desNum;   // 5.347.0: só o desenho
     if (/^Número do programa/i.test(t)) return F.num ? (/^\d+/.test(dd) ? dd.replace(/^\d+/, F.num) : F.num) : dd;
     if (/Cód\. interno/i.test(t)) return F.cod; if (/Quem desenhou/i.test(t)) return F.des; if (/^Já existe o desenho/i.test(t)) return null; return dd; };
-  window.confirm = m => { const F = window.__fila; F.log.push("confirm: " + String(m).slice(0, 120)); return F.desNum != null && (/^Não achei o /.test(String(m)) || (!!F.subst && /já existe\. Substituir\?/.test(String(m)))); };
+  window.confirm = m => { const F = window.__fila; F.log.push("confirm: " + String(m).slice(0, 120)); if (F.mesmo && /Substituir\?\s*$/.test(String(m))) return true;   /* 5.368.0: terminando um item com o mesmo número */ return F.desNum != null && (/^Não achei o /.test(String(m)) || (!!F.subst && /já existe\. Substituir\?/.test(String(m)))); };
   window.alert = m => { window.__fila.log.push("alert: " + String(m).slice(0, 200)); };
   window.print = () => {};
 }
@@ -449,7 +449,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.367.2</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.368.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -7397,14 +7397,25 @@ function csvParse(txt){
 async function histDir(dir){ return (await simDir(["Historico"])) || dir; }
 async function histReadAt(d){ const fh = await d.getFileHandle(HIST_FILE); const buf = new Uint8Array(await (await fh.getFile()).arrayBuffer());
   let s = ""; for (const b of buf) s += String.fromCharCode(b); return csvParse(s); }
-async function histRead(dir){
+async function histRead(dir, firme){   // firme (5.368.0): a rede não respondeu = erro (lista vazia faria o histórico ser gravado do zero)
   const d = await histDir(dir);
-  try { return await histReadAt(d); } catch(e){}
-  if (dir && d !== dir) try { return await histReadAt(dir); } catch(e){}
-  return [];
+  const le = async x => { for (let i = 0; ; i++) try { return await histReadAt(x); } catch(e){   // aberto por outro PC gravando: espera e lê de novo
+    if (!firme || ((e && e.name) === "NotFoundError" && !(await fileExists(x, HIST_FILE)))) return null; if (i >= 4) throw e; await new Promise(r => setTimeout(r, 700)); } };
+  const a = await le(d); if (a) return a;
+  return (dir && d !== dir && await le(dir)) || [];
 }
+// 5.368.0: dois PCs salvando juntos — quem grava por último apagava a linha do outro (047204, 23/12/2026). Confere depois e põe de novo.
 async function histAppend(dir, rec){
-  const rows = await histRead(dir);
+  await histPoe(dir, rec);
+  state.histConf = (async () => { try { for (let i = 0; i < 3; i++){
+    await new Promise(r => setTimeout(r, 2500 + Math.random() * 1500));
+    const rows = await histRead(dir, true), h = rows[0] || [], iP = h.indexOf("Programa"), iD = h.indexOf("Data"); if (iP < 0 || iD < 0) return;
+    if (rows.some(r => r[iP] === rec["Programa"] && r[iD] === rec["Data"])) return;
+    await histPoe(dir, rec);
+  } } catch(e){} })();
+}
+async function histPoe(dir, rec){
+  const rows = await histRead(dir, true);
   const out = rows.length ? rows : [HIST_COLS.slice()];
   if (!out[0].includes("Parametros")) out[0].push("Parametros");   // CSV antigo: ganha a coluna nova no fim
   if (!out[0].includes("Medidas reais")) out[0].push("Medidas reais");   // 5.259.0
@@ -15322,10 +15333,31 @@ const FILA = (() => {
   }
   async function getJ(c, p){ const r = await gh(c, p); if (r.status === 404) return null; if (!r.ok) throw new Error(`nuvem ${r.status}`); const j = await r.json(); return { data: JSON.parse(b64d(j.content)), sha: j.sha }; }
   async function putJ(c, p, data, sha, msg){   // false = conflito (outro PC mexeu antes / já existe)
-    const r = await gh(c, p, { method: "PUT", body: JSON.stringify({ message: msg || p, content: b64e(JSON.stringify(data, null, 1)), ...(sha ? { sha } : {}) }) });
-    if (r.status === 409 || r.status === 422) return false; if (!r.ok) throw new Error(`nuvem ${r.status}: ${(await r.text()).slice(0, 120)}`); return true;
+    // 5.368.0: dois PCs gravando na nuvem ao mesmo tempo → o GitHub recusa um deles (409 "is at … but expected …"): tenta de novo.
+    // Antes a recusa passava em branco, o item já gravado ficava na fila e saía OUTRO programa igual (047206 a 047209, 23/12/2026)
+    let erro = "";
+    for (let i = 0; i < 6; i++){
+      if (i) await espera(i);
+      let r; try { r = await gh(c, p, { method: "PUT", body: JSON.stringify({ message: msg || p, content: b64e(JSON.stringify(data, null, 1)), ...(sha ? { sha } : {}) }) }); } catch(e){ erro = e.message; continue; }
+      if (r.ok) return true;
+      const t = (await r.text()).slice(0, 200); erro = `nuvem ${r.status}: ${t}`;
+      if (r.status === 422 || (r.status === 409 && !/but expected/i.test(t))) return false;
+      if (r.status !== 409 && r.status !== 429 && r.status < 500) break;
+    }
+    throw new Error(erro);
   }
-  async function delJ(c, p, sha, msg){ const r = await gh(c, p, { method: "DELETE", body: JSON.stringify({ message: msg || "apaga " + p, sha }) }); return r.ok; }
+  const espera = i => new Promise(r => setTimeout(r, 300 * i + Math.random() * 500));
+  async function delJ(c, p, sha, msg){   // true = não está mais lá (5.368.0: insiste até sair)
+    for (let i = 0; i < 6; i++){
+      if (i) await espera(i);
+      try {
+        if (i || !sha){ const g = await getJ(c, p); if (!g) return true; sha = g.sha; }
+        const r = await gh(c, p, { method: "DELETE", body: JSON.stringify({ message: msg || "apaga " + p, sha }) });
+        if (r.ok || r.status === 404) return true;
+      } catch(e){}
+    }
+    return false;
+  }
   async function listJ(c, d){ const r = await gh(c, d); if (r.status === 404) return []; if (!r.ok) throw new Error(`nuvem ${r.status}`); return (await r.json()).filter(x => x.type === "file" && /\.json$/.test(x.name)); }
   // ---- rede ----
   async function redeOk(){
@@ -15390,10 +15422,17 @@ const FILA = (() => {
   }
   // ---- fila local (este PC) e envio para a nuvem ----
   const pend = () => lsJ(LS_PEND, []), meus = () => lsJ(LS_MEUS, []);
-  function meuSet(it, st, extra){ const M = meus().filter(x => x.id !== it.id); M.unshift({ id: it.id, numero: it.numero, nome: it.nome, criado: it.criado, st, ...(extra || {}) }); lsS(LS_MEUS, M.slice(0, 60)); botao(); if (st === "gravado" && !/NÃO salvo|não salvo/.test((extra || {}).msg || "")) localFeito(it.id, it.numero, (extra || {}).num); }
+  const marca = t => { let a = 5381, b = 52711; for (let i = 0; i < t.length; i++){ const k = t.charCodeAt(i); a = (a * 33 ^ k) >>> 0; b = (b * 31 + k) >>> 0; } return a.toString(36) + b.toString(36) + t.length; };
+  function meuSet(it, st, extra){ const V = meus().find(x => x.id === it.id) || {}, M = meus().filter(x => x.id !== it.id); M.unshift({ id: it.id, numero: it.numero, nome: it.nome, criado: it.criado, ch: it.ch || V.ch, st, ...(extra || {}) }); lsS(LS_MEUS, M.slice(0, 60)); botao(); if (st === "gravado" && !/NÃO salvo|não salvo/.test((extra || {}).msg || "")) localFeito(it.id, it.numero, (extra || {}).num); }
   // 5.347.0: "só o desenho" sobe em filaDes/ (PC ainda na versão antiga só lê fila/ e gravaria como programa novo)
   const dirFila = it => it.tipo === "des" ? "filaDes" : "fila", listFila = async c => [...await listJ(c, "fila"), ...await listJ(c, "filaDes")];
   const tiraPend = id => lsS(LS_PEND, pend().filter(y => y.id !== id)), mudaPend = (id, o) => lsS(LS_PEND, pend().map(y => y.id === id ? Object.assign(y, o) : y));
+  // 5.368.0: este item já foi gravado? (feitos/ na nuvem, gravado por este PC, ou gravado pela metade: não pode virar outro programa)
+  async function jaFeito(c, id){
+    const f = await getJ(c, `feitos/${id}.json`); if (f) return f.data;
+    const e = await getJ(c, `erros/${id}.json`); if (e && (e.data.resultado || {}).parcial) return e.data;
+    const m = meus().find(y => y.id === id && y.st === "gravado"); return m ? { resultado: { ok: true, num: m.num, msg: m.msg } } : null;
+  }
   const emCurso = x => x.pegoEm && Date.now() - Date.parse(x.pegoEm) < 6 * 60000;   // sendo gravado agora (por esta janela ou outra)
   async function enviar(){
     const c = cfg(); if (!c) return; const P = pend().filter(x => !emCurso(x)); if (!P.length) return;   // 5.347.0: tira só o que subiu (item guardado durante o envio não se perde)
@@ -15406,10 +15445,14 @@ const FILA = (() => {
     if (!askCod()) return; if (DESENHO_TYPES.includes(state.genParams.tipoGen) && !askDes()) return;
     const dwg = {}; document.querySelectorAll("#dwgFields input[data-d], #dwgFields select[data-d], #dwgFields textarea[data-d]").forEach(el => dwg[el.dataset.d] = el.value);
     const gp = state.genParams, ciclo = (["ciclo", "semch"].includes(gp.tipoGen) ? xround(gp.n, 0) : cicloPcs(gp)) > 1 && gp.tipoGen !== "semch";
+    // 5.368.0: o mesmo programa (mesmo Cód. interno) já guardado nas últimas 12 h → pergunta antes de gastar outro número
+    const ch = marca(currentText() + "|" + (dwg.cod || "") + "|" + (dwg.mat || "")), rep = meus().find(x => x.ch === ch && x.st !== "erro" && Date.now() - Date.parse(x.criado) < 12 * 3600000);
+    if (rep && confirm(`Este programa JÁ ESTÁ guardado na fila: ${rep.nome} (${new Date(rep.criado).toLocaleTimeString("pt-BR").slice(0, 5)}).\n\nOK = não guardar de novo\nCancelar = guardar outro igual, com número novo`)){
+      $("genMsg").textContent = `📤 Já estava na fila como ${rep.numero || rep.nome}: não guardei outro.`; $("genMsg").style.color = "#1c5fb4"; return; }
     $("genMsg").textContent = "Sem rede: reservando o número…"; $("genMsg").style.color = "";
     const r = ciclo ? null : await reserva(), num = r ? String(r.n).padStart(6, "0") : "";
     const it = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), criado: new Date().toISOString(), pc: F.pc || (CEL ? "celular" : ""), user: state.user || "",
-      numero: num, numNuvem: !!(r && r.nuvem), nome: `${num ? num + " " : ""}${pieceFile(gp)}`, snap: formSnapshot(), dwg, texto: currentText(), gerado: String(state.src || "").replace(/\r\n?/g, "\n") };
+      numero: num, numNuvem: !!(r && r.nuvem), nome: `${num ? num + " " : ""}${pieceFile(gp)}`, ch, snap: formSnapshot(), dwg, texto: currentText(), gerado: String(state.src || "").replace(/\r\n?/g, "\n") };
     lsS(LS_PEND, [...pend(), it]); meuSet(it, "aqui"); await enviar();
     const naNuvem = !pend().some(x => x.id === it.id);
     const sfB = ["tarugo", "pso"].includes(gp.tipoGen) && state.fileName === pieceFile(gp) ? null : (state.fileName || "").match(/ (\d+(?:\.\d+)?X\d+(?:\.\d+)?)$/i);
@@ -15487,7 +15530,9 @@ const FILA = (() => {
       if (c) try {
         for (const f of await listFila(c)) L.push({ p: f.path });
         for (const f of await listJ(c, "gravando")){   // pego há mais de 30 min e não terminou (PC desligou no meio): volta para a fila
-          const g = await getJ(c, f.path); if (g && Date.now() - Date.parse(g.data.pegoEm || 0) > 30 * 60000){ if (await putJ(c, `${dirFila(g.data)}/${g.data.id}.json`, g.data, null, "volta " + g.data.id)) await delJ(c, f.path, g.sha); }
+          const g = await getJ(c, f.path); if (!g) continue;
+          if (await jaFeito(c, g.data.id)){ await delJ(c, f.path, g.sha, "ja gravado, tira " + g.data.id); continue; }   // 5.368.0: já gravado não volta
+          if (Date.now() - Date.parse(g.data.pegoEm || 0) > 30 * 60000){ await putJ(c, `${dirFila(g.data)}/${g.data.id}.json`, g.data, null, "volta " + g.data.id); await delJ(c, f.path, g.sha); }
         }
       } catch(e){}
       for (const x of L){
@@ -15497,13 +15542,18 @@ const FILA = (() => {
           const g = await getJ(c, x.p).catch(() => null); if (!g) continue; it = g.data;
           it.pegoPor = F.pc; it.pegoEm = new Date().toISOString();
           if (!(await putJ(c, `gravando/${it.id}.json`, it, null, "gravando " + it.id).catch(() => false))) continue;   // outro PC pegou antes
-          await delJ(c, x.p, g.sha).catch(() => {});
+          await delJ(c, x.p, g.sha);
+          // 5.368.0: confere DEPOIS de pegar (quem grava escreve em feitos/ antes de soltar): já gravado = só sai da fila
+          let feito; try { feito = await jaFeito(c, it.id); } catch(e){ continue; }   // nuvem caiu: fica em gravando/ e volta sozinho
+          if (feito){ await delJ(c, `gravando/${it.id}.json`, null, "ja gravado, tira " + it.id); continue; }
         }
         avisoTela(`📤 Gravando da fila: ${it.nome}…`);
         const res = await gravarItem(it);
         Object.assign(it, { resultado: res, gravadoEm: new Date().toISOString(), gravadoPor: F.pc });
         if (x.it){ if (res.ok || res.parcial) tiraPend(it.id); else mudaPend(it.id, { pegoEm: "", tent: res.demorou ? 3 : (it.tent || 0) + 1 }); }   // falhou: fica guardado (tenta 3 vezes; depois, ↻ Conferir agora)
-        if (c && !x.it) try { const g = await getJ(c, `gravando/${it.id}.json`); if (g) await delJ(c, `gravando/${it.id}.json`, g.sha); await putJ(c, `${res.ok ? "feitos" : "erros"}/${it.id}.json`, it, null, (res.ok ? "gravado " : "erro ") + (res.num || it.id)); } catch(e){}
+        // 5.368.0: primeiro anota em feitos/, só depois solta (antes era o contrário: entre um e outro, outro PC gravava de novo)
+        if (c) try { const d = `${res.ok ? "feitos" : "erros"}/${it.id}.json`, v = await getJ(c, d);
+          await putJ(c, d, it, v && v.sha, (res.ok ? "gravado " : "erro ") + (res.num || it.id)); if (!x.it) await delJ(c, `gravando/${it.id}.json`); } catch(e){}
         if (meus().some(y => y.id === it.id)) meuSet(it, res.ok ? "gravado" : "erro", { num: res.num, msg: res.msg });
         avisoTela(res.ok ? `📤 Da fila: ${res.msg}` : `📤 Fila: ${it.nome} NÃO gravou — ${res.msg}`, !res.ok);
         if (res.ok && /^\d{6}/.test(res.num || "")) publica(+res.num.slice(0, 6));
@@ -15525,6 +15575,22 @@ const FILA = (() => {
       document.body.appendChild(fr);
     });
   }
+  // 5.368.0: "" = não está na rede; "completo" = programa (o conjunto todo) e histórico já lá; "falta" = o programa está, mas parou antes do fim
+  async function naRede(it){
+    if (!it.numero || !it.texto) return "";
+    const dir = await progDir(false, true); if (!dir) return "";
+    const quer = toCp1252(String(it.texto).replace(/\r\n?/g, "\n").replace(/\n/g, "\r\n") + "\r\n"), nomes = []; let igual = false;
+    for await (const [nm, h] of dir.entries(it.numero + "*")){
+      if (h.kind !== "file" || !nm.startsWith(it.numero) || !/\.PIT$/i.test(nm)) continue;
+      nomes.push(nm); if (igual) continue;
+      const b = new Uint8Array(await (await h.getFile()).arrayBuffer()); igual = b.length === quer.length && b.every((v, i) => v === quer[i]);
+    }
+    if (!igual) return "";
+    let tipo = "", peca = ""; try { const s = JSON.parse(it.snap); tipo = s.type; peca = (s.vals || {}).peca || ""; } catch(e){}
+    const pecas = ["psh110", "pse22"].includes(tipo) && peca === "M" ? 3 : conj2(tipo) && peca === "U" ? 2 : 1;
+    const rows = await histRead(dir, true), iA = (rows[0] || []).indexOf("Arquivo Fagor");
+    return nomes.length >= pecas && nomes.every(n => rows.some(r => String(r[iA] || "").toUpperCase() === n.toUpperCase())) ? "completo" : "falta";
+  }
   // ---- dentro da cópia escondida (?fila=…): grava um item com o 💾 Salvar de sempre ----
   async function rodarAqui(it){
     const Fz = window.__fila, ls = {}; for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); ls[k] = localStorage.getItem(k); }
@@ -15544,13 +15610,16 @@ const FILA = (() => {
       document.querySelectorAll("#dwgFields input[data-d], #dwgFields select[data-d], #dwgFields textarea[data-d]").forEach(el => { if (it.dwg && it.dwg[el.dataset.d] !== undefined) el.value = it.dwg[el.dataset.d]; });
       if (it.texto && it.gerado && it.texto !== it.gerado){ const ta = $("code").querySelector("textarea"); if (ta) ta.value = it.texto; else state.src = it.texto; }   // programa editado à mão
       Fz.cod = (it.dwg && it.dwg.cod) || ""; Fz.des = (it.dwg && it.dwg.des) || ""; Fz.num = null; let troca = "";
-      if (it.numero){ const dir = await progDir(false, true); let usado = !dir;
+      const ja = await naRede(it);   // 5.368.0: o MESMO programa já está na rede com este número → não cria outro
+      if (ja === "completo") return { ok: true, num: it.numero, msg: `${it.numero} já estava gravado (não gravei outro)` };
+      if (ja){ Fz.num = it.numero; Fz.mesmo = true; window.escolhaDup = async h => /mesma medida e programa/.test(String(h)) ? "sub" : "novo"; }   // parou no meio: termina com o mesmo número
+      else if (it.numero){ const dir = await progDir(false, true); let usado = !dir;
         if (dir) try { usado = await fileExists(dir, it.numero + ".PIT"); if (!usado) for await (const [nm] of dir.entries(it.numero + "*")) if (nm.startsWith(it.numero)){ usado = true; break; } } catch(e){ usado = true; }
         if (!usado) Fz.num = it.numero; else troca = ` (o ${it.numero} já estava usado na rede: gravado com o próximo livre)`; }
       $("genMsg").textContent = "";
       // 5.347.0: guarda o que já foi gravado — falhou depois do .PIT na rede = não tenta de novo (criaria outro programa igual)
       const wf = window.writeFile, pits = []; window.writeFile = async (d, n, b) => { await wf(d, n, b); if (/\.PIT$/i.test(n)) pits.push(n); };
-      try { await $("btnSave").onclick(); } finally { window.writeFile = wf; }
+      try { await $("btnSave").onclick(); await state.histConf; } finally { window.writeFile = wf; }
       // conjunto (PSH 110, PSE 102…): a mensagem final só aparece uns 0,3 s depois — antes a fila lia cedo demais e marcava "não gravou"
       for (let i = 0; i < 20 && pits.length && !/Salvo:/.test($("genMsg").textContent); i++) await new Promise(r => setTimeout(r, 250));
       const msg = $("genMsg").textContent.trim(), ok = /Salvo:/.test(msg) && !/^NÃO salvo/.test(msg);   // programa gravado; PDF/ARGUS com problema vem na mensagem

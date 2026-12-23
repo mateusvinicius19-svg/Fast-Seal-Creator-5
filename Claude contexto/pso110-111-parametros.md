@@ -1,4 +1,4 @@
-# PSO 110 e PSO 111: parâmetros (5.375.0, 23/12/2026)
+# PSO 110 e PSO 111: parâmetros (5.377.0, 23/12/2026)
 
 - PSO 110 = eixo = PSH 124 (`GEN.dhr`) + canal no centro do Ø interno. PSO 111 = camisa = PSE 108 (`GEN.iso`, tipoP dp) + canal no
   centro do Ø externo. O gerador chama o do perfil de origem e só troca o trecho reto do acabamento (`canalCPatch`): o que mudar

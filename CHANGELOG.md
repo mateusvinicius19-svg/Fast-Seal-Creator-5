@@ -5,6 +5,16 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.388.0 — Perfis novos PSH 139, PSH 141, PSE 141, PSH 205 e PSE 205 (EM TESTE) (23/12/2026)
+- Usuário: "veja para criar … psh 139 psh 141 psh 205 … pse 141 pse 205 … faça 1 por vez e deixa o melhor possível". Segunda parte da lista.
+- **PSH 139**: U com os dois lábios em ponta aguda. **PSH 141 / PSE 141**: pontas cortadas a 17° e o lábio que trabalha mais curto.
+  **PSH 205 / PSE 205**: "pescoço" na raiz dos lábios e canal de fundo reto. Abas Veio (haste) e Pistão (camisa), selo EM TESTE.
+- Medidas tiradas dos programas reais das máquinas (19 programas; lista e regras em `Claude contexto/perfis-contorno-parametros.md`).
+- Base nova no código (`CT_GEO` e funções `ct*`): cada perfil descreve o contorno da peça, e a compensação do raio da ponta, os passes, o canal,
+  o desenho e o 3D saem dele. Os PSE são o PSH virado.
+- Exemplo PSH 139 302 x 322 x 17 (046981): lábios Ø325 / Ø299, corpo interno Ø303,5 e canal 6,67, iguais ao programa antigo dentro de 0,1 mm.
+- Teste: varredura de 752 medidas por perfil sem a ferramenta entrar na peça; todos os perfis geraram programa e só os cinco novos mudaram.
+  Ainda não rodaram na máquina.
 ## 5.387.1 — Novidades: folha de 23/12 (tarde) (23/12/2026)
 - Folha para os operadores com as mudanças da 5.378.0 à 5.387.0. Perfis, desenhos e programas: sem mudança.
 ## 5.387.0 — Mesa de desenho: conjunto de peças (23/12/2026)

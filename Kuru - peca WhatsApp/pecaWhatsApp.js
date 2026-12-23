@@ -6,7 +6,7 @@ const CONFIG = { celular: "https://mateusvinicius19-svg.github.io/Fast-Seal-Crea
 // >>> LEITOR DA MENSAGEM (o mesmo texto está no Simulador CNC.html e no pecaWhatsApp.js; teste-peca.js confere que são iguais)
 // "PSE 105 100x120x12 PU" → { tipo, cod, d, D, h, sec, mat, bi, bo, n, rpt, item, op, qtd, extra, avisos, naoLidos, erro }.
 // Não inventa nada: o que não entendeu vai em naoLidos / avisos e a medida fica vazia (a tela pede para completar).
-const PECA_COD = { PSH131: "psh131", PSH106: "psh106", PSH108: "psh108", PSH101: "psh101", PSH105: "psh105", PSH117: "psh117", PSH125: "psh125", PSH107: "psh107", PSH121: "psh121",
+const PECA_COD = { PSE205: "pse205", PSH205: "psh205", PSE141: "pse141", PSH141: "psh141", PSH139: "psh139", PSH131: "psh131", PSH106: "psh106", PSH108: "psh108", PSH101: "psh101", PSH105: "psh105", PSH117: "psh117", PSH125: "psh125", PSH107: "psh107", PSH121: "psh121",
   PSH103: "psh103", PSH110: "psh110", PSH129: "lip", PSH124: "dhr", PSH138: "psh138", PSH120: "psh120", PSE127: "pse127", PSE106: "pse106", PSE101: "pse101", PSE105: "pse105",
   PSE102R: "pse102r", PSE104R: "pse104r", PSE102: "pse102", PSH102: "psh102", PSH102R: "psh102r", PSH104R: "psh104r", PSH117R: "psh117r", PSE104: "pse104", PSE120: "pse120", PSE138: "pse138", PSE300: "pse300", PSE22: "pse22", PSE107: "pse107", PSE118: "pse118",
   PSE103: "pse103", PSE108: "dp", PSE142: "pse142", PSE125: "dpr", PSR101: "psr101", PSR102: "psr102", PSR118: "psr118", PSR211: "psr211", PSR212: "psr212", PSO109: "pso", PSO104: "pso104", PSO105: "pso105", PSO110: "pso110", PSO111: "pso111", PSO115: "pso115", PSO116: "pso116",

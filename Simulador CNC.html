@@ -450,7 +450,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.371.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.371.1</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -7215,7 +7215,7 @@ function srvFile(path, name){
 }
 function srvDir(path, name){
   const sub = n => path ? path + "/" + n : n;
-  return { kind: "directory", name,
+  return { kind: "directory", name, path,
     async queryPermission(){ return "granted"; }, async requestPermission(){ return "granted"; },
     async getDirectoryHandle(n, o = {}){ const k = await srvStat(sub(n)); if (k === "directory") return srvDir(sub(n), n); if (k) throw srvErr("TypeMismatchError", sub(n));
       if (!o.create) throw srvErr("NotFoundError", sub(n)); const r = await srvFetch(srvUrl("mkdir", sub(n)), { method: "POST" }, true); if (!r.ok) throw new Error(await r.text()); return srvDir(sub(n), n); },
@@ -7636,8 +7636,14 @@ async function histAppend(dir, rec){
     await histPoe(dir, rec);
   } } catch(e){} })();
 }
+// 5.371.1: com o servidor, só a linha nova vai para o FIM do arquivo travado (/fs/append): dois PCs juntos não apagam mais a linha um do outro.
+// Servidor antigo ainda ligado (404), arquivo que não existe ou sem as colunas novas: regrava o arquivo inteiro, como antes
 async function histPoe(dir, rec){
-  const rows = await histRead(dir, true);
+  const rows = await histRead(dir, true), dH = await histDir(dir);
+  if (SRV && dH && dH.path && rows.length && rows[0].includes("Parametros") && rows[0].includes("Medidas reais") && await fileExists(dH, HIST_FILE)){
+    const r = await srvFetch(srvUrl("append", dH.path + "/" + HIST_FILE), { method: "PUT", body: new Blob([toCp1252(rows[0].map(k => csvCell(rec[k] ?? "")).join(";") + "\r\n")]) }, true);
+    if (r.ok) return; if (r.status !== 404) throw new Error(await r.text());
+  }
   const out = rows.length ? rows : [HIST_COLS.slice()];
   if (!out[0].includes("Parametros")) out[0].push("Parametros");   // CSV antigo: ganha a coluna nova no fim
   if (!out[0].includes("Medidas reais")) out[0].push("Medidas reais");   // 5.259.0

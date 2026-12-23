@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.371.1 — Histórico: a linha nova entra no fim do arquivo travado (23/12/2026)
+- Completa a 5.368.0. Em 23/12 o 047204 e o 047209 ficaram sem linha: cada PC regravava o CSV inteiro por cima do outro. Agora o servidor põe só a linha
+  nova no fim, com o arquivo travado para os outros PCs (`/fs/append`, só .csv). Servidor antigo ainda ligado: grava como antes.
+- Ler um arquivo que outro PC está gravando espera até 5 s em vez de dar erro.
+- Teste novo `node testes/testar-fila.js`: dois PCs, rede e nuvem de mentira, com recusas do GitHub. Nenhum programa mudou.
 ## 5.371.0 — Perfil novo: PSH 107 com calço (23/12/2026)
 - Usuário: "veja para colocar o perfil que fizemos com calço nos nossos perfis". Cartão novo em Veio (haste), selo EM TESTE.
 - Duas peças para qualquer medida: a GAXETA (o PSH 107 + chanfro 45° na boca do canal) e o CALÇO (vedador), que contorna o O-ring.

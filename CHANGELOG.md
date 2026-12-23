@@ -5,6 +5,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.371.3 — MCS: sem ":" nos comentários (alarme na troca de rotação do corte) (23/12/2026)
+- Usuário: "nos programas do MCS estou com alarme na linha que troca a rotação para corte". A linha saía
+  `G97 S600 M3 ;(POM: METADE DA ROTACAO NO CORTE)`; no MCS o ":" começa um bloco. Causa provável, tirada dos programas da rede
+  (888 72X95: só esse comentário foi apagado à mão); falta confirmar na máquina.
+- POM, PEAD e Nylon 6.0 com secção > 7 mm: comentário sem ":" (como o Celeron desde a 5.105.0). O G97 e as rotações não mudaram.
+- Conversão para o MCS (Simulador, `mcs-auto.ps1` do Mastor e `pit2mcs.ps1`): tira qualquer ":" de dentro dos comentários.
+- Os programas já gravados na rede não foram mexidos (30 .txt com esse ":").
 ## 5.371.2 — PSH 107 com calço: conjunto montado no desenho (23/12/2026)
 - Usuário: "no perfil novo o desenho não mostra as peças montadas". O desenho da gaxeta e o do calço agora trazem o CONJUNTO MONTADO
   (gaxeta + O-ring + calço, com a altura montada) ao lado da secção; a peça do desenho fica com a linha mais grossa. Em pé e deitado.

@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.369.1 — Histórico: a linha nova entra no fim do arquivo travado (23/12/2026)
+- Completa a 5.368.0. Em 23/12 o 047204 e o 047209 ficaram sem linha: cada PC regravava o CSV inteiro por cima do outro. Agora o servidor põe só a linha
+  nova no fim, com o arquivo travado para os outros PCs (`/fs/append`, só .csv). Servidor antigo ainda ligado: grava como antes.
+- Ler um arquivo que outro PC está gravando espera até 5 s em vez de dar erro.
+- Teste novo `node testes/testar-fila.js`: dois PCs, rede e nuvem de mentira, com recusas do GitHub. Nenhum programa mudou.
 ## 5.369.0 — 📄 Documentos: pesquisa pelo nome e pelo texto (23/12/2026)
 - Usuário: "na parte dos documentos do simulador quero uma pesquisa, já estamos com bastante".
 - Campo no topo da janela 📄 Documentos: filtra enquanto digita, sem diferenciar acento nem maiúscula, várias palavras em qualquer ordem;

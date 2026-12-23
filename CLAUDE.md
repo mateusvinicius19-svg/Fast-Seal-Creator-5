@@ -81,6 +81,7 @@ numa cópia escondida (`?fila=`, respostas automáticas no `<head>`). Mudou o fl
 Confira que as respostas automáticas do `?fila=` ainda servem.
 Item já gravado (5.368.0): `feitos/` é escrito ANTES de soltar `gravando/`, e `naRede` compara o .PIT do número antes de gravar. Mexeu na
 nuvem? Todo PUT/DELETE pode levar 409 (outro PC junto): use `putJ`/`delJ` (repetem) e nunca ignore a recusa.
+Mexeu na fila ou no histórico: rode `node testes/testar-fila.js` (dois PCs, rede e nuvem de mentira). Linha no histórico só por `histAppend`.
 Celular (5.342.0): GitHub Pages do repositório (`index.html`, `manifest-celular.webmanifest`, `sw-celular.js`); https sem o servidor = modo
 celular (Salvar → fila). PC ligado direto: a tarefa de 10 min (`atualizar.ps1 -Sincronizar` → `Fila-Auto`) abre o Simulador num Edge
 escondido com `?filaAuto=1` quando a fila tem item. Nada de segredo no repositório: ele é público e vira site.

@@ -310,7 +310,29 @@ function Atender($ctx) {
       'read' {
         if (-not [IO.File]::Exists($f)) { SendText $ctx 404 'arquivo nao existe'; break }
         $ctx.Response.Headers['X-Mtime'] = [string]([DateTimeOffset][IO.File]::GetLastWriteTimeUtc($f)).ToUnixTimeMilliseconds()
-        Send $ctx 200 ([IO.File]::ReadAllBytes($f)) 'application/octet-stream'
+        # 5.369.1: outro PC gravando o arquivo neste instante -> espera ate 5 s (antes dava erro e o historico podia ser lido como vazio)
+        $lim = [DateTime]::UtcNow.AddSeconds(5); $bt = $null
+        while ($null -eq $bt) { try { $bt = [IO.File]::ReadAllBytes($f) } catch { if ([DateTime]::UtcNow -gt $lim -or -not ($_.Exception.GetBaseException() -is [IO.IOException])) { throw }; Start-Sleep -Milliseconds 150 } }
+        Send $ctx 200 $bt 'application/octet-stream'
+      }
+      # 5.369.1 (23/12/2026: dois PCs gravando a fila juntos perderam linhas do historico): poe a linha no FIM do CSV com o arquivo
+      # travado para os outros PCs, em vez de cada PC regravar o arquivo inteiro por cima do outro
+      'append' {
+        if ($q.HttpMethod -ne 'PUT') { SendText $ctx 405 'use PUT'; break }
+        if ([IO.Path]::GetExtension($f) -ne '.csv') { SendText $ctx 403 'so .csv'; break }
+        $ms = New-Object IO.MemoryStream; $q.InputStream.CopyTo($ms); $b = $ms.ToArray()
+        $lim = [DateTime]::UtcNow.AddSeconds(20); $fs = $null
+        while (-not $fs) {
+          if (-not [IO.File]::Exists($f)) { break }
+          try { $fs = New-Object IO.FileStream($f, [IO.FileMode]::Open, [IO.FileAccess]::ReadWrite, [IO.FileShare]::Read) }
+          catch { if ([DateTime]::UtcNow -gt $lim) { throw }; Start-Sleep -Milliseconds 150 }
+        }
+        if (-not $fs) { SendText $ctx 410 'arquivo nao existe'; break }
+        try {
+          if ($fs.Length -gt 0) { [void]$fs.Seek(-1, [IO.SeekOrigin]::End); if ($fs.ReadByte() -ne 10) { $fs.Write([byte[]](13, 10), 0, 2) } }
+          [void]$fs.Seek(0, [IO.SeekOrigin]::End); $fs.Write($b, 0, $b.Length); $fs.Flush()
+        } finally { $fs.Dispose() }
+        SendText $ctx 200 'ok'
       }
       'write' {
         if ($q.HttpMethod -ne 'PUT') { SendText $ctx 405 'use PUT'; break }

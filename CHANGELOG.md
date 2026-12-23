@@ -5,6 +5,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.368.1 — PSH 107 com calço: item 47194 do ARGUS com o programa 47210 (23/12/2026)
+- Usuário: "Pode trocar". ARGUS 47194: programa 47198 → 47210 e PDF junto no Anexo 2. Nenhum perfil mudou.
+- Usuário: "fez apenas uma medida de bucha para elas e passei mais de uma" — calço 47211 também nas buchas 152x192, 157x198 e 159x198.
 ## 5.368.0 — 📤 Fila: item já gravado nunca vira outro programa (23/12/2026)
 - Usuário: "quero que isso seja feito sempre de modo automático para eu não ter que me preocupar". De manhã, sem rede, a fila gravou os 7
   programas e depois criou cópias (047206 a 047209) e o 047204 ficou fora do histórico.

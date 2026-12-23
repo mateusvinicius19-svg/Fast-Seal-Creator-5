@@ -21,9 +21,11 @@ window.gax107C = function(num){
 // centro da ponta da T3D3 no contorno da frente do calço, do Ø de fora para o de dentro (off = sobremetal normal ao perfil)
 window.frente107C = off => { const I = IT107C, r = I.r, rho = r + off, v = [-r, -r], c = I.c;
   const meio = s => { const n = [I.zc / I.Rp, -s * I.sIn / I.Rp], q = [n[0] * rho, c + s * I.sIn + n[1] * rho]; return [q[0] + v[0], q[1] + v[1]]; };
-  const A = tipPath([[-I.pt, 103.5 + 3], [-I.pt, c + I.sBase], [0, c + I.sPt], [0, c + I.sIn]], rho, "left", v), B = tipPath([[0, c - I.sIn], [0, c - I.sPt], [-I.pt, c - I.sBase], [-I.pt, 81 - 2]], rho, "left", v);
+  const A = tipPath([[-I.pt, I.tO / 2 + 3], [-I.pt, c + I.sBase], [0, c + I.sPt], [0, c + I.sIn]], rho, "left", v), B = tipPath([[0, c - I.sIn], [0, c - I.sPt], [-I.pt, c - I.sBase], [-I.pt, I.tI / 2 - 2]], rho, "left", v);
   return [...A.map(q => q.t === "A" ? { ...q, R: rho } : q), { t: "A", p: meio(1), ccw: false, R: rho }, { t: "A", p: meio(-1), ccw: true, R: I.Rp - rho }, { t: "A", p: B[0].p, ccw: false, R: rho }, ...B.slice(1).map(q => q.t === "A" ? { ...q, R: rho } : q)]; };
-window.calco107C = function(num){
+// bucha = [interno, externo] (sem ela: 162 x 207); as outras que o usuário passou para o calço: 152x192, 157x198, 159x198
+window.calco107C = function(num, bucha){
+  if (bucha){ const a = [IT107C.tI, IT107C.tO]; [IT107C.tI, IT107C.tO] = bucha; try { return calco107C(num); } finally { [IT107C.tI, IT107C.tO] = a; } }
   const I = IT107C, f3 = v => fx(v, 3), r = I.r, H = I.hC, pad = n => String(n).padStart(2, "0"), n = new Date();
   const date = `${pad(n.getDate())}/${pad(n.getMonth() + 1)}/${n.getFullYear()} @ ${pad(n.getHours())}:${pad(n.getMinutes())}:${pad(n.getSeconds())}`;
   const sec = t => [";( *********************** )", ";( " + t.padEnd(24, " ").slice(0, 24) + ")", ";( *********************** )"];

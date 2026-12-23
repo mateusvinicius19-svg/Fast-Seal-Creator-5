@@ -16,5 +16,15 @@ Pedido do usuário (23/12/2026): "vou usar a psh 107 e ela vai com o calço na f
 Conferido (23/12/2026): em todo G1/G2/G3 a ponta de raio 0,4 fica fora do contorno (diferença máx. 0,0015) e encosta em todos os cantos
 externos; nenhum G0 entra na peça. A gaxeta só difere do botão Gerar pelo chanfro e pelos recuos (X). Não rodado na máquina.
 
-Os `.PIT` / `.txt` desta pasta estão **sem número de programa**. Regerar: no Simulador (navegador), carregar `item.js` e rodar
-`gax107C("NNNNN")`, `calco107C("NNNNN")` (programas) e `pdfs107C({ gax: "NNNNN", calco: "NNNNN" })` (3 folhas + PDF junto).
+## Gravado na rede (23/12/2026)
+| Peça | Programa | Desenhos |
+|---|---|---|
+| Gaxeta | `047210.PIT` + `MCS 500\47210.txt` | `DESENHOS\PSH 107\PSH 107 (165.1 X 184.15 X 12.7) 47210\` (peça, CONJUNTO e `COMPLETO\` com as 3 folhas) |
+| Calço | `047211.PIT` + `MCS 500\47211.txt` | `DESENHOS\VEDADOR\VEDADOR (165.1 X 184.15 X 6.35) 47211\` (peça e `COMPLETO\`) |
+
+- ARGUS: item 47193 = Anexo 1 (PDF junto) + programa 47211.
+- ARGUS: item 47194 **não alterado**: continua com o 47198 (PSH 107 padrão, bucha 160 x 190, sem o chanfro), gravado em 22/12/2026.
+- Os `.PIT` / `.txt` não ficam no repositório (só na rede).
+
+Regerar: no Simulador (navegador), carregar `item.js` e rodar `gax107C("47210")`, `calco107C("47211")` (programas) e
+`pdfs107C({ gax: "47210", calco: "47211" })` (3 folhas + PDF junto).

@@ -17,6 +17,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - Sem rede, salvar de novo o mesmo programa (mesmo Cód. interno, 12 h) pergunta antes de gastar outro número.
 - Testado com 2 PCs e nuvem de mentira recusando 1 em cada 3 pedidos (a 5.367.1 criava cópias, esta não). Nenhum programa mudou (53 perfis).
 
+## 5.367.2 — PSH 107 com calço: programas 47210 (gaxeta) e 47211 (calço) gravados (23/12/2026)
+- Programas (Fagor e MCS 500), desenhos e PDF junto na rede; ARGUS: item 47193 com o PDF junto + programa 47211.
+- Corrigido o LEIA-ME do item: os `.PIT` / `.txt` ficam na rede, não na pasta do repositório. Nenhum perfil mudou.
 ## 5.367.1 — Item avulso: PSH 107 165,1 x 184,15 x 12,7 com calço na frente (23/12/2026)
 - Usuário: "vou usar a psh 107 e ela vai com o calço na frente contornando o perfil"; PU; calço com 6,35 no total. Itens 47194 (gaxeta) e 47193 (calço).
 - `Programas avulsos/PSH 107 + CALCO (165.1 X 184.15 X 18.25) 47194/`: programas Fagor e MCS 500 das duas peças, desenhos e PDF junto (`item.js`) e LEIA-ME.

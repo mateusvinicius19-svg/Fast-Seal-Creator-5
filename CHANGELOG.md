@@ -5,6 +5,18 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.368.0 — 📤 Fila: item já gravado nunca vira outro programa (23/12/2026)
+- Usuário: "quero que isso seja feito sempre de modo automático para eu não ter que me preocupar". De manhã, sem rede, a fila gravou os 7
+  programas e depois criou cópias (047206 a 047209) e o 047204 ficou fora do histórico.
+- Causa: dois PCs mexendo na nuvem ao mesmo tempo → o GitHub recusa um pedido (409) e o Simulador não via: o item já gravado ficava na fila
+  ou em `gravando/` e, 30 min depois, era gravado de novo com outro número.
+- Nuvem: pedido recusado é repetido; o item é anotado em `feitos/` ANTES de ser solto; depois de pegar um item, confere se já foi feito.
+- Rede: antes de gravar, compara com o .PIT que já tem aquele número. Igual e com histórico = só sai da fila; igual mas parado no meio =
+  termina (PDF, histórico, ARGUS) com o MESMO número.
+- Histórico: depois de gravar confere se a linha ficou (dois PCs salvando juntos) e põe de novo; rede sem responder não grava mais o arquivo do zero.
+- Sem rede, salvar de novo o mesmo programa (mesmo Cód. interno, 12 h) pergunta antes de gastar outro número.
+- Testado com 2 PCs e nuvem de mentira recusando 1 em cada 3 pedidos (a 5.367.1 criava cópias, esta não). Nenhum programa mudou (53 perfis).
+
 ## 5.367.1 — Item avulso: PSH 107 165,1 x 184,15 x 12,7 com calço na frente (23/12/2026)
 - Usuário: "vou usar a psh 107 e ela vai com o calço na frente contornando o perfil"; PU; calço com 6,35 no total. Itens 47194 (gaxeta) e 47193 (calço).
 - `Programas avulsos/PSH 107 + CALCO (165.1 X 184.15 X 18.25) 47194/`: programas Fagor e MCS 500 das duas peças, desenhos e PDF junto (`item.js`) e LEIA-ME.

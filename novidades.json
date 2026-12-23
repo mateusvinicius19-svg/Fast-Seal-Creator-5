@@ -3,7 +3,7 @@
   "id": "2026-12-23",
   "data": "23/12/2026",
   "quando": "",
-  "versao": "5.380.0",
+  "versao": "5.382.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -11,6 +11,10 @@
     "sub": "muda o que vai para a máquina",
     "cor": "#d9480f",
     "itens": [
+     [
+      "Broca T2D31 agora em M4",
+      "<b>PSA 108</b> e <b>Arruelas várias peças SEM CHANFRO</b>, com a broca em <b>Sim</b>: a placa <b>inverte para M4</b> em Z150 antes da broca e <b>volta para M3</b> antes da próxima ferramenta. Programa com broca salvo antes de hoje à tarde está em <b>M3</b>: gere de novo. Na primeira peça, confira o sentido da placa antes da broca encostar."
+     ],
      [
       "Arruelas várias peças SEM CHANFRO — broca",
       "Campo novo <b>\"Furar o interno com broca T2D31\"</b> (começa em Não). Com <b>Sim</b>, a <b>broca T2D31</b> (corretor D31, na medida do interno) fura <b>todas as peças de uma vez</b>, com <b>F.14</b> e trocas de ferramenta em <b>Z150</b>. Furo muito fundo: o Simulador avisa."
@@ -63,6 +67,14 @@
     "sub": "",
     "cor": "#2b8a3e",
     "itens": [
+     [
+      "Mesa de desenho — 3D novo",
+      "O 3D agora tem <b>cor do material</b>, <b>corte ¼ ou ½</b>, zoom na roda e um <b>cubo de vistas</b>. Passe o mouse na face para ver a medida; <b>duplo clique na face muda a medida</b> ali mesmo. O botão <b>📷</b> copia a foto para colar no WhatsApp (Ctrl+V). Peça na tela toda: <b>⛶</b>."
+     ],
+     [
+      "Mesa de desenho — conta nos campos",
+      "Todo campo de medida aceita <b>conta</b>, como no Inventor: <b>50/2</b>, <b>(50-6)/2</b>, <b>12,5*2+3</b>, <b>d0/2</b>. O resultado aparece embaixo do campo (<b>= 25</b>). Conta errada <b>avisa e não muda a peça</b>."
+     ],
      [
       "Mesa — cota que manda, como no Inventor",
       "<b>📏 Cota</b> (tecla <b>D</b>): clique na linha, em 2 linhas, em 2 pontos ou no eixo, depois onde fica a cota, e <b>digite a medida</b>: a peça obedece. Vale para comprimento, distância, ângulo, raio e Ø. Aceita <b>conta</b> (ex.: d0/2). <b>✨ Cotar tudo</b> coloca as que faltam."

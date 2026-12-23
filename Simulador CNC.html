@@ -450,7 +450,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.387.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.387.1</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -14537,6 +14537,25 @@ document.addEventListener("change", e => { const d = e.target.dataset || {}; if 
 // no GitHub ao abrir e a cada 5 min (bolinha); esta cópia só vale sem internet. Toda alteração entra no novidades.json.
 const NOV_URL = "https://raw.githubusercontent.com/mateusvinicius19-svg/Fast-Seal-Creator-5/main/novidades.json";
 const NOVIDADES = [
+ { id: "2026-12-23-tarde", data: "23/12/2026", quando: "tarde", versao: "5.387.1", grupos: [
+  { ic: "🔧", t: "Programas", sub: "muda o que vai para a máquina", cor: "#d9480f", itens: [
+   ["Broca T2D31 agora em M4", "<b>PSA 108</b> e <b>Arruelas várias peças SEM CHANFRO</b>, com a broca em <b>Sim</b>: a placa <b>inverte para M4</b> em Z150 antes da broca e <b>volta para M3</b> antes da próxima ferramenta. Programa com broca salvo antes está em <b>M3: gere de novo</b>. Na primeira peça, confira o sentido da placa antes de a broca encostar."],
+   ["Arruelas SEM CHANFRO — furar com broca", "Campo novo <b>Furar o interno com broca T2D31</b> (começa em Não). Com <b>Sim</b>, a broca fura <b>todas as peças de uma vez</b>, com <b>F.14</b> e trocas de ferramenta em <b>Z150</b>. Furo muito fundo: o Simulador avisa."],
+   ["PSH 102 R, 104 R e 117 R — perfis novos (EM TESTE)", "Gaxetas de <b>haste</b> com <b>anel de apoio reto</b> por dentro. Um 💾 Salvar grava a gaxeta e o anel (<b>número + A</b>). A altura do anel sai sozinha e dá para mudar. O degrau é feito com o <b>bedame interno T4D74</b>. Confira a primeira peça."]
+  ] },
+  { ic: "📐", t: "Desenhos", sub: "", cor: "#1c64b4", itens: [
+   ["Folha da Mesa de desenho", "Sai com <b>mais cotas prontas</b>: canal na face, altura das faces, raio com seta, Ø dos arcos e O-ring. A <b>📏 Cota manual</b> já traz a medida da peça e dá para <b>arrastar</b>."]
+  ] },
+  { ic: "🖥", t: "Telas e botões", sub: "", cor: "#2b8a3e", itens: [
+   ["Pasta “Enviar para a I”", "O arquivo feito fora do Simulador (ex.: <b>Mastor</b>) agora vai para a rede em <b>poucos segundos</b>. Se já existe outro com o mesmo nome, não grava por cima: fica em <b>Conferir</b>."],
+   ["Mesa — conjunto de peças", "Botão <b>Conjunto</b>: monte várias peças e use <b>Encostar</b>. Sai a folha do conjunto, <b>uma folha e um programa por peça</b> (N, NA, NB…)."],
+   ["Mesa — furo e rosca", "<b>Furo (H)</b> no centro, na parede ou na face, e <b>Rosca (J)</b>. Atenção: furo na parede, furo na face e rosca saem só no desenho, <b>o programa não faz</b> (ele avisa)."],
+   ["Mesa — cota que manda", "<b>📏 Cota (D)</b>: digite a medida e a <b>peça obedece</b>. Todo campo aceita <b>conta</b> (ex.: 50/2). <b>✨ Cotar tudo</b> coloca as que faltam."],
+   ["Mesa — ferramentas novas", "<b>Retângulo, Círculo e Linha</b> somam ou cortam da peça. Também tem <b>Aparar, Estender, Deslocar, Raio, Canal, Espelhar</b> e restrições."],
+   ["Mesa — 3D novo", "Passe o mouse na face para ver a medida; <b>duplo clique muda a medida</b> ali mesmo. Tem corte ¼ ou ½, e o <b>📷</b> copia a foto."],
+   ["Mesa — peças na rede", "<b>💾 Guardar</b> grava também na rede: a peça abre em <b>qualquer PC</b>, com as cotas."]
+  ] }
+ ] },
  { id: "2026-12-23-manha", data: "23/12/2026", quando: "manhã", versao: "5.377.2", grupos: [
   { ic: "🔧", t: "Programas", sub: "muda o que vai para a máquina", cor: "#d9480f", itens: [
    ["Guias novas: PSG 102, PSG 105 e PSG 106", "<b>PSG 102</b>: igual à PSG 101, com <b>metade do chanfro</b>. <b>PSG 105</b> (ressalto por dentro; atrás usa a <b>D84 em M4</b>, volta para M3 antes do corte) e <b>PSG 106</b> (ressalto por fora; atrás usa a <b>T6D6</b>): <b>EM TESTE</b>, confira a primeira peça."],

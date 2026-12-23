@@ -5,6 +5,8 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.387.1 — Novidades: folha de 23/12 (tarde) (23/12/2026)
+- Folha para os operadores com as mudanças da 5.378.0 à 5.387.0. Perfis, desenhos e programas: sem mudança.
 ## 5.387.0 — Mesa de desenho: conjunto de peças (23/12/2026)
 - Usuário: gerar os desenhos por dentro do Simulador "sem precisar do Inventor mais". Faltava a montagem.
 - **Conjunto** (fita, grupo Montar): várias peças no mesmo eixo. + Desenhar, Anel, STL / DXF, O-ring (Ø int. x secção) ou Cópia para mudar.

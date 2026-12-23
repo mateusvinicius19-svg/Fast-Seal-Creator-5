@@ -5,6 +5,16 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.385.0 — Mesa de desenho: folha no padrão das que já foram aprovadas (23/12/2026)
+- Usuário: "esse é o melhor que conseguimos?" (desenhos feitos dentro do Simulador, sem o Inventor). A folha da Mesa foi refeita em cima de 36
+  desenhos aprovados de peças que vieram do Inventor: 401 de 489 cotas saem sozinhas (eram 342). O que falta é quase todo de conjunto.
+- Sai da geometria exata (não mais de facetas): canal na face com boca, profundidade e altura dos lábios; altura das duas faces; lóbulo;
+  profundidade do canal; ponta dos arcos na cadeia; Ø do fundo e das pontas; raio com seta (`R0,95 (2x)`, `SR 10`); O-ring com o Ø da secção;
+  peça maciça com os Ø na própria secção. Cotas que se repetem em cima e embaixo saem uma vez. Chanfros numa linha só.
+- Abrir STL: arcos reconhecidos pelos pontos no mesmo círculo (antes quebravam em dois) e ruído do arquivo arredondado (16,004 → 16), com aviso.
+- Ajustes da folha (valor, tolerância, esconder, observação) ficam por peça: duas peças com o mesmo nome dividiam os mesmos. Mudou a peça:
+  valor digitado que não bate mais sai, com aviso; a observação do chanfro acompanha. Comprimento e Ø de peça com arco saíam até 0,003 menores.
+- "Desenho do 3D" (STL / DXF) e desenhos padrão dos perfis: sem mudança. Programas: sem mudança.
 ## 5.384.0 — Mesa de desenho: retângulo, círculo e linha que somam ou cortam, aparar, estender, deslocar (23/12/2026)
 - Usuário: "preciso que melhore a parte de desenhar 2D e 3D também" (parte do 2D).
 - **▭ Retângulo (T)** e **◯ Círculo (O)**: por dentro da peça cortam, por fora somam (Automático, ➕ Somar ou ✂ Cortar; Espaço troca).

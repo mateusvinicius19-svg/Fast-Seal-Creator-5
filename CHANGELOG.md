@@ -5,6 +5,14 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.377.1 — PSG 105 e PSG 106: chanfro só com o externo e o interno (23/12/2026)
+- Usuário: "a psg 105 e 106 nunca fazer chanfro com a ferramenta que faz canal fazer com a ferramenta que faz externo e interno".
+- A D84 (105) e a T6D6 (106) agora só fazem a parede do ressalto e o Ø da ponta de trás. Nenhuma linha delas tem X e Z juntos.
+- PSG 106: o externo faz o canto de trás do ressalto e desce em rampa a 45° (Celeron 30°) até o chanfro da ponta.
+- PSG 105: o interno faz o mesmo a 30° (máximo nas costas da T4D4 / T1D45). O canto de trás do ressalto passa de 45° para 30°, também no desenho.
+- Ponta de trás curta para o degrau (ex.: 82,1x88,9x11, ponta 2,7): a rampa pegaria no ressalto → chanfro menor ou sem chanfro ali, com aviso na
+  mensagem e no desenho. Degrau acima de 4 mm também sai sem esse chanfro.
+- Conferido em 55 casos (6 materiais): contorno completo, canal sem chanfro, ângulo das costas no limite. Só estes dois perfis mudaram.
 ## 5.377.0 — Perfis novos PSO 110 e PSO 111 (23/12/2026)
 - Usuário: "cria o perfil pso 110 e pso 111, será no mesmo padrão do pse 108 e psh 124 mais com um canal no centro".
 - Aba "Rotativos (PSO)", selo EM TESTE: PSO 110 = eixo (PSH 124 + canal no centro do Ø interno); PSO 111 = camisa (PSE 108 + canal

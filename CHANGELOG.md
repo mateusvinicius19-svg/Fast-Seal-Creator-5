@@ -5,6 +5,15 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.381.0 — Mesa de desenho: conta em todos os campos, como no Inventor (23/12/2026)
+- Usuário: "nas criações de linhas quero que possa fazer conta igual no Inventor, tipo o diâmetro é 25 eu poder fazer 50/2".
+- Todo campo de medida da Mesa aceita conta: caixinha do mouse na Linha (comprimento, ângulo, Z e X Ø do 1º ponto), incremental /
+  absoluto / polar, painel da linha, chanfro, raio, canal, tabela de pontos e ➕ Nova. `+ − * / ^ ( )`, vírgula ou ponto, `50x2`, `50:2`,
+  `raiz() sen() cos() tan()` (graus) e o nome das cotas / parâmetros (`d0/2`, `larg-3`).
+- O resultado aparece embaixo do campo (`= 25`) e a linha acompanha enquanto digita. Conta errada ou pela metade avisa e não muda a peça
+  (antes `50/2` virava 50 sem avisar). A conta digitada no comprimento / ângulo fica guardada na cota (`fx: 25`).
+- Conserto: digitando logo depois de escolher a ╱ Linha, sem mexer o mouse, os primeiros números se perdiam.
+- Perfis, desenhos e programas: sem mudança.
 ## 5.380.1 — Broca T2D31 fura em M4 (PSA 108 e Ciclo SEM CHANFRO) (23/12/2026)
 - Usuário: "a broca a rotação precisa ser em M4". Saía em M3, na rotação do começo do programa.
 - Com "Furar o interno com broca" = Sim: `G97 S… M4` com a ferramenta em Z150, antes da T2D31, e `G97 S… M3` depois que ela afasta, antes da

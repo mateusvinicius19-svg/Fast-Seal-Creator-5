@@ -10,7 +10,7 @@ const PECA_COD = { PSH131: "psh131", PSH106: "psh106", PSH108: "psh108", PSH101:
   PSH103: "psh103", PSH110: "psh110", PSH129: "lip", PSH124: "dhr", PSH138: "psh138", PSH120: "psh120", PSE127: "pse127", PSE106: "pse106", PSE101: "pse101", PSE105: "pse105",
   PSE102R: "pse102r", PSE104R: "pse104r", PSE102: "pse102", PSE104: "pse104", PSE120: "pse120", PSE138: "pse138", PSE300: "pse300", PSE22: "pse22", PSE107: "pse107", PSE118: "pse118",
   PSE103: "pse103", PSE108: "dp", PSE142: "pse142", PSE125: "dpr", PSR101: "psr101", PSR102: "psr102", PSR118: "psr118", PSR211: "psr211", PSR212: "psr212", PSO109: "pso", PSO104: "pso104", PSO105: "pso105", PSO115: "pso115", PSO116: "pso116",
-  PSG101: "psg101", PSG103: "psg103", PSG104: "psg104", PSA108: "psa108", PSA109: "psa109", PSA110: "psa110", PSA111: "psa111" };
+  PSG101: "psg101", PSG102: "psg102", PSG103: "psg103", PSG104: "psg104", PSA108: "psa108", PSA109: "psa109", PSA110: "psa110", PSA111: "psa111" };
 const PECA_NOME = [[/\bdual(?:\s*seal)?\b/, "dual", "DUAL SEAL"], [/\btgh\b/, "pso115", "PSO 115"], [/\btgc\b/, "pso116", "PSO 116"], [/\bdhr\b/, "dhr", "PSH 124"], [/\bdh\b/, "lip", "PSH 129"], [/\bdpr\b/, "dpr", "PSE 125"], [/\bdpd\b/, "pse142", "PSE 142"], [/\bdp\b/, "dp", "PSE 108"],
   [/\barruela\s*iso\b/, "iso", "ARRUELA ISO"], [/\barruelas?\b/, "psa108", "PSA 108"], [/\bo[\s'-]?rings?\b/, "pso", "PSO 109"], [/\btarugos?\b/, "tarugo", "TARUGO"]];
 const PECA_MAT = (() => { const T = "(?:ptfe|teflon)\\s*(?:\\+|com|c\\/|e|-)?\\s*(?:\\d+\\s*%)?\\s*(?:de\\s+)?"; return [

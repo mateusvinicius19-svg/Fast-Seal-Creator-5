@@ -19,6 +19,7 @@ foreach ($raw in $lines) {
     $v = [double]$Matches[1]; if ($abs) { $z = $v } else { $z += $v }
   }
   if ($l -eq '' -or $l -eq ';') { continue }
+  $c = $l.IndexOf(';'); if ($c -ge 0) { $l = $l.Substring(0, $c) + $l.Substring($c).Replace(':', '') }   # 5.371.3: ':' no comentario da alarme no MCS
   $body += ':' + $l
 }
 foreach ($raw in $lines) { if ($raw -match '\(RPT N10,N20\)N(\d+)') { $rep = $Matches[1] } }

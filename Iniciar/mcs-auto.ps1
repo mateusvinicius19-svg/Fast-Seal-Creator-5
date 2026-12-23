@@ -26,7 +26,7 @@ function Converte([string]$src) {
     if ($t -match 'Z(-?[\d.]+)') { $v = [double]::Parse($Matches[1], $inv); if ($i -eq $i92) { $iv = $v - $z } elseif ($abs) { $z = $v } else { $z += $v } }
   }
   if (-not ($iv -gt 0)) { return $null }
-  $corpo = @($L[($i10 + 1)..($i92 - 1)] | ForEach-Object { $_.Trim() } | Where-Object { $_ -and $_ -ne ';' } | ForEach-Object { ':' + $_ })
+  $corpo = @($L[($i10 + 1)..($i92 - 1)] | ForEach-Object { $_.Trim() } | Where-Object { $_ -and $_ -ne ';' } | ForEach-Object { $c = $_.IndexOf(';'); if ($c -ge 0) { ':' + $_.Substring(0, $c) + $_.Substring($c).Replace(':', '') } else { ':' + $_ } })   # 5.371.3: ':' no comentario da alarme no MCS
   $txt = @('MCS ENGENHARIA                  SERIE 500', ':%0.2104', ':CYC CALL    0', ':;(EXTERNA)', ':CYC CALL    2  M 39   M 69   ', ' T     7 D     7',
     ':0004.G95', ':G54', ":G97 S$S M3", ':G0 Z100', ':LBS SET1') + $corpo + @(':G0 Z100', ':CYC CALL 4 ',
     ("`tZ" + [Math]::Round($iv, 3).ToString($inv) + ';(INTERVALO PE' + [char]0xC7 + 'A)'), ':LBS SET 0', ":LBR CALL 1 REP$rep", ':G00 X250 Z100', ':M05', ':M30', ':')

@@ -450,7 +450,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.371.2</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.371.3</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -3880,7 +3880,7 @@ function generateCore(fromInput){
       const half = Math.round(S / 2), sHalf = String(lines[iS]).replace(/S\s*[\d.]+/i, m => m.replace(/[\d.]+/, String(half)));
       const iE = lines.findIndex((l, i) => i > iT && /^\s*G92\s*Z/i.test(String(l)));
       if (iE > 0) lines.splice(iE, 0, String(lines[iS]).trim() + " ;(ROTACAO NORMAL)");
-      lines.splice(iT + 1, 0, sHalf.trim() + " ;(" + rpmMat + ": METADE DA ROTACAO NO CORTE)");
+      lines.splice(iT + 1, 0, sHalf.trim() + " ;(" + rpmMat + " METADE DA ROTACAO NO CORTE)");
       celRpm = [S, half];
     }
   }
@@ -7143,6 +7143,7 @@ async function saveBytes(bytes, suggested, mime, ext){
   setTimeout(() => URL.revokeObjectURL(a.href), 2000); return suggested;
 }
 // ---- conversão Fagor → MCS 500 (mesmas regras do Kuru Nuvem / IT de conversão) ----
+// 5.371.3 (usuário 23/12/2026): ":" no comentário (;(POM: METADE...)) dá alarme no MCS (":" começa bloco) → sai do comentário
 function fagorToMcs(src){
   const L = src.replace(/\r/g, "").split("\n");
   const g92 = L.find(l => /^\s*G92\s*Z/i.test(l)), zg = g92 ? parseFloat(g92.trim().replace(/^.*Z/i, "")) : null;
@@ -7166,7 +7167,7 @@ function fagorToMcs(src){
   }
   const ivs = (Math.round(iv * 1000) / 1000).toString();
   return ["MCS ENGENHARIA                  SERIE 500", ":%0.2104", ":CYC CALL    0", ":;(EXTERNA)", ":CYC CALL    2  M 39   M 69   ", " T     7 D     7",
-          ":0004.G95", ":G54", `:G97 S${S} M3`, ":G0 Z100", ":LBS SET1", ...body.map(l => ":" + l),
+          ":0004.G95", ":G54", `:G97 S${S} M3`, ":G0 Z100", ":LBS SET1", ...body.map(l => ":" + l.replace(/;.*$/, c => c.replace(/:/g, ""))),
           ":G0 Z100", ":CYC CALL 4 ", `\tZ${ivs};(INTERVALO PEÇA)`, ":LBS SET 0", `:LBR CALL 1 REP${rep}`, ":G00 X250 Z100", ":M05", ":M30", ":"].join("\r\n") + "\r\n";
 }
 // pasta Programas_CNC lembrada (IndexedDB) — salva o .PIT nela e o .txt na subpasta "MCS 500"

@@ -3,7 +3,7 @@
   "id": "2026-12-23",
   "data": "23/12/2026",
   "quando": "",
-  "versao": "5.373.0",
+  "versao": "5.375.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -11,6 +11,10 @@
     "sub": "muda o que vai para a máquina",
     "cor": "#d9480f",
     "itens": [
+     [
+      "Perfis novos: PSO 110 e PSO 111",
+      "Iguais ao <b>PSH 124</b> e ao <b>PSE 108</b>, com um <b>canal no centro</b>: <b>PSO 110</b> para eixo (canal por dentro) e <b>PSO 111</b> para camisa (canal por fora), na aba <b>Rotativos (PSO)</b>. O canal sai sozinho e dá para mudar profundidade, ângulo e raio. Estão <b>EM TESTE</b>: confira a primeira peça."
+     ],
      [
       "Perfis novos: PSO 104 e PSO 105",
       "Vedações rotativas com <b>dentes a 45°</b>, padrão em <b>PU</b>: <b>PSO 104</b> para eixo (dentes por dentro) e <b>PSO 105</b> para camisa (dentes por fora), na aba <b>Rotativos (PSO)</b>. Digite as medidas do <b>alojamento</b> e ele calcula a peça. Estão <b>EM TESTE</b>: confira a primeira peça."

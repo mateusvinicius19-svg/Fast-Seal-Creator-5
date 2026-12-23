@@ -5,6 +5,14 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.375.0 — Perfis novos PSO 110 e PSO 111 (23/12/2026)
+- Usuário: "cria o perfil pso 110 e pso 111, será no mesmo padrão do pse 108 e psh 124 mais com um canal no centro".
+- Aba "Rotativos (PSO)", selo EM TESTE: PSO 110 = eixo (PSH 124 + canal no centro do Ø interno); PSO 111 = camisa (PSE 108 + canal
+  no centro do Ø externo). Campos, chanfros, ferramentas, buchas, tolerâncias e corte são os do perfil de origem.
+- Canal em V de fundo redondo, no mesmo passe de acabamento. Sugestão tirada dos programas da rede: profundidade 0,06 × altura no
+  PSO 110 e 0,08 × altura no PSO 111, fundo R0,5, lados a 30° (110) e 45° (111). Os três valores podem ser digitados.
+- Regras e conferência em `Claude contexto/pso110-111-parametros.md`. Teste: 61 perfis geram, só os dois novos mudam; em 142
+  combinações de medida, material e quantidade o programa é igual ao do perfil de origem, fora as linhas do canal.
 ## 5.374.0 — Perfil novo PSG 102: guia igual à PSG 101 com chanfro menor (23/12/2026)
 - Usuário: "faz a psg 102 mesmo padrão da psg 101 só que quero um chanfro menos nos cantos" (confirmado: metade do sugerido na PSG 101).
 - Aba Guias: mesmos campos, programa absoluto, buchas, trocas em Z70, corte em ângulo e +0,9 nos Ø (POM / Celeron / Poliamida) da PSG 101.

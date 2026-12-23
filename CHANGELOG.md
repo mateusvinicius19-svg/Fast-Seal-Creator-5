@@ -5,6 +5,21 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.386.0 — Mesa de desenho: furo e rosca (23/12/2026)
+- Usuário: gerar os desenhos por dentro do Simulador "sem precisar do Inventor mais". Faltavam o furo e a rosca.
+- **Furo (H)**: no centro (broca 118° ou passante: vira parte do perfil), **radial** na parede (1 ou 2 paredes, ou N em volta) e **na face**
+  em círculo; com rosca, profundidade, rebaixo e escareado. Clica no lugar ou digita a distância; os campos aceitam conta. M6 → broca Ø5
+  sozinha (M8 = 6,8; M12 = 10,2). Furo que sai da peça ou encosta em outro não entra e diz por quê.
+- **Rosca (J)**: clica na linha do furo ou do Ø de fora; comprimento opcional. Ø da linha diferente da rosca → pergunta se acerta.
+- Aba **Furos / roscas**: muda Ø, quantidade, posição e profundidade, ou apaga (Delete também). Virar a peça e desfazer levam os furos.
+- 3D: o furo é furo de verdade (parede, broca, rebaixo, escareado e filetes) e o clique nele escolhe.
+- Folha: vão do furo no corte e na secção, chamada (`6 FUROS Ø 6,5 PASSANTES · REBAIXO Ø 11 x 6`), posição até a face mais perto, Ø do centro
+  na vista frontal, `M6` no lugar do Ø do furo e `ROSCA M6 · FURO Ø 5 · BROCA 118°`, isométrica com furo e filetes. Peça maciça: o eixo
+  não sai mais como linha cheia. Folha deitada: as chamadas usam a largura toda.
+- Abrir STL na Mesa: furos radiais e da face entram na lista sozinhos. Consertado na leitura do STL (vale também no "Desenho do 3D"):
+  furo radial em parede grossa não era achado.
+- O programa **não faz** furo radial, na face nem rosca, e avisa isso; o STL / STEP baixado sai sem eles, com pergunta antes.
+- Perfis, desenhos padrão e programas: sem mudança.
 ## 5.385.0 — Mesa de desenho: folha no padrão das que já foram aprovadas (23/12/2026)
 - Usuário: "esse é o melhor que conseguimos?" (desenhos feitos dentro do Simulador, sem o Inventor). A folha da Mesa foi refeita em cima de 36
   desenhos aprovados de peças que vieram do Inventor: 401 de 489 cotas saem sozinhas (eram 342). O que falta é quase todo de conjunto.

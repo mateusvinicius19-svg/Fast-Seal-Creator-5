@@ -3,7 +3,7 @@
   "id": "2026-12-23",
   "data": "23/12/2026",
   "quando": "",
-  "versao": "5.385.0",
+  "versao": "5.386.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -75,6 +75,10 @@
     "sub": "",
     "cor": "#2b8a3e",
     "itens": [
+     [
+      "Mesa de desenho — Furo e Rosca",
+      "Na fita, <b>Furo (H)</b>: no centro, <b>radial</b> na parede ou <b>na face</b> em círculo, com rosca, rebaixo ou escareado. <b>Rosca (J)</b>: clique na linha. Digite <b>M6</b> e a broca sai sozinha. Sai no 3D e na folha com a chamada pronta. A aba <b>Furos / roscas</b> muda ou apaga. <b>Atenção:</b> furo radial, furo na face e rosca o programa <b>não faz</b> (ele avisa)."
+     ],
      [
       "Mesa de desenho — formas que somam e cortam",
       "<b>Retângulo (T)</b> e <b>Círculo (O)</b>: por dentro da peça <b>cortam</b>, por fora <b>somam</b>. A <b>Linha</b> também corta ou soma na peça que já está na Mesa. Novas: <b>Aparar (X)</b>, <b>Estender (E)</b> e <b>Deslocar (F)</b>. As ferramentas ficaram em grupos, no jeito do Inventor."

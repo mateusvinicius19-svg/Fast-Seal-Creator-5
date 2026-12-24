@@ -5,6 +5,8 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.390.1 — Novidades: folha de 24/12 (manhã) (24/12/2026)
+- Folha para os operadores com as mudanças da 5.388.0 à 5.390.0. Perfis, desenhos e programas: sem mudança.
 ## 5.390.0 — Perfis novos PSH 238 e PSE 238, duas peças (EM TESTE) (23/12/2026)
 - Usuário: "veja para criar … psh 238 … pse 238 … faça 1 por vez e deixa o melhor possível". Última parte da lista: com estes, os 16 perfis pedidos
   estão no Simulador.

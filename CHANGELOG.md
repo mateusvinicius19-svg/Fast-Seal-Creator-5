@@ -5,6 +5,16 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.389.0 — Perfis novos PSH 216, PSE 216, PSH 300, PSE 140, PSO 108 e PSO 112 (EM TESTE) (23/12/2026)
+- Usuário: "veja para criar … psh 216 … psh 300 … pse 140 … pse 216 … pso 108 pso 112 … faça 1 por vez e deixa o melhor possível". Terceira parte.
+- **PSH 216 / PSE 216**: perfil em "L", aba atrás e um lábio inclinado (haste em PTFE+BR, pistão em PU). **PSH 300**: gaxeta com dentes no interno.
+  **PSE 140**: anel de pistão com pontas 45° e assento para O-ring. **PSO 108**: rotativo em U com lábio interno. **PSO 112**: rotativo com picos.
+- Medidas tiradas de 26 programas reais (lista e regras em `Claude contexto/perfis-contorno-parametros.md`). Todos com selo EM TESTE.
+- Perfis em "L": desbaste em degraus até perto do contorno, para o acabamento não tirar material demais do lábio fino.
+- PSE 140: entra a medida do alojamento e o O-ring sai pela secção (campo para mudar). Exemplo 44 x 55 x 4,2: O-ring 3,53, assento Ø49,65, altura 4.
+- PSH 139, PSH 141 e PSE 141: em altura muito baixa o lábio não passa mais de 30° com a T1D45 / T4D4 (as medidas normais não mudam).
+- Teste: varredura de 1128 combinações de medida e material por perfil sem a ferramenta entrar na peça; todos os perfis geraram programa.
+  Ainda não rodaram na máquina.
 ## 5.388.0 — Perfis novos PSH 139, PSH 141, PSE 141, PSH 205 e PSE 205 (EM TESTE) (23/12/2026)
 - Usuário: "veja para criar … psh 139 psh 141 psh 205 … pse 141 pse 205 … faça 1 por vez e deixa o melhor possível". Segunda parte da lista.
 - **PSH 139**: U com os dois lábios em ponta aguda. **PSH 141 / PSE 141**: pontas cortadas a 17° e o lábio que trabalha mais curto.

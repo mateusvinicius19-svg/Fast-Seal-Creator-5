@@ -450,7 +450,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.390.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.390.1</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -14985,6 +14985,19 @@ document.addEventListener("change", e => { const d = e.target.dataset || {}; if 
 // no GitHub ao abrir e a cada 5 min (bolinha); esta cópia só vale sem internet. Toda alteração entra no novidades.json.
 const NOV_URL = "https://raw.githubusercontent.com/mateusvinicius19-svg/Fast-Seal-Creator-5/main/novidades.json";
 const NOVIDADES = [
+ { id: "2026-12-24-manha", data: "24/12/2026", quando: "manhã", versao: "5.390.1", grupos: [
+  { ic: "🔧", t: "Programas", sub: "muda o que vai para a máquina", cor: "#d9480f", itens: [
+   ["Perfis novos: todos EM TESTE", "Os 13 perfis abaixo ainda <b>não rodaram na máquina</b>. Confira o programa e <b>meça a primeira peça</b> antes de seguir."],
+   ["PSH 238 e PSE 238 — duas peças", "<b>Anel de teflon com lábio</b> + <b>anel de borracha</b>, na mesma tela do PSE 138. Digite as medidas do <b>alojamento</b>: o 💾 Salvar grava o teflon (número) e a borracha (<b>número + A</b>)."],
+   ["PSH 216 e PSE 216", "Perfil em <b>L</b>, com <b>um lábio</b> só. O desbaste vai em <b>degraus</b> até perto do contorno, para não forçar o lábio fino no acabamento."],
+   ["PSH 300", "Gaxeta de <b>haste</b> com <b>dentes no interno</b>."],
+   ["PSE 140", "Anel de <b>pistão</b> com pontas a <b>45°</b> e assento para <b>O-ring</b>. Digite as medidas do alojamento: o O-ring sai sozinho e dá para mudar."],
+   ["PSO 108 e PSO 112", "Rotativos: <b>PSO 108</b> em U com lábio interno e <b>PSO 112</b> com picos."],
+   ["PSH 139", "Gaxeta de <b>haste</b> em U, com os <b>dois lábios em ponta</b>."],
+   ["PSH 141 e PSE 141", "Pontas cortadas a <b>17°</b>, com o <b>lábio que trabalha mais curto</b>."],
+   ["PSH 205 e PSE 205", "Lábios com <b>pescoço</b> na raiz e canal de <b>fundo reto</b>."]
+  ] }
+ ] },
  { id: "2026-12-23-tarde", data: "23/12/2026", quando: "tarde", versao: "5.387.1", grupos: [
   { ic: "🔧", t: "Programas", sub: "muda o que vai para a máquina", cor: "#d9480f", itens: [
    ["Broca T2D31 agora em M4", "<b>PSA 108</b> e <b>Arruelas várias peças SEM CHANFRO</b>, com a broca em <b>Sim</b>: a placa <b>inverte para M4</b> em Z150 antes da broca e <b>volta para M3</b> antes da próxima ferramenta. Programa com broca salvo antes está em <b>M3: gere de novo</b>. Na primeira peça, confira o sentido da placa antes de a broca encostar."],

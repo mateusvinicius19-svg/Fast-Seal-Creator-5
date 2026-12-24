@@ -54,3 +54,12 @@ usam o desbaste em degraus `ctDesb`: cada nível desce até o contorno + sobreme
 ## PSO 112 (R05C) — 024412, 027741, 035899, 036557, 037264
 - Externo +0,055 s no Ø (máx. 0,53) com um pico de +0,06 s no meio; interno +0,167 s com dois picos no Ø do eixo e canaleta no meio.
 - Medidas da peça; com "medidas do alojamento" a altura sai 0,5 menor (0,15 H em canal pequeno).
+
+## PSH 238 (RS20C) — 025063 / 025063A, 039182 / A, 043038, 043348, 045358 · PSE 238 (PS20C) — 045206, 032464 / 032464A
+Duas peças, na família do PSE 138 (`is138` + `is238`): U = anel de teflon (número), A = anel de borracha (número + A). Entram as medidas do
+alojamento. Contornos em `ct238Geom`; programa pelo `fscRingBuild`, desenho pela folha do PSE 138 com as cotas de `ct238Cotas`.
+- Teflon: altura 0,94 H; parede 0,41 s a partir da haste; frente com folga 0,18 s no Ø; lábio a 0,44 H da face com aperto 0,08 s no Ø; rampa de
+  55° até o lábio e depois abre 5,6° até o chanfro de trás (0,55 x 30°, raio 1). Fora: 0,25 x 45° na frente e 0,5 atrás.
+- Borracha: altura 0,805 H; folga 0,12 s no Ø até o teflon; espessura 1,1 × o espaço livre; chanfros 0,35 / 0,6 no lado do alojamento e 0,18 no
+  lado do teflon. No PSE o externo é abaulado (raio 1,13 × altura), como no 032464A; nos PSH reais ele é reto.
+- PSE = PSH virado (r' = (d + D)/2 − r). Só um par completo do PSE existe na rede (032464 / A): conferir a primeira peça com mais atenção.

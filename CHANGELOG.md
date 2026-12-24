@@ -5,6 +5,16 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.390.0 — Perfis novos PSH 238 e PSE 238, duas peças (EM TESTE) (23/12/2026)
+- Usuário: "veja para criar … psh 238 … pse 238 … faça 1 por vez e deixa o melhor possível". Última parte da lista: com estes, os 16 perfis pedidos
+  estão no Simulador.
+- **PSH 238** (haste) e **PSE 238** (pistão): anel de teflon com um lábio + anel de borracha por trás, na mesma tela do PSE 138. Entram as medidas do
+  alojamento; 💾 Salvar grava as duas peças (número e número + A) com os desenhos e o PDF COMPLETO. "Imprimir os 2" também vale.
+- Campos novos: aperto do lábio, parede e altura do anel de teflon e aperto da borracha (vazio = regra).
+- Exemplo 63,5 x 74,2 x 5,9 (programas 025063 e 025063A): teflon Ø67,88 / lábio Ø63,07 (era Ø67,87 / Ø63,07); borracha Ø68,52 x Ø75,48 x 4,75
+  (era Ø68,51 x Ø75,52 x 4,73).
+- Teste: varredura de 1071 casos por peça sem a ferramenta entrar na peça; todos os perfis geraram programa; só os dois novos mudaram.
+  Ainda não rodaram na máquina.
 ## 5.389.0 — Perfis novos PSH 216, PSE 216, PSH 300, PSE 140, PSO 108 e PSO 112 (EM TESTE) (23/12/2026)
 - Usuário: "veja para criar … psh 216 … psh 300 … pse 140 … pse 216 … pso 108 pso 112 … faça 1 por vez e deixa o melhor possível". Terceira parte.
 - **PSH 216 / PSE 216**: perfil em "L", aba atrás e um lábio inclinado (haste em PTFE+BR, pistão em PU). **PSH 300**: gaxeta com dentes no interno.

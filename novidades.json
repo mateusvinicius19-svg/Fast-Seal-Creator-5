@@ -3,7 +3,7 @@
   "id": "2026-12-23",
   "data": "23/12/2026",
   "quando": "",
-  "versao": "5.389.0",
+  "versao": "5.390.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -11,6 +11,10 @@
     "sub": "muda o que vai para a máquina",
     "cor": "#d9480f",
     "itens": [
+     [
+      "Perfis novos: PSH 238 e PSE 238 (duas peças)",
+      "<b>Anel de teflon com lábio</b> + <b>anel de borracha</b>, na mesma tela do PSE 138. Digite as medidas do <b>alojamento</b>: o <b>💾 Salvar</b> grava as duas peças, teflon (número) e borracha (<b>número + A</b>). Estão <b>EM TESTE</b>: confira a primeira peça."
+     ],
      [
       "Perfis novos: PSH 216, PSE 216, PSH 300, PSE 140, PSO 108 e PSO 112",
       "<b>PSH 216 / PSE 216</b>: em L, com um lábio só. <b>PSH 300</b>: dentes no interno. <b>PSE 140</b>: pontas 45° com <b>O-ring por dentro</b>; o tamanho do O-ring sai sozinho pela medida do alojamento. <b>PSO 108</b> e <b>PSO 112</b>: rotativos. Estão <b>EM TESTE</b>: confira a primeira peça."

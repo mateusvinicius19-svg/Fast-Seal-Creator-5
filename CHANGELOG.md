@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.413.1 — TARUGO: desbaste acompanha o bedame de 2 mm (28/12/2026)
+- Usuário (Tarugo 30x2,5 PEAD, corte com a T6D16): "quando é bedame de 2 mm não está aumentando o desbaste". O desbaste e o acabamento externos desciam só
+  metade da diferença da lâmina: paravam em Z-4,075 e o corte ia até Z-4,5. Agora descem a diferença inteira (Z-4,575), a mesma sobra do bedame de 1 mm.
+- Vale para 1 ou várias peças e também para a T6D76 (3,2 mm). Bedame de 1 mm, faca, G92 e os outros perfis não mudam.
 ## 5.413.0 — ARGUS: Anexo 1 com PDF que não existe mais pode ser trocado (28/12/2026)
 - Usuário (item 42875, ANEL TC 35,8 x 50,5 x 4: o Anexo 1 apontava para um PDF 48 x 64 x 4 que não está mais na pasta): o 🔍 Ver erro dizia "nada mais
   impede" e o 💾 Gravar punha o PDF certo no Anexo 2, com o errado no Anexo 1.

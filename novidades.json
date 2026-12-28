@@ -3,7 +3,7 @@
   "id": "2026-12-28",
   "data": "28/12/2026",
   "quando": "",
-  "versao": "5.413.0",
+  "versao": "5.413.1",
   "grupos": [
    {
     "ic": "🔧",
@@ -11,6 +11,10 @@
     "sub": "muda o que vai para a máquina",
     "cor": "#d9480f",
     "itens": [
+     [
+      "Tarugo: desbaste com bedame de 2 mm",
+      "Com a <b>T6D16</b> (2 mm) ou a <b>T6D76</b> (3,2 mm), o desbaste e o acabamento por fora agora descem <b>toda a largura da lâmina</b>. Antes paravam antes do fim do corte."
+     ],
      [
       "PSG 106: T6D6 até 6 mm",
       "A <b>T6D6</b> afunda no máximo <b>6 mm por lado</b> (12 no Ø). Degrau mais fundo que isso agora mostra <b>ATENÇÃO</b> ao gerar: não use o programa assim."

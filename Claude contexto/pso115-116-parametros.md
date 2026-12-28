@@ -7,9 +7,9 @@ Código: `ROTG_*` / `rotg*` no `Simulador CNC.html`. H = largura do canal; s = s
 - PSO 115: eixo. Canaletas em V no Ø interno, assento do O-ring no Ø externo. PSO 116: camisa, o contrário.
 - Assento côncavo (R10B, R11B: quase todos) ou reto com flancos a 45° (TGH, R11A).
 
-## Medidas (5.391.0, 28/12/2026: iguais ao Mastor, a pedido do usuário)
+## Medidas (28/12/2026: iguais ao Mastor, menos o aperto, a pedido do usuário)
 - Altura da peça = H − 0,2 (até H 6,2) ou H − 0,4 (acima) = hT.
-- Aperto no Ø que veda: 0,5 % (PSO 115 Ø int. = 0,995·I; PSO 116 Ø ext. = 1,005·O). Campo "Aperto": 0 = sem aperto. Medidas da peça prontas: sem aperto.
+- Aperto no Ø que veda: 0 (5.391.1, usuário 28/12/2026 "voltar sem aperto"): Ø igual ao digitado, como nos programas reais. O Mastor usa 0,5 % (0,995·I / 1,005·O): só pelo campo "Aperto".
 - Lado que veda: chanfro 0,1 × hT a 45°; canaleta de largura 0,3 × hT (mín. 0,8; 0,2 × hT com H acima de 7,4), fundo R0,4; nenhuma até H 2,7,
   1 no centro, 2 (em 1/3 e 2/3) a partir de H 5,9.
 - Lado do O-ring: chanfro 0,15 (0,10 abaixo de 2,5 de altura; o Mastor usa 0,02 a 0,06, quase canto vivo: não copiado); corda do assento côncavo
@@ -24,7 +24,7 @@ Código: `ROTG_*` / `rotg*` no `Simulador CNC.html`. H = largura do canal; s = s
 | 7,4 | 5,33 | 4,115 | 0,96 / 1,00 | 7,75 |
 | acima | 6,99 | 5,515 | 0,96 / 1,00 | 10,50 |
 
-Secção da peça = s − sobra + fundo, com o s nominal (o aperto desloca a peça, não muda a secção). Fora do s padrão a sobra fica constante:
+Secção da peça = s − sobra + fundo, com o s nominal (o aperto, quando digitado, desloca a peça e não muda a secção). Fora do s padrão a sobra fica constante:
 conferido com 044692, 044696 (canal 6, s 8 e 7,5) e 046139 (canal 6,3, s 8).
 
 ## Tolerâncias do desenho (usuário 23/12/2026)
@@ -41,7 +41,7 @@ conferido com 044692, 044696 (canal 6, s 8 e 7,5) e 046139 (canal 6,3, s 8).
 - Falta: primeira peça na máquina.
 
 ## Lido no Mastor (28/12/2026)
-Só leitura da aba V. Aplicado no gerador na 5.391.0: as 13 medidas saem com diferença de até 0,01 mm. A coluna "Simulador" abaixo é a regra antiga.
+Só leitura da aba V. Aplicado no gerador na 5.391.0: as 13 medidas saem com diferença de até 0,01 mm digitando o aperto de 0,5 % (o padrão é sem aperto desde a 5.391.1). A coluna "Simulador" abaixo é a regra antiga.
 
 | R11B (PSO 116) I/O/H | OC | IC | fundo do assento | HC | canaletas | O-ring |
 |---|---|---|---|---|---|---|
@@ -62,7 +62,7 @@ Só leitura da aba V. Aplicado no gerador na 5.391.0: as 13 medidas saem com dif
 | 100/121/8,1 | 111,39 | 109,47 |
 | 244,5/260/6,3 (IC 243,28) | 252,47 | 250,55 |
 
-- Aperto no Ø que veda = 0,5 %: PSO 116 OC = 1,005·O; PSO 115 IC = 0,995·I. No Simulador era 0.
+- Aperto no Ø que veda = 0,5 %: PSO 116 OC = 1,005·O; PSO 115 IC = 0,995·I. No Simulador é 0.
 - Secção da peça e fundo do assento não mudam com o Ø:
 
 | canal | secção da peça (R10B / R11B) | fundo do assento (R10B / R11B) | sobra p/ O-ring | Simulador: secção / fundo / sobra |
@@ -78,5 +78,5 @@ Só leitura da aba V. Aplicado no gerador na 5.391.0: as 13 medidas saem com dif
 
 ## Programas reais x Mastor (28/12/2026)
 De 65 programas R10B / R11B medidos (2023 a 2026), quase todos saíram SEM o aperto de 0,5 % (Ø do eixo / da camisa igual ao digitado) e muitos com a peça
-mais fina que a do Mastor (canal 6,3: secção 3,95 a 4,60; canal 4,2: 3,20): as medidas foram trocadas à mão na aba V. A regra 5.391.0 segue o Mastor
-puro por pedido do usuário. Para repetir um programa antigo: Aperto = 0 e "Ø da peça, lado do O-ring" com o valor dele.
+mais fina que a do Mastor (canal 6,3: secção 3,95 a 4,60; canal 4,2: 3,20): as medidas foram trocadas à mão na aba V. O padrão é sem aperto,
+como eles. Para repetir um programa antigo com a peça mais fina: "Ø da peça, lado do O-ring" com o valor dele.

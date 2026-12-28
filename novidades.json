@@ -3,7 +3,7 @@
   "id": "2026-12-28",
   "data": "28/12/2026",
   "quando": "",
-  "versao": "5.407.0",
+  "versao": "5.408.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -51,6 +51,10 @@
     "sub": "",
     "cor": "#1864ab",
     "itens": [
+     [
+      "FLANGE: montagem no molde",
+      "Na folha em pé, a <b>MONTAGEM NO MOLDE</b> agora sai <b>grande e legível</b>, ao lado do DETALHE B. Antes ficava minúscula e o título passava da borda."
+     ],
      [
       "PSG 106: cotas no padrão da PSG 105",
       "O <b>Ø das pontas</b> agora é cotado no Corte A-A, à direita. Secção da ponta, altura do ressalto e altura da ponta da frente saem <b>com tolerância</b>."

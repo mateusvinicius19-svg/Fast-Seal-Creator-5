@@ -5,6 +5,8 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.399.1 — Versão certa no topo do Simulador (28/12/2026)
+- A 5.399.0 foi para a main com o topo ainda mostrando v5.398.2. Só o número; programa e desenho não mudam.
 ## 5.399.0 — Desenho de todos os perfis com a frente à direita (28/12/2026)
 - Usuário: "a importância do padrão nos desenhos: já tinha falado sobre ser igual é usinado" e "Confere todos". Conferidos os 80 perfis (contorno do programa x desenho).
 - Viraram (frente Z0 à DIREITA, corte A-A, detalhe B, chamadas e isométrica): PSE 108 / ISO (e PSE 142), SEM CHANFRO, PSA 108 (todas), PSG 101, 102 e 106, PSH 124 (DHR), PSO 110, PSO 111,

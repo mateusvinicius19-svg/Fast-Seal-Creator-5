@@ -5,6 +5,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.394.2 — PSG 105: recuo da D74 entre os passes de desbaste (28/12/2026)
+- Usuário: "nos passes de desbaste quero um recuo em X de 5 mm; o primeiro passe posiciona em 10, os outros com 5 mm e no último passe sai em 10 mm".
+- Medido no Ø, a partir do Ø interno usinado: entra em −10, recua −5 entre os passes, sai em −10 no último; o acabamento do canal continua em −10. Ø int. < 22: −2, como antes.
 ## 5.394.1 — PSG 105: parte de trás com a D74 (28/12/2026)
 - Usuário: "na psg 105 a ferramenta que vai fazer é a d74 e não d84"; perguntado, a rotação continua em M4 (volta para M3 antes do corte).
 - Usuário: "apenas no pu vai ser m3, as pastilhas são diferentes": em PU a placa fica em M3, sem as linhas de inverter e de voltar.

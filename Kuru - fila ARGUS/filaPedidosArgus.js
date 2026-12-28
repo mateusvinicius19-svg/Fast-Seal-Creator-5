@@ -150,7 +150,9 @@ function criarFila(opcoes) {
       const anexoAtual = String(atual.anexo1 || '').trim();
       const progAtual = semZero(atual.programa);
       const conflitos = [];
-      const mesmo = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
+      // v5.405.0: I:\PROJETOS\DESENHOS\x.pdf e \\ad\projetos\PROJETOS\DESENHOS\x.pdf sao o mesmo PDF (compara de DESENHOS\ em diante)
+      const rel = v => { const t = String(v || '').trim().toLowerCase(), m = /^(?:[a-z]:|\\\\).*?\\desenhos\\(.+)$/.exec(t); return m ? m[1] : t; };
+      const mesmo = (a, b) => rel(a) === rel(b);
       // v5.124.0 (usuario 02/12/2026: "os que tiverem ocupado no Anexo 1, utilizar Anexo 2"): Anexo 1 com OUTRO PDF e o
       // Anexo 2 vazio (ou ja com este PDF) -> o PDF vai para o Anexo 2 e o Anexo 1 atual fica como esta. So quando o
       // adaptador devolve o campo anexo2 (adaptador antigo, sem anexo2 = como antes). Os dois ocupados = conflito como antes.

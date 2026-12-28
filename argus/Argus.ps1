@@ -130,6 +130,10 @@ function ArgusPerfil([string]$s) {
 function ArgusMesmoCaminho($a, $b) {
   $a = ([string]$a).Trim(); $b = ([string]$b).Trim()
   if (-not $a -or -not $b) { return $a -eq $b }
+  # 5.405.0: o mesmo PDF pode estar como I:\PROJETOS\DESENHOS\... ou \\ad\projetos\PROJETOS\DESENHOS\... -- compara de DESENHOS\ em diante
+  # (antes ele parecia outro PDF e ia repetido para o Anexo 2: itens 964, 38421)
+  $re = '^(?:[A-Za-z]:|\\\\).*?\\DESENHOS\\(.+)$'
+  if ($a -match $re) { $ra = $Matches[1]; if ($b -match $re) { return $ra -ieq $Matches[1] } }
   try { return [IO.Path]::GetFullPath($a).Equals([IO.Path]::GetFullPath($b), [StringComparison]::OrdinalIgnoreCase) } catch { return $a -ieq $b }
 }
 function ArgusAtivo($v) { return ([string]$v).Trim() -match '^(T|TRUE|S)$' }

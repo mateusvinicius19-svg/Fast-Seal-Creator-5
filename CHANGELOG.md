@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.400.0 — Chanfros iguais numa cota só, com a quantidade, em todos os perfis (28/12/2026)
+- Usuário: "essa parte dos chanfros iguais ficarem x a quantidade ficou bom, veja em quais perfis mais conseguimos usar" → "Todos". Mesma medida e mesmo ângulo = uma cota ("2x 0,50 x 45°"),
+  do lado da frente; PSH 129, PSE 125, PSG 106 e textos com "(eixo)" do lado de trás, onde cabe. Função `chanfrosIguais`, no fim das vistas do `drawingSVGCore`.
+- Arruelas, guias, anéis, tarugo, gaxetas com lábios iguais, PSH / PSE 205 e PSR 101. O "(2x)" / "(4x)" no fim da cota (PSE 140, PSH 108, PSH 139, PSO 104 / 105 / 112 / 115 / 116) passou para a frente.
+- PSE 300: chanfro 0,00 não é mais cotado. Desenho avulso / do 3D não muda. Só desenho: nenhum programa muda.
 ## 5.399.1 — Versão certa no topo do Simulador (28/12/2026)
 - A 5.399.0 foi para a main com o topo ainda mostrando v5.398.2. Só o número; programa e desenho não mudam.
 ## 5.399.0 — Desenho de todos os perfis com a frente à direita (28/12/2026)

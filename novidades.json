@@ -3,7 +3,7 @@
   "id": "2026-12-28",
   "data": "28/12/2026",
   "quando": "",
-  "versao": "5.394.1",
+  "versao": "5.394.2",
   "grupos": [
    {
     "ic": "🔧",
@@ -11,6 +11,10 @@
     "sub": "muda o que vai para a máquina",
     "cor": "#d9480f",
     "itens": [
+     [
+      "PSG 105: D74 recua menos entre os passes",
+      "No desbaste de trás a <b>D74</b> entra com <b>10 mm</b> de afastamento em X, recua <b>5 mm</b> entre os passes e sai em <b>10 mm</b> no último."
+     ],
      [
       "PSG 105: parte de trás com a D74",
       "O ressalto por dentro agora usa a <b>D74</b> (era a D84). Em <b>PU</b> trabalha em <b>M3</b>; nos outros materiais em <b>M4</b>, e volta para M3 antes do corte. Programa salvo antes ainda chama a D84: <b>gere de novo</b>."

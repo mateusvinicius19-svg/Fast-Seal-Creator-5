@@ -5,6 +5,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.406.1 — ARGUS: ponto no fim do programa não conta (28/12/2026)
+- Usuário (item 46827, programa "2182."): "sem ponto, o PCP coloca para conseguir cadastrar". "2182." = 2182: não pergunta mais se troca e, ao gravar, o item
+  passa para o cadastro sem ponto. `ArgusProgLimpo` (`argus\Argus.ps1`), `argusNumLimpo` e módulo do Kuru (copiar de novo).
 ## 5.406.0 — ARGUS: Cód. interno que não existe → sugere o certo (28/12/2026)
 - Usuário (pedido pendente do item 471452, que era 47145 com um 2 a mais): "foi um erro de digitação"; pediu para o Simulador avisar e sugerir.
 - Ao salvar ou imprimir o desenho, **antes do PDF** (o código sai no carimbo): se o item não existe no ARGUS, procura os códigos a um erro de digitação

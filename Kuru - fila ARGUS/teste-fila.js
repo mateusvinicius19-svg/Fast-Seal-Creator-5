@@ -127,6 +127,9 @@ const { criarFila } = require('./filaPedidosArgus.js');
   assert.strictEqual(r['17_000166A.json'], 'feito');
   assert.strictEqual(r['18_000166A.json'], 'conflito');                      // 166 e 166A sao programas diferentes: pergunta
   assert.strictEqual(db['18'].programa, '166');
+  db['20'] = { programa: '46198.' }; ped('20_046198.json', { item: '20', programa: '046198', anexo1: pdf });
+  r = res(await f.varrer());
+  assert.strictEqual(r['20_046198.json'], 'feito');                          // ponto no fim (PCP) nao conta
 
   // 10) v5.405.0: o mesmo PDF escrito com outra letra / caminho da rede nao vai repetido para o Anexo 2
   const pd = path.join(raiz, 'DESENHOS', 'PSA 108', 'b.pdf'); fs.mkdirSync(path.dirname(pd), { recursive: true }); fs.writeFileSync(pd, 'x');

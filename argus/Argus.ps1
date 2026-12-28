@@ -113,7 +113,8 @@ function ArgusNumero([string]$v) {
 }
 # 5.404.0 (usuário 28/12/2026: "os que tem letra ele precisa aceitar, tenho itens que vai letra"): programa = número com ou sem UMA
 # letra no fim (166A, 802B), sem zero na frente. O que já está no item pode ser qualquer texto ("5674 N7+3.175", "CONVENCIONAL").
-function ArgusProgLimpo($v) { return (([string]$v).Trim().ToUpperInvariant() -replace '^0+(?=\d)', '') }
+# Ponto no fim ("2182.") não conta: o PCP põe o ponto só para conseguir cadastrar (usuário 28/12/2026, item 46827 = 2182)
+function ArgusProgLimpo($v) { return (([string]$v).Trim().ToUpperInvariant() -replace '[\s.]+$', '' -replace '^0+(?=\d)', '') }
 function ArgusProgNumero([string]$v) {
   $t = $v.Trim().ToUpperInvariant()
   if ($t -notmatch '^\d{1,9}[A-Z]?$' -or [long]($t -replace '\D', '') -lt 1) { throw 'Informe um programa válido: número com até nove dígitos, com ou sem uma letra no fim.' }

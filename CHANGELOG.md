@@ -5,6 +5,8 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.406.3 — Novidades: folha de 28/12 (manhã) (28/12/2026)
+- Folha para os operadores com o que mudou da 5.391.0 à 5.406.2. Programas e desenhos não mudam.
 ## 5.406.2 — ARGUS: PDF com 5 medidas ou mais no nome grava (28/12/2026)
 - Usuário (item 47142, PSR 101, programa 47140, pendente com "O nome do PDF não confirma as medidas…"; "temos mais itens que vai mais de 4 medidas"): o nome
   estava certo, a conferência só aceitava 3 ou 4 medidas. `ArgusNormalizar` (`argus\Argus.ps1`) aceita 3 ou mais (PSR 101, 102, 211, 212, PSR E…).

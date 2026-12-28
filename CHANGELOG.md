@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.406.2 — ARGUS: PDF com 5 medidas ou mais no nome grava (28/12/2026)
+- Usuário (item 47142, PSR 101, programa 47140, pendente com "O nome do PDF não confirma as medidas…"; "temos mais itens que vai mais de 4 medidas"): o nome
+  estava certo, a conferência só aceitava 3 ou 4 medidas. `ArgusNormalizar` (`argus\Argus.ps1`) aceita 3 ou mais (PSR 101, 102, 211, 212, PSR E…).
+- Com o cadastro do item continuam conferindo o perfil, o Ø int. (1ª), o Ø ext. (2ª) e a altura (última). Programa e desenho não mudam.
 ## 5.406.1 — ARGUS: ponto no fim do programa não conta (28/12/2026)
 - Usuário (item 46827, programa "2182."): "sem ponto, o PCP coloca para conseguir cadastrar". "2182." = 2182: não pergunta mais se troca e, ao gravar, o item
   passa para o cadastro sem ponto. `ArgusProgLimpo` (`argus\Argus.ps1`), `argusNumLimpo` e módulo do Kuru (copiar de novo).

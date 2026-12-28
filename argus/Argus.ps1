@@ -173,7 +173,9 @@ function ArgusNormalizar($ped) {
   $nd = ArgusNomeDesenho $nome
   if ($nd) {
     $dPerfil = $nd.perfil; $dNum = $nd.numero; $medidas = $nd.medidas
-    if ($programa -and ((ArgusNumero $dNum) -ne ($programa -replace '\D', '') -or $medidas.Count -lt 3 -or $medidas.Count -gt 4 -or [double]::IsNaN($medidas[0]) -or $medidas[0] -lt 0 -or @($medidas | Select-Object -Skip 1 | Where-Object { [double]::IsNaN($_) -or $_ -le 0 }).Count)) {
+    # 5.406.2 (usuário 28/12/2026, item 47142 e "temos mais itens que vai mais de 4 medidas"): 3 medidas ou mais, sem limite em cima
+    # (PSR 101 = Ø int. X Ø ext. X h1 X h2 X altura; PSR E até 7). Com o item do ARGUS conferem a 1a, a 2a e a última (ArgusConferir).
+    if ($programa -and ((ArgusNumero $dNum) -ne ($programa -replace '\D', '') -or $medidas.Count -lt 3 -or [double]::IsNaN($medidas[0]) -or $medidas[0] -lt 0 -or @($medidas | Select-Object -Skip 1 | Where-Object { [double]::IsNaN($_) -or $_ -le 0 }).Count)) {
       # 5.197.1: o 1o numero (O interno) pode ser 0 -- TARUGO (peca macica) sai "TARUGO (0 X 10 X 10) 46862"
       throw (ArgusErro 'O nome do PDF não confirma as medidas e o número do programa. Confira o desenho.') }
     if ($perfil -and (ArgusPerfil $perfil) -ne (ArgusPerfil $dPerfil)) { throw (ArgusErro 'O perfil do pedido difere do nome do PDF.') }

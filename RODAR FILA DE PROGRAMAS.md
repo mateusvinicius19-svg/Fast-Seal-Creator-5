@@ -13,6 +13,14 @@ Hoje o Simulador grava o pedido na fila, mas ninguém aplica no ARGUS. A mensage
 
 ---
 
+## 0. MUDANÇA v5.404.0 (28/12/2026) — programa com letra (166A)
+
+O pedido pode trazer `programa` com uma letra no fim ("000166A"). 166 e 166A são programas diferentes.
+**O que mudar no Kuru:** copiar de novo o `filaPedidosArgus.js` inteiro e rodar `node teste-fila.js` (**TESTE OK**; o teste 9 confere a letra).
+Se o Kuru tem conferência própria de "programa só com números" ou "vínculo atual incompleto", aceitar a letra no fim.
+
+---
+
 ## 0. MUDANÇA v5.175.0 (07/12/2026) — o Simulador grava direto no ARGUS
 
 Com a conexão configurada (botão 🔌 ARGUS do Simulador), salvar/imprimir o desenho já grava no ARGUS **na hora**

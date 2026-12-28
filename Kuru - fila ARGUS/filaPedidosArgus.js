@@ -51,7 +51,9 @@ function criarFila(opcoes) {
   let timer = null, watcher = null, rodando = false, deNovo = false, inicioVarredura = 0, avisouPresa = false;
 
   const agora = () => new Date().toISOString();
-  const semZero = p => String(p || '').replace(/\D/g, '').replace(/^0+/, '');
+  // v5.404.0 (usuario 28/12/2026: "tenho itens que vai letra"): programa com letra no fim (166A) fica com a letra; o que ja esta
+  // no item e e outro texto ("5674 N7+3.175") e comparado inteiro.
+  const semZero = p => { const t = String(p || '').trim().toUpperCase(); return (/^\d+[A-Z]?$/.test(t) || /[A-Z]/.test(t) ? t : t.replace(/\D/g, '')).replace(/^0+/, ''); };
   const existe = async f => { try { await fsp.access(f); return true; } catch (e) { return false; } };
 
   // ---- usados pelos botoes (iguais a antes) ----
@@ -101,10 +103,10 @@ function criarFila(opcoes) {
     // v5.313.0 (usuario 16/12/2026: pecas acima de 440 mm sao feitas no convencional, sem maquina CNC): medida do nome do PDF
     // acima de 440 -> grava so o Anexo; o Codigo do programa do item no ARGUS fica como esta.
     // v5.320.1: o nome pode terminar com " - <MATERIAL>" (mesma medida e programa em outro material)
-    const mPdf = /\(([\d.,\sxX×]+)\)\s*\d+(?:\s+-\s+[^\\/]*)?\.pdf$/i.exec(String(ped.anexo1).trim());
+    const mPdf = /\(([\d.,\sxX×]+)\)\s*\d+[A-Z]?(?:\s+-\s+[^\\/]*)?\.pdf$/i.exec(String(ped.anexo1).trim());
     if (prog && mPdf && mPdf[1].split(/\s*[xX×]\s*/).some(t => parseFloat(t.replace(',', '.')) > 440)) prog = '';
     // v5.88.0: "arquivoPrograma" = nome real do .PIT (ex.: "046198 164X205.PIT"); sem ele, NNNNNN.PIT
-    const n6 = prog.padStart(6, '0'), a = String(ped.arquivoPrograma || '').trim();
+    const n6 = prog.replace(/\D/g, '').padStart(6, '0') + prog.replace(/\d/g, ''), a = String(ped.arquivoPrograma || '').trim();
     const nomePit = a.startsWith(n6) && /\.PIT$/i.test(a) && !/[\\/]/.test(a) ? a : n6 + '.PIT';
     const pit = prog ? path.join(cfg.pastaProgramas, nomePit) : '';
     return { ped: Object.assign({}, ped, { item: item }), prog: prog, pit: pit };

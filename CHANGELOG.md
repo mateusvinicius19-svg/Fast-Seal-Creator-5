@@ -5,6 +5,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.404.0 — ARGUS aceita programa com letra (28/12/2026)
+- Usuário (item 168, programa 166A): "os que tem letra ele precisa aceitar, sendo que eu tenho itens que vai letra".
+- Programa salvo com letra (`000166A.PIT`) vai para o ARGUS com a letra (166A); antes a letra saía. Perfis de várias peças (PSE 102 R, PSH 110…): a letra é
+  da peça e o item continua com o número do conjunto.
+- Item que já tem programa com letra ou texto (166A, "5674 N7+3.175") não trava mais: igual ao pedido = grava o PDF; diferente = pergunta antes de trocar.
+- Pedido antigo sem a letra, com o arquivo `000166A.PIT` e o item já no 166A: entende que é o mesmo programa.
+- 📎 Juntar PDFs aceita a letra no campo Programa. Módulo do Kuru (`Kuru - fila ARGUS/filaPedidosArgus.js`) também: copiar de novo.
 ## 5.403.0 — ARGUS pendente: motivo claro e 🔍 Ver erro (28/12/2026)
 - Usuário (lista de pendentes, itens 168, 27843 e 964): "precisa ser mais claro ou poder abrir para ver o erro, não estou conseguindo entender os erros".
 - Coluna Motivo em texto simples (`PEND_ERROS`, `pendExplica`), também para os pedidos antigos da fila.

@@ -111,6 +111,14 @@ function ArgusNumero([string]$v) {
   if ($v -notmatch '^\d{1,9}$' -or [long]$v -lt 1) { throw 'Informe um número válido, com até nove dígitos.' }
   return ($v -replace '^0+(?=\d)', '')
 }
+# 5.404.0 (usuário 28/12/2026: "os que tem letra ele precisa aceitar, tenho itens que vai letra"): programa = número com ou sem UMA
+# letra no fim (166A, 802B), sem zero na frente. O que já está no item pode ser qualquer texto ("5674 N7+3.175", "CONVENCIONAL").
+function ArgusProgLimpo($v) { return (([string]$v).Trim().ToUpperInvariant() -replace '^0+(?=\d)', '') }
+function ArgusProgNumero([string]$v) {
+  $t = $v.Trim().ToUpperInvariant()
+  if ($t -notmatch '^\d{1,9}[A-Z]?$' -or [long]($t -replace '\D', '') -lt 1) { throw 'Informe um programa válido: número com até nove dígitos, com ou sem uma letra no fim.' }
+  return (ArgusProgLimpo $t)
+}
 function ArgusPerfil([string]$s) {
   # 5.251.1: sigla entre parênteses do modelo do ARGUS não conta -- "PSR-118 (DR)" = "PSR 118" do PDF
   $t = ($s -replace '\([^)]*\)', '').Trim(); if ($t) { $s = $t }
@@ -130,7 +138,8 @@ function ArgusAtivo($v) { return ([string]$v).Trim() -match '^(T|TRUE|S)$' }
 $ArgusConvencionalMm = 440   # acima disso a peça é usinada no torno convencional (sem programa CNC)
 function ArgusNormalizar($ped) {
   $item = ArgusNumero ([string]$ped.item)
-  $bruto = ([string]$ped.programa).Trim(); $programa = if ($bruto) { ArgusNumero $bruto } else { '' }
+  $bruto = ([string]$ped.programa).Trim(); $programa = if ($bruto) { ArgusProgNumero $bruto } else { '' }
+  $letra = if (([string]$ped.arquivoPrograma).Trim() -match '^\d{6}([A-Za-z])(?![A-Za-z\d])') { $Matches[1].ToUpperInvariant() } else { '' }   # 5.404.0: letra do .PIT (000166A.PIT)
   $anexo = ([string]$ped.anexo1).Trim()
   # 5.327.2 (usuário 17/12/2026, item 33622): pedido antigo com o PDF na W: (ou na I: quando a raiz é \\ad\projetos) dava
   # "O PDF precisa estar dentro da pasta DESENHOS". Mesmo PDF, outra letra: troca o começo pela pasta DESENHOS de agora.
@@ -145,13 +154,13 @@ function ArgusNormalizar($ped) {
   $nome = [IO.Path]::GetFileNameWithoutExtension($anexo)
   $medidas = $null; $perfil = ([string]$ped.perfil).Trim(); $convencional = $false
   # 5.320.1 (usuário 17/12/2026): desenho da mesma medida e programa em outro material = "<pasta> - <MATERIAL>.pdf" (5.320.0)
-  if ($nome -match '^(.+)\s+\(([\d.,\sxX×]+)\)\s*(\d+)(?:\s+-\s+.+)?$') {
+  if ($nome -match '^(.+)\s+\(([\d.,\sxX×]+)\)\s*(\d+)[A-Za-z]?(?:\s+-\s+.+)?$') {   # 5.404.0: o nome do PDF pode ter ou não a letra do programa
     $dPerfil = $Matches[1].Trim(); $dNum = $Matches[3]
     $medidas = @($Matches[2] -split '\s*[xX×]\s*' | ForEach-Object { $t = $_.Trim().Replace(',', '.'); $n = 0.0; if ([double]::TryParse($t, [Globalization.NumberStyles]::Float, [Globalization.CultureInfo]::InvariantCulture, [ref]$n)) { $n } else { [double]::NaN } })
     # 5.233.2: PSO 109 (O-ring) sai "PSO 109 (secção X Ø int.) nº" -- só 2 medidas. Vira Ø int. x Ø ext. (int. + 2 secções) x altura (secção).
     if ($medidas.Count -eq 2 -and (ArgusPerfil $dPerfil) -eq 'PSO109' -and -not [double]::IsNaN($medidas[0]) -and -not [double]::IsNaN($medidas[1])) {
       $sec = $medidas[0]; $di = $medidas[1]; $medidas = @($di, [Math]::Round($di + 2 * $sec, 4), $sec) }
-    if ($programa -and ((ArgusNumero $dNum) -ne $programa -or $medidas.Count -lt 3 -or $medidas.Count -gt 4 -or [double]::IsNaN($medidas[0]) -or $medidas[0] -lt 0 -or @($medidas | Select-Object -Skip 1 | Where-Object { [double]::IsNaN($_) -or $_ -le 0 }).Count)) {
+    if ($programa -and ((ArgusNumero $dNum) -ne ($programa -replace '\D', '') -or $medidas.Count -lt 3 -or $medidas.Count -gt 4 -or [double]::IsNaN($medidas[0]) -or $medidas[0] -lt 0 -or @($medidas | Select-Object -Skip 1 | Where-Object { [double]::IsNaN($_) -or $_ -le 0 }).Count)) {
       # 5.197.1: o 1o numero (O interno) pode ser 0 -- TARUGO (peca macica) sai "TARUGO (0 X 10 X 10) 46862"
       throw (ArgusErro 'O nome do PDF não confirma as medidas e o número do programa. Confira o desenho.') }
     if ($perfil -and (ArgusPerfil $perfil) -ne (ArgusPerfil $dPerfil)) { throw (ArgusErro 'O perfil do pedido difere do nome do PDF.') }
@@ -160,7 +169,7 @@ function ArgusNormalizar($ped) {
     # medida acima de 440 -> grava só o PDF; o Código do programa do item fica como está (vínculo do convencional).
     if ($programa -and @($medidas | Where-Object { $_ -gt $ArgusConvencionalMm }).Count) { $programa = ''; $convencional = $true }
   } elseif ($programa) { throw (ArgusErro 'O nome do PDF não confirma as medidas e o número do programa. Confira o desenho.') }
-  return @{ item = [int]$item; programa = $programa; anexo1 = $anexo; perfil = $perfil; medidas = $medidas; convencional = [bool]$convencional }
+  return @{ item = [int]$item; programa = $programa; anexo1 = $anexo; perfil = $perfil; medidas = $medidas; convencional = [bool]$convencional; letra = $letra }
 }
 
 $ArgusSelect = @'
@@ -194,14 +203,14 @@ function ArgusConferir($p, $d) {
       if ($null -eq $v -or $v -is [DBNull] -or [Math]::Abs([double]$v - $mp[$i]) -gt 0.0001) { $ok = $false } }
     if (-not $ok) { $pend = "As medidas do PDF ($($mp -join ' x ')) não correspondem às do item no ARGUS (aba Part Seals: $(($a.medidas | ForEach-Object { if ($null -eq $_) { '?' } else { [double]$_ } }) -join ' x ')). Confira o Cód. interno." }
   }
-  if ($d.programa -and $null -ne $a.programaId -and $a.programa -notmatch '^\d+$') { # 5.403.0 (usuário 28/12/2026: "não estou conseguindo entender os erros"): diz qual é o programa (item 168 = "166A")
-    throw (ArgusErro $(if ($a.programa) { "No ARGUS o item está com o programa `"$($a.programa)`", que não é só número. O Simulador não troca esse tipo sozinho: corrija o Código do programa no cadastro (aba Part Seals)." }
-      else { 'No ARGUS o Código do programa do item aponta para um cadastro sem número. Corrija o Código do programa no cadastro (aba Part Seals).' })) }
+  if ($d.programa -and $null -ne $a.programaId -and -not $a.programa) { throw (ArgusErro 'No ARGUS o Código do programa do item aponta para um cadastro sem número. Corrija o Código do programa no cadastro (aba Part Seals).') }
+  # 5.404.0: pedido antigo sem a letra (166) de um arquivo com letra (000166A.PIT), e o item já é o 166A -> é o mesmo programa
+  if ($d.programa -match '^\d+$' -and $d.letra -and (ArgusProgLimpo $a.programa) -eq ($d.programa + $d.letra)) { $d.programa = $d.programa + $d.letra }
   $conflitos = @()
   $outro1 = $a.anexo1 -and -not (ArgusMesmoCaminho $a.anexo1 $d.anexo1)
   $campo = if ($outro1 -and (-not $a.anexo2 -or (ArgusMesmoCaminho $a.anexo2 $d.anexo1))) { 'ANEXO2' } else { 'ANEXO1' }
   if ($outro1 -and $campo -eq 'ANEXO1') { $conflitos += 'Anexo 1' }
-  if ($d.programa -and $null -ne $a.programaId -and (ArgusNumero $a.programa) -ne $d.programa) { $conflitos += 'Código do programa' }
+  if ($d.programa -and $null -ne $a.programaId -and (ArgusProgLimpo $a.programa) -ne $d.programa) { $conflitos += 'Código do programa' }
   $sha = [Security.Cryptography.SHA256]::Create()
   $ass = -join ($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes(($a | ConvertTo-Json -Compress))) | ForEach-Object { $_.ToString('x2') })
   return @{ atual = $a; assinatura = $ass; conflitos = $conflitos; pendencia = $pend; campo = $campo }
@@ -209,13 +218,13 @@ function ArgusConferir($p, $d) {
 
 function ArgusPrograma($cn, $tx, [string]$numero, $codigoAtual) {
   if ($null -ne $codigoAtual) {
-    $L = ArgusLer $cn $tx "SELECT FIRST 2 CODIGO,DESCRICAO,ATIVO FROM PS_INF_PROD WHERE CODIGO=@p0 AND TIPO='PR' AND TRIM(LEADING '0' FROM TRIM(DESCRICAO))=@p1" @($codigoAtual, $numero)
+    $L = ArgusLer $cn $tx "SELECT FIRST 2 CODIGO,DESCRICAO,ATIVO FROM PS_INF_PROD WHERE CODIGO=@p0 AND TIPO='PR' AND UPPER(TRIM(LEADING '0' FROM TRIM(DESCRICAO)))=@p1" @($codigoAtual, $numero)
     if ($L.Count -eq 1) {
       if (-not (ArgusAtivo $L[0].ATIVO)) { throw (ArgusErro 'Esse programa está inativo no ARGUS. Confira o cadastro na aba Part Seals.') }
       return @{ codigo = $L[0].CODIGO; criado = $false }
     }
   }
-  $L = ArgusLer $cn $tx "SELECT FIRST 2 CODIGO,DESCRICAO,ATIVO FROM PS_INF_PROD WHERE TIPO='PR' AND TRIM(LEADING '0' FROM TRIM(DESCRICAO))=@p0 ORDER BY CODIGO" @($numero)
+  $L = ArgusLer $cn $tx "SELECT FIRST 2 CODIGO,DESCRICAO,ATIVO FROM PS_INF_PROD WHERE TIPO='PR' AND UPPER(TRIM(LEADING '0' FROM TRIM(DESCRICAO)))=@p0 ORDER BY CODIGO" @($numero)
   if ($L.Count -gt 1) { throw (ArgusErro 'Há mais de um programa com esse número no ARGUS. Selecione o cadastro na aba Part Seals.') }
   if ($L.Count -eq 1) {
     if (-not (ArgusAtivo $L[0].ATIVO)) { throw (ArgusErro 'Esse programa está inativo no ARGUS. Confira o cadastro na aba Part Seals.') }
@@ -336,7 +345,7 @@ function ArgusVincular($ped, [bool]$escrever) {
     $p = ArgusProduto $cn $tx $d.item
     $antesBruto = @{ ANEXO1 = $p.ANEXO1; ANEXO2 = $p.ANEXO2; PS_ID_CODPROGRAMA = $p.PS_ID_CODPROGRAMA }
     $cf = ArgusConferir $p $d
-    $base = @{ ok = $true; item = $d.item; convencional = $d.convencional; atual = $cf.atual; assinatura = $cf.assinatura; conflitos = $cf.conflitos; pendencia = $cf.pendencia; campo = $cf.campo }
+    $base = @{ ok = $true; item = $d.item; programa = $d.programa; convencional = $d.convencional; atual = $cf.atual; assinatura = $cf.assinatura; conflitos = $cf.conflitos; pendencia = $cf.pendencia; campo = $cf.campo }
     if (-not $escrever) { return (ArgusJunta $base @{ gravado = $false }) }
     $conf = [string]$ped.confirmar
     if ($conf -and $conf -ne $cf.assinatura) { throw (ArgusErro 'O cadastro mudou no ARGUS depois da pergunta. Salve de novo para conferir.') }
@@ -366,7 +375,7 @@ function ArgusVincular($ped, [bool]$escrever) {
     # relê e confere o que ficou gravado
     $tx = ArgusTx $cn $false
     $n = ArgusProduto $cn $tx $d.item
-    $okProg = -not $d.programa -or (([string]$n.PROGRAMA).Trim() -replace '^0+(?=\d)', '') -eq $d.programa
+    $okProg = -not $d.programa -or (ArgusProgLimpo $n.PROGRAMA) -eq $d.programa
     if (-not (ArgusMesmoCaminho $n[$campoF] $anexoF) -or $n.PS_ID_CODPROGRAMA -ne $prog.codigo -or -not $okProg) {
       throw "A releitura do ARGUS não confirmou o programa e o $(if ($campoF -eq 'ANEXO2') { 'Anexo 2' } else { 'Anexo 1' }). Confira o cadastro." }
     $depois = ArgusEstado $n

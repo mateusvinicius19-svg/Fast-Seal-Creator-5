@@ -528,7 +528,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.403.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.404.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -721,7 +721,7 @@ if (/[?&]fila=/.test(location.search)){
   <div id="juntaItem" style="display:none;flex-direction:column;gap:10px;min-height:0">
     <div style="overflow:auto;border:1px solid var(--line);border-radius:8px"><table id="juntaTab" style="border-collapse:collapse;width:100%;font-size:13px"></table></div>
     <div style="display:flex;gap:12px;flex-wrap:wrap">
-      <label style="font-size:12px">Programa<br><input id="juntaProg" inputmode="numeric" autocomplete="off" style="width:110px;padding:7px 8px;border:1px solid var(--line);border-radius:6px;font-size:14px"></label>
+      <label style="font-size:12px">Programa<br><input id="juntaProg" autocomplete="off" style="width:110px;padding:7px 8px;border:1px solid var(--line);border-radius:6px;font-size:14px"></label>
       <label style="font-size:12px">Cód. interno (item do ARGUS)<br><input id="juntaCod" inputmode="numeric" autocomplete="off" style="width:190px;padding:7px 8px;border:1px solid var(--line);border-radius:6px;font-size:14px"></label></div>
     <div class="note" id="juntaDest" style="overflow-wrap:anywhere"></div>
     <div class="row"><button class="btn" id="juntaVer" type="button">&#x1F441; Ver junto antes</button><button class="btn" id="juntaSo" type="button">Só juntar (sem ARGUS)</button><button class="btn primary" id="juntaArgus" type="button">Juntar e gravar no ARGUS</button></div>
@@ -7969,14 +7969,20 @@ async function pedidoArgus(dd, p, num, pdf, pitName){
   if (!cod) return " · sem Cód. interno: Anexo 1 do ARGUS não pedido";
   if (state.save110 && state.save110.num || p && (p.tipoGen === "psh110" || p.tipoGen === "pse22") && psh110Piece(p) !== "M") return p && is120(p.tipoGen) ? " · ARGUS: só o ANEL GT (o anel de apoio A não vai para o Anexo)" : p && p.tipoGen === "pse22" ? " · ARGUS: só o ativador (número do conjunto; vedador e arruela não vão para o Anexo)" : " · ARGUS: só a intermediária (base e tampa não vão para o Anexo)";   // 5.99.16
   if (!/^\d+$/.test(cod)) return ` · Cód. interno "${cod}" não é número: pedido ARGUS não gravado`;
-  return pedidoGravar(dd, cod, desFam(p), num, pdf, pitName);
+  // 5.404.0 (usuário 28/12/2026: "tenho itens que vai letra"): programa salvo com letra (000166A.PIT) vai com a letra para o ARGUS (166A).
+  // Perfis de várias peças: a letra é da peça (anel A, base/tampa A/B) e o item continua com o número do conjunto.
+  const lt = p && !PDF_VARIAS.includes(p.tipoGen) && p.tipoGen !== "psh107c" && !p.cjG ? argusLetra(pitName, num) : "";
+  return pedidoGravar(dd, cod, desFam(p), String(num) + lt, pdf, pitName);
 }
+// letra do nome do .PIT, só se é o mesmo número do pedido: "000166A 10X48.PIT" → A; "000166 10X48.PIT" → ""
+function argusLetra(pit, num){ const m = /^(\d{6})([A-Z])(?![A-Z\d])/i.exec(String(pit || "")); return m && /^\d+$/.test(String(num)) && +m[1] === +num ? m[2].toUpperCase() : ""; }
 async function pedidoGravar(dd, cod, perfil, num, pdf, pitName){   // 5.358.0: também usado pelo 📎 Juntar PDFs do item
   const pd = (await simDir(["ARGUS", "Pedidos"])) || await dd.getDirectoryHandle("_PEDIDOS ARGUS", { create: true });   // 5.318.0: fila em SIMULADOR CNC\ARGUS\Pedidos
   // 5.313.0 (usuário 16/12/2026: "peças acima de 440 mm é feito no convencional ... não temos máquina CNC para usinar"):
   // medida do nome do PDF acima de 440 -> o pedido leva só o Anexo; o Código do programa do item no ARGUS fica como está.
   const conv = argusConv(pdf);
-  const prog = conv ? "" : String(num || "").replace(/\D/g, "");
+  const mNum = /^\s*(\d+)([A-Z]?)\s*$/i.exec(String(num || ""));   // 5.404.0: a letra no fim fica (000166A)
+  const prog = conv ? "" : mNum ? mNum[1] + mNum[2].toUpperCase() : String(num || "").replace(/\D/g, "");
   const nConv = conv ? ` · peça acima de ${ARGUS_CONV_MM} mm (convencional): programa não vai para o ARGUS, só o desenho` : "";
   const rec = { item: cod, programa: prog, anexo1: pdf, perfil, criado: new Date().toISOString(), status: "pendente" };
   // v5.88.0 (Kuru 20/11/2026: "arquivo Fagor do programa não foi encontrado"): o programa costuma ter sufixo no nome
@@ -7985,7 +7991,7 @@ async function pedidoGravar(dd, cod, perfil, num, pdf, pitName){   // 5.358.0: t
   let aviso = "";
   if (prog){ const arq = await progArquivo(prog, pitName);
     if (arq) rec.arquivoPrograma = arq;
-    else if (arq === "") aviso = ` · ⚠ NÃO existe programa ${prog.padStart(6, "0")} no Programas_CNC: salve o programa com esse número, senão o Kuru recusa o pedido`; }
+    else if (arq === "") aviso = ` · ⚠ NÃO existe programa ${altNumNorm(prog)} no Programas_CNC: salve o programa com esse número, senão o Kuru recusa o pedido`; }
   // v5.175.0 (usuário 07/12/2026: "salvar junto com o resto, ao mesmo tempo"): grava direto no banco do ARGUS pelo servidor
   // (argus\Argus.ps1, mesmas regras do Kuru). O pedido continua indo para a fila: o Kuru acha o cadastro já certo, conclui e
   // preenche o programa nas OPs. Sem conexão configurada / sem servidor: só a fila, como antes.
@@ -8014,13 +8020,13 @@ function argusJaTem(rec, r){
 }
 async function argusDireto(rec){
   if (!SRV) return {};
-  const ped = { item: rec.item, programa: rec.programa, anexo1: rec.anexo1, perfil: rec.perfil };
+  const ped = { item: rec.item, programa: rec.programa, anexo1: rec.anexo1, perfil: rec.perfil, arquivoPrograma: rec.arquivoPrograma || "" };
   let r, conf = "";
   try { r = await argusPost("vincular", ped); } catch(e){ return { msg: ` · ⚠ ARGUS não gravou agora (${e.message}): pedido na fila do Kuru` }; }
   if (r.semConexao) return { msg: ` · pedido ARGUS: item ${rec.item} (Anexo + programa ${rec.programa || "—"}) só na fila — para gravar na hora no ARGUS, clique em 🔌 ARGUS no topo e digite a senha` };
   if (r.conflito && r.podeConfirmar){
     const a = r.atual || {}, L = [`O item ${rec.item} no ARGUS (${a.descricao || ""}) já tem:`];
-    if ((r.conflitos || []).includes("Código do programa")) L.push(`• programa ${a.programa} → trocar para ${rec.programa}`);
+    if ((r.conflitos || []).includes("Código do programa")) L.push(`• programa ${argusNumLimpo(a.programa)} → trocar para ${argusNumLimpo(rec.programa)}`);
     if ((r.conflitos || []).includes("Anexo 1")) L.push(`• Anexo 1: ${a.anexo1}`, `• Anexo 2: ${a.anexo2}`, "→ o Anexo 1 passa a ser este PDF");
     L.push("", "Confirmar a troca no ARGUS?");
     if (!confirm(L.join("\n"))) return { msg: ` · ARGUS: ${argusJaTem(rec, r)} Você cancelou a troca: nada foi gravado (pedido na fila para revisar)` };
@@ -8041,7 +8047,7 @@ async function argusDireto(rec){
   if (!r.gravado) return { msg: ` · ⚠ ARGUS: ${r.erro || argusJaTem(rec, r)} — nada gravado (pedido na fila para revisar)` };
   if (r.id) argusUltima(r.id, rec.item);
   const gravado = { quando: new Date().toISOString(), anexo: r.parcial ? 0 : r.anexo, parcial: !!r.parcial, ...(r.anexoForcado ? { anexoForcado: true } : {}) };
-  const prog = rec.programa && !r.convencional ? ` programa ${Number(rec.programa)}${r.programaCriado ? " (novo no ARGUS)" : ""}` : "";   // 5.313.0: convencional = só o Anexo
+  const prog = rec.programa && !r.convencional ? ` programa ${argusNumLimpo(r.programa || rec.programa)}${r.programaCriado ? " (novo no ARGUS)" : ""}` : "";   // 5.313.0: convencional = só o Anexo
   if (r.parcial) return { gravado, msg: ` · ARGUS: item ${rec.item} —${prog} gravado; ⚠ Anexo NÃO: ${r.pendencia}` };
   if (r.anexoForcado) return { gravado, forcado: true, msg: ` · ✔ ARGUS: item ${rec.item} — Anexo ${r.anexo}${prog ? " +" + prog : ""} gravados (perfil/medidas diferentes do cadastro: gravado porque você confirmou)` };
   return { gravado, msg: ` · ✔ ARGUS: item ${rec.item} — Anexo ${r.anexo}${prog ? " +" + prog : ""} gravados` };
@@ -8105,13 +8111,13 @@ $("argusEsquecer").onclick = async () => { if (!confirm("Apagar a senha do ARGUS
 // nome do .PIT do programa "prog" no Programas_CNC: o que acabou de ser salvo, "NNNNNN.PIT" ou "NNNNNN <sufixo>.PIT".
 // Devolve "" se não existe e null se não deu para conferir (sem servidor e sem a pasta escolhida).
 async function progArquivo(prog, pitName){
-  const n6 = String(prog).padStart(6, "0");
+  const n6 = altNumNorm(prog);   // 5.404.0: com a letra, 000166A
   if (pitName && pitName.startsWith(n6)) return pitName;
   let dir = null; try { dir = await progDir(false, true); } catch(e){}
   if (!dir) return null;
   try { if (await fileExists(dir, n6 + ".PIT")) return n6 + ".PIT"; } catch(e){ return null; }
   if (!SRV) return null;   // sem o servidor, listar a pasta (~50 mil arquivos) pela rede demora demais
-  try { const L = []; for await (const [nm, h] of dir.entries(n6 + "*")) if (h.kind === "file" && /\.PIT$/i.test(nm) && /^\d{6}(\s|$|\.)/.test(nm) && nm.startsWith(n6)) L.push(nm);
+  try { const L = []; for await (const [nm, h] of dir.entries(n6 + "*")) if (h.kind === "file" && /\.PIT$/i.test(nm) && /^\d{6}[A-Z]?(\s|$|\.)/i.test(nm) && altNumNorm(nm) === n6) L.push(nm);
     L.sort((a, b) => a.length - b.length); return L[0] || ""; } catch(e){ return null; }
 }
 // próximo número livre: a pasta tem ~50 mil arquivos (listar tudo pela rede demora), então parte do último número
@@ -14611,8 +14617,10 @@ async function pendBuscar(){
     let r; try { r = JSON.parse(await (await h.getFile()).text()); } catch(e){ L.push({ arq: n, status: "ilegível", motivo: "arquivo do pedido não abre (" + e.message + ")" }); continue; }
     const st = String(r.status || "pendente");
     if (st === "feito" || st === "descartado") continue;
+    // 5.404.0: programa com letra já gravado aqui não volta como pendente se o Kuru ainda não aceita a letra
+    if (r.gravadoPeloSimulador && !r.gravadoPeloSimulador.parcial && /[A-Z]$/i.test(String(r.programa || ""))) continue;
     if (r.gravadoPeloSimulador && st === "pendente") continue;        // já está no ARGUS: o Kuru só preenche as OPs
-    L.push({ arq: n, item: r.item, programa: r.programa, perfil: r.perfil, criado: r.criado, status: st, pdf: r.anexo1,
+    L.push({ arq: n, item: r.item, programa: r.programa, perfil: r.perfil, pit: r.arquivoPrograma || "", criado: r.criado, status: st, pdf: r.anexo1,
       motivo: r.erro || r.motivoSimulador || "não foi gravado no ARGUS pelo Simulador: aguardando o Kuru (ou conferir à mão)" });
   }
   return L.sort((a, b) => String(b.criado || "").localeCompare(String(a.criado || "")));
@@ -14621,8 +14629,10 @@ async function pendBuscar(){
 // o motivo sai em texto simples e o 🔍 Ver erro abre, embaixo da linha, o cadastro de HOJE no ARGUS ao lado do pedido + o que fazer.
 // Só lê (/argus/conferir). Cada regra: [texto do erro, resumo da lista, o que fazer].
 const PEND_ERROS = [
-  [/vínculo atual do programa|que não é só número|cadastro sem número/i, "O <b>Código do programa</b> que está no item do ARGUS não é um número simples (ex.: tem letra), e o Simulador não troca esse tipo sozinho.",
-    "No ARGUS, abra o item → aba <b>Part Seals</b> → <b>Código do programa</b>. Se o certo é o programa deste pedido, troque lá (ou deixe vazio) e clique em <b>💾 Gravar</b> aqui. Se o que já está lá é o certo, coloque o PDF no Anexo pelo ARGUS e clique em <b>🗑 Descartar</b>."],
+  [/vínculo atual do programa|que não é só número/i, "Quando este pedido foi salvo, o Simulador <b>não aceitava programa com letra</b> (ex.: 166A). Agora aceita.",
+    "Clique em <b>💾 Gravar</b>. Se o programa do item for outro, ele pergunta antes de trocar."],
+  [/cadastro sem número/i, "O <b>Código do programa</b> do item no ARGUS aponta para um cadastro <b>sem número</b>.",
+    "No ARGUS, abra o item → aba <b>Part Seals</b> → <b>Código do programa</b>, escolha o programa certo (ou deixe vazio) e clique em <b>💾 Gravar</b> aqui."],
   [/já tem .*(Código do programa|Anexo 1)|já está com o programa|já estão ocupados/i, "O item <b>já tem outro programa ou outro PDF</b> no ARGUS e a troca não foi confirmada.",
     "Decida qual é o certo. Se é <b>o deste pedido</b>: clique em <b>💾 Gravar</b> e responda <b>OK</b> na pergunta da troca. Se é <b>o que já está no ARGUS</b>: clique em <b>🗑 Descartar</b>."],
   [/item está inativo/i, "O item está <b>inativo</b> no ARGUS.", "Confira se o Cód. interno está certo. Se estiver, ative o item no ARGUS e clique em <b>💾 Gravar</b>. Se não, <b>🗑 Descartar</b> e salve o desenho de novo com o código certo."],
@@ -14644,9 +14654,9 @@ const pendEsc = v => String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/
 function pendExplica(x, texto){
   const t = String(texto || x.motivo || ""), e = PEND_ERROS.find(r => r[0].test(t));
   // a frase nova já traz os números (qual programa está no ARGUS): melhor que o resumo geral
-  const num = /já está com o programa (\S+) no ARGUS/.exec(t), let1 = /está com o programa "([^"]+)"/.exec(t);
+  const num = /já está com o programa (.+?) no ARGUS/.exec(t);
   const curto = num ? `O item já está com o programa <b>${pendEsc(num[1])}</b> no ARGUS; este pedido é do <b>${pendEsc(argusNumLimpo(x.programa))}</b>.`
-    : let1 ? `No ARGUS o item está com o programa <b>${pendEsc(let1[1])}</b> (não é só número); este pedido é do <b>${pendEsc(argusNumLimpo(x.programa))}</b>.` : e ? e[1] : pendEsc(t);
+    : e ? e[1] : pendEsc(t);
   return { curto, fazer: e ? e[2] : "Confira o item no ARGUS e clique em <b>💾 Gravar</b> para tentar de novo." };
 }
 async function pendVer(arq){
@@ -14655,12 +14665,12 @@ async function pendVer(arq){
   if (!x.ver || !SRV || !x.item) return pendRender();
   x.lendo = true; pendRender();
   try { const conv = argusConv(x.pdf);   // acima de 440 mm: sem programa, como no Gravar
-    x.conf = await argusPost("conferir", { item: x.item, programa: conv ? "" : x.programa, anexo1: x.pdf, perfil: x.perfil }); }
+    x.conf = await argusPost("conferir", { item: x.item, programa: conv ? "" : x.programa, anexo1: x.pdf, perfil: x.perfil, arquivoPrograma: x.pit || "" }); }
   catch(e){ x.confErro = e.message; }
   x.lendo = false; pendRender();
 }
 function pendDetalhe(x){
-  const E = pendEsc, cx = h => `<div style="border:1px solid var(--line);border-left:4px solid #d9480f;border-radius:8px;padding:10px 12px;line-height:1.45">${h}</div>`;
+  const pr = argusNumLimpo((x.conf || {}).programa || x.programa), E = pendEsc, cx = h => `<div style="border:1px solid var(--line);border-left:4px solid #d9480f;border-radius:8px;padding:10px 12px;line-height:1.45">${h}</div>`;
   if (x.lendo) return cx("Lendo o item no ARGUS…");
   const r = x.conf || {}, a = r.atual, cf = r.conflitos || [], bloco = (t, h) => `<div style="margin-top:8px"><b>${t}</b><br>${h}</div>`;
   const nome = p => String(p || "").split("\\").pop(), num = v => String(v).replace(".", ",");
@@ -14668,9 +14678,9 @@ function pendDetalhe(x){
   const base = pendExplica(x), porErro = t => { const y = pendExplica(x, t); oque = y.curto; fazer = y.fazer; };
   if (r.ok && !r.erro && a){
     const L = [], P = [];
-    if (cf.includes("Código do programa")) L.push(`O item já está com o programa <b>${E(argusNumLimpo(a.programa))}</b> no ARGUS; este pedido é do programa <b>${E(argusNumLimpo(x.programa))}</b>.`);
+    if (cf.includes("Código do programa")) L.push(`O item já está com o programa <b>${E(argusNumLimpo(a.programa))}</b> no ARGUS; este pedido é do programa <b>${E(pr)}</b>.`);
     if (cf.includes("Anexo 1")) L.push("O <b>Anexo 1 e o Anexo 2</b> já estão ocupados por outros PDFs.");
-    if (L.length) P.push(`Se o certo é <b>o deste pedido</b>: clique em <b>💾 Gravar</b> e responda <b>OK</b> na pergunta${cf.includes("Código do programa") ? ` (troca o programa ${E(argusNumLimpo(a.programa))} pelo ${E(argusNumLimpo(x.programa))}${cf.includes("Anexo 1") ? " e o PDF do Anexo 1" : ""})` : ""}. Se o certo é <b>o que já está no ARGUS</b>: clique em <b>🗑 Descartar</b>.`);
+    if (L.length) P.push(`Se o certo é <b>o deste pedido</b>: clique em <b>💾 Gravar</b> e responda <b>OK</b> na pergunta${cf.includes("Código do programa") ? ` (troca o programa ${E(argusNumLimpo(a.programa))} pelo ${E(pr)}${cf.includes("Anexo 1") ? " e o PDF do Anexo 1" : ""})` : ""}. Se o certo é <b>o que já está no ARGUS</b>: clique em <b>🗑 Descartar</b>.`);
     if (r.pendencia){ L.push(E(r.pendencia)); P.push(PEND_ERROS.find(e => e[0].test("não corresponde"))[2]); }
     if (L.length){ oque = L.join("<br>"); fazer = P.join("<br>"); }
     else if (/programa está inativo|mais de um programa/i.test(x.motivo)){ oque = base.curto; fazer = base.fazer; }   // o conferir não olha o cadastro do programa
@@ -14686,7 +14696,7 @@ function pendDetalhe(x){
     const lin = (n, no, ped, dif) => `<tr><td style="${c};white-space:nowrap">${n}</td><td style="${c}">${no || "<i>vazio</i>"}</td><td style="${c}">${ped || "—"}</td><td style="${c};white-space:nowrap">${dif ? `<b style="color:#b2221f">≠ diferente</b>` : ""}</td></tr>`;
     const med = (a.medidas || []).map(v => typeof v === "number" ? num(v) : "?").join(" x "), mp = (/\(([\d.,\sxX×]+)\)/.exec(nome(x.pdf)) || [])[1] || "";
     const dMed = /medidas do PDF/i.test(r.pendencia || ""), dPer = /perfil do PDF/i.test(r.pendencia || "");
-    const pn = argusNumLimpo(a.programa), pp = argusConv(x.pdf) ? "" : argusNumLimpo(x.programa);
+    const pn = argusNumLimpo(a.programa), pp = argusConv(x.pdf) ? "" : pr;
     const link = p => p ? `<span title="${E(p)}">${E(nome(p))}</span>` : "";
     tab = `<table style="border-collapse:collapse;width:100%;margin-top:10px;font-size:12.5px"><tr><th style="${c}">Item ${E(x.item)}</th><th style="${c}">No ARGUS hoje</th><th style="${c}">Neste pedido</th><th style="${c}"></th></tr>`
       + lin("Descrição", E(a.descricao), "", false) + lin("Perfil", E(a.modelo), E(x.perfil), dPer) + lin("Medidas da peça", E(med), E(mp.replace(/\s*[xX×]\s*/g, " x ").replace(/\./g, ",")), dMed)
@@ -14885,7 +14895,7 @@ async function juntaGravar(argus){
     await writeFile(sub, nome, await out.save());
     const feito = `✔ ${out.getPageCount()} folha(s) juntas em ${dest}`; juntaMsg(feito + (argus ? " · gravando no ARGUS…" : ""), "#2b8a3e");
     if (!argus) return;
-    let r; try { r = await pedidoGravar(dd, cod, at.perfil, num, dest, ""); } catch(e){ r = " · ⚠ pedido ARGUS NÃO gravado: " + e.message; }
+    let r; try { r = await pedidoGravar(dd, cod, at.perfil, num + ((/^\s*\d+\s*([A-Z])\s*$/i.exec($("juntaProg").value) || [])[1] || ""), dest, ""); } catch(e){ r = " · ⚠ pedido ARGUS NÃO gravado: " + e.message; }
     juntaMsg(feito + r, r.includes("⚠") || !r.includes("✔") ? "#b2221f" : "#2b8a3e"); pendChecar(false);
   } catch(e){ juntaMsg("⚠ NÃO gravado: " + e.message, "#b2221f"); }
   finally { bts.forEach(b => b.disabled = false); juntaRender(); }

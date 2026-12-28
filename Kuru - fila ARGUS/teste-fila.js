@@ -116,6 +116,17 @@ const { criarFila } = require('./filaPedidosArgus.js');
   assert.deepStrictEqual(db['14'], { anexo1: 'outro.pdf', anexo2: pdf, programa: '46198' });
   assert.strictEqual(r['15_046198.json'], undefined);                         // ja tinha saido como feito na varredura anterior
   assert.deepStrictEqual(db['15'], { anexo1: pdf, anexo2: '', programa: '46198' });
+
+  // 9) v5.404.0: programa com letra (166A)
+  fs.writeFileSync(path.join(progs, '000166A.PIT'), 'x');
+  db['16'] = {}; db['17'] = { programa: '166A' }; db['18'] = { programa: '166' };
+  for (const i of ['16', '17', '18']) ped(i + '_000166A.json', { item: i, programa: '000166A', anexo1: pdf, arquivoPrograma: '000166A.PIT' });
+  r = res(await f.varrer());
+  assert.strictEqual(r['16_000166A.json'], 'feito');
+  assert.strictEqual(db['16'].programa, '166A');
+  assert.strictEqual(r['17_000166A.json'], 'feito');
+  assert.strictEqual(r['18_000166A.json'], 'conflito');                      // 166 e 166A sao programas diferentes: pergunta
+  assert.strictEqual(db['18'].programa, '166');
   fs.rmSync(raiz, { recursive: true, force: true });
   console.log('TESTE OK');
 })().catch(e => { console.error('TESTE FALHOU:', e.message); process.exit(1); });

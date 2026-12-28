@@ -202,6 +202,7 @@ function ArgusProduto($cn, $tx, [int]$item) {
 
 # 5.406.0 (usuário 28/12/2026, item 471452 = 47145 com um 2 a mais): o Cód. interno não existe -> procura os códigos a UM erro de
 # digitação dele (número a mais, a menos, trocado ou dois invertidos), ativos e com o MESMO perfil e as MESMAS medidas. Só lê.
+# 5.412.0: ArgusSugestoes procura também os itens que já usam o mesmo programa (mesmo perfil e medidas).
 function ArgusCodigosParecidos([string]$item) {
   $s = $item; $L = New-Object 'Collections.Generic.HashSet[string]'; $n = $s.Length
   for ($i = 0; $i -lt $n; $i++) {
@@ -214,9 +215,16 @@ function ArgusCodigosParecidos([string]$item) {
 }
 function ArgusSugestoes($cn, $tx, $d) {
   if (-not $d.perfil -or -not $d.medidas) { return @() }
-  $cod = ArgusCodigosParecidos ([string]$d.item); if (-not $cod.Count) { return @() }
-  $sql = $ArgusSelect.Replace('SELECT FIRST 2 ', 'SELECT ').Replace('p.ORDEM=@p0', "p.ORDEM IN ($($cod -join ','))")   # só números: pela chave, rápido
-  $L = foreach ($p in (ArgusLer $cn $tx $sql)) {
+  $cod = ArgusCodigosParecidos ([string]$d.item); $achados = @(); $vistos = @{}
+  if ($cod.Count) { $achados += ArgusLer $cn $tx ($ArgusSelect.Replace('SELECT FIRST 2 ', 'SELECT ').Replace('p.ORDEM=@p0', "p.ORDEM IN ($($cod -join ','))")) }   # só números: pela chave, rápido
+  # 5.412.0 (usuário 28/12/2026, item 479292 = 46792, dois erros): também o item que já está com ESTE programa, mesmo com o código bem diferente
+  $pn = [string]$d.programa; if ($pn -match '^\d+$' -and $d.letra) { $pn = "$pn$($d.letra)" }
+  if ($pn) {
+    $ids = @((ArgusLer $cn $tx "SELECT FIRST 5 CODIGO FROM PS_INF_PROD WHERE TIPO='PR' AND UPPER(TRIM(LEADING '0' FROM TRIM(DESCRICAO)))=@p0" @($pn)) | ForEach-Object { [int]$_.CODIGO })
+    if ($ids.Count) { $achados += ArgusLer $cn $tx ($ArgusSelect.Replace('SELECT FIRST 2 ', 'SELECT FIRST 50 ').Replace('p.ORDEM=@p0', "p.PS_ID_CODPROGRAMA IN ($($ids -join ','))")) }
+  }
+  $L = foreach ($p in $achados) {
+    if ($vistos.ContainsKey([int]$p.ORDEM)) { continue }; $vistos[[int]$p.ORDEM] = $true
     $d2 = $d.Clone(); try { $cf = ArgusConferir $p $d2 } catch { continue }   # inativo ou cadastro com problema: não sugere
     if ($cf.pendencia) { continue }
     $a = $cf.atual; $mesmoProg = [bool]($d.programa -and (ArgusProgLimpo $a.programa) -eq $d2.programa)

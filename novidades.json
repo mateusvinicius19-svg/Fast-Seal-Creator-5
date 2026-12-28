@@ -3,7 +3,7 @@
   "id": "2026-12-28",
   "data": "28/12/2026",
   "quando": "",
-  "versao": "5.411.0",
+  "versao": "5.412.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -83,6 +83,10 @@
     "sub": "",
     "cor": "#2b8a3e",
     "itens": [
+     [
+      "ARGUS: acha o Cód. interno certo pelo programa",
+      "Código digitado que <b>não existe</b>: o Simulador procura também o item que <b>já usa o mesmo programa</b>, com o mesmo perfil e medidas, e mostra qual é."
+     ],
      [
       "ARGUS pendentes: o que já está certo sai sozinho",
       "Pedido com o <b>programa e o PDF já iguais no ARGUS</b> não fica mais na lista de pendentes. Só aparece o que tem diferença de verdade."

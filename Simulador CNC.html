@@ -528,7 +528,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.412.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.413.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -8048,7 +8048,7 @@ async function argusCodConfere(p, num, nome){
 async function argusDireto(rec){
   if (!SRV) return {};
   const ped = { item: rec.item, programa: rec.programa, anexo1: rec.anexo1, perfil: rec.perfil, arquivoPrograma: rec.arquivoPrograma || "" };
-  let r, conf = "";
+  let r, conf = "", resp = {};
   try { r = await argusPost("vincular", ped); } catch(e){ return { msg: ` · ⚠ ARGUS não gravou agora (${e.message}): pedido na fila do Kuru` }; }
   if ((r.sugestoes || []).length){   // 5.406.0
     const novo = argusSugPergunta(rec.item, r.sugestoes);
@@ -8075,7 +8075,16 @@ async function argusDireto(rec){
     // 5.251.1: a descrição traz as medidas do alojamento; as da peça ficam na aba Part Seals (PS_*_USIN) -- mostra as duas
     const mPS = Array.isArray(a.medidas) && a.medidas.some(v => typeof v === "number") ? a.medidas.map(v => typeof v === "number" ? String(v).replace(".", ",") : "?").join(" x ") : "";
     const sim = confirm(`⚠ ${r.pendencia}\n\nItem ${rec.item} no ARGUS: ${a.descricao || ""}${mPS ? `\nMedidas da peça (aba Part Seals): ${mPS}` : ""}\n\nGravar o PDF no Anexo do ARGUS mesmo assim?\nOK = grava o PDF${rec.programa ? " e o programa" : ""}  ·  Cancelar = ${rec.programa ? "grava só o programa" : "não grava nada"}`);
-    try { r = await argusPost("vincular", { ...ped, ...(conf ? { confirmar: conf } : {}), ...(sim ? { forcarAnexo: r.assinatura } : { soPrograma: true }) }); }
+    resp = sim ? { forcarAnexo: r.assinatura } : { soPrograma: true };
+    try { r = await argusPost("vincular", { ...ped, ...(conf ? { confirmar: conf } : {}), ...resp }); }
+    catch(e){ return { msg: ` · ⚠ ARGUS não gravou (${e.message}): pedido na fila do Kuru` }; }
+  }
+  // 5.413.0 (usuário 28/12/2026, item 42875): o PDF do Anexo 1 não está mais na pasta -> pergunta se troca. Cancelar = Anexo 2, como antes
+  // (é também a resposta automática da fila sem rede)
+  if (r.ok && r.perguntarAnexo1){
+    const nome = v => String(v || "").split("\\").pop();
+    const sim = confirm(`⚠ O PDF do Anexo 1 do item ${rec.item} no ARGUS não existe mais na pasta DESENHOS:\n${nome((r.atual || {}).anexo1)}\n\nTrocar o Anexo 1 por este?\n${nome(rec.anexo1)}\n\nOK = troca o Anexo 1  ·  Cancelar = deixa o antigo e grava no Anexo 2`);
+    try { r = await argusPost("vincular", { ...ped, ...(conf ? { confirmar: conf } : {}), ...resp, ...(sim ? { trocarAnexo1: r.assinatura } : { manterAnexo1: true }) }); }
     catch(e){ return { msg: ` · ⚠ ARGUS não gravou (${e.message}): pedido na fila do Kuru` }; }
   }
   if (!r.ok) return { msg: ` · ⚠ ARGUS não gravou (${r.erro}): pedido na fila do Kuru` };
@@ -14751,6 +14760,8 @@ function pendDetalhe(x){
     if (cf.includes("Anexo 1")) L.push("O <b>Anexo 1 e o Anexo 2</b> já estão ocupados por outros PDFs.");
     if (L.length) P.push(`Se o certo é <b>o deste pedido</b>: clique em <b>💾 Gravar</b> e responda <b>OK</b> na pergunta${cf.includes("Código do programa") ? ` (troca o programa ${E(argusNumLimpo(a.programa))} pelo ${E(pr)}${cf.includes("Anexo 1") ? " e o PDF do Anexo 1" : ""})` : ""}. Se o certo é <b>o que já está no ARGUS</b>: clique em <b>🗑 Descartar</b>.`);
     if (r.pendencia){ L.push(E(r.pendencia)); P.push(PEND_ERROS.find(e => e[0].test("não corresponde"))[2]); }
+    if (r.anexo1Sumiu){ L.push(`O PDF do <b>Anexo 1</b> no ARGUS (${E(nome(a.anexo1))}) <b>não existe mais</b> na pasta DESENHOS.`); if (!r.pendencia && !cf.length) P.push("Clique em <b>💾 Gravar</b> e responda <b>OK</b> para trocar o Anexo 1 pelo PDF deste pedido (Cancelar = grava no Anexo 2)."); }   // 5.413.0
+    else if (r.campo === "ANEXO2" && !L.length && !pendIgual(x, r)){ L.push("O <b>Anexo 1</b> do item já tem outro PDF e o Anexo 2 está livre."); P.push("Clique em <b>💾 Gravar</b>: este PDF vai para o <b>Anexo 2</b> e o Anexo 1 fica como está."); }
     if (L.length){ oque = L.join("<br>"); fazer = P.join("<br>"); }
     else if (/programa está inativo|mais de um programa/i.test(x.motivo)){ oque = base.curto; fazer = base.fazer; }   // o conferir não olha o cadastro do programa
     else if (pendIgual(x, r)){ oque = "O item <b>já está certo no ARGUS</b>, com o programa e o PDF deste pedido."; fazer = "Clique em <b>🗑 Descartar</b>: tira o pedido da lista e o ARGUS fica como está."; }
@@ -14775,7 +14786,7 @@ function pendDetalhe(x){
     const link = p => p ? `<span title="${E(p)}">${E(nome(p))}</span>` : "";
     tab = `<table style="border-collapse:collapse;width:100%;margin-top:10px;font-size:12.5px"><tr><th style="${c}">Item ${E(x.item)}</th><th style="${c}">No ARGUS hoje</th><th style="${c}">Neste pedido</th><th style="${c}"></th></tr>`
       + lin("Descrição", E(a.descricao), "", false) + lin("Perfil", E(a.modelo), E(x.perfil), dPer) + lin("Medidas da peça", E(med), E(mp.replace(/\s*[xX×]\s*/g, " x ").replace(/\./g, ",")), dMed)
-      + lin("Programa", E(pn), E(pp), !!pn && !!pp && pn !== pp) + lin("Anexo 1", link(a.anexo1), link(x.pdf), cf.includes("Anexo 1")) + lin("Anexo 2", link(a.anexo2), "", false) + `</table>`;
+      + lin("Programa", E(pn), E(pp), !!pn && !!pp && pn !== pp) + lin("Anexo 1", link(a.anexo1), link(x.pdf), cf.includes("Anexo 1") || r.anexo1Sumiu) + lin("Anexo 2", link(a.anexo2), "", false) + `</table>`;
   }
   return cx(`<b>O que aconteceu</b><br>${oque}${bloco("O que fazer", fazer)}${aviso}${tab}<details style="margin-top:8px"><summary style="cursor:pointer">Mensagem original</summary>${E(r.erro && r.erro !== x.motivo ? r.erro + " · " : "")}${E(x.motivo)}</details>`);
 }

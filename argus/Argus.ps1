@@ -255,6 +255,14 @@ function ArgusEstado($p) {
     medidas = @($p.PS_INTERNO_USIN, $p.PS_EXTERNO_USIN, $p.PS_ALTURA_USIN) }
 }
 
+# 5.413.0 (usuário 28/12/2026, item 42875: o Anexo 1 era de um PDF de outra medida que não existe mais): só diz que sumiu quando é um PDF da
+# pasta DESENHOS (em qualquer letra/endereço) e a pasta está acessível; anexo de outro lugar conta como existente
+function ArgusPdfSumiu([string]$a) {
+  if ($a.Trim() -notmatch '^(?:[A-Za-z]:|\\\\).*?\\DESENHOS\\(.+)$') { return $false }
+  $f = $null; try { $f = Join-Path $ArgusDesenhos $Matches[1] } catch { return $false }
+  return ([IO.Directory]::Exists($ArgusDesenhos) -and -not [IO.File]::Exists($f) -and -not [IO.File]::Exists($a.Trim()))
+}
+
 function ArgusConferir($p, $d) {
   if (-not (ArgusAtivo $p.ATIVO)) { throw (ArgusErro 'O item está inativo no ARGUS. Confira o cadastro.') }
   $a = ArgusEstado $p
@@ -275,9 +283,10 @@ function ArgusConferir($p, $d) {
   $campo = if ($outro1 -and (-not $a.anexo2 -or (ArgusMesmoCaminho $a.anexo2 $d.anexo1))) { 'ANEXO2' } else { 'ANEXO1' }
   if ($outro1 -and $campo -eq 'ANEXO1') { $conflitos += 'Anexo 1' }
   if ($d.programa -and $null -ne $a.programaId -and (ArgusProgLimpo $a.programa) -ne $d.programa) { $conflitos += 'Código do programa' }
+  $sumiu = [bool]($outro1 -and $campo -eq 'ANEXO2' -and -not $a.anexo2 -and (ArgusPdfSumiu $a.anexo1))   # 5.413.0
   $sha = [Security.Cryptography.SHA256]::Create()
   $ass = -join ($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes(($a | ConvertTo-Json -Compress))) | ForEach-Object { $_.ToString('x2') })
-  return @{ atual = $a; assinatura = $ass; conflitos = $conflitos; pendencia = $pend; campo = $campo }
+  return @{ atual = $a; assinatura = $ass; conflitos = $conflitos; pendencia = $pend; campo = $campo; anexo1Sumiu = $sumiu }
 }
 
 function ArgusPrograma($cn, $tx, [string]$numero, $codigoAtual) {
@@ -411,7 +420,7 @@ function ArgusVincular($ped, [bool]$escrever) {
     $p = ArgusProduto $cn $tx $d.item
     $antesBruto = @{ ANEXO1 = $p.ANEXO1; ANEXO2 = $p.ANEXO2; PS_ID_CODPROGRAMA = $p.PS_ID_CODPROGRAMA }
     $cf = ArgusConferir $p $d
-    $base = @{ ok = $true; item = $d.item; programa = $d.programa; convencional = $d.convencional; atual = $cf.atual; assinatura = $cf.assinatura; conflitos = $cf.conflitos; pendencia = $cf.pendencia; campo = $cf.campo }
+    $base = @{ ok = $true; item = $d.item; programa = $d.programa; convencional = $d.convencional; atual = $cf.atual; assinatura = $cf.assinatura; conflitos = $cf.conflitos; pendencia = $cf.pendencia; campo = $cf.campo; anexo1Sumiu = $cf.anexo1Sumiu }
     if (-not $escrever) { return (ArgusJunta $base @{ gravado = $false }) }
     $conf = [string]$ped.confirmar
     if ($conf -and $conf -ne $cf.assinatura) { throw (ArgusErro 'O cadastro mudou no ARGUS depois da pergunta. Salve de novo para conferir.') }
@@ -428,7 +437,12 @@ function ArgusVincular($ped, [bool]$escrever) {
     if (-not $pend -and -not $aut -and $cf.conflitos -contains 'Anexo 1') { $pend = 'O item já tem outro PDF no Anexo 1 e no Anexo 2.' }
     $parcial = [bool]$pend
     if ($parcial -and -not $d.programa) { throw (ArgusErro $pend) }
-    $campoF = if ($parcial) { 'ANEXO1' } else { $cf.campo }
+    # 5.413.0: o PDF do Anexo 1 não existe mais -> PERGUNTA. Sim = trocarAnexo1 (assinatura do cadastro mostrado) põe este PDF no Anexo 1;
+    # Não = manterAnexo1 grava no Anexo 2, como antes
+    $trocar = [string]$ped.trocarAnexo1
+    if ($trocar -and $trocar -ne $cf.assinatura) { throw (ArgusErro 'O cadastro mudou no ARGUS depois da pergunta. Salve de novo para conferir.') }
+    if ($cf.anexo1Sumiu -and -not $parcial -and -not $trocar -and -not $ped.manterAnexo1) { return (ArgusJunta $base @{ gravado = $false; perguntarAnexo1 = $true }) }
+    $campoF = if ($parcial -or ($trocar -and $cf.anexo1Sumiu)) { 'ANEXO1' } else { $cf.campo }
     $anexoF = if ($parcial) { $cf.atual.anexo1 } else { $d.anexo1 }
     $prog = if ($d.programa) { ArgusPrograma $cn $tx $d.programa $p.PS_ID_CODPROGRAMA } else { @{ codigo = $p.PS_ID_CODPROGRAMA; criado = $false } }
     if ($parcial) {

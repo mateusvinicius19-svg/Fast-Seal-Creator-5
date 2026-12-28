@@ -5,6 +5,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.413.0 — ARGUS: Anexo 1 com PDF que não existe mais pode ser trocado (28/12/2026)
+- Usuário (item 42875, ANEL TC 35,8 x 50,5 x 4: o Anexo 1 apontava para um PDF 48 x 64 x 4 que não está mais na pasta): o 🔍 Ver erro dizia "nada mais
+  impede" e o 💾 Gravar punha o PDF certo no Anexo 2, com o errado no Anexo 1.
+- PDF do Anexo 1 fora da pasta DESENHOS (sumiu) e Anexo 2 vazio: o Ver erro avisa e o Gravar / Salvar do desenho pergunta. OK = troca o Anexo 1; Cancelar =
+  grava no Anexo 2, como antes. A fila sem rede responde Cancelar sozinha. O ↩ Desfazer volta o Anexo 1 antigo.
+- PDF antigo existe: grava no Anexo 2 como sempre, e agora o Ver erro diz isso. Anexo guardado fora da pasta DESENHOS conta como existente.
+- Programas e desenhos não mudam.
 ## 5.412.0 — ARGUS: Cód. interno errado também é achado pelo programa (28/12/2026)
 - Usuário (item 479292 na fila, era o 46792: dois erros de digitação, fora do alcance da busca da 5.406.0): quando o código não existe, `ArgusSugestoes`
   (`argus\Argus.ps1`) procura também os itens que já estão com o mesmo programa. Continua exigindo item ativo, mesmo perfil e mesmas medidas.

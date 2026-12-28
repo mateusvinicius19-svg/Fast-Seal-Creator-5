@@ -528,7 +528,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.396.1</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.397.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -711,7 +711,7 @@ if (/[?&]fila=/.test(location.search)){
     <button class="btn" id="pendTodos" type="button" title="Tenta gravar de novo no ARGUS todos os pedidos da lista (mesmas perguntas do Salvar do desenho)">&#x1F4BE; Gravar todos no ARGUS</button><button class="btn" id="pendAtual" type="button">&#x21BB; Atualizar</button><button class="btn primary" id="pendFechar" type="button">Fechar</button></div>
   <div class="note" id="pendNota"></div>
   <div style="overflow:auto;border:1px solid var(--line);border-radius:8px"><table id="pendTab" style="border-collapse:collapse;width:100%;font-size:12.5px"></table></div>
-  <div class="note">Confira cada item no ARGUS (Catálogo de Itens): Anexo 1 = o PDF e Código do programa. Depois de resolver, salve o desenho de novo com o Cód. interno certo (grava e tira da lista), use <b>💾 Gravar</b> na linha (ou Gravar todos) ou peça ao Kuru para descartar o pedido. Este aviso abre sozinho <b>uma vez por dia</b>.</div>
+  <div class="note">Confira cada item no ARGUS (Catálogo de Itens): Anexo 1 = o PDF e Código do programa. Depois de resolver, salve o desenho de novo com o Cód. interno certo (grava e tira da lista), use <b>💾 Gravar</b> na linha (ou Gravar todos). Cód. interno digitado errado: <b>🗑 Descartar</b> tira o pedido da fila sem mexer no ARGUS. Este aviso abre sozinho <b>uma vez por dia</b>.</div>
 </div></div>
 <div class="modal" id="juntaModal" style="z-index:9000"><div class="box" style="height:auto;width:min(860px,96vw);max-height:90vh;display:flex;flex-direction:column;gap:10px">
   <div style="display:flex;align-items:center;gap:8px"><b style="font-size:16px;flex:1">&#x1F4CE; Juntar PDFs do item</b><button class="btn" id="juntaFechar" type="button">Fechar</button></div>
@@ -14589,8 +14589,25 @@ function pendRender(){
       return `<tr><td style="${td};white-space:nowrap">${d && !isNaN(d) ? d.toLocaleDateString("pt-BR") + " " + d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : ""}</td>` +
         `<td style="${td}"><b>${esc(x.item)}</b></td><td style="${td}">${esc(x.programa)}</td><td style="${td}">${esc(x.perfil)}</td>` +
         `<td style="${td}">${esc(x.status)}</td><td style="${td}">${esc(x.motivo)}${x.res ? `<br><b style="color:${x.resOk ? "#2b8a3e" : "#b2221f"}">${esc(x.res)}</b>` : ""}</td><td style="${td};font-size:11px;word-break:break-all">${esc(String(x.pdf || "").split("\\").pop())}</td>` +
-        `<td style="${td}">${x.item && x.pdf ? `<button class="btn" type="button" data-pendg="${esc(x.arq)}" style="white-space:nowrap">&#x1F4BE; Gravar</button>` : ""}</td></tr>`; }).join("");
+        `<td style="${td}">${x.item && x.pdf ? `<button class="btn" type="button" data-pendg="${esc(x.arq)}" style="white-space:nowrap">&#x1F4BE; Gravar</button>` : ""}${x.item ? `<button class="btn" type="button" data-pendd="${esc(x.arq)}" title="Tira este pedido da fila (Cód. interno digitado errado). O cadastro do item no ARGUS não muda." style="white-space:nowrap;margin-top:4px">&#x1F5D1; Descartar</button>` : ""}</td></tr>`; }).join("");
   $("pendTab").querySelectorAll("[data-pendg]").forEach(b => b.onclick = () => pendGravar([b.dataset.pendg]));
+  $("pendTab").querySelectorAll("[data-pendd]").forEach(b => b.onclick = () => pendDescartar(b.dataset.pendd));
+}
+// 5.397.0 (usuário 28/12/2026, item 47 digitado errado: "como faço para desfazer"): 🗑 Descartar tira o pedido da fila. Quem move é o
+// servidor (argus\Argus.ps1), para ARGUS\Pedidos\feitos: marcar só o status aqui não serve, o Kuru aplicaria o pedido que ficou na fila.
+async function pendDescartar(arq){
+  if (!pendPode()) return;
+  if (!SRV) return alert("Abra o Simulador pelo atalho Abrir Simulador para descartar o pedido.");
+  const x = pendLista.find(y => y.arq === arq); if (!x) return;
+  if (!confirm(`Descartar o pedido do item ${x.item}${x.programa ? ` (programa ${x.programa})` : ""}?\n\nEle sai da fila e não será gravado no ARGUS. O cadastro do item, o programa e o PDF ficam como estão.`)) return;
+  document.querySelectorAll("#pendModal button").forEach(b => b.disabled = true);
+  let erro = "";
+  try { const r = await argusPost("descartar", { arquivo: arq, criado: x.criado || "" }); if (!r.ok) erro = r.erro || "sem resposta"; }
+  catch(e){ erro = e.message; }
+  finally { document.querySelectorAll("#pendModal button").forEach(b => b.disabled = false); }
+  if (erro){ x.res = "não descartou: " + erro; x.resOk = false; return pendRender(); }
+  pendLista = pendLista.filter(y => y !== x); pendBotao(); pendRender();
+  $("pendNota").textContent = `✔ Pedido do item ${x.item} descartado. Se o Cód. interno estava errado, corrija no desenho e salve de novo.`;
 }
 // 5.285.0 (usuário 15/12/2026: "aqui quero poder pesquisar pelo cód interno ou programa"): campo 🔎 no topo da lista —
 // número: acha pelo item ou pelo programa (sem os zeros à esquerda: 47048 acha 047048); texto: perfil ou nome do PDF

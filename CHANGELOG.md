@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.397.0 — Pendentes do ARGUS: botão 🗑 Descartar (28/12/2026)
+- Usuário: "esse item eu digitei errado, como faço para desfazer e salvar novamente?" (item 47, programa 047228): cada linha da lista 🔔 ganhou o 🗑 Descartar.
+- Pergunta antes e tira o pedido da fila: vai para `ARGUS\Pedidos\feitos` como "descartado" (não apaga). O cadastro do item no ARGUS, o programa e o PDF não mudam.
+- Quem move é o servidor (`argus\Argus.ps1`, ação `descartar`), com a mesma trava do Kuru. Não descarta pedido já gravado (é o Desfazer) nem salvo de novo depois que a lista abriu.
+- Nenhum perfil muda.
 ## 5.396.1 — PSG 105: D74 volta ao padrão em Z; cota do rebaixo à direita (28/12/2026)
 - Usuário: "o bedame que descia demais era o bedame que cortava a peça, o outro já está no padrão certo": a D74 volta a ir até a altura da peça, como até a 5.394.2.
   O corte para 2 abaixo do Ø da ponta também no degrau fundo feito com a D74 (68,7 x 79,4 x 19,9: X73 em vez de X69,9). A D24 não muda (lâmina larga: não pode entrar na peça seguinte).

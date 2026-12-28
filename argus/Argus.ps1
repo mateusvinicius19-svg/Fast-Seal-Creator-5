@@ -289,10 +289,36 @@ function ArgusDesfazer($b) {
       try { if ([IO.File]::Exists($f) -and (ArgusMesmoCaminho (([IO.File]::ReadAllText($f) | ConvertFrom-Json).anexo1) $e.pdf)) { [IO.File]::Delete($f); $fila1 = 'apagado' } } catch {}
     }
     try { $kuru = [bool](Get-ChildItem -LiteralPath (Join-Path $fila 'feitos') -Filter ([IO.Path]::GetFileNameWithoutExtension($nome) + '_*.json') -ErrorAction Stop |
-            Where-Object { $_.Name -notlike '*_simulador.json' -and $_.LastWriteTime -ge [datetime]$e.quando } | Select-Object -First 1) } catch {}
+            Where-Object { $_.Name -notlike '*_simulador.json' -and $_.Name -notlike '*_descartado_*' -and $_.LastWriteTime -ge [datetime]$e.quando } | Select-Object -First 1) } catch {}
   }
   ArgusRegistrar @{ id = [guid]::NewGuid().ToString('N'); desfazer = $id; item = $e.item; programa = $e.programa; pdf = $e.pdf; voltouPara = $e.antes }
   return @{ ok = $true; item = $e.item; fila = $fila1; kuruJaConcluiu = $kuru; antes = $e.antes }
+}
+
+# 5.397.0 (usuário 28/12/2026): 🗑 Descartar da lista de pendentes — move o pedido para feitos\ com status "descartado" (como o
+# Descartar do Kuru; não apaga). Não abre o banco do ARGUS. Usa o mesmo <pedido>.lock do Kuru para não cruzar com ele.
+function ArgusDescartar($b) {
+  $nome = [string]$b.arquivo
+  if ($nome -notmatch '^\d+_[\w-]+\.json$') { return @{ ok = $false; erro = 'Pedido inválido.' } }
+  $f = Join-Path $ArgusFila $nome; $lk = "$f.lock"; $meu = $false
+  if (-not [IO.File]::Exists($f)) { return @{ ok = $false; erro = 'O pedido não está mais na fila (o Kuru pode ter concluído). Clique em Atualizar e confira o item no ARGUS.' } }
+  try {
+    try { [IO.File]::Open($lk, [IO.FileMode]::CreateNew).Dispose(); $meu = $true }
+    catch { if ([IO.File]::Exists($lk)) { return @{ ok = $false; erro = 'O Kuru está mexendo neste pedido agora. Tente de novo em 1 minuto.' } }; throw }
+    if (-not [IO.File]::Exists($f)) { return @{ ok = $false; erro = 'O Kuru acabou de concluir este pedido. Confira o item no ARGUS.' } }
+    $p = [IO.File]::ReadAllText($f) | ConvertFrom-Json
+    if ([string]$p.criado -ne [string]$b.criado) { return @{ ok = $false; erro = 'O pedido foi salvo de novo depois que a lista abriu. Clique em Atualizar.' } }
+    if ($p.gravadoPeloSimulador) { return @{ ok = $false; erro = 'Este pedido já foi gravado no ARGUS: use Desfazer no botão ARGUS.' } }
+    $p | Add-Member status 'descartado' -Force
+    $p | Add-Member descartado ([DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ss.fffZ')) -Force
+    $p | Add-Member descartadoPor 'Simulador' -Force
+    $feitos = Join-Path $ArgusFila 'feitos'; [void][IO.Directory]::CreateDirectory($feitos)
+    $para = Join-Path $feitos ('{0}_descartado_{1:yyyyMMdd-HHmmss-fff}.json' -f [IO.Path]::GetFileNameWithoutExtension($nome), [DateTime]::Now)
+    [IO.File]::WriteAllText($para, ($p | ConvertTo-Json -Depth 6), (New-Object Text.UTF8Encoding $false))
+    try { [IO.File]::Delete($f) } catch { try { [IO.File]::Delete($para) } catch {}; throw }
+    return @{ ok = $true; item = $p.item }
+  } catch { return @{ ok = $false; erro = $_.Exception.GetBaseException().Message } }
+  finally { if ($meu) { try { [IO.File]::Delete($lk) } catch {} } }
 }
 
 # acao 'conferir' = só lê; 'vincular' = grava (com 'confirmar' = assinatura para trocar programa / Anexo 1)
@@ -395,6 +421,7 @@ function ArgusAtender([string]$acao, [string]$corpo) {
     'vincular' { ArgusVincular $b $true }
     'ultimas' { ArgusUltimas }
     'desfazer' { ArgusDesfazer $b }
+    'descartar' { ArgusDescartar $b }
     default { @{ ok = $false; erro = "ação desconhecida: $acao" } }
   }
   return ($r | ConvertTo-Json -Compress -Depth 6)

@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.396.0 — Desenho da PSG 105: cotas no padrão (28/12/2026)
+- Usuário: "nas cotas preciso deixar padrão: acrescentar a cota do diâmetro do rebaixo igual tem no externo e interno; tirar as cotas que ficam uma em cima da outra, os chanfros".
+- Corte A-A: cota do Ø do rebaixo entre a do Ø interno e a do Ø externo, com a tolerância do Ø interno (sai o texto "pontas Ø" do detalhe).
+- Detalhe B: cada chanfro numa altura livre, fora das linhas da secção. Tolerâncias: secção da ponta 0/−0,05, ressalto 0/−0,1, ponta da frente +0,1/0.
+- Programa não muda. PSG 106 e os outros desenhos continuam iguais.
 ## 5.395.0 — PSG 105: bedame não desce demais; D74 até 4,3 (PU) / 6 (outros), acima disso D24 (28/12/2026)
 - Usuário: "o bedame está descendo demais sem necessidade"; "a D74 no PU afunda até no máximo 4,3 de secção a contar do lábio, mais fundo que isso seria a D24, mais
   grossa (2 mm); a D74 nos outros materiais pode chegar até 6 mm".

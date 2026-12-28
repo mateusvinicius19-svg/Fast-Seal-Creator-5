@@ -3,7 +3,7 @@
   "id": "2026-12-28",
   "data": "28/12/2026",
   "quando": "",
-  "versao": "5.395.0",
+  "versao": "5.396.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -30,6 +30,18 @@
      [
       "PSO 115 e PSO 116: assento e altura iguais aos do Mastor",
       "<b>Assento do O-ring mais fundo</b>, peça um pouco mais grossa e altura = canal − 0,2 (ou − 0,4 acima de 6,2). Continua <b>sem aperto</b>: o Ø que veda sai igual ao digitado. Ex.: PSO 115 85 x 100,5 x 6,3 = peça <b>Ø85 x Ø94,19 x 5,90</b> (era Ø85 x Ø92,90 x 6,00). A <b>bucha pode mudar</b>. Confira a primeira peça."
+     ]
+    ]
+   },
+   {
+    "ic": "📐",
+    "t": "Desenhos",
+    "sub": "",
+    "cor": "#1864ab",
+    "itens": [
+     [
+      "PSG 105: cotas do desenho",
+      "O <b>Ø do rebaixo</b> agora tem cota própria no Corte A-A, os <b>chanfros</b> não ficam mais um em cima do outro e entraram as tolerâncias: secção da ponta <b>0/−0,05</b>, ressalto <b>0/−0,1</b> e ponta da frente <b>+0,1/0</b>."
      ]
     ]
    },

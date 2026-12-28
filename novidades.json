@@ -3,7 +3,7 @@
   "id": "2026-12-28",
   "data": "28/12/2026",
   "quando": "",
-  "versao": "5.396.0",
+  "versao": "5.396.1",
   "grupos": [
    {
     "ic": "🔧",
@@ -13,7 +13,7 @@
     "itens": [
      [
       "PSG 105: bedame desce menos e D24 no degrau fundo",
-      "O <b>corte</b> agora para <b>logo abaixo do Ø da ponta</b>, sem ir até o Ø interno, e a <b>D74</b> desce menos em Z. Degrau acima de <b>4,3 mm em PU</b> ou <b>6 mm nos outros</b> materiais sai com a <b>D24</b> (2 mm), em <b>M3</b>. Confira a primeira peça."
+      "O <b>corte</b> agora para <b>logo abaixo do Ø da ponta</b>, sem ir até o Ø interno. Degrau acima de <b>4,3 mm em PU</b> ou <b>6 mm nos outros</b> materiais sai com a <b>D24</b> (2 mm), em <b>M3</b>. Confira a primeira peça."
      ],
      [
       "PSG 105: D74 recua menos entre os passes",
@@ -41,7 +41,7 @@
     "itens": [
      [
       "PSG 105: cotas do desenho",
-      "O <b>Ø do rebaixo</b> agora tem cota própria no Corte A-A, os <b>chanfros</b> não ficam mais um em cima do outro e entraram as tolerâncias: secção da ponta <b>0/−0,05</b>, ressalto <b>0/−0,1</b> e ponta da frente <b>+0,1/0</b>."
+      "O <b>Ø do rebaixo</b> agora tem cota própria no Corte A-A, do <b>lado direito</b>, os <b>chanfros</b> não ficam mais um em cima do outro e entraram as tolerâncias: secção da ponta <b>0/−0,05</b>, ressalto <b>0/−0,1</b> e ponta da frente <b>+0,1/0</b>."
      ]
     ]
    },

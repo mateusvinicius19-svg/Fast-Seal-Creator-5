@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.396.1 — PSG 105: D74 volta ao padrão em Z; cota do rebaixo à direita (28/12/2026)
+- Usuário: "o bedame que descia demais era o bedame que cortava a peça, o outro já está no padrão certo": a D74 volta a ir até a altura da peça, como até a 5.394.2.
+  O corte para 2 abaixo do Ø da ponta também no degrau fundo feito com a D74 (68,7 x 79,4 x 19,9: X73 em vez de X69,9). A D24 não muda (lâmina larga: não pode entrar na peça seguinte).
+- Usuário: "a cota de diâmetro que acrescentou joga do outro lado, do lado direito do desenho": Ø do rebaixo à direita no Corte A-A.
 ## 5.396.0 — Desenho da PSG 105: cotas no padrão (28/12/2026)
 - Usuário: "nas cotas preciso deixar padrão: acrescentar a cota do diâmetro do rebaixo igual tem no externo e interno; tirar as cotas que ficam uma em cima da outra, os chanfros".
 - Corte A-A: cota do Ø do rebaixo entre a do Ø interno e a do Ø externo, com a tolerância do Ø interno (sai o texto "pontas Ø" do detalhe).

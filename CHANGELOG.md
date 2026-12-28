@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.390.2 — Medidas lidas no Mastor registradas (28/12/2026)
+- Usuário: "acesse o mastor e pegue tudo de informação que temos pendentes … aproveite ao máximo". Só documentos: perfis, programas e desenhos sem mudança.
+- `Claude contexto/`: PSO 104/105, PSO 115/116, PSE 138 e PSE 22 (PS26A e PS26C) com as medidas da aba V e o que está diferente do Simulador.
+- Novos: `psr118-parametros.md` e `mastor-perfis-sem-gerador.md` (RS06P, RS06PW, RS09P, RS09PW, WH07B, SS17, RS17, PS17, SS11A, SS11B, RS18K, WH12B, VPA03A).
 ## 5.390.1 — Novidades: folha de 24/12 (manhã) (24/12/2026)
 - Folha para os operadores com as mudanças da 5.388.0 à 5.390.0. Perfis, desenhos e programas: sem mudança.
 ## 5.390.0 — Perfis novos PSH 238 e PSE 238, duas peças (EM TESTE) (23/12/2026)

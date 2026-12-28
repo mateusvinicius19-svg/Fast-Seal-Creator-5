@@ -49,3 +49,4 @@ Related: [[cnc-program-release-process]] [[fastseal-access]]
 - PSO 104 e PSO 105: gerador desde a 5.373.0; no Mastor R05A = PSO 104 e R06A = PSO 105. Medidas em `pso104-105-parametros.md`.
 - PSO 110 (= PSH 124 + canal no interno) e PSO 111 (= PSE 108 + canal no externo): gerador desde a 5.377.0; no Mastor R10C e R11C. Medidas em `pso110-111-parametros.md`.
 - PSO 115 (TGH) e PSO 116 (TGC): gerador desde a 5.372.0; no Mastor R10B / TGH = PSO 115 e R11B / R11A = PSO 116. Medidas em `pso115-116-parametros.md`.
+- Mastor read 2026-12-28: base profiles WITHOUT a generator (RS06P = probable PSH 104, WH07B, SS11A/B, RS09P, SS17/RS17/PS17, RS18K, WH12B, VPA03A) measured in mastor-perfis-sem-gerador.md; PSR 118 in psr118-parametros.md. WH07A is not in this PC's Mastor.

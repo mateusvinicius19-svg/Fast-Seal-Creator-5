@@ -42,3 +42,17 @@ O ativador segue a proporção (calculado com esse H).
 - 047056 (21/32/8,8, 15/12/2026): normal = ativador NBR (MCS), A = vedador PTFE (PS26B-1), B = arruela (PS26B-3)
 - 044423 (PS27C): normal = vedador PU, A = arruela, B = ativador NBR (MCS)
 - Ferramentas dos anéis (Mastor): face T7D7, externo T7D7, interno T4D4, corte T8D8 (como o anel do PS20A-1 / fscRingBuild).
+
+## Variações PS26A e PS26C lidas no Mastor (28/12/2026)
+Só leitura da aba V. **Nada mudou no gerador**: o que está diferente fica para o usuário decidir.
+Só muda o interno; arruelas (Ø int. = D − 1,18·s), Ø externo do vedador (D + 0,099·s), larguras e degrau (IC12 = IC11 + 0,8·s) = PS26B.
+- **PS26A (interno reto)**: k igual ao PS26B (Ø60 0,27; Ø100 0,47; Ø330 0,57); vedador IC1 = D − 0,681·s; nas pontas do interno rampa de 25°
+  com o eixo, comprimento em Z ≈ 0,22·WA de cada lado. Lidas: 60/75/12 (IC11 59,46, IC12 65,46, IC1 69,89), 100/120/16 (99,06 / 107,06 / 113,19) e 330/355/25.
+- **PS26C (1 canal)**: k no raio = 0,08 (Ø60), 0,105 (Ø100), 0,135 (Ø176); vedador IC1 = D − 0,721·s; canal em arco no centro com profundidade
+  0,1·s e meia-corda ≈ 0,302·WA; chanfro do fundo ≈ 0,0615·WA × 45°; platô ≈ 0,672·s acima do fundo.
+
+| PS26C | IC11 | IC12 | IC13 | IC1 | HC1 | HC11 |
+|---|---|---|---|---|---|---|
+| 60/75/12 | 59,84 | 65,84 | 61,34 | 69,59 | 6,53 | 10,48 |
+| 100/120/16 | 99,79 | 107,79 | 101,78 | 112,79 | 8,70 | 14,10 |
+| 176/201,3/25 | 175,73 | 185,85 | 178,26 | 192,18 | 13,86 | 22,70 |

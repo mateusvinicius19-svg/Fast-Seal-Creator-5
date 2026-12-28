@@ -5,6 +5,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.398.1 — Desenho da PSG 105: todos os chanfros iguais numa cota só (28/12/2026)
+- Usuário: "e o x2 no chanfro que falei para usar para cotar chanfros iguais". Antes só os dois externos; agora todo chanfro de mesma medida e ângulo entra na mesma cota, com a
+  quantidade na frente (68,7 x 79,4 x 19,9: "3x 0,30 x 45°" e "2x 0,30 x 30°"). Programa não muda. Só a PSG 105.
 ## 5.398.0 — PSG 105: chanfros menores e cota 2x (28/12/2026)
 - Usuário: "diminui os chanfros, estou achando muito grande".
 - Sugestão dos chanfros (pontas e ressalto): 15 % da menor medida da ponta, de 0,2 a 0,5 mm (68,7 x 79,4 x 19,9: 0,3; antes 0,66 e 1,00). Digitado no campo continua valendo.

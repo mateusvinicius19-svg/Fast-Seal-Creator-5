@@ -3,7 +3,7 @@
   "id": "2026-12-28",
   "data": "28/12/2026",
   "quando": "",
-  "versao": "5.394.2",
+  "versao": "5.395.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -11,6 +11,10 @@
     "sub": "muda o que vai para a máquina",
     "cor": "#d9480f",
     "itens": [
+     [
+      "PSG 105: bedame desce menos e D24 no degrau fundo",
+      "O <b>corte</b> agora para <b>logo abaixo do Ø da ponta</b>, sem ir até o Ø interno, e a <b>D74</b> desce menos em Z. Degrau acima de <b>4,3 mm em PU</b> ou <b>6 mm nos outros</b> materiais sai com a <b>D24</b> (2 mm), em <b>M3</b>. Confira a primeira peça."
+     ],
      [
       "PSG 105: D74 recua menos entre os passes",
       "No desbaste de trás a <b>D74</b> entra com <b>10 mm</b> de afastamento em X, recua <b>5 mm</b> entre os passes e sai em <b>10 mm</b> no último."

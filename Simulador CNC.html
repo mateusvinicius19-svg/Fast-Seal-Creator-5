@@ -528,7 +528,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.394.2</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.395.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -4226,6 +4226,7 @@ function generateCore(fromInput){
   if (p.broca === "S" && (type === "psa108" || type === "semch")){ const r = brocaM4(lines); lines = r.lines; $("genMsg").textContent += " · " + r.txt; }   // 5.380.1: a broca fura em M4 (por último, depois de todas as regras)
   if (type === "psg105") lines = psg105D74(lines, p);   // 5.376.0: parte de trás com a D74 em M4 (depois das regras de recuo, ordem e absoluto)
   if (type === "psg106") lines = psg106T1(lines);
+  if (type === "psg105"){ const b = psg105Bed(p); if (b.d === "D24") $("genMsg").textContent += ` · degrau de ${fmtN(b.st, 2)} mm: parte de trás com a D24 em M3 (a D74 vai até ${p.matA === "PU" ? "4,3 no PU" : "6"})`; }
   if (isPSG56(type) && psg56Txt(p)) $("genMsg").textContent += " · " + psg56Txt(p);
   // 5.105.0 (usuário 27/11/2026): Celeron — a máquina não lê os ":" dos comentários (;MATERIAL: / ;(CELERON: ...)) → sai sem os ":";
   // e os afastamentos em Z (G0 Z50 do início, Z70 / Z50 antes de trocar a ferramenta) vão para Z100. Só no Celeron.
@@ -5555,11 +5556,12 @@ function psg56Chanfros(L, p, a){
 }
 // canal da ponta de trás (G90): desce em passes (0,2 de sobra no Ø e na parede); no fim só a parede e o Ø, sem chanfro. s = 1 T6D6, −1 D74
 // xMeio = recuo entre os passes de desbaste (vazio = xRec); o 1º passe entra e o último sai em xRec
-function psg56Tras(p, s, dP, xRec, passo, xMeio = xRec){
+// alem = quanto a lâmina cobre atrás do zero (canto da frente): o zero para em h − alem, sem descer até a altura (0 = T6D6, como sempre)
+function psg56Tras(p, s, dP, xRec, passo, xMeio = xRec, alem = 0){
   const X = v => "X" + g3(v), Z = v => "Z" + g3(v), g = psg56Geo(p), z0 = g.zw + 0.2, L = [];
-  const k = Math.max(1, Math.ceil((p.h - z0) / passo - 1e-9));
-  for (let i = 0; i <= k; i++) L.push("G0 " + Z(-(z0 + (p.h - z0) * i / k)), "G1 " + X(dP + s * 0.2) + (i ? "" : " F" + gF(p.fTras)), "G0 " + X(i < k ? xMeio : xRec));
-  L.push("; (ACABAMENTO DO CANAL DE TRAS)", "G0 " + Z(-g.zw), "G1 " + X(dP) + " ;(PAREDE DO RESSALTO)", "G1 " + Z(-(p.h - g.cB)) + " ;(DIAMETRO DA PONTA)", "G0 " + X(xRec), "G0 " + Z(p.zAp));
+  const zE = alem > 0 ? Math.max(z0, p.h - alem) : p.h, k = alem > 0 && zE - z0 < 1e-9 ? 0 : Math.max(1, Math.ceil((zE - z0) / passo - 1e-9));
+  for (let i = 0; i <= k; i++) L.push("G0 " + Z(-(z0 + (zE - z0) * i / (k || 1))), "G1 " + X(dP + s * 0.2) + (i ? "" : " F" + gF(p.fTras)), "G0 " + X(i < k ? xMeio : xRec));
+  L.push("; (ACABAMENTO DO CANAL DE TRAS)", "G0 " + Z(-g.zw), "G1 " + X(dP) + " ;(PAREDE DO RESSALTO)", "G1 " + Z(-(alem > 0 ? zE : p.h - g.cB)) + " ;(DIAMETRO DA PONTA)", "G0 " + X(xRec), "G0 " + Z(p.zAp));
   return L;
 }
 const psg56Main = (e6, v) => { const m = GEN.psg103.main.filter(f => f[0] !== "hReb").map(f => f[0] in v ? [f[0], f[1], v[f[0]]] : f), i = m.findIndex(f => f[0] === "dReb");
@@ -5577,14 +5579,23 @@ function psg56Check(p, base, aviso){
   m.push(...aviso);
   return [base, m.length ? "ATENÇÃO: " + m.join("; ") + "." : ""].filter(Boolean).join(" ").replace(/rebaixo/g, "degrau");
 }
+// 5.395.0 (usuário 28/12/2026: "a D74 no PU afunda até no máximo 4,3 de secção a contar do lábio; mais fundo que isso seria a D24, mas ela é mais
+// grossa, 2 mm; a D74 nos outros materiais pode chegar até 6 mm"; "o bedame está descendo demais sem necessidade"): ferramenta pelo degrau.
+// D24 em M3 em qualquer material (54 programas da pasta com a D24, todos em M3, zero no canto da frente). alem = quanto a lâmina cobre com certeza
+// atrás do zero (D74 0,8; D24 2 mm, no cadastro 1,8 / 1,4: conta 1,4), com 0,2 de sobra na D74.
+function psg105Bed(p){
+  const st = (Number(p.dReb) - Number(p.dint)) / 2, pu = p.matA === "PU";
+  return st > (pu ? 4.3 : 6) + 1e-9 ? { d: "D24", st, w: 2, passo: 1.2, alem: 1.4, m3: true, nome: "BEDAME INTERNO 2" } : { d: "D74", st, w: 0.8, passo: D74_PASSO, alem: 0.6, m3: pu, nome: "BEDAME INTERNO 0.8" };
+}
 GEN.psg105 = {
   name: "PSG 105 (guia com ressalto interno)",
-  main: psg56Main(false, { dint: 82.1, dext: 88.9, h: 11, dReb: 85.7, hRes: 5.6 }), params: psg56Par("D74"),
-  build(p){ const q = psg56Q(p), L = psg56Chanfros(GEN.psg103.build(q), q, psgAcr(p));
+  main: psg56Main(false, { dint: 82.1, dext: 88.9, h: 11, dReb: 85.7, hRes: 5.6 }), params: psg56Par("D74 / D24"),
+  build(p){ const q = psg56Q(p), b = psg105Bed(p), over = Math.max(psg56Geo(q).zw + 0.2, p.h - b.alem) + b.w - p.h;
+    if (over + 0.1 > (Number(q.g92) || 0)) q.g92 = xround(over + 0.1, 2);   // a lâmina passa da peça: não marcar a seguinte
+    const L = psg56Chanfros(GEN.psg103.build(q), q, psgAcr(p));
     return L.map((l, i) => i === 0 && !p.nome ? String(l).replace("%PSG103", "%PSG105") : /^;PSG 103 /.test(l) ? `;PSG 105 (GUIA COM RESSALTO INTERNO) - PONTAS D${fx(p.dReb, 3)} - RESSALTO ${fx(p.hRes, 3)} A ${fx(q.hReb, 3)} DA FACE` : psg56Com(l)); },
-  check(p){ const a = [];
-    if (p.dint < 22) a.push("Ø interno pequeno para a D74 (barra de 16 mm): confira se ela entra e recua sem pegar no outro lado");
-    if ((p.dReb - p.dint) / 2 > 4) a.push("ressalto com mais de 4 mm de degrau: confira o alcance da lâmina da D74");
+  check(p){ const a = [], b = psg105Bed(p);
+    if (p.dint < 22) a.push("Ø interno pequeno para a " + b.d + " (barra de 16 mm): confira se ela entra e recua sem pegar no outro lado");
     return psg56Check(p, GEN.psg103.check(psg56Q(p)), a); }
 };
 GEN.psg106 = {
@@ -5606,15 +5617,22 @@ GEN.psg106 = {
 // PSG 105: a D74 (bedame interno 0,8; 5.394.1, usuário 28/12/2026: "a ferramenta que vai fazer é a d74 e não d84"; perguntado: em M4; "apenas no PU vai ser M3, as pastilhas são diferentes" → PU não inverte a placa) entra depois de todas as regras, logo antes do corte: sobe em Z70, vira para M4, faz a ponta de
 // trás e volta para M3 antes da ferramenta de corte. O T é um que o programa não usa (o D é que identifica a ferramenta).
 function psg105D74(lines, p){
-  const L = lines.map(String), tl = []; L.forEach((l, i) => { if (/^\s*T\d+D\d+\b/.test(l)) tl.push(i); });
+  const B = psg105Bed(p), L = lines.map(String), tl = []; L.forEach((l, i) => { if (/^\s*T\d+D\d+\b/.test(l)) tl.push(i); });
   const iC = tl[tl.length - 1], sL = L.find(l => /^\s*G97\s*S\s*[\d.]+/.test(l)); if (tl.length < 3 || !sL) throw new Error("PSG 105: não achei o corte ou a rotação para colocar a D74");
-  const S = sL.match(/S\s*([\d.]+)/)[1], us = new Set(tl.map(i => L[i].trim().match(/^T(\d+)/)[1])), T = "T" + (["4", "2", "1", "3"].find(n => !us.has(n)) || "4") + "D74";
+  const S = sL.match(/S\s*([\d.]+)/)[1], us = new Set(tl.map(i => L[i].trim().match(/^T(\d+)/)[1])), T = "T" + (["4", "2", "1", "3"].find(n => !us.has(n)) || "4") + B.d;
   const q = psg56Q(p), a = psgAcr(p), dB = p.dint + a, dP = p.dReb + a, xR = dB - (dB >= 22 ? 10 : 2), zT = "G0 Z" + g3(q.zInt);
   const xM = dB - (dB >= 22 ? 5 : 2);   // 5.394.2 (usuário 28/12/2026): entra em 10, recua 5 entre os passes e sai em 10 no último
-  const m3 = p.matA === "PU";   // PU: pastilha diferente, D74 em M3
-  L.splice(iC, 0, ...(m3 ? [] : [`G97 S${S} M4 ;(D74 - ROTACAO M4)`]), T + " ;(PARTE DE TRAS DO RESSALTO)", "G0 X" + g3(xR) + " Z" + g3(p.zAp),
-    ...psg56Tras(q, -1, dP, xR, D74_PASSO, xM), zT, ...(m3 ? [] : [`G97 S${S} M3 ;(VOLTA PARA M3)`]));
-  const iH = L.findIndex(l => /^;T\w+ \((BEDAME|FACA|CORTE)\)/.test(l)); if (iH > 0) L.splice(iH, 0, `;${T} (PARTE DE TRAS) BEDAME INTERNO 0.8 - ${m3 ? "M3" : "M4"}`);
+  const m3 = B.m3;   // PU: pastilha diferente, D74 em M3; D24 sempre em M3
+  // corte: a ponta já está aberta no Ø dela, então o bedame só desce até 2 abaixo desse Ø (antes ia até abaixo do Ø int.). Só quando o acabamento
+  // do interno cobre a largura do corte (senão sobraria um anel na face da peça seguinte) e sempre 0,4 abaixo do Ø em que esse acabamento terminou.
+  { const g = psg56Geo(q), iG = L.findIndex((l, i) => i > iC && /^G1 X[\d.]+/.test(l)), iF = L.findIndex(l => /INICIO DO PERFIL PE.A 1/.test(l));
+    const zF = iF < 0 ? 0 : Math.max(0, ...L.slice(iF, L.findIndex((l, i) => i > iF && /^G90\b/.test(l))).map(l => { const m = String(l).split(";")[0].match(/Z-([\d.]+)/); return m ? Number(m[1]) : 0; }));
+    if (iG > 0 && zF >= p.h + (Number(p.bed) || 0) - 1e-9){
+      const x0 = Number(L[iG].match(/X([\d.]+)/)[1]), xF = g.cB > 0 ? dP : dB + 2 * (g.cR + g.eC) * g.tC, x1 = Math.min(dP - 2, xF - 0.4);
+      if (x1 > x0) L[iG] = L[iG].replace(/X[\d.]+/, "X" + g3(x1)); } }
+  L.splice(iC, 0, ...(m3 ? [] : [`G97 S${S} M4 ;(${B.d} - ROTACAO M4)`]), T + " ;(PARTE DE TRAS DO RESSALTO)", "G0 X" + g3(xR) + " Z" + g3(p.zAp),
+    ...psg56Tras(q, -1, dP, xR, B.passo, xM, B.alem), zT, ...(m3 ? [] : [`G97 S${S} M3 ;(VOLTA PARA M3)`]));
+  const iH = L.findIndex(l => /^;T\w+ \((BEDAME|FACA|CORTE)\)/.test(l)); if (iH > 0) L.splice(iH, 0, `;${T} (PARTE DE TRAS) ${B.nome} - ${m3 ? "M3" : "M4"}`);
   return L;
 }
 // PSG 106 cortada com a D16 / D76 (Celeron, secção > 14,8): a T6 já é a T6D6 → a de corte vai para o T1 (como T1D16 nos programas antigos)
@@ -7563,7 +7581,7 @@ const PROF_DESC = {
   dpr: "PTFE de pistão com lábio externo (DPR)", psr101: "Raspador com degrau", psr102: "Raspador com calcanhar", psr118: "Raspador com O-ring por fora",
   psr211: "Gaxeta U + raspador a 65°", psr212: "PSR 211 com degrau no externo", pso: "O-ring usinado",
   dual: "Dois lábios por dentro e por fora", psg101: "Anel guia", psg102: "Anel guia com chanfro menor", psg103: "Guia com degrau no interno",
-  psg104: "Guia com degrau no externo", psg105: "Guia com ressalto no interno (parte de trás: D74 em M4; PU em M3)", psg106: "Guia com ressalto no externo (parte de trás: T6D6)", psa108: "Arruela", psa108c: "Arruela com corte em ângulo", psa108f: "Arruela em ciclo, corte com a faca (sem bedame)", psa108a: "Flange de aço (só desenho): medidas do molde + folga", psa109: "Arruela com canal raiado na face", psa110: "Arruela com chanfro grande no externo da frente", psa111: "Arruela com chanfro grande no interno da frente",
+  psg104: "Guia com degrau no externo", psg105: "Guia com ressalto no interno (parte de trás: D74 em M4, PU em M3; degrau fundo: D24)", psg106: "Guia com ressalto no externo (parte de trás: T6D6)", psa108: "Arruela", psa108c: "Arruela com corte em ângulo", psa108f: "Arruela em ciclo, corte com a faca (sem bedame)", psa108a: "Flange de aço (só desenho): medidas do molde + folga", psa109: "Arruela com canal raiado na face", psa110: "Arruela com chanfro grande no externo da frente", psa111: "Arruela com chanfro grande no interno da frente",
   iso: "Arruela ISO", ciclo: "Ciclo de várias arruelas (com chanfro)", semch: "Ciclo de arruelas sem chanfro",
   psh139: "Gaxeta de haste em U com os dois lábios em ponta aguda",
   psh141: "Gaxeta de haste com o lábio interno mais curto e pontas cortadas a 17°",

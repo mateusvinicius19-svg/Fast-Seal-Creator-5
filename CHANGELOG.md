@@ -5,6 +5,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.395.0 — PSG 105: bedame não desce demais; D74 até 4,3 (PU) / 6 (outros), acima disso D24 (28/12/2026)
+- Usuário: "o bedame está descendo demais sem necessidade"; "a D74 no PU afunda até no máximo 4,3 de secção a contar do lábio, mais fundo que isso seria a D24, mais
+  grossa (2 mm); a D74 nos outros materiais pode chegar até 6 mm".
+- Corte: desce até 2 abaixo do Ø da ponta (que já está aberta), não mais até abaixo do Ø interno; em degrau fundo vai até 0,4 abaixo de onde o interno acabou, para não
+  sobrar anel na face da peça seguinte. Se o acabamento do interno não cobrir a largura do corte, fica como antes.
+- D74 / D24 em Z: param quando a lâmina já cobre a altura da peça (D74 0,6 antes; D24 1,4 antes), em vez de levar o zero até a altura.
+- D24 em M3 em todos os materiais, como nos programas da pasta que usam a D24. PSG 106 não muda.
 ## 5.394.2 — PSG 105: recuo da D74 entre os passes de desbaste (28/12/2026)
 - Usuário: "nos passes de desbaste quero um recuo em X de 5 mm; o primeiro passe posiciona em 10, os outros com 5 mm e no último passe sai em 10 mm".
 - Medido no Ø, a partir do Ø interno usinado: entra em −10, recua −5 entre os passes, sai em −10 no último; o acabamento do canal continua em −10. Ø int. < 22: −2, como antes.

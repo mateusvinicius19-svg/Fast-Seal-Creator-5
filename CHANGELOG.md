@@ -5,6 +5,8 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.414.1 — Novidades: folha de 28/12 (tarde) (28/12/2026)
+- Folha para os operadores com o que mudou da 5.407.0 à 5.414.0. Programas e desenhos não mudam.
 ## 5.414.0 — Desenho de peça que já tem programa sai com as ferramentas (28/12/2026)
 - Usuário: "os que já tiver programa e eu precisar fazer os desenhos, não consegue já colocar as ferramentas no desenho pelo programa?". O 📐 Desenho do
   programa saía sem o quadro FERRAMENTAS; agora traz as do programa, na ordem em que entram, com a foto e o nome da 🧰 biblioteca.

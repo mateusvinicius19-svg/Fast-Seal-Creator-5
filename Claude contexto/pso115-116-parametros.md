@@ -7,21 +7,25 @@ Código: `ROTG_*` / `rotg*` no `Simulador CNC.html`. H = largura do canal; s = s
 - PSO 115: eixo. Canaletas em V no Ø interno, assento do O-ring no Ø externo. PSO 116: camisa, o contrário.
 - Assento côncavo (R10B, R11B: quase todos) ou reto com flancos a 45° (TGH, R11A).
 
-## Medidas
-- Altura da peça = H − 0,3. Altura teórica hT = H − 0,2 (até H 6,2) ou H − 0,4 (acima).
-- Lado que veda: chanfro 0,1 × hT a 45°; canaleta de largura 0,3 × hT (mín. 0,8), fundo com o raio da ferramenta (0,4); 1 no centro, 2 (em 1/3 e 2/3) a partir de H 5,9.
-- Lado do O-ring: chanfro 0,15 (0,10 abaixo de 2,5 de altura); corda do assento côncavo 0,75 × hT; boca do reto 0,84 × altura.
-- Aperto no Ø que veda: 0 (Ø do eixo / da camisa). Exceções vistas: 260 → 260,34 e 60 → 60,2.
+## Medidas (5.391.0, 28/12/2026: iguais ao Mastor, a pedido do usuário)
+- Altura da peça = H − 0,2 (até H 6,2) ou H − 0,4 (acima) = hT.
+- Aperto no Ø que veda: 0,5 % (PSO 115 Ø int. = 0,995·I; PSO 116 Ø ext. = 1,005·O). Campo "Aperto": 0 = sem aperto. Medidas da peça prontas: sem aperto.
+- Lado que veda: chanfro 0,1 × hT a 45°; canaleta de largura 0,3 × hT (mín. 0,8; 0,2 × hT com H acima de 7,4), fundo R0,4; nenhuma até H 2,7,
+  1 no centro, 2 (em 1/3 e 2/3) a partir de H 5,9.
+- Lado do O-ring: chanfro 0,15 (0,10 abaixo de 2,5 de altura; o Mastor usa 0,02 a 0,06, quase canto vivo: não copiado); corda do assento côncavo
+  0,75 × hT; boca do reto 0,84 × altura.
 
-| H até | O-ring | sobra no raio para o O-ring | fundo do assento | s padrão | secção da peça |
-|---|---|---|---|---|---|
-| 2,7 | 1,78 | 1,15 | 0,40 | 2,45 | 1,70 |
-| 3,7 | 2,62 | 2,081 | 0,531 | 3,75 | 2,20 |
-| 5,2 | 3,53 | 2,814 | 0,514 | 5,50 | 3,20 |
-| 7,4 | 5,33 | 4,116 | 0,316 | 7,75 | 3,95 |
-| acima | 6,99 | 5,526 | 0,956 | 10,50 | 5,93 |
+| H até | O-ring | sobra no raio para o O-ring | fundo do assento 115 / 116 | s padrão |
+|---|---|---|---|---|
+| 2,7 | 1,78 | 1,465 | 0,475 | 2,55 |
+| 3,7 | 2,62 | 2,18 | 0,475 | 3,75 |
+| 5,2 | 3,53 | 2,815 | 0,595 | 5,50 |
+| 6,1 | 5,30 | 4,32 | 0,595 | 8,00 |
+| 7,4 | 5,33 | 4,115 | 0,96 / 1,00 | 7,75 |
+| acima | 6,99 | 5,515 | 0,96 / 1,00 | 10,50 |
 
-Secção da peça = s − sobra + fundo. Secções 2,2 e 8,1 têm poucas amostras. Fora do s padrão: calcula igual e avisa.
+Secção da peça = s − sobra + fundo, com o s nominal (o aperto desloca a peça, não muda a secção). Fora do s padrão a sobra fica constante:
+conferido com 044692, 044696 (canal 6, s 8 e 7,5) e 046139 (canal 6,3, s 8).
 
 ## Tolerâncias do desenho (usuário 23/12/2026)
 - PSO 115 = PSH 129: Ø interno e externo para menos. PSO 116 = PSE 108: para mais. Cada Ø pelo seu tamanho (`dhTolVal`): 0,2 até 50; 0,3 até 100; 0,4 até 200; 0,6 até 300; 0,8 acima.
@@ -31,13 +35,13 @@ Secção da peça = s − sobra + fundo. Secções 2,2 e 8,1 têm poucas amostra
 - PTFE: T7D7 (face + externo na sequência), T4D4 interno (T2D14 abaixo de Ø12, T2D45 até 15), T8D8 corte F0.100. PU e NBR: ferramentas de sempre.
 - Interno, flancos feitos pelas costas da ferramenta: T4D4 32°, T2D12 / T2D1 45°, outras 30°. O desenho mostra 45°.
 
-## Conferência (23/12/2026)
+## Conferência da regra antiga (23/12/2026, até a 5.390.2)
 - 047172, 046955, 044486, 044559, 046138, 045640: contorno igual ao programa real (até 0,05 no raio; a 047172 tem as canaletas 0,03 mais juntas).
 - 046315 e 046317 (Ø254 e Ø292) e 046160 (Ø244,5 x 260): o programa real tem a peça mais grossa e o assento mais fundo. Para repetir, usar os campos "Ø da peça, lado do O-ring" e "Ø do fundo do assento".
 - Falta: primeira peça na máquina.
 
 ## Lido no Mastor (28/12/2026)
-Só leitura da aba V. **Nada mudou no gerador**: o que está diferente fica para o usuário decidir.
+Só leitura da aba V. Aplicado no gerador na 5.391.0: as 13 medidas saem com diferença de até 0,01 mm. A coluna "Simulador" abaixo é a regra antiga.
 
 | R11B (PSO 116) I/O/H | OC | IC | fundo do assento | HC | canaletas | O-ring |
 |---|---|---|---|---|---|---|
@@ -58,7 +62,7 @@ Só leitura da aba V. **Nada mudou no gerador**: o que está diferente fica para
 | 100/121/8,1 | 111,39 | 109,47 |
 | 244,5/260/6,3 (IC 243,28) | 252,47 | 250,55 |
 
-- Aperto no Ø que veda = 0,5 %: PSO 116 OC = 1,005·O; PSO 115 IC = 0,995·I. No Simulador é 0.
+- Aperto no Ø que veda = 0,5 %: PSO 116 OC = 1,005·O; PSO 115 IC = 0,995·I. No Simulador era 0.
 - Secção da peça e fundo do assento não mudam com o Ø:
 
 | canal | secção da peça (R10B / R11B) | fundo do assento (R10B / R11B) | sobra p/ O-ring | Simulador: secção / fundo / sobra |
@@ -71,3 +75,8 @@ Só leitura da aba V. **Nada mudou no gerador**: o que está diferente fica para
 
 - Maior diferença: canal 6,3, com assento bem mais fundo no Mastor. Explica a exceção 046160 (244,5 x 260) da Conferência acima.
 - Altura do Mastor = H − 0,2 (até 6,2) ou H − 0,4 (acima); chanfro do lado do O-ring 0,02 a 0,06; canaleta com raio 0,4. Limite: O > I + 5.
+
+## Programas reais x Mastor (28/12/2026)
+De 65 programas R10B / R11B medidos (2023 a 2026), quase todos saíram SEM o aperto de 0,5 % (Ø do eixo / da camisa igual ao digitado) e muitos com a peça
+mais fina que a do Mastor (canal 6,3: secção 3,95 a 4,60; canal 4,2: 3,20): as medidas foram trocadas à mão na aba V. A regra 5.391.0 segue o Mastor
+puro por pedido do usuário. Para repetir um programa antigo: Aperto = 0 e "Ø da peça, lado do O-ring" com o valor dele.

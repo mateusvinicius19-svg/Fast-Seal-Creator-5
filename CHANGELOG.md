@@ -5,6 +5,14 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.401.0 — PSG 106 com as mudanças da PSG 105 (28/12/2026)
+- Usuário: "fizemos bastante alterações na PSG 105 que devemos usar também na PSG 106".
+- T6D6: no desbaste da parte de trás entra com 10 de afastamento no Ø, recua 5 entre os passes e sai em 10 no último (era 10 em todos); acabamento do canal igual.
+- Chanfros sugeridos: 15 % da menor medida da ponta, de 0,2 a 0,5 mm (145,2 x 155,2 x 26: 0,4; antes 0,75 e 1,00). Digitado no campo continua valendo.
+- Corte: desce até 2 abaixo do Ø interno usinado (era 2,7), quando o acabamento do interno cobre a largura do corte. Função `psg106Corte`.
+- Desenho: Ø das pontas cotado no Corte A-A, à direita (sai o texto "pontas Ø"); secção da ponta 0/−0,05, ressalto 0/−0,1, ponta da frente +0,1/0; o canto da frente do ressalto entra
+  na conta dos chanfros iguais (antes não tinha cota).
+- Não passaram, por serem da D74: rotação M4, limite de 4,3 / 6 mm e troca para a D24.
 ## 5.400.0 — Chanfros iguais numa cota só, com a quantidade, em todos os perfis (28/12/2026)
 - Usuário: "essa parte dos chanfros iguais ficarem x a quantidade ficou bom, veja em quais perfis mais conseguimos usar" → "Todos". Mesma medida e mesmo ângulo = uma cota ("2x 0,50 x 45°"),
   do lado da frente; PSH 129, PSE 125, PSG 106 e textos com "(eixo)" do lado de trás, onde cabe. Função `chanfrosIguais`, no fim das vistas do `drawingSVGCore`.

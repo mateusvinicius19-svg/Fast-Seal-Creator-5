@@ -528,7 +528,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.400.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.401.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -4225,7 +4225,7 @@ function generateCore(fromInput){
   if (broca31){ const r = broca31Prog(lines, p); lines = r.lines; $("genMsg").textContent += " · " + r.txt; }   // 5.379.0: depois de todas as regras, como a D14 faca
   if (p.broca === "S" && (type === "psa108" || type === "semch")){ const r = brocaM4(lines); lines = r.lines; $("genMsg").textContent += " · " + r.txt; }   // 5.380.1: a broca fura em M4 (por último, depois de todas as regras)
   if (type === "psg105") lines = psg105D74(lines, p);   // 5.376.0: parte de trás com a D74 em M4 (depois das regras de recuo, ordem e absoluto)
-  if (type === "psg106") lines = psg106T1(lines);
+  if (type === "psg106") lines = psg106Corte(psg106T1(lines), p);
   if (type === "psg105"){ const b = psg105Bed(p); if (b.d === "D24") $("genMsg").textContent += ` · degrau de ${fmtN(b.st, 2)} mm: parte de trás com a D24 em M3 (a D74 vai até ${p.matA === "PU" ? "4,3 no PU" : "6"})`; }
   if (isPSG56(type) && psg56Txt(p)) $("genMsg").textContent += " · " + psg56Txt(p);
   // 5.105.0 (usuário 27/11/2026): Celeron — a máquina não lê os ":" dos comentários (;MATERIAL: / ;(CELERON: ...)) → sai sem os ":";
@@ -5510,15 +5510,14 @@ const D6_W = 2, D74_PASSO = 0.6, D6_PASSO = 1.2;
 function psg56HF(p){ const v = String(p.hFr ?? "").replace(",", "."), n = Number(v); return v.trim() !== "" && n > 0 ? n : xround((Number(p.h) - Number(p.hRes)) / 2, 3); }
 const psg56Com = l => String(l).replace("DEGRAU DO REBAIXO", "PAREDE DO RESSALTO").replace("CANTO DO REBAIXO", "CANTO DO RESSALTO").replace(/\(DESBASTE DO REBAIXO( EXTERNO)?\)/, "(DESBASTE DA PONTA DA FRENTE)").replace(/NO REBAIXO\)/, "NA PONTA DA FRENTE)").replace("(REBAIXO)", "(PONTA DA FRENTE)").replace(/REBAIXO /g, "PONTAS ");
 function psg56Ext(p){ return (p.tipoGen || (document.getElementById("genType") || {}).value) === "psg106"; }
-// chanfro das pontas: regra da guia (10 % da altura), no máximo 30 % da parede e da altura da menor ponta
+// chanfro das pontas
 function psg56ChSug(p){ const w = (psg56Ext(p) ? Number(p.dReb) - Number(p.dint) : Number(p.dext) - Number(p.dReb)) / 2, hF = psg56HF(p), hT = Number(p.h) - hF - Number(p.hRes);
-  const m = Math.min(w, hF, hT), s = psaChSug(p.h);
-  // 5.398.0 (usuário 28/12/2026: "diminui os chanfros, estou achando muito grande"): PSG 105 = 15 % da menor medida da ponta, de 0,2 a 0,5, em 0,1
-  if (!psg56Ext(p)) return m > 0 ? xround(Math.min(0.5, Math.max(0.2, Math.round(1.5 * m + 1e-9) / 10)), 2) : 0.2;
-  return m > 0 ? xround(Math.min(s, Math.max(0.2, 0.3 * m)), 2) : s; }
+  const m = Math.min(w, hF, hT);
+  // 5.398.0 (usuário 28/12/2026: "diminui os chanfros, estou achando muito grande"): PSG 105 = 15 % da menor medida da ponta, de 0,2 a 0,5, em 0,1. 5.401.0 (usuário: "devemos usar também na PSG 106"): a 106 também
+  return m > 0 ? xround(Math.min(0.5, Math.max(0.2, Math.round(1.5 * m + 1e-9) / 10)), 2) : 0.2; }
 // chanfro 45° dos cantos do ressalto (vazio = sugestão): no máximo 40 % do degrau e 25 % da altura do ressalto
 function psg56ChR(p){ const st = Math.abs((psg56Ext(p) ? Number(p.dext) : Number(p.dint)) - Number(p.dReb)) / 2, m = Math.min(0.4 * st, 0.25 * (Number(p.hRes) || 0));
-  return m > 0 ? xround(Math.min(psg56Ext(p) ? psaChSug(p.h) : psg56ChSug(p), Math.max(0.2, m)), 2) : 0; }   // PSG 105: igual ao das pontas
+  return m > 0 ? xround(Math.min(psg56ChSug(p), Math.max(0.2, m)), 2) : 0; }   // igual ao das pontas
 // 5.377.1 (usuário 23/12/2026: "nunca fazer chanfro com a ferramenta que faz canal, fazer com a ferramenta que faz externo e interno"):
 // a D74 e a T6D6 só fazem o canal (parede do ressalto e Ø da ponta de trás). Os chanfros de trás saem no acabamento do interno (30°, o
 // máximo nas costas da T4D4 / T1D45) ou do externo (45°, Celeron 30°): canto de trás do ressalto e, descendo em rampa no mesmo ângulo,
@@ -5613,7 +5612,7 @@ GEN.psg106 = {
     const a = psgAcr(p), tl = []; L.forEach((l, i) => { if (/^T\d+D\d+\b/.test(l)) tl.push(i); });
     const dP = p.dReb + a, dB = p.dext + a, xR = dB + FACA_MIN, xA = Math.max(xR, buchaOf(q).bo + 2);
     // logo depois do externo (as ferramentas do externo ficam juntas, como no PU)
-    L.splice(tl[1], 0, "T6D6 ;(PARTE DE TRAS DO RESSALTO)", "G0 X" + g3(xA) + " Z" + g3(p.zAp), "G0 X" + g3(xR), ...psg56Tras(q, 1, dP, xR, D6_PASSO), "G0 Z" + g3(q.zExt));
+    L.splice(tl[1], 0, "T6D6 ;(PARTE DE TRAS DO RESSALTO)", "G0 X" + g3(xA) + " Z" + g3(p.zAp), "G0 X" + g3(xR), ...psg56Tras(q, 1, dP, xR, D6_PASSO, dB + 5), "G0 Z" + g3(q.zExt));   // 5.401.0: como a D74 da PSG 105 — entra em 10, recua 5 entre os passes e sai em 10 no último
     const iH = L.findIndex(l => /^;T\w+ \((BEDAME|FACA|CORTE)\)/.test(l)); if (iH > 0) L.splice(iH, 0, ";T6D6 (PARTE DE TRAS) BEDAME AFIADO");
     return L; },
   check(p){ return psg56Check(p, GEN.psg104.check(psg56Q(p)), []); }
@@ -5641,6 +5640,16 @@ function psg105D74(lines, p){
 }
 // PSG 106 cortada com a D16 / D76 (Celeron, secção > 14,8): a T6 já é a T6D6 → a de corte vai para o T1 (como T1D16 nos programas antigos)
 function psg106T1(lines){ return lines.map(l => String(l).replace(/\bT6D(16|76)\b/g, "T1D$1")); }
+// 5.401.0 (usuário 28/12/2026: mudanças da PSG 105 também na PSG 106): o corte desce só até 2 abaixo do Ø interno usinado (era 2,7), quando o acabamento do interno cobre a largura do corte
+function psg106Corte(lines, p){
+  const L = lines.map(String), tl = []; L.forEach((l, i) => { if (/^\s*T\d+D\d+\b/.test(l)) tl.push(i); });
+  const iC = tl[tl.length - 1], iG = L.findIndex((l, i) => i > iC && /^G1 X[\d.]+/.test(l)), iF = L.findIndex(l => /INICIO DO PERFIL PE.A 1/.test(l));
+  if (iG < 0 || iF < 0) return L;
+  const zF = Math.max(0, ...L.slice(iF, L.findIndex((l, i) => i > iF && /^G90\b/.test(l))).map(l => { const m = String(l).split(";")[0].match(/Z-([\d.]+)/); return m ? Number(m[1]) : 0; }));
+  const x0 = Number(L[iG].match(/X([\d.]+)/)[1]), x1 = p.dint + psgAcr(p) - 2;
+  if (zF >= p.h + (Number(p.bed) || 0) - 1e-9 && x1 > x0) L[iG] = L[iG].replace(/X[\d.]+/, "X" + g3(x1));
+  return L;
+}
 // ---- PSA 109 (usuário 12/11/2026): PSA 108 (arruela) com RAIO NA FACE da frente — canal raso em arco centrado no Ø médio:
 // raio = 4/5 da secção, profundidade = 15 % da altura (campos rF / pF para testar outros valores). Chanfros da FRENTE menores
 // que os de trás (vazio = metade do de trás); todos editáveis. 1 peça por ciclo: a face das peças seguintes sai do bedame.
@@ -11960,9 +11969,9 @@ function drawingSVGCore(p){ // PSE 120 (usuário 16/11/2026): UM desenho só par
   g += `<line x1="${zf}" y1="${yI}" x2="${zb}" y2="${yI}" class="o"/>`;
   g += `<line x1="${zf - 30}" y1="${yAx}" x2="${zb + 30}" y2="${yAx}" class="ax"/>`;
   const dimM = (x, y1, txt) => { const y2 = yAx + 14, ty = (y1 + yAx) / 2; return `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" class="d" marker-start="url(#a)"/><text x="${x - 7}" y="${ty}" class="t" text-anchor="middle" transform="rotate(-90 ${x - 7} ${ty})">${txt}</text>`; };
-  const r105 = p.tipoGen === "psg105" && p.dReb > 0;   // PSG 105: cota do Ø do rebaixo do lado direito do corte (5.396.1, usuário 28/12/2026)
+  const r105 = isPSG56(p.tipoGen) && p.dReb > 0, e106 = p.tipoGen === "psg106";   // PSG 105 (5.401.0: e PSG 106): cota do Ø do rebaixo do lado direito do corte (5.396.1, usuário 28/12/2026)
   const xE = zf - 95, xI = zf - 48;
-  if (r105) g += ext(zb + 4, Y(p.dReb / 2), zb + 52, Y(p.dReb / 2)) + dimM(zb + 44, Y(p.dReb / 2), tolMk("Ø " + f2(p.dReb), p.tiS, p.tiI));
+  if (r105) g += ext(zb + 4, Y(p.dReb / 2), zb + 52, Y(p.dReb / 2)) + dimM(zb + 44, Y(p.dReb / 2), tolMk("Ø " + f2(p.dReb), e106 ? p.teS : p.tiS, e106 ? p.teI : p.tiI));
   g += ext(zf - 4, yE, xE - 8, yE) + dimM(xE, yE, tolMk("Ø " + f2(p.dext), p.teS, p.teI));
   g += ext(zf - 4, yI, xI - 8, yI) + dimM(xI, yI, tolMk("Ø " + f2(p.dint), p.tiS, p.tiI));
   const yH = yE - 46;   // acima da letra B do detalhe
@@ -12165,12 +12174,11 @@ function drawingSVGCore(p){ // PSE 120 (usuário 16/11/2026): UM desenho só par
     g += ext(dzb + 4, yR, xs + 6, yR) + dimV(xs, yR, dyI, f2((p.dReb - p.dint) / 2));
   }
   if (p.tipoGen === "psg106" && p.dReb > 0 && p.hRes > 0){   // PSG 106 (a 105 tem as cotas dela, 5.396.0): altura e posição do ressalto, Ø e secção das pontas
-    const e6 = p.tipoGen === "psg106", hF = psg56HF(p), x1 = mX(DX(-hF)), x2 = mX(DX(-(hF + p.hRes))), xF = mX(dzf), yB = e6 ? dyE : dyI, yR = DY(p.dReb / 2), yh = e6 ? dyE - 13 : dyI + 24, k = e6 ? -1 : 1;
-    g += ext(x1, yB + 4 * k, x1, yh + 6 * k) + ext(x2, yB + 4 * k, x2, yh + 6 * k) + dimH(x2, x1, yh, fv3(p.hRes), e6 ? undefined : yh + 14) + ext(xF, yR + 4 * k, xF, yh + 6 * k) + dimH(x1, xF, yh, fv3(hF), e6 ? undefined : yh + 14);
-    { const G = psg56Geo(p), cR = G.cR, rr = e6 ? re - cR * G.tC / 2 : ri + cR * G.tC / 2; if (cR > 0) g += call(DX(-(hF + p.hRes - cR / 2)), DY(rr), dzb + 16, e6 ? dyE - 8 : dyI - 2, `${fmtN(cR, 2)} x ${fmtN(G.aC, 0)}°`) + (G.aC !== 45 ? call(DX(-(hF + cR / 2)), DY(e6 ? re - cR / 2 : ri + cR / 2), dzf - 28, e6 ? dyE - 24 : dyI - 2, `${fmtN(cR, 2)} x 45°`) : ""); }
-    g += `<text x="${dzf - 6}" y="${yR + (e6 ? -6 : 14)}" class="tn" text-anchor="end">pontas Ø ${fmtN(p.dReb, 2)}</text>`;
+    const e6 = p.tipoGen === "psg106", hF = psg56HF(p), x1 = mX(DX(-hF)), x2 = mX(DX(-(hF + p.hRes))), xF = mX(dzf), tF = tolMk(fv3(hF), "0.1", "0"), yB = e6 ? dyE : dyI, yR = DY(p.dReb / 2), yh = e6 ? dyE - 13 : dyI + 24, k = e6 ? -1 : 1;
+    g += ext(x1, yB + 4 * k, x1, yh + 6 * k) + ext(x2, yB + 4 * k, x2, yh + 6 * k) + dimH(x2, x1, yh, tolMk(fv3(p.hRes), "0", "-0.1")) + ext(xF, yR + 4 * k, xF, yh + 6 * k) + (xF - x1 >= 58 ? dimH(x1, xF, yh, tF) : dimH(x1, xF, yh, "") + `<text x="${xF + 10}" y="${yh + 5}" class="t">${tF}</text>`);
+    { const G = psg56Geo(p), cR = G.cR, rr = e6 ? re - cR * G.tC / 2 : ri + cR * G.tC / 2; if (cR > 0) g += call(DX(-(hF + p.hRes - cR / 2)), DY(rr), dzb + 16, e6 ? dyE - 8 : dyI - 2, `${fmtN(cR, 2)} x ${fmtN(G.aC, 0)}°`) + call(DX(-(hF + cR / 2)), DY(e6 ? re - cR / 2 : ri + cR / 2), dzf - 28, e6 ? (yR - dyE > 40 ? dyE + 18 : dyE - 24) : dyI - 2, `${fmtN(cR, 2)} x 45°`); }
     const xs = dzb + 96;
-    g += ext(dzb + 4, yR, xs + 6, yR) + (e6 ? dimV(xs, yR, dyI, f2((p.dReb - p.dint) / 2)) : dimV(xs, dyE, yR, f2((p.dext - p.dReb) / 2)));
+    g += ext(dzb + 4, yR, xs + 6, yR) + (e6 ? dimV(xs, yR, dyI, tolMk(f2((p.dReb - p.dint) / 2), "0", "-0.05")) : dimV(xs, dyE, yR, f2((p.dext - p.dReb) / 2)));
   }
   if (p.tipoGen === "psg103" && p.dReb > 0 && p.hReb > 0){   // PSG 103: altura do rebaixo e Ø do rebaixo
     const yR = DY(p.dReb / 2), yh = dyI + 24;

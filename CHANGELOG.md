@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.394.0 — PSG 105 e PSG 106: chanfro de trás do ressalto passa da parede (28/12/2026)
+- Usuário: "estenda o chanfro do perfil no lado do rebaixo para até depois da peça, para se acontecer de a ferramenta estar fora não ficar um paralelo".
+- O chanfro do canto de trás do ressalto (T4D4 / T1D45 no 105, externo no 106) terminava na parede e seguia reto: com a D84 / T6D6 fora em Z sobrava um
+  paralelo entre o chanfro e a parede. Agora segue no mesmo ângulo até 1 mm além da parede, parando 0,2 antes do Ø da ponta; a rampa da ponta sai dali.
+- Medidas da peça, chanfro da ponta, desenho e os outros perfis não mudam.
 ## 5.393.0 — Um tema para cada mês (28/12/2026)
 - Usuário: "já deixa um tema no jeito para todos os meses do próximo ano". De 7/1 a 30/11 o tema troca sozinho: verão, Carnaval, Páscoa, Abril Verde, Maio Amarelo,
   Festa Junina, inverno (julho de 2027: Copa Feminina no Brasil), Mês dos Pais, primavera, Outubro Rosa e Novembro Azul. Dezembro: Natal e Ano Novo, como já era.

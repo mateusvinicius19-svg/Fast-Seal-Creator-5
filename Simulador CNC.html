@@ -528,7 +528,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.393.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.394.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -5525,7 +5525,11 @@ function psg56Geo(p){
   const aC = e6 ? psgAngE(p) : 30, aT = e6 ? psgAngE(p) : (p.angIT !== "" && aI > 0 ? Math.min(30, aI) : 30), tC = TAN(aC), tT = TAN(aT);
   const L = Math.max(0, st - cR * tC) / tT, m = Math.floor((p.h - zw - 0.2 - L) * 100 + 1e-6) / 100;   // L = comprimento da rampa em Z
   const cB = st > 4 || m < 0.2 ? 0 : Math.min(c, m);
-  return { e6, hF, zw, cR, aC, aT, tC, tT, L, c, cB };
+  // 5.394.0 (usuário 28/12/2026: "estenda o chanfro do perfil no lado do rebaixo para até depois da peça, para se acontecer de a ferramenta
+  // estar fora não ficar um paralelo"): o chanfro de trás do ressalto segue no mesmo ângulo até 1 mm além da parede (material que o canal
+  // da D84 / T6D6 tira), parando 0,2 antes do Ø da ponta. A peça pronta (psg56Profile) não muda.
+  const eC = cR > 0 ? Math.floor(Math.max(0, Math.min(1, (st - cR * tC - 0.2) / tC, p.h - zw)) * 1000 + 1e-6) / 1000 : 0;
+  return { e6, hF, zw, cR, aC, aT, tC, tT, L, c, cB, eC };
 }
 function psg56Txt(p){ const g = psg56Geo(p); return g.cB >= g.c - 1e-9 ? "" : (g.cB > 0 ? `chanfro de trás da ponta reduzido para ${fmtN(g.cB, 2)}` : "sem chanfro de trás na ponta") + ` (${psg56Ext(p) ? "o externo" : "o interno"} não alcança sem pegar no ressalto)`; }
 function psg56Profile(p){
@@ -5541,9 +5545,10 @@ function psg56Chanfros(L, p, a){
   if (i0 < 0 || i < 0 || !/^X-?[\d.]+ Z-[\d.]+$/.test(L[i + 1]) || !/FIM DO PERFIL/.test(L[i + 2]) || !/^G1 Z/.test(L[i + 3]) || !/^X-?[\d.]+$/.test(L[i + 4])) throw new Error("PSG 105/106: não achei o fim do perfil para os chanfros");
   const out = ["Z" + g3(-(p.hRes - 2 * g.cR)) + " ;(VALOR PARA ALTERAR NA ALTURA)"]; let x = 0;
   const xr = v => Math.round(v * 1000) / 1000, mv = (dx, dz, cm) => { const n = xr(x + dx); out.push("X" + g3(xr(n - x)) + " Z" + g3(-dz) + " ;(" + cm + ")"); x = n; };
-  if (g.cR > 0) mv(s * 2 * g.cR * g.tC, g.cR, "CHANFRO DO CANTO DE TRAS DO RESSALTO");
-  if (g.cB > 0){ out.push("Z" + g3(-(p.h - g.cB - g.L - g.zw))); mv(s * 2 * (g.L + g.cB + prol) * g.tT, g.L + g.cB + prol, "RAMPA E CHANFRO DE TRAS DA PONTA"); }
-  else out.push("Z" + g3(-(p.h + prol - g.zw)));
+  const Lr = g.L - g.eC * g.tC / g.tT;   // rampa que falta depois do chanfro prolongado
+  if (g.cR > 0) mv(s * 2 * (g.cR + g.eC) * g.tC, g.cR + g.eC, "CHANFRO DE TRAS DO RESSALTO" + (g.eC > 0 ? " + " + fx(g.eC, 2) + " ALEM DA PAREDE" : ""));
+  if (g.cB > 0){ out.push("Z" + g3(-(p.h - g.cB - Lr - g.zw - g.eC))); mv(s * 2 * (Lr + g.cB + prol) * g.tT, Lr + g.cB + prol, "RAMPA E CHANFRO DE TRAS DA PONTA"); }
+  else out.push("Z" + g3(-(p.h + prol - g.zw - g.eC)));
   L.splice(i, 2, ...out);
   const k = i + out.length + 2; L[k] = "X" + g3(xr(rec - x));   // recuo: o mesmo Ø de antes (fora do ressalto)
   return L;

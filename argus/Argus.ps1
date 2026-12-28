@@ -130,6 +130,10 @@ function ArgusPerfil([string]$s) {
 function ArgusMesmoCaminho($a, $b) {
   $a = ([string]$a).Trim(); $b = ([string]$b).Trim()
   if (-not $a -or -not $b) { return $a -eq $b }
+  # 5.405.0: o mesmo PDF pode estar como I:\PROJETOS\DESENHOS\... ou \\ad\projetos\PROJETOS\DESENHOS\... -- compara de DESENHOS\ em diante
+  # (antes ele parecia outro PDF e ia repetido para o Anexo 2: itens 964, 38421)
+  $re = '^(?:[A-Za-z]:|\\\\).*?\\DESENHOS\\(.+)$'
+  if ($a -match $re) { $ra = $Matches[1]; if ($b -match $re) { return $ra -ieq $Matches[1] } }
   try { return [IO.Path]::GetFullPath($a).Equals([IO.Path]::GetFullPath($b), [StringComparison]::OrdinalIgnoreCase) } catch { return $a -ieq $b }
 }
 function ArgusAtivo($v) { return ([string]$v).Trim() -match '^(T|TRUE|S)$' }
@@ -193,7 +197,7 @@ function ArgusProduto($cn, $tx, [int]$item) {
   return $L[0]
 }
 
-# 5.405.0 (usuário 28/12/2026, item 471452 = 47145 com um 2 a mais): o Cód. interno não existe -> procura os códigos a UM erro de
+# 5.406.0 (usuário 28/12/2026, item 471452 = 47145 com um 2 a mais): o Cód. interno não existe -> procura os códigos a UM erro de
 # digitação dele (número a mais, a menos, trocado ou dois invertidos), ativos e com o MESMO perfil e as MESMAS medidas. Só lê.
 function ArgusCodigosParecidos([string]$item) {
   $s = $item; $L = New-Object 'Collections.Generic.HashSet[string]'; $n = $s.Length
@@ -213,9 +217,7 @@ function ArgusSugestoes($cn, $tx, $d) {
     $d2 = $d.Clone(); try { $cf = ArgusConferir $p $d2 } catch { continue }   # inativo ou cadastro com problema: não sugere
     if ($cf.pendencia) { continue }
     $a = $cf.atual; $mesmoProg = [bool]($d.programa -and (ArgusProgLimpo $a.programa) -eq $d2.programa)
-    # o mesmo PDF pode estar no ARGUS como I:\... e no pedido como \\ad\projetos\...: compara da pasta DESENHOS em diante
-    $rel = { param($c) ([string]$c).Trim() -replace '^.*?\\DESENHOS\\', '' }; $r0 = & $rel $d.anexo1
-    $mesmoPdf = [bool]($r0 -and ((& $rel $a.anexo1) -ieq $r0 -or (& $rel $a.anexo2) -ieq $r0))
+    $mesmoPdf = [bool]($d.anexo1 -and ((ArgusMesmoCaminho $a.anexo1 $d.anexo1) -or (ArgusMesmoCaminho $a.anexo2 $d.anexo1)))
     [pscustomobject]@{ item = [int]$p.ORDEM; descricao = $a.descricao; programa = $a.programa; mesmoPrograma = $mesmoProg; igual = ($mesmoPdf -and ($mesmoProg -or -not $d.programa)) }
   }
   return @($L | Sort-Object @{ Expression = 'igual'; Descending = $true }, @{ Expression = 'mesmoPrograma'; Descending = $true }, item | Select-Object -First 3)
@@ -436,7 +438,7 @@ function ArgusVincular($ped, [bool]$escrever) {
   } catch {
     if ($_.Exception.Data['argusConflito'] -and -not $commit) {
       $rc = @{ ok = $true; gravado = $false; conflito = $true; erro = $_.Exception.Message }
-      if (-not $p -and $tx -and $d) { try { $rc.sugestoes = @(ArgusSugestoes $cn $tx $d) } catch {} }   # 5.405.0: código não existe
+      if (-not $p -and $tx -and $d) { try { $rc.sugestoes = @(ArgusSugestoes $cn $tx $d) } catch {} }   # 5.406.0: código não existe
       if ($p) { $rc.atual = ArgusEstado $p; $rc.ativo = [bool](ArgusAtivo $p.ATIVO) }   # 5.403.0: o 🔍 Ver erro mostra o cadastro de hoje
       return $rc }
     $m = $_.Exception.GetBaseException().Message

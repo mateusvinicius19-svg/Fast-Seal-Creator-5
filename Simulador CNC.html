@@ -528,7 +528,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.405.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.406.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -7938,7 +7938,7 @@ async function saveDrawingPdf(p, num, dd, keepIfExists, pitName, extra){
       if (op === "mat") fn = fnMat; else if (op !== "sub") return " · PDF mantido";
     } else if (!state.sobreNum && !confirm(`O desenho "${fn}" já existe. Substituir?`)) return " · PDF mantido";
   }
-  // 5.405.0: Cód. interno que não existe no ARGUS → sugere o certo ANTES do PDF (o código sai no carimbo)
+  // 5.406.0: Cód. interno que não existe no ARGUS → sugere o certo ANTES do PDF (o código sai no carimbo)
   if (!extra) await argusCodConfere(p, num, fd);
   await writeFile(sub, fn, await drawingPdfBytes(p));
   delete desListCache[desFam(p)];   // 5.99.6: a lista da família já vê o desenho novo (ciclo logo depois sugere o número dele)
@@ -8020,7 +8020,7 @@ function argusJaTem(rec, r){
   if (c.includes("Anexo 1")) L.push(`${L.length ? "O" : "o item " + rec.item + ": o"} Anexo 1 e o Anexo 2 já estão ocupados por outros PDFs.`);
   return L.join(" ") || `o item ${rec.item} já tem outro cadastro.`;
 }
-// ===== 5.405.0 (usuário 28/12/2026: item 471452 na fila, era 47145 com um 2 a mais): Cód. interno que NÃO existe no ARGUS → o servidor
+// ===== 5.406.0 (usuário 28/12/2026: item 471452 na fila, era 47145 com um 2 a mais): Cód. interno que NÃO existe no ARGUS → o servidor
 // (ArgusSugestoes) procura os códigos a um erro de digitação, com o mesmo perfil e medidas, e aqui pergunta. Só troca com OK.
 const argusSugNao = new Set();   // já respondeu "não" para este código: não pergunta de novo no mesmo Salvar
 function argusSugPergunta(item, L){
@@ -8046,7 +8046,7 @@ async function argusDireto(rec){
   const ped = { item: rec.item, programa: rec.programa, anexo1: rec.anexo1, perfil: rec.perfil, arquivoPrograma: rec.arquivoPrograma || "" };
   let r, conf = "";
   try { r = await argusPost("vincular", ped); } catch(e){ return { msg: ` · ⚠ ARGUS não gravou agora (${e.message}): pedido na fila do Kuru` }; }
-  if ((r.sugestoes || []).length){   // 5.405.0
+  if ((r.sugestoes || []).length){   // 5.406.0
     const novo = argusSugPergunta(rec.item, r.sugestoes);
     if (!novo) return { msg: ` · ⚠ ARGUS: ${r.erro} Código parecido: ${r.sugestoes.map(s => s.item).join(", ")}. — nada gravado (pedido na fila para revisar)` };
     argusCodTroca(rec.item, String(novo.item)); rec.itemDigitado = rec.item; rec.item = ped.item = String(novo.item);
@@ -14432,7 +14432,7 @@ $("pvPrint").onclick = async () => { if (!state.genParams) return; if (state.gen
   if (gp.from3D && !gp.fromProg && !(await form3D())) return;   // 5.187.0: desenho do 3D — família, programa, cód., material, desenhado
   if (gp.fromProg && gp.tipoGen === "custom" && codEl){ const v = prompt("Cód. interno do item (vai no desenho e no Anexo 1 do ARGUS; vazio = sem):", codEl.value.trim()); if (v === null) return; codEl.value = v.trim(); try { saveForm(); } catch(e){} }
   if (!askDes()) return;
-  { const l = state.lastDrawing; if (l && pieceFile(l.p) === pieceFile(gp)) await argusCodConfere(l.p, l.num, desenhoFolderName(l.p, l.num)); }   // 5.405.0: antes de imprimir o carimbo
+  { const l = state.lastDrawing; if (l && pieceFile(l.p) === pieceFile(gp)) await argusCodConfere(l.p, l.num, desenhoFolderName(l.p, l.num)); }   // 5.406.0: antes de imprimir o carimbo
   const pvCod = document.querySelector("#pvSide [data-dd=cod]"); if (pvCod && codEl) pvCod.value = codEl.value;
   rerenderDrawing();
   if (gp.fromProg && !(state.lastDrawing && pieceFile(state.lastDrawing.p) === pieceFile(gp))){
@@ -14687,7 +14687,7 @@ function pendExplica(x, texto){
   const t = String(texto || x.motivo || ""), e = PEND_ERROS.find(r => r[0].test(t));
   // a frase nova já traz os números (qual programa está no ARGUS): melhor que o resumo geral
   const num = /já está com o programa (.+?) no ARGUS/.exec(t);
-  const sug = /Código parecido: ([\d, ]+)/.exec(t);   // 5.405.0
+  const sug = /Código parecido: ([\d, ]+)/.exec(t);   // 5.406.0
   if (sug) return { curto: `O Cód. interno <b>${pendEsc(x.item)} não existe</b> no ARGUS. Deve ser <b>${pendEsc(sug[1])}</b> (mesmo perfil e medidas).`, fazer: `Clique em <b>💾 Gravar</b> e responda <b>OK</b> para usar o código certo.` };
   const curto = num ? `O item já está com o programa <b>${pendEsc(num[1])}</b> no ARGUS; este pedido é do <b>${pendEsc(argusNumLimpo(x.programa))}</b>.`
     : e ? e[1] : pendEsc(t);
@@ -14719,7 +14719,7 @@ function pendDetalhe(x){
     if (L.length){ oque = L.join("<br>"); fazer = P.join("<br>"); }
     else if (/programa está inativo|mais de um programa/i.test(x.motivo)){ oque = base.curto; fazer = base.fazer; }   // o conferir não olha o cadastro do programa
     else { oque = "Agora <b>nada mais impede</b> a gravação: o cadastro do item está livre ou já está igual ao pedido."; fazer = "Clique em <b>💾 Gravar</b>: grava e tira da lista."; }
-  } else if ((r.sugestoes || []).length){   // 5.405.0: código não existe, mas há um parecido com o mesmo perfil e medidas
+  } else if ((r.sugestoes || []).length){   // 5.406.0: código não existe, mas há um parecido com o mesmo perfil e medidas
     const S = r.sugestoes, s = S[0], n = E(x.item);
     oque = `O Cód. interno <b>${n}</b> não existe no ARGUS. ${S.length > 1 ? "Códigos parecidos" : "Código parecido"}, com o <b>mesmo perfil e medidas</b>:` + S.map(q => `<br>• <b>${E(q.item)}</b> — ${E(q.descricao)}${q.programa ? ` · programa ${E(argusNumLimpo(q.programa))}` : ""}${q.igual ? " · <b>já está com este programa e este PDF</b>" : ""}`).join("");
     fazer = s.igual ? `O item <b>${E(s.item)}</b> já está certo no ARGUS: clique em <b>🗑 Descartar</b> para tirar este pedido da lista.`
@@ -14821,7 +14821,7 @@ async function pendGravar(arqs){
       argusSugNao.clear();
       const dir = await argusDireto(rec);
       const msg = String(dir.msg || "").replace(/^ · /, "");
-      // 5.405.0: trocou o Cód. interno (rec.itemDigitado) → o pedido passa para o nome do item certo e o antigo sai da fila (feitos, descartado)
+      // 5.406.0: trocou o Cód. interno (rec.itemDigitado) → o pedido passa para o nome do item certo e o antigo sai da fila (feitos, descartado)
       let arqN = arq; if (rec.itemDigitado && !arq.startsWith(rec.item + "_")) arqN = `${rec.item}_${rec.programa || "sem-programa"}.json`;
       if (dir.gravado){
         rec.gravadoPeloSimulador = dir.gravado; delete rec.motivoSimulador;

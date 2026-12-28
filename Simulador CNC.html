@@ -528,7 +528,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.402.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.403.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -711,7 +711,7 @@ if (/[?&]fila=/.test(location.search)){
     <button class="btn" id="pendTodos" type="button" title="Tenta gravar de novo no ARGUS todos os pedidos da lista (mesmas perguntas do Salvar do desenho)">&#x1F4BE; Gravar todos no ARGUS</button><button class="btn" id="pendAtual" type="button">&#x21BB; Atualizar</button><button class="btn primary" id="pendFechar" type="button">Fechar</button></div>
   <div class="note" id="pendNota"></div>
   <div style="overflow:auto;border:1px solid var(--line);border-radius:8px"><table id="pendTab" style="border-collapse:collapse;width:100%;font-size:12.5px"></table></div>
-  <div class="note">Confira cada item no ARGUS (Catálogo de Itens): Anexo 1 = o PDF e Código do programa. Depois de resolver, salve o desenho de novo com o Cód. interno certo (grava e tira da lista), use <b>💾 Gravar</b> na linha (ou Gravar todos). Cód. interno digitado errado: <b>🗑 Descartar</b> tira o pedido da fila sem mexer no ARGUS. Este aviso abre sozinho <b>uma vez por dia</b>.</div>
+  <div class="note">Não entendeu o motivo? <b>🔍 Ver erro</b> mostra o que está no ARGUS, o que o pedido quer gravar e o que fazer. Depois de resolver, salve o desenho de novo com o Cód. interno certo (grava e tira da lista), use <b>💾 Gravar</b> na linha (ou Gravar todos). Cód. interno digitado errado: <b>🗑 Descartar</b> tira o pedido da fila sem mexer no ARGUS. Este aviso abre sozinho <b>uma vez por dia</b>.</div>
 </div></div>
 <div class="modal" id="juntaModal" style="z-index:9000"><div class="box" style="height:auto;width:min(860px,96vw);max-height:90vh;display:flex;flex-direction:column;gap:10px">
   <div style="display:flex;align-items:center;gap:8px"><b style="font-size:16px;flex:1">&#x1F4CE; Juntar PDFs do item</b><button class="btn" id="juntaFechar" type="button">Fechar</button></div>
@@ -8004,6 +8004,14 @@ async function argusPost(acao, corpo){
   if (!r.ok) throw new Error(await r.text());
   return r.json();
 }
+// 5.403.0: "já tem Código do programa" não dizia QUAL — agora mostra o que está no ARGUS e o que o pedido quer gravar
+const argusNumLimpo = v => String(v == null ? "" : v).trim().replace(/^0+(?=\d)/, "");
+function argusJaTem(rec, r){
+  const a = r.atual || {}, c = r.conflitos || [], L = [];
+  if (c.includes("Código do programa")) L.push(`o item ${rec.item} já está com o programa ${argusNumLimpo(a.programa)} no ARGUS e este pedido é do programa ${argusNumLimpo(rec.programa)}.`);
+  if (c.includes("Anexo 1")) L.push(`${L.length ? "O" : "o item " + rec.item + ": o"} Anexo 1 e o Anexo 2 já estão ocupados por outros PDFs.`);
+  return L.join(" ") || `o item ${rec.item} já tem outro cadastro.`;
+}
 async function argusDireto(rec){
   if (!SRV) return {};
   const ped = { item: rec.item, programa: rec.programa, anexo1: rec.anexo1, perfil: rec.perfil };
@@ -8015,7 +8023,7 @@ async function argusDireto(rec){
     if ((r.conflitos || []).includes("Código do programa")) L.push(`• programa ${a.programa} → trocar para ${rec.programa}`);
     if ((r.conflitos || []).includes("Anexo 1")) L.push(`• Anexo 1: ${a.anexo1}`, `• Anexo 2: ${a.anexo2}`, "→ o Anexo 1 passa a ser este PDF");
     L.push("", "Confirmar a troca no ARGUS?");
-    if (!confirm(L.join("\n"))) return { msg: ` · ARGUS: item ${rec.item} já tem ${(r.conflitos || []).join(" e ")} — nada trocado (pedido na fila para revisar)` };
+    if (!confirm(L.join("\n"))) return { msg: ` · ARGUS: ${argusJaTem(rec, r)} Você cancelou a troca: nada foi gravado (pedido na fila para revisar)` };
     conf = r.assinatura;
     try { r = await argusPost("vincular", { ...ped, confirmar: conf }); } catch(e){ return { msg: ` · ⚠ ARGUS não gravou (${e.message}): pedido na fila do Kuru` }; }
   }
@@ -8030,7 +8038,7 @@ async function argusDireto(rec){
     catch(e){ return { msg: ` · ⚠ ARGUS não gravou (${e.message}): pedido na fila do Kuru` }; }
   }
   if (!r.ok) return { msg: ` · ⚠ ARGUS não gravou (${r.erro}): pedido na fila do Kuru` };
-  if (!r.gravado) return { msg: ` · ⚠ ARGUS: ${r.erro || "item " + rec.item + " já tem " + (r.conflitos || []).join(" e ")} — nada gravado (pedido na fila para revisar)` };
+  if (!r.gravado) return { msg: ` · ⚠ ARGUS: ${r.erro || argusJaTem(rec, r)} — nada gravado (pedido na fila para revisar)` };
   if (r.id) argusUltima(r.id, rec.item);
   const gravado = { quando: new Date().toISOString(), anexo: r.parcial ? 0 : r.anexo, parcial: !!r.parcial, ...(r.anexoForcado ? { anexoForcado: true } : {}) };
   const prog = rec.programa && !r.convencional ? ` programa ${Number(rec.programa)}${r.programaCriado ? " (novo no ARGUS)" : ""}` : "";   // 5.313.0: convencional = só o Anexo
@@ -14609,6 +14617,83 @@ async function pendBuscar(){
   }
   return L.sort((a, b) => String(b.criado || "").localeCompare(String(a.criado || "")));
 }
+// 5.403.0 (usuário 28/12/2026: "precisa ser mais claro ou poder abrir para ver o erro, não estou conseguindo entender os erros"):
+// o motivo sai em texto simples e o 🔍 Ver erro abre, embaixo da linha, o cadastro de HOJE no ARGUS ao lado do pedido + o que fazer.
+// Só lê (/argus/conferir). Cada regra: [texto do erro, resumo da lista, o que fazer].
+const PEND_ERROS = [
+  [/vínculo atual do programa|que não é só número|cadastro sem número/i, "O <b>Código do programa</b> que está no item do ARGUS não é um número simples (ex.: tem letra), e o Simulador não troca esse tipo sozinho.",
+    "No ARGUS, abra o item → aba <b>Part Seals</b> → <b>Código do programa</b>. Se o certo é o programa deste pedido, troque lá (ou deixe vazio) e clique em <b>💾 Gravar</b> aqui. Se o que já está lá é o certo, coloque o PDF no Anexo pelo ARGUS e clique em <b>🗑 Descartar</b>."],
+  [/já tem .*(Código do programa|Anexo 1)|já está com o programa|já estão ocupados/i, "O item <b>já tem outro programa ou outro PDF</b> no ARGUS e a troca não foi confirmada.",
+    "Decida qual é o certo. Se é <b>o deste pedido</b>: clique em <b>💾 Gravar</b> e responda <b>OK</b> na pergunta da troca. Se é <b>o que já está no ARGUS</b>: clique em <b>🗑 Descartar</b>."],
+  [/item está inativo/i, "O item está <b>inativo</b> no ARGUS.", "Confira se o Cód. interno está certo. Se estiver, ative o item no ARGUS e clique em <b>💾 Gravar</b>. Se não, <b>🗑 Descartar</b> e salve o desenho de novo com o código certo."],
+  [/ausente ou duplicado/i, "Esse <b>Cód. interno não existe</b> no ARGUS (ou está repetido).", "Confira o número do item no ARGUS. Se foi digitado errado: <b>🗑 Descartar</b> e salve o desenho de novo com o código certo."],
+  [/PDF não foi encontrado/i, "O <b>PDF do desenho não está mais na pasta</b> (foi apagado, movido ou mudou de nome).", "Salve o desenho de novo com o mesmo Cód. interno: o pedido é refeito com o PDF novo."],
+  [/dentro da pasta DESENHOS/i, "O <b>PDF está fora da pasta DESENHOS</b>.", "Salve o desenho de novo pelo Simulador (ele grava na pasta certa)."],
+  [/nome do PDF não confirma|difere do nome do PDF/i, "O <b>nome do PDF não bate</b> com o perfil, as medidas ou o número do programa do pedido.", "Confira o desenho e salve de novo pelo Simulador, com o número do programa certo."],
+  [/programa está inativo/i, "O <b>programa está inativo</b> no cadastro do ARGUS.", "No ARGUS, aba Part Seals, ative o programa e clique em <b>💾 Gravar</b>."],
+  [/mais de um programa com esse número/i, "Há <b>mais de um cadastro com esse número de programa</b> no ARGUS.", "No ARGUS, aba Part Seals, escolha o cadastro certo do programa no item e clique em <b>💾 Gravar</b>."],
+  [/perfil do PDF|não corresponde/i, "O <b>perfil ou as medidas</b> do desenho são diferentes do cadastro do item.", "Confira se o Cód. interno é o desta peça. Se for, clique em <b>💾 Gravar</b> e responda <b>OK</b> para gravar assim mesmo. Se não for, <b>🗑 Descartar</b> e salve o desenho com o código certo."],
+  [/aberto\/sendo editado/i, "O item estava <b>aberto no ARGUS</b> em algum computador na hora de gravar.", "Feche o cadastro do item no ARGUS e clique em <b>💾 Gravar</b>."],
+  [/cadastro mudou no ARGUS depois/i, "Alguém <b>mudou o item no ARGUS</b> enquanto a pergunta estava aberta.", "Clique em <b>💾 Gravar</b> de novo."],
+  [/senha/i, "O Simulador estava <b>sem conexão com o ARGUS</b> (senha).", "Confira a senha no botão <b>🔌 ARGUS</b> do topo e clique em <b>💾 Gravar</b>."],
+  [/não gravou/i, "O Simulador <b>não conseguiu falar com o ARGUS</b> na hora de gravar.", "Clique em <b>💾 Gravar</b> para tentar de novo. Se repetir, confira a rede e o botão <b>🔌 ARGUS</b>."],
+  [/aguardando o Kuru/i, "Ainda <b>não foi gravado</b> no ARGUS (só está na fila).", "Clique em <b>💾 Gravar</b>."],
+  [/arquivo do pedido não abre/i, "O <b>arquivo do pedido está com defeito</b>.", "Salve o desenho de novo com o mesmo Cód. interno."],
+];
+const pendEsc = v => String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+function pendExplica(x, texto){
+  const t = String(texto || x.motivo || ""), e = PEND_ERROS.find(r => r[0].test(t));
+  // a frase nova já traz os números (qual programa está no ARGUS): melhor que o resumo geral
+  const num = /já está com o programa (\S+) no ARGUS/.exec(t), let1 = /está com o programa "([^"]+)"/.exec(t);
+  const curto = num ? `O item já está com o programa <b>${pendEsc(num[1])}</b> no ARGUS; este pedido é do <b>${pendEsc(argusNumLimpo(x.programa))}</b>.`
+    : let1 ? `No ARGUS o item está com o programa <b>${pendEsc(let1[1])}</b> (não é só número); este pedido é do <b>${pendEsc(argusNumLimpo(x.programa))}</b>.` : e ? e[1] : pendEsc(t);
+  return { curto, fazer: e ? e[2] : "Confira o item no ARGUS e clique em <b>💾 Gravar</b> para tentar de novo." };
+}
+async function pendVer(arq){
+  const x = pendLista.find(y => y.arq === arq); if (!x) return;
+  x.ver = !x.ver; x.conf = null; x.confErro = "";
+  if (!x.ver || !SRV || !x.item) return pendRender();
+  x.lendo = true; pendRender();
+  try { const conv = argusConv(x.pdf);   // acima de 440 mm: sem programa, como no Gravar
+    x.conf = await argusPost("conferir", { item: x.item, programa: conv ? "" : x.programa, anexo1: x.pdf, perfil: x.perfil }); }
+  catch(e){ x.confErro = e.message; }
+  x.lendo = false; pendRender();
+}
+function pendDetalhe(x){
+  const E = pendEsc, cx = h => `<div style="border:1px solid var(--line);border-left:4px solid #d9480f;border-radius:8px;padding:10px 12px;line-height:1.45">${h}</div>`;
+  if (x.lendo) return cx("Lendo o item no ARGUS…");
+  const r = x.conf || {}, a = r.atual, cf = r.conflitos || [], bloco = (t, h) => `<div style="margin-top:8px"><b>${t}</b><br>${h}</div>`;
+  const nome = p => String(p || "").split("\\").pop(), num = v => String(v).replace(".", ",");
+  let oque, fazer, aviso = "";
+  const base = pendExplica(x), porErro = t => { const y = pendExplica(x, t); oque = y.curto; fazer = y.fazer; };
+  if (r.ok && !r.erro && a){
+    const L = [], P = [];
+    if (cf.includes("Código do programa")) L.push(`O item já está com o programa <b>${E(argusNumLimpo(a.programa))}</b> no ARGUS; este pedido é do programa <b>${E(argusNumLimpo(x.programa))}</b>.`);
+    if (cf.includes("Anexo 1")) L.push("O <b>Anexo 1 e o Anexo 2</b> já estão ocupados por outros PDFs.");
+    if (L.length) P.push(`Se o certo é <b>o deste pedido</b>: clique em <b>💾 Gravar</b> e responda <b>OK</b> na pergunta${cf.includes("Código do programa") ? ` (troca o programa ${E(argusNumLimpo(a.programa))} pelo ${E(argusNumLimpo(x.programa))}${cf.includes("Anexo 1") ? " e o PDF do Anexo 1" : ""})` : ""}. Se o certo é <b>o que já está no ARGUS</b>: clique em <b>🗑 Descartar</b>.`);
+    if (r.pendencia){ L.push(E(r.pendencia)); P.push(PEND_ERROS.find(e => e[0].test("não corresponde"))[2]); }
+    if (L.length){ oque = L.join("<br>"); fazer = P.join("<br>"); }
+    else if (/programa está inativo|mais de um programa/i.test(x.motivo)){ oque = base.curto; fazer = base.fazer; }   // o conferir não olha o cadastro do programa
+    else { oque = "Agora <b>nada mais impede</b> a gravação: o cadastro do item está livre ou já está igual ao pedido."; fazer = "Clique em <b>💾 Gravar</b>: grava e tira da lista."; }
+  } else if (r.erro) { porErro(r.erro); }
+  else { oque = base.curto; fazer = base.fazer; }
+  if (x.confErro || r.ok === false) aviso = `<div style="margin-top:8px;color:#b2221f">Não consegui ler o ARGUS agora: ${E(x.confErro || r.erro)}</div>`;
+  else if (!SRV) aviso = `<div style="margin-top:8px">Para ver o cadastro do ARGUS aqui, abra o Simulador pelo atalho no PC.</div>`;
+  if (r.ok === false && x.motivo){ oque = base.curto; fazer = base.fazer; }
+  let tab = "";
+  if (a){
+    const c = "padding:4px 8px;border-top:1px solid var(--line);text-align:left;vertical-align:top;word-break:break-word";
+    const lin = (n, no, ped, dif) => `<tr><td style="${c};white-space:nowrap">${n}</td><td style="${c}">${no || "<i>vazio</i>"}</td><td style="${c}">${ped || "—"}</td><td style="${c};white-space:nowrap">${dif ? `<b style="color:#b2221f">≠ diferente</b>` : ""}</td></tr>`;
+    const med = (a.medidas || []).map(v => typeof v === "number" ? num(v) : "?").join(" x "), mp = (/\(([\d.,\sxX×]+)\)/.exec(nome(x.pdf)) || [])[1] || "";
+    const dMed = /medidas do PDF/i.test(r.pendencia || ""), dPer = /perfil do PDF/i.test(r.pendencia || "");
+    const pn = argusNumLimpo(a.programa), pp = argusConv(x.pdf) ? "" : argusNumLimpo(x.programa);
+    const link = p => p ? `<span title="${E(p)}">${E(nome(p))}</span>` : "";
+    tab = `<table style="border-collapse:collapse;width:100%;margin-top:10px;font-size:12.5px"><tr><th style="${c}">Item ${E(x.item)}</th><th style="${c}">No ARGUS hoje</th><th style="${c}">Neste pedido</th><th style="${c}"></th></tr>`
+      + lin("Descrição", E(a.descricao), "", false) + lin("Perfil", E(a.modelo), E(x.perfil), dPer) + lin("Medidas da peça", E(med), E(mp.replace(/\s*[xX×]\s*/g, " x ").replace(/\./g, ",")), dMed)
+      + lin("Programa", E(pn), E(pp), !!pn && !!pp && pn !== pp) + lin("Anexo 1", link(a.anexo1), link(x.pdf), cf.includes("Anexo 1")) + lin("Anexo 2", link(a.anexo2), "", false) + `</table>`;
+  }
+  return cx(`<b>O que aconteceu</b><br>${oque}${bloco("O que fazer", fazer)}${aviso}${tab}<details style="margin-top:8px"><summary style="cursor:pointer">Mensagem original</summary>${E(r.erro && r.erro !== x.motivo ? r.erro + " · " : "")}${E(x.motivo)}</details>`);
+}
 function pendRender(){
   const esc = v => String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;");
   const th = "padding:6px 8px;text-align:left;border-bottom:2px solid var(--line)", td = "padding:5px 8px;border-top:1px solid var(--line);vertical-align:top";
@@ -14619,8 +14704,9 @@ function pendRender(){
     V.map(x => { const d = x.criado ? new Date(x.criado) : null;
       return `<tr><td style="${td};white-space:nowrap">${d && !isNaN(d) ? d.toLocaleDateString("pt-BR") + " " + d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : ""}</td>` +
         `<td style="${td}"><b>${esc(x.item)}</b></td><td style="${td}">${esc(x.programa)}</td><td style="${td}">${esc(x.perfil)}</td>` +
-        `<td style="${td}">${esc(x.status)}</td><td style="${td}">${esc(x.motivo)}${x.res ? `<br><b style="color:${x.resOk ? "#2b8a3e" : "#b2221f"}">${esc(x.res)}</b>` : ""}</td><td style="${td};font-size:11px;word-break:break-all">${esc(String(x.pdf || "").split("\\").pop())}</td>` +
-        `<td style="${td}">${x.item && x.pdf ? `<button class="btn" type="button" data-pendg="${esc(x.arq)}" style="white-space:nowrap">&#x1F4BE; Gravar</button>` : ""}${x.item ? `<button class="btn" type="button" data-pendd="${esc(x.arq)}" title="Tira este pedido da fila (Cód. interno digitado errado). O cadastro do item no ARGUS não muda." style="white-space:nowrap;margin-top:4px">&#x1F5D1; Descartar</button>` : ""}</td></tr>`; }).join("");
+        `<td style="${td}">${esc(x.status)}</td><td style="${td}">${pendExplica(x).curto}<br><button class="btn" type="button" data-pendv="${esc(x.arq)}" title="Mostra o que está no ARGUS, o que o pedido quer gravar e o que fazer. Só lê, não grava nada." style="white-space:nowrap;margin-top:4px">&#x1F50D; ${x.ver ? "Fechar" : "Ver erro"}</button>${x.res ? `<br><b style="color:${x.resOk ? "#2b8a3e" : "#b2221f"}">${esc(x.res)}</b>` : ""}</td><td style="${td};font-size:11px;word-break:break-all">${esc(String(x.pdf || "").split("\\").pop())}</td>` +
+        `<td style="${td}">${x.item && x.pdf ? `<button class="btn" type="button" data-pendg="${esc(x.arq)}" style="white-space:nowrap">&#x1F4BE; Gravar</button>` : ""}${x.item ? `<button class="btn" type="button" data-pendd="${esc(x.arq)}" title="Tira este pedido da fila (Cód. interno digitado errado). O cadastro do item no ARGUS não muda." style="white-space:nowrap;margin-top:4px">&#x1F5D1; Descartar</button>` : ""}</td></tr>` + (x.ver ? `<tr><td colspan="8" style="padding:0 8px 10px">${pendDetalhe(x)}</td></tr>` : ""); }).join("");
+  $("pendTab").querySelectorAll("[data-pendv]").forEach(b => b.onclick = () => pendVer(b.dataset.pendv));
   $("pendTab").querySelectorAll("[data-pendg]").forEach(b => b.onclick = () => pendGravar([b.dataset.pendg]));
   $("pendTab").querySelectorAll("[data-pendd]").forEach(b => b.onclick = () => pendDescartar(b.dataset.pendd));
 }
@@ -14690,13 +14776,13 @@ async function pendGravar(arqs){
         if (dir.forcado) rec.status = "feito";
         else if (rec.status !== "pendente"){ rec.statusAntes = rec.status; rec.status = "pendente"; delete rec.erro; }   // o Kuru acha o cadastro certo e conclui
         x.res = msg || "✔ gravado"; x.resOk = true; ok++;
-      } else { if (msg) rec.motivoSimulador = msg; x.res = msg || "não gravou"; x.resOk = false; nok++; }
+      } else { if (msg) rec.motivoSimulador = x.motivo = msg; x.ver = false; x.res = "não gravou"; x.resOk = false; nok++; }
       try { await writeFile(pd, arq, new TextEncoder().encode(JSON.stringify(rec, null, 2))); }
       catch(e){ x.res += " · ⚠ o pedido na fila não foi atualizado: " + e.message; }
       pendRender();
     }
   } finally { document.querySelectorAll("#pendModal button").forEach(b => b.disabled = false); }
-  $("pendNota").innerHTML = `Gravados: <b>${ok}</b> · não gravados: <b>${nok}</b> (motivo em vermelho em cada linha). Clique em ↻ Atualizar para tirar da lista os que foram gravados.`;
+  $("pendNota").innerHTML = `Gravados: <b>${ok}</b> · não gravados: <b>${nok}</b> (motivo em cada linha; 🔍 Ver erro explica). Clique em ↻ Atualizar para tirar da lista os que foram gravados.`;
 }
 $("pendTodos").onclick = () => { const L = pendVisiveis().filter(x => x.item && x.pdf).map(x => x.arq); if (!L.length) return alert("Nenhum pedido para gravar."); if (confirm(`Gravar no ARGUS os ${L.length} pedido(s) ${pendQ() ? "filtrados" : "da lista"}?\n\nSe algum item já tiver outro programa/Anexo ou perfil/medidas diferentes, ele pergunta antes.`)) pendGravar(L); };
 $("pendAtual").onclick = () => { $("pendNota").textContent = "Atualizando…"; pendChecar(false); };

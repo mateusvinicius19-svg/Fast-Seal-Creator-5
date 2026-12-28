@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.392.0 — Tema de Ano Novo (28/12/2026)
+- Usuário: "faz um tema para o simulador agora para o Ano Novo". De 26/12 a 6/1 entra sozinho no lugar do de Natal (que fica de 1/12 a 25/12).
+- Topo azul-noite com dourado, bandeirinhas, fogos, confete, avião com faixa, o ano em balões no canto e selo com a contagem (dia 31: relógio; depois "Feliz 2027!").
+- Botão 🎆 no topo liga/desliga (lembrado na temporada). Só a tela: programa, desenho, PDF e impressão não mudam; no celular só as cores do topo.
 ## 5.391.1 — PSO 115 e PSO 116: volta a sair sem aperto (28/12/2026)
 - Usuário: "voltar sem aperto". O Ø que veda sai igual ao digitado, como nos programas reais; assento, secção, altura e canaletas continuam iguais ao Mastor.
 - Exemplo PSO 115 85 x 100,5 x 6,3: peça Ø85 x Ø94,19 x 5,90 (na 5.391.0 era Ø84,58 x Ø93,77). Campo "Aperto" continua para quem quiser.

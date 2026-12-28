@@ -3,7 +3,7 @@
   "id": "2026-12-28",
   "data": "28/12/2026",
   "quando": "",
-  "versao": "5.406.2",
+  "versao": "5.407.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -75,6 +75,10 @@
     "sub": "",
     "cor": "#2b8a3e",
     "itens": [
+     [
+      "ARGUS pendentes: Descartar pedido já gravado",
+      "Pedido que <b>já foi gravado</b> no ARGUS e ficou preso na lista agora sai com o <b>🗑 Descartar</b>. O item no ARGUS <b>não muda</b>."
+     ],
      [
       "ARGUS: PDF com 5 medidas ou mais",
       "Desenho com <b>mais de 4 medidas</b> no nome (ex.: <b>PSR 101</b>) agora <b>grava no ARGUS</b>. Os que ficaram nos pendentes com \"nome do PDF não bate\": clique em <b>💾 Gravar</b>."

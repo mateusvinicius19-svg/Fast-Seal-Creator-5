@@ -528,7 +528,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.406.3</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.407.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -14652,7 +14652,7 @@ async function pendBuscar(){
     // 5.404.0: programa com letra já gravado aqui não volta como pendente se o Kuru ainda não aceita a letra
     if (r.gravadoPeloSimulador && !r.gravadoPeloSimulador.parcial && /[A-Z]$/i.test(String(r.programa || ""))) continue;
     if (r.gravadoPeloSimulador && st === "pendente") continue;        // já está no ARGUS: o Kuru só preenche as OPs
-    L.push({ arq: n, item: r.item, programa: r.programa, perfil: r.perfil, pit: r.arquivoPrograma || "", criado: r.criado, status: st, pdf: r.anexo1,
+    L.push({ arq: n, item: r.item, programa: r.programa, perfil: r.perfil, pit: r.arquivoPrograma || "", criado: r.criado, status: st, pdf: r.anexo1, grav: !!r.gravadoPeloSimulador,
       motivo: r.erro || r.motivoSimulador || "não foi gravado no ARGUS pelo Simulador: aguardando o Kuru (ou conferir à mão)" });
   }
   return L.sort((a, b) => String(b.criado || "").localeCompare(String(a.criado || "")));
@@ -14765,7 +14765,7 @@ async function pendDescartar(arq){
   if (!pendPode()) return;
   if (!SRV) return alert("Abra o Simulador pelo atalho Abrir Simulador para descartar o pedido.");
   const x = pendLista.find(y => y.arq === arq); if (!x) return;
-  if (!confirm(`Descartar o pedido do item ${x.item}${x.programa ? ` (programa ${x.programa})` : ""}?\n\nEle sai da fila e não será gravado no ARGUS. O cadastro do item, o programa e o PDF ficam como estão.`)) return;
+  if (!confirm(`Descartar o pedido do item ${x.item}${x.programa ? ` (programa ${x.programa})` : ""}?\n\n${x.grav ? "Ele sai da fila. O que já foi gravado no ARGUS continua como está." : "Ele sai da fila e não será gravado no ARGUS. O cadastro do item, o programa e o PDF ficam como estão."}`)) return;   // 5.407.0
   document.querySelectorAll("#pendModal button").forEach(b => b.disabled = true);
   let erro = "";
   try { const r = await argusPost("descartar", { arquivo: arq, criado: x.criado || "" }); if (!r.ok) erro = r.erro || "sem resposta"; }
@@ -14773,7 +14773,7 @@ async function pendDescartar(arq){
   finally { document.querySelectorAll("#pendModal button").forEach(b => b.disabled = false); }
   if (erro){ x.res = "não descartou: " + erro; x.resOk = false; return pendRender(); }
   pendLista = pendLista.filter(y => y !== x); pendBotao(); pendRender();
-  $("pendNota").textContent = `✔ Pedido do item ${x.item} descartado. Se o Cód. interno estava errado, corrija no desenho e salve de novo.`;
+  $("pendNota").textContent = `✔ Pedido do item ${x.item} descartado.${x.grav ? " O item no ARGUS não mudou." : " Se o Cód. interno estava errado, corrija no desenho e salve de novo."}`;
 }
 // 5.285.0 (usuário 15/12/2026: "aqui quero poder pesquisar pelo cód interno ou programa"): campo 🔎 no topo da lista —
 // número: acha pelo item ou pelo programa (sem os zeros à esquerda: 47048 acha 047048); texto: perfil ou nome do PDF

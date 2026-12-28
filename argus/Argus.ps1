@@ -375,7 +375,9 @@ function ArgusDescartar($b) {
     if (-not [IO.File]::Exists($f)) { return @{ ok = $false; erro = 'O Kuru acabou de concluir este pedido. Confira o item no ARGUS.' } }
     $p = [IO.File]::ReadAllText($f) | ConvertFrom-Json
     if ([string]$p.criado -ne [string]$b.criado) { return @{ ok = $false; erro = 'O pedido foi salvo de novo depois que a lista abriu. Clique em Atualizar.' } }
-    if ($p.gravadoPeloSimulador) { return @{ ok = $false; erro = 'Este pedido já foi gravado no ARGUS: use Desfazer no botão ARGUS.' } }
+    # 5.407.0 (usuário 28/12/2026): gravado que travou depois no Kuru (conflito / erro) aparece nos pendentes e pode sair: tira só o pedido,
+    # o que está no ARGUS fica. Gravado e "pendente" continua protegido: o Kuru ainda vai preencher as OPs com ele.
+    if ($p.gravadoPeloSimulador -and ([string]$p.status).Trim() -notin 'conflito', 'erro') { return @{ ok = $false; erro = 'Este pedido já foi gravado no ARGUS e está esperando o Kuru concluir. Para voltar o item como era, use Desfazer no botão ARGUS.' } }
     $p | Add-Member status 'descartado' -Force
     $p | Add-Member descartado ([DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ss.fffZ')) -Force
     $p | Add-Member descartadoPor 'Simulador' -Force

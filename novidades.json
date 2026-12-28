@@ -3,7 +3,7 @@
   "id": "2026-12-28",
   "data": "28/12/2026",
   "quando": "",
-  "versao": "5.400.0",
+  "versao": "5.401.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -11,6 +11,10 @@
     "sub": "muda o que vai para a máquina",
     "cor": "#d9480f",
     "itens": [
+     [
+      "PSG 106: igual à PSG 105",
+      "Na parte de trás a <b>T6D6</b> entra com <b>10 mm</b> de afastamento em X, recua <b>5 mm</b> entre os passes e sai em <b>10 mm</b> no último. Chanfros sugeridos <b>menores</b> (de 0,2 a 0,5 mm). O <b>corte</b> para <b>2 mm abaixo do Ø interno</b>. Confira a primeira peça."
+     ],
      [
       "PSG 105: chanfros",
       "Chanfros sugeridos <b>menores</b> (de 0,2 a 0,5 mm). No desenho, chanfros iguais ficam numa cota só, com a quantidade: <b>2x</b>, <b>3x</b>. A <b>frente</b> da peça agora fica à <b>direita</b>, como na máquina."
@@ -43,6 +47,10 @@
     "sub": "",
     "cor": "#1864ab",
     "itens": [
+     [
+      "PSG 106: cotas no padrão da PSG 105",
+      "O <b>Ø das pontas</b> agora é cotado no Corte A-A, à direita. Secção da ponta, altura do ressalto e altura da ponta da frente saem <b>com tolerância</b>."
+     ],
      [
       "Chanfros iguais: uma cota só, com a quantidade",
       "Em <b>todos os perfis</b>, chanfro de mesma medida e ângulo é cotado <b>uma vez</b>, com a quantidade na frente. Ex.: <b>2x 0,50 x 45°</b> = dois cantos com esse chanfro. O programa não muda."

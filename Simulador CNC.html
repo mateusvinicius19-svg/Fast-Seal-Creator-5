@@ -528,7 +528,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.395.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.396.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -11942,7 +11942,9 @@ function drawingSVGCore(p){ // PSE 120 (usuário 16/11/2026): UM desenho só par
   g += `<line x1="${zf}" y1="${yI}" x2="${zb}" y2="${yI}" class="o"/>`;
   g += `<line x1="${zf - 30}" y1="${yAx}" x2="${zb + 30}" y2="${yAx}" class="ax"/>`;
   const dimM = (x, y1, txt) => { const y2 = yAx + 14, ty = (y1 + yAx) / 2; return `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" class="d" marker-start="url(#a)"/><text x="${x - 7}" y="${ty}" class="t" text-anchor="middle" transform="rotate(-90 ${x - 7} ${ty})">${txt}</text>`; };
-  const xE = zf - 95, xI = zf - 48;
+  const r105 = p.tipoGen === "psg105" && p.dReb > 0;   // 5.396.0: PSG 105 com a cota do Ø do rebaixo entre a do Ø int. e a do Ø ext.
+  const xE = zf - (r105 ? 142 : 95), xI = zf - 48;
+  if (r105) g += ext(zf - 4, Y(p.dReb / 2), xE + 39, Y(p.dReb / 2)) + dimM(zf - 95, Y(p.dReb / 2), tolMk("Ø " + f2(p.dReb), p.tiS, p.tiI));
   g += ext(zf - 4, yE, xE - 8, yE) + dimM(xE, yE, tolMk("Ø " + f2(p.dext), p.teS, p.teI));
   g += ext(zf - 4, yI, xI - 8, yI) + dimM(xI, yI, tolMk("Ø " + f2(p.dint), p.tiS, p.tiI));
   const yH = yE - 46;   // acima da letra B do detalhe
@@ -12099,6 +12101,24 @@ function drawingSVGCore(p){ // PSE 120 (usuário 16/11/2026): UM desenho só par
     if (p.chT > 0) g += call(DX(-(h - p.chT / 2)), DY(re - p.chT / 2), dzb + 16, dyE + 20, lbl(p.chT, p.chT));
     if (p.chI > 0) g += call(DX(-p.chI / 2), DY(ri + cI / 2), dzf - 28, dyI + 18, lbl(p.chI, cI));
     if (p.chIT > 0) g += call(DX(-(h - p.chIT / 2)), DY(ri + p.cIT / 2), dzb + 16, dyI + 18, lbl(p.chIT, p.cIT));
+  } else if (p.tipoGen === "psg105" && p.dReb > 0 && p.hRes > 0){
+    // 5.396.0 (usuário 28/12/2026: "nas cotas preciso deixar padrão; tirar as cotas que ficam uma em cima da outra, os chanfros"): cada chamada numa
+    // altura livre — à esquerda ponta em cima, ressalto embaixo; à direita fora das linhas da secção. "2,2 +0 −0,05 / 13,9 +0 −0,1 / 3 +0,1 −0"
+    const G = psg56Geo(p), hF = G.hF, rR = p.dReb / 2, yR = DY(rR), aE = p.angE || 45, tE = TAN(aE), cI = p.chI / TAN(p.angI), xL = dzf - 28, xD = dzb + 16;
+    const lb = (c, a) => `${fmtN(c, 2)} x ${fmtN(a, 0)}°`;
+    const yT = Math.max(yR + 12, dyE + 14), yB = Math.max(dyI - 4, yT + 18);
+    if (p.chF > 0) g += call(DX(-p.chF / 2), DY(re - p.chF * tE / 2), xL, dyE - 8, lb(p.chF, aE));
+    if (p.chT > 0) g += call(DX(-(h - p.chT / 2)), DY(re - p.chT * tE / 2), xD, dyE - 14, lb(p.chT, aE));
+    if (p.chI > 0) g += call(DX(-p.chI / 2), DY(rR + cI / 2), xL, yT, lb(p.chI, p.angLbl ?? p.angI));
+    if (G.cR > 0) g += call(DX(-(hF + G.cR / 2)), DY(ri + G.cR / 2), xL, yB, lb(G.cR, 45));
+    const cab = dyI - yR >= 32;   // cabe entre as linhas do Ø da ponta e do Ø interno?
+    if (G.cB > 0) g += call(DX(-(h - G.cB / 2)), DY(rR + G.cB * G.tT / 2), xD, cab ? yR + 15 : dyI + 16, lb(G.cB, G.aT));
+    if (G.cR > 0) g += call(DX(-(hF + p.hRes - G.cR / 2)), DY(ri + G.cR * G.tC / 2), xD, G.cB > 0 && !cab ? dyI + 33 : dyI + 16, lb(G.cR, G.aC));
+    // altura da ponta da frente e do ressalto; ponta curta: o texto sai para a esquerda da cota
+    const x1 = DX(-hF), x2 = DX(-(hF + p.hRes)), yh = dyI + 30, tF = tolMk(fv3(hF), "0.1", "0");
+    g += ext(x1, dyI + 4, x1, yh + 6) + ext(x2, dyI + 4, x2, yh + 6) + ext(dzf, yR + 4, dzf, yh + 6) + dimH(x1, x2, yh, tolMk(fv3(p.hRes), "0", "-0.1"));
+    g += x1 - dzf >= 58 ? dimH(dzf, x1, yh, tF) : dimH(dzf, x1, yh, "") + `<text x="${dzf - 10}" y="${yh + 5}" class="t" text-anchor="end">${tF}</text>`;
+    const xs = dzb + 96; g += ext(dzb + 4, yR, xs + 6, yR) + dimV(xs, dyE, yR, tolMk(f2((p.dext - p.dReb) / 2), "0", "-0.05"));
   } else {
   const cI = p.chI / TAN(p.angI);
   const reP = p.tipoGen === "psg106" ? p.dReb / 2 : re, riP = p.tipoGen === "psg105" ? p.dReb / 2 : ri;   // PSG 105/106: chanfros das pontas
@@ -12111,7 +12131,7 @@ function drawingSVGCore(p){ // PSE 120 (usuário 16/11/2026): UM desenho só par
   }
   if (isCanalC(p)){ const G = canalCGeom(p);   // PSO 110 / PSO 111: canal no centro
     if (!G.none) g += G.EXT ? call(DX(-h / 2 - G.hb * 0.5), DY(re - G.d * 0.9), dzb + 30, dyE - 12, "Canal " + canalCTxt(p)) : call(DX(-h / 2 - G.hb * 0.5), DY(ri + G.d * 0.9), dzb + 30, dyI + 36, "Canal " + canalCTxt(p)); }
-  g += `<text x="${(dzf + dzb) / 2}" y="${dyI + 44 + (oAt === "dp" ? oL * ds : 0)}" class="vt" text-anchor="middle">DETALHE B (ampliado)</text>`;
+  g += `<text x="${(dzf + dzb) / 2}" y="${dyI + (p.tipoGen === "psg105" ? 58 : 44) + (oAt === "dp" ? oL * ds : 0)}" class="vt" text-anchor="middle">DETALHE B (ampliado)</text>`;
   if (rosc) g += psg104RoscaSVG(p, rosc, DX, DY, ds);   // rosca: filetes desenhados no detalhe (5.206.0)
   if (p.tipoGen === "psg104" && p.dReb > 0 && p.hReb > 0){   // PSG 104: altura e Ø do rebaixo externo (face de trás do detalhe, em cima)
     const yR = DY(p.dReb / 2), yh = dyE - 13, xR = DX(-(h - p.hReb));
@@ -12123,7 +12143,7 @@ function drawingSVGCore(p){ // PSE 120 (usuário 16/11/2026): UM desenho só par
     const xs = dzb + 96;
     g += ext(dzb + 4, yR, xs + 6, yR) + dimV(xs, yR, dyI, f2((p.dReb - p.dint) / 2));
   }
-  if (isPSG56(p.tipoGen) && p.dReb > 0 && p.hRes > 0){   // PSG 105 / 106: altura e posição do ressalto, Ø e secção das pontas
+  if (p.tipoGen === "psg106" && p.dReb > 0 && p.hRes > 0){   // PSG 106 (a 105 tem as cotas dela, 5.396.0): altura e posição do ressalto, Ø e secção das pontas
     const e6 = p.tipoGen === "psg106", hF = psg56HF(p), x1 = DX(-hF), x2 = DX(-(hF + p.hRes)), yB = e6 ? dyE : dyI, yR = DY(p.dReb / 2), yh = e6 ? dyE - 13 : dyI + 24, k = e6 ? -1 : 1;
     g += ext(x1, yB + 4 * k, x1, yh + 6 * k) + ext(x2, yB + 4 * k, x2, yh + 6 * k) + dimH(x1, x2, yh, fv3(p.hRes), e6 ? undefined : yh + 14) + ext(dzf, yR + 4 * k, dzf, yh + 6 * k) + dimH(dzf, x1, yh, fv3(hF), e6 ? undefined : yh + 14);
     { const G = psg56Geo(p), cR = G.cR, rr = e6 ? re - cR * G.tC / 2 : ri + cR * G.tC / 2; if (cR > 0) g += call(DX(-(hF + p.hRes - cR / 2)), DY(rr), dzb + 16, e6 ? dyE - 8 : dyI - 2, `${fmtN(cR, 2)} x ${fmtN(G.aC, 0)}°`) + (G.aC !== 45 ? call(DX(-(hF + cR / 2)), DY(e6 ? re - cR / 2 : ri + cR / 2), dzf - 28, e6 ? dyE - 24 : dyI - 2, `${fmtN(cR, 2)} x 45°`) : ""); }
@@ -12239,7 +12259,7 @@ p.tipoGen === "psr101" ? (() => { const G = psr101Geom(p); return [`Raspador PSR
     notes[0] = `Chanfro externo${psa11xChTxt(G.cEF, G.cET, 45, false)}   ·   Chanfro interno frente (grande): ${fmtN(G.cG, 2)}${a45 ? "" : " em Z"} x ${psa110AngTxt(G.aG)}°   ·   Chanfro interno trás: ${fmtN(G.cIT, 2)} em Z x ${fmtN(aB, 0)}°   ·   Cotas em mm`; }
   if (p.aco108) notes[0] = notes[0].replace(/\s*·\s*Cotas em mm/i, "") + `   ·   Molde e folgas: ver MONTAGEM NO MOLDE   ·   Cotas em mm`;   // 5.241.0 · 5.243.0: medidas do molde na montagem
   if (p.tipoGen === "psg104") notes[0] = notes[0].replace(/\s*·\s*Cotas em mm/i, "") + `   ·   Rebaixo externo Ø${fmtN(p.dReb, 2)} x ${fmtN(p.hReb, 2)}   ·   ${rosc ? `Rosca interna ${rosc.txt} (Ø ${fmtN(p.dint, 2)} = furo da rosca)   ·   ` : ""}${p.corte === "N" ? "Sem corte" : `Corte ${fmtN(psgAng(p), 0)}°${psgAcr(p) > 0 ? ` (serra ${fmtN(PSG_SERRA, 1)})` : " sem perda"}`}   ·   Cotas em mm`;
-  if (isPSG56(p.tipoGen)) notes[0] = `Chanfros das pontas: externo ${fmtN(p.chF, 2)}${(p.angE || 45) !== 45 ? " em Z" : ""} x ${fmtN(p.angE || 45, 0)}°, interno ${fmtN(p.chI, 2)} em Z x 30°${(G => G.cB === 0 ? ` (${G.e6 ? "externo" : "interno"} de trás sem chanfro)` : G.cB < G.c - 1e-9 || G.aT !== (G.e6 ? p.angE || 45 : 30) ? ` (${G.e6 ? "externo" : "interno"} de trás ${fmtN(G.cB, 2)} x ${fmtN(G.aT, 0)}°)` : "")(psg56Geo(p))}   ·   Ressalto ${p.tipoGen === "psg105" ? "interno" : "externo"} ${fmtN(p.hRes, 2)} a ${fmtN(psg56HF(p), 2)} da face, pontas Ø${fmtN(p.dReb, 2)}   ·   ${p.corte === "N" ? "Sem corte" : `Corte ${fmtN(psgAng(p), 0)}°${psgAcr(p) > 0 ? ` (serra ${fmtN(PSG_SERRA, 1)})` : " sem perda"}`}   ·   Cotas em mm`;
+  if (isPSG56(p.tipoGen)) notes[0] = `Chanfros das pontas: externo ${fmtN(p.chF, 2)}${(p.angE || 45) !== 45 ? " em Z" : ""} x ${fmtN(p.angE || 45, 0)}°, interno ${fmtN(p.chI, 2)} em Z x 30°${(G => G.cB === 0 ? ` (${G.e6 ? "externo" : "interno"} de trás sem chanfro)` : G.cB < G.c - 1e-9 || G.aT !== (G.e6 ? p.angE || 45 : 30) ? ` (${G.e6 ? "externo" : "interno"} de trás ${fmtN(G.cB, 2)} x ${fmtN(G.aT, 0)}°)` : "")(psg56Geo(p))}   ·   Ressalto ${p.tipoGen === "psg105" ? "interno" : "externo"} ${fmtN(p.hRes, 2)} a ${fmtN(psg56HF(p), 2)} da face${p.tipoGen === "psg105" ? "" : `, pontas Ø${fmtN(p.dReb, 2)}`}   ·   ${p.corte === "N" ? "Sem corte" : `Corte ${fmtN(psgAng(p), 0)}°${psgAcr(p) > 0 ? ` (serra ${fmtN(PSG_SERRA, 1)})` : " sem perda"}`}   ·   Cotas em mm`;
   if (p.tipoGen === "psg103") notes[0] = notes[0].replace(/\s*·\s*Cotas em mm/i, "") + `   ·   Rebaixo interno Ø${fmtN(p.dReb, 2)} x ${fmtN(p.hReb, 2)}   ·   ${p.corte === "N" ? "Sem corte" : `Corte ${fmtN(psgAng(p), 0)}°${psgAcr(p) > 0 ? ` (serra ${fmtN(PSG_SERRA, 1)})` : " sem perda"}`}   ·   Cotas em mm`;
   if ((p.tipoGen === "psg101" || p.tipoGen === "psg102" || p.tipoGen === "psa108c")) notes[0] = notes[0].replace(/\s*·\s*Cotas em mm/i, "") + `   ·   ${p.corte === "N" ? "Sem corte" : `Corte ${fmtN(psgAng(p), 0)}°${psgAcr(p) > 0 ? ` (serra ${fmtN(PSG_SERRA, 1)})` : " sem perda"}`}   ·   Cotas em mm`;
   // DP (PSE 108) e DH (PSH 129): anel ativador PSO 109 (O-ring Parker) escolhido pelo alojamento do catálogo

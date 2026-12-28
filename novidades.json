@@ -3,7 +3,7 @@
   "id": "2026-12-28",
   "data": "28/12/2026",
   "quando": "",
-  "versao": "5.398.0",
+  "versao": "5.398.1",
   "grupos": [
    {
     "ic": "🔧",
@@ -13,7 +13,7 @@
     "itens": [
      [
       "PSG 105: chanfros",
-      "Chanfros sugeridos <b>menores</b> (de 0,2 a 0,5 mm). No desenho, externos iguais ficam numa cota só: <b>2x</b>."
+      "Chanfros sugeridos <b>menores</b> (de 0,2 a 0,5 mm). No desenho, chanfros iguais ficam numa cota só, com a quantidade: <b>2x</b>, <b>3x</b>."
      ],
      [
       "PSG 105: bedame desce menos e D24 no degrau fundo",

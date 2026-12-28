@@ -528,7 +528,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.398.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.398.1</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -12111,14 +12111,15 @@ function drawingSVGCore(p){ // PSE 120 (usuário 16/11/2026): UM desenho só par
     const G = psg56Geo(p), hF = G.hF, rR = p.dReb / 2, yR = DY(rR), aE = p.angE || 45, tE = TAN(aE), cI = p.chI / TAN(p.angI), xL = dzf - 28, xD = dzb + 16;
     const lb = (c, a) => `${fmtN(c, 2)} x ${fmtN(a, 0)}°`;
     const yT = Math.max(yR + 12, dyE + 14), yB = Math.max(dyI - 4, yT + 18);
-    const e2 = p.chF > 0 && Math.abs(p.chF - p.chT) < 1e-9;   // 5.398.0 (usuário 28/12/2026): os dois externos iguais = uma cota só, "2x"
-    if (p.chF > 0) g += call(DX(-p.chF / 2), DY(re - p.chF * tE / 2), xL, dyE - 8, (e2 ? "2x " : "") + lb(p.chF, aE));
-    if (p.chT > 0 && !e2) g += call(DX(-(h - p.chT / 2)), DY(re - p.chT * tE / 2), xD, dyE - 14, lb(p.chT, aE));
-    if (p.chI > 0) g += call(DX(-p.chI / 2), DY(rR + cI / 2), xL, yT, lb(p.chI, p.angLbl ?? p.angI));
-    if (G.cR > 0) g += call(DX(-(hF + G.cR / 2)), DY(ri + G.cR / 2), xL, yB, lb(G.cR, 45));
+    const cs = [], cota = (...a) => { const c = cs.find(q => q[4] === a[4]); if (c) c[5]++; else cs.push([...a, 1]); };   // 5.398.1 (usuário 28/12/2026): chanfros iguais (mesma medida e ângulo) = uma cota só, com a quantidade: "3x 0,30 x 45°"
+    if (p.chF > 0) cota(DX(-p.chF / 2), DY(re - p.chF * tE / 2), xL, dyE - 8, lb(p.chF, aE));
+    if (p.chT > 0) cota(DX(-(h - p.chT / 2)), DY(re - p.chT * tE / 2), xD, dyE - 14, lb(p.chT, aE));
+    if (p.chI > 0) cota(DX(-p.chI / 2), DY(rR + cI / 2), xL, yT, lb(p.chI, p.angLbl ?? p.angI));
+    if (G.cR > 0) cota(DX(-(hF + G.cR / 2)), DY(ri + G.cR / 2), xL, yB, lb(G.cR, 45));
     const cab = dyI - yR >= 32;   // cabe entre as linhas do Ø da ponta e do Ø interno?
-    if (G.cB > 0) g += call(DX(-(h - G.cB / 2)), DY(rR + G.cB * G.tT / 2), xD, cab ? yR + 15 : dyI + 16, lb(G.cB, G.aT));
-    if (G.cR > 0) g += call(DX(-(hF + p.hRes - G.cR / 2)), DY(ri + G.cR * G.tC / 2), xD, G.cB > 0 && !cab ? dyI + 33 : dyI + 16, lb(G.cR, G.aC));
+    if (G.cB > 0) cota(DX(-(h - G.cB / 2)), DY(rR + G.cB * G.tT / 2), xD, cab ? yR + 15 : dyI + 16, lb(G.cB, G.aT));
+    if (G.cR > 0) cota(DX(-(hF + p.hRes - G.cR / 2)), DY(ri + G.cR * G.tC / 2), xD, G.cB > 0 && !cab ? dyI + 33 : dyI + 16, lb(G.cR, G.aC));
+    for (const [x, y, tx, ty, t, n] of cs) g += call(x, y, tx, ty, (n > 1 ? n + "x " : "") + t);
     // altura da ponta da frente e do ressalto; ponta curta: o texto sai para a esquerda da cota
     const x1 = DX(-hF), x2 = DX(-(hF + p.hRes)), yh = dyI + 30, tF = tolMk(fv3(hF), "0.1", "0");
     g += ext(x1, dyI + 4, x1, yh + 6) + ext(x2, dyI + 4, x2, yh + 6) + ext(dzf, yR + 4, dzf, yh + 6) + dimH(x1, x2, yh, tolMk(fv3(p.hRes), "0", "-0.1"));

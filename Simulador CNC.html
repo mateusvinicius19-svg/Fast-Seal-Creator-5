@@ -11906,6 +11906,8 @@ function drawingTools(p){
 function drawingSVG(p){   // v5.48.0: erro no desenho aparece na tela (e o PDF não é salvo)
   try { return cmInject(p, drawingSVGCore(p)); } catch(e){ errShow("Erro ao montar o desenho", e); return `<svg xmlns="http://www.w3.org/2000/svg" data-erro="1" viewBox="0 0 794 300" width="794" height="300"><rect width="794" height="300" fill="#fff"/><text x="20" y="60" fill="#a2231d" font-family="Arial" font-size="18" font-weight="700">ERRO NO DESENHO: ${esc(e && e.message ? e.message : String(e))}</text><text x="20" y="95" fill="#333" font-family="Arial" font-size="14">AVISE O RESPONSÁVEL. Confira as medidas; se continuar, tire um print.</text></svg>`; }
 }
+// 5.399.0: perfis do desenho comum (CORTE A-A / DETALHE B) com o contorno em z = 0 na frente — viram para a frente (Z0) ficar à DIREITA. Os outros já saem assim
+const FRENTE_DIR = ["iso", "semch", "psa108", "psa108c", "psa108f", "psa108a", "psg101", "psg102", "psg106", "dhr", "pso110", "pso111", "pse22", "psh110t"];
 function drawingSVGCore(p){ // PSE 120 (usuário 16/11/2026): UM desenho só para as duas peças (ANEL GT e anel de apoio) — o do conjunto; ringDrawP não é mais usado aqui
   if (p && is138(p.tipoGen)) p = pse138DrawP(p);   // PSE 138 (03/12/2026): desenho da peça escolhida (anel PTFE ou arruela A) com as medidas dela
    if (p && p.tipoGen === "psh107c") p = psh107cDrawP(p);   // PSH 107 com calço: folha da peça escolhida
@@ -11916,7 +11918,8 @@ function drawingSVGCore(p){ // PSE 120 (usuário 16/11/2026): UM desenho só par
   const ri = p.dint / 2, re = p.dext / 2, h = p.h, sec = (p.dext - p.dint) / 2;
   // 5.99.16 (usuário 25/11/2026): PSH 110 desenhado como sai usinado — face da frente (Z0) à DIREITA (perfil espelhado em Z)
   // 5.398.2 (usuário 28/12/2026: "na face da frente que falta" o chanfro): PSG 105 também com a frente à direita, como a máquina e a PSG 103
-  const mir110 = p.tipoGen === "psh110" || p.tipoGen === "psg105", prof = mir110 ? profileOf(p).map(([z, r]) => [-h - z, r]) : profileOf(p);
+  // 5.399.0 (usuário 28/12/2026: "Confere todos"): também arruelas, guias e anéis deste desenho comum. espC = as chamadas do detalhe B trocam de lado junto (ver call)
+  const espC = FRENTE_DIR.includes(p.tipoGen) && !(p.tipoGen === "pse22" && pse22Piece(p) === "M") || is138(p.tipoGen), mir110 = espC || p.tipoGen === "psh110" || p.tipoGen === "psg105", prof = mir110 ? profileOf(p).map(([z, r]) => [-h - z, r]) : profileOf(p);
   const f2 = v => fmtN(v, Math.abs(v - Math.round(v)) < 1e-9 ? 0 : (Math.abs(v * 10 - Math.round(v * 10)) < 1e-9 ? 1 : 2));
   // carimbo com as medidas da descrição/cadastro (usuário 07/11/2026): com ALOJAMENTO a altura do alojamento; raspador com as duas alturas.
   // As vistas continuam com a altura final da peça.
@@ -11995,7 +11998,9 @@ function drawingSVGCore(p){ // PSE 120 (usuário 16/11/2026): UM desenho só par
   // 5.140.0 (usuário 03/12/2026): PSR 118 — secção total do outro lado (corpo, à esquerda); à direita ficam D e a cota até a ponta do lábio
   const sL = p.tipoGen === "psr118", xS = sL ? dzf - 34 : dS;
   g += (sL ? ext(dzf - 4, dyE, xS - 8, dyE) + ext(dzf - 4, dyI, xS - 8, dyI) : ext(dzb + 4, dyE, dS + 8, dyE) + ext(dzb + 4, dyI, dS + 8, dyI)) + dimV(xS, dyE, dyI, secTolOv(p, "Secção " + f2(sec)) || (psoW ? tolMk("Secção " + f2(sec), String(psoW), String(-psoW)) : isPSG(p.tipoGen) ? tolMk("Secção " + f2(sec), "0", "-0.05") : isPSA(p.tipoGen) || p.tipoGen === "semch" ? tolMk("Secção " + f2(sec), "0.1", "-0.1") : secTol ? tolMk("Secção " + f2(sec), "0.1", "-0.05") : "Secção " + f2(sec)), 1);
-  const call = (x, y, tx, ty, txt) => `<line x1="${x}" y1="${y}" x2="${tx}" y2="${ty}" class="e"/><text x="${tx + (tx < x ? -4 : 4)}" y="${ty + 4}" class="tn" text-anchor="${tx < x ? "end" : "start"}">${txt}</text>`;
+  const mX = x => espC ? dzf + dzb - x : x;   // 5.399.0: lado trocado no perfil virado (as chamadas à direita ficam a 16 da peça, à esquerda a 28)
+  const call = (x, y, tx, ty, txt, a, fixo) => { if (espC && !fixo){ x = mX(x); tx = mX(tx) - 12; ty = ty === dyE - 6 ? dyE + 20 : ty === dyE + 20 ? dyE - 6 : ty; } return `<line x1="${x}" y1="${y}" x2="${tx}" y2="${ty}" class="e"/><text x="${tx + (tx < x ? -4 : 4)}" y="${ty + 4}" class="tn" text-anchor="${tx < x ? "end" : "start"}">${txt}</text>`; };
+  const cV = (z, a, b) => call(z, DY((re + ri) / 2), dzb + 22, (dyE + dyI) / 2 - 4, a, "", true) + `<text x="${dzb + 26}" y="${(dyE + dyI) / 2 + 13}" class="tn">${b}</text>`;   // 5.399.0: em 2 linhas, cabe antes da cota da secção
   if (p.tipoGen === "pse106") {
     const G = pseFscGeom(p);
     const lbl = (x, y, txt, anchor = "start") => `<text x="${x}" y="${y}" class="tn" text-anchor="${anchor}">${txt}</text>`;
@@ -12035,8 +12040,8 @@ function drawingSVGCore(p){ // PSE 120 (usuário 16/11/2026): UM desenho só par
     const yb = dyE - 14; g += ext(M(G.zf), dyE - 4, M(G.zf), yb - 6) + dimH(dzf, M(G.zf), yb, `B ${fmtN(G.B, 2)}`);
   } else if (p.tipoGen === "psh110t") {   // PSH 110 30°: peça escolhida do chevron — V de 30° com fundo redondo
     const G = psh110tGeom(p), C = psh110tContours(p);
-    if (C.notch) g += call(DX(-C.notch), DY(G.rm), dzf - 40, (dyE + dyI) / 2, `V 30° · fundo ${fmtN(C.notch, 2)} · R${fmtN(C.R, 2)}`);
-    if (C.nose !== undefined) g += call(DX(0), DY(G.rm), dzf - 40, (dyE + dyI) / 2, `ponta V 30° · reta ${fmtN(2 * C.nose, 2)}`);
+    if (C.notch) g += cV(DX(-h + C.notch), `V 30° · R${fmtN(C.R, 2)}`, `fundo ${fmtN(C.notch, 2)}`);
+    if (C.nose !== undefined) g += cV(DX(-h), "ponta V 30°", `reta ${fmtN(2 * C.nose, 2)}`);
     if (C.k === "M" && G.pM > 0) g += call(DX(-h), DY(G.rm), dzb + 22, (dyE + dyI) / 2 + 28, `paralelo ${fmtN(G.pM, 2)}`);
   } else if (p.tipoGen === "pse22") {   // PSE 22: anéis com os chanfros; ativador com degrau, platô e os 2 canais do interno
     const { k, g: Q } = pse22Part(Object.assign({}, p, { dint: p.dAl, dext: p.DAl, h: p.hAl, hp: "" })), T30 = Math.tan(30 * Math.PI / 180);
@@ -12055,13 +12060,13 @@ function drawingSVGCore(p){ // PSE 120 (usuário 16/11/2026): UM desenho só par
     }
   } else if (p.ringA) {   // anel de apoio (PSE 102 R / PSE 120): chanfros 45° no externo e na frente do interno, 30° atrás no interno
     const { g: RG, o: RO } = ringOpts(Object.assign({}, p, { dint: p.dAl, dext: p.DAl, h: p.hAl })), { c, cE, cF, zBI } = ringChamf(p, RG, RO), T30 = Math.tan(30 * Math.PI / 180);
-    if (RG.ct) g += ct238Cotas(RG, p.tipoGen === "pse238", DX, DY, call, dimH, ext); else {
+    if (RG.ct) g += ct238Cotas(RG, p.tipoGen === "pse238", DX, DY, call, (a, b, ...q) => dimH(mX(b), mX(a), ...q), (a, y1, b, y2) => ext(mX(a), y1, mX(b), y2)); else {
     g += call(DX(-cE / 2), DY(re - cE / 2), dzf - 28, dyE - 6, `${fmtN(cE, 2)} x 45°` + (cE !== c ? " (encaixe)" : "")) + (RO.cEncaixe ? "" : call(DX(-(h - c / 2)), DY(re - c / 2), dzb + 16, dyE + 20, `${fmtN(c, 2)} x 45°`));
     g += call(DX(-cF / 2), DY(ri + cF / 2), dzf - 28, dyI + 18, `${fmtN(cF, 2)} x 45°`) + call(DX(-(h - zBI / 2)), DY(ri + zBI * T30 / 2), dzb + 16, dyI + 18, `${fmtN(zBI, 2)} x 30°`); }
   } else if (p.tipoGen === "psh110") {   // PSH 110: peça escolhida do chevron — altura e V
     const G = psh110Geom(p), C = psh110Contours(p);   // 5.99.16: perfil espelhado (frente à direita) → chamadas trocam de lado
-    if (C.notch) g += call(DX(-h + C.notch), DY(G.rm), dzb + 22, (dyE + dyI) / 2, `V 45° · fundo ${fmtN(C.notch, 2)}`);
-    if (C.nose) g += call(DX(-h), DY(G.rm), dzb + 22, (dyE + dyI) / 2, `ponta V 45° · reta ${fmtN(2 * C.nose, 2)}`);
+    if (C.notch) g += cV(DX(-h + C.notch), "V 45°", `fundo ${fmtN(C.notch, 2)}`);
+    if (C.nose) g += cV(DX(-h), "ponta V 45°", `reta ${fmtN(2 * C.nose, 2)}`);
     if (C.k === "M" && G.pM > 0) g += call(DX(0), DY(G.rm), dzf - 22, (dyE + dyI) / 2 + 28, `paralelo ${fmtN(G.pM, 2)}`, "end");   // v5.40.0: atrás sem canto vivo
   } else if (p.tipoGen === "psa109") {   // PSA 109: chanfros da frente (menores) e de trás + raio na face
     const G = psa109Geom(p), kI = 1 / TAN(60), aB = p.angIB > 0 ? p.angIB : 30;
@@ -12132,11 +12137,11 @@ function drawingSVGCore(p){ // PSE 120 (usuário 16/11/2026): UM desenho só par
   const g56 = isPSG56(p.tipoGen) ? psg56Geo(p) : null;   // chanfro de trás da ponta: o que a ferramenta alcança (0 = sem)
   if (!(g56 && g56.e6)) g += call(DX(-(h - p.chT / 2)), DY((p.tipoGen === "psg104" || p.tipoGen === "psg106" ? p.dReb / 2 : re) - p.chT / 2), dzb + 16, dyE + 20, `${fmtN(p.chT, 2)} x ${fmtN(p.angE || 45, 0)}°`);
   g += call(DX(-p.chI / 2), DY(riP + cI / 2), dzf - 28, dyI + 18, `${fmtN(p.chI, 2)} x ${fmtN(p.angLbl ?? p.angI, 0)}°`);
-  if (g56 && g56.cB > 0) g += g56.e6 ? call(DX(-(h - g56.cB / 2)), DY(p.dReb / 2 - g56.cB * g56.tT / 2), dzb + 16, dyE + 20, `${fmtN(g56.cB, 2)} x ${fmtN(g56.aT, 0)}°`) : call(DX(-(h - g56.cB / 2)), DY(p.dReb / 2 + g56.cB * g56.tT / 2), dzb + 16, dyI + 18, `${fmtN(g56.cB, 2)} x ${fmtN(g56.aT, 0)}°`);
+  if (g56 && g56.cB > 0) g += g56.e6 ? call(DX(-(h - g56.cB / 2)), DY(p.dReb / 2 - g56.cB * g56.tT / 2), dzb + 16, DY(p.dReb / 2) + 12, `${fmtN(g56.cB, 2)} x ${fmtN(g56.aT, 0)}°`) : call(DX(-(h - g56.cB / 2)), DY(p.dReb / 2 + g56.cB * g56.tT / 2), dzb + 16, dyI + 18, `${fmtN(g56.cB, 2)} x ${fmtN(g56.aT, 0)}°`);
   if (!(g56 && !g56.e6)) g += call(DX(-(h - p.chI / 2)), DY((p.tipoGen === "psg103" || p.tipoGen === "psg105" ? p.dReb / 2 : ri) + (p.angIB ? p.chI * TAN(p.angIB) : cI) / 2), dzb + 16, dyI + 18, `${fmtN(p.chI, 2)} x ${fmtN(p.angIB || p.angLbl || p.angI, 0)}°`);
   }
   if (isCanalC(p)){ const G = canalCGeom(p);   // PSO 110 / PSO 111: canal no centro
-    if (!G.none) g += G.EXT ? call(DX(-h / 2 - G.hb * 0.5), DY(re - G.d * 0.9), dzb + 30, dyE - 12, "Canal " + canalCTxt(p)) : call(DX(-h / 2 - G.hb * 0.5), DY(ri + G.d * 0.9), dzb + 30, dyI + 36, "Canal " + canalCTxt(p)); }
+    if (!G.none) g += G.EXT ? call(DX(-h / 2 - G.hb * 0.5), DY(re - G.d * 0.9), dzb + 30, dyE - 12, "Canal " + canalCTxt(p), "", true) : call(DX(-h / 2 - G.hb * 0.5), DY(ri + G.d * 0.9), dzb + 30, dyI + 36, "Canal " + canalCTxt(p), "", true); }
   g += `<text x="${(dzf + dzb) / 2}" y="${dyI + (p.tipoGen === "psg105" ? 58 : 44) + (oAt === "dp" ? oL * ds : 0)}" class="vt" text-anchor="middle">DETALHE B (ampliado)</text>`;
   if (rosc) g += psg104RoscaSVG(p, rosc, DX, DY, ds);   // rosca: filetes desenhados no detalhe (5.206.0)
   if (p.tipoGen === "psg104" && p.dReb > 0 && p.hReb > 0){   // PSG 104: altura e Ø do rebaixo externo (face de trás do detalhe, em cima)
@@ -12150,8 +12155,8 @@ function drawingSVGCore(p){ // PSE 120 (usuário 16/11/2026): UM desenho só par
     g += ext(dzb + 4, yR, xs + 6, yR) + dimV(xs, yR, dyI, f2((p.dReb - p.dint) / 2));
   }
   if (p.tipoGen === "psg106" && p.dReb > 0 && p.hRes > 0){   // PSG 106 (a 105 tem as cotas dela, 5.396.0): altura e posição do ressalto, Ø e secção das pontas
-    const e6 = p.tipoGen === "psg106", hF = psg56HF(p), x1 = DX(-hF), x2 = DX(-(hF + p.hRes)), yB = e6 ? dyE : dyI, yR = DY(p.dReb / 2), yh = e6 ? dyE - 13 : dyI + 24, k = e6 ? -1 : 1;
-    g += ext(x1, yB + 4 * k, x1, yh + 6 * k) + ext(x2, yB + 4 * k, x2, yh + 6 * k) + dimH(x1, x2, yh, fv3(p.hRes), e6 ? undefined : yh + 14) + ext(dzf, yR + 4 * k, dzf, yh + 6 * k) + dimH(dzf, x1, yh, fv3(hF), e6 ? undefined : yh + 14);
+    const e6 = p.tipoGen === "psg106", hF = psg56HF(p), x1 = mX(DX(-hF)), x2 = mX(DX(-(hF + p.hRes))), xF = mX(dzf), yB = e6 ? dyE : dyI, yR = DY(p.dReb / 2), yh = e6 ? dyE - 13 : dyI + 24, k = e6 ? -1 : 1;
+    g += ext(x1, yB + 4 * k, x1, yh + 6 * k) + ext(x2, yB + 4 * k, x2, yh + 6 * k) + dimH(x2, x1, yh, fv3(p.hRes), e6 ? undefined : yh + 14) + ext(xF, yR + 4 * k, xF, yh + 6 * k) + dimH(x1, xF, yh, fv3(hF), e6 ? undefined : yh + 14);
     { const G = psg56Geo(p), cR = G.cR, rr = e6 ? re - cR * G.tC / 2 : ri + cR * G.tC / 2; if (cR > 0) g += call(DX(-(hF + p.hRes - cR / 2)), DY(rr), dzb + 16, e6 ? dyE - 8 : dyI - 2, `${fmtN(cR, 2)} x ${fmtN(G.aC, 0)}°`) + (G.aC !== 45 ? call(DX(-(hF + cR / 2)), DY(e6 ? re - cR / 2 : ri + cR / 2), dzf - 28, e6 ? dyE - 24 : dyI - 2, `${fmtN(cR, 2)} x 45°`) : ""); }
     g += `<text x="${dzf - 6}" y="${yR + (e6 ? -6 : 14)}" class="tn" text-anchor="end">pontas Ø ${fmtN(p.dReb, 2)}</text>`;
     const xs = dzb + 96;
@@ -12200,7 +12205,7 @@ function drawingSVGCore(p){ // PSE 120 (usuário 16/11/2026): UM desenho só par
       const q = pse138Q(Object.assign({}, p, { peca: k, dint: d, dext: D, h: Hh, ringA: false })), L = pse138Opts(q).g.Ls, x0 = (Hh - L) / 2;
       const prof = ringProfile(pse138DrawP(q));
       for (const [, r] of prof) yLo = Math.max(yLo, Y(r));   // 5.199.4: PSH 138 também
-      g += `<path d="${prof.map(([z, r], i) => `${i ? "L" : "M"}${X(x0 - z).toFixed(2)},${Y(r).toFixed(2)}`).join("")}Z" class="p" style="stroke-width:${(k === "A") === A ? 1.6 : 0.8};fill:${fill}"/>`;
+      g += `<path d="${prof.map(([z, r], i) => `${i ? "L" : "M"}${X(x0 + L + z).toFixed(2)},${Y(r).toFixed(2)}`).join("")}Z" class="p" style="stroke-width:${(k === "A") === A ? 1.6 : 0.8};fill:${fill}"/>`;
     }
     g += `<rect x="${X(0).toFixed(2)}" y="${Y(D / 2).toFixed(2)}" width="${(Hh * sc).toFixed(2)}" height="${(S * sc).toFixed(2)}" fill="none" stroke="#777" stroke-width="0.8" stroke-dasharray="4 3"/>`;
     g += ext(X(0), Y(D / 2) - 3, X(0), Y(D / 2) - 16) + ext(X(Hh), Y(D / 2) - 3, X(Hh), Y(D / 2) - 16) + dimH(X(0), X(Hh), Y(D / 2) - 12, "H " + f2(Hh));

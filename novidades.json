@@ -3,7 +3,7 @@
   "id": "2026-12-28",
   "data": "28/12/2026",
   "quando": "",
-  "versao": "5.398.2",
+  "versao": "5.399.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -43,6 +43,10 @@
     "sub": "",
     "cor": "#1864ab",
     "itens": [
+     [
+      "Desenhos com a frente à direita",
+      "Agora <b>todos os perfis</b> saem com a <b>frente (Z0) à direita</b>, igual na máquina. Viraram: PSE 108, PSE 142, PSA 108, PSG 101, 102 e 106, PSH 124, PSO 110 e 111, PSE/PSH 138, PSE 300, PSE/PSH 238, PSE 22 e PSH 110 30°. Desenho <b>já impresso</b> desses perfis está com a frente à <b>esquerda</b>. O programa não muda."
+     ],
      [
       "PSG 105: cotas do desenho",
       "O <b>Ø do rebaixo</b> agora tem cota própria no Corte A-A, do <b>lado direito</b>, os <b>chanfros</b> não ficam mais um em cima do outro e entraram as tolerâncias: secção da ponta <b>0/−0,05</b>, ressalto <b>0/−0,1</b> e ponta da frente <b>+0,1/0</b>."

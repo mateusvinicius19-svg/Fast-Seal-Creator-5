@@ -5,6 +5,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.399.0 — Desenho de todos os perfis com a frente à direita (28/12/2026)
+- Usuário: "a importância do padrão nos desenhos: já tinha falado sobre ser igual é usinado" e "Confere todos". Conferidos os 80 perfis (contorno do programa x desenho).
+- Viraram (frente Z0 à DIREITA, corte A-A, detalhe B, chamadas e isométrica): PSE 108 / ISO (e PSE 142), SEM CHANFRO, PSA 108 (todas), PSG 101, 102 e 106, PSH 124 (DHR), PSO 110, PSO 111,
+  PSE / PSH 138, PSE 300, PSE / PSH 238, PSE 22 e PSH 110 30°. Nos anéis 138 / 300 / 238 o conjunto montado virou junto. Lista em `FRENTE_DIR`; os outros já saíam assim.
+- PSH 110 (45° e 30°): o texto do V saiu de cima da cota da secção (duas linhas). PSG 106: "pontas Ø" separado do chanfro de trás.
+- Só desenho: nenhum programa muda. DXF e 3D para o Inventor não mudaram.
 ## 5.398.2 — Desenho da PSG 105 com a frente à direita (28/12/2026)
 - Usuário: "preciso do chanfro no rebaixo, na face da frente que falta". O programa já faz o chanfro na frente; o desenho mostrava a frente à esquerda, então a quina sem
   chanfro (a de trás, onde o interno não alcança) aparecia no lado lido como frente. Agora a frente (Z0) fica à direita, como na máquina e na PSG 103.

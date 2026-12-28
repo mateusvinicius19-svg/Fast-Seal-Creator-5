@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.394.1 — PSG 105: parte de trás com a D74 (28/12/2026)
+- Usuário: "na psg 105 a ferramenta que vai fazer é a d74 e não d84"; perguntado, a rotação continua em M4 (volta para M3 antes do corte).
+- Usuário: "apenas no pu vai ser m3, as pastilhas são diferentes": em PU a placa fica em M3, sem as linhas de inverter e de voltar.
+- D74 no mesmo T livre do programa: T2D74 (POM, PTFE, NBR) ou T4D74 (PU). Passes, medidas e avanço iguais (mesma lâmina 0,8 e mesmo zero).
 ## 5.394.0 — PSG 105 e PSG 106: chanfro de trás do ressalto passa da parede (28/12/2026)
 - Usuário: "estenda o chanfro do perfil no lado do rebaixo para até depois da peça, para se acontecer de a ferramenta estar fora não ficar um paralelo".
 - O chanfro do canto de trás do ressalto (T4D4 / T1D45 no 105, externo no 106) terminava na parede e seguia reto: com a D84 / T6D6 fora em Z sobrava um

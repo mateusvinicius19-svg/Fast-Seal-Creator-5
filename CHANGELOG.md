@@ -5,6 +5,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.391.0 — PSO 115 e PSO 116 com as medidas do Mastor (28/12/2026)
+- Usuário: "ajuste o PSO 115 e 116 com as medidas do Mastor". Só esses dois perfis mudaram.
+- Aperto de 0,5 % no Ø que veda (era 0); assento do O-ring e secção da peça pela tabela do Mastor (canal 6,3: assento 0,96 / 1,00, era 0,316); canal 6 com
+  tabela própria; altura = canal − 0,2 / − 0,4 (era − 0,3); canal 2,2 sem canaleta; canal 8,1 com canaleta de 1,54.
+- Exemplo PSO 115 85 x 100,5 x 6,3: peça Ø84,58 x Ø93,77 x 5,90 (era Ø85 x Ø92,90 x 6,00). Bucha automática acompanha.
+- Conferido: 13 medidas da aba V com até 0,01 mm; 1008 casos (material, assento, medida da peça ou do alojamento) geram sem erro. Falta a primeira peça na máquina.
 ## 5.390.2 — Medidas lidas no Mastor registradas (28/12/2026)
 - Usuário: "acesse o mastor e pegue tudo de informação que temos pendentes … aproveite ao máximo". Só documentos: perfis, programas e desenhos sem mudança.
 - `Claude contexto/`: PSO 104/105, PSO 115/116, PSE 138 e PSE 22 (PS26A e PS26C) com as medidas da aba V e o que está diferente do Simulador.

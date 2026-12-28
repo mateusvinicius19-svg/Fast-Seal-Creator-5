@@ -1,5 +1,25 @@
 [
  {
+  "id": "2026-12-28",
+  "data": "28/12/2026",
+  "quando": "",
+  "versao": "5.391.0",
+  "grupos": [
+   {
+    "ic": "🔧",
+    "t": "Programas",
+    "sub": "muda o que vai para a máquina",
+    "cor": "#d9480f",
+    "itens": [
+     [
+      "PSO 115 e PSO 116: medidas iguais às do Mastor",
+      "Agora saem com <b>aperto de 0,5 %</b> no Ø que veda, <b>assento do O-ring mais fundo</b> e altura = canal − 0,2 (ou − 0,4 acima de 6,2). Ex.: PSO 115 85 x 100,5 x 6,3 = peça <b>Ø84,58 x Ø93,77 x 5,90</b> (era Ø85 x Ø92,90 x 6,00). A <b>bucha pode mudar</b>. Para sair sem aperto, digite <b>0</b> no campo Aperto. Confira a primeira peça."
+     ]
+    ]
+   }
+  ]
+ },
+ {
   "id": "2026-12-23",
   "data": "23/12/2026",
   "quando": "",

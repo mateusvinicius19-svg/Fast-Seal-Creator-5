@@ -528,7 +528,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.396.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.396.1</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -5581,11 +5581,12 @@ function psg56Check(p, base, aviso){
 }
 // 5.395.0 (usuário 28/12/2026: "a D74 no PU afunda até no máximo 4,3 de secção a contar do lábio; mais fundo que isso seria a D24, mas ela é mais
 // grossa, 2 mm; a D74 nos outros materiais pode chegar até 6 mm"; "o bedame está descendo demais sem necessidade"): ferramenta pelo degrau.
-// D24 em M3 em qualquer material (54 programas da pasta com a D24, todos em M3, zero no canto da frente). alem = quanto a lâmina cobre com certeza
-// atrás do zero (D74 0,8; D24 2 mm, no cadastro 1,8 / 1,4: conta 1,4), com 0,2 de sobra na D74.
+// D24 em M3 em qualquer material (54 programas da pasta com a D24, todos em M3, zero no canto da frente). alem = quanto a lâmina da D24 cobre com
+// certeza atrás do zero (2 mm, no cadastro 1,8 / 1,4: conta 1,4). 5.396.1 (usuário: "o bedame que descia demais era o que cortava a peça, o outro
+// já está no padrão certo"): a D74 volta a levar o zero até a altura (alem 0); só o corte desce menos.
 function psg105Bed(p){
   const st = (Number(p.dReb) - Number(p.dint)) / 2, pu = p.matA === "PU";
-  return st > (pu ? 4.3 : 6) + 1e-9 ? { d: "D24", st, w: 2, passo: 1.2, alem: 1.4, m3: true, nome: "BEDAME INTERNO 2" } : { d: "D74", st, w: 0.8, passo: D74_PASSO, alem: 0.6, m3: pu, nome: "BEDAME INTERNO 0.8" };
+  return st > (pu ? 4.3 : 6) + 1e-9 ? { d: "D24", st, w: 2, passo: 1.2, alem: 1.4, m3: true, nome: "BEDAME INTERNO 2" } : { d: "D74", st, w: 0.8, passo: D74_PASSO, alem: 0, m3: pu, nome: "BEDAME INTERNO 0.8" };
 }
 GEN.psg105 = {
   name: "PSG 105 (guia com ressalto interno)",
@@ -5624,11 +5625,11 @@ function psg105D74(lines, p){
   const xM = dB - (dB >= 22 ? 5 : 2);   // 5.394.2 (usuário 28/12/2026): entra em 10, recua 5 entre os passes e sai em 10 no último
   const m3 = B.m3;   // PU: pastilha diferente, D74 em M3; D24 sempre em M3
   // corte: a ponta já está aberta no Ø dela, então o bedame só desce até 2 abaixo desse Ø (antes ia até abaixo do Ø int.). Só quando o acabamento
-  // do interno cobre a largura do corte (senão sobraria um anel na face da peça seguinte) e sempre 0,4 abaixo do Ø em que esse acabamento terminou.
+  // do interno cobre a largura do corte (senão sobraria um anel na face da peça seguinte) e, onde a lâmina de trás não abriu a largura do corte, 0,4 abaixo do Ø em que esse acabamento terminou.
   { const g = psg56Geo(q), iG = L.findIndex((l, i) => i > iC && /^G1 X[\d.]+/.test(l)), iF = L.findIndex(l => /INICIO DO PERFIL PE.A 1/.test(l));
     const zF = iF < 0 ? 0 : Math.max(0, ...L.slice(iF, L.findIndex((l, i) => i > iF && /^G90\b/.test(l))).map(l => { const m = String(l).split(";")[0].match(/Z-([\d.]+)/); return m ? Number(m[1]) : 0; }));
     if (iG > 0 && zF >= p.h + (Number(p.bed) || 0) - 1e-9){
-      const x0 = Number(L[iG].match(/X([\d.]+)/)[1]), xF = g.cB > 0 ? dP : dB + 2 * (g.cR + g.eC) * g.tC, x1 = Math.min(dP - 2, xF - 0.4);
+      const x0 = Number(L[iG].match(/X([\d.]+)/)[1]), xF = g.cB > 0 ? dP : dB + 2 * (g.cR + g.eC) * g.tC, x1 = !B.alem && B.w >= (Number(p.bed) || 0) - 0.25 ? dP - 2 : Math.min(dP - 2, xF - 0.4);   // 5.396.1: a D74 já abriu a largura do corte (falta no máx. 0,25, sai no faceamento)
       if (x1 > x0) L[iG] = L[iG].replace(/X[\d.]+/, "X" + g3(x1)); } }
   L.splice(iC, 0, ...(m3 ? [] : [`G97 S${S} M4 ;(${B.d} - ROTACAO M4)`]), T + " ;(PARTE DE TRAS DO RESSALTO)", "G0 X" + g3(xR) + " Z" + g3(p.zAp),
     ...psg56Tras(q, -1, dP, xR, B.passo, xM, B.alem), zT, ...(m3 ? [] : [`G97 S${S} M3 ;(VOLTA PARA M3)`]));
@@ -11942,9 +11943,9 @@ function drawingSVGCore(p){ // PSE 120 (usuário 16/11/2026): UM desenho só par
   g += `<line x1="${zf}" y1="${yI}" x2="${zb}" y2="${yI}" class="o"/>`;
   g += `<line x1="${zf - 30}" y1="${yAx}" x2="${zb + 30}" y2="${yAx}" class="ax"/>`;
   const dimM = (x, y1, txt) => { const y2 = yAx + 14, ty = (y1 + yAx) / 2; return `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" class="d" marker-start="url(#a)"/><text x="${x - 7}" y="${ty}" class="t" text-anchor="middle" transform="rotate(-90 ${x - 7} ${ty})">${txt}</text>`; };
-  const r105 = p.tipoGen === "psg105" && p.dReb > 0;   // 5.396.0: PSG 105 com a cota do Ø do rebaixo entre a do Ø int. e a do Ø ext.
-  const xE = zf - (r105 ? 142 : 95), xI = zf - 48;
-  if (r105) g += ext(zf - 4, Y(p.dReb / 2), xE + 39, Y(p.dReb / 2)) + dimM(zf - 95, Y(p.dReb / 2), tolMk("Ø " + f2(p.dReb), p.tiS, p.tiI));
+  const r105 = p.tipoGen === "psg105" && p.dReb > 0;   // PSG 105: cota do Ø do rebaixo do lado direito do corte (5.396.1, usuário 28/12/2026)
+  const xE = zf - 95, xI = zf - 48;
+  if (r105) g += ext(zb + 4, Y(p.dReb / 2), zb + 52, Y(p.dReb / 2)) + dimM(zb + 44, Y(p.dReb / 2), tolMk("Ø " + f2(p.dReb), p.tiS, p.tiI));
   g += ext(zf - 4, yE, xE - 8, yE) + dimM(xE, yE, tolMk("Ø " + f2(p.dext), p.teS, p.teI));
   g += ext(zf - 4, yI, xI - 8, yI) + dimM(xI, yI, tolMk("Ø " + f2(p.dint), p.tiS, p.tiI));
   const yH = yE - 46;   // acima da letra B do detalhe

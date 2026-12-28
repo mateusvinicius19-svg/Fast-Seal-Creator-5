@@ -3,7 +3,7 @@
   "id": "2026-12-28",
   "data": "28/12/2026",
   "quando": "",
-  "versao": "5.396.1",
+  "versao": "5.397.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -51,6 +51,10 @@
     "sub": "",
     "cor": "#2b8a3e",
     "itens": [
+     [
+      "ARGUS pendente: botão 🗑 Descartar",
+      "Digitou o <b>Cód. interno errado</b>? Na lista 🔔 de pendentes, <b>🗑 Descartar</b> tira o pedido da fila sem mexer no ARGUS. Depois corrija o código e salve de novo."
+     ],
      [
       "Um tema para cada mês",
       "A partir de <b>7 de janeiro</b> o Simulador troca de tema sozinho todo mês: verão, Carnaval, Páscoa, Festa Junina, Outubro Rosa e outros, com a contagem para as festas. Para desligar, clique no <b>desenho do mês</b> no topo."

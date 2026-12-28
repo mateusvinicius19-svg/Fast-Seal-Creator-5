@@ -5,6 +5,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.403.0 — ARGUS pendente: motivo claro e 🔍 Ver erro (28/12/2026)
+- Usuário (lista de pendentes, itens 168, 27843 e 964): "precisa ser mais claro ou poder abrir para ver o erro, não estou conseguindo entender os erros".
+- Coluna Motivo em texto simples (`PEND_ERROS`, `pendExplica`), também para os pedidos antigos da fila.
+- **🔍 Ver erro** na linha (`pendVer`/`pendDetalhe`): lê o item no ARGUS na hora (`/argus/conferir`, não grava) e mostra o que aconteceu, o que fazer e
+  a comparação "No ARGUS hoje" x "Neste pedido" (perfil, medidas, programa, Anexo 1 e 2), com ≠ no que é diferente.
+- Mensagens novas dizem o número: "já está com o programa 29071 no ARGUS e este pedido é do 47201" (`argusJaTem`). "Vínculo incompleto" virou "está com o
+  programa "166A", que não é só número" (`argus\Argus.ps1`, que agora devolve o cadastro junto com o erro). As regras de gravação não mudaram.
 ## 5.402.0 — PSG 106: limite de profundidade da T6D6 (28/12/2026)
 - Usuário: "6 na secção, totalizando 12 total". Degrau acima de 6 mm por lado (12 no Ø) mostra ATENÇÃO na mensagem do Gerar. Até 6 nada muda; acima, o programa sai igual, só com o aviso.
 ## 5.401.0 — PSG 106 com as mudanças da PSG 105 (28/12/2026)

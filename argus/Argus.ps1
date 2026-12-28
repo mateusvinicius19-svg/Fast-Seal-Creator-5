@@ -194,7 +194,9 @@ function ArgusConferir($p, $d) {
       if ($null -eq $v -or $v -is [DBNull] -or [Math]::Abs([double]$v - $mp[$i]) -gt 0.0001) { $ok = $false } }
     if (-not $ok) { $pend = "As medidas do PDF ($($mp -join ' x ')) não correspondem às do item no ARGUS (aba Part Seals: $(($a.medidas | ForEach-Object { if ($null -eq $_) { '?' } else { [double]$_ } }) -join ' x ')). Confira o Cód. interno." }
   }
-  if ($d.programa -and $null -ne $a.programaId -and $a.programa -notmatch '^\d+$') { throw (ArgusErro 'O vínculo atual do programa está incompleto no ARGUS. Corrija a referência no cadastro.') }
+  if ($d.programa -and $null -ne $a.programaId -and $a.programa -notmatch '^\d+$') { # 5.403.0 (usuário 28/12/2026: "não estou conseguindo entender os erros"): diz qual é o programa (item 168 = "166A")
+    throw (ArgusErro $(if ($a.programa) { "No ARGUS o item está com o programa `"$($a.programa)`", que não é só número. O Simulador não troca esse tipo sozinho: corrija o Código do programa no cadastro (aba Part Seals)." }
+      else { 'No ARGUS o Código do programa do item aponta para um cadastro sem número. Corrija o Código do programa no cadastro (aba Part Seals).' })) }
   $conflitos = @()
   $outro1 = $a.anexo1 -and -not (ArgusMesmoCaminho $a.anexo1 $d.anexo1)
   $campo = if ($outro1 -and (-not $a.anexo2 -or (ArgusMesmoCaminho $a.anexo2 $d.anexo1))) { 'ANEXO2' } else { 'ANEXO1' }
@@ -326,7 +328,7 @@ function ArgusVincular($ped, [bool]$escrever) {
   $c = ArgusConfig
   if (-not $c -or -not $c.senha) { return @{ ok = $false; semConexao = $true; erro = 'Conexão com o ARGUS não configurada (botão 🔌 ARGUS).' } }
   try { $d = ArgusNormalizar $ped } catch { if (-not $_.Exception.Data['argusConflito']) { return @{ ok = $false; erro = $_.Exception.Message } }; return @{ ok = $true; gravado = $false; conflito = $true; erro = $_.Exception.Message } }
-  $cn = $null; $tx = $null; $commit = $false
+  $cn = $null; $tx = $null; $commit = $false; $p = $null
   try {
     $cn = ArgusAbrir $c $c.senha
     $tx = ArgusTx $cn $escrever
@@ -372,7 +374,10 @@ function ArgusVincular($ped, [bool]$escrever) {
     ArgusRegistrar @{ id = $gid; antesBruto = $antesBruto; pedido = "$(([string]$ped.item).Trim())_$(if ($ped.programa) { ([string]$ped.programa).Trim() } else { 'sem-programa' }).json"; item = $d.item; programa = $d.programa; pdf = $d.anexo1; campo = $campoF; parcial = $parcial; pendencia = $pend; confirmado = $aut; anexoForcado = [bool]$forcar; programaCriado = $prog.criado; antes = $cf.atual; depois = $depois }
     return (ArgusJunta $base @{ id = $gid; gravado = $true; parcial = $parcial; pendencia = $pend; anexo = $(if ($campoF -eq 'ANEXO2') { 2 } else { 1 }); anexoForcado = [bool]$forcar; programaCriado = $prog.criado; depois = $depois })
   } catch {
-    if ($_.Exception.Data['argusConflito'] -and -not $commit) { return @{ ok = $true; gravado = $false; conflito = $true; erro = $_.Exception.Message } }
+    if ($_.Exception.Data['argusConflito'] -and -not $commit) {
+      $rc = @{ ok = $true; gravado = $false; conflito = $true; erro = $_.Exception.Message }
+      if ($p) { $rc.atual = ArgusEstado $p; $rc.ativo = [bool](ArgusAtivo $p.ATIVO) }   # 5.403.0: o 🔍 Ver erro mostra o cadastro de hoje
+      return $rc }
     $m = $_.Exception.GetBaseException().Message
     if ($commit) { $m = "A gravação foi enviada, mas a confirmação falhou: $m" }
     elseif ($m -match 'deadlock|lock conflict|concurrent transaction|update conflict') { $m = 'O item está aberto/sendo editado no ARGUS. Feche o cadastro e salve de novo.' }

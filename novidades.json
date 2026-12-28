@@ -3,7 +3,7 @@
   "id": "2026-12-28",
   "data": "28/12/2026",
   "quando": "",
-  "versao": "5.412.0",
+  "versao": "5.413.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -83,6 +83,10 @@
     "sub": "",
     "cor": "#2b8a3e",
     "itens": [
+     [
+      "ARGUS: trocar o Anexo 1 que não existe mais",
+      "Se o PDF do <b>Anexo 1</b> não está mais na pasta, o Simulador avisa e pergunta: <b>OK</b> troca o Anexo 1; <b>Cancelar</b> grava no Anexo 2."
+     ],
      [
       "ARGUS: acha o Cód. interno certo pelo programa",
       "Código digitado que <b>não existe</b>: o Simulador procura também o item que <b>já usa o mesmo programa</b>, com o mesmo perfil e medidas, e mostra qual é."

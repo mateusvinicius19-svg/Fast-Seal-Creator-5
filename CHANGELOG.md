@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.414.2 — Mastor: coleta das medidas que faltavam (28/12/2026)
+- Usuário: "Coleta do Mastor". Lidos RB01, RS16P, VPA05, PS17H, PS17I e DFS01 (duas medidas cada) e a segunda medida de RS17, PS17 e WH12B:
+  `Claude contexto/mastor-perfis-sem-gerador.md`.
+- Não existem neste Mastor: WH07A, PS18A/C/K/O, RS51A, PSR 118 B e PSR 118 E.
+- Só documento: perfis, programas e desenhos sem mudança.
 ## 5.414.1 — Novidades: folha de 28/12 (tarde) (28/12/2026)
 - Folha para os operadores com o que mudou da 5.407.0 à 5.414.0. Programas e desenhos não mudam.
 ## 5.414.0 — Desenho de peça que já tem programa sai com as ferramentas (28/12/2026)

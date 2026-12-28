@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.398.2 — Desenho da PSG 105 com a frente à direita (28/12/2026)
+- Usuário: "preciso do chanfro no rebaixo, na face da frente que falta". O programa já faz o chanfro na frente; o desenho mostrava a frente à esquerda, então a quina sem
+  chanfro (a de trás, onde o interno não alcança) aparecia no lado lido como frente. Agora a frente (Z0) fica à direita, como na máquina e na PSG 103.
+- Programa não muda. PSG 106 continua com a frente à esquerda.
 ## 5.398.1 — Desenho da PSG 105: todos os chanfros iguais numa cota só (28/12/2026)
 - Usuário: "e o x2 no chanfro que falei para usar para cotar chanfros iguais". Antes só os dois externos; agora todo chanfro de mesma medida e ângulo entra na mesma cota, com a
   quantidade na frente (68,7 x 79,4 x 19,9: "3x 0,30 x 45°" e "2x 0,30 x 30°"). Programa não muda. Só a PSG 105.

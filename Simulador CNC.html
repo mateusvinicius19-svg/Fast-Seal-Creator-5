@@ -528,7 +528,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.398.1</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.398.2</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -11915,7 +11915,8 @@ function drawingSVGCore(p){ // PSE 120 (usuário 16/11/2026): UM desenho só par
   const W = PT ? 794 : 1123, H = PT ? 1123 : 794;                     // A4 paisagem (96 dpi)
   const ri = p.dint / 2, re = p.dext / 2, h = p.h, sec = (p.dext - p.dint) / 2;
   // 5.99.16 (usuário 25/11/2026): PSH 110 desenhado como sai usinado — face da frente (Z0) à DIREITA (perfil espelhado em Z)
-  const mir110 = p.tipoGen === "psh110", prof = mir110 ? profileOf(p).map(([z, r]) => [-h - z, r]) : profileOf(p);
+  // 5.398.2 (usuário 28/12/2026: "na face da frente que falta" o chanfro): PSG 105 também com a frente à direita, como a máquina e a PSG 103
+  const mir110 = p.tipoGen === "psh110" || p.tipoGen === "psg105", prof = mir110 ? profileOf(p).map(([z, r]) => [-h - z, r]) : profileOf(p);
   const f2 = v => fmtN(v, Math.abs(v - Math.round(v)) < 1e-9 ? 0 : (Math.abs(v * 10 - Math.round(v * 10)) < 1e-9 ? 1 : 2));
   // carimbo com as medidas da descrição/cadastro (usuário 07/11/2026): com ALOJAMENTO a altura do alojamento; raspador com as duas alturas.
   // As vistas continuam com a altura final da peça.
@@ -12107,23 +12108,22 @@ function drawingSVGCore(p){ // PSE 120 (usuário 16/11/2026): UM desenho só par
     if (p.chIT > 0) g += call(DX(-(h - p.chIT / 2)), DY(ri + p.cIT / 2), dzb + 16, dyI + 18, lbl(p.chIT, p.cIT));
   } else if (p.tipoGen === "psg105" && p.dReb > 0 && p.hRes > 0){
     // 5.396.0 (usuário 28/12/2026: "nas cotas preciso deixar padrão; tirar as cotas que ficam uma em cima da outra, os chanfros"): cada chamada numa
-    // altura livre — à esquerda ponta em cima, ressalto embaixo; à direita fora das linhas da secção. "2,2 +0 −0,05 / 13,9 +0 −0,1 / 3 +0,1 −0"
-    const G = psg56Geo(p), hF = G.hF, rR = p.dReb / 2, yR = DY(rR), aE = p.angE || 45, tE = TAN(aE), cI = p.chI / TAN(p.angI), xL = dzf - 28, xD = dzb + 16;
-    const lb = (c, a) => `${fmtN(c, 2)} x ${fmtN(a, 0)}°`;
+    // altura livre. "2,2 +0 −0,05 / 13,9 +0 −0,1 / 3 +0,1 −0". 5.398.2: frente (Z0) à DIREITA (M = perfil espelhado); a chamada dos iguais sai da frente
+    const M = z => DX(-h - z), G = psg56Geo(p), hF = G.hF, rR = p.dReb / 2, yR = DY(rR), aE = p.angE || 45, tE = TAN(aE), cI = p.chI / TAN(p.angI), xT = dzf - 28, xF = dzb + 16;
+    const lb = (c, a) => `${fmtN(c, 2)} x ${fmtN(a, 0)}°`, cab = dyI - yR >= 32;   // cab = cabe entre as linhas do Ø da ponta e do Ø interno
     const yT = Math.max(yR + 12, dyE + 14), yB = Math.max(dyI - 4, yT + 18);
     const cs = [], cota = (...a) => { const c = cs.find(q => q[4] === a[4]); if (c) c[5]++; else cs.push([...a, 1]); };   // 5.398.1 (usuário 28/12/2026): chanfros iguais (mesma medida e ângulo) = uma cota só, com a quantidade: "3x 0,30 x 45°"
-    if (p.chF > 0) cota(DX(-p.chF / 2), DY(re - p.chF * tE / 2), xL, dyE - 8, lb(p.chF, aE));
-    if (p.chT > 0) cota(DX(-(h - p.chT / 2)), DY(re - p.chT * tE / 2), xD, dyE - 14, lb(p.chT, aE));
-    if (p.chI > 0) cota(DX(-p.chI / 2), DY(rR + cI / 2), xL, yT, lb(p.chI, p.angLbl ?? p.angI));
-    if (G.cR > 0) cota(DX(-(hF + G.cR / 2)), DY(ri + G.cR / 2), xL, yB, lb(G.cR, 45));
-    const cab = dyI - yR >= 32;   // cabe entre as linhas do Ø da ponta e do Ø interno?
-    if (G.cB > 0) cota(DX(-(h - G.cB / 2)), DY(rR + G.cB * G.tT / 2), xD, cab ? yR + 15 : dyI + 16, lb(G.cB, G.aT));
-    if (G.cR > 0) cota(DX(-(hF + p.hRes - G.cR / 2)), DY(ri + G.cR * G.tC / 2), xD, G.cB > 0 && !cab ? dyI + 33 : dyI + 16, lb(G.cR, G.aC));
+    if (p.chF > 0) cota(M(-p.chF / 2), DY(re - p.chF * tE / 2), xF, dyE - 14, lb(p.chF, aE));
+    if (p.chI > 0) cota(M(-p.chI / 2), DY(rR + cI / 2), xF, cab ? yR + 15 : dyI + 16, lb(p.chI, p.angLbl ?? p.angI));
+    if (G.cR > 0) cota(M(-(hF + G.cR / 2)), DY(ri + G.cR / 2), xF, p.chI > 0 && !cab ? dyI + 33 : dyI + 16, lb(G.cR, 45));
+    if (p.chT > 0) cota(M(-(h - p.chT / 2)), DY(re - p.chT * tE / 2), xT, dyE - 8, lb(p.chT, aE));
+    if (G.cB > 0) cota(M(-(h - G.cB / 2)), DY(rR + G.cB * G.tT / 2), xT, yT, lb(G.cB, G.aT));
+    if (G.cR > 0) cota(M(-(hF + p.hRes - G.cR / 2)), DY(ri + G.cR * G.tC / 2), xT, yB, lb(G.cR, G.aC));
     for (const [x, y, tx, ty, t, n] of cs) g += call(x, y, tx, ty, (n > 1 ? n + "x " : "") + t);
-    // altura da ponta da frente e do ressalto; ponta curta: o texto sai para a esquerda da cota
-    const x1 = DX(-hF), x2 = DX(-(hF + p.hRes)), yh = dyI + 30, tF = tolMk(fv3(hF), "0.1", "0");
-    g += ext(x1, dyI + 4, x1, yh + 6) + ext(x2, dyI + 4, x2, yh + 6) + ext(dzf, yR + 4, dzf, yh + 6) + dimH(x1, x2, yh, tolMk(fv3(p.hRes), "0", "-0.1"));
-    g += x1 - dzf >= 58 ? dimH(dzf, x1, yh, tF) : dimH(dzf, x1, yh, "") + `<text x="${dzf - 10}" y="${yh + 5}" class="t" text-anchor="end">${tF}</text>`;
+    // altura da ponta da frente (à direita) e do ressalto; ponta curta: o texto sai para a direita da cota, ou embaixo dela se ali já tem chamada
+    const x1 = M(-hF), x2 = M(-(hF + p.hRes)), yh = dyI + 30, tF = tolMk(fv3(hF), "0.1", "0");
+    g += ext(x1, dyI + 4, x1, yh + 6) + ext(x2, dyI + 4, x2, yh + 6) + ext(dzb, yR + 4, dzb, yh + 6) + dimH(x2, x1, yh, tolMk(fv3(p.hRes), "0", "-0.1"));
+    g += dzb - x1 >= 58 ? dimH(x1, dzb, yh, tF) : dimH(x1, dzb, yh, "") + (cs.some(c => c[3] === dyI + 33) ? `<text x="${(x1 + dzb) / 2}" y="${yh + 18}" class="t" text-anchor="middle">${tF}</text>` : `<text x="${dzb + 10}" y="${yh + 5}" class="t">${tF}</text>`);
     const xs = dzb + 96; g += ext(dzb + 4, yR, xs + 6, yR) + dimV(xs, dyE, yR, tolMk(f2((p.dext - p.dReb) / 2), "0", "-0.05"));
   } else {
   const cI = p.chI / TAN(p.angI);

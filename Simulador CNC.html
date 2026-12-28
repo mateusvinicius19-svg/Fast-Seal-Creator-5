@@ -528,7 +528,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.410.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.411.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -14671,6 +14671,27 @@ async function pendBuscar(){
   }
   return L.sort((a, b) => String(b.criado || "").localeCompare(String(a.criado || "")));
 }
+// 5.411.0 (usuário 28/12/2026, item 46043 e outros PSR 118): o Simulador gravou, o Kuru travou depois ("perfil do PDF não corresponde", ele
+// não ignora o "(DR)" do modelo) e o pedido ficava na lista com o item já certo. Agora cada pedido em conflito/erro é conferido no ARGUS
+// (só leitura): programa e PDF iguais aos do pedido e perfil/medidas batendo = sai da lista. O arquivo do pedido não é mexido; se o
+// cadastro mudar, ele volta a aparecer. Sem conexão com o ARGUS a lista fica completa, como antes.
+let pendCertos = [], pendSeq = 0;
+const pendPdfChave = p => String(p || "").trim().replace(/\//g, "\\").replace(/^(?:[a-z]:|\\\\).*?\\DESENHOS\\/i, "").toLowerCase();   // I:\ e \\ad\projetos = o mesmo PDF
+function pendIgual(x, r){
+  const a = r && r.atual; if (!a || !r.ok || r.erro || r.pendencia || (r.conflitos || []).length) return false;
+  const pdf = pendPdfChave(x.pdf), pr = argusConv(x.pdf) ? "" : argusNumLimpo(r.programa || x.programa);
+  return !!pdf && [a.anexo1, a.anexo2].some(v => pendPdfChave(v) === pdf) && (!pr || argusNumLimpo(a.programa).toUpperCase() === pr.toUpperCase());
+}
+async function pendTirarIguais(L){
+  const fila = SRV ? L.filter(x => (x.status === "conflito" || x.status === "erro") && x.item && x.pdf) : [], certos = new Set();
+  let para = false, falhas = 0;   // um pedido com defeito não para os outros; sem conexão (ou 3 falhas) para
+  const um = async () => { while (!para && fila.length){ const x = fila.shift();
+    try { const r = await argusPost("conferir", { item: x.item, programa: argusConv(x.pdf) ? "" : x.programa, anexo1: x.pdf, perfil: x.perfil, arquivoPrograma: x.pit || "" });
+      if (!r.ok) para = !!r.semConexao || ++falhas >= 3; else if (pendIgual(x, r)) certos.add(x); }
+    catch(e){ para = true; } } };
+  await Promise.all([um(), um(), um()]);
+  return { L: L.filter(x => !certos.has(x)), certos: L.filter(x => certos.has(x)) };
+}
 // 5.403.0 (usuário 28/12/2026: "precisa ser mais claro ou poder abrir para ver o erro, não estou conseguindo entender os erros"):
 // o motivo sai em texto simples e o 🔍 Ver erro abre, embaixo da linha, o cadastro de HOJE no ARGUS ao lado do pedido + o que fazer.
 // Só lê (/argus/conferir). Cada regra: [texto do erro, resumo da lista, o que fazer].
@@ -14732,6 +14753,7 @@ function pendDetalhe(x){
     if (r.pendencia){ L.push(E(r.pendencia)); P.push(PEND_ERROS.find(e => e[0].test("não corresponde"))[2]); }
     if (L.length){ oque = L.join("<br>"); fazer = P.join("<br>"); }
     else if (/programa está inativo|mais de um programa/i.test(x.motivo)){ oque = base.curto; fazer = base.fazer; }   // o conferir não olha o cadastro do programa
+    else if (pendIgual(x, r)){ oque = "O item <b>já está certo no ARGUS</b>, com o programa e o PDF deste pedido."; fazer = "Clique em <b>🗑 Descartar</b>: tira o pedido da lista e o ARGUS fica como está."; }
     else { oque = "Agora <b>nada mais impede</b> a gravação: o cadastro do item está livre ou já está igual ao pedido."; fazer = "Clique em <b>💾 Gravar</b>: grava e tira da lista."; }
   } else if ((r.sugestoes || []).length){   // 5.406.0: código não existe, mas há um parecido com o mesmo perfil e medidas
     const S = r.sugestoes, s = S[0], n = E(x.item);
@@ -14763,6 +14785,7 @@ function pendRender(){
   const V = pendVisiveis(), q = pendQ();
   $("pendNota").innerHTML = !pendLista.length ? "✔ Nenhum pedido pendente: tudo gravado no ARGUS."
     : q ? `<b>${V.length}</b> de ${pendLista.length} pedido(s) com "${esc(q)}"${V.length ? "" : " — nenhum: confira o número (ou já foi gravado no ARGUS)"}.` : `<b>${pendLista.length}</b> pedido(s) na fila sem gravar no ARGUS.`;
+  if (pendCertos.length) $("pendNota").innerHTML += ` <span title="O programa e o PDF do ARGUS já são os destes pedidos: não precisa fazer nada">Fora da lista, já certos no ARGUS: ${pendCertos.map(x => esc(x.item)).join(", ")}.</span>`;
   $("pendTab").innerHTML = `<tr><th style="${th}">Data</th><th style="${th}">Item</th><th style="${th}">Programa</th><th style="${th}">Perfil</th><th style="${th}">Situação</th><th style="${th}">Motivo</th><th style="${th}">PDF</th><th style="${th}"></th></tr>` +
     V.map(x => { const d = x.criado ? new Date(x.criado) : null;
       return `<tr><td style="${td};white-space:nowrap">${d && !isNaN(d) ? d.toLocaleDateString("pt-BR") + " " + d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : ""}</td>` +
@@ -14780,6 +14803,7 @@ async function pendDescartar(arq){
   if (!SRV) return alert("Abra o Simulador pelo atalho Abrir Simulador para descartar o pedido.");
   const x = pendLista.find(y => y.arq === arq); if (!x) return;
   if (!confirm(`Descartar o pedido do item ${x.item}${x.programa ? ` (programa ${x.programa})` : ""}?\n\n${x.grav ? "Ele sai da fila. O que já foi gravado no ARGUS continua como está." : "Ele sai da fila e não será gravado no ARGUS. O cadastro do item, o programa e o PDF ficam como estão."}`)) return;   // 5.407.0
+  pendSeq++;
   document.querySelectorAll("#pendModal button").forEach(b => b.disabled = true);
   let erro = "";
   try { const r = await argusPost("descartar", { arquivo: arq, criado: x.criado || "" }); if (!r.ok) erro = r.erro || "sem resposta"; }
@@ -14804,9 +14828,11 @@ const pendPode = () => state.userTipo === "adm" || state.userTipo === "prog";
 async function pendChecar(abrirSeHoje){
   $("juntaBtn").style.display = pendPode() ? "" : "none";   // 5.358.0
   if (!pendPode()){ $("pendBtn").style.display = "none"; return; }
-  let L; try { L = await pendBuscar(); } catch(e){ return; }
-  if (L === null) return;
-  pendLista = L; pendBotao(); if ($("pendModal").classList.contains("show")) pendRender();
+  const seq = ++pendSeq;
+  let L, certos = []; try { L = await pendBuscar(); if (L) ({ L, certos } = await pendTirarIguais(L)); } catch(e){ return; }
+  if (L === null || seq !== pendSeq) return;   // outra leitura, Gravar ou Descartar começou depois: esta já está velha
+  L.forEach(x => { const v = pendLista.find(y => y.arq === x.arq && y.criado === x.criado); if (v && v.ver) Object.assign(x, { ver: v.ver, conf: v.conf, confErro: v.confErro }); });
+  pendCertos = certos; pendLista = L; pendBotao(); if ($("pendModal").classList.contains("show")) pendRender();
   const hoje = new Date().toLocaleDateString("pt-BR");
   let visto = null; try { visto = localStorage.getItem(PEND_KEY); } catch(e){}
   if (abrirSeHoje && L.length && visto !== hoje){ try { localStorage.setItem(PEND_KEY, hoje); } catch(e){} pendRender(); $("pendModal").classList.add("show"); }
@@ -14822,6 +14848,7 @@ async function pendGravar(arqs){
   if (!SRV) return alert("Abra o Simulador pelo atalho Abrir Simulador para gravar no ARGUS.");
   const dd = await desDir(false, true); if (!dd) return alert("Sem acesso à pasta DESENHOS.");
   const pd = (await simDir(["ARGUS", "Pedidos"], false)) || await dd.getDirectoryHandle("_PEDIDOS ARGUS");
+  pendSeq++;
   document.querySelectorAll("#pendModal button").forEach(b => b.disabled = true);
   let ok = 0, nok = 0;
   try {

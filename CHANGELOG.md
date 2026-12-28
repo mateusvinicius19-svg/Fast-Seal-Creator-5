@@ -5,6 +5,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.411.0 — ARGUS pendentes: pedido já certo no ARGUS sai sozinho da lista (28/12/2026)
+- Usuário (item 46043, PSR 118: "o que tem de errado nesta" / "temos vários assim"): o Simulador gravou o programa e o PDF, o Kuru travou depois em
+  "perfil do PDF não corresponde ao modelo" e o pedido ficava na lista com o item já certo.
+- Ao montar a lista, cada pedido em conflito/erro é conferido no ARGUS (só leitura). Programa e PDF iguais (Anexo 1 ou 2) e perfil/medidas batendo = sai da
+  lista e do número do botão; os itens aparecem na linha "Fora da lista, já certos no ARGUS". O arquivo do pedido não é mexido. Diferença de verdade continua.
+- Sem conexão com o ARGUS a lista fica completa, como antes. No 🔍 Ver erro, item já igual manda Descartar (antes mandava Gravar, e o Kuru travava de novo).
+- Programas e desenhos não mudam. A conferência de perfil do Kuru fica fora deste repositório.
 ## 5.410.0 — FLANGE: dimensão digitada no carimbo e sem número de programa sozinho (28/12/2026)
 - Usuário (carimbo saía Ø157,22 x Ø191,73 x 20): "nas dimensões precisa sair a dimensão digitada para salvar com ela". Dimensões, DIMENSÃO e nome da
   pasta / PDF = eixo x camisa x altura digitados. As cotas das vistas continuam as da peça com a folga; a descrição diz "Peça com a folga: …".

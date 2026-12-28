@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.412.0 — ARGUS: Cód. interno errado também é achado pelo programa (28/12/2026)
+- Usuário (item 479292 na fila, era o 46792: dois erros de digitação, fora do alcance da busca da 5.406.0): quando o código não existe, `ArgusSugestoes`
+  (`argus\Argus.ps1`) procura também os itens que já estão com o mesmo programa. Continua exigindo item ativo, mesmo perfil e mesmas medidas.
+- Vale no 🔍 Ver erro, no 💾 Gravar e antes de gerar o PDF. Se o item certo já tem este programa e este PDF, a tela manda Descartar. Só lê; só troca com OK.
+- Programas e desenhos não mudam.
 ## 5.411.0 — ARGUS pendentes: pedido já certo no ARGUS sai sozinho da lista (28/12/2026)
 - Usuário (item 46043, PSR 118: "o que tem de errado nesta" / "temos vários assim"): o Simulador gravou o programa e o PDF, o Kuru travou depois em
   "perfil do PDF não corresponde ao modelo" e o pedido ficava na lista com o item já certo.

@@ -3,7 +3,7 @@
   "id": "2026-12-28",
   "data": "28/12/2026",
   "quando": "",
-  "versao": "5.391.0",
+  "versao": "5.392.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -14,6 +14,18 @@
      [
       "PSO 115 e PSO 116: medidas iguais às do Mastor",
       "Agora saem com <b>aperto de 0,5 %</b> no Ø que veda, <b>assento do O-ring mais fundo</b> e altura = canal − 0,2 (ou − 0,4 acima de 6,2). Ex.: PSO 115 85 x 100,5 x 6,3 = peça <b>Ø84,58 x Ø93,77 x 5,90</b> (era Ø85 x Ø92,90 x 6,00). A <b>bucha pode mudar</b>. Para sair sem aperto, digite <b>0</b> no campo Aperto. Confira a primeira peça."
+     ]
+    ]
+   },
+   {
+    "ic": "🖥",
+    "t": "Telas e botões",
+    "sub": "",
+    "cor": "#2b8a3e",
+    "itens": [
+     [
+      "Tema de Ano Novo",
+      "O Simulador entrou no clima de <b>2027</b>: fogos, confete e contagem para a virada, até <b>6 de janeiro</b>. Para desligar, clique no <b>🎆</b> no topo. Programas e desenhos não mudam."
      ]
     ]
    }

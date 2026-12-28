@@ -8,9 +8,10 @@
 <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#1e293b">
 <link rel="icon" type="image/png" href="/app/favicon.png"><link rel="apple-touch-icon" href="/app/icon-192.png">
 <script>try{var t=localStorage.getItem("ps_theme");document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}
-/* 5.179.0 tema de Natal: liga sozinho de 1/12 a 6/1 (botão 🎄 desliga/liga; fica lembrado só naquela temporada) */
-try{var d=new Date(),m=d.getMonth(),dia=d.getDate(),temp=(m===11)||(m===0&&dia<=6),ano=m===0?d.getFullYear()-1:d.getFullYear(),nz=localStorage.getItem("ps_natal");
-if(temp){document.documentElement.dataset.natalTemp=ano;if(nz!=="off-"+ano)document.documentElement.classList.add("natal")}}catch(e){}</script>
+/* 5.179.0 tema de Natal: 1/12 a 25/12 · 5.392.0 tema de Ano Novo: 26/12 a 6/1. Ligam sozinhos; o botão 🎄/🎆 desliga (lembrado só naquela temporada) */
+try{var d=new Date(),m=d.getMonth(),dia=d.getDate(),h=document.documentElement,nov=(m===11&&dia>=26)||(m===0&&dia<=6),ano=m===0?d.getFullYear()-1:d.getFullYear();
+if(nov){h.dataset.anoNovo=ano+1;if(localStorage.getItem("ps_anonovo")!=="off-"+ano)h.classList.add("anonovo")}
+else if(m===11){h.dataset.natalTemp=ano;if(localStorage.getItem("ps_natal")!=="off-"+ano)h.classList.add("natal")}}catch(e){}</script>
 <style>
 :root{
   --bg:#eef1f5; --card:#ffffff; --line:#dfe3ea; --text:#1d232c; --muted:#667085;
@@ -286,8 +287,8 @@ header .logo{background:linear-gradient(135deg,#c8102e,#8f1a17);box-shadow:0 2px
 
 /* ===== 5.179.0/5.180.0 — tema de Natal (só a tela; impressão, desenho, PDF e programas não mudam) ===== */
 #btnNatal{display:none;width:38px;justify-content:center;padding:7px 0;font-size:15px}
-html[data-natal-temp] #btnNatal{display:inline-flex}
-html:not(.natal) #btnNatal{filter:grayscale(1);opacity:.6}
+html[data-natal-temp] #btnNatal,html[data-ano-novo] #btnNatal{display:inline-flex}
+html:not(.natal):not(.anonovo) #btnNatal{filter:grayscale(1);opacity:.6}
 /* topo: degradê vermelho -> verde com estrelinhas, texto branco */
 .natal header{border-bottom:0;padding-bottom:16px;color:#fff;
   background:radial-gradient(circle at 12% 30%,rgba(255,255,255,.55) 0 1px,transparent 2px) 0 0/90px 40px,
@@ -343,6 +344,51 @@ html:not(.natal) .luzes,html:not(.natal) .bolas,html:not(.natal) #neve,html:not(
 #treno small{font-size:15px;vertical-align:6px}
 @keyframes natalTreno{0%{transform:translate(-360px,10px)}26%{transform:translate(calc(100vw + 20px),-4px)}26.01%,100%{transform:translate(-360px,10px)}}
 @media print{#neve,.luzes,.bolas,#natalChao,#treno{display:none!important}}
+/* ===== 5.392.0 — tema de Ano Novo (26/12 a 6/1; só a tela, como o de Natal) ===== */
+.anonovo header{border-bottom:0;padding-bottom:16px;color:#fff;
+  background:radial-gradient(circle at 20% 35%,rgba(255,255,255,.75) 0 1px,transparent 2px) 0 0/84px 38px,
+             radial-gradient(circle at 70% 60%,rgba(255,215,110,.85) 0 1px,transparent 2px) 0 0/126px 50px,
+             linear-gradient(100deg,#070b24 0%,#14205a 40%,#3a1d63 72%,#0b1033 100%)}
+.anonovo header h1,.anonovo header h1 small{color:#fff!important}
+.anonovo header .btn{background:rgba(255,255,255,.93);color:#1d232c;border-color:rgba(255,215,110,.8)}
+.anonovo header .btn.primary{background:#b8860b;border-color:#ffe49a;color:#fff}
+.anonovo[data-theme="dark"] header .btn{background:rgba(20,24,44,.88);color:#f3ead0;border-color:rgba(255,215,110,.45)}
+.anonovo[data-theme="dark"] header .btn.primary{background:#8a6508;border-color:#ffe49a;color:#fff}
+.anonovo header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:linear-gradient(90deg,#9a6b00,#ffe9a3,#d4a017,#fff3c4,#d4a017,#ffe9a3,#9a6b00)}
+/* chapéu de festa no logo */
+.anonovo header .logo{position:relative;overflow:visible;background:#fff!important;color:#14205a}
+.anonovo header .logo::after{content:"";position:absolute;top:-17px;right:-7px;width:22px;height:23px;transform:rotate(20deg);clip-path:polygon(50% 0,100% 100%,0 100%);
+  background:repeating-linear-gradient(-35deg,#ffd23f 0 4px,#d6247a 4px 8px,#2f7df0 8px 12px);pointer-events:none}
+/* selo com a contagem */
+.anonovo header h1::after{content:attr(data-festa-msg);margin-left:10px;font-size:12.5px;font-weight:800;color:#2b1d00;background:linear-gradient(100deg,#ffe9a3,#ffd23f 55%,#fff3c4);
+  border:2px solid #fff;border-radius:999px;padding:2px 10px;vertical-align:2px;white-space:nowrap;font-variant-numeric:tabular-nums;box-shadow:0 0 12px rgba(255,210,63,.75)}
+/* bandeirinhas douradas penduradas no topo */
+.anBand{position:absolute;left:0;right:0;bottom:-13px;height:13px;pointer-events:none;display:flex;justify-content:space-around;z-index:3}
+.anBand i{width:16px;height:13px;clip-path:polygon(0 0,100% 0,50% 100%);background:#d4a017}
+.anBand i:nth-child(3n+2){background:#14205a}.anBand i:nth-child(3n){background:#a9b4c8}
+[data-theme="dark"] .anBand i:nth-child(3n+2){background:#6a5bd0}
+/* fogos e confete */
+#anFogos{position:fixed;inset:0;pointer-events:none;z-index:8;overflow:hidden}
+#anFogos b{position:absolute;width:5px;height:5px;border-radius:50%;opacity:0;animation:anFogo 4.8s ease-out infinite}
+@keyframes anFogo{0%{transform:scale(.04);opacity:0}4%{opacity:1}30%{transform:scale(1);opacity:.9}48%,100%{transform:translateY(26px) scale(1.08);opacity:0}}
+#anFogos i{position:absolute;top:-20px;width:7px;height:12px;border-radius:1px;opacity:.85;animation:anConfete linear infinite}
+@keyframes anConfete{to{transform:translate(var(--dx,20px),106vh) rotate3d(1,.6,.3,1080deg)}}
+/* ano em balões dourados e brinde no canto */
+#anAno{position:fixed;right:12px;bottom:8px;z-index:8;pointer-events:none;display:flex;align-items:flex-end;gap:2px;font:900 46px/1 "Arial Black",Arial,sans-serif;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+#anAno b{background:linear-gradient(160deg,#fff3c4 5%,#ffd23f 32%,#c98f0a 62%,#ffe08a 88%);-webkit-background-clip:text;background-clip:text;color:transparent;animation:anBalao 3s ease-in-out infinite alternate}
+#anAno b:nth-of-type(2n){animation-delay:-1.6s}
+#anAno span{font-size:36px;margin-left:6px}
+@keyframes anBalao{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-8px) rotate(3deg)}}
+/* avião com a faixa cruzando o topo */
+#anAviao{position:fixed;top:8px;left:0;z-index:8;pointer-events:none;white-space:nowrap;display:flex;align-items:center;gap:5px;transform:translateX(-420px);
+  animation:anAviao 50s linear infinite;animation-delay:4s;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+#anAviao span{font-size:28px;transform:rotate(45deg)}
+#anAviao em{font:800 14px 'Segoe UI',Arial,sans-serif;color:#2b1d00;background:linear-gradient(90deg,#ffd23f,#fff3c4);padding:4px 12px 4px 18px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,9px 50%)}
+@keyframes anAviao{0%{transform:translate(-420px,8px)}28%{transform:translate(calc(100vw + 20px),-2px)}28.01%,100%{transform:translate(-420px,8px)}}
+html:not(.anonovo) :is(.anBand,#anFogos,#anAno,#anAviao),.modo-celular :is(.anBand,#anFogos,#anAno,#anAviao){display:none!important}
+.modo-celular.anonovo header{padding-bottom:6px!important}
+.modo-celular.anonovo header::after{display:none}
+@media print{.anBand,#anFogos,#anAno,#anAviao{display:none!important}}
 /* ===== 5.345.0 — LAYOUT DO CELULAR (usuário 21/12/2026: "fica muito grande para o celular"). Só no modo celular
    (html.modo-celular = site https do GitHub Pages, sem o servidor do PC); o PC não muda nada.
    Topo numa linha só (logo, título, 📤 Fila, 🏠), sem os enfeites de Natal; tela inicial só com o que funciona no celular,
@@ -450,7 +496,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.391.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.392.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -14762,7 +14808,7 @@ $("btnTheme").onclick = () => setTheme(document.documentElement.dataset.theme ==
 // bolas penduradas, neve mais forte, Papai Noel de trenó cruzando o topo, chão de neve com boneco/presente/árvore e contagem para o
 // Natal. Nada disso pega clique e tudo some na impressão. O botão 🎄 desliga.
 (function natal(){
-  const hd = document.querySelector("header"); if (!hd) return;
+  const hd = document.querySelector("header"); if (!hd || !document.documentElement.dataset.natalTemp) return;   // 5.392.0: só na temporada
   const lz = document.createElement("div"); lz.className = "luzes"; lz.setAttribute("aria-hidden", "true"); lz.innerHTML = "<i></i>".repeat(34); hd.appendChild(lz);
   const bo = document.createElement("div"); bo.className = "bolas"; bo.setAttribute("aria-hidden", "true");
   [[40, 6, "#e0192f", "#7a0b17"], [44, 16, "#ffd23f", "#a8820f"], [48, 8, "#2fa35a", "#0e4a26"], [52, 18, "#4a8cf0", "#173e85"], [56, 6, "#e0192f", "#7a0b17"], [60, 14, "#ffd23f", "#a8820f"]]
@@ -14777,18 +14823,46 @@ $("btnTheme").onclick = () => setTheme(document.documentElement.dataset.theme ==
   ch.innerHTML = '<span class="bn">⛄</span><span class="pr">🎁</span><span class="ar">🎄</span>'; document.body.appendChild(ch);
   const tr = document.createElement("div"); tr.id = "treno"; tr.setAttribute("aria-hidden", "true");
   tr.innerHTML = "🦌🦌🛷🎅 <small>✨ Ho Ho Ho!</small>"; document.body.appendChild(tr);
-  // selo: "Faltam N dias para o Natal!" / "Feliz Natal!" (24 e 25) / "Boas Festas!" / "Feliz Ano Novo!" (31/12 a 6/1)
-  const h1 = hd.querySelector("h1"), d = new Date(), m = d.getMonth(), dia = d.getDate();
-  let txt = "🎄 Boas Festas!";
-  if (m === 11 && dia < 24) txt = `🎄 Faltam ${25 - dia} dias para o Natal!`;
-  else if (m === 11 && dia <= 25) txt = "🎅 Feliz Natal!";
-  else if ((m === 11 && dia === 31) || m === 0) txt = "🎆 Feliz Ano Novo!";
+  // selo: "Faltam N dias para o Natal!" / "Feliz Natal!" (24 e 25); de 26/12 em diante é o tema de Ano Novo (abaixo)
+  const h1 = hd.querySelector("h1"), dia = new Date().getDate();
+  const txt = dia < 24 ? `🎄 Faltam ${25 - dia} dias para o Natal!` : "🎅 Feliz Natal!";
   if (h1) h1.dataset.natalMsg = txt;
   const b = $("btnNatal"), ano = document.documentElement.dataset.natalTemp;
   const tit = () => b.title = document.documentElement.classList.contains("natal") ? "Desligar o tema de Natal" : "Ligar o tema de Natal";
   tit();
   b.onclick = () => { const on = document.documentElement.classList.toggle("natal");
     try { if (on) localStorage.removeItem("ps_natal"); else localStorage.setItem("ps_natal", "off-" + ano); } catch(e){}
+    tit(); };
+})();
+// 5.392.0 tema de Ano Novo (usuário 28/12/2026), de 26/12 a 6/1 no lugar do de Natal: topo azul-noite com dourado, fogos, confete,
+// avião com faixa, o ano em balões e contagem (no dia 31, hora a hora). Nada pega clique e tudo some na impressão. O botão 🎆 desliga.
+(function anoNovo(){
+  const rt = document.documentElement, ano = +rt.dataset.anoNovo, hd = document.querySelector("header"); if (!hd || !ano) return;
+  const novo = (pai, id, html) => { const e = document.createElement("div"); if (id[0] === ".") e.className = id.slice(1); else e.id = id; e.setAttribute("aria-hidden", "true"); e.innerHTML = html; pai.appendChild(e); return e; };
+  novo(hd, ".anBand", "<i></i>".repeat(42));
+  const fg = novo(document.body, "anFogos", ""), CORES = ["#ffb700", "#ff3d6e", "#2f8bff", "#19c37d", "#a855f7", "#ff7a1a"];
+  // cada fogo é um ponto só, com as faíscas em box-shadow: anima só escala e opacidade (leve para os PCs das máquinas)
+  const estoura = b => { const c = CORES[Math.floor(Math.random() * CORES.length)], c2 = CORES[Math.floor(Math.random() * CORES.length)], R = 60 + Math.random() * 60, s = [];
+    [[20, 1, c, 0], [14, .66, c2, -1], [8, .34, "#ffe08a", -1]].forEach(([n, k, cor, e]) => { for (let i = 0; i < n; i++){ const a = (i + k) * 2 * Math.PI / n; s.push(`${(Math.cos(a) * R * k).toFixed(1)}px ${(Math.sin(a) * R * k).toFixed(1)}px 0 ${e}px ${cor}`); } });
+    b.style.boxShadow = s.join(","); b.style.background = c; b.style.left = 6 + Math.random() * 88 + "%"; b.style.top = 14 + Math.random() * 52 + "%"; };
+  for (let i = 0; i < 6; i++){ const b = document.createElement("b"); estoura(b); b.style.animationDelay = i * .8 + "s"; b.addEventListener("animationiteration", () => estoura(b)); fg.appendChild(b); }
+  for (let i = 0; i < 45; i++){ const f = document.createElement("i");
+    f.style.cssText = `left:${Math.random() * 100}%;background:${i % 3 ? CORES[i % CORES.length] : "#e0b030"};animation-duration:${9 + Math.random() * 10}s;animation-delay:${-Math.random() * 19}s;--dx:${Math.round(Math.random() * 140 - 70)}px`; fg.appendChild(f); }
+  novo(document.body, "anAno", [...String(ano)].map(c => `<b>${c}</b>`).join("") + "<span>🍾🥂</span>");
+  novo(document.body, "anAviao", `<em>Feliz ${ano}!</em><span>✈️</span>`);
+  // selo: "Faltam N dias para 2027!" · no dia 31 o relógio · depois "Feliz 2027!" (vira sozinho com a tela aberta)
+  const h1 = hd.querySelector("h1"), vira = new Date(ano, 0, 1), z = n => String(n).padStart(2, "0");
+  (function selo(){
+    const ag = new Date(), seg = Math.ceil((vira - ag) / 1000), dias = Math.round((vira - new Date(ag.getFullYear(), ag.getMonth(), ag.getDate())) / 86400000);
+    const txt = seg <= 0 ? `🎆 Feliz ${ano}!` : dias > 1 ? `🥂 Faltam ${dias} dias para ${ano}!` : `⏳ ${z(Math.floor(seg / 3600))}:${z(Math.floor(seg / 60) % 60)}:${z(seg % 60)} para ${ano}!`;
+    if (h1 && h1.dataset.festaMsg !== txt) h1.dataset.festaMsg = txt;
+    if (seg > 0) setTimeout(selo, dias > 1 ? 60000 : 1000);
+  })();
+  const b = $("btnNatal"); b.textContent = "🎆";
+  const tit = () => b.title = (rt.classList.contains("anonovo") ? "Desligar" : "Ligar") + " o tema de Ano Novo";
+  tit();
+  b.onclick = () => { const on = rt.classList.toggle("anonovo");
+    try { if (on) localStorage.removeItem("ps_anonovo"); else localStorage.setItem("ps_anonovo", "off-" + (ano - 1)); } catch(e){}
     tit(); };
 })();
 setTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");

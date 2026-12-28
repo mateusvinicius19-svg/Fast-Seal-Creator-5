@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.398.0 — PSG 105: chanfros menores e cota 2x (28/12/2026)
+- Usuário: "diminui os chanfros, estou achando muito grande".
+- Sugestão dos chanfros (pontas e ressalto): 15 % da menor medida da ponta, de 0,2 a 0,5 mm (68,7 x 79,4 x 19,9: 0,3; antes 0,66 e 1,00). Digitado no campo continua valendo.
+- Usuário: "a D74 não faz chanfro, apenas as ferramentas que fazem perfil fazem chanfro": onde o interno não alcança (ponta curta), a quina de trás do Ø do rebaixo segue sem chanfro.
+- Desenho: chanfros externos iguais numa cota só, "2x 0,30 x 45°". PSG 106 não muda.
 ## 5.397.0 — Pendentes do ARGUS: botão 🗑 Descartar (28/12/2026)
 - Usuário: "esse item eu digitei errado, como faço para desfazer e salvar novamente?" (item 47, programa 047228): cada linha da lista 🔔 ganhou o 🗑 Descartar.
 - Pergunta antes e tira o pedido da fila: vai para `ARGUS\Pedidos\feitos` como "descartado" (não apaga). O cadastro do item no ARGUS, o programa e o PDF não mudam.

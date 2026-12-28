@@ -528,7 +528,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.407.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.408.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -12043,10 +12043,13 @@ function drawingSVGCore(p){ // PSE 120 (usuário 16/11/2026): UM desenho só par
   // folha em pé — corte em cima à esquerda, vista frontal em cima à direita, detalhe B grande embaixo (centrado, largura da folha)
   const PT2 = PT && !["psh110", "psh110t"].includes(p.tipoGen) && !is138(p.tipoGen);
   const dsN = Math.min((W - 175 - 190) / Math.max(h, 0.1), 280 / Math.max(sec + oL, 0.1));
-  const detLargo = !PT2 && dsB > dsA * 1.25, ds = PT2 ? dsN : detLargo ? dsB : dsA;
+  // 5.408.0 (usuário 28/12/2026: "ajusta esse campo"): FLANGE em pé — o detalhe fica à esquerda (até 240 de largura) para a MONTAGEM NO
+  // MOLDE sair grande à direita; com peça alta ela ficava minúscula e o título passava da borda da folha
+  const flaP = PT2 && !!p.aco108;
+  const detLargo = !PT2 && dsB > dsA * 1.25, ds = flaP ? Math.min(dsN, 240 / Math.max(h, 0.1)) : PT2 ? dsN : detLargo ? dsB : dsA;
   // usuário 12/11/2026: na folha em pé o detalhe B sobe para o canto de cima à direita (estava colado na vista frontal e o topo
   // ficava vazio); peças de secção grande descem o necessário para a cota H não sair da folha (topo da peça ≥ 95)
-  const dx0 = PT2 ? 190 + ((W - 175 - 190) - h * ds) / 2 : detLargo ? 190 : PT ? 430 : 470, dy0 = (PT2 ? 600 + (sec + oL) * ds / 2 : detLargo ? 440 : PT ? Math.min(450, Math.max(280, 95 + (sec + oL) * ds)) : 410) - (oAt === "dp" ? oL * ds : 0);
+  const dx0 = flaP ? 118 + (240 - h * ds) / 2 : PT2 ? 190 + ((W - 175 - 190) - h * ds) / 2 : detLargo ? 190 : PT ? 430 : 470, dy0 = (PT2 ? 600 + (sec + oL) * ds / 2 : detLargo ? 440 : PT ? Math.min(450, Math.max(280, 95 + (sec + oL) * ds)) : 410) - (oAt === "dp" ? oL * ds : 0);
   const DX = z => dx0 + (-z) * ds, DY = r => dy0 - (r - ri) * ds;
   g += `<path d="${prof.map(([z, r], i) => `${i ? "L" : "M"}${DX(z).toFixed(2)},${DY(r).toFixed(2)}`).join("")}Z" class="p"/>`;
   const dzf = DX(0), dzb = DX(-h), dyE = DY(re), dyI = DY(ri);
@@ -12560,7 +12563,7 @@ function flangeMoldeSVG(p, x0, y0, S){
     <text x="150" y="78" text-anchor="middle">FLANGE</text>
     <text x="90" y="200" font-size="13">folga Ø ${f3(p.folgaI)}</text><text x="210" y="226" font-size="13" text-anchor="end">folga Ø ${f3(p.folgaE)}</text>
   </g>
-</g><text x="${(x0 + S / 2).toFixed(1)}" y="${(y0 + S + 18).toFixed(1)}" class="vt" text-anchor="middle">MONTAGEM NO MOLDE</text>`;
+</g><text x="${(x0 + S / 2).toFixed(1)}" y="${(y0 + S + 18).toFixed(1)}" class="vt" text-anchor="middle"${S < 160 ? ` style="font-size:${(13 * S / 160).toFixed(1)}px"` : ""}>MONTAGEM NO MOLDE</text>`;   // 5.408.0: título nunca mais largo que a figura
 }
 function isoAutoSVG(prof, W, H, yMax, gSoFar, esq, corte, furos, alt){
   const hold = document.createElement("div"); hold.style.cssText = "position:fixed;left:-30000px;top:0;visibility:hidden";

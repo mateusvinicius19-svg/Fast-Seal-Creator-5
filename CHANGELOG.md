@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.408.0 — FLANGE: montagem no molde grande na folha (28/12/2026)
+- Usuário (print da folha do FLANGE 43,5 x 51,9 x 15: "ajusta esse campo"): com peça alta o DETALHE B ocupava a largura da folha em pé, a MONTAGEM NO MOLDE
+  saía minúscula e o título passava da borda.
+- Folha em pé do FLANGE: DETALHE B à esquerda (até 240 de largura) e MONTAGEM NO MOLDE grande à direita. O título diminui junto quando a figura é pequena.
+- Só o FLANGE muda. Programas não mudam.
 ## 5.407.0 — ARGUS pendentes: Descartar aceita pedido já gravado que travou (28/12/2026)
 - Usuário (8 pedidos com o item já certo no ARGUS que o 🗑 Descartar recusava com "já foi gravado… use Desfazer"): o Simulador gravou, o Kuru parou depois
   em conflito/erro (perfil, medidas, PDF) e o pedido ficava preso na lista. `ArgusDescartar` (`argus\Argus.ps1`) aceita gravado com status `conflito` ou `erro`.

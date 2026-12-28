@@ -134,6 +134,18 @@ function ArgusMesmoCaminho($a, $b) {
 }
 function ArgusAtivo($v) { return ([string]$v).Trim() -match '^(T|TRUE|S)$' }
 
+# nome do PDF / da pasta do desenho "<perfil> (<medidas>) <número>" -> perfil, medidas (Ø int., Ø ext., ..., altura) e número; $null = outro formato
+function ArgusNomeDesenho([string]$nome) {
+  # 5.320.1 (usuário 17/12/2026): desenho da mesma medida e programa em outro material = "<pasta> - <MATERIAL>.pdf" (5.320.0)
+  if ($nome -notmatch '^(.+)\s+\(([\d.,\sxX×]+)\)\s*(\d+)[A-Za-z]?(?:\s+-\s+.+)?$') { return $null }   # 5.404.0: o nome do PDF pode ter ou não a letra do programa
+  $dPerfil = $Matches[1].Trim(); $dNum = $Matches[3]
+  $medidas = @($Matches[2] -split '\s*[xX×]\s*' | ForEach-Object { $t = $_.Trim().Replace(',', '.'); $n = 0.0; if ([double]::TryParse($t, [Globalization.NumberStyles]::Float, [Globalization.CultureInfo]::InvariantCulture, [ref]$n)) { $n } else { [double]::NaN } })
+  # 5.233.2: PSO 109 (O-ring) sai "PSO 109 (secção X Ø int.) nº" -- só 2 medidas. Vira Ø int. x Ø ext. (int. + 2 secções) x altura (secção).
+  if ($medidas.Count -eq 2 -and (ArgusPerfil $dPerfil) -eq 'PSO109' -and -not [double]::IsNaN($medidas[0]) -and -not [double]::IsNaN($medidas[1])) {
+    $sec = $medidas[0]; $di = $medidas[1]; $medidas = @($di, [Math]::Round($di + 2 * $sec, 4), $sec) }
+  return @{ perfil = $dPerfil; numero = $dNum; medidas = $medidas }
+}
+
 # pedido do Simulador -> dados conferidos (como o normalizar do Kuru)
 $ArgusConvencionalMm = 440   # acima disso a peça é usinada no torno convencional (sem programa CNC)
 function ArgusNormalizar($ped) {
@@ -153,13 +165,9 @@ function ArgusNormalizar($ped) {
   if (-not [IO.File]::Exists($full)) { throw (ArgusErro "O PDF não foi encontrado: $anexo") }
   $nome = [IO.Path]::GetFileNameWithoutExtension($anexo)
   $medidas = $null; $perfil = ([string]$ped.perfil).Trim(); $convencional = $false
-  # 5.320.1 (usuário 17/12/2026): desenho da mesma medida e programa em outro material = "<pasta> - <MATERIAL>.pdf" (5.320.0)
-  if ($nome -match '^(.+)\s+\(([\d.,\sxX×]+)\)\s*(\d+)[A-Za-z]?(?:\s+-\s+.+)?$') {   # 5.404.0: o nome do PDF pode ter ou não a letra do programa
-    $dPerfil = $Matches[1].Trim(); $dNum = $Matches[3]
-    $medidas = @($Matches[2] -split '\s*[xX×]\s*' | ForEach-Object { $t = $_.Trim().Replace(',', '.'); $n = 0.0; if ([double]::TryParse($t, [Globalization.NumberStyles]::Float, [Globalization.CultureInfo]::InvariantCulture, [ref]$n)) { $n } else { [double]::NaN } })
-    # 5.233.2: PSO 109 (O-ring) sai "PSO 109 (secção X Ø int.) nº" -- só 2 medidas. Vira Ø int. x Ø ext. (int. + 2 secções) x altura (secção).
-    if ($medidas.Count -eq 2 -and (ArgusPerfil $dPerfil) -eq 'PSO109' -and -not [double]::IsNaN($medidas[0]) -and -not [double]::IsNaN($medidas[1])) {
-      $sec = $medidas[0]; $di = $medidas[1]; $medidas = @($di, [Math]::Round($di + 2 * $sec, 4), $sec) }
+  $nd = ArgusNomeDesenho $nome
+  if ($nd) {
+    $dPerfil = $nd.perfil; $dNum = $nd.numero; $medidas = $nd.medidas
     if ($programa -and ((ArgusNumero $dNum) -ne ($programa -replace '\D', '') -or $medidas.Count -lt 3 -or $medidas.Count -gt 4 -or [double]::IsNaN($medidas[0]) -or $medidas[0] -lt 0 -or @($medidas | Select-Object -Skip 1 | Where-Object { [double]::IsNaN($_) -or $_ -le 0 }).Count)) {
       # 5.197.1: o 1o numero (O interno) pode ser 0 -- TARUGO (peca macica) sai "TARUGO (0 X 10 X 10) 46862"
       throw (ArgusErro 'O nome do PDF não confirma as medidas e o número do programa. Confira o desenho.') }
@@ -183,6 +191,49 @@ function ArgusProduto($cn, $tx, [int]$item) {
   $L = ArgusLer $cn $tx $ArgusSelect @($item)
   if ($L.Count -ne 1) { throw (ArgusErro 'Item ausente ou duplicado no ARGUS. Confira o Cód. interno.') }
   return $L[0]
+}
+
+# 5.405.0 (usuário 28/12/2026, item 471452 = 47145 com um 2 a mais): o Cód. interno não existe -> procura os códigos a UM erro de
+# digitação dele (número a mais, a menos, trocado ou dois invertidos), ativos e com o MESMO perfil e as MESMAS medidas. Só lê.
+function ArgusCodigosParecidos([string]$item) {
+  $s = $item; $L = New-Object 'Collections.Generic.HashSet[string]'; $n = $s.Length
+  for ($i = 0; $i -lt $n; $i++) {
+    [void]$L.Add($s.Remove($i, 1))
+    if ($i -lt $n - 1) { [void]$L.Add($s.Substring(0, $i) + $s[$i + 1] + $s[$i] + $s.Substring($i + 2)) }
+    foreach ($c in 0..9) { [void]$L.Add($s.Substring(0, $i) + $c + $s.Substring($i + 1)) }
+  }
+  if ($n -lt 9) { for ($i = 0; $i -le $n; $i++) { foreach ($c in 0..9) { [void]$L.Add($s.Insert($i, [string]$c)) } } }
+  return @($L | Where-Object { $_ -match '^[1-9]\d*$' -and $_ -ne $s } | ForEach-Object { [int]$_ })
+}
+function ArgusSugestoes($cn, $tx, $d) {
+  if (-not $d.perfil -or -not $d.medidas) { return @() }
+  $cod = ArgusCodigosParecidos ([string]$d.item); if (-not $cod.Count) { return @() }
+  $sql = $ArgusSelect.Replace('SELECT FIRST 2 ', 'SELECT ').Replace('p.ORDEM=@p0', "p.ORDEM IN ($($cod -join ','))")   # só números: pela chave, rápido
+  $L = foreach ($p in (ArgusLer $cn $tx $sql)) {
+    $d2 = $d.Clone(); try { $cf = ArgusConferir $p $d2 } catch { continue }   # inativo ou cadastro com problema: não sugere
+    if ($cf.pendencia) { continue }
+    $a = $cf.atual; $mesmoProg = [bool]($d.programa -and (ArgusProgLimpo $a.programa) -eq $d2.programa)
+    # o mesmo PDF pode estar no ARGUS como I:\... e no pedido como \\ad\projetos\...: compara da pasta DESENHOS em diante
+    $rel = { param($c) ([string]$c).Trim() -replace '^.*?\\DESENHOS\\', '' }; $r0 = & $rel $d.anexo1
+    $mesmoPdf = [bool]($r0 -and ((& $rel $a.anexo1) -ieq $r0 -or (& $rel $a.anexo2) -ieq $r0))
+    [pscustomobject]@{ item = [int]$p.ORDEM; descricao = $a.descricao; programa = $a.programa; mesmoPrograma = $mesmoProg; igual = ($mesmoPdf -and ($mesmoProg -or -not $d.programa)) }
+  }
+  return @($L | Sort-Object @{ Expression = 'igual'; Descending = $true }, @{ Expression = 'mesmoPrograma'; Descending = $true }, item | Select-Object -First 3)
+}
+# antes de gerar o PDF (o Cód. interno sai no carimbo): o item existe? Se não, o que ele deve ser. nome = pasta do desenho
+function ArgusSugerir($b) {
+  $c = ArgusConfig; if (-not $c -or -not $c.senha) { return @{ ok = $false; semConexao = $true } }
+  $cn = $null; $tx = $null
+  try {
+    $item = ArgusNumero ([string]$b.item); $nd = ArgusNomeDesenho ([string]$b.nome)
+    $prog = ([string]$b.programa).Trim(); $prog = if ($prog -match '^\d{1,9}[A-Za-z]?$') { ArgusProgLimpo $prog } else { '' }
+    $cn = ArgusAbrir $c $c.senha; $tx = ArgusTx $cn $false
+    $ja = ArgusLer $cn $tx 'SELECT ORDEM FROM PRODUTOS WHERE ORDEM=@p0' @([int]$item)
+    if ($ja.Count) { return @{ ok = $true; existe = $true; sugestoes = @() } }
+    $s = if ($nd) { ArgusSugestoes $cn $tx @{ item = [int]$item; perfil = $nd.perfil; medidas = $nd.medidas; programa = $prog; letra = ''; anexo1 = '' } } else { @() }
+    return @{ ok = $true; existe = $false; sugestoes = @($s) }
+  } catch { return @{ ok = $false; erro = $_.Exception.GetBaseException().Message } }
+  finally { if ($tx) { try { $tx.Rollback() } catch {}; try { $tx.Dispose() } catch {} }; if ($cn) { try { $cn.Dispose() } catch {} } }
 }
 
 function ArgusEstado($p) {
@@ -385,6 +436,7 @@ function ArgusVincular($ped, [bool]$escrever) {
   } catch {
     if ($_.Exception.Data['argusConflito'] -and -not $commit) {
       $rc = @{ ok = $true; gravado = $false; conflito = $true; erro = $_.Exception.Message }
+      if (-not $p -and $tx -and $d) { try { $rc.sugestoes = @(ArgusSugestoes $cn $tx $d) } catch {} }   # 5.405.0: código não existe
       if ($p) { $rc.atual = ArgusEstado $p; $rc.ativo = [bool](ArgusAtivo $p.ATIVO) }   # 5.403.0: o 🔍 Ver erro mostra o cadastro de hoje
       return $rc }
     $m = $_.Exception.GetBaseException().Message
@@ -433,6 +485,7 @@ function ArgusAtender([string]$acao, [string]$corpo) {
     'esquecer' { foreach ($f in $ArgusCfg, $ArgusRede) { if ([IO.File]::Exists($f)) { [IO.File]::Delete($f) } }; @{ ok = $true } }
     'conferir' { ArgusVincular $b $false }
     'vincular' { ArgusVincular $b $true }
+    'sugerir' { ArgusSugerir $b }
     'ultimas' { ArgusUltimas }
     'desfazer' { ArgusDesfazer $b }
     'descartar' { ArgusDescartar $b }

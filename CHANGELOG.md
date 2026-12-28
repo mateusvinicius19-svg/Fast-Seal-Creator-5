@@ -5,6 +5,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.405.0 — ARGUS: Cód. interno que não existe → sugere o certo (28/12/2026)
+- Usuário (pedido pendente do item 471452, que era 47145 com um 2 a mais): "foi um erro de digitação"; pediu para o Simulador avisar e sugerir.
+- Ao salvar ou imprimir o desenho, **antes do PDF** (o código sai no carimbo): se o item não existe no ARGUS, procura os códigos a um erro de digitação
+  (número a mais, a menos, trocado ou dois invertidos), ativos e com o **mesmo perfil e as mesmas medidas**, e pergunta "Você quis dizer 47145?". Só troca com OK.
+- Pendentes: 🔍 Ver erro mostra o item certo; 💾 Gravar pergunta e usa o código certo (o pedido do código errado vai para `feitos`, descartado). Se o item certo
+  já tem o programa e o PDF, não grava de novo.
+- `argus\Argus.ps1`: ação `sugerir` e `sugestoes` no conferir/vincular (`ArgusSugestoes`, só leitura). Gravação da fila offline (`?fila=`): não troca sozinha, fica pendente.
 ## 5.404.0 — ARGUS aceita programa com letra (28/12/2026)
 - Usuário (item 168, programa 166A): "os que tem letra ele precisa aceitar, sendo que eu tenho itens que vai letra".
 - Programa salvo com letra (`000166A.PIT`) vai para o ARGUS com a letra (166A); antes a letra saía. Perfis de várias peças (PSE 102 R, PSH 110…): a letra é

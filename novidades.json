@@ -3,7 +3,7 @@
   "id": "2026-12-28",
   "data": "28/12/2026",
   "quando": "",
-  "versao": "5.404.0",
+  "versao": "5.405.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -75,6 +75,10 @@
     "sub": "",
     "cor": "#2b8a3e",
     "itens": [
+     [
+      "ARGUS: Cód. interno errado",
+      "Digitou um <b>Cód. interno que não existe</b> no ARGUS? Ao salvar, o Simulador procura o item parecido com o <b>mesmo perfil e medidas</b> e pergunta: <b>\"Você quis dizer 47145?\"</b>. <b>OK</b> usa o código certo, no carimbo e no ARGUS. Nos pendentes, o <b>🔍 Ver erro</b> também mostra o item certo."
+     ],
      [
       "ARGUS aceita programa com letra",
       "Programa salvo com letra (ex.: <b>166A</b>) agora vai para o ARGUS <b>com a letra</b>. Se o item já tiver outro programa, ele pergunta antes de trocar."

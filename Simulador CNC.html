@@ -528,7 +528,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.406.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.406.1</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -8013,7 +8013,7 @@ async function argusPost(acao, corpo){
   return r.json();
 }
 // 5.403.0: "já tem Código do programa" não dizia QUAL — agora mostra o que está no ARGUS e o que o pedido quer gravar
-const argusNumLimpo = v => String(v == null ? "" : v).trim().replace(/^0+(?=\d)/, "");
+const argusNumLimpo = v => String(v == null ? "" : v).trim().replace(/[\s.]+$/, "").replace(/^0+(?=\d)/, "");   // ponto no fim = do PCP, não conta
 function argusJaTem(rec, r){
   const a = r.atual || {}, c = r.conflitos || [], L = [];
   if (c.includes("Código do programa")) L.push(`o item ${rec.item} já está com o programa ${argusNumLimpo(a.programa)} no ARGUS e este pedido é do programa ${argusNumLimpo(rec.programa)}.`);

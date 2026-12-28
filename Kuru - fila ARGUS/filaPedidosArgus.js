@@ -53,7 +53,7 @@ function criarFila(opcoes) {
   const agora = () => new Date().toISOString();
   // v5.404.0 (usuario 28/12/2026: "tenho itens que vai letra"): programa com letra no fim (166A) fica com a letra; o que ja esta
   // no item e e outro texto ("5674 N7+3.175") e comparado inteiro.
-  const semZero = p => { const t = String(p || '').trim().toUpperCase(); return (/^\d+[A-Z]?$/.test(t) || /[A-Z]/.test(t) ? t : t.replace(/\D/g, '')).replace(/^0+/, ''); };
+  const semZero = p => { const t = String(p || '').trim().toUpperCase().replace(/[\s.]+$/, ''); return (/^\d+[A-Z]?$/.test(t) || /[A-Z]/.test(t) ? t : t.replace(/\D/g, '')).replace(/^0+/, ''); };
   const existe = async f => { try { await fsp.access(f); return true; } catch (e) { return false; } };
 
   // ---- usados pelos botoes (iguais a antes) ----

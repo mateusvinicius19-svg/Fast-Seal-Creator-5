@@ -3,7 +3,7 @@
   "id": "2026-12-28",
   "data": "28/12/2026",
   "quando": "",
-  "versao": "5.401.0",
+  "versao": "5.402.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -11,6 +11,10 @@
     "sub": "muda o que vai para a máquina",
     "cor": "#d9480f",
     "itens": [
+     [
+      "PSG 106: T6D6 até 6 mm",
+      "A <b>T6D6</b> afunda no máximo <b>6 mm por lado</b> (12 no Ø). Degrau mais fundo que isso agora mostra <b>ATENÇÃO</b> ao gerar: não use o programa assim."
+     ],
      [
       "PSG 106: igual à PSG 105",
       "Na parte de trás a <b>T6D6</b> entra com <b>10 mm</b> de afastamento em X, recua <b>5 mm</b> entre os passes e sai em <b>10 mm</b> no último. Chanfros sugeridos <b>menores</b> (de 0,2 a 0,5 mm). O <b>corte</b> para <b>2 mm abaixo do Ø interno</b>. Confira a primeira peça."

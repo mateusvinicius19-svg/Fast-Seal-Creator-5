@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.405.0 — ARGUS: o mesmo PDF não vai mais repetido para o Anexo 2 (28/12/2026)
+- Usuário: "já verificar quais mais estão assim e arrumar" (programas com letra / texto na fila). Achado na conferência: item com o PDF no Anexo 1 escrito como
+  `I:\PROJETOS\DESENHOS\…` recebia o mesmo PDF no Anexo 2 como `\\ad\projetos\PROJETOS\DESENHOS\…` (ex.: item 964).
+- `ArgusMesmoCaminho` (`argus\Argus.ps1`) e `mesmo` (módulo do Kuru) comparam o caminho de `DESENHOS\` em diante. Copiar de novo o módulo no Kuru.
 ## 5.404.0 — ARGUS aceita programa com letra (28/12/2026)
 - Usuário (item 168, programa 166A): "os que tem letra ele precisa aceitar, sendo que eu tenho itens que vai letra".
 - Programa salvo com letra (`000166A.PIT`) vai para o ARGUS com a letra (166A); antes a letra saía. Perfis de várias peças (PSE 102 R, PSH 110…): a letra é

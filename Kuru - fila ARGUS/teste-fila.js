@@ -127,6 +127,16 @@ const { criarFila } = require('./filaPedidosArgus.js');
   assert.strictEqual(r['17_000166A.json'], 'feito');
   assert.strictEqual(r['18_000166A.json'], 'conflito');                      // 166 e 166A sao programas diferentes: pergunta
   assert.strictEqual(db['18'].programa, '166');
+
+  // 10) v5.405.0: o mesmo PDF escrito com outra letra / caminho da rede nao vai repetido para o Anexo 2
+  const pd = path.join(raiz, 'DESENHOS', 'PSA 108', 'b.pdf'); fs.mkdirSync(path.dirname(pd), { recursive: true }); fs.writeFileSync(pd, 'x');
+  if (path.sep === '\\') {
+    db['19'] = { anexo1: 'I:\\PROJETOS\\DESENHOS\\PSA 108\\b.pdf', anexo2: '', programa: '46198' };
+    ped('19_046198.json', { item: '19', programa: '046198', anexo1: pd });
+    r = res(await f.varrer());
+    assert.strictEqual(r['19_046198.json'], 'feito');
+    assert.strictEqual(db['19'].anexo2, '');
+  }
   fs.rmSync(raiz, { recursive: true, force: true });
   console.log('TESTE OK');
 })().catch(e => { console.error('TESTE FALHOU:', e.message); process.exit(1); });

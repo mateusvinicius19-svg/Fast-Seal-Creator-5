@@ -528,7 +528,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.413.1</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.414.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -11961,8 +11961,29 @@ function psrViewsSVG(p, PT){
   return g;
 }
 // ferramentas do programa do desenho (código do editor, na ordem); desenho custom: p.customTools (lista) ou nenhuma
+// 5.414.0 (usuário 28/12/2026: "os que já tiver programa e eu precisar fazer os desenhos, não consegue já colocar as ferramentas no desenho
+// pelo programa?"): ferramentas do texto de um programa pronto, na ordem. Aceita "T7D7", "N10 T7D7" e ":T7D7" (MCS); D99 = intervalo entre
+// peças, não é ferramenta. Só quando nenhuma linha chama ferramenta vale a lista dos comentários (";T7D7 (EXTERNO)").
+function progFerr(txt){
+  const pega = re => { const o = []; String(txt || "").split(/\r?\n/).forEach(l => { const m = l.match(re); if (!m || +m[2] === 99) return; const c = `T${+m[1]}D${+m[2]}`; if (!o.includes(c)) o.push(c); }); return o; };
+  const L = pega(/^\s*:?\s*(?:N\d+\s*)?T(\d+)\s?D(\d+)\b/i);
+  return L.length ? L : pega(/^\s*;\s*T(\d+)\s?D(\d+)\b/i);
+}
+// desenho do 3D / Mesa com Nº de programa que já existe no Programas_CNC: guarda em p.progTools as ferramentas dele (só lê; sem a
+// pasta ou sem o programa = desenho sem ferramentas, como antes). Conjunto da Mesa (cjG, vários programas) fica de fora.
+async function progFerr3D(p, num){
+  if (!p || !p.from3D || p.fromProg || p.cjG) return;
+  num = String(num || "").trim(); if (p.progToolsN === num) return;
+  p.progToolsN = num; let L = [];
+  if (/^\d+$/.test(num)) try { const dir = await progDir(false, true), f = dir && await altFind(dir, num); if (f) L = progFerr(await (await f.fh.getFile()).text()); if (!dir) p.progToolsN = null; } catch(e){ p.progToolsN = null; }
+  if (p.progToolsN !== null && p.progToolsN !== num) return;   // o número mudou enquanto procurava
+  const antes = (p.progTools || []).join(); p.progTools = L;
+  if (L.join() !== antes && state.genParams === p) rerenderDrawing();
+}
+document.addEventListener("change", e => { if (e.target.matches && e.target.matches("#dwgFields [data-d=prog], #pvSide [data-dd=prog]")) progFerr3D(state.genParams, e.target.value); });
 function drawingTools(p){
   if (p && p.aco108) return [];   // 5.241.0: FLANGE — só desenho, sem as ferramentas do torno
+  if (p && Array.isArray(p.progTools)) return p.progTools;   // 5.414.0: programa pronto
   if (p && p.tipoGen === "custom") return Array.isArray(p.customTools) ? p.customTools : [];
   let txt = ""; try { txt = p && p !== state.genParams && typeof p.progTxt === "string" && p.progTxt ? p.progTxt : currentText(); } catch(e){ return []; }   // 5.327.0: peça do conjunto (gen110) → o programa dela
   // 5.295.0 (usuário 16/12/2026, PSE 22: "no desenho da arruela está com a configuração de ferramenta de todas… deixar só o que vai usar
@@ -12435,7 +12456,7 @@ p.tipoGen === "psr101" ? (() => { const G = psr101Geom(p); return [`Raspador PSR
       let th = Math.max(14, avail - 25), tw = th * 4 / 3; if (tw > cw - 4){ tw = cw - 4; th = tw * 3 / 4; } const mc = Math.max(6, Math.floor(cw / 3.6));
       t += `<text x="${c2 + 14}" y="${y0 + 6}" class="tv sm" style="font-size:7.5px;font-weight:700">FERRAMENTAS:</text>`;
       tl.forEach((c, k) => { let f = null; try { f = ferrInfo(c); } catch(e){}
-        const x = c2 + 14 + k * cw, cx = x + cw / 2 - 2, img = (typeof FERR_PNG === "object" && FERR_PNG[c]) || (typeof FERR_FOTO === "object" && FERR_FOTO[(f && f.c) || c]) || "";
+        const x = c2 + 14 + k * cw, cx = x + cw / 2 - 2, img = (typeof FERR_PNG === "object" && (FERR_PNG[c] || (p.progTools && f && FERR_PNG[f.c]))) || (typeof FERR_FOTO === "object" && FERR_FOTO[(f && f.c) || c]) || "";
         if (img) t += `<image x="${(cx - tw / 2).toFixed(1)}" y="${y0 + 9}" width="${tw.toFixed(1)}" height="${th.toFixed(1)}" href="${img}" preserveAspectRatio="xMidYMid meet"/>`;
         else t += `<rect x="${(cx - tw / 2).toFixed(1)}" y="${y0 + 9}" width="${tw.toFixed(1)}" height="${th.toFixed(1)}" fill="none" stroke="#bbb" stroke-width="0.6"/>`;
         const nm = f ? f.nome : ""; t += `<text x="${cx.toFixed(1)}" y="${(y0 + 9 + th + 8).toFixed(1)}" class="tv sm" style="font-size:8px;font-weight:700" text-anchor="middle">${esc(c)}</text>`;
@@ -13681,9 +13702,9 @@ function progDrawing(){
     { const iDp = rank.findIndex(r => r.t === "dp"), fit = !std && iDp >= 0 ? progFitDP(poly, L) : null;
       if (fit && fit.dev <= 0.3){ const it = rank.splice(iDp, 1)[0]; rank.splice(iDp === 0 ? 0 : 1, 0, it); dpAuto = iDp > 0;
         std = { t: "dp", name: it.name, p: fit.p, dev: fit.dev, txt: fit.txt }; } }
-    p.buchaProg = buchaDoProg(currentText().split("\n"));
+    p.buchaProg = buchaDoProg(currentText().split("\n")); p.progTools = progFerr(currentText());   // 5.414.0
     progTolAsk(p, rank, sp => { if (sp) state.genParams = sp;
-      state.genParams.buchaProg = p.buchaProg;   // 5.115.0
+      state.genParams.buchaProg = p.buchaProg; state.genParams.progTools = p.progTools;   // 5.115.0 / 5.414.0
       state.genParams.fromProg = true;   // v5.71.0: desenho do programa → Imprimir também salva no W: e grava o pedido ARGUS
       state.progExt = "feito";   // 5.99.2: o 👁 / Desenho seguintes mostram este desenho (sem perguntar de novo)
       // v5.61.2 (usuário 16/11/2026): Programa Nº = o do programa aberto (ficava o da peça anterior); Cód. interno da peça anterior sai
@@ -14069,6 +14090,7 @@ async function save3DDrawing(fromPrint, daFila){
   const codEl = document.querySelector("#dwgFields [data-d=cod]");
   if (!fromPrint && !so3D && codEl && !codEl.value.trim()){ const v = prompt("Cód. interno do item (vai no desenho e no Anexo 1 do ARGUS; vazio = sem):", ""); if (v === null) return false; codEl.value = v.trim(); const pc = document.querySelector("#pvSide [data-dd=cod]"); if (pc) pc.value = codEl.value; }
   if (!askDes()) return false;
+  await progFerr3D(p, num);   // 5.414.0: já tem programa → as ferramentas dele no desenho
   rerenderDrawing();
   try {
     // 5.189.0: opção "Gerar o programa também" — gera, mostra no simulador, grava .PIT (Programas_CNC) + .txt (MCS 500) e histórico
@@ -14081,6 +14103,7 @@ async function save3DDrawing(fromPrint, daFila){
       if (!num){ num = String(await nextFreeProg(dir) || "").replace(/^0+(?=\d)/, ""); const a = document.querySelector("#dwgFields input[data-d=prog]"), b2 = document.querySelector("#pvSide [data-dd=prog]"); if (a) a.value = num; if (b2) b2.value = num; rerenderDrawing(); }
       const base = num.padStart(6, "0"); pitName = base + ".PIT"; const mcsName = num + ".txt";
       load(txt, pitName);
+      if (!p.cjG){ p.progTools = progFerr(txt); p.progToolsN = num; rerenderDrawing(); }   // 5.414.0: programa gerado agora
       if (r.avisos.length && !confirm(`Programa ${base} gerado (está no simulador) com avisos:\n\n• ${r.avisos.join("\n• ")}\n\nOK = salvar programa e desenho assim (CONFIRA no simulador antes de rodar)\nCancelar = não salvar nada`)) return false;
       let mcsDir = null; try { mcsDir = await dir.getDirectoryHandle("MCS 500"); } catch(e){} if (!mcsDir) mcsDir = await mcsDirPick(false, true);
       if (!mcsDir){ alert("Não achei a pasta MCS 500 dentro de Programas_CNC — nada foi salvo."); return false; }
@@ -14117,6 +14140,7 @@ window.addEventListener("beforeprint", () => { if (!document.body.classList.cont
 window.addEventListener("afterprint", () => { desenhoTirados.forEach(([sv, pai, prox]) => { try { pai.insertBefore(sv, prox && prox.parentNode === pai ? prox : null); } catch(e){} }); desenhoTirados = []; });
 function openPreview(){
   if (!state.genParams) return;
+  progFerr3D(state.genParams, dwgInfo().prog);   // 5.414.0
   $("pvPage").innerHTML = drawingSVG(state.genParams);
   pvZoom = 1; $("pvModal").classList.add("show"); desenhoOcultoLimpa(); buildPvSide(); pvLayout(); dwgPrintBtns();
   $("pvSave3D").style.display = state.genParams.from3D || state.genParams.fromProg ? "" : "none";   // v5.54.0: desenho do 3D salva no W: (v5.71.0: e o do programa)

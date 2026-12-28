@@ -3,7 +3,7 @@
   "id": "2026-12-28",
   "data": "28/12/2026",
   "quando": "",
-  "versao": "5.413.1",
+  "versao": "5.414.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -55,6 +55,10 @@
     "sub": "",
     "cor": "#1864ab",
     "itens": [
+     [
+      "Desenho com as ferramentas do programa",
+      "Peça que <b>já tem programa</b>: o <b>📐 Desenho do programa</b> agora sai com as <b>ferramentas</b> (foto, código e nome). No desenho do 3D ou da Mesa, escreva o <b>Nº do programa</b> e elas aparecem também."
+     ],
      [
       "FLANGE: dimensão digitada e sem número sozinho",
       "No carimbo e no nome do PDF sai a <b>medida que você digitou</b> (eixo x camisa x altura). As cotas do desenho continuam as da peça <b>com a folga</b>. O <b>Programa nº</b> começa <b>vazio</b>: só sai se você digitar."

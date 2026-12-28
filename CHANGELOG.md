@@ -5,6 +5,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.414.0 — Desenho de peça que já tem programa sai com as ferramentas (28/12/2026)
+- Usuário: "os que já tiver programa e eu precisar fazer os desenhos, não consegue já colocar as ferramentas no desenho pelo programa?". O 📐 Desenho do
+  programa saía sem o quadro FERRAMENTAS; agora traz as do programa, na ordem em que entram, com a foto e o nome da 🧰 biblioteca.
+- Desenho do 3D / DXF / Mesa: com o Nº de um programa que já existe no Programas_CNC, o quadro sai com as ferramentas dele (`progFerr3D`); com "Gerar o
+  programa também", com as do programa gerado. Sem programa ou sem a pasta da rede = sem o quadro, como antes. Conjunto da Mesa não muda.
+- `progFerr` lê "T7D7", "N10 T7D7", ":T7D7" (MCS) e, se nada mais houver, os comentários ";T7D7 (EXTERNO)"; D99 (intervalo entre peças) não entra.
+- Nenhum programa muda; os desenhos dos perfis não mudam.
 ## 5.413.1 — TARUGO: desbaste acompanha o bedame de 2 mm (28/12/2026)
 - Usuário (Tarugo 30x2,5 PEAD, corte com a T6D16): "quando é bedame de 2 mm não está aumentando o desbaste". O desbaste e o acabamento externos desciam só
   metade da diferença da lâmina: paravam em Z-4,075 e o corte ia até Z-4,5. Agora descem a diferença inteira (Z-4,575), a mesma sobra do bedame de 1 mm.

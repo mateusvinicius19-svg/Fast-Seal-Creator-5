@@ -528,7 +528,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.405.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.406.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -7938,6 +7938,8 @@ async function saveDrawingPdf(p, num, dd, keepIfExists, pitName, extra){
       if (op === "mat") fn = fnMat; else if (op !== "sub") return " · PDF mantido";
     } else if (!state.sobreNum && !confirm(`O desenho "${fn}" já existe. Substituir?`)) return " · PDF mantido";
   }
+  // 5.406.0: Cód. interno que não existe no ARGUS → sugere o certo ANTES do PDF (o código sai no carimbo)
+  if (!extra) await argusCodConfere(p, num, fd);
   await writeFile(sub, fn, await drawingPdfBytes(p));
   delete desListCache[desFam(p)];   // 5.99.6: a lista da família já vê o desenho novo (ciclo logo depois sugere o número dele)
   let ped = "";
@@ -8000,10 +8002,10 @@ async function pedidoGravar(dd, cod, perfil, num, pdf, pitName){   // 5.358.0: t
   else if (dir.msg) rec.motivoSimulador = dir.msg.replace(/^ · /, "");   // 5.280.0: vai no aviso diário de pendências do ARGUS
   // anexo gravado com perfil/medidas diferentes (o usuário confirmou): o Kuru marcaria conflito de perfil, então o registro vai
   // direto para feitos\ (histórico) em vez da fila. Nesse caso o programa nas OPs não é preenchido pelo Kuru.
-  if (dir.forcado){ rec.status = "feito"; await writeFile(await pd.getDirectoryHandle("feitos", { create: true }), `${cod}_${prog || "sem-programa"}_simulador.json`, new TextEncoder().encode(JSON.stringify(rec, null, 2))); return dir.msg + nConv + aviso; }
-  await writeFile(pd, `${cod}_${prog || "sem-programa"}.json`, new TextEncoder().encode(JSON.stringify(rec, null, 2)));
+  if (dir.forcado){ rec.status = "feito"; await writeFile(await pd.getDirectoryHandle("feitos", { create: true }), `${rec.item}_${prog || "sem-programa"}_simulador.json`, new TextEncoder().encode(JSON.stringify(rec, null, 2))); return dir.msg + nConv + aviso; }
+  await writeFile(pd, `${rec.item}_${prog || "sem-programa"}.json`, new TextEncoder().encode(JSON.stringify(rec, null, 2)));
   if (dir.msg) return dir.msg + nConv + aviso;
-  return ` · pedido ARGUS: item ${cod} (Anexo 1${prog ? " + programa " + prog : ""}) na fila${nConv}${aviso}`;
+  return ` · pedido ARGUS: item ${rec.item} (Anexo 1${prog ? " + programa " + prog : ""}) na fila${nConv}${aviso}`;
 }
 async function argusPost(acao, corpo){
   const r = await srvFetch(SRV + "/argus/" + acao, { method: "POST", headers: { "Content-Type": "application/json", "X-Simulador": "1" }, body: JSON.stringify(corpo || {}) }, true);
@@ -8018,11 +8020,40 @@ function argusJaTem(rec, r){
   if (c.includes("Anexo 1")) L.push(`${L.length ? "O" : "o item " + rec.item + ": o"} Anexo 1 e o Anexo 2 já estão ocupados por outros PDFs.`);
   return L.join(" ") || `o item ${rec.item} já tem outro cadastro.`;
 }
+// ===== 5.406.0 (usuário 28/12/2026: item 471452 na fila, era 47145 com um 2 a mais): Cód. interno que NÃO existe no ARGUS → o servidor
+// (ArgusSugestoes) procura os códigos a um erro de digitação, com o mesmo perfil e medidas, e aqui pergunta. Só troca com OK.
+const argusSugNao = new Set();   // já respondeu "não" para este código: não pergunta de novo no mesmo Salvar
+function argusSugPergunta(item, L){
+  for (const s of L || []){
+    const k = item + ">" + s.item; if (argusSugNao.has(k)) continue;
+    if (confirm(`O Cód. interno ${item} NÃO existe no ARGUS.\n\nVocê quis dizer ${s.item}?\n${s.descricao || ""}${s.programa ? `\nPrograma no ARGUS: ${argusNumLimpo(s.programa)}` : ""}\n(mesmo perfil e mesmas medidas deste desenho)\n\nOK = usar ${s.item}  ·  Cancelar = deixar ${item}`)) return s;
+    argusSugNao.add(k);
+  }
+  return null;
+}
+function argusCodTroca(de, para){   // formulário e prévia passam para o código certo
+  document.querySelectorAll("#dwgFields [data-d=cod], #pvSide [data-dd=cod]").forEach(e => { if (e.value.trim() === String(de)) e.value = para; });
+  try { saveForm(); } catch(e){} try { rerenderDrawing(); } catch(e){}
+}
+async function argusCodConfere(p, num, nome){
+  const el = document.querySelector("#dwgFields [data-d=cod]"), cod = String(el ? el.value : "").trim();
+  if (!SRV || window.__fila || !/^\d{1,9}$/.test(cod)) return;   // cópia escondida da fila: não há quem responda
+  argusSugNao.clear(); let r; try { r = await argusPost("sugerir", { item: cod, nome, programa: String(num || "") }); } catch(e){ return; }   // sem ARGUS: segue como antes
+  const novo = r && r.ok && !r.existe ? argusSugPergunta(cod, r.sugestoes) : null; if (novo) argusCodTroca(cod, String(novo.item));
+}
 async function argusDireto(rec){
   if (!SRV) return {};
   const ped = { item: rec.item, programa: rec.programa, anexo1: rec.anexo1, perfil: rec.perfil, arquivoPrograma: rec.arquivoPrograma || "" };
   let r, conf = "";
   try { r = await argusPost("vincular", ped); } catch(e){ return { msg: ` · ⚠ ARGUS não gravou agora (${e.message}): pedido na fila do Kuru` }; }
+  if ((r.sugestoes || []).length){   // 5.406.0
+    const novo = argusSugPergunta(rec.item, r.sugestoes);
+    if (!novo) return { msg: ` · ⚠ ARGUS: ${r.erro} Código parecido: ${r.sugestoes.map(s => s.item).join(", ")}. — nada gravado (pedido na fila para revisar)` };
+    argusCodTroca(rec.item, String(novo.item)); rec.itemDigitado = rec.item; rec.item = ped.item = String(novo.item);
+    // já está com este programa e este PDF: não grava de novo (o mesmo PDF com I: e \\ad iria repetido para o Anexo 2)
+    if (novo.igual) return { gravado: { quando: new Date().toISOString(), anexo: 1, parcial: false, jaEstava: true }, msg: ` · ✔ ARGUS: item ${rec.item} já estava com este programa e este PDF` };
+    try { r = await argusPost("vincular", ped); } catch(e){ return { msg: ` · ⚠ ARGUS não gravou agora (${e.message}): pedido na fila do Kuru` }; }
+  }
   if (r.semConexao) return { msg: ` · pedido ARGUS: item ${rec.item} (Anexo + programa ${rec.programa || "—"}) só na fila — para gravar na hora no ARGUS, clique em 🔌 ARGUS no topo e digite a senha` };
   if (r.conflito && r.podeConfirmar){
     const a = r.atual || {}, L = [`O item ${rec.item} no ARGUS (${a.descricao || ""}) já tem:`];
@@ -14401,6 +14432,7 @@ $("pvPrint").onclick = async () => { if (!state.genParams) return; if (state.gen
   if (gp.from3D && !gp.fromProg && !(await form3D())) return;   // 5.187.0: desenho do 3D — família, programa, cód., material, desenhado
   if (gp.fromProg && gp.tipoGen === "custom" && codEl){ const v = prompt("Cód. interno do item (vai no desenho e no Anexo 1 do ARGUS; vazio = sem):", codEl.value.trim()); if (v === null) return; codEl.value = v.trim(); try { saveForm(); } catch(e){} }
   if (!askDes()) return;
+  { const l = state.lastDrawing; if (l && pieceFile(l.p) === pieceFile(gp)) await argusCodConfere(l.p, l.num, desenhoFolderName(l.p, l.num)); }   // 5.406.0: antes de imprimir o carimbo
   const pvCod = document.querySelector("#pvSide [data-dd=cod]"); if (pvCod && codEl) pvCod.value = codEl.value;
   rerenderDrawing();
   if (gp.fromProg && !(state.lastDrawing && pieceFile(state.lastDrawing.p) === pieceFile(gp))){
@@ -14655,6 +14687,8 @@ function pendExplica(x, texto){
   const t = String(texto || x.motivo || ""), e = PEND_ERROS.find(r => r[0].test(t));
   // a frase nova já traz os números (qual programa está no ARGUS): melhor que o resumo geral
   const num = /já está com o programa (.+?) no ARGUS/.exec(t);
+  const sug = /Código parecido: ([\d, ]+)/.exec(t);   // 5.406.0
+  if (sug) return { curto: `O Cód. interno <b>${pendEsc(x.item)} não existe</b> no ARGUS. Deve ser <b>${pendEsc(sug[1])}</b> (mesmo perfil e medidas).`, fazer: `Clique em <b>💾 Gravar</b> e responda <b>OK</b> para usar o código certo.` };
   const curto = num ? `O item já está com o programa <b>${pendEsc(num[1])}</b> no ARGUS; este pedido é do <b>${pendEsc(argusNumLimpo(x.programa))}</b>.`
     : e ? e[1] : pendEsc(t);
   return { curto, fazer: e ? e[2] : "Confira o item no ARGUS e clique em <b>💾 Gravar</b> para tentar de novo." };
@@ -14685,6 +14719,11 @@ function pendDetalhe(x){
     if (L.length){ oque = L.join("<br>"); fazer = P.join("<br>"); }
     else if (/programa está inativo|mais de um programa/i.test(x.motivo)){ oque = base.curto; fazer = base.fazer; }   // o conferir não olha o cadastro do programa
     else { oque = "Agora <b>nada mais impede</b> a gravação: o cadastro do item está livre ou já está igual ao pedido."; fazer = "Clique em <b>💾 Gravar</b>: grava e tira da lista."; }
+  } else if ((r.sugestoes || []).length){   // 5.406.0: código não existe, mas há um parecido com o mesmo perfil e medidas
+    const S = r.sugestoes, s = S[0], n = E(x.item);
+    oque = `O Cód. interno <b>${n}</b> não existe no ARGUS. ${S.length > 1 ? "Códigos parecidos" : "Código parecido"}, com o <b>mesmo perfil e medidas</b>:` + S.map(q => `<br>• <b>${E(q.item)}</b> — ${E(q.descricao)}${q.programa ? ` · programa ${E(argusNumLimpo(q.programa))}` : ""}${q.igual ? " · <b>já está com este programa e este PDF</b>" : ""}`).join("");
+    fazer = s.igual ? `O item <b>${E(s.item)}</b> já está certo no ARGUS: clique em <b>🗑 Descartar</b> para tirar este pedido da lista.`
+      : `Clique em <b>💾 Gravar</b> e responda <b>OK</b> para usar o código certo. O carimbo do PDF continua com ${n}: para corrigir, salve o desenho de novo.`;
   } else if (r.erro) { porErro(r.erro); }
   else { oque = base.curto; fazer = base.fazer; }
   if (x.confErro || r.ok === false) aviso = `<div style="margin-top:8px;color:#b2221f">Não consegui ler o ARGUS agora: ${E(x.confErro || r.erro)}</div>`;
@@ -14779,15 +14818,20 @@ async function pendGravar(arqs){
       catch(e){ x.res = "pedido não abre: " + e.message; x.resOk = false; nok++; pendRender(); continue; }
       // 5.313.0: pedido antigo de peça acima de 440 mm (convencional) -> sai o programa; grava só o Anexo
       if (rec.programa && argusConv(rec.anexo1)){ rec.programaConvencional = rec.programa; rec.programa = ""; }
+      argusSugNao.clear();
       const dir = await argusDireto(rec);
       const msg = String(dir.msg || "").replace(/^ · /, "");
+      // 5.406.0: trocou o Cód. interno (rec.itemDigitado) → o pedido passa para o nome do item certo e o antigo sai da fila (feitos, descartado)
+      let arqN = arq; if (rec.itemDigitado && !arq.startsWith(rec.item + "_")) arqN = `${rec.item}_${rec.programa || "sem-programa"}.json`;
       if (dir.gravado){
         rec.gravadoPeloSimulador = dir.gravado; delete rec.motivoSimulador;
         if (dir.forcado) rec.status = "feito";
         else if (rec.status !== "pendente"){ rec.statusAntes = rec.status; rec.status = "pendente"; delete rec.erro; }   // o Kuru acha o cadastro certo e conclui
         x.res = msg || "✔ gravado"; x.resOk = true; ok++;
       } else { if (msg) rec.motivoSimulador = x.motivo = msg; x.ver = false; x.res = "não gravou"; x.resOk = false; nok++; }
-      try { await writeFile(pd, arq, new TextEncoder().encode(JSON.stringify(rec, null, 2))); }
+      try { await writeFile(pd, arqN, new TextEncoder().encode(JSON.stringify(rec, null, 2)));
+        if (arqN !== arq){ const d = await argusPost("descartar", { arquivo: arq, criado: x.criado || "" }); if (!d.ok) throw new Error(`pedido do código errado (${x.item}) não saiu da fila: ${d.erro}`);
+          x.arq = arqN; x.item = rec.item; x.res += ` · o carimbo do PDF continua com ${rec.itemDigitado}: para corrigir, salve o desenho de novo`; } }
       catch(e){ x.res += " · ⚠ o pedido na fila não foi atualizado: " + e.message; }
       pendRender();
     }

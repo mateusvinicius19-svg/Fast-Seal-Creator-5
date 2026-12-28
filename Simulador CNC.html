@@ -528,7 +528,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.401.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.402.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -5506,7 +5506,7 @@ GEN.psg104 = {
 // Ø int., Ø ext., altura, Ø das pontas (dReb) e altura do ressalto (hRes); ressalto no meio, ou a ponta da frente digitada (hFr).
 // A ponta da FRENTE e o ressalto saem do programa da PSG 103 (interno) / PSG 104 (externo); aqui entra só a ponta de TRÁS: a lâmina
 // desce em passes, faz a parede do ressalto e o Ø da ponta (o canto da frente da lâmina é o zero); chanfro nenhum.
-const D6_W = 2, D74_PASSO = 0.6, D6_PASSO = 1.2;
+const D6_MAX = 6, D6_W = 2, D74_PASSO = 0.6, D6_PASSO = 1.2;
 function psg56HF(p){ const v = String(p.hFr ?? "").replace(",", "."), n = Number(v); return v.trim() !== "" && n > 0 ? n : xround((Number(p.h) - Number(p.hRes)) / 2, 3); }
 const psg56Com = l => String(l).replace("DEGRAU DO REBAIXO", "PAREDE DO RESSALTO").replace("CANTO DO REBAIXO", "CANTO DO RESSALTO").replace(/\(DESBASTE DO REBAIXO( EXTERNO)?\)/, "(DESBASTE DA PONTA DA FRENTE)").replace(/NO REBAIXO\)/, "NA PONTA DA FRENTE)").replace("(REBAIXO)", "(PONTA DA FRENTE)").replace(/REBAIXO /g, "PONTAS ");
 function psg56Ext(p){ return (p.tipoGen || (document.getElementById("genType") || {}).value) === "psg106"; }
@@ -5615,7 +5615,9 @@ GEN.psg106 = {
     L.splice(tl[1], 0, "T6D6 ;(PARTE DE TRAS DO RESSALTO)", "G0 X" + g3(xA) + " Z" + g3(p.zAp), "G0 X" + g3(xR), ...psg56Tras(q, 1, dP, xR, D6_PASSO, dB + 5), "G0 Z" + g3(q.zExt));   // 5.401.0: como a D74 da PSG 105 — entra em 10, recua 5 entre os passes e sai em 10 no último
     const iH = L.findIndex(l => /^;T\w+ \((BEDAME|FACA|CORTE)\)/.test(l)); if (iH > 0) L.splice(iH, 0, ";T6D6 (PARTE DE TRAS) BEDAME AFIADO");
     return L; },
-  check(p){ return psg56Check(p, GEN.psg104.check(psg56Q(p)), []); }
+  // 5.402.0 (usuário 28/12/2026: "6 na secção, totalizando 12 total"): a T6D6 afunda até 6 por lado (12 no Ø); mais fundo = aviso, o programa sai igual
+  check(p){ const st = (Number(p.dext) - Number(p.dReb)) / 2;
+    return psg56Check(p, GEN.psg104.check(psg56Q(p)), st > D6_MAX + 1e-9 ? [`degrau de ${fmtN(st, 2)} mm por lado: a T6D6 só afunda até ${D6_MAX} (${2 * D6_MAX} no Ø) — não use este programa assim, a parte de trás precisa de outra ferramenta`] : []); }
 };
 // PSG 105: a D74 (bedame interno 0,8; 5.394.1, usuário 28/12/2026: "a ferramenta que vai fazer é a d74 e não d84"; perguntado: em M4; "apenas no PU vai ser M3, as pastilhas são diferentes" → PU não inverte a placa) entra depois de todas as regras, logo antes do corte: sobe em Z70, vira para M4, faz a ponta de
 // trás e volta para M3 antes da ferramenta de corte. O T é um que o programa não usa (o D é que identifica a ferramenta).

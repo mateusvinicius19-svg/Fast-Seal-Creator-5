@@ -5,6 +5,8 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.402.0 — PSG 106: limite de profundidade da T6D6 (28/12/2026)
+- Usuário: "6 na secção, totalizando 12 total". Degrau acima de 6 mm por lado (12 no Ø) mostra ATENÇÃO na mensagem do Gerar. Até 6 nada muda; acima, o programa sai igual, só com o aviso.
 ## 5.401.0 — PSG 106 com as mudanças da PSG 105 (28/12/2026)
 - Usuário: "fizemos bastante alterações na PSG 105 que devemos usar também na PSG 106".
 - T6D6: no desbaste da parte de trás entra com 10 de afastamento no Ø, recua 5 entre os passes e sai em 10 no último (era 10 em todos); acabamento do canal igual.

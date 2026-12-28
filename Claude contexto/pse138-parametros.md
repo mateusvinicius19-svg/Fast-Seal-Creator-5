@@ -52,3 +52,20 @@ e 045338A (RS20A-2, borracha) — só 3 programas RS20A no W:. d = Ø da haste, 
   Chanfros (045338A): por fora pela secção (0,35…0,75, 45°), por dentro metade do chanfro do teflon (frente 45°, trás 30°).
 - Conferido (aba V): 230/258/13, 100/115/8, 100/120/8, 100/130/12, 75/90/7,5, 50/65/8, 150/165/8 — erro ≤ 0,03.
 - O antigo "PSH 138 (DHR)" (PTFE na haste + O-ring) passou a se chamar PSH 124 (DHR) (pasta de desenho PSH 124).
+
+## Lido no Mastor (28/12/2026)
+Só leitura da aba V. **Nada mudou no gerador**: o que está diferente fica para o usuário decidir.
+OC1/IC1 = borracha; IC11/OC11 = anel de teflon.
+
+| I/O/H | OC1 | IC1 | IC11 | OC11 |
+|---|---|---|---|---|
+| 10/20/5 (HC1 4,75; HC11 4,00) | 20,27 | 16,34 | 9,75 | 16,67 |
+| 15/25/5 | 25,29 | 21,36 | 14,64 | 21,56 |
+| 200/232/15 (HC1 14,50; HC11 12,81) | 233,06 | 220,50 | 197,94 | 219,10 |
+| 200/235/15 | 236,07 | 222,33 | 198,02 | 221,12 |
+| 200/240/15 | 241,09 | 227,15 | 198,15 | 226,37 |
+
+- Pontos novos da tabela g: g(10) = 0,50 e g(15) = 0,61.
+- Secção da borracha 0,648·s + 0,22 só vale até s 17,75. Acima: 11,72 + 1,066·(s − 17,75) (14,11 em s 20; 19,44 em s 25).
+- Teflon máximo 6,965 confirmado.
+- Tolerância do IC11: ±0,2 em Ø pequeno e ±1,2 em Ø 200. OC1: +0,4/−0,3.

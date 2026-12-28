@@ -3,7 +3,7 @@
   "id": "2026-12-28",
   "data": "28/12/2026",
   "quando": "",
-  "versao": "5.403.0",
+  "versao": "5.404.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -75,6 +75,10 @@
     "sub": "",
     "cor": "#2b8a3e",
     "itens": [
+     [
+      "ARGUS aceita programa com letra",
+      "Programa salvo com letra (ex.: <b>166A</b>) agora vai para o ARGUS <b>com a letra</b>. Se o item já tiver outro programa, ele pergunta antes de trocar."
+     ],
      [
       "ARGUS pendente: 🔍 Ver erro",
       "Na lista 🔔 de pendentes o motivo agora sai em <b>texto simples</b>. Clique em <b>🔍 Ver erro</b> para ver o que está no ARGUS, o que o pedido quer gravar e <b>o que fazer</b>."

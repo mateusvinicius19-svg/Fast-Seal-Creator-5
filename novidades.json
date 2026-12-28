@@ -3,7 +3,7 @@
   "id": "2026-12-28",
   "data": "28/12/2026",
   "quando": "",
-  "versao": "5.392.0",
+  "versao": "5.393.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -23,6 +23,10 @@
     "sub": "",
     "cor": "#2b8a3e",
     "itens": [
+     [
+      "Um tema para cada mês",
+      "A partir de <b>7 de janeiro</b> o Simulador troca de tema sozinho todo mês: verão, Carnaval, Páscoa, Festa Junina, Outubro Rosa e outros, com a contagem para as festas. Para desligar, clique no <b>desenho do mês</b> no topo."
+     ],
      [
       "Tema de Ano Novo",
       "O Simulador entrou no clima de <b>2027</b>: fogos, confete e contagem para a virada, até <b>6 de janeiro</b>. Para desligar, clique no <b>🎆</b> no topo. Programas e desenhos não mudam."

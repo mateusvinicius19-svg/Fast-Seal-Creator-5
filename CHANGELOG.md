@@ -5,6 +5,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.393.0 — Um tema para cada mês (28/12/2026)
+- Usuário: "já deixa um tema no jeito para todos os meses do próximo ano". De 7/1 a 30/11 o tema troca sozinho: verão, Carnaval, Páscoa, Abril Verde, Maio Amarelo,
+  Festa Junina, inverno (julho de 2027: Copa Feminina no Brasil), Mês dos Pais, primavera, Outubro Rosa e Novembro Azul. Dezembro: Natal e Ano Novo, como já era.
+- Selo do topo com a festa do dia, a contagem ou a mensagem do mês; Carnaval, Páscoa, Mães e Pais são calculados (vale para qualquer ano).
+- Mais discretos que os de fim de ano: o que cai e o enfeite do canto só na tela inicial. Desligar pelo botão do topo vale para todos os meses. No celular só as cores.
+- Para ver um tema antes: `http://localhost:8765/?tema=6` (mês) ou `?tema=6-24` (mês-dia). Só a tela: programa, desenho e impressão não mudam.
 ## 5.392.0 — Tema de Ano Novo (28/12/2026)
 - Usuário: "faz um tema para o simulador agora para o Ano Novo". De 26/12 a 6/1 entra sozinho no lugar do de Natal (que fica de 1/12 a 25/12).
 - Topo azul-noite com dourado, bandeirinhas, fogos, confete, avião com faixa, o ano em balões no canto e selo com a contagem (dia 31: relógio; depois "Feliz 2027!").

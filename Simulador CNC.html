@@ -8,10 +8,12 @@
 <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#1e293b">
 <link rel="icon" type="image/png" href="/app/favicon.png"><link rel="apple-touch-icon" href="/app/icon-192.png">
 <script>try{var t=localStorage.getItem("ps_theme");document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}
-/* 5.179.0 tema de Natal: 1/12 a 25/12 · 5.392.0 tema de Ano Novo: 26/12 a 6/1. Ligam sozinhos; o botão 🎄/🎆 desliga (lembrado só naquela temporada) */
-try{var d=new Date(),m=d.getMonth(),dia=d.getDate(),h=document.documentElement,nov=(m===11&&dia>=26)||(m===0&&dia<=6),ano=m===0?d.getFullYear()-1:d.getFullYear();
+/* 5.179.0 tema de Natal: 1/12 a 25/12 · 5.392.0 tema de Ano Novo: 26/12 a 6/1. Ligam sozinhos; o botão 🎄/🎆 desliga (lembrado só naquela temporada)
+   5.393.0 temas do mês: 7/1 a 30/11 (função temaMes). Desligou = fica desligado em todos os meses. Para ver um antes: ?tema=6 ou ?tema=6-24 (mês-dia) */
+try{var d=new Date(),tq=/[?&]tema=(\d+)(?:-(\d+))?/.exec(location.search);if(tq&&tq[1]>=1&&tq[1]<=11)d=new Date(d.getFullYear()+(tq[1]-1<d.getMonth()?1:0),tq[1]-1,+tq[2]||(tq[1]==1?7:1));window.TEMA_DIA=tq?d:null;var m=d.getMonth(),dia=d.getDate(),h=document.documentElement,nov=(m===11&&dia>=26)||(m===0&&dia<=6),ano=m===0?d.getFullYear()-1:d.getFullYear();
 if(nov){h.dataset.anoNovo=ano+1;if(localStorage.getItem("ps_anonovo")!=="off-"+ano)h.classList.add("anonovo")}
-else if(m===11){h.dataset.natalTemp=ano;if(localStorage.getItem("ps_natal")!=="off-"+ano)h.classList.add("natal")}}catch(e){}</script>
+else if(m===11){h.dataset.natalTemp=ano;if(localStorage.getItem("ps_natal")!=="off-"+ano)h.classList.add("natal")}
+else{h.dataset.temaMes=m+1;if(tq||localStorage.getItem("ps_temames")!=="off")h.classList.add("temames")}}catch(e){}</script>
 <style>
 :root{
   --bg:#eef1f5; --card:#ffffff; --line:#dfe3ea; --text:#1d232c; --muted:#667085;
@@ -287,8 +289,8 @@ header .logo{background:linear-gradient(135deg,#c8102e,#8f1a17);box-shadow:0 2px
 
 /* ===== 5.179.0/5.180.0 — tema de Natal (só a tela; impressão, desenho, PDF e programas não mudam) ===== */
 #btnNatal{display:none;width:38px;justify-content:center;padding:7px 0;font-size:15px}
-html[data-natal-temp] #btnNatal,html[data-ano-novo] #btnNatal{display:inline-flex}
-html:not(.natal):not(.anonovo) #btnNatal{filter:grayscale(1);opacity:.6}
+html[data-natal-temp] #btnNatal,html[data-ano-novo] #btnNatal,html[data-tema-mes] #btnNatal{display:inline-flex}
+html:not(.natal):not(.anonovo):not(.temames) #btnNatal{filter:grayscale(1);opacity:.6}
 /* topo: degradê vermelho -> verde com estrelinhas, texto branco */
 .natal header{border-bottom:0;padding-bottom:16px;color:#fff;
   background:radial-gradient(circle at 12% 30%,rgba(255,255,255,.55) 0 1px,transparent 2px) 0 0/90px 40px,
@@ -389,6 +391,36 @@ html:not(.anonovo) :is(.anBand,#anFogos,#anAno,#anAviao),.modo-celular :is(.anBa
 .modo-celular.anonovo header{padding-bottom:6px!important}
 .modo-celular.anonovo header::after{display:none}
 @media print{.anBand,#anFogos,#anAno,#anAviao{display:none!important}}
+/* ===== 5.393.0 — temas do mês (janeiro a novembro; só a tela). As cores vêm de TEMAS_MES (--a --b --c topo, --o destaque, --t texto do
+   selo, --f1..3 bandeirinhas). Mais discretos que Natal/Ano Novo porque ficam o ano todo: enfeites que caem e o do canto só na tela inicial ===== */
+.temames header{border-bottom:0;padding-bottom:15px;color:#fff;
+  background:radial-gradient(circle at 25% 40%,rgba(255,255,255,.35) 0 1.5px,transparent 2.5px) 0 0/96px 42px,linear-gradient(100deg,var(--a),var(--b) 55%,var(--c))}
+.temames header h1,.temames header h1 small{color:#fff!important}
+.temames header .btn{background:rgba(255,255,255,.94);color:#1d232c;border-color:rgba(255,255,255,.7)}
+.temames header .btn.primary{background:var(--a);border-color:#fff;color:#fff}
+.temames[data-theme="dark"] header .btn{background:rgba(22,26,34,.88);color:#eef1f5;border-color:rgba(255,255,255,.28)}
+.temames[data-theme="dark"] header .btn.primary{background:var(--a);border-color:#fff;color:#fff}
+.temames header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--o)}
+.temames header .logo{background:#fff!important;color:var(--a)}
+.temames header h1::after{content:attr(data-mes-msg);margin-left:10px;font-size:12.5px;font-weight:700;color:var(--t);background:#fff;border:2px solid var(--o);
+  border-radius:999px;padding:2px 10px;vertical-align:2px;white-space:nowrap}
+.tmBand{position:absolute;left:0;right:0;bottom:-12px;height:12px;pointer-events:none;display:flex;justify-content:space-around;z-index:3}
+.tmBand i{width:16px;height:12px;clip-path:polygon(0 0,100% 0,50% 100%);background:var(--f1)}
+.tmBand i:nth-child(3n+2){background:var(--f2)}.tmBand i:nth-child(3n){background:var(--f3)}
+[data-tema-mes="6"] .tmBand{height:17px;bottom:-17px}
+[data-tema-mes="6"] .tmBand i{height:17px;clip-path:polygon(0 0,100% 0,100% 100%,50% 68%,0 100%)}
+#tmCai{position:fixed;inset:0;pointer-events:none;z-index:8;overflow:hidden}
+#tmCai i{position:absolute;top:-34px;font-style:normal;opacity:.8;animation:tmCai linear infinite}
+@keyframes tmCai{to{transform:translate(var(--dx,20px),108vh) rotate(var(--gr,200deg))}}
+#tmCanto{position:fixed;right:14px;bottom:8px;z-index:8;pointer-events:none;display:flex;align-items:flex-end;gap:4px;font-size:38px;line-height:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+#tmCanto span{transform-origin:50% 100%;animation:tmBalanca 3.4s ease-in-out infinite alternate}
+#tmCanto span:nth-child(2){font-size:48px;animation-delay:-1.7s}
+@keyframes tmBalanca{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+html:not(.temames) :is(.tmBand,#tmCai,#tmCanto),.modo-celular :is(.tmBand,#tmCai,#tmCanto),
+html:not(:has(#home)) :is(#tmCai,#tmCanto),html:has(#home[style*="display: none"]) :is(#tmCai,#tmCanto){display:none!important}
+.modo-celular.temames header{padding-bottom:6px!important}
+.modo-celular.temames header::after{display:none}
+@media print{.tmBand,#tmCai,#tmCanto{display:none!important}}
 /* ===== 5.345.0 — LAYOUT DO CELULAR (usuário 21/12/2026: "fica muito grande para o celular"). Só no modo celular
    (html.modo-celular = site https do GitHub Pages, sem o servidor do PC); o PC não muda nada.
    Topo numa linha só (logo, título, 📤 Fila, 🏠), sem os enfeites de Natal; tela inicial só com o que funciona no celular,
@@ -496,7 +528,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.392.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.393.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -14864,6 +14896,55 @@ $("btnTheme").onclick = () => setTheme(document.documentElement.dataset.theme ==
   b.onclick = () => { const on = rt.classList.toggle("anonovo");
     try { if (on) localStorage.removeItem("ps_anonovo"); else localStorage.setItem("ps_anonovo", "off-" + (ano - 1)); } catch(e){}
     tit(); };
+})();
+// 5.393.0 temas do mês (usuário 28/12/2026: "já deixa um tema no jeito para todos os meses do próximo ano"): de 7/1 a 30/11 o tema troca
+// sozinho a cada mês; dezembro = Natal e Ano Novo (acima). As datas que mudam (Carnaval, Páscoa, Mães, Pais) são calculadas: vale para
+// qualquer ano. c = cores [topo a, b, c, destaque, texto do selo, bandeirinhas 1, 2, 3] · cai = o que cai na tela inicial · canto.
+const TEMAS_MES = {
+  1: { ic: "☀️", nome: "Verão", c: ["#0b5c8a", "#0a86a8", "#c25a12", "#ffc933", "#0b4f77", "#ffc933", "#19a7c9", "#ff7a3d"], cai: ["☀️", "🍉", "🌴", "🐚"], canto: ["🏖️", "🌴", "🍉"], msg: "☀️ Bom verão!" },
+  2: { ic: "🎭", nome: "Carnaval", c: ["#5b1a8c", "#a3197a", "#0d6b62", "#ffd23f", "#5b1a8c", "#ffd23f", "#e0268c", "#18b98f"], cai: ["🎊", "🎉", "🎭", "🎵"], canto: ["🥁", "🎭", "🎉"], msg: "🎭 Bom fevereiro!" },
+  3: { ic: "🐰", nome: "Páscoa", c: ["#5a3320", "#7d4a86", "#a83f74", "#f7c8dc", "#5a3320", "#f3a6c6", "#a98be0", "#f5cf6b"], cai: ["🥚", "🍫", "🌷", "🥕"], canto: ["🥚", "🐰", "🍫"], msg: "🌷 Bom março!" },
+  4: { ic: "🦺", nome: "Abril Verde", c: ["#0c4a2a", "#157347", "#3d6b12", "#a6e05a", "#0c4a2a", "#2fa35a", "#a6e05a", "#ffd23f"], cai: ["💚", "🍃", "🍀"], canto: ["🧤", "🦺", "🥽"], msg: "🦺 Abril Verde: segurança em primeiro lugar" },
+  5: { ic: "💛", nome: "Maio Amarelo", c: ["#4a3200", "#8a5a00", "#a3421b", "#ffd23f", "#5c3d00", "#ffd23f", "#e2574c", "#f3a6c6"], cai: ["💛", "🌼", "💐"], canto: ["🔧", "💐", "💛"], msg: "💛 Maio Amarelo: atenção no trânsito" },
+  6: { ic: "🌽", nome: "Festa Junina", c: ["#7a1f10", "#b0451a", "#1d3f7a", "#ffd23f", "#7a1f10", "#e0322f", "#ffd23f", "#2f7df0"], cai: ["🌽", "🎈", "🍿", "⭐"], canto: ["🌽", "🔥", "🎶"], msg: "🔥 Olha a festa junina!" },
+  7: { ic: "❄️", nome: "Inverno", c: ["#12305c", "#2a5f96", "#4d6f94", "#bfe3ff", "#12305c", "#bfe3ff", "#5a8fd0", "#e8eef6"], cai: ["❄️", "❄️", "☕"], canto: ["🧣", "☕", "🧤"], msg: "☕ Bom inverno!" },
+  8: { ic: "👔", nome: "Mês dos Pais", c: ["#152c4f", "#1f4f8f", "#0f5c66", "#e0a83a", "#152c4f", "#2f6fd0", "#e0a83a", "#7f93ad"], cai: ["💙", "⭐", "👔"], canto: ["🏆", "👔", "🔧"], msg: "👔 Agosto, mês dos pais" },
+  9: { ic: "🌸", nome: "Primavera", c: ["#0f5a34", "#2e7d4f", "#a83f74", "#ffd23f", "#0f5a34", "#2fa35a", "#ffd23f", "#f07fb0"], cai: ["🌸", "🌼", "🌺", "🦋"], canto: ["🌻", "🌸", "🌼"], msg: "💛 Setembro Amarelo: conversar ajuda" },
+  10: { ic: "🎀", nome: "Outubro Rosa", c: ["#8a1550", "#c22a74", "#7a2f9a", "#ffc2dd", "#8a1550", "#f07fb0", "#ffd6e7", "#c22a74"], cai: ["🎀", "💗", "🌸"], canto: ["🌷", "🎀", "💗"], msg: "🎀 Outubro Rosa: previna-se" },
+  11: { ic: "💙", nome: "Novembro Azul", c: ["#0a2a5e", "#1558b0", "#0b7a9c", "#8fd0ff", "#0a2a5e", "#2f7df0", "#8fd0ff", "#ffffff"], cai: ["💙", "🔹", "⭐"], canto: ["💪", "💙", "🩺"], msg: "💙 Novembro Azul: cuide da saúde" }
+};
+function pascoa(a){ const b = a % 19, c = Math.floor(a / 100), d = a % 100, e = Math.floor(c / 4), f = c % 4, g = Math.floor((8 * c + 13) / 25), h = (19 * b + c - e - g + 15) % 30,
+  i = Math.floor(d / 4), k = d % 4, l = (32 + 2 * f + 2 * i - h - k) % 7, m = Math.floor((b + 11 * h + 19 * l) / 433), n = Math.floor((h + l - 7 * m + 90) / 25); return new Date(a, n - 1, (h + l - 7 * m + 33 * n + 19) % 32); }
+// selo do dia: festa do dia, contagem (até 20 dias antes) ou a mensagem do mês
+function temaMesMsg(d){
+  const a = d.getFullYear(), m = d.getMonth() + 1, ps = pascoa(a), mais = (x, n) => new Date(x.getFullYear(), x.getMonth(), x.getDate() + n), dom2 = mm => new Date(a, mm, 14 - (new Date(a, mm, 1).getDay() + 6) % 7);
+  const hoje = new Date(a, d.getMonth(), d.getDate()), falta = x => Math.round((x - hoje) / 86400000);
+  // [começo, dias de festa, no dia, "para …" (sem = não conta)]
+  const F = [[mais(ps, -50), 5, "🎭 Bom Carnaval!", "🎭", "o Carnaval"], [new Date(a, 2, 8), 1, "🌷 Feliz Dia da Mulher!"], [mais(ps, -2), 3, "🐰 Feliz Páscoa!", "🐰", "a Páscoa"],
+    [new Date(a, 4, 1), 1, "👷 Feliz Dia do Trabalhador!"], [dom2(4), 1, "💐 Feliz Dia das Mães!", "💐", "o Dia das Mães"], [new Date(a, 5, 24), 1, "🔥 Viva São João!", "🔥", "o São João"],
+    [dom2(7), 1, "👔 Feliz Dia dos Pais!", "👔", "o Dia dos Pais"], [new Date(a, 8, 7), 1, "💚💛 Viva a Independência!"], [new Date(a, 8, 22), 9, "🌸 Bem-vinda, primavera!"],
+    [new Date(a, 9, 12), 1, "🎈 Feliz Dia das Crianças!"]];
+  if (a === 2027) F.push([new Date(2027, 5, 25), 31, "⚽ Copa Feminina no Brasil!"]);   // Copa do Mundo Feminina 2027: 24/6 a 25/7
+  for (const [x, n, t] of F) if (falta(x) <= 0 && falta(x) > -n) return t;
+  const px = F.filter(f => f[4] && falta(f[0]) > 0 && falta(f[0]) <= 20).sort((p, q) => p[0] - q[0])[0];
+  if (px){ const n = falta(px[0]); return `${px[3]} ${n === 1 ? "Falta 1 dia" : `Faltam ${n} dias`} para ${px[4]}!`; }
+  return m === 3 && d.getDate() >= 20 ? "🍂 Bom outono!" : TEMAS_MES[m] ? TEMAS_MES[m].msg : "";
+}
+(function temaMes(){
+  const rt = document.documentElement, mes = +rt.dataset.temaMes, T = TEMAS_MES[mes], hd = document.querySelector("header"); if (!hd || !T) return;
+  const dia = () => window.TEMA_DIA || new Date();
+  const copa = mes === 7 && dia().getFullYear() === 2027;   // julho de 2027: verde e amarelo pela Copa Feminina no Brasil
+  const V = copa ? { ic: "⚽", nome: "Copa no Brasil", c: ["#0a5a2c", "#128043", "#123f8c", "#ffd700", "#0a5a2c", "#17a34a", "#ffd700", "#1f5fc4"], cai: ["⚽", "💚", "💛", "⭐"], canto: ["🥅", "🏆", "⚽"] } : T;
+  ["a", "b", "c", "o", "t", "f1", "f2", "f3"].forEach((k, i) => rt.style.setProperty("--" + k, V.c[i]));
+  const novo = (pai, id, html) => { const e = document.createElement("div"); if (id[0] === ".") e.className = id.slice(1); else e.id = id; e.setAttribute("aria-hidden", "true"); e.innerHTML = html; pai.appendChild(e); return e; };
+  novo(hd, ".tmBand", "<i></i>".repeat(42));
+  novo(document.body, "tmCai", Array.from({ length: 16 }, (_, i) => `<i style="left:${(i + Math.random()) * 6.2}%;font-size:${14 + Math.random() * 10}px;animation-duration:${14 + Math.random() * 12}s;animation-delay:${-Math.random() * 26}s;--dx:${Math.round(Math.random() * 120 - 60)}px;--gr:${Math.round(Math.random() * 400 - 200)}deg">${V.cai[i % V.cai.length]}</i>`).join(""));
+  novo(document.body, "tmCanto", V.canto.map(x => `<span>${x}</span>`).join(""));
+  const h1 = hd.querySelector("h1"), selo = () => { if (h1) h1.dataset.mesMsg = temaMesMsg(dia()); }; selo(); setInterval(selo, 600000);
+  const b = $("btnNatal"); b.textContent = V.ic;
+  const tit = () => b.title = (rt.classList.contains("temames") ? "Desligar" : "Ligar") + " o tema do mês (" + V.nome + ")";
+  tit();
+  b.onclick = () => { const on = rt.classList.toggle("temames"); try { if (on) localStorage.removeItem("ps_temames"); else localStorage.setItem("ps_temames", "off"); } catch(e){} tit(); };
 })();
 setTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
 setTimeout(() => pastRead().then(r => pastBadge(r.db)).catch(() => {}), 2500);

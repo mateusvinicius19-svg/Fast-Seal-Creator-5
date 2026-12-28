@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.407.0 — ARGUS pendentes: Descartar aceita pedido já gravado que travou (28/12/2026)
+- Usuário (8 pedidos com o item já certo no ARGUS que o 🗑 Descartar recusava com "já foi gravado… use Desfazer"): o Simulador gravou, o Kuru parou depois
+  em conflito/erro (perfil, medidas, PDF) e o pedido ficava preso na lista. `ArgusDescartar` (`argus\Argus.ps1`) aceita gravado com status `conflito` ou `erro`.
+- Só o pedido sai (vai para `feitos`); o ARGUS não é aberto. Gravado com status `pendente` continua protegido (o Kuru ainda preenche as OPs).
+- A pergunta e o aviso dizem que o que já foi gravado continua como está. Programas e desenhos não mudam.
 ## 5.406.3 — Novidades: folha de 28/12 (manhã) (28/12/2026)
 - Folha para os operadores com o que mudou da 5.391.0 à 5.406.2. Programas e desenhos não mudam.
 ## 5.406.2 — ARGUS: PDF com 5 medidas ou mais no nome grava (28/12/2026)

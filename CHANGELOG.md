@@ -5,6 +5,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.391.1 — PSO 115 e PSO 116: volta a sair sem aperto (28/12/2026)
+- Usuário: "voltar sem aperto". O Ø que veda sai igual ao digitado, como nos programas reais; assento, secção, altura e canaletas continuam iguais ao Mastor.
+- Exemplo PSO 115 85 x 100,5 x 6,3: peça Ø85 x Ø94,19 x 5,90 (na 5.391.0 era Ø84,58 x Ø93,77). Campo "Aperto" continua para quem quiser.
 ## 5.391.0 — PSO 115 e PSO 116 com as medidas do Mastor (28/12/2026)
 - Usuário: "ajuste o PSO 115 e 116 com as medidas do Mastor". Só esses dois perfis mudaram.
 - Aperto de 0,5 % no Ø que veda (era 0); assento do O-ring e secção da peça pela tabela do Mastor (canal 6,3: assento 0,96 / 1,00, era 0,316); canal 6 com

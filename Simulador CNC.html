@@ -450,7 +450,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.391.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.391.1</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -11374,7 +11374,7 @@ CT_GEO.pso112 = c => {
 // Medidas tiradas dos desenhos do Mastor (DESENHOS\PSO 115 e PSO 116) e de 60 programas da rede de 2026 — Claude contexto/pso115-116-parametros.md.
 // hT = altura teórica (canal H − 0,2 até H 6,2; − 0,4 acima): chanfro do lado que veda 0,1·hT, canaleta de largura 0,3·hT (2 a partir de H 5,9),
 // corda do assento côncavo 0,75·hT. O fundo do assento sai do aperto do O-ring (ROTG_SER.gap = raio do alojamento que sobra para ele).
-// Usuário 28/12/2026 "ajuste o PSO 115 e 116 com as medidas do Mastor" (aba V de R10B / R11B): altura da peça = hT, aperto 0,5 % do Ø que veda, tabela abaixo,
+// Usuário 28/12/2026 "ajuste o PSO 115 e 116 com as medidas do Mastor" (aba V de R10B / R11B): altura da peça = hT, tabela abaixo (o aperto de 0,5 % do Mastor saiu na 5.391.1, "voltar sem aperto"),
 // canal até 2,7 sem canaleta e acima de 7,4 com canaleta de 0,2·hT. No PSO 116 o assento é 0,04 mais fundo a partir do canal 6,2 (a parede fica igual).
 const ROTG_TYPES = ["pso115", "pso116"];
 // [H até, secção do O-ring, gap, profundidade do assento côncavo, secção padrão do alojamento (raio)]
@@ -11388,7 +11388,7 @@ function rotgGeom(p){
   const corda = opt(p.rgL) ?? (RETO ? xround(0.84 * H, 2) : xround(0.75 * hT, 3)), sagMin = RETO ? Math.max(sag0, 0.1 * hT) : sag0;
   const Rm = oc / 2 + 0.1, sagMax = corda / 2 < Rm ? Rm - Math.sqrt(Rm * Rm - corda * corda / 4) : Rm;
   // lado que veda = medida digitada (eixo / camisa); o outro Ø sai da secção da peça
-  const Dv = (EIXO ? I : O) + (EIXO ? -1 : 1) * (opt(p.rgAp) ?? (PECA ? 0 : r3(0.005 * (EIXO ? I : O)))), dir = EIXO ? 1 : -1;
+  const Dv = (EIXO ? I : O) + (EIXO ? -1 : 1) * (opt(p.rgAp) ?? 0), dir = EIXO ? 1 : -1;
   let secP, sag; const De = opt(p.rgE), Df = opt(p.rgB);
   if (PECA || De !== null){ secP = PECA ? s : dir * (De - Dv) / 2; const web = PECA ? webStd : s - gap;
     sag = secP - web >= 0.6 * sagMin ? Math.min(secP - web, RETO ? 0.35 * secP : sagMax) : sag0 * secP / (webStd + sag0); }
@@ -11492,7 +11492,7 @@ const ROTG_FIM = [["rgM","Medidas digitadas","A"],["rgF","Assento do O-ring","C"
 const rotgParams = e => [["apR","Desbaste: quanto tirar por passada (no raio, mm)",3],["alR","Sobremetal deixado para o acabamento (no raio, mm)",3],["rn","Raio da ponta das ferramentas (mm)",0.4],
   ["tInt","Ferramenta interna (vazio = pelo material e pelo menor Ø trabalhado)",""],["S","Rotação S (vazio = tabela pelo Ø ext.)",""],
   ["rgE",`Ø ${e ? "externo" : "interno"} da peça, lado do O-ring (vazio = pela secção do O-ring)`,""],["rgB","Ø do fundo do assento do O-ring (vazio = pelo aperto do O-ring)",""],["rgH","Altura da peça (vazio = canal − 0,2; canal acima de 6,2 = − 0,4; só com medidas do alojamento)",""],
-  ["rgAp",`Aperto no Ø ${e ? "do eixo" : "da camisa"} (vazio = 0,5 % do Ø, como o Mastor; 0 = sem aperto)`,""],["rgL","Largura do assento do O-ring (vazio = pela altura)",""],["rgN","Canaletas: quantidade (vazio = 1; canal a partir de 5,9 = 2; até 2,7 = nenhuma)",""],
+  ["rgAp",`Aperto no Ø ${e ? "do eixo" : "da camisa"} (vazio = 0, sem aperto; o Mastor usa 0,5 % do Ø)`,""],["rgL","Largura do assento do O-ring (vazio = pela altura)",""],["rgN","Canaletas: quantidade (vazio = 1; canal a partir de 5,9 = 2; até 2,7 = nenhuma)",""],
   ["rgW","Canaletas: largura (vazio = 0,3 × altura; canal acima de 7,4 = 0,2 × altura)",""],["rgCh","Chanfro 45° do lado que veda (vazio = 0,1 × altura)",""],["rgCs","Chanfro 45° do lado do O-ring (vazio = 0,15)",""]];
 GEN.pso115 = { name: "PSO 115", main: [["dint","Diâmetro interno – eixo (mm)",85],["dext","Diâmetro externo – fundo do alojamento (mm)",100.5],["h","Altura – largura do canal (mm)",6.3], ...ROTG_FIM], params: rotgParams(true), build(p){ return rotgBuild(p); }, check(p){ return rotgCheck(p); } };
 GEN.pso116 = { name: "PSO 116", main: [["dint","Diâmetro interno – fundo do alojamento (mm)",103.2],["dext","Diâmetro externo – camisa (mm)",118.7],["h","Altura – largura do canal (mm)",6.3], ...ROTG_FIM], params: rotgParams(false), build(p){ return rotgBuild(p); }, check(p){ return rotgCheck(p); } };

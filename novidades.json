@@ -3,7 +3,7 @@
   "id": "2026-12-28",
   "data": "28/12/2026",
   "quando": "",
-  "versao": "5.394.0",
+  "versao": "5.394.1",
   "grupos": [
    {
     "ic": "🔧",
@@ -12,8 +12,12 @@
     "cor": "#d9480f",
     "itens": [
      [
+      "PSG 105: parte de trás com a D74",
+      "O ressalto por dentro agora usa a <b>D74</b> (era a D84). Em <b>PU</b> trabalha em <b>M3</b>; nos outros materiais em <b>M4</b>, e volta para M3 antes do corte. Programa salvo antes ainda chama a D84: <b>gere de novo</b>."
+     ],
+     [
       "PSG 105 e PSG 106: chanfro de trás do ressalto mais comprido",
-      "O chanfro do ressalto no lado do rebaixo agora <b>passa até 1 mm da parede</b>, no mesmo ângulo. Se a <b>D84</b> ou a <b>T6D6</b> estiver um pouco fora em Z, não fica mais um <b>paralelo</b> entre o chanfro e a parede. As medidas da peça não mudam."
+      "O chanfro do ressalto no lado do rebaixo agora <b>passa até 1 mm da parede</b>, no mesmo ângulo. Se a <b>D74</b> ou a <b>T6D6</b> estiver um pouco fora em Z, não fica mais um <b>paralelo</b> entre o chanfro e a parede. As medidas da peça não mudam."
      ],
      [
       "PSO 115 e PSO 116: assento e altura iguais aos do Mastor",
@@ -81,7 +85,7 @@
      ],
      [
       "Perfis novos: PSG 105 e PSG 106",
-      "Guias com <b>ressalto no meio</b>: <b>PSG 105</b> por dentro (parte de trás com a <b>D84 em M4</b>) e <b>PSG 106</b> por fora (parte de trás com a <b>T6D6</b>), na aba <b>Guias</b>. Na PSG 105 a placa <b>inverte para M4</b> em Z70 e volta para M3 antes do corte. Estão <b>EM TESTE</b>: confira a primeira peça. Os <b>chanfros</b> saem só com o <b>externo</b> e o <b>interno</b>; a D84 e a T6D6 fazem só o canal. Na 105 com ponta curta a peça sai <b>sem o chanfro de trás</b> por dentro (o Simulador avisa)."
+      "Guias com <b>ressalto no meio</b>: <b>PSG 105</b> por dentro (parte de trás com a <b>D74 em M4</b>; PU em <b>M3</b>) e <b>PSG 106</b> por fora (parte de trás com a <b>T6D6</b>), na aba <b>Guias</b>. Na PSG 105 a placa <b>inverte para M4</b> em Z70 e volta para M3 antes do corte (PU: direto em M3). Estão <b>EM TESTE</b>: confira a primeira peça. Os <b>chanfros</b> saem só com o <b>externo</b> e o <b>interno</b>; a D74 e a T6D6 fazem só o canal. Na 105 com ponta curta a peça sai <b>sem o chanfro de trás</b> por dentro (o Simulador avisa)."
      ],
      [
       "Perfil novo: PSH 102",

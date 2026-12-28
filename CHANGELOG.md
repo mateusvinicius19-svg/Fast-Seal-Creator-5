@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.410.0 — FLANGE: dimensão digitada no carimbo e sem número de programa sozinho (28/12/2026)
+- Usuário (carimbo saía Ø157,22 x Ø191,73 x 20): "nas dimensões precisa sair a dimensão digitada para salvar com ela". Dimensões, DIMENSÃO e nome da
+  pasta / PDF = eixo x camisa x altura digitados. As cotas das vistas continuam as da peça com a folga; a descrição diz "Peça com a folga: …".
+- "Está salvando um número de programa que eu não coloquei": o Programa nº do carimbo ficava com o do último programa feito. No FLANGE começa vazio e
+  só entra o número digitado ao salvar; vazio = sem número (antes gravava "AÇO"). Só o FLANGE muda; programas não mudam.
 ## 5.409.0 — FLANGE: montagem com as medidas da flange digitada (28/12/2026)
 - Usuário: "quero que as dimensões sejam as da flange que foi digitada" / "seja salva no desenho em dimensões".
 - MONTAGEM NO MOLDE: a flange (antes sempre do mesmo tamanho) sai na proporção da peça (secção x altura) e com Ø int. x Ø ext. x altura escritos em cima,

@@ -3,7 +3,7 @@
   "id": "2026-12-28",
   "data": "28/12/2026",
   "quando": "",
-  "versao": "5.409.0",
+  "versao": "5.410.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -51,6 +51,10 @@
     "sub": "",
     "cor": "#1864ab",
     "itens": [
+     [
+      "FLANGE: dimensão digitada e sem número sozinho",
+      "No carimbo e no nome do PDF sai a <b>medida que você digitou</b> (eixo x camisa x altura). As cotas do desenho continuam as da peça <b>com a folga</b>. O <b>Programa nº</b> começa <b>vazio</b>: só sai se você digitar."
+     ],
      [
       "FLANGE: montagem no molde",
       "Na folha em pé, a <b>MONTAGEM NO MOLDE</b> agora sai <b>grande e legível</b>, ao lado do DETALHE B, com a flange na <b>proporção da peça digitada</b> e as medidas dela escritas."

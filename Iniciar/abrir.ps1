@@ -132,7 +132,11 @@ if ($ok) {
          Where-Object { & $existe $_ } | Select-Object -First 1
   # 5.361.1: abre maximizada (janela.ps1)
   $janP = Join-Path $PSScriptRoot 'janela.ps1'; if (Test-Path -LiteralPath $janP) { try { . $janP } catch {} }
-  if ($nav -and (Get-Command Open-JanelaSimulador -ErrorAction SilentlyContinue)) { Open-JanelaSimulador $nav "--app=$url/" }
+  # 5.415.0: ja tem um Simulador aberto -> pergunta se fecha e abre de novo (Nao = mostra o que ja estava aberto)
+  $abre = $true
+  if (Get-Command Confirma-JanelaAberta -ErrorAction SilentlyContinue) { $abre = Confirma-JanelaAberta }
+  if (-not $abre) { }
+  elseif ($nav -and (Get-Command Open-JanelaSimulador -ErrorAction SilentlyContinue)) { Open-JanelaSimulador $nav "--app=$url/" }
   elseif ($nav) { Start-Process -FilePath $nav -ArgumentList "--app=$url/" } else { Start-Process "$url/" }
   Write-Host 'Simulador aberto.'
 }

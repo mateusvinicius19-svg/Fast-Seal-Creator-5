@@ -3,7 +3,7 @@
   "id": "2026-12-29",
   "data": "29/12/2026",
   "quando": "",
-  "versao": "5.449.0",
+  "versao": "5.450.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -49,7 +49,7 @@
     "itens": [
      [
       "PSH 106: folha de ferramentas",
-      "Botão novo <b>🧰 Folha de ferramentas</b>, ao lado do 👁 Ver desenho. Imprime meia folha só para consulta: as ferramentas na ordem, o <b>corte da peça na cor de cada uma</b> e <b>em qual corretor mexer</b> se a medida sair errada."
+      "Botão novo <b>🧰 Folha de ferramentas</b>, ao lado do 👁 Ver desenho. Imprime meia folha só para consulta: as ferramentas na ordem, o <b>corte da peça na cor de cada uma</b> e <b>em qual corretor mexer</b> se a medida sair errada. Também sai como <b>2ª página do desenho</b>, para imprimir no verso."
      ],
      [
       "PSE 125: aviso de bucha",

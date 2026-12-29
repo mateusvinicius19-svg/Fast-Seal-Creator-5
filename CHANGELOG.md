@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.450.0 — PSH 106: folha de ferramentas junto com o desenho (29/12/2026)
+- Usuário: "coloca para sair junto com o desenho a folha … qualquer coisa imprimo no verso". No PSH 106 a visualização e a impressão do desenho saem com 2 páginas: o desenho e a 🧰 Folha de ferramentas.
+  Vale no 💾 Salvar, no Imprimir e no Ctrl + P. O PDF salvo na pasta DESENHOS (e no ARGUS) continua só com o desenho.
+- Se a folha não puder ser gerada (programa de fora ou que não bate com as medidas), sai só o desenho e o motivo aparece no topo da visualização. O botão 🧰 continua. Nenhum programa nem desenho muda.
 ## 5.449.0 — Anéis em latão: corte com a T6D16 (29/12/2026)
 - Usuário: "Passar para T6D16". PSE / PSH 138, PSE / PSH 238 e PSE 300 em latão cortam com o bedame de 2 mm (era a T8D8, de 1 mm), a mesma regra das arruelas em latão (5.347.0).
 - Interno e externo descem 1 mm a mais, até o fim da lâmina, e o G92 sobe 1 mm. Vale para os dois anéis do conjunto. Alojamento com secção acima de 22 continua com a T6D76. Outros materiais e perfis não mudam.

@@ -22,11 +22,12 @@ function Falha($onde, $e) { $m = "$onde -> $e"; [void]$erros.Add($m); Log $m }
 $ui = $null; $conOculto = $false; $avisos = New-Object System.Collections.ArrayList
 if (-not $SoBaixar) {
   try {
-    $ui = [hashtable]::Synchronized(@{ Fila = [Collections.ArrayList]::Synchronized((New-Object Collections.ArrayList)); Fim = $false })
+    $ui = [hashtable]::Synchronized(@{ Fila = [Collections.ArrayList]::Synchronized((New-Object Collections.ArrayList)); Fim = $false; Perguntas = $true; Abriu = $false; Acabou = $false; Perguntar = $false; Resposta = ''; Minimizada = $false; Sumir = $false })
     $rsp = [runspacefactory]::CreateRunspace(); $rsp.ApartmentState = 'STA'; $rsp.ThreadOptions = 'ReuseThread'; $rsp.Open()
     $rsp.SessionStateProxy.SetVariable('ui', $ui)
     $uiPs = [powershell]::Create(); $uiPs.Runspace = $rsp
     [void]$uiPs.AddScript({
+      try {
       # 5.349.0 (usuario 22/12/2026: "essa telinha que aparece e muito feia"): tela nova em WPF - cantos redondos, sombra, anel girando
       # em volta do PS, barra que anda de verdade e frases simples (o texto tecnico continua no log.txt)
       Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
@@ -35,6 +36,18 @@ if (-not $SoBaixar) {
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   Title="Simulador CNC" Width="560" Height="270" WindowStyle="None" AllowsTransparency="True" Background="Transparent" ResizeMode="NoResize"
   WindowStartupLocation="CenterScreen" Topmost="True" ShowInTaskbar="True" Opacity="0" FontFamily="Segoe UI" TextOptions.TextFormattingMode="Ideal">
+  <Window.Resources>
+    <Style x:Key="bt" TargetType="Button">
+      <Setter Property="Focusable" Value="False"/><Setter Property="Cursor" Value="Hand"/><Setter Property="Foreground" Value="White"/>
+      <Setter Property="FontSize" Value="14"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Height" Value="40"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+        <Border x:Name="b" CornerRadius="10" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+          <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+        <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Opacity" Value="0.82"/></Trigger>
+          <Trigger Property="IsPressed" Value="True"><Setter TargetName="b" Property="Opacity" Value="0.62"/></Trigger></ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+  </Window.Resources>
   <Border Margin="24" CornerRadius="18" BorderThickness="1" BorderBrush="#2B3A55">
     <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#1C2A44" Offset="0"/><GradientStop Color="#0D1524" Offset="1"/></LinearGradientBrush></Border.Background>
     <Border.Effect><DropShadowEffect BlurRadius="24" ShadowDepth="4" Opacity="0.45" Color="Black"/></Border.Effect>
@@ -43,7 +56,7 @@ if (-not $SoBaixar) {
       <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
       <Grid Width="96" Height="96" VerticalAlignment="Center">
         <Ellipse Stroke="#2C3C5A" StrokeThickness="7"/>
-        <Path Data="M 48,3.5 A 44.5,44.5 0 0 1 92.5,48" Stroke="#E11D3A" StrokeThickness="7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" RenderTransformOrigin="0.5,0.5" Width="96" Height="96">
+        <Path x:Name="arco" Data="M 48,3.5 A 44.5,44.5 0 0 1 92.5,48" Stroke="#E11D3A" StrokeThickness="7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" RenderTransformOrigin="0.5,0.5" Width="96" Height="96">
           <Path.RenderTransform><RotateTransform/></Path.RenderTransform>
           <Path.Triggers><EventTrigger RoutedEvent="Loaded"><BeginStoryboard><Storyboard RepeatBehavior="Forever">
             <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)" From="0" To="360" Duration="0:0:1.4"/></Storyboard></BeginStoryboard></EventTrigger></Path.Triggers>
@@ -53,17 +66,24 @@ if (-not $SoBaixar) {
       </Grid>
       <StackPanel Grid.Column="1" Margin="26,0,0,0" VerticalAlignment="Center">
         <TextBlock Text="PARTS SEALS" Foreground="#8FA3C4" FontSize="11.5" FontWeight="SemiBold"/>
-        <TextBlock Text="Simulador CNC" Foreground="White" FontSize="29" FontWeight="SemiBold" Margin="0,0,0,6"/>
+        <TextBlock x:Name="tit" Text="Simulador CNC" Foreground="White" FontSize="29" FontWeight="SemiBold" Margin="0,0,0,6"/>
         <TextBlock x:Name="msg" Foreground="#CBD5E1" FontSize="14.5" TextWrapping="Wrap"/>
         <TextBlock x:Name="rede" Foreground="#FBBF24" FontSize="12.5" TextWrapping="Wrap" Margin="0,3,0,0" Visibility="Collapsed"/>
       </StackPanel>
-      <Grid Grid.Row="1" Grid.ColumnSpan="2" Margin="0,16,0,0">
+      <Grid x:Name="linha" Grid.Row="1" Grid.ColumnSpan="2" Margin="0,16,0,0">
         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
         <Border Height="6" CornerRadius="3" Background="#26354F" VerticalAlignment="Center"/>
         <Border x:Name="bar" Height="6" Width="6" CornerRadius="3" HorizontalAlignment="Left" VerticalAlignment="Center">
           <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#C8102E" Offset="0"/><GradientStop Color="#FF4D63" Offset="1"/></LinearGradientBrush></Border.Background></Border>
         <TextBlock x:Name="ver" Grid.Column="1" Foreground="#7F92B2" FontSize="12" MinWidth="58" TextAlignment="Right"/>
       </Grid>
+      <Grid x:Name="botoes" Grid.Row="1" Grid.ColumnSpan="2" Margin="0,14,0,0" Visibility="Collapsed">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+        <Button x:Name="nao" Style="{StaticResource bt}" Background="#24344F" BorderBrush="#3B4F73" BorderThickness="1" Content="Continuar no aberto"/>
+        <Button x:Name="sim" Grid.Column="2" Style="{StaticResource bt}" Background="#C8102E" BorderThickness="0" Content="Fechar e abrir de novo"/>
+      </Grid>
+      <Button x:Name="min" Grid.Column="1" Style="{StaticResource bt}" Width="34" Height="28" Background="#24344F" BorderThickness="0" HorizontalAlignment="Right" VerticalAlignment="Top"
+        Margin="0,-14,-18,0" ToolTip="Minimizar"><Rectangle Width="12" Height="2" Fill="#CBD5E1"/></Button>
     </Grid>
   </Border>
 </Window>
@@ -71,6 +91,20 @@ if (-not $SoBaixar) {
       $ic = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'FastSealCreator\simulador.ico'
       if (Test-Path -LiteralPath $ic) { try { $w.Icon = [Windows.Media.Imaging.BitmapFrame]::Create([uri]$ic) } catch {} }
       $msg = $w.FindName('msg'); $bar = $w.FindName('bar'); $ver = $w.FindName('ver'); $rede = $w.FindName('rede')
+      # 5.417.0 (usuario 29/12/2026: "melhora essa janela, muito feio" / "enquanto carregar quero poder minimizar"): a pergunta do Simulador
+      # ja aberto sai aqui dentro (abrir.ps1 liga $ui.Perguntar e espera $ui.Resposta) e a telinha minimiza. Os botoes nao pegam o
+      # teclado: quem esta digitando em outro programa nao responde sem querer.
+      $arco = $w.FindName('arco'); $tit = $w.FindName('tit'); $linha = $w.FindName('linha'); $botoes = $w.FindName('botoes'); $script:naPergunta = $false
+      $mostra = { param($perg) $script:naPergunta = $perg; $a, $b = if ($perg) { 'Visible', 'Collapsed' } else { 'Collapsed', 'Visible' }
+        $botoes.Visibility = $a; $linha.Visibility = $b; $arco.Visibility = $b
+        if ($perg) { $script:frase = $msg.Text; $tit.FontSize = 23; $tit.Text = & $u 'O Simulador j\u00e1 est\u00e1 aberto'; $msg.Text = & $u 'Se abrir de novo, o que n\u00e3o foi salvo na janela aberta se perde.'
+          $w.WindowState = 'Normal'; $w.Topmost = $true; [void]$w.Activate() }
+        else { $tit.FontSize = 29; $tit.Text = 'Simulador CNC'; $msg.Text = $script:frase } }
+      $responde = { param($r) & $mostra $false; $ui.Perguntar = $false; $ui.Resposta = $r }
+      $w.FindName('sim').Add_Click({ & $responde 'sim' }); $w.FindName('nao').Add_Click({ & $responde 'nao' })
+      $w.FindName('min').Add_Click({ $w.WindowState = 'Minimized' })
+      $w.Add_StateChanged({ $ui.Minimizada = ($w.WindowState -eq 'Minimized') })
+      $w.Add_Deactivated({ if (-not $script:naPergunta) { $w.Topmost = $false } })   # clicou em outro programa: sai da frente
       # texto do andamento -> frase da tela e quanto a barra anda; texto sem par aqui nao muda a frase
       $passos = @(
         @('^Procurando a versao', 'Procurando atualiza\u00e7\u00f5es\u2026', 15), @('^Baixando a versao', 'Baixando a vers\u00e3o nova\u2026', 35),
@@ -83,6 +117,8 @@ if (-not $SoBaixar) {
         $q = New-Object Windows.Media.Animation.CubicEase; $q.EasingMode = 'EaseOut'; $a.EasingFunction = $q; $bar.BeginAnimation([Windows.FrameworkElement]::WidthProperty, $a) }
       $some = { param($de, $ate) $a = New-Object Windows.Media.Animation.DoubleAnimation $de, $ate, ([Windows.Duration][TimeSpan]::FromMilliseconds(200)); if ($ate -eq 0) { $a.Add_Completed({ $w.Close() }) }; $w.BeginAnimation([Windows.Window]::OpacityProperty, $a) }
       $atualiza = {
+        if ($ui.Perguntar -and -not $script:naPergunta) { & $mostra $true }
+        if ($script:naPergunta) { return }
         # o andamento as vezes passa mais rapido que o relogio: le a lista inteira, nao so o ultimo texto
         while ($ui.Fila.Count) {
           $t = [string]$ui.Fila[0]; $ui.Fila.RemoveAt(0)
@@ -91,13 +127,14 @@ if (-not $SoBaixar) {
           foreach ($p in $passos) { if ($t -match $p[0]) { $msg.Text = & $u $p[1]; if ($p[2] -gt $script:pct) { $script:pct = $p[2]; & $anda $script:pct }; if ($p[2] -eq 100) { $script:pronto = Get-Date }; break } }
         }
         # some sozinha 1,2 s depois do "Pronto!" (antes ficava na frente do Simulador ate a limpeza das versoes antigas terminar)
-        if (-not $script:saindo -and ($ui.Fim -or ($script:pronto -and ((Get-Date) - $script:pronto).TotalSeconds -gt 1.2))) { $script:saindo = $true; $tm.Stop(); & $some $w.Opacity 0 }
+        if (-not $script:saindo -and ($ui.Fim -or $ui.Sumir -or ($script:pronto -and ((Get-Date) - $script:pronto).TotalSeconds -gt 1.2))) { $script:saindo = $true; $tm.Stop(); & $some $w.Opacity 0 }
       }
       $msg.Text = & $u 'Procurando atualiza\u00e7\u00f5es\u2026'
       $tm = New-Object Windows.Threading.DispatcherTimer; $tm.Interval = [TimeSpan]::FromMilliseconds(100); $tm.Add_Tick($atualiza)
-      $w.Add_Loaded({ & $some 0 1; $tm.Start(); [void]$w.Activate() })
+      $w.Add_Loaded({ $ui.Abriu = $true; & $some 0 1; $tm.Start(); [void]$w.Activate() })
       $w.Add_MouseLeftButtonDown({ try { $w.DragMove() } catch {} })
       [void]$w.ShowDialog()
+      } finally { $ui.Acabou = $true }
     })
     $uiH = $uiPs.BeginInvoke()
     # esconde a janela preta (a do .bat; aberto pelo atalho novo ja nao tem)

@@ -9,6 +9,15 @@ param([string]$App = (Split-Path -Parent $PSScriptRoot), [int]$Port = 8765, [swi
 $ErrorActionPreference = 'Continue'
 $html = Join-Path $App 'Simulador CNC.html'
 $srv = Join-Path $App 'Servidor Simulador.ps1'
+# 5.415.0: ja tem um Simulador aberto -> pergunta se fecha e abre de novo (Nao = mostra o que ja estava aberto). 5.417.0: pergunta logo no
+# comeco, antes da rede e do servidor, para a pessoa responder e ja poder minimizar. No "Nao" o resto continua por tras (o servidor
+# passa para esta versao) e so nao abre outra janela. $ui = telinha do atualizar.ps1. 5.361.1: janela.ps1 tambem abre maximizada.
+$abre = $true; $tela = if ($ui -is [hashtable]) { $ui } else { $null }
+if (-not $SoCopiar) {
+  $janP = Join-Path $PSScriptRoot 'janela.ps1'; if (Test-Path -LiteralPath $janP) { try { . $janP } catch {} }
+  if (Get-Command Confirma-JanelaAberta -ErrorAction SilentlyContinue) { $abre = Confirma-JanelaAberta -Ui $tela }
+  if (-not $abre -and $tela) { $tela.Sumir = $true }
+}
 $base = 'I:\'
 $pr = Join-Path $App 'Iniciar\pasta-rede.ps1'
 if (Test-Path -LiteralPath $pr) { try { . $pr; $base = Get-RaizProjetos } catch {} }
@@ -130,18 +139,13 @@ if ($ok) {
   $nav = @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe", "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe", "$env:LOCALAPPDATA\Microsoft\Edge\Application\msedge.exe",
            "$env:ProgramFiles\Google\Chrome\Application\chrome.exe", "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe", "$env:LOCALAPPDATA\Google\Chrome\Application\chrome.exe") |
          Where-Object { & $existe $_ } | Select-Object -First 1
-  # 5.361.1: abre maximizada (janela.ps1)
-  $janP = Join-Path $PSScriptRoot 'janela.ps1'; if (Test-Path -LiteralPath $janP) { try { . $janP } catch {} }
-  # 5.415.0: ja tem um Simulador aberto -> pergunta se fecha e abre de novo (Nao = mostra o que ja estava aberto)
-  $abre = $true
-  if (Get-Command Confirma-JanelaAberta -ErrorAction SilentlyContinue) { $abre = Confirma-JanelaAberta }
   if (-not $abre) { }
-  elseif ($nav -and (Get-Command Open-JanelaSimulador -ErrorAction SilentlyContinue)) { Open-JanelaSimulador $nav "--app=$url/" }
+  elseif ($nav -and (Get-Command Open-JanelaSimulador -ErrorAction SilentlyContinue)) { Open-JanelaSimulador $nav "--app=$url/" -Ui $tela }
   elseif ($nav) { Start-Process -FilePath $nav -ArgumentList "--app=$url/" } else { Start-Process "$url/" }
   Write-Host 'Simulador aberto.'
 }
 else {
   Write-Host 'O servidor local nao ligou - abrindo o arquivo direto (vai pedir a pasta PROJETOS).' -ForegroundColor Yellow
-  Start-Process $(if ($alvo) { $alvo } else { $html })
+  if ($abre) { Start-Process $(if ($alvo) { $alvo } else { $html }) }
   Start-Sleep -Seconds 4
 }

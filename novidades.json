@@ -3,7 +3,7 @@
   "id": "2026-12-29",
   "data": "29/12/2026",
   "quando": "",
-  "versao": "5.416.0",
+  "versao": "5.417.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -24,8 +24,8 @@
     "cor": "#2b8a3e",
     "itens": [
      [
-      "Simulador já aberto: agora pergunta",
-      "Ao abrir pelo atalho com o Simulador <b>já aberto</b>, aparece uma pergunta. <b>Sim</b> fecha o antigo e abre de novo (o que não foi salvo nele se perde). <b>Não</b> volta para o que já estava aberto."
+      "Abrir o Simulador: pergunta e minimizar",
+      "Com o Simulador <b>já aberto</b>, a telinha pergunta: <b>Fechar e abrir de novo</b> (o que não foi salvo se perde) ou <b>Continuar no aberto</b>. Enquanto carrega, o botão <b>–</b> minimiza: o Simulador abre na barra de tarefas e <b>pisca</b> quando estiver pronto."
      ],
      [
       "Desenho do 3D: Imprimir também salva",

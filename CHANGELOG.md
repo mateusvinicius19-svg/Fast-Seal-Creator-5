@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.429.0 — Documentos: três manuais Fagor em português (29/12/2026)
+- Usuário: "esses 3 manuais são do fagor, reestrutura eles e acrescenta no simulador, um deles está em inglês, altera para português". Em 📄 Documentos, no padrão dos
+  manuais MCS: **operação 8037 (passo a passo)**, **programação 8037 (códigos G e ciclos)**, com busca por código ou palavra, e **8055 TC (ciclos da tela)**, traduzido do inglês.
+- Resumo com o que serve para torno; o que ficou fora está no fim de cada um, com a pasta do manual completo. Entram sozinhos na pesquisa dos Documentos. Nenhum programa nem desenho muda.
 ## 5.428.0 — Zerar ferramenta: passo a passo da MCS 500 com os botões (29/12/2026)
 - Usuário: "nos documentos tenho o passo a passo para o MCS com botões". A animação Zerar ferramenta ganhou a escolha do **Comando** (Fagor / MCS 500; o PC lembra).
 - Na MCS cada passo mostra os botões na ordem do Manual básico MCS (MODOS, M.D.I., TDF, 2nd…), acendendo um a um; a ferramenta espera os botões. LX = Ø medido, LZ = 0 na

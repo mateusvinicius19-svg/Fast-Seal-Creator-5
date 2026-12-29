@@ -3,7 +3,7 @@
   "id": "2026-12-29",
   "data": "29/12/2026",
   "quando": "",
-  "versao": "5.428.0",
+  "versao": "5.429.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -23,6 +23,10 @@
     "sub": "",
     "cor": "#2b8a3e",
     "itens": [
+     [
+      "Manuais Fagor em português",
+      "Em <b>📄 Documentos</b>: <b>operação</b> e <b>programação</b> da Fagor 8037 e a <b>8055 TC</b>, que era em inglês. Passo a passo para medir ferramenta, corrigir desgaste, trocar pastilha e começar no meio, com <b>busca dos códigos G e ciclos</b>."
+     ],
      [
       "Zerar ferramenta: agora com a MCS 500",
       "Em <b>Zerar ferramenta</b>, escolha o <b>Comando</b>: Fagor ou <b>MCS 500</b>. Na MCS, cada passo mostra <b>os botões na ordem certa</b>, acendendo um a um (MODOS, M.D.I., TDF, LX, LZ…)."

@@ -214,6 +214,11 @@ header .logo{background:linear-gradient(135deg,#c8102e,#8f1a17);box-shadow:0 2px
 .stat,.tc,.chk,.stage{box-shadow:var(--shadow)}
 .left h2::before{border-radius:3px}
 #btnTheme{width:38px;justify-content:center;padding:7px 0;font-size:15px}
+#cfgBox{position:relative}
+#cfgMenu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:210px;flex-direction:column;gap:6px;padding:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.28)}
+#cfgMenu .btn{width:100%;justify-content:flex-start;text-align:left}
+#cfgAv{margin-left:6px;min-width:18px;padding:1px 6px;border-radius:9px;background:#1c64b4;color:#fff;font-size:11.5px;font-weight:700;text-align:center}
+#cfgAv.erro{background:#c92a2a}
 /* ---------- tema escuro ---------- */
 :root[data-theme="dark"]{ color-scheme:dark;
   --bg:#12151b; --card:#1b2029; --line:#2d3441; --text:#e6e9ef; --muted:#9aa4b4;
@@ -547,7 +552,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.422.1</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.423.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -556,10 +561,15 @@ if (/[?&]fila=/.test(location.search)){
   <button class="btn" id="btnNovid" title="Novidades: o que mudou no Simulador (folha para imprimir / PDF para os operadores)" style="position:relative">&#x1F4F0; Novidades<span id="novDot" style="display:none;position:absolute;top:3px;right:4px;width:8px;height:8px;border-radius:50%;background:#e0321f"></span></button>   <!-- 5.217.0 -->
   <button class="btn" id="btnTheme" title="Tema claro / escuro">&#x1F319;</button>
   <button class="btn" id="btnNatal" title="Tema de Natal (liga/desliga)">&#x1F384;</button>
-  <button class="btn soAdm" id="argusCfg" title="Conexão com o banco do ARGUS: com ela, salvar/imprimir o desenho grava o Anexo e o programa no item na hora">&#x1F50C; ARGUS</button>   <!-- 5.175.1: no topo (na janela do desenho o usuário não achou) -->
   <button class="btn" id="juntaBtn" style="display:none" title="Junta num PDF só os desenhos de um item com várias peças (ex.: feitos no Mastor) e grava no Anexo do ARGUS">&#x1F4CE; Juntar PDFs do item</button>   <!-- 5.358.0 -->
   <button class="btn" id="pendBtn" style="display:none;background:#fff1e0;border-color:#e8a33d;color:#8a4b00" title="Pedidos do ARGUS que não foram gravados (fila SIMULADOR CNC\ARGUS\Pedidos): clique para ver">&#x1F514; ARGUS pendente</button>   <!-- 5.280.0 -->
   <button class="btn" id="argusDesf" style="display:none" title="Volta o item do ARGUS para como estava antes desta gravação (Cód. interno digitado errado)">&#x21A9; Desfazer ARGUS</button>
+  <div id="cfgBox" style="display:none">   <!-- 5.423.0 (usuário 29/12/2026: "criar uma opção com configurações e colocar essas opções lá"): 🔌 ARGUS e 📤 Fila saíram do topo -->
+    <button class="btn" id="btnCfg" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="cfgMenu" title="Configurações: conexão com o ARGUS e fila de programas salvos sem rede">&#x2699;&#xFE0F; Configurações<span id="cfgAv" style="display:none"></span></button>
+    <div id="cfgMenu" style="display:none">
+      <button class="btn soAdm" id="argusCfg" title="Conexão com o banco do ARGUS: com ela, salvar/imprimir o desenho grava o Anexo e o programa no item na hora">&#x1F50C; ARGUS</button>   <!-- 5.175.1: no topo (na janela do desenho o usuário não achou) -->
+    </div>
+  </div>
   <button class="btn" id="btnUser" title="Usuário (vai no DESENHADO do carimbo) · trocar senha · cadastrar usuários">&#x1F464; Entrar</button>
   <input type="file" id="file" accept=".pit,.PIT,.txt,.nc,.cnc,.mpf,.tap" hidden>   <!-- 5.422.1: sem botão no topo; abre pelo cartão Abrir arquivo do Início -->
   <button class="btn" id="btnPaste" style="display:none">Colar programa</button>
@@ -681,7 +691,7 @@ if (/[?&]fila=/.test(location.search)){
       <label>Aprovado (nome)<input data-d="apr" value="MATEUS C."></label>
       <label>Quantidade<input data-d="qtd" value="1"></label>
       <label>Observação<input data-d="obs" value=""></label>
-      <label title="Ao salvar/imprimir o desenho, grava na hora no ARGUS (botão 🔌 ARGUS): Anexo 1 (ou 2) = PDF e Código do programa no cadastro do item. Também vai para a fila do Kuru (OPs)">Cód. interno (item) → Anexo ARGUS<input data-d="cod" value="" inputmode="numeric" placeholder="ex.: 45996"></label>
+      <label title="Ao salvar/imprimir o desenho, grava na hora no ARGUS (⚙ Configurações → 🔌 ARGUS): Anexo 1 (ou 2) = PDF e Código do programa no cadastro do item. Também vai para a fila do Kuru (OPs)">Cód. interno (item) → Anexo ARGUS<input data-d="cod" value="" inputmode="numeric" placeholder="ex.: 45996"></label>
       <label>Folha<input data-d="folha" value="1/1"></label>
     </div>
     <div class="sheet" id="dwgSheet"></div>
@@ -8322,11 +8332,23 @@ async function argusListar(){
     box.appendChild(linha);
   }
 }
-// 5.175.1: o botão do topo mostra se a gravação direta está ligada neste PC
+// 5.423.0: ⚙ Configurações. O aviso no botão mostra o que antes se via no topo: nº de programas na fila; ⚠ = erro na fila ou ARGUS sem senha (só adm)
+function cfgAviso(){
+  const f = $("filaBtn"), av = $("cfgAv"), n = f ? +f.dataset.n || 0 : 0, er = !!(f && +f.dataset.er) || (state.userTipo === "adm" && $("argusCfg").classList.contains("primary"));
+  av.textContent = (n || "") + (er ? "⚠" : ""); av.className = er ? "erro" : ""; av.style.display = n || er ? "" : "none";
+}
+function cfgAbre(on){ const m = $("cfgMenu"); m.style.display = on ? "flex" : "none";
+  if (on){ const c = $("cfgBox").getBoundingClientRect(), esq = c.right - m.offsetWidth < 8; m.style.left = esq ? "0" : "auto"; m.style.right = esq ? "auto" : "0"; }   // topo em 2 linhas: não corta na esquerda
+  $("btnCfg").setAttribute("aria-expanded", on ? "true" : "false"); }
+$("btnCfg").onclick = () => cfgAbre($("cfgMenu").style.display === "none");
+$("cfgMenu").addEventListener("click", e => { if (e.target.closest("button")) cfgAbre(false); });
+document.addEventListener("pointerdown", e => { if (!e.target.closest || !e.target.closest("#cfgBox")) cfgAbre(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("cfgMenu").style.display !== "none"){ cfgAbre(false); $("btnCfg").focus(); } });
+// 5.175.1: o botão mostra se a gravação direta está ligada neste PC
 async function argusBotao(){
   const b = $("argusCfg"); if (!SRV){ b.style.display = "none"; return; }
   try { const e = await argusPost("estado"); b.innerHTML = e.configurado ? "&#x1F50C; ARGUS &#x2714;" : "&#x1F50C; ARGUS: sem senha";
-    b.classList.toggle("primary", !e.configurado); } catch(e){}
+    b.classList.toggle("primary", !e.configurado); cfgAviso(); } catch(e){}
 }
 argusBotao();
 $("argusFechar").onclick = () => $("argusModal").classList.remove("show");
@@ -14906,7 +14928,7 @@ function userSet(name, tipo){
   try { if (name) sessionStorage.setItem("ps_user", name); else sessionStorage.removeItem("ps_user"); } catch(e){}
   tipoSet(name ? tipo : "");
   const d = document.querySelector("#dwgFields [data-d=des]"); if (d && name){ d.value = name; const pv = document.querySelector("#pvSide [data-dd=des]"); if (pv) pv.value = name; try { saveForm(); } catch(e){} try { rerenderDrawing(); } catch(e){} }
-  const b = $("btnUser"); if (b) b.textContent = name ? "👤 " + name : "👤 Entrar";
+  const b = $("btnUser"); if (b) b.textContent = name ? "👤 " + name : "👤 Entrar"; if (typeof cfgAviso === "function") cfgAviso();
 }
 // ===== 5.280.0 (usuário 15/12/2026: "criar um aviso para eu verificar uma vez ao dia sobre esses itens que não foram salvos"):
 // pedidos da fila SIMULADOR CNC\ARGUS\Pedidos (antes DESENHOS\_PEDIDOS ARGUS) que o Simulador NÃO gravou no ARGUS (conflito de perfil/medidas, erro, sem conexão)
@@ -19251,7 +19273,7 @@ const FILA = (() => {
   }
   // ---- botão e janela 📤 Fila ----
   function botao(){ const b = document.getElementById("filaBtn"); if (!b) return; const M = meus(), n = M.filter(x => x.st === "aqui" || x.st === "nuvem").length, er = M.filter(x => x.st === "erro").length;
-    b.style.display = ""; b.innerHTML = `&#x1F4E4; Fila${n ? ": " + n : ""}${er ? " ⚠" : ""}`; b.style.background = n ? "#e7f0ff" : ""; }
+    b.style.display = ""; b.innerHTML = `&#x1F4E4; Fila${n ? ": " + n : ""}${er ? " ⚠" : ""}`; b.style.background = n ? "#e7f0ff" : ""; b.style.color = n ? "#1d232c" : ""; b.dataset.n = n; b.dataset.er = er; cfgAviso(); }
   async function janela(){
     const c = cfg(), M = meus(); let m = document.getElementById("filaModal");
     if (!m){ m = document.createElement("div"); m.id = "filaModal"; m.className = "modal"; m.style.cssText = "display:flex;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:99990;align-items:center;justify-content:center"; m.onclick = e => { if (e.target === m) m.remove(); }; document.body.appendChild(m); }
@@ -19295,7 +19317,8 @@ const FILA = (() => {
   if (!modo && (SRV || CEL)) addEventListener("load", () => {
     const h = document.getElementById("btnHome");
     if (h && !document.getElementById("filaBtn")){ const b = document.createElement("button"); b.className = "btn"; b.id = "filaBtn"; b.innerHTML = "&#x1F4E4; Fila";
-      b.title = "Programas salvos sem rede (gravam sozinhos quando um PC da empresa estiver com o Simulador aberto)"; b.onclick = janela; h.parentNode.insertBefore(b, h); }
+      b.title = "Programas salvos sem rede (gravam sozinhos quando um PC da empresa estiver com o Simulador aberto)"; b.onclick = janela;
+      if (CEL) h.parentNode.insertBefore(b, h); else { document.getElementById("cfgMenu").appendChild(b); document.getElementById("cfgBox").style.display = ""; } }   // 5.423.0: no celular a fila continua no topo
     // 💾 Salvar sem rede → fila (com rede: igual a antes)
     const sv = $("btnSave"), orig = sv.onclick;
     // 5.347.0: a rede caiu no meio do Salvar → oferece guardar na fila; FLANGE e 📐 Salvar só o desenho também vão para a fila

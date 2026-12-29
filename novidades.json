@@ -3,7 +3,7 @@
   "id": "2026-12-29",
   "data": "29/12/2026",
   "quando": "",
-  "versao": "5.419.0",
+  "versao": "5.420.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -23,6 +23,10 @@
     "sub": "",
     "cor": "#2b8a3e",
     "itens": [
+     [
+      "Ctrl + M: pesquisar",
+      "De qualquer perfil, <b>Ctrl + M</b> abre a <b>pesquisa</b> da tela inicial: digite o perfil ou o nº do programa. <b>Esc</b> volta para a peça."
+     ],
      [
       "Log de atualizações",
       "Tela nova com <b>todas as versões</b> do Simulador, com busca por perfil e filtro Novo / Melhoria / Correção. Abra em <b>📰 Novidades → 🕓 Log de atualizações</b> ou clique no <b>número da versão</b> no topo."

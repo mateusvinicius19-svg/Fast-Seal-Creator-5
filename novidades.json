@@ -3,7 +3,7 @@
   "id": "2026-12-29",
   "data": "29/12/2026",
   "quando": "",
-  "versao": "5.439.0",
+  "versao": "5.439.1",
   "grupos": [
    {
     "ic": "🔧",
@@ -13,7 +13,7 @@
     "itens": [
      [
       "PSE 101: medidas da peça",
-      "Em <b>Medidas digitadas</b>, escolha <b>Medidas da peça</b> e digite o <b>Ø na ponta do lábio</b>. O Simulador calcula a camisa e o alojamento, e o lábio sai no Ø digitado. A <b>altura</b> também é a da peça, sem desconto."
+      "Em <b>Medidas digitadas</b>, escolha <b>Medidas da peça</b> e digite o <b>Ø na ponta dos dois lábios</b> ou o <b>Ø dos dois calcanhares</b>. O Simulador calcula a camisa e o alojamento, e a peça sai no Ø digitado. A <b>altura</b> também é a da peça, sem desconto."
      ],
      [
       "PSG 101: altura do alojamento",

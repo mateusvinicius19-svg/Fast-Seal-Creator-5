@@ -568,7 +568,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo"><svg viewBox="0 2 138 138" role="img" aria-label="Perfil da vedação"><path d="M33 4H105L113 13.5 116 60Q117 67 119 73L134 123 121 135H17L4 123 19 73Q21 67 22 60L25 13.5Z" fill="#e82d30"/><circle cx="68" cy="111.5" r="27" fill="#1d1d1b"/></svg></div>   <!-- perfil da vedação em corte, tirado do logo Parts Seals; o mesmo desenho dos ícones app/*.png e Iniciar/simulador.ico -->
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.436.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.437.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -7947,6 +7947,33 @@ function rpmOpen(){
   m.onclick = e => { if (e.target === m) m.remove(); };
   $("rpmClose").onclick = () => m.remove();
 }
+// ---- 5.437.0 Tabela de brocas (usuário 29/12/2026: "medidas de brocas que a usinagem primária fura os materiais na preparação, usadas em
+// POM, PEAD e materiais da família do nylon" · "faz uma tabela igual a do rpm"): só consulta, nenhum programa usa a lista.
+const BROCAS_PRIM = [5.5,6.3,6.9,7,7.5,8.3,9.8,10,10.4,10.5,11.7,11.9,12.4,13,13.6,14,14.8,15,15.9,17.3,17.8,20,21.8,25.2,25.9,26.4,26.9,28.3,28.6,30,31.7,34.8,41,41.9,42.9,44.2,47.4,50.7,54];
+const brocaPrim = (dint, folga) => BROCAS_PRIM.filter(b => b <= dint - folga + 1e-9).pop() || 0;   // a maior que ainda deixa a folga (no Ø)
+function brocasOpen(){
+  let m = $("brocasModal"); if (m) m.remove();
+  m = document.createElement("div"); m.id = "brocasModal"; m.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:flex-start;justify-content:center;padding:40px 12px;overflow:auto";
+  const td = "padding:5px 10px;border-bottom:1px solid var(--line)", mm = v => fmtN(v, 1), meio = Math.ceil(BROCAS_PRIM.length / 2);
+  const tab = L => `<table style="border-collapse:collapse;flex:1 1 300px;font:14px Segoe UI,Arial;font-variant-numeric:tabular-nums"><thead><tr style="background:var(--bg)"><th style="${td};text-align:left">Broca Ø</th><th style="${td};text-align:right">Peça · sobra 2</th><th style="${td};text-align:right">Peça · sobra 1</th></tr></thead><tbody>` +
+    L.map(b => `<tr data-b="${b}"><td style="${td}"><b>${mm(b)}</b></td><td style="${td};text-align:right">${mm(b + 2)}</td><td style="${td};text-align:right;color:var(--muted)">${mm(b + 1)}</td></tr>`).join("") + `</tbody></table>`;
+  m.innerHTML = `<div style="background:#fff;border-radius:12px;max-width:760px;width:100%;padding:16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.35);color:#222;font:13px Segoe UI,Arial;display:grid;gap:10px">
+    <b style="font:700 16px Segoe UI,Arial">🔩 Tabela de brocas · POM, PEAD e nylon</b>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><label style="display:flex;align-items:center;gap:8px;font-weight:600">Ø interno da peça (mm)<input id="brocasD" type="text" inputmode="decimal" autocomplete="off" style="width:90px"></label><span id="brocasR" aria-live="polite" style="font-size:14px"></span></div>
+    <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start">${tab(BROCAS_PRIM.slice(0, meio))}${tab(BROCAS_PRIM.slice(meio))}</div>
+    <div style="color:var(--muted);line-height:1.45">• Brocas da <b>usinagem primária</b>, para furar o material na preparação.<br>• <b>Peça · sobra 2 / sobra 1</b>: menor Ø interno de peça que a broca atende, sobrando 2 mm ou 1 mm no Ø para o acabamento.<br>• Só consulta: o programa usa a bucha que estiver no campo.</div>
+    <div style="text-align:right"><button class="btn" type="button" id="brocasClose">Fechar</button></div></div>`;
+  document.body.appendChild(m);
+  m.onclick = e => { if (e.target === m) m.remove(); };
+  $("brocasClose").onclick = () => m.remove();
+  $("brocasD").oninput = e => {
+    const t = e.target.value.trim(), d = Number(t.replace(",", ".")), ok = t !== "" && d > 0, b2 = ok ? brocaPrim(d, 2) : 0, b1 = ok ? brocaPrim(d, 1) : 0;
+    m.querySelectorAll("tr[data-b]").forEach(r => { const b = +r.dataset.b; r.style.background = b && (b === b2 || b === b1) ? "var(--hl)" : ""; });
+    const um = (f, b) => `${f} mm de sobra: ` + (b ? `<b>broca ${mm(b)}</b>` : "nenhuma serve");
+    $("brocasR").innerHTML = !ok ? "" : um(2, b2) + " · " + um(1, b1) + (d - 2 > BROCAS_PRIM[BROCAS_PRIM.length - 1] ? ` (a maior da lista é ${mm(BROCAS_PRIM[BROCAS_PRIM.length - 1])})` : "");
+  };
+  if (!CELULAR) $("brocasD").focus();
+}
 // ---- 5.267.0/5.268.0 (usuário 14/12/2026: "animação para exemplificar como zerar ferramentas no cnc" · "zeramos como referência a
 // T7D7" · "o Z das nossas ferramentas são pelo G54" · "quero apenas a ferramenta que será zerada: já deixamos a maioria zerada e
 // precisamos zerar uma ou outra"): passo a passo animado na tela inicial. O G54 (Z da face) e as outras ferramentas já estão zeradas;
@@ -8238,6 +8265,7 @@ const H_IC = {
   ferr: '<path d="M15 4a5 5 0 0 0-5 6.5L4 16.5 7.5 20l6-6A5 5 0 0 0 20 9l-3 2-3-3z"/>',
   docs: '<path d="M5 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H5zM21 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/>',
   rpm: '<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5M4 17h16"/>',
+  brocas: '<path d="M9 3h6v5l-1 1v9l-2 3-2-3V9L9 8z"/><path d="M10 13l4-2M10 17l4-2"/>',
   zerar: '<circle cx="12" cy="12" r="6"/><path d="M12 3v5M12 16v5M3 12h5M16 12h5"/>',
   mold: '<path d="M5 4h14M5 20h14M8 4v5h8V4M8 20v-5h8v5"/>',
   painel: '<path d="M4 4v16h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/>' };
@@ -8268,6 +8296,7 @@ function homeShow(){
       ${card("ferr", "", "Ferramentas", "Cadastro das ferramentas e pastilhas de cada T")}
       ${card("docs", "", "Documentos", "POPs e manuais do Simulador")}
       ${card("rpm", "", "Tabela de RPM", "Rotação S pelo maior Ø (e Celeron)")}
+      ${card("brocas", "", "Tabela de brocas", "Brocas da usinagem primária: POM, PEAD e nylon")}
       ${card("zerar", "", "Zerar ferramenta", "Passo a passo animado, com os botões da Fagor e da MCS: a ferramenta que trocou ou o G54")}
       ${card("mold", "", "Moldagem", "FLANGE pelas medidas do molde (eixo e camisa) e passo a passo da moldagem")}
       ${state.userTipo === "adm" ? card("painel", "", "Painel de gestão", "Produção, custo de material e aproveitamento da bucha (só administrador)") : ""}
@@ -8304,7 +8333,7 @@ function homeShow(){
     else if (k === "past") pastOpen(); else if (k === "abrir") $("file").click(); else if (k === "colar") $("btnPaste").click();
     else if (k === "des3d") $("file3D").click();   // 5.183.0 (usuário: "precisa ser na tela inicial, não dentro de um perfil")
     else if (k === "mesa") mesaAbrir();   // 5.298.0: Mesa de desenho (2D + 3D)
-    else if (k === "progdes") $("btnProgDes").click(); else if (k === "hist") $("btnHist").click(); else if (k === "ferr" && $("btnFerr")) $("btnFerr").click(); else if (k === "docs") docsOpen(); else if (k === "rpm") rpmOpen(); else if (k === "mold") chooseProf("psa108a"); else if (k === "zerar") zerarFerrAbrir();
+    else if (k === "progdes") $("btnProgDes").click(); else if (k === "hist") $("btnHist").click(); else if (k === "ferr" && $("btnFerr")) $("btnFerr").click(); else if (k === "docs") docsOpen(); else if (k === "rpm") rpmOpen(); else if (k === "brocas") brocasOpen(); else if (k === "mold") chooseProf("psa108a"); else if (k === "zerar") zerarFerrAbrir();
   });
 }
 // 5.422.0 (usuário 29/12/2026: "coloca para pesquisar um ctrl + p" → "coloca m no lugar do p"): Ctrl+M abre a tela inicial com o cursor na pesquisa, de qualquer perfil; a peça

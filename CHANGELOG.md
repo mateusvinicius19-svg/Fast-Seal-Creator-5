@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.423.0 — ⚙ Configurações no topo, com o ARGUS e a Fila dentro (29/12/2026)
+- Usuário: "criar uma opção com configurações e colocar essas opções lá" (botões 🔌 ARGUS e 📤 Fila do topo).
+- Botão novo **⚙ Configurações** no topo: abre um menu com 🔌 ARGUS (só administrador) e 📤 Fila, que fazem o mesmo de antes.
+- O botão avisa sem precisar abrir: número = programas na fila; ⚠ vermelho = programa da fila que não gravou, ou ARGUS sem senha (só administrador).
+- O 🔔 ARGUS pendente continua no topo. No celular a 📤 Fila também continua no topo. Nenhum programa nem desenho muda.
 ## 5.422.1 — Topo sem o botão Abrir arquivo (29/12/2026)
 - Usuário: "retira esse botão já temos ele lá embaixo". O **Abrir arquivo** fica só no cartão da tela inicial; arrastar o arquivo para a tela continua valendo.
 - Nenhum programa nem desenho muda.

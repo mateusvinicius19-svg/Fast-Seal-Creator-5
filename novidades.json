@@ -3,7 +3,7 @@
   "id": "2026-12-29",
   "data": "29/12/2026",
   "quando": "",
-  "versao": "5.445.0",
+  "versao": "5.446.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -11,6 +11,10 @@
     "sub": "muda o que vai para a máquina",
     "cor": "#d9480f",
     "itens": [
+     [
+      "Latão no PSE/PSH 138, PSE/PSH 238 e PSE 300",
+      "A linha do <b>material</b> do programa e o desenho saem com <b>LATÃO</b>. Antes saía \"undefined\". Os movimentos não mudam."
+     ],
      [
       "Gaxetas: medidas da peça",
       "Quase todas as gaxetas têm agora o campo <b>Medidas digitadas</b>. Com <b>Medidas da peça</b>, digite o <b>Ø na ponta dos dois lábios</b> ou o <b>Ø dos dois calcanhares</b>: o Simulador calcula o alojamento, a haste ou a camisa, e a peça sai no Ø digitado. Os <b>nomes do programa e do desenho</b> saem com as medidas digitadas, iguais às do ARGUS. A <b>altura</b> também é a da peça. PSE/PSH 120 só têm a do lábio; PSE/PSH 216, só a dos calcanhares. A <b>PSH 110</b> não tem essas opções."
@@ -31,6 +35,14 @@
     "sub": "",
     "cor": "#2b8a3e",
     "itens": [
+     [
+      "PSE 125: aviso de bucha",
+      "Não pede mais para <b>digitar a bucha</b> quando ela já é automática (Teflon, PEEK, NBR e Viton). Nos outros materiais o aviso continua."
+     ],
+     [
+      "Ciclo de arruelas com chanfro",
+      "Abre com <b>1 peça por ciclo</b>. Para fazer mais, digite o <b>número de peças</b>. Várias peças em PU ou NBR: use o ciclo <b>SEM CHANFRO</b>."
+     ],
      [
       "Campo vazio não deixa mais sair a peça anterior",
       "Em <b>todos os perfis</b>: se faltar um campo obrigatório, ou se a medida não servir, <b>Ver desenho</b>, <b>Desenho</b> e <b>Salvar</b> param, dizem o que falta e levam ao campo. Antes o desenho e o programa continuavam os da peça anterior."

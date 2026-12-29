@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.457.0 — Tarugo de PU: 1º passe interno em Ø13 (29/12/2026)
+- Usuário: "Os tarugos de pu vem para a usinagem sem furo". O interno entrava no maciço em Ø5 a 7 com a T4D4 / T1D45 (achado pela conferência, 5.456.0).
+- PSA 109, PSA 108 C/ CORTE, Ciclo arruelas (com chanfro), PSG 101, PSG 102, PSH 124 (DHR) e PSO 110, só PU de tarugo: passes do PSA 108 / gaxetas
+  (1º a Ø13, depois até +8) e ferramenta pelo menor Ø: Ø int a partir de 14 = T1D45; abaixo de 14, 1º passe em Ø int − 2 com a T4D14.
+- Bucha com furo, outros materiais e outros perfis: iguais. `TARUGO_PU13`, `p.tar13`.
 ## 5.456.0 — Conferência antes de salvar (29/12/2026)
 - Usuário: "Sim" para a conferência antes de salvar. Só lê o programa: nenhum programa nem desenho muda.
 - Botão 🔎 Conferir: material, bucha, ferramentas, corte, rotação, G92, peças, tempo e o que está fora da regra (`confereProg`, `confereJanela`).

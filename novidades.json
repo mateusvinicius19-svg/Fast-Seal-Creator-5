@@ -3,7 +3,7 @@
   "id": "2026-12-29",
   "data": "29/12/2026",
   "quando": "",
-  "versao": "5.451.0",
+  "versao": "5.452.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -35,6 +35,10 @@
     "sub": "",
     "cor": "#1864ab",
     "itens": [
+     [
+      "Gaxetas em U: cada medida uma vez só",
+      "<b>PSH 101, 103, 105, 106, 107, 107 C, 108, 117, 121, 125</b> e <b>PSE 101, 103, 105, 106, 107, 118</b>. Valor entre parênteses é só referência (vão do canal, chanfro, ângulo e raio). Nas que levam O-ring, o canal aparece vazio na secção, com a profundidade para medir."
+     ],
      [
       "Gaxetas com anel de apoio reto: cotas como o operador mede",
       "<b>PSH 102 R, 104 R, 117 R</b> e <b>PSE 102 R, 104 R</b>. Cada medida aparece <b>uma vez só</b>. O <b>canal do anel</b> aparece vazio, com a <b>parede</b> (micrômetro de esfera) e a <b>altura</b> (+0,1 / 0). O <b>anel de apoio</b> vai desenhado ao lado, com altura (0 / −0,1) e secção. Medida <b>entre parênteses</b> é só referência; chanfro, por aproximação. No <b>104 R</b>, o canal do O-ring aparece vazio na secção, com a profundidade."

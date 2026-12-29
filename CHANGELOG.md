@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.452.0 — Gaxetas em U: cotas como o operador mede (29/12/2026)
+- Usuário: "Faz apenas o grupo 1". PSH 101, 103, 105, 106, 107, 107 C, 108, 117, 121, 125 e PSE 101, 103, 105, 106, 107, 118. Só desenho; nenhum programa muda (`COTA_MED`).
+- Altura e comprimento do lábio uma vez só, na secção. Vão e Ø do canal, comprimento do lábio, chanfro, ângulo e raio em ( ).
+- Com O-ring: na secção o canal aparece vazio, com a profundidade; o O-ring fica no quadro DIÂMETROS. PSH 117 / 125: larguras e ângulos do V em ( ), sem repetir o Ø do V.
+- PSH 108: o ângulo do canal raso não cobre mais o contorno. PSH 107 C (gaxeta e calço): `altUmaVez` / `cotaRef` no desenho; deitado, a cota do calcanhar não encosta mais nos Ø.
 ## 5.451.1 — Novidades: folha de 29/12 (tarde) (29/12/2026)
 - Folha para os operadores com o que mudou da 5.438.0 até a 5.451.0 (11 itens), em PDF de uma página. Nenhum programa nem desenho muda.
 ## 5.451.0 — PSH 106: folha de ferramentas junto com o desenho (29/12/2026)

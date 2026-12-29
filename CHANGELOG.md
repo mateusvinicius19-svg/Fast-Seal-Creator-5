@@ -5,6 +5,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.449.0 — Anéis em latão: corte com a T6D16 (29/12/2026)
+- Usuário: "Passar para T6D16". PSE / PSH 138, PSE / PSH 238 e PSE 300 em latão cortam com o bedame de 2 mm (era a T8D8, de 1 mm), a mesma regra das arruelas em latão (5.347.0).
+- Interno e externo descem 1 mm a mais, até o fim da lâmina, e o G92 sobe 1 mm. Vale para os dois anéis do conjunto. Alojamento com secção acima de 22 continua com a T6D76. Outros materiais e perfis não mudam.
 ## 5.448.1 — PSH 106: folha de ferramentas sem a bucha (29/12/2026)
 - Usuário: "acho que vai ser melhor retirar a bucha". Saem da 🧰 Folha de ferramentas o aviso "Vale só para a bucha", o cinza da bucha no desenho e os números que dependem dela
   (Ø do faceamento, quantidade de passadas, Z do desbaste e entrada da faca). O corte da peça fica maior. Nenhum programa nem desenho muda.

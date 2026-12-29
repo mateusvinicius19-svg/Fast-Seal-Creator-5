@@ -3,7 +3,7 @@
   "id": "2026-12-29",
   "data": "29/12/2026",
   "quando": "",
-  "versao": "5.448.1",
+  "versao": "5.449.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -13,7 +13,7 @@
     "itens": [
      [
       "Latão no PSE/PSH 138, PSE/PSH 238 e PSE 300",
-      "A linha do <b>material</b> do programa e o desenho saem com <b>LATÃO</b>. Antes saía \"undefined\". Os movimentos não mudam."
+      "Corte com a <b>T6D16 (bedame 2 mm)</b>, como nas arruelas em latão. Interno, externo e <b>G92</b> descem <b>1 mm a mais</b>. O material sai escrito <b>LATÃO</b> no programa e no desenho."
      ],
      [
       "Gaxetas: medidas da peça",

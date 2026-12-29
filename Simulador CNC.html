@@ -569,7 +569,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo"><svg viewBox="0 2 138 138" role="img" aria-label="Perfil da vedação"><path d="M33 4H105L113 13.5 116 60Q117 67 119 73L134 123 121 135H17L4 123 19 73Q21 67 22 60L25 13.5Z" fill="#e82d30"/><circle cx="68" cy="111.5" r="27" fill="#1d1d1b"/></svg></div>   <!-- perfil da vedação em corte, tirado do logo Parts Seals; o mesmo desenho dos ícones app/*.png e Iniciar/simulador.ico -->
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.445.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.446.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -3851,7 +3851,7 @@ function buildForm(){
   { // 5.125.1 (usuário: "onde fica?"): O-ring (medida do anel, secção, Ø interno) à vista, junto das medidas, antes da ordem ext./int.; 5.125.3: Ø interno fica em Parâmetros fixos
     const ord = $("genMain").querySelector('[data-k="ordIE"]');
     for (const k of ["oSug", "oc"]){ const e = $("genParams").querySelector(`[data-k="${k}"]`); if (e && ord) ord.closest("label").before(e.closest("label")); } }
-  $("btnFolhaFerr").style.display = $("genType").value === "psh106" ? "" : "none";   // 5.445.0: por enquanto só no PSH 106
+  $("btnFolhaFerr").style.display = $("genType").value === "psh106" ? "" : "none";   // 5.446.0: por enquanto só no PSH 106
   $("btnPreview").style.display = $("btnDraw").style.display = ["psh107c","pse22","dual","pse127","psh131","pso112","pso108","pse140","pse216","psh300","psh216","pse205","psh205","pse141","psh141","psh139","pso104","pso105","pso110","pso111","pso115","pso116","iso","dhr","dpr","psh110","psh110t","psr101","psr118","psa108","psa108f","psa108a","psa108c","psa109","psa110","psa111","psg101","psg102","psg103","psg104","psg105","psg106","semch","lip","pso","pse106","psh106","psh108","psh117","psh105","psh101","pse105","pse101","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr211","psr212","pse102r","pse104r","pse102","pse104","psh102","psh102r","psh104r","psh117r","pse120","psh120","pse138","psh138","pse300","pse238","psh238","psr102","tarugo"].includes($("genType").value) ? "" : "none";
   state.orient = "portrait"; $("pvOrient").value = $("dwgOrient").value = "portrait";   // padrão: folha em pé (retrato) em todos os perfis
   generate();
@@ -4048,7 +4048,7 @@ function readParams(){
   return p;
 }
 const OPT_KEYS = new Set(["r1CP","r1Ap","r1ZT","r1St","r1LipE","r1E0","r1BR","r1BB","r1C45","r1CB","r1CI","pZ","pM","pL","chEF","chIF","rF","pF","chR","angIT","rpt","S","rpm","ai","ae","fi","fe","chc","bi","bo","tInt","xLe","xHe","xLi","xHi","lLab","cLab","pCan","rCan","wCan","rec","vD","vL","oc","oID","tL","lipF","rampa","chE","hb"]);
-let genTimer = 0;
+let genTimer = 0, genTimerTol = false;
 function saveForm(){
   try {
     const vals = {}, dwg = {};
@@ -4232,6 +4232,7 @@ function generate(fromInput){
   try { state.lastWarn = ""; const r = generateCore(fromInput); if (state.lastWarn) warnShow(state.lastWarn); else errHide(); return r; } catch(e){ errShow("Erro ao gerar o programa", e); }
 }
 function generateCore(fromInput){
+  state.genFalta = null;   // 5.445.0: por que o programa da tela NÃO foi gerado (trava do Ver desenho / Desenho / Salvar)
   if (state.tolResetPending && fromInput){ state.tolResetPending = false; resetTolDefaults(); }   // mexeu na peça depois de salvar = item novo
   const type = $("genType").value, g = GEN[type], p = readParams();
   if (type === "psg101" && p.n0 === "") p.n0 = 0;   // 5.414.3 (usuário 29/12/2026): PSG 101 — repetições vazio = sem repetição
@@ -4244,9 +4245,9 @@ function generateCore(fromInput){
   // (não depende de lembrar do OPT_KEYS). Faltando um obrigatório, a faixa do topo diz qual campo e que o programa NÃO foi gerado.
   for (const [k, lbl] of g.main.concat(g.params)) if (!TEXT_KEYS.has(k) && !OPT_KEYS.has(k) && !/vazio/i.test(lbl || "") && (p[k] === "" || isNaN(p[k]))) {
     const nome = String(lbl || k).replace(/\s*\(.*$/, "");
-    $("genMsg").textContent = `Falta preencher: ${nome}`; state.lastWarn = `Falta preencher "${nome}". O programa NÃO foi gerado (o código na tela é o anterior).`; return; }
+    $("genMsg").textContent = `Falta preencher: ${nome}`; state.lastWarn = `Falta preencher "${nome}". O programa NÃO foi gerado (o código na tela é o anterior).`; state.genFalta = { k, nome }; return; }
   pecaRotulos(p);   // 5.439.0
-  const alojTxt = pecaModo(p) ? pecaInv(p) : applyAloj(p); if (alojTxt === null){ $("genMsg").textContent = pecaModo(p) ? "Confira as medidas da peça" : "Confira a folga na altura do alojamento"; return; }
+  const alojTxt = pecaModo(p) ? pecaInv(p) : applyAloj(p); if (alojTxt === null){ state.genFalta = { k: pecaModo(p) ? "dint" : "alojF", txt: String(state.lastWarn || "A medida digitada não serve.").replace(/\s*O programa NÃO foi gerado.*$/, "") }; $("genMsg").textContent = pecaModo(p) ? "Confira as medidas da peça" : "Confira a folga na altura do alojamento"; return; }
   // v5.17.0 (usuário 11/11/2026): T8D8 (bedame 1 mm) corta secção de no máximo 14,8 → acima disso corta com a T6D16 (bedame 2 mm).
   // A lâmina é 1 mm mais grossa: nas arruelas o "bed" vira 2 (intervalo entre as peças acompanha) e o G92 sobe 1 mm.
   // v5.21.11 (usuário 11/11): Celeron sempre corta com a T6D16 → bedame 2 nas peças e G92 +1, igual à secção > 14,8
@@ -4387,16 +4388,21 @@ function generateCore(fromInput){
 // 5.414.3 (usuário 29/12/2026, PSG 101: "coloco o material POM, no desenho sai PEAD e não sobe o diâmetro"): com um campo obrigatório vazio
 // nada é gerado e o desenho / programa continuavam os do material anterior. Era o Nº de repetições: vazio agora vale 0 (sem repetição,
 // GEN.psg101.main abaixo e generateCore). Nos outros campos (medidas), Visualizar, Desenho, Salvar e Salvar
-// só o desenho param e levam ao campo que falta. Só o PSG 101; programa aberto de fora (progExt) não passa por aqui.
-function psg101Falta(){ const g = GEN.psg101, p = readParams();
-  return g.main.concat(g.params).find(([k, l]) => !TEXT_KEYS.has(k) && !OPT_KEYS.has(k) && !/vazio/i.test(l || "") && (p[k] === "" || isNaN(p[k]))) || null; }
+// só o desenho param e levam ao campo que falta. Programa aberto de fora (progExt) e peça do 3D não passam por aqui.
+// 5.445.0 (usuário 29/12/2026: "Consertar em todos"): a trava vale para TODOS os perfis, e também quando a medida digitada não serve
+// (medidas da peça / folga do alojamento). Quem diz é o próprio generateCore (state.genFalta), não uma 2ª conta dos campos: perfis que
+// calculam um campo pelo outro (DH, DPR, PSO, PSE 108…) não travam à toa. O aviso aparece também para o administrador (warnShow esconde).
 document.addEventListener("click", e => {
-  if ($("genType").value !== "psg101" || state.progExt || state.peca3D || !e.target.closest || !e.target.closest("#btnPreview,#btnDraw,#btnSave,#btnSaveDes")) return;
-  const f = psg101Falta(); if (!f) return;
+  if (state.progExt || state.peca3D || !e.target.closest || !e.target.closest("#btnPreview,#btnDraw,#btnSave,#btnSaveDes,#btnPrint110,#btnFolhaFerr")) return;
+  if (genTimer){ clearTimeout(genTimer); genTimer = 0; generate(!genTimerTol); }   // clicou antes dos 0,25 s da digitação: gera já
+  const f = state.genFalta; if (!f) return;
   e.preventDefault(); e.stopImmediatePropagation();
-  const t = `Falta preencher "${String(f[1] || f[0]).replace(/\s*\(.*$/, "")}". O desenho e o programa ainda são os anteriores: preencha para gerar com o material e as medidas da tela.`;
-  $("genMsg").textContent = t; $("genMsg").style.color = "#b2221f"; warnShow(t);
-  const el = document.querySelector(`#genBox [data-k="${f[0]}"]`); if (el){ const d = el.closest("details"); if (d) d.open = true; el.focus(); }
+  const t = f.nome ? `Falta preencher "${f.nome}". O desenho e o programa ainda são os anteriores: preencha para gerar com o material e as medidas da tela.`
+    : `${f.txt} O desenho e o programa ainda são os anteriores: corrija para continuar.`;
+  errShow("Falta", t);
+  const b = $("errBanner"); if (b){ b.style.background = "#b45309"; b.dataset.aviso = "1"; const x = b.querySelector("#errBannerTxt"); if (x) x.textContent = "⚠ " + t; }
+  $("genMsg").textContent = t; $("genMsg").style.color = "#b2221f";
+  const el = document.querySelector(`#genBox [data-k="${f.k}"]`); if (el){ const d = el.closest("details"); if (d) d.open = true; el.focus(); }
 }, true);
 // v5.81.0 (usuário 19/11/2026: "nos itens em PU pode alterar para esse padrão externo e interno" = o do PSR 102, 5.80.4):
 // programas no estilo Fast Seal (seções ;( OUTSIDE ) / ;( INSIDE )) com ;MATERIAL em PU — o 1º G0 depois de um corte (recuo) vai
@@ -8730,7 +8736,7 @@ document.addEventListener("keydown", e => {
 });
 $("genBox").addEventListener("input", e => { if (e.target.matches("[data-k]") && MAT_KEYS.includes(e.target.dataset.k)){ dwgMatClear(); setTimeout(() => { try { rerenderDrawing(); } catch(_){} }, 300); } });   // v5.61.1
 $("genBox").addEventListener("input", e => { if (state.paramResetPending && e.target.matches("[data-k]") && !TOL_KEYS.includes(e.target.dataset.k)){ state.paramResetPending = false; resetParamDefaults(e.target.dataset.k); } });   // 5.154.0: item seguinte → parâmetros fixos no original
-$("genBox").addEventListener("input", e => { if (e.target.matches("[data-k]")) { const tol = TOL_KEYS.includes(e.target.dataset.k); clearTimeout(genTimer); genTimer = setTimeout(() => generate(!tol), 250); } });
+$("genBox").addEventListener("input", e => { if (e.target.matches("[data-k]")) { const tol = TOL_KEYS.includes(e.target.dataset.k); clearTimeout(genTimer); genTimerTol = tol; genTimer = setTimeout(() => { genTimer = 0; generate(!tol); }, 250); } });
 
 /* ----------------------- copiar / salvar ------------------------ */
 function currentText(){ const ta = $("code").querySelector("textarea"); return (ta ? ta.value : state.src).replace(/\r\n?/g, "\n"); }
@@ -13997,7 +14003,7 @@ function askCod(force){
 // 5.99.2 (usuário 25/11/2026, 027780): programa aberto do Programas_CNC / histórico / arquivo → o desenho é o DESTE programa
 // (📐 Desenho do programa), não um perfil novo montado pelo formulário (que saía, p.ex., PSE 108 com chanfro atrás que o programa não faz)
 function progExtDesenho(){ if (state.progExt !== true) return false; progDrawing(); return true; }
-// ===== v5.445.0: 🧰 Folha de ferramentas (usuário 29/12/2026: folha de consulta para a usinagem, sem nada para preencher) — só PSH 106 =====
+// ===== v5.446.0: 🧰 Folha de ferramentas (usuário 29/12/2026: folha de consulta para a usinagem, sem nada para preencher) — só PSH 106 =====
 // Tudo sai do PROGRAMA aberto (ferramentas, ordem, passes, Ø, bucha, G92) e da geometria do desenho (Ø e tolerâncias). Se os dois não baterem, não gera.
 const FF_COR = ["#d9480f", "#1864c7", "#157f3c", "#7b2fbe"];
 function ffLer(txt){

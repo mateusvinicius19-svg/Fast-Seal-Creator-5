@@ -3,7 +3,7 @@
   "id": "2026-12-29",
   "data": "29/12/2026",
   "quando": "",
-  "versao": "5.445.0",
+  "versao": "5.446.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -34,6 +34,10 @@
      [
       "PSH 106: folha de ferramentas",
       "Botão novo <b>🧰 Folha de ferramentas</b>, ao lado do 👁 Ver desenho. Imprime meia folha só para consulta: as ferramentas na ordem, o <b>corte da peça na cor de cada uma</b> e <b>em qual corretor mexer</b> se a medida sair errada. Vale só para a bucha do programa: mudou a bucha, gere o programa e a folha de novo."
+     ],
+     [
+      "Campo vazio não deixa mais sair a peça anterior",
+      "Em <b>todos os perfis</b>: se faltar um campo obrigatório, ou se a medida não servir, <b>Ver desenho</b>, <b>Desenho</b> e <b>Salvar</b> param, dizem o que falta e levam ao campo. Antes o desenho e o programa continuavam os da peça anterior."
      ],
      [
       "Ferramentas: família e lado de corte",

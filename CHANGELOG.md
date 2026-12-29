@@ -5,6 +5,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.445.0 — Campo vazio: Ver desenho e Salvar param em todos os perfis (29/12/2026)
+- Usuário: "Consertar em todos". Com um campo obrigatório vazio, trocar o material ou outra medida não gerava nada, e o Ver desenho, o Desenho e o Salvar seguiam com a peça anterior
+  (ex.: PSH 106 em PU → PTFE com a altura vazia abria o desenho em PU). Era a trava da 5.414.3, só do PSG 101; agora vale para todos os perfis e também para o Salvar só o desenho e o Imprimir os 3.
+- Os botões param, dizem qual campo falta e levam o cursor até ele. Vale também quando a medida digitada não serve (medidas da peça, folga na altura do alojamento). O aviso aparece também
+  para o administrador, que não vê a faixa laranja comum (5.252.0).
+- Clique feito logo depois de digitar (menos de 0,25 s) gera a peça nova antes de abrir o desenho ou salvar. Programa aberto de fora e peça do 3D não mudam. Nenhum programa nem desenho muda.
 ## 5.444.0 — Ferramentas: desenho da família onde não há foto (29/12/2026)
 - Usuário: "as ferramentas que ainda não temos imagem, usar as imagens da família". O quadro da foto mostra o desenho da família (internas em barra) no lugar de "foto pendente"; a foto,
   quando existir, entra no lugar. Sem foto e sem família (D21, D28 e D97) continua "foto pendente". O quadro de ferramentas da folha de desenho não muda. Nenhum programa muda.

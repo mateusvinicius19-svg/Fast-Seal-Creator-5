@@ -3,7 +3,7 @@
   "id": "2026-12-29",
   "data": "29/12/2026",
   "quando": "",
-  "versao": "5.444.0",
+  "versao": "5.445.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -31,6 +31,10 @@
     "sub": "",
     "cor": "#2b8a3e",
     "itens": [
+     [
+      "Campo vazio não deixa mais sair a peça anterior",
+      "Em <b>todos os perfis</b>: se faltar um campo obrigatório, ou se a medida não servir, <b>Ver desenho</b>, <b>Desenho</b> e <b>Salvar</b> param, dizem o que falta e levam ao campo. Antes o desenho e o programa continuavam os da peça anterior."
+     ],
      [
       "Ferramentas: família e lado de corte",
       "Em <b>🧰 Ferramentas</b>, cada ferramenta mostra a <b>família da Fagor</b> (F do corretor), com o desenho (as internas em <b>barra</b>; sem foto, ele aparece no lugar dela), o <b>lado de corte da MCS</b> (LC) e <b>CUTA, NOSEA e NOSEW</b>, que só importam em programa com compensação. Onde está escrito <b>a confirmar</b>, confira na máquina antes de usar."

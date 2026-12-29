@@ -3,7 +3,7 @@
   "id": "2026-12-29",
   "data": "29/12/2026",
   "quando": "",
-  "versao": "5.441.1",
+  "versao": "5.442.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -31,6 +31,10 @@
     "sub": "",
     "cor": "#2b8a3e",
     "itens": [
+     [
+      "Ferramentas: família e lado de corte",
+      "Em <b>🧰 Ferramentas</b>, cada ferramenta mostra a <b>família da Fagor</b> (F do corretor), com o desenho, e o <b>lado de corte da MCS</b> (LC). Onde está escrito <b>a confirmar</b>, confira na máquina antes de usar."
+     ],
      [
       "Cuidado ao referenciar a máquina",
       "Antes de buscar a referência, o carro tem que estar <b>antes</b> dela: depois dela a máquina não acha e <b>pode trombar</b>. <b>Acompanhe os eixos até o fim</b>, com a mão na emergência. Está nos POPs de ligar e nos manuais da Fagor e da MCS."

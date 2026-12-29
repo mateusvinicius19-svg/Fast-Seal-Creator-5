@@ -5,6 +5,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.414.3 — PSG 101: Nº de repetições vazio = sem repetição (29/12/2026)
+- Usuário: "quando coloco o material POM no desenho sai PEAD e não sobe o diâmetro". Faltava o Nº de repetições (N0): nada era gerado e o desenho e o
+  programa continuavam os do material anterior (PEAD, sem o +0,9).
+- Nº de repetições vazio agora vale 0 (sem repetição): programa e desenho saem normalmente. PSG 102 a 106 continuam pedindo o campo.
+- Faltando outro campo (medida), Visualizar, Desenho, 💾 Salvar e 📐 Salvar só o desenho param, avisam qual campo falta e levam até ele. Só o PSG 101.
+- Nenhum programa nem desenho muda.
 ## 5.414.2 — Mastor: coleta das medidas que faltavam (28/12/2026)
 - Usuário: "Coleta do Mastor". Lidos RB01, RS16P, VPA05, PS17H, PS17I e DFS01 (duas medidas cada) e a segunda medida de RS17, PS17 e WH12B:
   `Claude contexto/mastor-perfis-sem-gerador.md`.

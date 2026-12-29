@@ -5,6 +5,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.446.0 — PSE 125, latão nos anéis, ciclo com chanfro e login escuro (29/12/2026)
+- Usuário: "Consertar 2 a 5" (lista de melhorias).
+- PSE 125 (DPR): não pede mais para digitar a bucha quando ela já é automática (Teflon / PEEK com 2 mm de sobremetal, NBR / Viton pela tabela ROT), como no PSH 129 desde a 5.219.0. O aviso
+  continua nos materiais sem bucha automática (POM, PEAD, Celeron…). O programa não muda.
+- PSE / PSH 138, PSE / PSH 238 e PSE 300 em latão: a linha ;MATERIAL e o desenho saem com LATÃO (saía "undefined"). Os movimentos não mudam.
+- Ciclo de arruelas com chanfro: abre com 1 peça por ciclo (eram 2, e em PU já nascia com ATENÇÃO).
+- Login no tema escuro: Usuário, Senha, explicações e "Senha errada" legíveis.
 ## 5.445.0 — Campo vazio: Ver desenho e Salvar param em todos os perfis (29/12/2026)
 - Usuário: "Consertar em todos". Com um campo obrigatório vazio, trocar o material ou outra medida não gerava nada, e o Ver desenho, o Desenho e o Salvar seguiam com a peça anterior
   (ex.: PSH 106 em PU → PTFE com a altura vazia abria o desenho em PU). Era a trava da 5.414.3, só do PSG 101; agora vale para todos os perfis e também para o Salvar só o desenho e o Imprimir os 3.

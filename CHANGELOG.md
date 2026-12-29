@@ -5,6 +5,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.444.0 — Ferramentas: desenho da família onde não há foto (29/12/2026)
+- Usuário: "as ferramentas que ainda não temos imagem, usar as imagens da família". O quadro da foto mostra o desenho da família (internas em barra) no lugar de "foto pendente"; a foto,
+  quando existir, entra no lugar. Sem foto e sem família (D21, D28 e D97) continua "foto pendente". O quadro de ferramentas da folha de desenho não muda. Nenhum programa muda.
 ## 5.443.1 — Ferramentas: D51, D54 e D64 (29/12/2026)
 - Usuário: "D51 igual à D12 só que afiada, a abertura reduz para uns 15 graus" → T1D51 com NOSEA 15 (CUTA 93, NOSEW 11, F5, LC 02).
 - Usuário: "mesma configuração da D4 só que usina no externo; o suporte é igual ao da D2/D12 com a pastilha da D4" → D54 (externa) e D64 (interna) com CUTA 93, NOSEA 55, NOSEW 7,

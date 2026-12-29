@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.415.0 — Abrir Simulador: pergunta quando já tem um aberto (29/12/2026)
+- Usuário: "quando abrir o Simulador e já estiver aberto preciso que ou feche o antigo ou pergunte se quer fechar e abrir novamente".
+- O atalho agora pergunta. **Sim** = fecha a janela aberta (todas, se tiver mais de uma) e abre de novo; **Não** = traz para a frente a que já estava aberta.
+- Só fecha a janela de aplicativo do Simulador. Aberto numa aba comum do navegador, não pergunta nem fecha (fecharia as outras abas junto).
+- `Iniciar\janela.ps1` (`Confirma-JanelaAberta`) e `Iniciar\abrir.ps1`. Nenhum programa nem desenho muda.
 ## 5.414.6 — Desenho do 3D: pergunta o programa ao abrir e acha as ferramentas (29/12/2026)
 - Usuário: "está aparecendo sem o número do programa e as ferramentas" (item 47222, programa 47234). Dois motivos:
   - as ferramentas eram procuradas por "47234" e o arquivo é "047234.PIT": não achava. Agora procura com os zeros (3D, DXF e Mesa de desenho);

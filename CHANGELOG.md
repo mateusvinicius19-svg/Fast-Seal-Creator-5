@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.442.0 — Ferramentas: família da Fagor e lado de corte da MCS (29/12/2026)
+- Usuário: "coloca nas ferramentas as famílias de cada ferramenta; no Fagor é família, no MCS é lado de corte". Cada ferramenta da 🧰 Ferramentas mostra o código F com o
+  desenho da forma e o LC, com o que cada um quer dizer. A busca aceita F21, LC02 e "a confirmar". Os dois códigos se mudam em ✏️ Editar, com o campo "conferidos na máquina?".
+- De onde veio: cabeçalho de 25 mil programas .PIT, %0 da MCS de 25/02/2026, lista de corretores e respostas do usuário (D3 = F4; bedames externos F21; internos F27; frontais F35;
+  D71 e D44 = LC 02, no %0 estava 00). D21, D28 e D30 = especiais. O que saiu só pelo tipo da ferramenta aparece com "a confirmar". D97 sem código. No tema escuro, o texto dos cartões voltou a ser legível. Nenhum programa nem desenho muda.
 ## 5.441.1 — POPs e manuais: cuidado ao referenciar a máquina (29/12/2026)
 - Usuário: "pede para o operador acompanhar a referência para não bater em nada e o carro não pode estar depois da referência, senão a máquina não acha e corre o risco de trombar".
 - POP-PS-006, 017 e 027 (Rev. 01): carro antes da referência na lista de antes de começar, acompanhar os eixos com a mão na emergência e o que fazer se o carro estiver depois.

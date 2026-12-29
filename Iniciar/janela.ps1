@@ -41,6 +41,10 @@ public static class FscJanela {
   [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
   [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
   [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int MessageBoxW(IntPtr h, string t, string c, uint f);
+  public static bool Icone(long h) { return IsIconic(new IntPtr(h)); }
+  public static void Minimiza(long h) { ShowWindowAsync(new IntPtr(h), 6); }
+  [DllImport("user32.dll")] static extern bool FlashWindow(IntPtr h, bool b);
+  public static void Pisca(long h) { FlashWindow(new IntPtr(h), true); }
   public static bool Existe(long h) { return IsWindow(new IntPtr(h)); }
   public static void Fecha(long h) { PostMessage(new IntPtr(h), 0x10, IntPtr.Zero, IntPtr.Zero); }   // WM_CLOSE = clicar no X
   public static void Mostra(long h) { var p = new IntPtr(h); if (IsIconic(p)) ShowWindowAsync(p, 9); SetForegroundWindow(p); }
@@ -52,16 +56,27 @@ public static class FscJanela {
 "@
     }
 }
+# 5.417.0: a pergunta sai dentro da telinha de abertura ($Ui do atualizar.ps1); sem ela (atualizador antigo, telinha que nao abriu), caixa do
+# Windows. Telinha fechada no meio da pergunta = continua no que esta aberto.
+function Pergunta-Reabrir([string]$Titulo, [hashtable]$Ui) {
+  if ($Ui -and $Ui.Perguntas) {
+    $Ui.Resposta = ''; $Ui.Perguntar = $true
+    while (-not $Ui.Resposta -and -not $Ui.Acabou) { Start-Sleep -Milliseconds 100 }
+    if ($Ui.Resposta) { return ($Ui.Resposta -eq 'sim') }
+    if ($Ui.Abriu) { return $false }
+  }
+  $txt = [regex]::Unescape('O Simulador j\u00e1 est\u00e1 aberto neste computador.\n\nFechar o que est\u00e1 aberto e abrir de novo?\n(o que n\u00e3o foi salvo nele se perde)')
+  return [FscJanela]::Pergunta($txt, $Titulo)
+}
 # 5.415.0 (usuario 29/12/2026: "quando abrir o Simulador e ja estiver aberto preciso que ou feche o antigo ou pergunte"): pergunta.
 # Sim = fecha a(s) janela(s) aberta(s) e devolve $true (abrir a nova); Nao = traz a que ja estava aberta para a frente e devolve $false.
 # Sem janela aberta, ou qualquer erro, devolve $true (abre como sempre).
-function Confirma-JanelaAberta([string]$Titulo = 'Simulador CNC', [scriptblock]$Perguntar = { param($t, $c) [FscJanela]::Pergunta($t, $c) }) {
+function Confirma-JanelaAberta([string]$Titulo = 'Simulador CNC', [hashtable]$Ui = $null, [scriptblock]$Perguntar = { param($c) Pergunta-Reabrir $c $Ui }) {
   try {
     Carrega-FscJanela
     $ab = @([FscJanela]::Abertas($Titulo))
     if (-not $ab.Count) { return $true }
-    $txt = [regex]::Unescape('O Simulador j\u00e1 est\u00e1 aberto neste computador.\n\nFechar o que est\u00e1 aberto e abrir de novo?\n\nSim = fecha e abre de novo (o que n\u00e3o foi salvo nele se perde)\nN\u00e3o = continua no que j\u00e1 est\u00e1 aberto')
-    if (-not (& $Perguntar $txt $Titulo)) { [FscJanela]::Mostra($ab[0]); return $false }
+    if (-not (& $Perguntar $Titulo)) { [FscJanela]::Mostra($ab[0]); return $false }
     $ab | ForEach-Object { [FscJanela]::Fecha($_) }
     $ate = (Get-Date).AddSeconds(5)
     while ((Get-Date) -lt $ate -and @($ab | Where-Object { [FscJanela]::Existe($_) }).Count) { Start-Sleep -Milliseconds 100 }
@@ -69,7 +84,7 @@ function Confirma-JanelaAberta([string]$Titulo = 'Simulador CNC', [scriptblock]$
   } catch {}
   return $true
 }
-function Open-JanelaSimulador([string]$Nav, [string]$Argumentos, [int]$Seg = 6) {
+function Open-JanelaSimulador([string]$Nav, [string]$Argumentos, [int]$Seg = 6, [hashtable]$Ui = $null) {
   $antes = $null
   try {
     Carrega-FscJanela
@@ -83,6 +98,12 @@ function Open-JanelaSimulador([string]$Nav, [string]$Argumentos, [int]$Seg = 6) 
       Start-Sleep -Milliseconds 150
       $nova = @([FscJanela]::Lista() | Where-Object { $antes -notcontains $_ }) | Select-Object -First 1
       if (-not $nova) { continue }
+      # 5.417.0: telinha minimizada = a pessoa esta em outro programa: o Simulador abre minimizado (maximiza ao clicar) e pisca na barra
+      if ($Ui -and $Ui.Minimizada) {
+        if ([FscJanela]::Icone($nova)) { $certo++; if ($certo -ge 3) { [FscJanela]::Pisca($nova); return } }
+        else { $certo = 0; if (-not [FscJanela]::Maximizada($nova)) { [FscJanela]::Maximiza($nova) }; [FscJanela]::Minimiza($nova) }
+        continue
+      }
       if ([FscJanela]::Maximizada($nova)) { $certo++; if ($certo -ge 3) { return } }   # confirma: o navegador ainda pode ajustar o tamanho
       else { $certo = 0; [FscJanela]::Maximiza($nova) }
     }

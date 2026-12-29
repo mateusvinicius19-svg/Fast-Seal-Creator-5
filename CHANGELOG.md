@@ -5,6 +5,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.417.0 — Abrir Simulador: pergunta dentro da telinha e botão de minimizar (29/12/2026)
+- Usuário: "melhora essa janela, muito feio" e "enquanto carregar quero poder minimizar para poder trabalhar em outras coisas".
+- A pergunta do Simulador já aberto sai na própria telinha de abertura (**Fechar e abrir de novo** / **Continuar no aberto**), logo no começo, antes de
+  carregar. Os botões não pegam o teclado: quem está digitando em outro programa não responde sem querer.
+- Botão **–** minimiza a telinha; clicar em outro programa também tira ela da frente. Minimizada, o Simulador abre minimizado e pisca na barra de tarefas
+  (abre maximizado ao clicar).
+- `Iniciar\atualizar.ps1`, `Iniciar\janela.ps1` e `Iniciar\abrir.ps1`. Sem a telinha, volta a caixa do Windows. Nenhum programa nem desenho muda.
 ## 5.416.1 — Visualizar impressão: botões não ficam mais fora da tela (29/12/2026)
 - Usuário: "não consegui" (salvar o desenho do 3D). Com a janela estreita (monitor de 1024 ou janela pela metade) a barra de cima não cabia e os botões
   Voltar, 💾 Salvar na rede e 🖨 Imprimir / PDF ficavam fora da tela, sem rolagem. Agora a barra quebra em mais linhas.

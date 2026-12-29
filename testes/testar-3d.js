@@ -25,6 +25,7 @@ function stl(file, prof, N, ax, c1, c2){
     const ok = r.n === 16 && Math.abs(r.di - 272) < 1e-6 && Math.abs(r.de - 291) < 1e-6 && Math.abs(r.h - 19) < 1e-3 && !r.ban && !errs.length;
     console.log((ok ? "ok      " : "FALHOU  ") + `eixo ${"XYZ"[ax]}, ${N} facetas: ${r.n} cantos, Ø${r.di} x Ø${r.de} x ${r.h} ${r.ban} ${errs.join("; ")}`);
     if (!ok) falhou++;
+    await pg.click("#form3DNo").catch(() => {});   // 5.414.6: janela dos dados abre com o 3D
     await pg.click("#pvClose").catch(() => {});
   }
   await b.close(); process.exit(falhou ? 1 : 0);

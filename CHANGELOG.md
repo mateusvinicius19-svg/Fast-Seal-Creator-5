@@ -5,6 +5,8 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.428.1 — Início: pesquisa embaixo da campanha do mês (29/12/2026)
+- Usuário: "desce a pesquisa". Fica logo acima dos cartões. A campanha não some mais ao pesquisar (o campo pularia enquanto digita). Nenhum programa muda.
 ## 5.428.0 — Zerar ferramenta: passo a passo da MCS 500 com os botões (29/12/2026)
 - Usuário: "nos documentos tenho o passo a passo para o MCS com botões". A animação Zerar ferramenta ganhou a escolha do **Comando** (Fagor / MCS 500; o PC lembra).
 - Na MCS cada passo mostra os botões na ordem do Manual básico MCS (MODOS, M.D.I., TDF, 2nd…), acendendo um a um; a ferramenta espera os botões. LX = Ø medido, LZ = 0 na

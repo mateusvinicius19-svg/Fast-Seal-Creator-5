@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.431.0 — Zerar ferramenta: opções de lado de corte da MCS (29/12/2026)
+- Usuário: "coloca as opções de lado de corte no simulador, tem na apostila também". Com o comando MCS 500, a janela mostra os 9 códigos (LC) da figura do manual, com a
+  posição da torre (atrás / na frente; o PC lembra). Clicar troca o LC digitado no passo 6. Começa em 00 na externa e 02 na interna. Nenhum programa nem desenho muda.
+
 ## 5.429.0 — Documentos: três manuais Fagor em português (29/12/2026)
 - Usuário: "esses 3 manuais são do fagor, reestrutura eles e acrescenta no simulador, um deles está em inglês, altera para português". Em 📄 Documentos, no padrão dos
   manuais MCS: **operação 8037 (passo a passo)**, **programação 8037 (códigos G e ciclos)**, com busca por código ou palavra, e **8055 TC (ciclos da tela)**, traduzido do inglês.

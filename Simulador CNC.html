@@ -567,7 +567,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo"><svg viewBox="0 2 138 138" role="img" aria-label="Perfil da vedação"><path d="M33 4H105L113 13.5 116 60Q117 67 119 73L134 123 121 135H17L4 123 19 73Q21 67 22 60L25 13.5Z" fill="#e82d30"/><circle cx="68" cy="111.5" r="27" fill="#1d1d1b"/></svg></div>   <!-- perfil da vedação em corte, tirado do logo Parts Seals; o mesmo desenho dos ícones app/*.png e Iniciar/simulador.ico -->
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.429.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.431.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -7779,7 +7779,15 @@ function zfPassos(T, D, int){
 // botões de cada passo, na ordem do Manual básico MCS (docMcsBasicoHtml — mudou lá, mude aqui). bt = linhas de botões: {botão da tela},
 // [tecla], «valor|como aparece no comando», ~texto~. k = ponto do movimento em que a ferramenta espera os botões; mv = [início, fim] de
 // cada botão que acende junto com o movimento.
-function zfMcs(P, T, D, int){
+// 5.431.0 (usuário 29/12/2026: "coloca as opções de lado de corte no simulador, tem na apostila também"): os 9 códigos da figura 7.1 / 7.2 do
+// manual MCS Série 500 (os mesmos do docMcs500Html). A ordem é a da figura: de cima para baixo, da placa para fora.
+const ZF_LC = { atras: [["20", "12", "00"], ["21", "11", "01"], ["22", "10", "02"]], frente: [["22", "12", "02"], ["21", "11", "01"], ["20", "10", "00"]] };
+function zfLcTexto(lc, torre){ const topoExt = torre === "frente" ? "10" : "12";
+  return lc === "11" ? "medida tirada no centro do raio" : lc === "01" ? "corta na face da frente" : lc === "21" ? "corta na face de trás" : lc === "00" ? "externa, corta em direção à placa" : lc === "20" ? "externa, corta saindo da placa"
+    : lc === "02" ? "interna, corta em direção à placa" : lc === "22" ? "interna, corta saindo da placa" : (lc === topoExt ? "externa" : "interna") + ", entra de topo (canal, bedame)" + (torre === "frente" ? "" : ". Com a torre atrás, confira o 10 e o 12 na máquina"); }
+function zfLcQuadro(sel, torre){ return ZF_LC[torre].map((l, i) => l.map((n, j) => { const R = 9, cx = [71, 40, 9][j], cy = [41, 25, 9][i], h = Math.hypot(j - 1, i - 1) || 1, ox = (j - 1) / h, oy = (i - 1) / h, pt = (a, b) => `${(cx + ox * a - oy * b).toFixed(1)},${(cy + oy * a + ox * b).toFixed(1)}`;
+  return `<button type="button" data-lc="${n}" class="${n === sel ? "on" : ""}" aria-pressed="${n === sel}" title="LC ${n}: ${zfLcTexto(n, torre)}"><svg viewBox="0 0 80 50" aria-hidden="true">${n === "11" ? "" : `<polygon points="${pt(0, R)} ${pt(60, 26)} ${pt(60, -26)} ${pt(0, -R)}"/>`}<circle cx="${cx}" cy="${cy}" r="${n === "11" ? 14 : R}"/><text x="${cx + ox * 23}" y="${cy + oy * 23 + 5}" text-anchor="middle">${n}</text></svg></button>`; }).join("")).join(""); }
+function zfMcs(P, T, D, int, LC){
   const nm = `T${T}D${D}`, ds = int ? "30.12" : "52.4", oq = int ? "furo" : "Ø", ap = int ? "{XMAIS}" : "{XMENOS}", ok = int ? "26" : "60";
   const chama = { l: `Chamar a ${nm} (CYC CALL 2)`, k: 0, t: `{MODOS} {M.D.I.} [4] [2] [ENT] ~cursor até T~ «${T}|T ${T}» [ENT] ~cursor até D~ «${D}|T ${T} D ${D}» [ENT] [END] [F1]` };
   const tdf = `{MODOS} {M.D.I.} [TDF] «${D}|TDF ${D}» [ENT]`;
@@ -7793,9 +7801,9 @@ function zfMcs(P, T, D, int){
     { bt: [{ l: "Parar a placa", k: 0, t: "{MODOS} {MANUAL} [→] {GIRO ARV.} {M5}" }] },
     { tt: `Digite LX ${ds} no corretor ${D}`, tx: `Abra o corretor ${D} no TDF (tecla 3), leve o cursor até LX e digite ${ds} (o ${oq} medido, não o raio). O 2nd TDF faz a conta com a posição da ferramenta; END e ENT gravam.`,
       bt: [{ l: "Abrir o corretor", k: .1, t: tdf }, { l: `LX = ${oq} medido`, k: .1, t: `~cursor até LX~ «${ds}|LX ${ds}» [2nd] [TDF] [END] [ENT]` }] },
-    { tt: "Encoste na face e digite LZ 0", spin: 0, tx: `Com a placa parada, encoste a ponta da ${nm} de leve na face que o programa deixou em Z0. No corretor ${D}, digite LZ 0 (com papel, a espessura dele, ex.: 0.05). Depois vêm o raio da pastilha e o lado de corte: se a pastilha é igual à anterior, são os mesmos de antes.`,
+    { tt: "Encoste na face e digite LZ 0", spin: 0, tx: `Com a placa parada, encoste a ponta da ${nm} de leve na face que o programa deixou em Z0. No corretor ${D}, digite LZ 0 (com papel, a espessura dele, ex.: 0.05). Depois vêm o raio da pastilha e o lado de corte: se a pastilha é igual à anterior, são os mesmos de antes. Mudou? Escolha o lado de corte no quadro Lado de corte.`,
       bt: [{ l: "Encostar na face", t: `${ap === "{XMAIS}" ? "{ZMENOS} {XMAIS}" : "{XMENOS} {ZMENOS}"}`, mv: int ? [[0, .3], [.1, .45]] : [[0, .25], [.25, .4]] }, { l: "Abrir o corretor", k: .5, t: tdf },
-        { l: "LZ = 0 (a face)", k: .5, t: "~cursor até LZ~ «0|LZ 0» [2nd] [TDF]" }, { l: "Raio e lado de corte", k: .5, t: "«0.8|R 0.8» [ENT] «LC|LC (figura no Manual MCS)» [END] [ENT]" }] },
+        { l: "LZ = 0 (a face)", k: .5, t: "~cursor até LZ~ «0|LZ 0» [2nd] [TDF]" }, { l: "Raio e lado de corte", k: .5, t: `«0.8|R 0.8» [ENT] «${LC}|LC ${LC}» [END] [ENT]` }] },
     { tt: "Confira no manual", mode: "MANUAL", tx: `Chame a ${nm} de novo para valer o corretor novo. Com o avanço baixo, mova até a tela mostrar X ${ok} e Z 2: a ponta tem que ficar a 2 mm da face. Se bateu, a ${nm} está zerada; agora confira a primeira peça.`,
       bt: [chama, { l: "Mover os eixos", k: 0, t: "{MODOS} {MANUAL} [→] {MOV. EIXOS}" }, { l: `Até X ${ok} e Z 2`, t: "{XMENOS} {ZMENOS}", mv: [[.4, .85], [.4, .85]] }] },
     { bt: [{ l: "Chamar o programa", k: 0, t: "{MODOS} {EX. CONT.} {DIRETÓRIO} «nº|% nº do programa» [ENT]" }, { l: "Começar devagar", k: 0, t: "~avanço em 0%~ [F1] ~abra devagar~" }] }
@@ -7834,13 +7842,18 @@ function zerarFerrAbrir(inline){
 #zfOv input{width:56px;padding:0 6px;text-align:center;cursor:text;font-size:16px}#zfOv label{display:flex;align-items:center;gap:5px;font-weight:600}
 #zfOv button.pri{background:#f2b705;border-color:#f2b705;color:#1a1c1e}#zfOv .zfl button{font-weight:500;font-size:13px;min-height:32px}
 #zfOv .zfl button.on{background:#ecebe7;color:#1a1c1e}#zfOv .zfl button.ok{border-color:#f2b705}
-#zfOv #zfK{margin-top:10px;min-height:158px;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:7px 14px;align-items:center;align-content:start}#zfOv #zfK:empty{display:none}
+#zfOv .zfkl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 20px;align-items:start}#zfOv #zfK{margin-top:10px;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:7px 14px;align-items:center;align-content:start}#zfOv #zfK:empty{display:none}
 #zfOv #zfK>span{color:#a5a8ab;font-size:13px}#zfOv #zfK>div{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
 #zfOv #zfK i{font:700 13px/1.3 "Segoe UI",Arial;padding:3px 9px;min-width:30px;text-align:center;white-space:nowrap;border:1px solid #59616a;color:#ecebe7}
 #zfOv #zfK i.tc{border-bottom-width:3px;border-radius:6px;background:#33383d}#zfOv #zfK i.sk{border-radius:3px;background:#46505a}
 #zfOv #zfK i.vl{border-radius:3px;background:#071220;border-color:#2c4664;color:#7cf29b;font-family:Consolas,monospace}#zfOv #zfK i.tt{border-color:transparent;font-weight:400;padding:3px 2px}
 #zfOv #zfK i.ok{border-color:#f2b705}#zfOv #zfK i.tt.ok{border-color:transparent}#zfOv #zfK i.on{background:#f2b705;border-color:#f2b705;color:#1a1c1e}
-@media(max-width:820px){#zfOv #zfK{grid-template-columns:minmax(0,1fr);gap:4px}}
+@media(max-width:820px){#zfOv .zfkl{grid-template-columns:minmax(0,1fr)}#zfOv #zfLc{grid-column:1;width:min(300px,100%)}#zfOv #zfK{grid-template-columns:minmax(0,1fr);gap:4px}}
+#zfOv #zfLc{grid-column:2;width:290px;font-size:13px;margin-top:10px}#zfOv #zfLc[hidden]{display:none}#zfOv #zfLc>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+#zfOv #zfLc select{min-height:28px;font-size:13px;padding:0 6px}#zfOv #zfLq{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:#8fb3d9}
+#zfOv #zfLq button{padding:0;min-height:0;border:0;border-radius:0;background:#071220}#zfOv #zfLq button:hover,#zfOv #zfLq button:focus-visible{background:#16324f}#zfOv #zfLq svg{background:none}
+#zfOv #zfLq polygon{fill:#46505a}#zfOv #zfLq circle{fill:#e6c36a}#zfOv #zfLq text{font:700 13px "Segoe UI",Arial;fill:#fff}#zfOv #zfLq [data-lc="11"] text{fill:#1a1c1e}
+#zfOv #zfLq button.on{background:#f2b705}#zfOv #zfLq button.on polygon{fill:#1a1c1e}#zfOv #zfLq button.on circle{fill:#fff}#zfOv #zfLt{margin-top:6px;line-height:1.35;min-height:36px}
 #zfOv .zfn{font-size:12px;color:#a5a8ab;margin-top:8px}
 @media(max-width:820px){#zfOv .zfs{grid-template-columns:minmax(0,1fr)}#zfOv .zfc{border-left:0}#zfOv .zft{grid-template-columns:minmax(0,1fr)}}
 </style><div class="zfb">
@@ -7857,20 +7870,24 @@ function zerarFerrAbrir(inline){
   <div class="zft"><div><h3><small id="zfN"></small><span id="zfTT"></span></h3><p id="zfTx"></p></div>
     <div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" data-a="p">◀ Anterior</button><button type="button" data-a="g" class="pri" id="zfG">Pausar</button><button type="button" data-a="n">Próximo ▶</button></div>
     <div class="zfp"><div id="zfPb"></div></div></div>
-  <div id="zfK" aria-label="Botões da MCS neste passo"></div>
+  <div class="zfkl"><div id="zfK" aria-label="Botões da MCS neste passo"></div>
+    <div id="zfLc" hidden><div><b>Lado de corte (LC)</b><select id="zfTo" title="Posição da torre em relação à peça" aria-label="Posição da torre"><option value="atras">Torre atrás</option><option value="frente">Torre na frente</option></select></div><div id="zfLq"></div><div id="zfLt" aria-live="polite"></div></div></div>
   <div class="zfl" id="zfL"></div>
   <div class="zfn">Depois de passar no Ø (ou no furo), recue só em Z. X é sempre o diâmetro. Além da medida, confira sempre o acabamento e a rebarba. A face tem que estar no Z0 do G54: chame o programa e deixe ele facear. <span id="zfNt"></span>; medidas e números de máquina são de exemplo.</div>
 </div>`;
   (inline || document.body).appendChild ? (inline ? inline.appendChild(ov) : document.body.appendChild(ov)) : 0;
   const q = id => ov.querySelector("#" + id);
-  let S = [], T = "2", D = "2", INT = false, MCS = false, cur = 0, t = 0, kp = 0, play = true, last = 0, ph = 0, raf = 0, vivo = true;
+  let S = [], T = "2", D = "2", INT = false, MCS = false, LC = "00", cur = 0, t = 0, kp = 0, play = true, last = 0, ph = 0, raf = 0, vivo = true;
   // corretor da ferramenta a zerar: antigo (errado alguns décimos) e novo; máquina = valor da tela sem corretor
   const COR = () => INT ? { x: [98.122, 98.506], z: [42.447, 42.232] } : { x: [155.834, 156.218], z: [-14.115, -14.330] };
   const TK = 650;   // tempo de cada botão da MCS (ms)
   try { if (localStorage.getItem("ps_zfComando") === "mcs") q("zfFC").value = "mcs"; } catch(e){}
+  try { if (localStorage.getItem("ps_zfTorre") === "frente") q("zfTo").value = "frente"; } catch(e){}
+  const lado = () => { const to = q("zfTo").value; q("zfLc").hidden = !MCS; q("zfLq").innerHTML = zfLcQuadro(LC, to); q("zfLt").innerHTML = `<b>LC ${LC}</b>: ${zfLcTexto(LC, to)}.`; };
+  const passos = () => { S = zfPassos(T, D, INT); if (MCS) zfMcs(S, T, D, INT, LC); };
   const comando = () => { MCS = q("zfFC").value === "mcs"; q("zfH0").textContent = MCS ? "TDF" : ""; q("zfHX").textContent = MCS ? "LX" : "X"; q("zfHZ").textContent = MCS ? "LZ" : "Z";
     q("zfNt").textContent = MCS ? "Exemplo com MCS Série 500, botões do Manual básico MCS (em Documentos). Botão retangular = botão da tela; com a borda de baixo grossa = tecla do painel" : "Exemplo com Fagor 8055 T (Calibração de ferramentas no modo Manual)"; };
-  const monta = () => { T = String(parseInt(q("zfFT").value) || 0); D = String(parseInt(q("zfFD").value) || 0); INT = q("zfFI").value === "1"; comando(); S = zfPassos(T, D, INT); if (MCS) zfMcs(S, T, D, INT); cur = 0; t = 0; kp = 0; play = true; mostra(); };
+  const monta = () => { T = String(parseInt(q("zfFT").value) || 0); D = String(parseInt(q("zfFD").value) || 0); const i = q("zfFI").value === "1"; if (i !== INT) LC = i ? "02" : "00"; INT = i; comando(); lado(); passos(); cur = 0; t = 0; kp = 0; play = true; mostra(); };
   const at = (s, t) => { const f = s.kf; let i = 0; while (i < f.length - 2 && t > f[i + 1].t) i++; const a = f[i], b = f[i + 1] || a,
     u = b.t > a.t ? Math.min(1, Math.max(0, (t - a.t) / (b.t - a.t))) : 1, L = (p, r) => p + (r - p) * u;
     return { d: L(a.d, b.d), z: L(a.z, b.z), cap: L(a.g.cap, b.g.cap), turn: L(a.g.turn, b.g.turn), bore: L(a.g.bore, b.g.bore), cut: a.cut && u > 0 && u < 1 }; };
@@ -7937,9 +7954,11 @@ function zerarFerrAbrir(inline){
   const fecha = () => { ov._fim(); ov.remove(); };
   ov._fim = () => { vivo = false; cancelAnimationFrame(raf); document.removeEventListener("keydown", tecla); };
   document.addEventListener("keydown", tecla);
+  q("zfTo").onchange = () => { try { localStorage.setItem("ps_zfTorre", q("zfTo").value); } catch(e){} lado(); };
   q("zfFC").onchange = () => { try { localStorage.setItem("ps_zfComando", q("zfFC").value); } catch(e){} const i = cur; monta(); vai(i); };
   q("zfFT").oninput = q("zfFD").oninput = q("zfFI").onchange = monta;
   ov.onclick = e => { if (e.target === ov && !inline) return fecha(); const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.lc){ LC = b.dataset.lc; lado(); passos(); mostra(); const f = q("zfLq").querySelector(".on"); if (f) f.focus(); return; }   // troca só o código: a animação continua de onde está
     if (b.dataset.i !== undefined) return vai(+b.dataset.i);
     const a = b.dataset.a; if (a === "x") fecha(); else if (a === "p") vai(cur - 1); else if (a === "n") vai(cur + 1);
     else if (a === "g"){ if (!play && cur === S.length - 1 && t >= 1) vai(0); play = !play; mostra(); } };

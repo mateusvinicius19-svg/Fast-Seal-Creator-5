@@ -3,7 +3,7 @@
   "id": "2026-12-29",
   "data": "29/12/2026",
   "quando": "",
-  "versao": "5.453.0",
+  "versao": "5.454.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -51,6 +51,22 @@
     "sub": "",
     "cor": "#2b8a3e",
     "itens": [
+     [
+      "Substituir guarda o programa anterior",
+      "Gravou em cima? O programa que estava lá fica em <b>SIMULADOR CNC\\Historico\\Programas anteriores</b>, com data e hora."
+     ],
+     [
+      "Programa editado à mão",
+      "Mudar um campo do formulário agora <b>pergunta antes</b> de refazer o programa. <b>Cancelar</b> mantém a sua edição."
+     ],
+     [
+      "Falha ao gravar no MCS 500",
+      "O Simulador oferece <b>tentar de novo</b>. Se parar, o próximo <b>💾 Salvar</b> termina com o <b>mesmo número</b>."
+     ],
+     [
+      "Número do programa",
+      "Só aceita até <b>6 números</b>, com a letra da peça ou o complemento (046587A, 046587 9X30). Digitou errado, ele pergunta de novo."
+     ],
      [
       "Salvar um programa aberto de fora",
       "O <b>💾 Salvar</b> não grava mais o desenho da peça que estava no formulário. Ele pergunta: <b>montar o desenho deste programa</b> (o 🖨 Imprimir grava o PDF) ou <b>salvar só o programa</b>."

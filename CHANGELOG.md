@@ -5,6 +5,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.454.0 — Salvar sem perder trabalho (29/12/2026)
+- Usuário: "Sim" para os itens 13 a 16 da ronda do Salvar. Nenhum programa nem desenho muda.
+- Substituir um programa guarda antes o que estava na pasta em `SIMULADOR CNC\Historico\Programas anteriores`, com data e hora (`guardaAnterior`): .PIT e .txt do MCS 500, também no desenho do 3D. Não guardou → pergunta antes de gravar em cima.
+- O MCS 500 falhou depois do .PIT: pergunta se tenta de novo (`gravaPitMcs`). Parou ali → mensagem em vermelho, e o 💾 Salvar seguinte sugere o mesmo número. A tela não fica mais em "Gravando o programa…" quando dá erro.
+- Programa editado à mão: mudar um campo pergunta antes de refazer; Cancelar mantém a edição e devolve o campo. No conjunto, o 💾 Salvar pergunta: só esta peça com a edição, ou o conjunto sem ela.
+- Número do programa: até 6 dígitos, com letra e complemento (046587A, 046140 CICLO 5 PÇ). Errado → avisa e pergunta de novo.
+- Trocar de aba não faz mais o programa aberto de fora passar por programa do formulário (completa a 5.453.0).
 ## 5.453.0 — Salvar: desenho e número da peça certa (29/12/2026)
 - Usuário: "Sim" para os itens 11 e 12 da ronda do Salvar. Nenhum programa nem desenho muda.
 - Programa aberto de fora (arquivo, 🔎 Ver programa, colado, exemplo, ✏️ só a bucha de .PIT antigo): o 💾 Salvar gravava o programa com o desenho, as medidas e o histórico da peça do formulário. Agora pergunta:

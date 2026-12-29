@@ -5,6 +5,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.431.0 — Zerar ferramenta: opções de lado de corte da MCS (29/12/2026)
+- Usuário: "coloca as opções de lado de corte no simulador, tem na apostila também". Com o comando MCS 500, a janela mostra os 9 códigos (LC) da figura do manual, com a
+  posição da torre (atrás / na frente; o PC lembra). Clicar troca o LC digitado no passo 6. Começa em 00 na externa e 02 na interna. Nenhum programa nem desenho muda.
 ## 5.430.0 — Documentos: Comunicação Fagor e PC pelo WinDNC, Rev. 3.0 (29/12/2026)
 - Usuário: "atualiza esse manual e também acrescenta aos documentos" (PDF Comunicacao_CNC FAGORRS_Rev_2.0, de 2008). Em 📄 Documentos, junto dos manuais Fagor: mandar programa
   (📤 Mandar para a Fagor → C:\programas → WinDNC), receber o corrigido na máquina, o que olhar quando não comunica, configuração, parâmetros da serial, cabo, instalação, rede e backup.

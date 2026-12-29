@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.428.0 — Zerar ferramenta: passo a passo da MCS 500 com os botões (29/12/2026)
+- Usuário: "nos documentos tenho o passo a passo para o MCS com botões". A animação Zerar ferramenta ganhou a escolha do **Comando** (Fagor / MCS 500; o PC lembra).
+- Na MCS cada passo mostra os botões na ordem do Manual básico MCS (MODOS, M.D.I., TDF, 2nd…), acendendo um a um; a ferramenta espera os botões. LX = Ø medido, LZ = 0 na
+  face, depois raio da pastilha e lado de corte. A conferência é no manual (o manual não traz G0 pelo M.D.I.). Fagor igual a antes. Nenhum programa nem desenho muda.
 ## 5.427.0 — Conscientização: campanha do mês no Início e aproveitamento da bucha ao gerar (29/12/2026)
 - Usuário: conscientização "visando lado empresa e colaborador". 🏠 Início mostra a campanha do mês (12 meses, `CAMPANHAS`), com um lembrete por semana; clicar abre
   todos os lembretes e onde buscar ajuda. Some enquanto pesquisa. Não grava nada de ninguém.

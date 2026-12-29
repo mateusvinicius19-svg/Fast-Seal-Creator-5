@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.427.0 — Conscientização: campanha do mês no Início e aproveitamento da bucha ao gerar (29/12/2026)
+- Usuário: conscientização "visando lado empresa e colaborador". 🏠 Início mostra a campanha do mês (12 meses, `CAMPANHAS`), com um lembrete por semana; clicar abre
+  todos os lembretes e onde buscar ajuda. Some enquanto pesquisa. Não grava nada de ninguém.
+- Mensagem do Gerar: "Aproveitamento da bucha: N% (M% vira cavaco)" para todos, sem R$ (mesma conta do painel, `aprovTxt`). Nenhum programa nem desenho muda.
 ## 5.426.2 — Logo novo também na telinha de abertura, no atalho e no aplicativo (29/12/2026)
 - Usuário: "o logo do aplicativo e na tela de abrir faltou mudar". A telinha de abertura mostra o perfil da vedação no lugar do "PS".
 - Atalho da Área de Trabalho: a telinha prendia o `simulador.ico` e o atualizador não conseguia trocar (erro "nao criei o atalho" no log em toda abertura). Agora ela

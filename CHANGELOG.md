@@ -5,6 +5,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.453.0 — Salvar: desenho e número da peça certa (29/12/2026)
+- Usuário: "Sim" para os itens 11 e 12 da ronda do Salvar. Nenhum programa nem desenho muda.
+- Programa aberto de fora (arquivo, 🔎 Ver programa, colado, exemplo, ✏️ só a bucha de .PIT antigo): o 💾 Salvar gravava o programa com o desenho, as medidas e o histórico da peça do formulário. Agora pergunta:
+  montar o desenho dele (`progDrawing`; o PDF é gravado pelo 🖨 Imprimir, como antes) ou salvar só o programa (`salvarSoPrograma`). O histórico usa o cabeçalho do programa (`foraRec`). 📐 Salvar só o desenho monta o desenho dele. Sem rede e no celular não vai para a fila.
+- ✏️ Alterar programa: o número ficava preso e a peça seguinte ia por cima da antiga. Mudou o Ø ou a altura (`alterPeca`), o 💾 Salvar mostra a peça aberta e a de agora: número novo ou gravar em cima.
+  Depois de salvar o número é solto; o Operador continua com ele e só vê a opção de gravar em cima.
 ## 5.452.0 — Gaxetas em U: cotas como o operador mede (29/12/2026)
 - Usuário: "Faz apenas o grupo 1". PSH 101, 103, 105, 106, 107, 107 C, 108, 117, 121, 125 e PSE 101, 103, 105, 106, 107, 118. Só desenho; nenhum programa muda (`COTA_MED`).
 - Altura e comprimento do lábio uma vez só, na secção. Vão e Ø do canal, comprimento do lábio, chanfro, ângulo e raio em ( ).

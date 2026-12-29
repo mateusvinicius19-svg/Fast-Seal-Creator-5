@@ -573,7 +573,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo"><svg viewBox="0 2 138 138" role="img" aria-label="Perfil da vedação"><path d="M33 4H105L113 13.5 116 60Q117 67 119 73L134 123 121 135H17L4 123 19 73Q21 67 22 60L25 13.5Z" fill="#e82d30"/><circle cx="68" cy="111.5" r="27" fill="#1d1d1b"/></svg></div>   <!-- perfil da vedação em corte, tirado do logo Parts Seals; o mesmo desenho dos ícones app/*.png e Iniciar/simulador.ico -->
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.452.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.453.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -1355,7 +1355,7 @@ G54
 G00 X107.1 Z250
 M05
 M30`;
-$("btnExample").onclick = () => load(EXAMPLE, "Exemplo PSA 108 (2 peças por ciclo, RPT N2)");
+$("btnExample").onclick = () => { load(EXAMPLE, "Exemplo PSA 108 (2 peças por ciclo, RPT N2)"); state.progExt = true; };
 
 /* ==================================================================
    GERADORES — mesmas fórmulas das planilhas
@@ -9325,6 +9325,13 @@ function histReais(p, dext){
     return [di, de, h].map(v => v.toFixed(3)).join("/");
   } catch(e){ return ""; }
 }
+// 5.453.0: programa aberto de fora → perfil, medidas e material do cabeçalho dele ("%PSA 108 52X57.1X2.9 ,MX---,"), nunca do formulário
+function foraRec(txt, rec){
+  const h = (String(txt).split(/\r?\n/)[0] || "").replace(/^%/, "").replace(/,.*$/, "").trim(), m = h.match(/^(.*?)\s*(\d+(?:[.,]\d+)?(?:\s*[xX\/]\s*\d+(?:[.,]\d+)?){1,2})\s*$/),
+    mt = String(txt).match(/;MATERIAL:? USER DEFINED (.+?) [\d.]+\/[\d.]+/i);
+  return { "Perfil": (m && m[1].trim()) || h || rec["Perfil"], "Nominais": m ? m[2].split(/[xX\/]/).map(x => (+x.trim().replace(",", ".")).toFixed(3)).join("/") : "",
+    "Material": mt ? mt[1].trim() : "", "Comentario": "programa aberto de fora", "Pecas/ciclo": "", "Medidas reais": "", "Parametros": "" };
+}
 function histRecord(p, type, text, pitName, mcsName, pdfMsg){
   const f3 = v => (v === "" || v === undefined || v === null || isNaN(v)) ? "" : Number(v).toFixed(3);
   const c = (() => { try { return pieceCost(text, ["ciclo", "semch"].includes(type) ? xround(p.n, 0) : (isPSA(type) || type === "iso" || type === "pso111" || isDHRt(type) || type === "tarugo") ? cicloPcs(p) : 1); } catch(e){ return null; } })();
@@ -9525,7 +9532,7 @@ async function saveProgram0(auto){
   if (state.alterNum) sug = state.alterNum;   // Alterar programa: mesmo número + sufixo da bucha
   else if (dir){ $("genMsg").textContent = "Procurando o próximo número livre…"; $("genMsg").style.color = ""; sug = await nextFreeProg(dir); }
   // PSH 110 (usuário 13/11/2026): o meio salva com o número normal; macho e fêmea com o MESMO número + A / B (030249, 030249A, 030249B)
-  const p110 = !auto && state.genParams && (state.genParams.tipoGen === "psh110" || state.genParams.tipoGen === "psh110t" || state.genParams.tipoGen === "pse22") ? psh110Piece(state.genParams) : !auto && state.genParams && ["pse102r","pse104r","pse102","pse104","psh102","psh102r","psh104r","psh117r","pse120","psh120","pse138","psh138","pse300","pse238","psh238"].includes(state.genParams.tipoGen) ? (pse102rPiece(state.genParams) === "A" ? "A" : "M") : "", k110 = state.genParams && (isPSHR(state.genParams.tipoGen) || is238(state.genParams.tipoGen)) ? "ps_" + state.genParams.tipoGen + "Num" : state.genParams && state.genParams.tipoGen === "psh110t" ? "ps_psh110tNum" : state.genParams && state.genParams.tipoGen === "pse102r" ? "ps_pse102rNum" : state.genParams && state.genParams.tipoGen === "pse104r" ? "ps_pse104rNum" : state.genParams && state.genParams.tipoGen === "psh102" ? "ps_psh102Num" : state.genParams && state.genParams.tipoGen === "pse102" ? "ps_pse102Num" : state.genParams && state.genParams.tipoGen === "pse104" ? "ps_pse104Num" : state.genParams && is120(state.genParams.tipoGen) ? "ps_" + state.genParams.tipoGen + "Num" : state.genParams && state.genParams.tipoGen === "pse300" ? "ps_pse300Num" : state.genParams && state.genParams.tipoGen === "pse22" ? "ps_pse22Num" : is138(state.genParams.tipoGen) ? "ps_pse138Num" : state.genParams && state.genParams.tipoGen === "psh138" ? "ps_psh138Num" : "ps_psh110Num";   // PSH 110 30°: número próprio
+  const p110 = !auto && state.genParams && (state.genParams.tipoGen === "psh110" || state.genParams.tipoGen === "psh110t" || state.genParams.tipoGen === "pse22") ? psh110Piece(state.genParams) : !auto && state.genParams && ["pse102r","pse104r","pse102","pse104","psh102","psh102r","psh104r","psh117r","pse120","psh120","pse138","psh138","pse300","pse238","psh238"].includes(state.genParams.tipoGen) ? (pse102rPiece(state.genParams) === "A" ? "A" : "M") : "", k110 = state.genParams && (isPSHR(state.genParams.tipoGen) || is238(state.genParams.tipoGen)) ? "ps_" + state.genParams.tipoGen + "Num" : state.genParams && state.genParams.tipoGen === "psh110t" ? "ps_psh110tNum" : state.genParams && state.genParams.tipoGen === "pse102r" ? "ps_pse102rNum" : state.genParams && state.genParams.tipoGen === "pse104r" ? "ps_pse104rNum" : state.genParams && state.genParams.tipoGen === "psh102" ? "ps_psh102Num" : state.genParams && state.genParams.tipoGen === "pse102" ? "ps_pse102Num" : state.genParams && state.genParams.tipoGen === "pse104" ? "ps_pse104Num" : state.genParams && is120(state.genParams.tipoGen) ? "ps_" + state.genParams.tipoGen + "Num" : state.genParams && state.genParams.tipoGen === "pse300" ? "ps_pse300Num" : state.genParams && state.genParams.tipoGen === "pse22" ? "ps_pse22Num" : state.genParams && is138(state.genParams.tipoGen) ? "ps_pse138Num" : state.genParams && state.genParams.tipoGen === "psh138" ? "ps_psh138Num" : "ps_psh110Num";   // PSH 110 30°: número próprio
   if (p110 === "A" || p110 === "B"){ try { const k = localStorage.getItem(k110); if (k) sug = k; } catch(e){} }
   // v5.70.3 (usuário 18/11/2026): pergunta cancelada não deixa mais "Procurando o próximo número livre…" na tela — diz por que não salvou
   const parar = t => { $("genMsg").textContent = "NÃO salvo: " + t; $("genMsg").style.color = "#b2221f"; };
@@ -9646,15 +9653,20 @@ async function saveProgram0(auto){
       passo(String((document.querySelector("#dwgFields [data-d=cod]") || {}).value || "").trim() ? "Gravando o desenho (PDF) e o ARGUS" : "Gravando o desenho (PDF)");
       try { pdfMsg = (await saveDrawingPdf(gp, base.match(/^\d+/) ? base.match(/^\d+/)[0] : base, dd, keepDes, pitName)) + pdfMsg; } catch(e){ pdfMsg = " · PDF não salvo: " + e.message + pdfMsg; }
     }
+    // 5.453.0: desenho montado do programa de fora: quem grava o PDF é o 🖨 Imprimir da visualização (já com este número)
+    else if (!auto && gp && gp.fromProg){ const nn = (base.match(/^\d+/) || [""])[0].replace(/^0+(?=\d)/, "");
+      if (nn) for (const el of [document.querySelector("#dwgFields [data-d=prog]"), document.querySelector("#pvSide [data-dd=prog]")]) if (el) el.value = nn;
+      pdfMsg += " · desenho ainda não gravado: 👁 Visualizar → 🖨 Imprimir"; }
     passo("Gravando o histórico");
-    try { const rec = histRecord(auto ? {} : (gp || {}), auto ? "" : (state.genType || ""), fagor, pitName, mcsName, pdfMsg); if (auto && state.alterRec) Object.assign(rec, state.alterRec); await histAppend(dir, rec); if (histOpen()) histLoadInline(false); } catch(e){ pdfMsg += " · histórico não gravado: " + e.message; }
+    try { const fora = !auto && state.progExt, rec = histRecord(auto ? {} : (gp || {}), auto || fora ? "" : (state.genType || ""), fagor, pitName, mcsName, pdfMsg); if (auto && state.alterRec) Object.assign(rec, state.alterRec); if (fora) Object.assign(rec, foraRec(fagor, rec)); await histAppend(dir, rec); if (histOpen()) histLoadInline(false); } catch(e){ pdfMsg += " · histórico não gravado: " + e.message; }
     if (!auto) pdfMsg += await altRegistrar(dir, gp, pitName, fagor);   // 5.255.0: Administrador editou o programa à mão → registra com o motivo
-    if (!auto && gp) profMemSave();   // 5.99.0: o perfil abre com estas configurações da próxima vez
+    if (!auto && gp && !state.progExt) profMemSave();   // 5.99.0: o perfil abre com estas configurações da próxima vez
     $("genMsg").textContent = (progMantido ? `Outro material: programa ${pitName} mantido (não regravado)` : `Salvo: ${pitName} (Programas_CNC) e ${mcsName} (MCS 500, convertido)`) + `${pdfMsg}${tempo()}.`; state.tolResetPending = state.paramResetPending = true; /* 5.154.0: parâmetros fixos também · v5.20.1: tolerâncias voltam ao padrão quando começar a peça seguinte (a impressão desta continua com as dela) */ $("genMsg").style.color = /NÃO salvo/.test(pdfMsg) ? "#b2221f" : "";
     // 5.100.1 (usuário 27/11/2026): PSE 102 R — depois da gaxeta (U) o formulário passa para o anel A (POM)
     const u102 = !auto && gp && ["pse102r","pse104r","pse102","pse104","psh102","psh102r","psh104r","psh117r","pse120","psh120","pse138","psh138","pse300","pse238","psh238"].includes(gp.tipoGen) && pse102rPiece(gp) === "U";   // 5.103.0: + PSE 120
     if (auto) $("genMsg").textContent = `✏️ ${state.alterNote || ""} Salvo: ${pitName} (Programas_CNC) e ${mcsName} (MCS 500)${pdfMsg}${tempo()}. O ${state.alterNum} original não mudou.`;
     if (!auto && !desCiclo && !s110 && gp && DESENHO_TYPES.includes(gp.tipoGen) && !/NÃO salvo|não salvo/.test(pdfMsg)) setTimeout(() => { openPreview(); setTimeout(() => { updatePrintCss(); window.print(); if (gp.tipoGen === "psh107c" && psh107cPiece(gp) === "M") setTimeout(() => psh107cVaiCalco(pitName), 400); if (u102) setTimeout(() => { const sel = document.querySelector('#genBox [data-k=peca]'); if (sel){ sel.value = "A"; generate(); setTimeout(() => { $("genMsg").textContent = `Salvo ${gp.tipoGen === "pse300" ? "o anel de PU" : is138(gp.tipoGen) ? "o anel de teflon" : is120(gp.tipoGen) ? "o ANEL GT" : "a gaxeta"} ${pitName}. Agora ${is138(gp.tipoGen) ? "o ANEL DE BORRACHA" : "o ANEL DE APOIO"} (A, ${ringMatLabel(is138(gp.tipoGen) ? pse138Q(Object.assign({}, gp, { peca: "A" })) : gp)}): clique em 💾 Salvar — sugere ${(base.match(/^\d+/) || [base])[0]}A.`; }, 300); } }, 300); }, 400); }, 100);   // imprime o desenho salvo
+    state.salvouProg = true;
     return true;
   } catch(e){ alert("Não foi possível salvar: " + e.message); }
   return false;
@@ -9663,7 +9675,60 @@ async function saveProgram0(auto){
 // (sugere o número da intermediária salva + A/B) — para refazer a peça que faltou sem regravar o conjunto
 // 5.164.0 (usuário 06/12/2026: "não é melhor colocar igual a PSH 110"): PSE 102 também salva gaxeta + calço (número + A) num clique
 const conj2 = t => is138(t) || isPSHR(t) || t === "pse102r" || t === "pse102" || t === "pse104" || t === "psh102" || is120(t);   // 5.331.0 (usuário 17/12/2026): + PSE 120 (ANEL GT + anel A num 💾 Salvar, como o PSH 110)   // 5.251.0: + PSE 102 R   // 5.167.0: + PSE 104
-$("btnSave").onclick = () => $("genType").value === "psa108a" ? saveDrawingAco() : !podeSalvarProg() ? false : conj2($("genType").value) && state.genParams && conj2(state.genParams.tipoGen) && pse102rPiece(state.genParams) === "U" ? save138Conjunto() : ["psh110","pse22"].includes($("genType").value) && state.genParams && state.genParams.tipoGen === $("genType").value && psh110Piece(state.genParams) === "M" ? save110Conjunto() : saveProgram(false);
+const salvarPeca = () => $("genType").value === "psa108a" ? saveDrawingAco() : !podeSalvarProg() ? false : conj2($("genType").value) && state.genParams && conj2(state.genParams.tipoGen) && pse102rPiece(state.genParams) === "U" ? save138Conjunto() : ["psh110","pse22"].includes($("genType").value) && state.genParams && state.genParams.tipoGen === $("genType").value && psh110Piece(state.genParams) === "M" ? save110Conjunto() : saveProgram(false);
+// 5.453.0 (usuário 29/12/2026, ronda do Salvar): o 💾 Salvar confere antes se o desenho e o número são da peça que está na tela.
+// 1) programa aberto de fora (arquivo, 🔎 Ver programa, colado): o formulário é de OUTRA peça → salva só o programa ou monta o desenho dele
+// 2) número preso do ✏️ Alterar programa: mudou o Ø ou a altura → mostra a peça antiga e a nova e sugere número novo; depois de salvar,
+//    o número é solto (o Operador continua com ele: só altera)
+const progDeFora = () => state.progExt === true && !state.peca3D && $("genType").value !== "psa108a";
+async function salvarConfere(){
+  if ($("genType").value === "psa108a") return salvarPeca();
+  if (!podeSalvarProg()) return false;
+  const nao = t => { $("genMsg").textContent = "NÃO salvo: " + t; $("genMsg").style.color = "#b2221f"; return false; };
+  if (progDeFora()){
+    const nm = String(state.header || state.fileName || "programa aberto").replace(/^%/, "").replace(/,.*$/, "").trim(), at = state.genParams ? alterIdent().txt : "";
+    const op = await escolhaDup(`<b>Este programa foi aberto de fora:</b> ${esc(nm)}<br><br>O desenho e as medidas do formulário são de outra peça${at ? ` (${esc(at)})` : ""} e não vão junto.`,
+      [["des", "📐 Montar o desenho deste programa (o 🖨 Imprimir grava o PDF)", "#1c7ed6"], ["prog", "💾 Salvar só o programa, sem desenho", "#2b8a3e"]]);
+    if (op === "des"){ progDrawing(); return false; }
+    if (op !== "prog") return nao("salvar cancelado.");
+    return salvarSoPrograma();
+  }
+  const A = state.alterNum && state.alterPeca && state.alterPeca.num === state.alterNum && state.genParams ? state.alterPeca : null;
+  if (A){
+    const id = alterIdent(), antes = A.ids[id.peca];
+    if (antes && antes.nom && id.nom && antes.nom !== id.nom){
+      const op = await escolhaDup(`<b>A peça mudou, e o número ainda é o do programa aberto:</b><br><br>Aberto: <b>${esc(state.alterNum)}</b> · ${esc(antes.txt)}<br>Agora: <b>${esc(id.txt)}</b>`,
+        (state.userTipo === "oper" ? [] : [["novo", "➕ É outra peça: salvar com número NOVO", "#1c7ed6"]])
+          .concat([["mesmo", `✏️ É a mesma peça, corrigi a medida: gravar em cima do ${esc(state.alterNum)}`, "#d9480f"]]));
+      if (op === "novo") alterSolta(); else if (op !== "mesmo") return nao("salvar cancelado.");
+    }
+  }
+  state.salvouProg = false;
+  const r = await salvarPeca();
+  if (state.salvouProg && state.alterNum && state.userTipo !== "oper") alterSolta();
+  return r;
+}
+function alterSolta(){ state.alterNum = ""; state.alterPeca = null; try { alterSync(); } catch(e){} }
+// perfil e medidas nominais da peça do formulário (as mesmas do histórico) · peca = peça do conjunto escolhida (gaxeta / anel, meio / base / tampa)
+function alterIdent(){
+  const p = state.genParams || {}, sel = document.querySelector('#genBox select[data-k="peca"]'), o = { peca: sel ? sel.value : "", nom: "", txt: "" };
+  try { const h = histRecord(p, state.genType || "", "", "x.PIT", "x.txt", ""), n = String(h["Nominais"] || "").split("/");
+    if (n.some(x => x)) o.nom = h["Nominais"];
+    o.txt = `${h["Perfil"]} ${n.filter(x => x).map(x => String(+x).replace(".", ",")).join(" x ")}`.trim(); } catch(e){}
+  return o;
+}
+// guarda a peça com que o número foi aberto (conjunto: a medida de cada peça, porque trocar de peça no mesmo número é normal)
+function alterGuarda(num){
+  const ids = {}, sel = document.querySelector('#genBox select[data-k="peca"]'), k0 = sel ? sel.value : "";
+  if (sel && sel.options.length <= 6) try { for (const o of [...sel.options]) if (o.value !== k0){ sel.value = o.value; generate(); ids[o.value] = alterIdent(); } } finally { sel.value = k0; generate(); }
+  ids[k0] = alterIdent(); state.alterPeca = { num, ids };
+}
+// só o programa aberto de fora: .PIT + MCS 500 + histórico, sem desenho, sem Cód. interno e sem as medidas do formulário
+async function salvarSoPrograma(){
+  const gp = state.genParams, gt = state.genType;
+  try { state.genParams = null; state.genType = ""; return await saveProgram(false); } finally { state.genParams = gp; state.genType = gt; }
+}
+$("btnSave").onclick = () => salvarConfere();
 // 5.99.16 (usuário 25/11/2026): PSH 110 = sempre as 3 peças. Um 💾 Salvar grava a intermediária (número normal, pergunta número,
 // Cód. interno e "Quem desenhou?"), a base (número + A) e a tampa (número + B), programa + desenho de cada uma na mesma pasta;
 // pedido ARGUS só da intermediária (o item do conjunto). No fim imprime os 3 desenhos. 🖨 Imprimir os 3 reimprime depois.
@@ -9803,7 +9868,9 @@ async function saveDrawingOnly(){
     if (!/NÃO salvo|não salvo|mantido/.test(m)) setTimeout(() => { openPreview(); setTimeout(() => { updatePrintCss(); window.print(); }, 400); }, 100);   // imprime, como no 💾 Salvar
   } catch(e){ msg("NÃO salvo: " + (e && e.message || e), true); }
 }
-$("btnSaveDes").onclick = () => saveDrawingOnly();
+$("btnSaveDes").onclick = () => { if (tipoBloq("oper", "salvar desenhos")) return;
+  if (progDeFora()){ progDrawing(); return; }   // 5.453.0: programa de fora → monta o desenho DELE (como o 👁 Visualizar); o do formulário é de outra peça
+  return saveDrawingOnly(); };
 $("btnDirRoot").onclick = async () => {
   const msg = (t, bad) => { $("genMsg").textContent = t; $("genMsg").style.color = bad ? "#b2221f" : ""; };
   if (SRV) return msg("🔒 Aberto pelo servidor: grava direto na pasta PROJETOS da rede (Programas_CNC, MCS 500 e DESENHOS), sem pedir pasta.");
@@ -10045,7 +10112,7 @@ async function altRun(num, bi, bo){
   const r = altRough(txt, bi, bo);
   if (r.err) return msg(`✏️ ${num}: ${r.err}. Nada foi salvo.`, true);
   const sfx = `${gen15(bi)}X${gen15(bo)}`, h = (txt.split(/\r?\n/)[0] || "").trim();
-  load(r.text, `${num} ${sfx}`);
+  load(r.text, `${num} ${sfx}`); state.progExt = true;   // 5.453.0: o formulário é de outra peça
   state.alterNum = num;
   const hm = h.match(/^%\s*([^ ,]+)\s+([\d.\/]+)/), mt = txt.match(/;MATERIAL: USER DEFINED (.+?) [\d.]+\/[\d.]+/i);
   state.alterRec = { "Perfil": hm ? hm[1] : "", "Nominais": hm ? hm[2] : "", "Material": mt ? mt[1].trim() : "", "Bucha I": bi.toFixed(3), "Bucha E": bo.toFixed(3), "Comentario": `alterado de ${fname.replace(/\.pit$/i, "")} (só desbaste)`, "Parametros": "" };
@@ -10455,7 +10522,7 @@ async function altOpenConfig(num){
   const ok = all.filter(r => iJ >= 0 && /^\{/.test(String(r[iJ] || "").trim()));
   if (!ok.length) return `O ${num} está no histórico, mas foi salvo sem as configurações (versão antiga ou pelo ✏️ só bucha). Abra pelo perfil e digite as medidas.`;
   const r = ok[ok.length - 1], n = formRestore(r[iJ]);
-  state.alterNum = num;   // 💾 Salvar sugere o mesmo número (se o nome for igual, pergunta antes de substituir)
+  state.alterNum = num; alterGuarda(num);   // 💾 Salvar sugere o mesmo número (se o nome for igual, pergunta antes de substituir)
   try { alterSync(); } catch(e){}   // 5.228.0: Operador passa a ver o 💾 Salvar
   const outros = [...new Set(ok.map(x => x[iP]))].filter(x => x !== r[iP]);
   $("genMsg").textContent = `📂 Configurações do ${r[iP]} (salvo em ${r[iD] || "?"}) abertas no formulário: ${n} campos. Mude o que precisar e clique em 💾 Salvar.` + (outros.length ? ` Também há: ${outros.join(", ")}.` : "");
@@ -15946,7 +16013,7 @@ function alterSync(){ document.body.classList.toggle("alterando", !!state.alterN
 // (gerado, aberto ou editado), o nº do ✏️ Alterar (state.alterNum) e as opções do desenho. Trocar de aba guarda a atual e devolve a
 // outra exatamente como estava (o programa volta pelo mesmo gerador, com os mesmos campos). Só em memória: fechar o Simulador = só a
 // aba aberta volta (como antes). Nenhum gerador muda.
-const ABA_ST = ["alterNum", "alterRec", "alterNote", "tolVals", "tolResetPending", "paramResetPending", "orient", "dpdSet", "semDup", "progExt", "save110",
+const ABA_ST = ["alterNum", "alterPeca", "alterRec", "alterNote", "tolVals", "tolResetPending", "paramResetPending", "orient", "dpdSet", "semDup", "progExt", "save110",
   "codKey", "alojAtiv", "aloj", "tolTable", "dupRename", "dupList", "stepType", "lastKind", "genParams"];
 const ABA_MAX = 8;
 const abas = { list: [{ id: 1, snap: null, nome: "" }], cur: 0, seq: 1 };
@@ -20202,6 +20269,7 @@ const FILA = (() => {
   }
   async function guardar(){
     if (!state.genParams) generate(); if (!state.genParams) return;
+    if (state.progExt && !state.peca3D){ $("genMsg").textContent = "NÃO salvo: programa aberto de fora precisa da pasta da rede (a fila guarda só o que o Simulador gerou)."; $("genMsg").style.color = "#b2221f"; return; }   // 5.453.0
     if (state.alterNum){ $("genMsg").textContent = "NÃO salvo: ✏️ Alterar programa precisa da pasta da rede (o original está lá)."; $("genMsg").style.color = "#b2221f"; return; }
     if (!askCod()) return; if (DESENHO_TYPES.includes(state.genParams.tipoGen) && !askDes()) return;
     const dwg = {}; document.querySelectorAll("#dwgFields input[data-d], #dwgFields select[data-d], #dwgFields textarea[data-d]").forEach(el => dwg[el.dataset.d] = el.value);
@@ -20231,7 +20299,8 @@ const FILA = (() => {
   async function guardarDes(){
     const nao = t => { $("genMsg").textContent = "NÃO salvo: " + t; $("genMsg").style.color = "#b2221f"; };
     if (tipoBloq("oper", "salvar desenhos")) return;
-    const aco = $("genType").value === "psa108a"; if (aco || !state.genParams) generate();
+    const aco = $("genType").value === "psa108a"; if (!aco && state.progExt && !state.peca3D) return nao("o desenho de um programa aberto de fora precisa da pasta da rede.");   // 5.453.0
+    if (aco || !state.genParams) generate();
     const gp = state.genParams; if (!gp || !DESENHO_TYPES.includes(gp.tipoGen)) return nao("gere a peça primeiro.");
     const v = prompt(aco ? "SEM REDE — FLANGE, só o desenho.\nNúmero no carimbo e no nome do desenho (vazio = sem número):" : "SEM REDE — só o desenho.\nNúmero do programa que JÁ EXISTE (desenho ajustado: número + texto, ex.: 46815 AJUSTADO INTERNO):", aco ? "" : state.alterNum || "");
     if (v === null) return nao("cancelado.");

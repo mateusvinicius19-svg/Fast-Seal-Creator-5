@@ -568,7 +568,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo"><svg viewBox="0 2 138 138" role="img" aria-label="Perfil da vedação"><path d="M33 4H105L113 13.5 116 60Q117 67 119 73L134 123 121 135H17L4 123 19 73Q21 67 22 60L25 13.5Z" fill="#e82d30"/><circle cx="68" cy="111.5" r="27" fill="#1d1d1b"/></svg></div>   <!-- perfil da vedação em corte, tirado do logo Parts Seals; o mesmo desenho dos ícones app/*.png e Iniciar/simulador.ico -->
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.440.1</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.441.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -7827,6 +7827,218 @@ mcsCx("rev", 10, "O que mudou da Rev. 2.0 para a 3.0", `<ul><li>Entrou o caminho
   return docTabPagina("Comunicação Fagor e PC (WinDNC)", "Rev. 3.0 · 29/12/2026 · torno, comandos 8035, 8037 e 8055", MCS_CSS + "@media print{.nt{font-size:9.5px}.cx h2,.cx h3,.cx h2+p{break-after:avoid}.cx p{break-before:avoid}.cx img{max-width:330px}}", mcsTx(corpo), "");
 }
 DOCS_BUILTIN.push({ name: "Manual Fagor: comunicação com o PC pelo WinDNC (Rev. 3.0)", html: docWinDncHtml });
+// ---- 5.441.0 (usuário 29/12/2026: "preciso criar POP para as funções das apostilas Fagor e MCS" · "tem elas resumidas em documentos"): um POP por função,
+// um documento por máquina. Texto tirado dos manuais acima (docFagorOpHtml, docFagorTcHtml, docWinDncHtml, docMcsBasicoHtml, docMcs500Html, fgMedir): mudou lá, mude aqui.
+// POP = [título, objetivo, quando fazer, [antes], [passo a passo], [conferência], [[problema, o que fazer]], atenção, de onde veio]. Passo que começa com # é subtítulo.
+const POPS_8037 = [
+  ["Ligar e referenciar a máquina", "Ligar o comando e achar a referência dos dois eixos.", "Sempre que ligar, depois de [SHIFT] [RESET] e depois de alarme de medição.",
+    ["Caminho dos dois eixos livre, torre longe da placa"],
+    ["Ligue a máquina e espere o comando testar", "Solte a emergência", "{MANUAL} → {BUSCA DE ZERO}", "{TODOS} e [START]", "Espere os dois eixos acharem a referência antes de mexer"],
+    ["Os dois eixos referenciados", "Sem alarme na tela"],
+    [["Apareceu <b>Inicializar? (ENTER/ESC)</b>", "Aperte [ESC] e chame o responsável"], ["Referenciou um eixo por vez", "O zero da peça se perdeu. Chame o G54 de novo e confira a face antes de usinar"], ["O comando não liga", "Chame a manutenção para ver os fusíveis"]],
+    "no <b>Inicializar?</b> o [ENTER] apaga toda a memória.", "Manual Fagor: operação, quadro 2"],
+  ["Mover os eixos, ligar a placa e chamar a ferramenta", "Movimentar a máquina no manual e executar uma linha no MDI.", "Na preparação, na medição de ferramenta e na conferência.",
+    ["Máquina referenciada", "Avanço baixo e ferramenta longe da placa"],
+    ["#Mover os eixos", "Contínuo: segure a tecla do eixo. Com a tecla de rápido junto, vai em rápido", "Por toque: chave em 1 / 10 / 100 / 1000 / 10000 anda 0,001 / 0,01 / 0,1 / 1 / 10 mm", "Volante: chave em 1 / 10 / 100, escolha o eixo e gire. Cada volta anda 0,1 / 1 / 10 mm", "#Ligar a placa", "{MANUAL} → {MDI}", "Digite a rotação e o sentido, ex.: <code>G97 S500 M3</code>, e [START]", "Para parar: <code>M5</code> e [START]", "#Chamar a ferramenta", "Afaste a torre da peça", "{MANUAL} → {MDI}, digite a ferramenta e o corretor, ex.: <code>T7 D7</code>, e [START]"],
+    ["Rotação certa para a peça", "T e D certos na tela"],
+    [["Quer repetir uma linha do MDI", "[↑] ou [↓] mostra as 10 últimas. [START] repete, [ENTER] abre para mudar"]],
+    "afaste a torre antes de chamar a ferramenta.", "Manual Fagor: operação, quadros 3 e 4"],
+  ["Fazer o zero da peça (G54) com a ferramenta mãe T7 D7", "Deixar a face da peça exatamente no Z 0 do G54.", "Quando o G54 mudou ou você não confia nele. Sempre antes de medir as ferramentas.",
+    ["Máquina referenciada", "Material preso, com sobra para facear"],
+    ["{TABELAS} → {CORRETORES}, cursor no D7: o <b>Z</b> e o <b>K</b> têm que estar em 0", "{MANUAL} → {MDI}: <code>T7 D7</code> e [START]", "Ligue a placa e faceie no manual, até limpar a face inteira", "Recue <b>só no X</b>. Não mexa no Z", "Pare a placa. {VISUALIZAR} → {POSIÇÃO}: anote o Z do <b>zero máquina</b>", "{TABELAS} → {ORIGENS}, cursor no G54 e {MODIFICAR}", "Digite o número anotado no <b>Z do G54</b> e [ENTER]. Não mexa no X", "No {MDI}, <code>G54</code> [START] e <code>T7 D7</code> [START]. Encoste na face"],
+    ["Face limpa inteira", "Z e K do D7 em 0", "A tela mostra <b>Z 0.000</b> na face"],
+    [["A tela deu outro número", "Some esse número no Z do G54, com o sinal, chame o G54 de novo e confira. Não corrija no K"], ["Tinha valor no Z ou no K do D7", "Ponha 0, refaça o G54 e meça de novo o Z das outras ferramentas"]],
+    "corretor da T7 D7 diferente de 0 estraga o G54, mesmo com a tela mostrando Z 0.", "Manual Fagor: operação, quadros 5 e 6"],
+  ["Zerar a ferramenta em X e Z", "Gravar no corretor o X e o Z da ferramenta.", "Ferramenta nova, pastilha de outra medida ou ferramenta batida.",
+    ["Face da peça no Z 0 do G54 (POP do zero da peça)", "Paquímetro ou micrômetro em ordem"],
+    ["{TABELAS} → {CORRETORES}: ponha 0 no <b>I</b> e no <b>K</b> do corretor dela", "{MDI}: <code>G54</code> [START] e depois a ferramenta com o corretor, ex.: <code>T5 D5</code> [START]", "Ligue a placa, dê um passe leve no Ø (ou no furo) e recue <b>só no Z</b>", "Pare a placa e meça o Ø", "{MANUAL} → {MEDIÇÃO} → {X}, digite o Ø medido, [ENTER] e {CARREGAR}", "Encoste a ponta na face", "{MEDIÇÃO} → {Z}, digite <code>0</code>, [ENTER] e {CARREGAR}", "Confira no corretor o <b>R</b> (raio da ponta) e o <b>F</b> (forma)", "Chame a ferramenta de novo e, no {MDI}, com o Ø livre, leve até <b>Z 2</b>"],
+    ["O D certo estava na tela antes de carregar", "R e F certos no corretor", "Em Z 2 a ponta fica a 2 mm da face"],
+    [["Todas as ferramentas erradas o mesmo tanto", "O erro é no G54. Refaça o zero da peça"], ["Só uma errada, poucos centésimos", "Corrija no K dela"], ["Só uma, mais de 0,30 ou toda hora", "Zere o K, veja a pastilha e meça de novo"]],
+    "a medida vai para o corretor que está ativo. Confira o D na tela antes de {CARREGAR}.", "Manual Fagor: operação, quadros 6 e 9"],
+  ["Corrigir a medida da peça (desgaste)", "Acertar centésimos na medida pelo I e pelo K do corretor.", "Quando a peça sai fora da medida por desgaste da pastilha.",
+    ["Peça medida", "Saber qual ferramenta fez a medida errada"],
+    ["{TABELAS} → {CORRETORES}", "Cursor no D da ferramenta e {MODIFICAR}", "Diâmetro: mude o <b>I</b>. Peça 0,20 maior no Ø, some −0.20", "Comprimento: mude o <b>K</b>", "[ENTER]", "Faça a próxima peça e meça de novo. A correção vale quando a ferramenta for chamada de novo"],
+    ["Corretor certo (o mesmo D do programa)", "Sinal certo", "Próxima peça medida"],
+    [["K crescendo toda hora", "Não é desgaste. Confira o G54 e meça a ferramenta de novo"], ["Todas as ferramentas erradas igual no Z", "Corrija no G54, não no K"]],
+    "na Fagor o I é <b>no diâmetro</b>. Na MCS a correção do X é no raio. Na inspeção, em {MODIFICAR OFFSETS}, o número digitado <b>soma</b> no que já existe.", "Manual Fagor: operação, quadros 6 e 7"],
+  ["Simular o programa no gráfico", "Ver o percurso na tela antes de usinar.", "Programa novo, programa alterado ou recebido do PC.",
+    ["Programa na memória do CNC"],
+    ["{SIMULAR} e escolha o programa", "Escolha o tipo de simulação: <b>Percurso teórico</b> ou <b>Funções G</b> não mexem a máquina", "{GRÁFICOS} → {TIPO DE GRÁFICO}: XZ em linha ou XZ sólido", "{ZONA A VISUALIZAR}: cotas mínima e máxima de Z e raios da peça", "[START]"],
+    ["Perfil igual ao desenho", "Nenhum rápido passando por dentro da peça"],
+    [["O desenho não aparece inteiro", "Pare o programa e acerte a {ZONA A VISUALIZAR}"], ["Quer ver com a compensação de raio", "Use <b>Funções G</b>"]],
+    "<b>Rápido</b> e <b>Rápido (S=0)</b> mexem a máquina de verdade. <b>Funções G, M, S, T</b> não mexe os eixos, mas a torre pode girar.", "Manual Fagor: operação, quadro 10"],
+  ["Executar o programa e fazer a primeira peça", "Rodar a primeira peça linha a linha, com o avanço na mão.", "Primeira peça de cada programa e depois de mexer em ferramenta ou zero.",
+    ["G54 e ferramentas zerados", "Programa simulado no gráfico", "Material e bucha conferidos com a OP"],
+    ["{EXECUTAR}, escolha o programa e [ENTER]", "Ligue o {BLOCO A BLOCO} e feche o avanço", "[START], uma vez para cada linha", "Abra o avanço devagar e veja o <b>RESTO</b> na tela", "Terminou a peça: meça tudo antes de continuar", "Peça certa: desligue o bloco a bloco e siga a produção"],
+    ["O RESTO bate com a distância que falta até a peça", "Todas as medidas conferidas com o desenho"],
+    [["Precisa parar", "[STOP] para. [START] continua"], ["Quer parar sozinho numa linha", "{CONDIÇÃO DE PARADA} e escolha a linha"], ["Medida fora", "POP de corrigir a medida (desgaste)"]],
+    "a chave de avanço não age durante a rosca.", "Manual Fagor: operação, quadro 11"],
+  ["Trocar a pastilha no meio da peça", "Parar, trocar a pastilha e voltar ao mesmo ponto.", "Pastilha quebrada ou gasta durante a usinagem.",
+    ["Pastilha igual à que saiu (mesmo raio e forma)"],
+    ["[STOP] e {INSPEÇÃO DE FERRAMENTA}", "Afaste a ferramenta com as teclas ou com o volante", "Troque a pastilha", "Se precisar, corrija em {MODIFICAR OFFSETS} e chame a ferramenta de novo no {MDI}", "{REPOSICIONAMENTO} e escolha: {PLANO} os dois juntos · {X-Z} primeiro X · {Z-X} primeiro Z", "[START] para voltar ao ponto", "[START] para continuar"],
+    ["Pastilha bem presa", "Caminho de volta livre", "Medida conferida no fim da peça"],
+    [["Pastilha de outro raio ou forma", "Meça a ferramenta de novo e acerte R e F no corretor"]],
+    "dentro do furo, volte primeiro o X que livra a peça e só depois o Z. A placa volta a girar sozinha no reposicionamento.", "Manual Fagor: operação, quadro 12"],
+  ["Começar no meio do programa", "Retomar o programa em uma linha escolhida.", "Depois de uma parada, ou para refazer só uma ferramenta.",
+    ["Torre afastada da peça", "Saber em qual linha retomar"],
+    ["{EXECUTAR} e escolha o programa", "{SELEÇÃO DE BLOCO} → {BUSCA EXEC G}", "Escolha a linha, de preferência a chamada da ferramenta", "[START] e espere a busca terminar", "Reposicione os eixos", "{EXEC MST PENDENTES} e [START]: liga a placa e chama a ferramenta", "Avanço fechado, [START] e abra devagar"],
+    ["Ferramenta e corretor certos na tela", "Placa girando antes de encostar"],
+    [["A ferramenta não ficou certa", "Pare e comece pela linha que chama a ferramenta"]],
+    "use a busca G. A {BUSCA EXEC GMST} manda M, S e T durante a procura: a torre pode girar e bater.", "Manual Fagor: operação, quadro 13"],
+  ["Editar e guardar programas", "Abrir, corrigir, copiar e apagar programas no comando.", "Correção na máquina e arrumação da memória.",
+    ["Saber o número do programa"],
+    ["#Corrigir uma linha", "{EDITAR}, número do programa e [ENTER]", "Leve o cursor até a linha. Para achar uma palavra: {BUSCAR} → {TEXTO}", "{MODIFICAR}, corrija e [ENTER]", "#Copiar, mover ou apagar um trecho", "{INÍCIO BLOCO} na primeira linha e {FINAL BLOCO} na última", "Escolha a operação. Para levar a outro programa: {COPIAR A PROGRAMA}", "#Copiar ou apagar o programa inteiro", "{UTILIDADES} → {COPIAR}: escolha origem, número e destino", "{UTILIDADES} → {APAGAR}: escolha o lugar e o programa"],
+    ["Programa simulado depois da correção", "Programação avisada: a correção feita na máquina não está na I:"],
+    [["O programa não roda do pen drive", "Copie para a memória antes"], ["A sub-rotina não funciona", "Ela tem que estar na memória"], ["O número não existia", "O {EDITAR} cria um programa novo com esse número"]],
+    "{SUBSTITUIR} troca em todo o programa. Confira linha por linha depois.", "Manual Fagor: operação, quadros 14 e 15"],
+  ["Mandar e receber programa pelo WinDNC", "Passar o programa do PC para a memória do CNC e trazer de volta o que foi corrigido.", "Programa novo na máquina, ou correção feita no comando.",
+    ["<b>DNC</b> aparece no alto da tela do comando", "WinDNC aberto e conectado"],
+    ["#Mandar para a máquina", "No Simulador, <b>Programas da I:</b>, ache o programa. Aba <b>Fagor</b> → <b>📤 Mandar para a Fagor</b>", "No WinDNC, {ARQUIVOS} → {ATUALIZAR}", "Clique no programa no lado <b>PC</b> e no botão com a seta para o <b>CNC</b>", "Espere aparecer no lado <b>CNC</b>. Abra no comando e confira o número e as medidas do cabeçalho", "#Receber da máquina", "{ARQUIVOS}, clique no programa no lado <b>CNC</b>", "Clique no botão com a seta para o <b>PC</b>", "Avise a programação: a correção ainda não está na I:"],
+    ["Número e medidas do cabeçalho iguais aos da OP", "Gráfico feito antes de usinar"],
+    [["DNC não aparece na tela", "{ESTADO} → {DNC} → {ATIVAR DNC}"], ["WinDNC sem conexão", "{SETUP} → escolha a máquina → {SELECIONAR} → {CONECTAR}"], ["O programa não aparece no PC", "{ATUALIZAR} e confira se está em C:\\programas"], ["Continua sem comunicar", "Siga o quadro 3 do manual de comunicação e chame a manutenção"]],
+    "receba <b>antes</b> de mandar outro com o mesmo número, senão a correção se perde. Execute sempre da <b>memória do CNC</b>: direto do PC não aceita RPT.", "Manual Fagor: comunicação pelo WinDNC, itens 1 a 3"]
+];
+const POPS_TC = [
+  ["Ligar e referenciar a máquina", "Ligar o comando e achar a referência dos dois eixos.", "Sempre que ligar a máquina.",
+    ["Caminho dos dois eixos livre, torre longe da placa"],
+    ["Ligue a máquina e aperte qualquer tecla para entrar", "[ZERO] [ZERO]", "Confirme com [START]", "Espere os dois eixos acharem a referência"],
+    ["Os dois eixos referenciados", "Nenhum programa escolhido no alto da tela"],
+    [["Quer referenciar um eixo só", "Tecla [X] ou [Z], [ZERO] e [START]. O zero da peça se apaga: chame o G54 de novo e confira a face"], ["Há um número ao lado do símbolo verde", "Um programa está escolhido. Aperte [CLEAR] para soltar"]],
+    "[START] com um programa escolhido executa esse programa.", "Manual Fagor: 8055 TC, quadro 2"],
+  ["Mover os eixos, ligar a placa e chamar a ferramenta", "Movimentar a máquina pelas teclas do painel.", "Na preparação, na medição de ferramenta e na conferência.",
+    ["Máquina referenciada", "Avanço baixo e ferramenta longe da placa"],
+    ["#Mover os eixos", "Até uma cota: [X] ou [Z], a cota e [START]", "Contínuo: segure a tecla do eixo. Com a de rápido junto, vai em rápido", "Por toque: chave em 1 / 10 / 100 / 1000 / 10000 anda 0,001 / 0,01 / 0,1 / 1 / 10 mm", "Volante: chave em 1 / 10 / 100. Cada volta anda 0,1 / 1 / 10 mm", "#Ligar a placa", "[F], valor do avanço e [START]", "[S], valor da rotação e [START]", "Ligue a placa no sentido certo pelas teclas do painel", "#Chamar a ferramenta", "Afaste a torre da peça", "[T], número e [START]"],
+    ["Rotação certa para a peça", "T e D certos na tela"],
+    [["O eixo só anda em rápido", "O avanço está em mm/rotação e falta definir a rotação"], ["Precisa de outro corretor só agora", "[T], [→], número do D e [START]. A tabela não muda"]],
+    "afaste a torre antes de chamar a ferramenta.", "Manual Fagor: 8055 TC, quadros 2, 3 e 5"],
+  ["Fazer o zero da peça (G54) com a ferramenta mãe T7 D7", "Deixar a face da peça exatamente no Z 0 do G54.", "Quando o G54 mudou ou você não confia nele. Sempre antes de medir as ferramentas.",
+    ["Máquina referenciada", "Material preso, com sobra para facear"],
+    ["Tecla de calibração, [T] <code>7</code> [RECALL]: o <b>Z</b> e o <b>K</b> têm que estar em 0", "[T] <code>7</code> [START] para chamar a T7 D7", "Ligue a placa e faceie no manual, até limpar a face inteira", "Recue <b>só no X</b>. Não mexa no Z. Pare a placa", "[Z] <code>0</code> [ENTER] e confirme com [ENTER]", "[ZERO], cursor no <b>Z do G54</b> e [RECALL] para gravar. Não mexa no X", "[ISO] <code>G54</code> [START], chame a T7 D7 de novo e encoste na face"],
+    ["Face limpa inteira", "Z e K do D7 em 0", "G54 em azul na tabela (ativo)", "A tela mostra <b>Z 0.000</b> na face"],
+    [["A tela deu outro número", "Some esse número no Z do G54, com o sinal, chame o G54 de novo e confira. Não corrija no K"], ["Valor em vermelho na tabela", "Foi mudado e não confirmado. Falta [ENTER]"], ["Tinha valor no Z ou no K do D7", "Ponha 0, refaça o G54 e meça de novo o Z das outras ferramentas"]],
+    "corretor da T7 D7 diferente de 0 estraga o G54, mesmo com a tela mostrando Z 0.", "Manual Fagor: 8055 TC, quadros 4 e 6"],
+  ["Zerar a ferramenta em X e Z", "Gravar o X e o Z da ferramenta na tela de calibração.", "Ferramenta nova, pastilha de outra medida ou ferramenta batida.",
+    ["Face da peça no Z 0 do G54 (POP do zero da peça)", "Paquímetro ou micrômetro em ordem"],
+    ["Aperte a tecla de calibração (desenho de ferramenta)", "[T], número e [RECALL]. Ponha o D, o tipo, a forma e o raio <b>R</b>", "Dê um passe leve no Ø (ou no furo), recue <b>só no Z</b>, pare a placa e meça", "Digite na esquerda o Ø medido (X) e <code>0</code> na face (Z)", "Ponha a ferramenta na posição: [T], número e [START]", "Encoste no Ø: [X] [ENTER]", "Encoste na face: [Z] [ENTER]", "Chame a ferramenta de novo e leve até <b>Z 2</b>"],
+    ["D, tipo, forma e R certos", "Em Z 2 a ponta fica a 2 mm da face"],
+    [["Todas as ferramentas erradas o mesmo tanto", "O erro é no G54. Refaça o zero da peça"], ["Só uma errada, poucos centésimos", "Corrija no K dela"], ["Só uma, mais de 0,30 ou toda hora", "Zere o K, veja a pastilha e meça de novo"]],
+    "ao gravar X e Z, o desgaste I e K volta a zero.", "Manual Fagor: 8055 TC, quadros 6, 8 e 9"],
+  ["Corrigir a medida da peça (desgaste)", "Acertar centésimos na medida pelo I e pelo K.", "Quando a peça sai fora da medida por desgaste da pastilha. Pode ser com o programa rodando.",
+    ["Peça medida", "Saber qual ferramenta fez a medida errada"],
+    ["Aperte a tecla de calibração", "Confira a ferramenta. Para ver outra: [T], número e [RECALL]", "Cursor em <b>I</b> (X, no diâmetro) ou em <b>K</b> (Z)", "Digite a correção e [ENTER]. Peça 0,20 maior no Ø: −0.20 no I", "Faça a próxima peça e meça de novo"],
+    ["Ferramenta e D certos", "Sinal certo", "Próxima peça medida"],
+    [["K crescendo toda hora", "Não é desgaste. Confira o G54 e meça a ferramenta de novo"], ["Quer apagar a correção", "Digite 0: ele zera o campo"]],
+    "o valor <b>soma</b>. Com I em 0.20, digitar 0.05 deixa 0.25.", "Manual Fagor: 8055 TC, quadro 7"],
+  ["Usar um ciclo da tela", "Preencher e executar um ciclo (tornear, facear, canal, rosca, furo, perfil).", "Peça feita direto na máquina, sem programa.",
+    ["G54 e ferramentas zerados", "Ferramenta fora da peça: é onde ela volta no fim do ciclo"],
+    ["Aperte a tecla do ciclo. A luz dela acende", "[LEVEL CYCLE] até o nível desejado", "Preencha os campos: digite e [ENTER], ou leve a ferramenta ao ponto, [RECALL] e [ENTER]", "Nos ícones (interno ou externo, sentido, canto), tecla preta e branca", "Confira F, S, T e D do desbaste e do acabamento, e a rotação máxima <b>SMAX</b>", "[GRAPHICS] para conferir", "[ESC] para sair da edição", "[START] para executar"],
+    ["Interno ou externo certo", "Passe e sobremetal certos: o passe é no raio", "Gráfico igual ao desenho"],
+    [["Só desbaste ou só acabamento", "Desmarque a caixa da operação ou ponha <b>T0</b> nela"], ["No perfil sobraram pontos", "No primeiro que não usar, repita as cotas do último"], ["Quer sair do ciclo", "A mesma tecla do ciclo ou [ESC]"]],
+    "a distância de segurança em X é no raio.", "Manual Fagor: 8055 TC, quadros 10 a 13"],
+  ["Criar e mudar um programa de peça", "Guardar os ciclos em um programa e mudar as operações.", "Peça que vai se repetir.",
+    ["Tela de calibração fechada: com ela aberta o [P.PROG] não abre"],
+    ["#Criar", "[P.PROG], cursor em criar peça nova e [P.PROG]", "Número de 1 a 899999, [ENTER] e o comentário", "#Gravar um ciclo no programa", "Com o ciclo preenchido, [P.PROG] e escolha o programa", "[→], cursor na operação anterior e [ENTER]", "#Mudar uma operação", "Cursor nela e [RECALL]", "Corrija, [P.PROG] e [ENTER]. Escolha substituir ou inserir"],
+    ["Operações na ordem certa", "Programa simulado depois de mudar"],
+    [["Operação fora de ordem", "Cursor nela, tecla preta e branca, cursor na nova posição e [ENTER]"], ["Quer copiar", "Cursor no programa, [P.PROG], número novo e [ENTER]"], ["Quer apagar", "Cursor no programa ou na operação, [CLEAR] e [ENTER]"], ["O programa tem perfil", "Copie também o perfil, que fica à parte (perfil 11 = P998011)"]],
+    "nunca apague <b>P999997</b> e <b>P999998</b>. O modo TC precisa deles.", "Manual Fagor: 8055 TC, quadros 13 e 15"],
+  ["Simular e fazer a primeira peça", "Ver o percurso na tela e rodar a primeira peça linha a linha.", "Primeira peça de cada programa e depois de mexer em ferramenta ou zero.",
+    ["G54 e ferramentas zerados", "Material e bucha conferidos com a OP"],
+    ["#Simular", "[P.PROG] e escolha o programa", "[GRAPHICS]. Tipo: X-Z em linha ou sólido", "Área de desenho: mínimo e máximo de cada eixo e [ENTER]", "[START] simula. [STOP] interrompe. [GRAPHICS] sai", "#Primeira peça", "Ligue o [SINGLE] e feche o avanço", "[START], uma vez para cada linha, e abra o avanço devagar", "Terminou a peça: meça tudo antes de continuar"],
+    ["Desenho do gráfico igual à peça", "Todas as medidas conferidas com o desenho"],
+    [["Precisa parar", "[STOP] para. [START] continua"], ["Quer mudar a área, o zoom ou limpar a tela", "Pare a simulação antes"], ["Fazer outra peça", "No fim, [START] de novo"]],
+    "saia do gráfico antes de usinar. Fora dele, o [START] executa de verdade.", "Manual Fagor: 8055 TC, quadros 16 e 18"],
+  ["Trocar a pastilha no meio da peça", "Parar, trocar a pastilha e voltar ao mesmo ponto.", "Pastilha quebrada ou gasta durante a usinagem.",
+    ["Pastilha igual à que saiu (mesmo raio e forma)"],
+    ["[STOP]. Em algumas máquinas, depois [T]", "Afaste a ferramenta", "Troque a pastilha", "Se precisar, corrija I ou K na tecla de calibração", "[ESC] e [START]", "Escolha a volta: {PLANO} os dois juntos · {X-Z} primeiro X · {Z-X} primeiro Z"],
+    ["Pastilha bem presa", "Caminho de volta livre", "Medida conferida no fim da peça"],
+    [["Mexeu só um eixo", "Ele volta sozinho, sem perguntar. Confira o caminho antes do [START]"]],
+    "dentro do furo, volte primeiro o X que livra a peça e só depois o Z.", "Manual Fagor: 8055 TC, quadro 17"],
+  ["Começar no meio do programa", "Rodar a partir de uma operação, ou só uma operação.", "Depois de uma parada, ou para refazer uma operação.",
+    ["Ferramenta afastada da peça", "Avanço fechado"],
+    ["#Da operação até o fim", "[P.PROG] e escolha o programa", "[→] e cursor na operação", "[START] e abra o avanço devagar", "#Só uma operação", "Cursor na operação e [RECALL]", "[START] e abra o avanço devagar"],
+    ["Operação certa marcada", "Ferramenta certa na tela"],
+    [["Precisa parar", "[STOP] para. [START] continua"]],
+    "no fim do ciclo a ferramenta volta ao ponto onde estava no [START]. Comece com ela fora da peça.", "Manual Fagor: 8055 TC, quadros 10 e 16"]
+];
+const POPS_MCS = [
+  ["Ligar e referenciar a máquina", "Ligar o comando e achar a referência dos dois eixos.", "Sempre que ligar e depois de emergência.",
+    ["Caminho dos dois eixos livre, torre longe da placa"],
+    ["Ligue a chave geral e espere a tela carregar toda", "Destrave o botão de emergência", "{INICIALIZA}", "{REFERÊNCIA} → {BUSCA}", "Avanço (potenciômetro) em 100%", "[F1] (Start)", "Espere os dois eixos acharem a marca. Depois movimente os dois no manual"],
+    ["Os dois eixos referenciados", "Sem erro na tela"],
+    [["ERRO 08 (a referência foi abandonada)", "[CE] e referencie de novo"], ["ERRO 15 (emergência externa)", "Veja o botão de emergência. Depois inicialize e referencie"], ["ERRO 54", "Falta referenciar a máquina"], ["ERRO 10, 17 ou 18", "Não mexa. Chame o responsável ou a manutenção"]],
+    "os eixos andam sozinhos na busca. Só dê a partida com o caminho livre.", "Manual básico MCS, item 1 · MCS Série 500, quadros 2 e 12"],
+  ["Mover os eixos, ligar a placa e chamar a ferramenta", "Movimentar a máquina no manual, gravar a rotação e girar a torre.", "Na preparação, na medição de ferramenta e na conferência.",
+    ["Máquina referenciada", "Avanço baixo e ferramenta longe da placa"],
+    ["#Mover os eixos", "{MODOS} → {MANUAL}, [→] → {MOV. EIXOS}", "Mova com {XMAIS} {XMENOS} {ZMAIS} {ZMENOS}", "#Gravar a rotação", "{MODOS} → {M.D.I.}. CYC CALL 2: teclas [4] [2] e [ENT]", "Cursor até <b>S</b>, digite a rpm e [ENT]", "[END] → [F1] (Start). Depois de 30 s, [F3] desliga a placa", "#Ligar a placa no manual", "{MODOS} → {MANUAL}, [→] → {GIRO ARV.}", "{M3} ou {M4} liga. {M5} desliga", "#Chamar a ferramenta", "Afaste a torre. {MODOS} → {M.D.I.}, teclas [4] [2] e [ENT]", "Cursor até <b>T</b>, ferramenta (ex.: 7) e [ENT]. Cursor até <b>D</b>, corretor (ex.: 7) e [ENT]", "[END] → [F1] (Start)"],
+    ["Rotação certa para a peça", "T e D certos na tela"],
+    [["Não acha o botão", "{MODOS} volta ao começo. Dois-pontos na borda = há mais botões em [←] [→]"], ["Fim de curso (ERRO 11 a 14)", "No manual, saia para o lado contrário. 11: X−, 12: X+, 13: Z−, 14: Z+"], ["ERRO 62", "Confira a rotação pedida e a gama (M37 a M39)"]],
+    "afaste a torre antes de girar.", "Manual básico MCS, itens 2 a 4 · MCS Série 500, quadros 1 e 12"],
+  ["Zerar a ferramenta em X e Z", "Gravar no corretor o LX, o LZ, o raio e o lado de corte.", "Ferramenta nova, pastilha de outra medida ou ferramenta batida.",
+    ["Máquina referenciada", "Material preso", "Paquímetro ou micrômetro em ordem"],
+    ["#X, pelo diâmetro", "Chame a ferramenta com o corretor dela, ex.: T1 D1", "Usine de 10 a 15 mm, até ficar cilíndrico, e recue só no Z. <b>Não mexa mais no X</b>", "Pare a placa e meça o Ø", "{MODOS} → {M.D.I.} → [TDF], número do corretor e [ENT]", "Cursor até <b>LX</b> e digite o Ø medido", "[2nd] [TDF] → [END] → [ENT]", "#Z, pela face", "Faceie, ou encoste na face já faceada. <b>Não mexa mais no Z</b>. Pare a placa", "{MODOS} → {M.D.I.} → [TDF], número do corretor e [ENT]", "Cursor até <b>LZ</b> e digite a cota da face no programa. Zero na face da frente: <code>0</code>", "[2nd] [TDF]. O cursor vai para <b>R</b>: raio da pastilha e [ENT]", "Digite o lado de corte (LC). [END] → [ENT]"],
+    ["Corretor certo (o mesmo D da ferramenta)", "R e LC certos", "Ferramenta chamada de novo: em Z 2 a ponta fica a 2 mm da face"],
+    [["ERRO 53", "O corretor D não existe. Zere a ferramenta"], ["ERRO 67", "Confira o R do corretor e os raios internos da peça"], ["Dúvida no lado de corte", "Veja a figura no Manual MCS Série 500, quadro 8, ou em Zerar ferramenta no Simulador"]],
+    "no LX vai o <b>diâmetro</b> medido, não o raio.", "Manual básico MCS, itens 5 e 6 · MCS Série 500, quadros 8 e 12"],
+  ["Corrigir a medida da peça (desgaste)", "Acertar centésimos na medida pelo LX e pelo LZ.", "Quando a peça sai fora da medida por desgaste da pastilha.",
+    ["Peça medida", "Saber qual ferramenta fez a medida errada"],
+    ["{MODOS} → {EX. CONT.}", "[TDF], número do corretor (ex.: 1) e [ENT]", "Cursor até <b>LX</b> (diâmetro) ou <b>LZ</b> (comprimento)", "[2nd] [H] e digite a correção. Peça 0,20 maior no Ø: <b>−0.10</b> no LX", "[ENT] → [END]", "Faça a próxima peça e meça de novo"],
+    ["Corretor certo", "No X, metade da diferença do Ø", "Sinal certo", "Próxima peça medida"],
+    [["Precisa corrigir mais de 1 mm", "O máximo é 1 mm por vez. Correção desse tamanho não é desgaste: zere a ferramenta de novo"], ["Esqueceu o [2nd] [H]", "O número entrou no lugar do LX ou LZ. Não rode: zere a ferramenta de novo"]],
+    "na MCS a correção do X é <b>no raio</b>. Na Fagor é no diâmetro.", "Manual básico MCS, item 7"],
+  ["Simular o programa no gráfico", "Ver o percurso na tela antes de usinar.", "Programa novo, programa alterado ou recebido do PC.",
+    ["Programa na memória da MCS"],
+    ["{MODOS} → {EX. CONT.} → {DIRETÓRIO}", "Número do programa e [ENT]", "{GRÁFICO}. Deixe em <b>GRÁFICO ON</b> e formato <b>PLANO ZX</b>", "Em MUDAR ESCALAS, X mín: 10 mm abaixo do centro da peça. X máx: 10 mm acima do Ø bruto", "Z mín: 10 mm atrás da face de trás. Z máx: 10 mm à frente da face da frente", "{SIMULA}"],
+    ["Perfil igual ao desenho", "Nenhum rápido passando por dentro da peça"],
+    [["Ficou o desenho anterior na tela", "LIMPAR TELA"], ["A figura saiu esticada", "DEFORMAÇÃO está em ON: {GRÁFICO} → {CONFIG.}"], ["ERRO 01", "O programa chama um LBS que não existe"], ["ERRO 84", "O subprograma ou ciclo chamado não está na memória"]],
+    "o gráfico não mostra ferramenta mal zerada. Depois dele ainda vem a primeira peça com cuidado.", "Manual básico MCS, item 8 · MCS Série 500, quadros 11 e 12"],
+  ["Testar o programa em rápido (dry run)", "Conferir o percurso na máquina, sem cortar.", "Depois de zerar as ferramentas e antes da primeira peça.",
+    ["Ferramentas zeradas", "Programa simulado no gráfico"],
+    ["{MODOS} → {EX. CONT.} ou {EX. PASSO} (no passo a passo, [F1] a cada linha)", "{DIRETÓRIO}, número do programa e [ENT]", "{GRÁFICO} → {DRY RUN}", "Feche o avanço, [F1] (Start) e abra devagar", "No fim, {GRÁFICO} → {DRY RUN} de novo para desligar"],
+    ["Mão no potenciômetro o tempo todo", "Dry run <b>desligado</b> no fim"],
+    [["Foi para o lado errado", "Feche o avanço e {STOP}. Confira o corretor da ferramenta"]],
+    "no dry run tudo anda em rápido (F0). Nunca usine com ele ligado.", "Manual básico MCS, item 9"],
+  ["Executar o programa e fazer a primeira peça", "Rodar a primeira peça com o avanço na mão.", "Primeira peça de cada programa e depois de mexer em ferramenta.",
+    ["Ferramentas zeradas", "Gráfico conferido e dry run desligado", "Material e bucha conferidos com a OP"],
+    ["{MODOS} → {EX. CONT.} ou {EX. PASSO}", "{DIRETÓRIO}, número do programa e [ENT]", "Feche o avanço em 0%", "[F1] (Start)", "Abra devagar e veja para onde a ferramenta vai", "Tudo certo, libere até 100%", "Terminou a peça: meça tudo antes de continuar"],
+    ["Número do programa igual ao da OP", "Todas as medidas conferidas com o desenho"],
+    [["Precisa parar", "{STOP} uma vez para e EXEC pisca. A partida continua"], ["Apertou {STOP} duas vezes", "Largou a linha. A partida começa essa linha de novo"], ["Quer passar para linha a linha", "{EX. PASSO} com o programa rodando"], ["Medida fora", "POP de corrigir a medida (desgaste)"]],
+    "comece sempre com o avanço em 0%.", "Manual básico MCS, item 10 · MCS Série 500, quadro 11"],
+  ["Começar no meio do programa", "Retomar em uma ferramenta ou em uma linha escolhida.", "Depois de uma parada, ou para refazer só uma ferramenta.",
+    ["Torre afastada da peça", "Avanço fechado"],
+    ["#Pela ferramenta", "{MODOS} → {EX. CONT.}", "Desça o cursor até a ferramenta e pare no <b>CYC CALL 2</b> dela", "[F1] (Start) e abra o avanço devagar", "#Retomada de ciclo (quando dá ERRO 74)", "{EX. CONT.} com o programa no passo 0", "[GOTO] e a tecla da manivela (desenho de volante)", "PGM DESTINO: número do programa e [ENT]", "PASSO: linha para retomar e [ENT]", "REP: repetição em que parou, ou só [ENT]", "Partida para continuar, com o avanço na mão"],
+    ["Linha escolhida é de posicionamento, longe da peça", "Ferramenta, corretor e rotação certos na tela"],
+    [["ERRO 74", "O programa não está no passo 0. Volte ao início ou faça a retomada de ciclo"], ["A placa não ligou ou o corretor está errado", "A máquina pode não estar preparada para recuperar isso. Pare e comece pelo CYC CALL 2 da ferramenta"]],
+    "não retome numa linha de corte, com a ferramenta encostada na peça.", "Manual básico MCS, item 11 · MCS Série 500, quadros 11 e 12"],
+  ["Editar e guardar programas", "Abrir, corrigir, copiar e apagar programas no comando.", "Correção na máquina e arrumação da memória.",
+    ["Saber o número do programa"],
+    ["#Corrigir um valor", "{MODOS} → {PROGRAM.} → {DIRETÓRIO}, número e [ENT]", "[GOTO], número da linha e [ENT], ou desça o cursor", "[→] até o valor, [ENT], valor novo, [ENT] e [END]", "#Inserir ou apagar linha", "Inserir: pare na linha que vai ficar depois, [ENT] e digite a nova", "Apagar: na linha, [DEL] e [ENT]", "#Copiar ou mover um trecho", "[END], marque com [↑] [↓] e [END]", "Escolha: 1 copia · 2 copia e apaga · 3 insere · 4 apaga", "#Programa inteiro, na lista", "{OPERAÇÕES} → 2 COPIAR · 3 COMPARAR · 4 RENOMEAR", "Apagar: cursor no programa, [DEL] e [ENT]"],
+    ["Programa simulado depois da correção", "Programação avisada: a correção feita na máquina não está na I:"],
+    [["Apagou ou apertou errado", "Na pergunta, cancele com [NO ENT]"], ["O programa não deixa editar", "Está protegido: {OPERAÇÕES} → 5 ATRIBUTO → 0 libera"], ["O número não existia", "O comando cria um programa novo com esse número"], ["ERRO 123", "Copie um bloco antes de inserir"]],
+    "depois do [DEL] não aperte o ponto [.]: ele passa a apagar o diretório e depois a memória toda. O atributo 2 não pode ser desfeito. Não apague o %0, que guarda os corretores.", "Manual MCS Série 500, quadros 3 e 12"]
+];
+const POP_CSS = `.pop{background:#fff;border-radius:12px;padding:16px 20px;margin-bottom:18px;scroll-margin-top:12px}.ph{display:grid;grid-template-columns:120px 1fr 158px;border:1.5px solid #1d232c;border-radius:6px;overflow:hidden}.ph>*{padding:8px 12px}.ph>*+*{border-left:1.5px solid #1d232c}.ph img{width:100%;align-self:center}.ph small{display:block;color:#b2221f;font-weight:700;font-size:11px;letter-spacing:.6px;text-transform:uppercase}.ph h2{font-size:18px;line-height:1.2;margin:2px 0}.ph .q{padding:0;font-size:12px}.ph .q div{display:flex;justify-content:space-between;padding:5px 10px}.ph .q div+div{border-top:1px solid #d9dde3}.ph .q span,.pm span{color:#5b6472}
+.pm{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #d9dde3;border-radius:6px;margin:8px 0;font-size:12.5px}.pm div{padding:5px 10px}.pm div+div{border-left:1px solid #d9dde3}.pm span{display:block;font-size:11px}
+.pop h3{font-size:14px;color:#8f1a17;margin:12px 0 4px}.pop p{margin:3px 0}.pop ol h4,.pop .st{font-size:13px;margin:9px 0 3px;font-weight:700}.pop ul.ck{list-style:none;padding:0;margin:4px 0;columns:2;column-gap:24px}.ck li{break-inside:avoid;margin:0;padding:0}.ck label{display:flex;gap:9px;font-size:14px;font-weight:400;color:#1d232c;margin:0;padding:3px 0;align-items:flex-start}.ck input{display:inline-block;width:16px;height:16px;margin:2px 0 0;padding:0;flex:none;accent-color:#1f7a45}
+.p2{display:grid;grid-template-columns:1fr 1fr;gap:4px 24px}.pop .e td{white-space:normal!important}.pop .e td:first-child{width:38%}.pa{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:34px;font-size:12px;color:#5b6472;text-align:center}.pa div{border-top:1px solid #1d232c;padding-top:3px}.pf{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px;font-size:12px;color:#5b6472}
+.ix a{color:#1d232c}.ix td:first-child{white-space:nowrap}@media screen and (max-width:680px){.ph,.p2,.pm{grid-template-columns:1fr}.ph>*+*,.pm div+div{border-left:0;border-top:1px solid #d9dde3}.pop ul.ck{columns:1}.ph img{max-width:130px}}
+@media print{.pop{padding:0;margin:0;border-radius:0;break-after:page;font-size:11.5px;line-height:1.35}.pop:last-of-type{break-after:auto}.ph{grid-template-columns:110px 1fr 145px}.ph h2{font-size:15px}.pm{font-size:10.5px}.pop h3{font-size:12.5px;margin:9px 0 3px}.pop .st{font-size:11.5px;margin:6px 0 2px}.pop li{margin:2px 0}.pop .pa{margin-top:26px}.pop .e td{padding:2px 6px}.ck label{font-size:11.5px;padding:1.5px 0}.ck input{width:12px;height:12px}.pop .av{margin-top:7px!important}kbd,.sk{font-size:10px}.pop code{font-size:10.5px}body.um .top,body.um .ix,body.um .pop:not(.este){display:none}body.um .pop{break-after:auto}.top,.ix{display:flex}.ix{display:block}}`;
+function docPopHtml(maq, sub, n0, L){
+  const cod = i => "POP-PS-" + String(n0 + i).padStart(3, "0");
+  const passos = P => { let h = "", ab = false, n = 0; for (const p of P){ if (p[0] === "#"){ h += (ab ? "</ol>" : "") + `<p class="st">${p.slice(1)}</p>`; ab = false; n = 0; } else { if (!ab){ h += "<ol>"; ab = true; } h += `<li>${p}</li>`; n++; } } return h + (ab ? "</ol>" : ""); };
+  const ck = A => `<ul class="ck">${A.map(t => `<li><label><input type="checkbox"><span>${t}</span></label></li>`).join("")}</ul>`;
+  const pop = ([t, obj, qdo, antes, P, conf, err, av, ref], i) => `<section class="pop" id="p${n0 + i}"><div class="ph"><img src="%LOGO%" alt="Parts Seals"><div><small>Procedimento Operacional Padrão</small><h2>${t}</h2><span class="nt">${maq}</span></div><div class="q"><div><span>Código</span><b>${cod(i)}</b></div><div><span>Revisão</span><b>00</b></div><div><span>Data</span><b>29/12/2026</b></div></div></div>
+<div class="pm"><div><span>Área</span>Usinagem CNC</div><div><span>Aplica-se a</span>Operador e Preparador</div><div><span>Elaborado por</span>Mateus C.</div></div>
+<div class="p2"><div><h3>Objetivo</h3><p>${obj}</p></div><div><h3>Quando fazer</h3><p>${qdo}</p></div></div>
+<h3>Antes de começar</h3>${ck(antes)}<h3>Passo a passo</h3>${passos(P)}<p class="av"><b>Atenção:</b> ${av}</p>
+<h3>Conferência</h3>${ck(conf)}<h3>Se der problema</h3>${mcsTab(["O que aconteceu", "O que fazer"], err)}
+<div class="pa"><div>Elaborado</div><div>Aprovado</div><div>Data</div></div><div class="pf"><span>Fonte: ${ref}</span><button class="np" type="button" data-um="p${n0 + i}">Imprimir só este</button></div></section>`;
+  const corpo = `<div class="cx ix"><h2>${L.length} procedimentos</h2>${mcsTab(["Código", "Função"], L.map((p, i) => [cod(i), `<a href="#p${n0 + i}">${p[0]}</a>`]))}<p class="nt"><kbd>START</kbd> é tecla do painel. <b class="sk">MANUAL</b> é botão da tela.</p></div>` + L.map(pop).join("");
+  return docTabPagina(`POPs ${maq}`, sub, MCS_CSS + POP_CSS, fgTx(corpo).split("%LOGO%").join("{{LOGO}}"),   // o fgTx trocaria as chaves do logo por botão
+`document.querySelectorAll("[data-um]").forEach(function(b){b.onclick=function(){var s=document.getElementById(b.dataset.um);document.body.classList.add("um");s.classList.add("este");print();document.body.classList.remove("um");s.classList.remove("este")}});`);
+}
+DOCS_BUILTIN.splice(5, 0, { name: "POP-PS-006 a 016 — Fagor 8037: operação da máquina", html: () => docPopHtml("Fagor 8037 T", "POP-PS-006 a 016 · um procedimento por função", 6, POPS_8037) },
+  { name: "POP-PS-017 a 026 — Fagor 8055 TC: operação da máquina", html: () => docPopHtml("Fagor 8055 TC", "POP-PS-017 a 026 · um procedimento por função", 17, POPS_TC) },
+  { name: "POP-PS-027 a 035 — MCS 500: operação da máquina", html: () => docPopHtml("MCS Série 500", "POP-PS-027 a 035 · um procedimento por função", 27, POPS_MCS) });
 // ---- Material PTFE com bronze (usuário 29/12/2026: "melhora ele e coloca no nosso padrão"): resumo com palavras nossas da dissertação de R. E. Bento
 // (Unicamp, 2011), I:\PROJETOS\CATALOGO\PTFE.pdf. Os gráficos saem das tabelas; médias calculadas aqui. O PDF inteiro fica só na rede (repositório público). Só consulta.
 const PTB = {   // tabelas 8 a 13, amostras 1 a 10. tga = [PTFE %, bronze %]; dsc = [entalpias J/g: fusão, cristalização, 2ª fusão, °C: fusão, cristalização, 2ª fusão]; tr = [Young MPa, tração máx MPa, along. na máx %, tração na ruptura MPa, along. na ruptura %]

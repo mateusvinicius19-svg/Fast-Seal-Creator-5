@@ -5,6 +5,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.442.1 — Ferramentas: internas desenhadas como barra (29/12/2026)
+- Usuário: "as internas a imagem poderia ser de barra". No cartão da 🧰 Ferramentas, as famílias internas (F5, F27, F49, F66…) mostram a barra deitada dentro do furo, com a pastilha
+  e a cruz vermelha no ponto medido. Os manuais continuam com a figura do fabricante. Nenhum programa nem desenho muda.
 ## 5.442.0 — Ferramentas: família da Fagor e lado de corte da MCS (29/12/2026)
 - Usuário: "coloca nas ferramentas as famílias de cada ferramenta; no Fagor é família, no MCS é lado de corte". Cada ferramenta da 🧰 Ferramentas mostra o código F com o
   desenho da forma e o LC, com o que cada um quer dizer. A busca aceita F21, LC02 e "a confirmar". Os dois códigos se mudam em ✏️ Editar, com o campo "conferidos na máquina?".

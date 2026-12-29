@@ -10,6 +10,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - O atalho agora pergunta. **Sim** = fecha a janela aberta (todas, se tiver mais de uma) e abre de novo; **Não** = traz para a frente a que já estava aberta.
 - Só fecha a janela de aplicativo do Simulador. Aberto numa aba comum do navegador, não pergunta nem fecha (fecharia as outras abas junto).
 - `Iniciar\janela.ps1` (`Confirma-JanelaAberta`) e `Iniciar\abrir.ps1`. Nenhum programa nem desenho muda.
+## 5.414.6 — Desenho do 3D: pergunta o programa ao abrir e acha as ferramentas (29/12/2026)
+- Usuário: "está aparecendo sem o número do programa e as ferramentas" (item 47222, programa 47234). Dois motivos:
+  - as ferramentas eram procuradas por "47234" e o arquivo é "047234.PIT": não achava. Agora procura com os zeros (3D, DXF e Mesa de desenho);
+  - depois da 5.414.5 a folha abria vazia. Agora a janela de dados (família, programa, cód. interno, material, desenhado) abre junto com o STL / DXF e a
+    folha já sai com o número e as ferramentas. Cancelar = preencher depois, ao salvar.
+- Nenhum programa muda.
 ## 5.414.5 — Desenho do 3D: não fica mais com o programa da peça anterior (29/12/2026)
 - Usuário: "estou fazendo um desenho pelo 3D e ele está selecionando o programa errado, cód. interno 47222, programa 47234". Ao abrir um STL / DXF, a folha
   continuava com o Nº do programa e o Cód. interno da peça anterior, e o quadro de ferramentas saía desse outro programa.

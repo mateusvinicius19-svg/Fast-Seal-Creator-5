@@ -29,7 +29,7 @@
      ],
      [
       "Desenho do 3D: programa da peça anterior",
-      "Ao abrir um <b>STL ou DXF</b>, o <b>Nº do programa</b> e o <b>Cód. interno</b> agora começam <b>vazios</b>. Antes ficavam os da peça anterior. Digite os dois na janela que abre ao salvar."
+      "Ao abrir um <b>STL ou DXF</b>, o <b>Nº do programa</b> e o <b>Cód. interno</b> agora não ficam mais os da peça anterior: uma janela pergunta os dois na hora, e a folha já sai com o <b>número</b> e as <b>ferramentas</b> do programa."
      ],
      [
       "PSG 101: repetições em branco",

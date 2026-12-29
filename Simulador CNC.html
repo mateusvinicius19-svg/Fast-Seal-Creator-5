@@ -547,7 +547,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.422.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.422.1</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -561,10 +561,7 @@ if (/[?&]fila=/.test(location.search)){
   <button class="btn" id="pendBtn" style="display:none;background:#fff1e0;border-color:#e8a33d;color:#8a4b00" title="Pedidos do ARGUS que não foram gravados (fila SIMULADOR CNC\ARGUS\Pedidos): clique para ver">&#x1F514; ARGUS pendente</button>   <!-- 5.280.0 -->
   <button class="btn" id="argusDesf" style="display:none" title="Volta o item do ARGUS para como estava antes desta gravação (Cód. interno digitado errado)">&#x21A9; Desfazer ARGUS</button>
   <button class="btn" id="btnUser" title="Usuário (vai no DESENHADO do carimbo) · trocar senha · cadastrar usuários">&#x1F464; Entrar</button>
-  <label class="btn primary" title="Abrir arquivo do programa">
-    <input type="file" id="file" accept=".pit,.PIT,.txt,.nc,.cnc,.mpf,.tap" hidden>
-    Abrir arquivo
-  </label>
+  <input type="file" id="file" accept=".pit,.PIT,.txt,.nc,.cnc,.mpf,.tap" hidden>   <!-- 5.422.1: sem botão no topo; abre pelo cartão Abrir arquivo do Início -->
   <button class="btn" id="btnPaste" style="display:none">Colar programa</button>
   <button class="btn" id="btnExample" style="display:none">Exemplo</button>   <!-- escondidos (usuário 17/11/2026: não usam) -->
 </header>
@@ -628,7 +625,7 @@ if (/[?&]fila=/.test(location.search)){
     </div>
     <div class="stage" id="stage">
       <canvas id="cv"></canvas>
-      <div class="empty" id="empty">Arraste um arquivo .PIT aqui<br>ou use <b>Abrir arquivo</b> / <b>Colar programa</b></div>
+      <div class="empty" id="empty">Arraste um arquivo .PIT aqui<br>ou use <b>Início</b> → <b>Abrir arquivo</b></div>
       <div class="pill l">Z &rarr; &nbsp; X (&Oslash;) &uarr;</div>
       <div class="pill r" id="cursor">Z &mdash; &nbsp; X &mdash;</div>
       <div class="drop">Solte o arquivo para simular</div>

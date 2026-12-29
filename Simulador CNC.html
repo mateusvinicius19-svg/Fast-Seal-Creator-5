@@ -529,7 +529,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.417.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.418.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -7926,6 +7926,22 @@ async function pdfCompleto(sub, fd, p){
   await writeFile(await sub.getDirectoryHandle(PDF_COMPLETO, { create: true }), fd + ".pdf", await out.save());
   return { n: out.getPageCount(), path: `${DESENHOS_W}\\${desFam(p)}\\${fd}\\${PDF_COMPLETO}\\${fd}.pdf` };
 }
+// 5.418.0 (usuário 29/12/2026: "duplicou a pasta"): desenho do 3D / DXF / Mesa com nº de programa, e na família já existe a pasta da MESMA peça
+// (mesmo nome e medidas) sem número (criada à mão, com o .ipt / .stl do Inventor) → pergunta e põe o número nela, em vez de criar outra
+async function pasta3DSemNumero(p, num, fam, fd){
+  if (!SRV || window.__fila || !p.from3D || p.fromProg || !num) return "";
+  const want = desParse(desenhoFolderName(p, "")), L = []; if (!want) return "";
+  for await (const [n, h] of fam.entries()) if (h.kind === "directory") L.push(n);
+  if (L.some(n => n.toUpperCase() === fd.toUpperCase())) return "";   // a pasta com o número já existe: vale ela
+  const de = L.find(n => { const d = desParse(n); return d && /\)\s*$/.test(n) && d.base === want.base && d.dims.length === want.dims.length && d.dims.every((v, i) => Math.abs(v - want.dims[i]) < 0.006); });
+  if (!de || !confirm(`Já existe a pasta desta peça, sem o número do programa:\n${de}\n\nUsar essa pasta? Ela passa a se chamar:\n${fd}\n\nOK = usar a que já existe  ·  Cancelar = criar outra pasta`)) return "";
+  const f = desFam(p);
+  for (;;) try { await srvMove(`DESENHOS/${f}/${de}`, `DESENHOS/${f}/${fd}`); break; }
+    catch(e){ if (!confirm(`Não consegui pôr o número na pasta "${de}".\nFeche a peça no Inventor e a pasta no Windows.\n(${e.message})\n\nOK = tentar de novo  ·  Cancelar = criar outra pasta`)) return ""; }
+  delete desListCache[f];
+  try { await srvMove(`DESENHOS/${f}/${fd}/${de}.pdf`, `DESENHOS/${f}/${fd}/${fd}.pdf`); } catch(e){}   // desenho salvo antes sem número (se tiver)
+  return ` · usei a pasta que já existia (agora com o número ${String(num).replace(/^0+(?=\d)/, "")})`;
+}
 async function saveDrawingPdf(p, num, dd, keepIfExists, pitName, extra){
   if (!dd) return " · PDF não salvo (clique em 📁 DESENHOS e salve de novo)";
   if (!(await isDesenhosDir(dd))) return ` · PDF NÃO salvo: a pasta escolhida em 📁 DESENHOS ("${dd.name}") não é a pasta PROJETOS\\DESENHOS — clique em 📁 DESENHOS e escolha a certa`;
@@ -7935,6 +7951,7 @@ async function saveDrawingPdf(p, num, dd, keepIfExists, pitName, extra){
   // 5.156.0 (usuário 04/12/2026): desenho AJUSTADO (peça mexida para a bucha que temos) junto do correto — vai na pasta que já
   // existe com o número (as medidas do ajustado podem ser outras), nome "<pasta> <texto>.pdf"; o correto e o pedido ARGUS ficam
   if (extra){ const nn = String(num).replace(/^0+(?=\d)/, ""); try { for await (const [n, h] of fam.entries("* " + nn)) if (h.kind === "directory" && n.endsWith(" " + nn)){ fd = n; break; } } catch(e){ if (e && e.srvFalha) throw e; } }
+  const pasta3D = extra ? "" : await pasta3DSemNumero(p, num, fam, fd);   // 5.418.0
   const sub = await fam.getDirectoryHandle(fd, { create: true });
   // PSH 110 (usuário 13/11/2026): as 3 peças na MESMA pasta do conjunto, como no W: — meio "… 30249.pdf", macho "…A.pdf", fêmea "…B.pdf"
   const nm = fd + (p.tipoGen === "psh110" || p.tipoGen === "psh110t" || p.tipoGen === "pse22" ? ({ M: "", A: "A", B: "B" })[psh110Piece(p)] : "") + (["pse102r","pse104r","pse102","pse104","psh102","psh102r","psh104r","psh117r","pse120","psh120","pse138","psh138","pse300","pse238","psh238"].includes(p.tipoGen) && pse102rPiece(p) === "A" ? "A" : "");   // PSE 102 R: anel de apoio "…A.pdf" na mesma pasta
@@ -7974,7 +7991,7 @@ async function saveDrawingPdf(p, num, dd, keepIfExists, pitName, extra){
   if (PDF_VARIAS.includes(p.tipoGen)) try { const c = await pdfCompleto(sub, fd, p); if (c){ state.lastDrawing.anexo = c.path; comp = ` · ${c.n} folha(s) juntas em DESENHOS\\${desFam(p)}\\${fd}\\${PDF_COMPLETO}\\${fd}.pdf`; } } catch(e){ comp = " · PDF com todas as folhas NÃO gravado: " + e.message; }
   if (p.cjG) try { const c = await mesaCjPdf(sub, fd, p, fn); state.lastDrawing.anexo = c.path; comp = ` · uma folha por peça na pasta e as ${c.n} juntas em DESENHOS\\${desFam(p)}\\${fd}\\${PDF_COMPLETO}\\${fn}`; } catch(e){ comp = " · PDF das peças do conjunto NÃO gravado: " + e.message; }
   try { ped = await pedidoArgus(dd, p, num, state.lastDrawing.anexo || state.lastDrawing.pdf, pitName); } catch(e){ ped = " · pedido ARGUS NÃO gravado: " + e.message; }
-  return ` · desenho: DESENHOS\\${desFam(p)}\\${fd}\\${fn}${comp}${ped}`;
+  return ` · desenho: DESENHOS\\${desFam(p)}\\${fd}\\${fn}${pasta3D}${comp}${ped}`;
 }
 // v5.6.0 (usuário 10/11/2026): com o "Cód. interno (item)" preenchido, ao salvar o desenho grava um pedido em
 // SIMULADOR CNC\ARGUS\Pedidos\<item>_<programa>.json (5.318.0; antes DESENHOS\_PEDIDOS ARGUS). O Claude (rotina / "processar pedidos ARGUS") abre o item no

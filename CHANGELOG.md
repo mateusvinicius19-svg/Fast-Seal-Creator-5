@@ -5,6 +5,8 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.440.1 — PSH 110 sem as medidas da peça (29/12/2026)
+- Usuário: "na psh 110 não". O campo **Medidas digitadas** (lábios / calcanhares, 5.440.0) saiu da PSH 110 e da PSH 110 30°, que voltam a ser como antes. As outras gaxetas não mudam.
 ## 5.440.0 — Medidas da peça em todas as gaxetas (29/12/2026)
 - Usuário: "quero essas duas opções que criamos para todos os modelos de gaxetas". O campo **Medidas digitadas** do PSE 101, com **Ø na ponta dos dois lábios** e **Ø dos dois calcanhares**,
   entrou em PSH 101, 102, 102 R, 103, 104 R, 105, 106, 107, 107 com calço, 108, 110, 110 30°, 117, 117 R, 121, 125, 131, 139, 141, 205 e 300 e em PSE 102, 102 R, 103, 104, 104 R, 105, 106,

@@ -568,7 +568,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo"><svg viewBox="0 2 138 138" role="img" aria-label="Perfil da vedação"><path d="M33 4H105L113 13.5 116 60Q117 67 119 73L134 123 121 135H17L4 123 19 73Q21 67 22 60L25 13.5Z" fill="#e82d30"/><circle cx="68" cy="111.5" r="27" fill="#1d1d1b"/></svg></div>   <!-- perfil da vedação em corte, tirado do logo Parts Seals; o mesmo desenho dos ícones app/*.png e Iniciar/simulador.ico -->
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.440.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.440.1</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -3697,14 +3697,13 @@ const GAX_MAT = [["PU", "PU"], ["NBR", "NBR / borracha"], ["VITON", "Viton (FKM)
 function matFromText(v){ const m = String(v || "").toUpperCase().trim(); return /PE[EK]K/.test(m) ? "PEEK" : /NYLON/.test(m) ? "NYLON" : /UHMW/.test(m) ? "UHMW" : /VITON|FKM/.test(m) ? "VITON" : /NBR|BORRACHA/.test(m) ? "NBR" : /T-?46/.test(m) ? "PTFE+T46" : /\+\s*MOL/.test(m) ? "PTFE+MOL" : /\+\s*BR/.test(m) ? "PTFE+BR" : /\+\s*GR/.test(m) ? "PTFE+GR" : /\+\s*FV|VIDRO/.test(m) ? "PTFE+FV" : /\+\s*C(B|ARB)|CARBONO/.test(m) ? "PTFE+CB" : /PTFE|TEFLON/.test(m) ? "PTFE PURO" : "PU"; }
 // 5.439.0 (usuário 29/12/2026: "preciso fazer uma pse 101 como medidas de peça ... processo reverso para chegar nas outras medidas"), 5.440.0 ("quero essas
 // duas opções para todos os modelos de gaxetas"): medidas da PEÇA (campo aloj). P = Ø nas pontas dos lábios; C = Ø dos calcanhares. O Ø do alojamento, da haste e da
-// camisa saem da conta inversa pela geometria do próprio perfil (pecaDia); altura = a da peça. "PC" = as duas opções; as gaxetas de um lábio só têm UM lado em pecaUm.
-const PECA_OPS = Object.fromEntries([..."pse101 pse105 pse106 pse107 pse103 pse118 psh101 psh105 psh106 psh108 psh117 psh107 psh103 psh121 psh125 pse102r pse104r pse102 pse104 psh102 psh102r psh104r psh117r psh107c psh139 psh141 pse141 psh205 pse205 psh300 pse127 psh131 psh110 psh110t".split(" ").map(t => [t, "PC"]), ["pse120", "P"], ["psh120", "P"], ["pse216", "C"], ["psh216", "C"]]);
+// camisa saem da conta inversa pela geometria do próprio perfil (pecaDia); altura = a da peça. "PC" = as duas opções; as gaxetas de um lábio só têm UM lado em pecaUm. PSH 110 não tem (usuário 29/12/2026: "na psh 110 não").
+const PECA_OPS = Object.fromEntries([..."pse101 pse105 pse106 pse107 pse103 pse118 psh101 psh105 psh106 psh108 psh117 psh107 psh103 psh121 psh125 pse102r pse104r pse102 pse104 psh102 psh102r psh104r psh117r psh107c psh139 psh141 pse141 psh205 pse205 psh300 pse127 psh131".split(" ").map(t => [t, "PC"]), ["pse120", "P"], ["psh120", "P"], ["pse216", "C"], ["psh216", "C"]]);
 const pecaUm = t => ["pse127", "pse120", "pse216"].includes(t) ? "e" : ["psh131", "psh120", "psh216"].includes(t) ? "i" : "";   // lado do lábio nas gaxetas de um lábio só
 function pecaModo(p){ const a = String(p && p.aloj || "").toUpperCase(); return a && (PECA_OPS[p.tipoGen] || "").includes(a) ? a : ""; }
 // [Ø ext., Ø int.] que a peça tem com o alojamento p.dint x p.dext: pontas dos lábios (C = false) ou calcanhares (C = true)
 function pecaDia(p, C){
   const t = p.tipoGen, q = Object.assign({}, p, { peca: "" });
-  if (t === "psh110" || t === "psh110t"){ const c = (t === "psh110" ? psh110Contours : psh110tContours)(Object.assign(q, { peca: "M" })), k = C ? 1 : 0; return [2 * c.outer[k][1], 2 * c.inner[k][1]]; }
   if (S15_TYPES.includes(t)){ const g = s15Geom(q), l = C ? g.faceD : g.lipD; return t === "pse127" ? [l, g.grvD] : [g.grvD, l]; }
   if (isCT(t)){ const c = ctGeom(q).cot, R = (C ? c.dL : c.dR).map(x => x.r); return [2 * Math.max(...R), 2 * Math.min(...R)]; }
   const g = t === "psh107c" ? psh107cGeom(p).g : pseG(q); return C ? [g.extCalc, g.intCalc] : [g.extAp, g.intAp];
@@ -3712,7 +3711,6 @@ function pecaDia(p, C){
 // aperto / folga do lado externo e do interno, para a peça sair exatamente no Ø digitado (lábio entre duas faixas da tabela não tem Ø de alojamento exato)
 function pecaFixa(p, C, e, i){
   const t = p.tipoGen, H = /^psh/.test(t), pt = x => xround(Math.abs(x), 3), set = (k, x) => { if (p[k] === "" || p[k] === undefined || p[k] === null || isNaN(p[k])) p[k] = pt(x); };
-  if (t === "psh110" || t === "psh110t") return;
   if (S15_TYPES.includes(t)){ const g = s15Geom(p), O = t === "pse127"; set("s15Ap", O ? g.lipD - p.dext : p.dint - g.lipD); if (C) set("s15Dr", (g.lipD - g.faceD) / 2); return; }
   if (isCT(t)){ if (!C){ const pr = /205$/.test(t) ? ctGeom(p).labT : null;   // 205: o aperto vai até o canto, antes do raio da ponta
       set(H ? "ctE" : "ctA", (H || !pr ? e : pr) - p.dext); set(H ? "ctA" : "ctE", p.dint - (H && pr ? pr : i)); } else if (/216$/.test(t)) set("ctL", (H ? i - p.dint : p.dext - e) + (Number(p.ctA) || 0)); else if (!/205$|300$/.test(t)) set("ctF", H ? i - p.dint : p.dext - e); return; }
@@ -3740,12 +3738,12 @@ function pecaInv(p){
   { const [e, i] = pecaDia(p, C); pecaFixa(p, C, Math.abs(e - le) < 0.0011 ? le : e, Math.abs(i - li) < 0.0011 ? li : i); }
   p.pecaLab = { C, le, li, onde: C ? S15_TYPES.includes(p.tipoGen) ? "Ø sem o lábio" : "Ø calcanhares" : pecaUm(p.tipoGen) ? "Ø no lábio" : "Ø nos lábios", d: p.dint, D: p.dext, nI: H ? "haste" : "alojamento", nE: H ? "alojamento" : "camisa" };
   const um = pecaUm(p.tipoGen), nome = s => um && um !== s ? "lado" : C ? "calcanhar" : "lábio", lado = (s, x, n, N) => `${nome(s)} ${s === "e" ? "ext." : "int."} Ø${fmtN(x, 2)} ${Math.abs(x - N) < 0.0011 ? "=" : "→"} ${n}${Math.abs(x - N) < 0.0011 ? "" : ` Ø${fmtN(N, 2)}`}`;
-  return `Medidas da peça: ${lado("e", le, p.pecaLab.nE, p.dext)}; ${lado("i", li, p.pecaLab.nI, p.dint)}; altura ${fmtN(p.h, 2)} (${/^psh110/.test(p.tipoGen) ? "do conjunto" : "da peça"})`;
+  return `Medidas da peça: ${lado("e", le, p.pecaLab.nE, p.dext)}; ${lado("i", li, p.pecaLab.nI, p.dint)}; altura ${fmtN(p.h, 2)} (da peça)`;
 }
 // 5.439.2 (usuário 29/12/2026, item 47234): nome do .PIT, do desenho, carimbo e "Nominais" do histórico com as medidas DIGITADAS (as do cadastro do
 // ARGUS, que confere pelo nome do PDF); o programa e as vistas continuam com a camisa e o alojamento calculados.
-// O calço da PSH 107 é outro item (Ø da haste x Ø do alojamento) e a folha da PSH 110 (dAl) já vem com o Ø da peça escolhida.
-function nomPeca(p){ return p && p.pecaLab && p.dAl === undefined && !(p.tipoGen === "psh107c" && psh107cPiece(p) === "A") ? Object.assign({}, p, { dint: p.pecaLab.li, dext: p.pecaLab.le }) : p; }
+// O calço da PSH 107 é outro item (Ø da haste x Ø do alojamento).
+function nomPeca(p){ return p && p.pecaLab && !(p.tipoGen === "psh107c" && psh107cPiece(p) === "A") ? Object.assign({}, p, { dint: p.pecaLab.li, dext: p.pecaLab.le }) : p; }
 function pecaRotulos(p){   // o nome dos campos de Ø diz o que digitar em cada opção
   const t = p.tipoGen; if (!PECA_OPS[t]) return;
   const m = pecaModo(p), um = pecaUm(t), S = S15_TYPES.includes(t), nm = s => { const x = s === "e" ? "externo" : "interno";
@@ -3755,7 +3753,7 @@ function pecaRotulos(p){   // o nome dos campos de Ø diz o que digitar em cada 
     if (lb.dataset.rot0 === undefined) lb.dataset.rot0 = n.textContent; const v = m && x ? x : lb.dataset.rot0; if (n.textContent !== v) n.textContent = v; }
 }
 function pecaSelect(t, def){   // campo "Medidas digitadas" das gaxetas
-  const H = /^psh/.test(t), S = S15_TYPES.includes(t), L16 = /216$/.test(t), um = pecaUm(t), alt = /^psh110/.test(t) ? "altura do conjunto" : "altura da peça", dd = H ? "Ø da haste e do alojamento" : "Ø do alojamento e da camisa", L = [];
+  const H = /^psh/.test(t), S = S15_TYPES.includes(t), L16 = /216$/.test(t), um = pecaUm(t), alt = "altura da peça", dd = H ? "Ø da haste e do alojamento" : "Ø do alojamento e da camisa", L = [];
   L.push(["N", L16 ? "Padrão · medidas da peça, Ø na ponta do lábio" : S ? `${dd}, altura da peça` : `Padrão · ${dd}, ${alt}`]);
   if (S) L.unshift(["S", "Padrão · tudo alojamento, altura menor como o Fast Seal (8,5 → 8,19)"]); else if (L16) L.push(["S", "Medidas do alojamento · ponta do lábio com aperto"]); else if (ALOJ_GAX.includes(t)) L.push(["S", "Tudo alojamento · altura −10 % (máx. 1 mm até 20; máx. 2 mm acima)"]);
   if (PECA_OPS[t].includes("P")) L.push(["P", `Medidas da peça · Ø na ponta ${um ? "do lábio" : "dos dois lábios"}`]);
@@ -12940,7 +12938,7 @@ function drawingSVGCore(p){ // PSE 120 (usuário 16/11/2026): UM desenho só par
   const dIc = N3 && !p.pecaLab ? N3.dint : p.aco108 ? p.eixo : nomPeca(p).dint, dEc = N3 && !p.pecaLab ? N3.dext : p.aco108 ? p.camisa : nomPeca(p).dext, hC = N3 ? N3.h : aH("h"), secC = (dEc - dIc) / 2;
   const dimTxt = mac ? `Ø${f2(dEc)} x ${f2(N3 ? hC : h)}` : R101 ? `Ø${f2(p.dint)} x Ø${f2(p.dext)} x ${f2(p.h1)} x ${f2(p.h2)} x ${f2(h)}` : raspK ? `Ø${f2(p.dint)} x Ø${f2(p.dext)} x ${f2(aH(raspK))} x ${f2(h)}` : `Ø${f2(dIc)} x Ø${f2(dEc)} x ${f2(hC)}`;
   const altTxt = R101 ? `alturas ${f2(p.h1)} / ${f2(p.h2)} / ${f2(h)}` : raspK ? `alturas ${f2(aH(raspK))} / ${f2(h)}` : `altura ${f2(hC)}`;
-  const alojTxt2 = ROT_TYPES.includes(p.tipoGen) ? (G => G.PECA ? "" : `Medidas do alojamento  ·  peça: Ø${f2(G.minD)} x Ø${f2(G.maxD)} x ${f2(G.H)}`)(rotG(p)) : p.pecaLab ? `${p.dAl === undefined ? "Medidas da peça" : `Peça Ø${f2(p.pecaLab.li)} x Ø${f2(p.pecaLab.le)} x ${f2(p.hAl)}`} (${p.pecaLab.onde}) · ${p.pecaLab.nI} Ø${f2(p.pecaLab.d)} · ${p.pecaLab.nE} Ø${f2(p.pecaLab.D)}`.replace("alojamento", "aloj.") : !p.alojDone ? "" : raspK ? `Medidas do alojamento  ·  peça: alturas ${f2(p[raspK])} / ${f2(h)}` : `Medidas do alojamento  ·  peça: altura ${f2(h)}`;
+  const alojTxt2 = ROT_TYPES.includes(p.tipoGen) ? (G => G.PECA ? "" : `Medidas do alojamento  ·  peça: Ø${f2(G.minD)} x Ø${f2(G.maxD)} x ${f2(G.H)}`)(rotG(p)) : p.pecaLab ? `Medidas da peça (${p.pecaLab.onde}) · ${p.pecaLab.nI} Ø${f2(p.pecaLab.d)} · ${p.pecaLab.nE} Ø${f2(p.pecaLab.D)}`.replace("alojamento", "aloj.") : !p.alojDone ? "" : raspK ? `Medidas do alojamento  ·  peça: alturas ${f2(p[raspK])} / ${f2(h)}` : `Medidas do alojamento  ·  peça: altura ${f2(h)}`;
   const dimH = (x1, x2, y, txt) => `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" class="d" marker-start="url(#a)" marker-end="url(#a)"/><text x="${(x1 + x2) / 2}" y="${y - 6}" class="t" text-anchor="middle">${txt}</text>`;
   const dimV = (x, y1, y2, txt, side = -1) => `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" class="d" marker-start="url(#a)" marker-end="url(#a)"/><text x="${x + (side < 0 ? -7 : 16)}" y="${(y1 + y2) / 2}" class="t" text-anchor="middle" transform="rotate(-90 ${x + (side < 0 ? -7 : 16)} ${(y1 + y2) / 2})">${txt}</text>`;
   const ext = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="e"/>`;

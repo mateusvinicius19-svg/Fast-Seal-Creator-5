@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.449.0 — PSH 104 R, PSH 117 R, PSE 102 R e PSE 104 R: cotas como no PSH 102 R (29/12/2026)
+- Usuário: "Fazer nos 4". Só desenho; nenhum programa muda. Lista `COTA_MED`.
+- PSE (canal no externo): parede do calcanhar interno até o Ø do rebaixo, espessura do canal em ( ), altura do canal +0,1 / 0 em cima. PSH: do calcanhar externo até o Ø do rebaixo.
+- PSH / PSE 104 R: na secção o canal do O-ring aparece vazio, com a profundidade; o O-ring continua desenhado no quadro DIÂMETROS.
+- PSH 117 R: larguras e ângulos do V em ( ), sem repetir o Ø do V. PSE: Ø do rebaixo mais perto da peça (com peça alta saía da folha) e recuo do lábio ao lado da linha quando não cabe.
 ## 5.448.1 — PSH 106: folha de ferramentas sem a bucha (29/12/2026)
 - Usuário: "acho que vai ser melhor retirar a bucha". Saem da 🧰 Folha de ferramentas o aviso "Vale só para a bucha", o cinza da bucha no desenho e os números que dependem dela
   (Ø do faceamento, quantidade de passadas, Z do desbaste e entrada da faca). O corte da peça fica maior. Nenhum programa nem desenho muda.

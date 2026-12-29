@@ -5,6 +5,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.424.0 — ⚙ Configurações: temas, ocultar perfis, alterações, log e instalar (29/12/2026)
+- Usuário: "veja o que mais temos que colocar em configurações" → "pode passar" + "novidades também".
+- Foram para o menu ⚙ Configurações, em grupos: **Aparência** (tema claro/escuro, tema da época, ocultar perfis que ainda não fazemos), **Rede e ARGUS** (ARGUS,
+  Fila, Alterações do administrador) e **Simulador** (Novidades, Log de atualizações, Instalar aplicativo).
+- O topo fica com Início, Configurações e usuário (mais os avisos do ARGUS). A bolinha vermelha de novidade nova aparece também no botão Configurações. O log continua também nas Novidades e no número da versão; ocultar
+  perfis continua também na janela Escolha o perfil. O celular não muda.
+- Nenhum programa nem desenho muda.
 ## 5.423.0 — ⚙ Configurações no topo, com o ARGUS e a Fila dentro (29/12/2026)
 - Usuário: "criar uma opção com configurações e colocar essas opções lá" (botões 🔌 ARGUS e 📤 Fila do topo).
 - Botão novo **⚙ Configurações** no topo: abre um menu com 🔌 ARGUS (só administrador) e 📤 Fila, que fazem o mesmo de antes.

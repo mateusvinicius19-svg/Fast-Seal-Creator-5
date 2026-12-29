@@ -3,7 +3,7 @@
   "id": "2026-12-29",
   "data": "29/12/2026",
   "quando": "",
-  "versao": "5.423.0",
+  "versao": "5.424.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -25,7 +25,7 @@
     "itens": [
      [
       "Botão ⚙ Configurações",
-      "A <b>📤 Fila</b> e o <b>🔌 ARGUS</b> saíram do topo e agora ficam em <b>⚙ Configurações</b>. O número no botão é quantos programas estão na <b>fila</b>; <b>⚠</b> = algum não gravou: abra e veja."
+      "Saíram do topo e agora ficam em <b>⚙ Configurações</b>: <b>📰 Novidades</b> (a <b>bolinha vermelha</b> no botão avisa quando tem novidade), <b>tema claro/escuro</b>, tema da época, <b>📤 Fila</b>, <b>🔌 ARGUS</b> e <b>Instalar aplicativo</b>. <b>Ocultar perfis</b> que ainda não fazemos também está lá. O número no botão é quantos programas estão na <b>fila</b>; <b>⚠</b> = algum não gravou: abra e veja."
      ],
      [
       "Abrir arquivo só no Início",

@@ -547,7 +547,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.420.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.421.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -6372,13 +6372,13 @@ function pnlPerfil(s){ s = String(s || "").toUpperCase().trim(); const m = /(PS[
 function pnlMat(s){ s = String(s || "").toUpperCase(); return /VITON|FKM/.test(s) ? "Viton" : /NBR|BORRACHA/.test(s) ? "NBR" : /PTFE|TEFLON/.test(s) ? "Teflon (PTFE)" : /^PU\b/.test(s) ? "PU" : /NYLON/.test(s) ? "Nylon" : /POM|POLIACETAL/.test(s) ? "POM" : /PEAD/.test(s) ? "PEAD" : /CELERON/.test(s) ? "Celeron" : s ? "Outros" : "Sem material"; }
 const pnlNum = s => { const t = String(s ?? "").trim(); if (!t) return null; const v = Number(t.replace(",", ".")); return Number.isFinite(v) ? v : null; };
 function pnlLer(rows){   // linhas do CSV → registros já arrumados
-  const h = rows[0] || [], c = Object.fromEntries(HIST_COLS.map(k => [k, h.indexOf(k)])), g = (r, k) => c[k] < 0 ? "" : (r[c[k]] || "");
+  const h = rows[0] || [], c = Object.fromEntries(HIST_COLS.concat("Usuario").map(k => [k, h.indexOf(k)])), g = (r, k) => c[k] < 0 ? "" : (r[c[k]] || "");
   return rows.slice(1).map(r => {
     const d = pnlData(g(r, "Data")); if (!d) return null;
     const prog = g(r, "Programa"), m = /^\d+[A-Z]?/i.exec(prog), mat = pnlMat(g(r, "Material")), a = pnlNum(g(r, "Bucha I")), b = pnlNum(g(r, "Bucha E")), [di, de] = g(r, "Nominais").split("/").map(pnlNum);
     const tb = mat === "NBR" ? "NBR" : mat === "Viton" ? "VITON" : null, comPreco = b > 0 && (mat === "PU" || (tb && d >= new Date(2026, 11, 3))) && !!buchaPriceOf(a || 0, b, tb);   // 5.129.0 (03/12/2026): antes o NBR / Viton saía com o preço do PU
     const ap = b > 0 && de > (di || 0) ? (de * de - (di || 0) ** 2) / (b * b - (a || 0) ** 2) : null;
-    return { d, prog, key: m ? m[0].toUpperCase().padStart(6, "0") : prog, perfil: pnlPerfil(g(r, "Perfil")), nom: g(r, "Nominais"), mat, n: pnlNum(g(r, "Pecas/ciclo")), bucha: b > 0 ? (a ? `${gen15(a)} x ${gen15(b)}` : `Tarugo Ø${gen15(b)}`) : "",
+    return { d, prog, key: m ? m[0].toUpperCase().padStart(6, "0") : prog, perfil: pnlPerfil(g(r, "Perfil")), nom: g(r, "Nominais"), user: g(r, "Usuario") || (/Castor/i.test(g(r, "Comentario")) ? "Castor (automático)" : ""), mat, n: pnlNum(g(r, "Pecas/ciclo")), bucha: b > 0 ? (a ? `${gen15(a)} x ${gen15(b)}` : `Tarugo Ø${gen15(b)}`) : "",
       custo: comPreco ? pnlNum(g(r, "Custo peca (R$)")) : null, ap: ap > 0 && ap <= 1 ? ap : null };
   }).filter(Boolean);
 }
@@ -6437,6 +6437,7 @@ async function painelAbrir(){
     for (let a = new Date(d0); a < P.b; ){ const b = new Date(a); b.setDate(b.getDate() + (sem ? 7 : 1)); C.push({ a, b, n: new Set(S.L.filter(x => x.d >= a && x.d < b).map(x => x.key)).size }); a = b; }
     const mx = Math.max(1, ...C.map(c => c.n)), dm = d => `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}`, passo = Math.ceil(C.length / 10), iMx = C.findIndex(c => c.n === mx);
     const cols = `<section class="pnlB pnlG"><h3>Programas por ${sem ? "semana" : "dia"}</h3><div class="pnlCol">${C.map((c, i) => `<div tabindex="0" data-dica="${sem ? "Semana de " : ""}${dm(c.a)}: ${pl(c.n, "programa", "programas")}"><u>${i === iMx ? N(c.n) : ""}</u><b style="height:${c.n / mx * 130}px"></b><s>${i % passo ? "" : dm(c.a)}</s></div>`).join("")}</div></section>`;
+    const porUser = pnlConta([...new Map(S.L.filter(x => x.user).map(x => [x.key + "|" + x.user, x])).values()], x => x.user), semUser = new Set(S.L.filter(x => !x.user).map(x => x.key)).size;   // programa salvo por 2 pessoas conta para as duas
     const perda = S.custos.filter(x => x.ap != null).map(x => ({ x, v: x.custo * (1 - x.ap) })).sort((a, b) => b.v - a.v).slice(0, 12);
     const ref = [...S.vezes].filter(([, v]) => v > 1).sort((a, b) => b[1] - a[1]).slice(0, 12), porKey = new Map(S.pecas.map(x => [x.key, x])), bs = k => new Set(S.L.filter(x => x.key === k && x.bucha).map(x => x.bucha)).size;
     q("pnlC").innerHTML = `<div class="pnlKs">
@@ -6450,12 +6451,13 @@ async function painelAbrir(){
       ${barras("Materiais", pnlConta(S.pecas, x => x.mat), ["programa", "programas"])}
       ${barras("Buchas e tarugos mais usados", pnlConta(S.pecas, x => x.bucha), ["programa", "programas"], "Conta programas, não peças. Serve de guia para o estoque.")}
       <section class="pnlB"><h3>Programas salvos mais vezes</h3>${ref.length ? tabela([["Programa"], ["Perfil"], ["Vezes", 1], ["Buchas diferentes", 1]], ref.map(([k, v]) => { const x = porKey.get(k); return linha(x, `<td>${esc(k)}</td><td>${esc(x.perfil)}</td><td class="d">${v}</td><td class="d">${bs(k)}</td>`); }).join("")) : "<p>Nenhum no período.</p>"}</section>
+      <div class="pnlG">${barras("Programas por usuário", porUser, ["programa", "programas"], (semUser ? `${pl(semUser, "programa salvo", "programas salvos")} sem usuário gravado (antes da versão 5.421.0). ` : "") + "Conta programas, não o tempo nem a dificuldade de cada um.")}</div>
       <section class="pnlB pnlG"><h3>Onde dá para economizar material</h3>${perda.length ? tabela([["Programa"], ["Perfil"], ["Ø int / Ø ext / altura"], ["Material"], ["Bucha"], ["Aproveitamento", 1], ["Material por peça", 1], ["Vira cavaco", 1]], perda.map(({ x, v }) => linha(x, `<td>${esc(x.key)}</td><td>${esc(x.perfil)}</td><td>${esc(x.nom.replace(/\.?0+(?=\/|$)/g, m => m[0] === "." ? "" : m).replace(/(\.\d*?)0+(?=\/|$)/g, "$1").replace(/\./g, ",").replace(/\//g, " / "))}</td><td>${esc(x.mat)}</td><td>${esc(x.bucha)}</td><td class="d">${pc(x.ap)}</td><td class="d">${R$(x.custo)}</td><td class="d">${R$(v)}</td>`)).join("")) + "<p>Clique num programa para procurar por ele. Uma bucha mais próxima da medida da peça reduz o valor da última coluna.</p>" : "<p>Nenhum programa com preço de bucha no período.</p>"}</section>
-    </div><div class="pnlB pnlN"><b>Como ler</b><br>Cada número de programa conta uma vez no período e vale o último salvo. O custo é só o material da bucha, pela tabela de compra: PU, NBR e Viton. Teflon, POM, Nylon e os outros não têm preço cadastrado e ficam fora do custo. O aproveitamento compara a secção da peça com a da bucha, sem contar bedame e altura. O histórico não guarda quantidade produzida, tempo de máquina, refugo nem quem fez.</div>`;
+    </div><div class="pnlB pnlN"><b>Como ler</b><br>Cada número de programa conta uma vez no período e vale o último salvo. O custo é só o material da bucha, pela tabela de compra: PU, NBR e Viton. Teflon, POM, Nylon e os outros não têm preço cadastrado e ficam fora do custo. O aproveitamento compara a secção da peça com a da bucha, sem contar bedame e altura. O histórico não guarda quantidade produzida, tempo de máquina nem refugo.</div>`;
     q("pnlC").querySelectorAll("tr[data-prog]").forEach(t => { const ir = () => { fecha(); homeHide(); $("btnVer").click(); setTimeout(() => { const v = $("verNum"); if (v){ v.value = t.dataset.prog.replace(/\D/g, ""); $("verForm").requestSubmit(); } }, 50); }; t.onclick = ir; t.onkeydown = e => { if (e.key === "Enter"){ e.preventDefault(); ir(); } }; });
   };
   ["pnlPer", "pnlMat", "pnlPrf"].forEach(id => q(id).onchange = pinta);
-  q("pnlCsv").onclick = () => { const n2 = (v, d) => v == null ? "" : v.toFixed(d).replace(".", ","), L = [["Data", "Programa", "Perfil", "Nominais", "Material", "Bucha", "Pecas/ciclo", "Vezes salvo", "Aproveitamento (%)", "Material por peca (R$)"]].concat(S.pecas.map(x => [dt(x.d), x.key, x.perfil, x.nom, x.mat, x.bucha, x.n ?? "", S.vezes.get(x.key), n2(x.ap == null ? null : x.ap * 100, 1), n2(x.custo, 2)]));
+  q("pnlCsv").onclick = () => { const n2 = (v, d) => v == null ? "" : v.toFixed(d).replace(".", ","), L = [["Data", "Programa", "Perfil", "Nominais", "Material", "Bucha", "Pecas/ciclo", "Vezes salvo", "Usuario", "Aproveitamento (%)", "Material por peca (R$)"]].concat(S.pecas.map(x => [dt(x.d), x.key, x.perfil, x.nom, x.mat, x.bucha, x.n ?? "", S.vezes.get(x.key), x.user, n2(x.ap == null ? null : x.ap * 100, 1), n2(x.custo, 2)]));
     saveBytes(toCp1252(L.map(r => r.map(csvCell).join(";")).join("\r\n") + "\r\n"), "Painel de gestao.csv", "text/csv", "csv"); };
   pinta();
 }
@@ -8390,7 +8392,7 @@ function histRecord(p, type, text, pitName, mcsName, pdfMsg){
     "Pecas/ciclo": ["ciclo", "semch"].includes(type) ? String(xround(p.n, 0)) : (isPSA(type) || type === "iso" || type === "pso111" || isDHRt(type)) ? String(cicloPcs(p)) : "1",
     "Custo peca (R$)": c ? c.cost.toFixed(2).replace(".", ",") : "", "Material": mat,
     "Bucha I": c ? f3(c.a) : "", "Bucha E": c ? f3(c.b) : "", "Maquina": "FAGOR 1 / MCS 500",
-    "Arquivo Fagor": pitName, "Arquivo MCS": mcsName, "Desenho": pdf ? pdf[1] : "", "Medidas reais": histReais(p, dext), "Parametros": type ? (() => { try { return formSnapshot(); } catch(e){ return ""; } })() : "" };   // "só bucha" (sem tipo): o formulário é de outra peça
+    "Arquivo Fagor": pitName, "Arquivo MCS": mcsName, "Desenho": pdf ? pdf[1] : "", "Medidas reais": histReais(p, dext), "Usuario": state.user || "", "Parametros": type ? (() => { try { return formSnapshot(); } catch(e){ return ""; } })() : "" };   // "só bucha" (sem tipo): o formulário é de outra peça
 }
 const csvCell = v => { v = String(v ?? ""); return /[;"\r\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; };
 function csvParse(txt){
@@ -8427,13 +8429,14 @@ async function histAppend(dir, rec){
 // Servidor antigo ainda ligado (404), arquivo que não existe ou sem as colunas novas: regrava o arquivo inteiro, como antes
 async function histPoe(dir, rec){
   const rows = await histRead(dir, true), dH = await histDir(dir);
-  if (SRV && dH && dH.path && rows.length && rows[0].includes("Parametros") && rows[0].includes("Medidas reais") && await fileExists(dH, HIST_FILE)){
+  if (SRV && dH && dH.path && rows.length && rows[0].includes("Parametros") && rows[0].includes("Medidas reais") && rows[0].includes("Usuario") && await fileExists(dH, HIST_FILE)){
     const r = await srvFetch(srvUrl("append", dH.path + "/" + HIST_FILE), { method: "PUT", body: new Blob([toCp1252(rows[0].map(k => csvCell(rec[k] ?? "")).join(";") + "\r\n")]) }, true);
     if (r.ok) return; if (r.status !== 404) throw new Error(await r.text());
   }
   const out = rows.length ? rows : [HIST_COLS.slice()];
   if (!out[0].includes("Parametros")) out[0].push("Parametros");   // CSV antigo: ganha a coluna nova no fim
   if (!out[0].includes("Medidas reais")) out[0].push("Medidas reais");   // 5.259.0
+  if (!out[0].includes("Usuario")) out[0].push("Usuario");   // 5.421.0: quem salvou (sempre no fim: quem lê pela posição não muda)
   out.push(out[0].map(k => rec[k] ?? ""));
   const txt = out.map(r => r.map(csvCell).join(";")).join("\r\n") + "\r\n";
   await writeFile(await histDir(dir), HIST_FILE, toCp1252(txt));
@@ -8486,14 +8489,15 @@ async function altRegistrar(dir, gp, pitName, fagor){   // devolve o texto para 
   catch(e){ return " · alteração NÃO registrada: " + e.message; }
 }
 const HIST_SHOW = ["Data", "Programa", "Perfil", "Nominais", "Comentario", "Pecas/ciclo", "Custo peca (R$)", "Material", "Bucha I", "Bucha E", "Maquina"];
-const histShow = () => HIST_SHOW.filter(k => veCusto() || k !== "Custo peca (R$)");   // 5.420.0
+const histShow = () => veCusto() ? HIST_SHOW.concat("Usuario") : HIST_SHOW.filter(k => k !== "Custo peca (R$)");   // 5.420.0 · 5.421.0: quem salvou, só para o administrador
+const histBusca = (r, head) => (veCusto() ? r : r.filter((_, i) => head[i] !== "Usuario")).join(" ").toLowerCase();
 let HIST_ROWS = null;
 function histRenderInline(rows, note){
   if (!$("histTi")) return;
   HIST_ROWS = rows || [];
   const head = HIST_ROWS[0] || HIST_COLS, data = HIST_ROWS.slice(1).reverse(), idx = histShow().map(k => head.indexOf(k));
-  const q = ($("histQi").value || "").toLowerCase(), list = q ? data.filter(r => r.join(" ").toLowerCase().includes(q)) : data;
-  const th = `<tr>${histShow().map(k => `<th style="text-align:left;padding:6px 8px;background:#f1f3f5;position:sticky;top:0;border-bottom:1px solid #dde1e6">${esc(k === "Comentario" ? "Comentário" : k === "Pecas/ciclo" ? "Peças/ciclo" : k === "Custo peca (R$)" ? "Custo peça (R$)" : k === "Maquina" ? "Máquina" : k)}</th>`).join("")}</tr>`;
+  const q = ($("histQi").value || "").toLowerCase(), list = q ? data.filter(r => histBusca(r, head).includes(q)) : data;
+  const th = `<tr>${histShow().map(k => `<th style="text-align:left;padding:6px 8px;background:#f1f3f5;position:sticky;top:0;border-bottom:1px solid #dde1e6">${esc(k === "Comentario" ? "Comentário" : k === "Pecas/ciclo" ? "Peças/ciclo" : k === "Custo peca (R$)" ? "Custo peça (R$)" : k === "Maquina" ? "Máquina" : k === "Usuario" ? "Usuário" : k)}</th>`).join("")}</tr>`;
   const fi = head.indexOf("Arquivo Fagor");
   $("histTi").innerHTML = th + list.map((r, i) => `<tr data-pit="${esc(fi >= 0 ? (r[fi] || "") : "")}" title="Clique para abrir no simulador" style="cursor:pointer;background:${i % 2 ? "#fafbfc" : "#fff"}">${idx.map(j => `<td style="padding:4px 8px;border-bottom:1px solid #eef0f2;white-space:nowrap">${esc(j >= 0 ? (r[j] || "") : "")}</td>`).join("")}</tr>`).join("");
   $("histInfo").textContent = `${data.length} programas` + (note ? " · " + note : "") + " · clique numa linha para abrir o programa";
@@ -8532,7 +8536,7 @@ async function openHistory(){
     <span style="font:12px Segoe UI,Arial;color:#666">${data.length} programas · SIMULADOR CNC\\Historico\\${HIST_FILE}</span><button class="btn" id="histClose" type="button">Fechar</button></div>
     <div style="max-height:70vh;overflow:auto"><table id="histT" style="border-collapse:collapse;font:12px Segoe UI,Arial;width:100%"><thead><tr>${show.map(i => `<th style="text-align:left;padding:5px 8px;background:#f1f3f5;position:sticky;top:0">${esc(head[i] || "")}</th>`).join("")}</tr></thead><tbody>${data.map(tr).join("")}</tbody></table></div></div>`;
   $("histClose").onclick = () => m.remove();
-  $("histQ").oninput = e => { const q = e.target.value.toLowerCase(); $("histT").querySelector("tbody").innerHTML = data.filter(r => r.join(" ").toLowerCase().includes(q)).map(tr).join(""); };
+  $("histQ").oninput = e => { const q = e.target.value.toLowerCase(); $("histT").querySelector("tbody").innerHTML = data.filter(r => histBusca(r, head).includes(q)).map(tr).join(""); };
 }
 // auto = "Alterar programa": salva sem perguntar o número (usa o do programa + sufixo da bucha) e sem imprimir o desenho
 function isoN(p){ if (String(p.tipoP || "") !== "dp" && p.tipoGen !== "pso111" && !isDHRt(p.tipoGen)) return 1;   // v5.45.0 (usuário): peças por ciclo só no PSE 108 (DP), não na Arruela ISO (5.107.0: e no PSH 138 DHR)

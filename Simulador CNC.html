@@ -528,7 +528,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.414.2</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.414.3</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -4098,6 +4098,7 @@ function generate(fromInput){
 function generateCore(fromInput){
   if (state.tolResetPending && fromInput){ state.tolResetPending = false; resetTolDefaults(); }   // mexeu na peça depois de salvar = item novo
   const type = $("genType").value, g = GEN[type], p = readParams();
+  if (type === "psg101" && p.n0 === "") p.n0 = 0;   // 5.414.3 (usuário 29/12/2026): PSG 101 — repetições vazio = sem repetição
   if (type === "tarugo") p.dint = 0;   // 5.191.0: peça maciça — o corte vai até o centro (secção do corte = raio)
   if (type === "psh110" && psh110Piece(p) !== "M"){ p.bi = p.biF ?? ""; p.bo = p.boF ?? ""; }
   if (type === "pse22"){ p.hIn = p.h; p.h = pse22H(p); p.mat = ringMatLabel({ matR: pse22MatKey(p) }); }   // PSE 22: H do alojamento (digitado ou pela altura da peça) e material da peça escolhida   // 5.113.3: base / tampa com a bucha delas
@@ -4246,6 +4247,20 @@ function generateCore(fromInput){
   if (d16 && d76){ $("genMsg").textContent += ` · Secção ${fmtN(secCorte, 2)} > 22: corte com a T6D76 (lâmina 3,2) no lugar do bedame — G92 +2,2 mm${p.bedD16 ? ", 3,2 entre as peças" : ""}.`; }
   else if (d16 && !(celD16 && secCorte <= 14.8 + 1e-9)){ $("genMsg").textContent += ` · Secção ${fmtN(secCorte, 2)} > 14,8: corte com a T6D16 (bedame 2 mm) no lugar da T8D8 — G92 +1 mm${p.bedD16 ? ", bedame 2 nas peças" : ""}.`; }
 }
+// 5.414.3 (usuário 29/12/2026, PSG 101: "coloco o material POM, no desenho sai PEAD e não sobe o diâmetro"): com um campo obrigatório vazio
+// nada é gerado e o desenho / programa continuavam os do material anterior. Era o Nº de repetições: vazio agora vale 0 (sem repetição,
+// GEN.psg101.main abaixo e generateCore). Nos outros campos (medidas), Visualizar, Desenho, Salvar e Salvar
+// só o desenho param e levam ao campo que falta. Só o PSG 101; programa aberto de fora (progExt) não passa por aqui.
+function psg101Falta(){ const g = GEN.psg101, p = readParams();
+  return g.main.concat(g.params).find(([k, l]) => !TEXT_KEYS.has(k) && !OPT_KEYS.has(k) && !/vazio/i.test(l || "") && (p[k] === "" || isNaN(p[k]))) || null; }
+document.addEventListener("click", e => {
+  if ($("genType").value !== "psg101" || state.progExt || state.peca3D || !e.target.closest || !e.target.closest("#btnPreview,#btnDraw,#btnSave,#btnSaveDes")) return;
+  const f = psg101Falta(); if (!f) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  const t = `Falta preencher "${String(f[1] || f[0]).replace(/\s*\(.*$/, "")}". O desenho e o programa ainda são os anteriores: preencha para gerar com o material e as medidas da tela.`;
+  $("genMsg").textContent = t; $("genMsg").style.color = "#b2221f"; warnShow(t);
+  const el = document.querySelector(`#genBox [data-k="${f[0]}"]`); if (el){ const d = el.closest("details"); if (d) d.open = true; el.focus(); }
+}, true);
 // v5.81.0 (usuário 19/11/2026: "nos itens em PU pode alterar para esse padrão externo e interno" = o do PSR 102, 5.80.4):
 // programas no estilo Fast Seal (seções ;( OUTSIDE ) / ;( INSIDE )) com ;MATERIAL em PU — o 1º G0 depois de um corte (recuo) vai
 // 1 mm (no Ø) mais para fora no externo e mais para dentro no interno, e o G0 seguinte no mesmo X acompanha; no furo do tarugo o
@@ -5605,6 +5620,8 @@ GEN.psg105 = {
     if (p.dint < 22) a.push("Ø interno pequeno para a " + b.d + " (barra de 16 mm): confira se ela entra e recua sem pegar no outro lado");
     return psg56Check(p, GEN.psg103.check(psg56Q(p)), a); }
 };
+// 5.414.3: só o PSG 101 (lista nova: PSG 102 a 106 já copiaram a de antes e continuam pedindo o campo)
+GEN.psg101.main = GEN.psg101.main.map(f => f[0] === "n0" ? ["n0", f[1] + " (vazio = sem repetição)", f[2]] : f);
 GEN.psg106 = {
   name: "PSG 106 (guia com ressalto externo)",
   main: psg56Main(true, { dint: 145.2, dext: 155.2, h: 26, dReb: 150.2, hRes: 10 }), params: psg56Par("T6D6"),

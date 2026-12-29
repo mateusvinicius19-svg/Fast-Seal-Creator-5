@@ -3,7 +3,7 @@
   "id": "2026-12-29",
   "data": "29/12/2026",
   "quando": "",
-  "versao": "5.456.0",
+  "versao": "5.457.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -11,6 +11,10 @@
     "sub": "muda o que vai para a máquina",
     "cor": "#d9480f",
     "itens": [
+     [
+      "Arruelas, guias, PSH 124 e PSO 110 em PU do tarugo",
+      "O interno agora começa em <b>Ø13</b> com a <b>T1D45</b> (Ø interno abaixo de 14: <b>T4D14</b>). Antes entrava no maciço em Ø5 a 7. Vale para PSA 109, PSA 108 C/ CORTE, Ciclo arruelas, PSG 101 e PSG 102."
+     ],
      [
       "Latão no PSE/PSH 138, PSE/PSH 238 e PSE 300",
       "Corte com a <b>T6D16 (bedame 2 mm)</b>, como nas arruelas em latão. Interno, externo e <b>G92</b> descem <b>1 mm a mais</b>. O material sai escrito <b>LATÃO</b> no programa e no desenho."

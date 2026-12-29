@@ -3,7 +3,7 @@
   "id": "2026-12-29",
   "data": "29/12/2026",
   "quando": "",
-  "versao": "5.416.0",
+  "versao": "5.416.1",
   "grupos": [
    {
     "ic": "🔧",
@@ -26,6 +26,10 @@
      [
       "Simulador já aberto: agora pergunta",
       "Ao abrir pelo atalho com o Simulador <b>já aberto</b>, aparece uma pergunta. <b>Sim</b> fecha o antigo e abre de novo (o que não foi salvo nele se perde). <b>Não</b> volta para o que já estava aberto."
+     ],
+     [
+      "Folha do desenho: botões sempre na tela",
+      "Com a janela estreita, <b>💾 Salvar na rede</b> e <b>🖨 Imprimir / PDF</b> ficavam escondidos à direita. Agora a barra de cima passa para a linha de baixo."
      ],
      [
       "Desenho do 3D: Imprimir também salva",

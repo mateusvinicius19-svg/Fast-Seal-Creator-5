@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.416.1 — Visualizar impressão: botões não ficam mais fora da tela (29/12/2026)
+- Usuário: "não consegui" (salvar o desenho do 3D). Com a janela estreita (monitor de 1024 ou janela pela metade) a barra de cima não cabia e os botões
+  Voltar, 💾 Salvar na rede e 🖨 Imprimir / PDF ficavam fora da tela, sem rolagem. Agora a barra quebra em mais linhas.
+- Só a tela; programas, desenhos e impressão não mudam.
 ## 5.416.0 — Desenho do 3D: Imprimir / PDF também salva na rede (29/12/2026)
 - Usuário: "onde ficou salvo o desenho PDF?" + "sim, salvar junto". No desenho do 3D / DXF / Mesa, o Imprimir / PDF só abria a impressão do Windows, mas a
   mensagem dizia que salvava o PDF.

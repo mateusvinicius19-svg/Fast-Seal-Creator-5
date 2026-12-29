@@ -3,7 +3,7 @@
   "id": "2026-12-29",
   "data": "29/12/2026",
   "quando": "",
-  "versao": "5.420.0",
+  "versao": "5.422.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -26,6 +26,14 @@
      [
       "Ctrl + M: pesquisar",
       "De qualquer perfil, <b>Ctrl + M</b> abre a <b>pesquisa</b> da tela inicial: digite o perfil ou o nº do programa. <b>Esc</b> volta para a peça."
+     ],
+     [
+      "Histórico com o nome de quem salvou",
+      "Ao salvar, o Simulador grava no histórico o <b>usuário do login</b>. Entre sempre com o <b>seu usuário</b>. Não precisa digitar nada."
+     ],
+     [
+      "Tela inicial mais limpa",
+      "Os atalhos do <b>Início</b> ganharam ícones novos. Os botões continuam no <b>mesmo lugar</b> e fazem a mesma coisa. O <b>custo em R$</b> das peças e das buchas agora aparece só para o administrador."
      ],
      [
       "Log de atualizações",

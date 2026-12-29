@@ -256,26 +256,44 @@ header .logo{background:linear-gradient(135deg,#c8102e,#8f1a17);box-shadow:0 2px
 .hclock{text-align:right}
 #hTime{font:700 30px "Segoe UI",Arial,sans-serif;color:var(--text);font-variant-numeric:tabular-nums;line-height:1}
 #hDate{color:var(--muted);font-size:13.5px;margin-top:4px}
-.hsearch{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:4px 14px;margin:0 0 16px;box-shadow:var(--shadow)}
+.hsearch{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:4px 14px;margin:0 0 16px;box-shadow:var(--shadow)}
 .hsearch:focus-within{border-color:var(--brand);box-shadow:var(--ring)}
 .hsearch span{font-size:17px;opacity:.7}
 .hsearch input{flex:1;border:0!important;outline:0;background:transparent!important;color:var(--text);font:500 15px "Segoe UI",Arial,sans-serif;padding:10px 0;box-shadow:none!important}
 .hsearch kbd{font:600 11px "Segoe UI",Arial;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:2px 6px}
 .hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
-.hcard{display:flex;align-items:center;gap:14px;text-align:left;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);padding:16px 18px;cursor:pointer;box-shadow:var(--shadow);transition:transform .12s,border-color .12s,box-shadow .12s;font-family:"Segoe UI",Arial,sans-serif}
-.hcard:hover{transform:translateY(-2px);border-color:var(--brand)}
-.hcard .hic{width:48px;height:48px;flex:none;border-radius:12px;display:grid;place-items:center;font-size:24px;background:var(--brand-soft)}
+.hcard{display:flex;align-items:center;gap:14px;text-align:left;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text);padding:16px 18px;cursor:pointer;box-shadow:var(--shadow);transition:transform .12s,border-color .12s,box-shadow .12s;font-family:"Segoe UI",Arial,sans-serif}
+.hcard:hover{border-color:var(--brand)}
+.hcard .hic{width:48px;height:48px;flex:none;border-radius:12px;display:grid;place-items:center;font-size:24px;background:var(--btn-bg);color:var(--brand)}
 .hcard b{display:block;font-size:16px}
 .hcard small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
 .hcard .doctr{display:block;font-size:13px;line-height:1.4;margin-top:4px}.hcard mark{background:var(--hl);color:inherit;font-weight:700;border-radius:3px;box-shadow:0 0 0 1px var(--hl-line)}
 .hsec{font:700 15px "Segoe UI",Arial;margin:26px 0 4px;color:var(--text)}
-.hfam{margin:14px 0 8px;font:700 12.5px "Segoe UI",Arial;color:var(--brand);text-transform:uppercase;letter-spacing:.5px}
+.hfam{margin:14px 0 8px;font:700 12.5px "Segoe UI",Arial;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
 .hprofs{display:flex;flex-wrap:wrap;gap:10px}
-.hprof{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);padding:8px 8px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:var(--shadow);transition:transform .12s,border-color .12s}
-.hprof:hover{transform:translateY(-2px);border-color:var(--brand)}
+.hprof{border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text);padding:8px 8px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:var(--shadow);transition:transform .12s,border-color .12s}
+.hprof:hover{border-color:var(--brand)}
 .hprof span{font:700 12px "Segoe UI",Arial}
 [data-theme="dark"] .hprof svg{background:#e9ebef;border-radius:8px}
 @media (max-width:640px){ .hgrid{grid-template-columns:1fr} }
+/* ---------- 5.420.0: painel de gestão (só administrador) ---------- */
+#pnl{position:fixed;inset:0;z-index:9998;overflow:auto;background:var(--bg);color:var(--text);padding:18px 20px 30px;font:14px/1.45 "Segoe UI",Arial,sans-serif;outline:0}
+.pnlW{max-width:1180px;margin:0 auto}
+.pnlTopo{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}.pnlTopo>div{flex:1 1 260px}.pnlTopo h2{margin:0;font-size:22px}.pnlTopo small{color:var(--muted);font-size:13px}
+.pnlTopo select{padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--text);font:600 13px "Segoe UI",Arial;max-width:190px}
+.pnlB{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;min-width:0}.pnlB h3{margin:0 0 10px;font-size:14px}.pnlB p{margin:8px 0 0;color:var(--muted);font-size:12.5px}
+.pnlKs{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin-bottom:12px}
+.pnlK h3{margin:0;font-weight:600;font-size:13px;color:var(--muted)}.pnlK strong{display:block;font-size:28px;line-height:1.3}.pnlK small{display:block;color:var(--muted);font-size:12.5px}
+.pnlGr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}.pnlG{grid-column:1/-1}
+.pnlL{display:grid;grid-template-columns:130px minmax(0,1fr) 44px;gap:10px;align-items:center;padding:3px 0;outline-offset:2px}.pnlL span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}.pnlL i{display:block;height:14px}
+.pnlL b{display:block;height:100%;background:var(--brand);border-radius:0 4px 4px 0}.pnlL em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;font-size:13px}.pnlL:hover b,.pnlCol div:hover b{filter:brightness(1.2)}
+.pnlCol{display:flex;align-items:stretch;gap:2px}.pnlCol div{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:172px}
+.pnlCol b{width:100%;max-width:24px;background:var(--brand);border-radius:4px 4px 0 0}.pnlCol u,.pnlCol s{text-decoration:none;font-size:12px;white-space:nowrap;color:var(--muted);height:20px;line-height:20px;overflow:visible;width:0;display:flex;justify-content:center}
+.pnlCol u{color:var(--text);font-weight:600}.pnlCol s{border-top:0}
+.pnlT{overflow-x:auto}.pnlT table{border-collapse:collapse;width:100%;font-size:13px}.pnlT th{text-align:left;color:var(--muted);font-weight:600;font-size:12.5px}.pnlT th,.pnlT td{padding:5px 8px;border-bottom:1px solid var(--line);white-space:nowrap}.pnlT .d{text-align:right;font-variant-numeric:tabular-nums}
+.pnlT tbody tr{cursor:pointer}.pnlT tbody tr:hover{background:var(--btn-hover)}.pnlN{color:var(--muted);font-size:12.5px}
+#pnlDica{position:fixed;display:none;z-index:9999;background:#1d232c;color:#fff;border-radius:6px;padding:5px 9px;font-size:12.5px;pointer-events:none;white-space:nowrap}
+@media (max-width:760px){.pnlGr{grid-template-columns:minmax(0,1fr)}.pnlL{grid-template-columns:100px minmax(0,1fr) 40px}}
 /* ---------- passo a passo e descrições ---------- */
 #stepBar{display:flex;align-items:center;gap:5px;margin:0 0 10px;flex-wrap:wrap}
 #stepBar .step{display:flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--btn-bg);color:var(--muted);border-radius:999px;padding:4px 9px 4px 4px;font:600 11.5px "Segoe UI",Arial;cursor:pointer;white-space:nowrap}
@@ -529,7 +547,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.419.1</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.420.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -6344,6 +6362,103 @@ GEN.psh110t = {
     return m.length ? "ATENÇÃO: " + m.join("; ") + "." : "";
   }
 };
+// ===== 5.420.0 (usuário 29/12/2026: "uma pegada mais profissional de empresa … pensando em produção, custo e pessoas" → painel de gestão,
+// valores em R$ só para o administrador): 📊 Painel de gestão na tela inicial. Só LÊ o histórico (SIMULADOR CNC\Historico), não grava nada.
+// Preço só existe para PU (PU_TABELA) e NBR / Viton (ROT_TABELA): nos outros materiais o custo do histórico é estimado pelo preço do PU e fica fora.
+const PNL_MES = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
+function pnlData(s){ const m = /^(\d{1,2})-([A-Za-z]{3})-(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/.exec(s || ""); if (!m) return null; const k = PNL_MES.findIndex(x => x.toLowerCase() === m[2].toLowerCase());
+  return k < 0 ? null : new Date(+m[3], k, +m[1], +(m[4] || 0), +(m[5] || 0)); }
+function pnlPerfil(s){ s = String(s || "").toUpperCase().trim(); const m = /(PS[A-Z])[\s-]*(\d{2,3})(?!\d)(\s*R\b)?/.exec(s); if (m) return `${m[1]} ${m[2]}${m[3] ? " R" : ""}`; return !s || s === "?" ? "Sem perfil" : s.length > 22 ? s.slice(0, 21) + "…" : s; }
+function pnlMat(s){ s = String(s || "").toUpperCase(); return /VITON|FKM/.test(s) ? "Viton" : /NBR|BORRACHA/.test(s) ? "NBR" : /PTFE|TEFLON/.test(s) ? "Teflon (PTFE)" : /^PU\b/.test(s) ? "PU" : /NYLON/.test(s) ? "Nylon" : /POM|POLIACETAL/.test(s) ? "POM" : /PEAD/.test(s) ? "PEAD" : /CELERON/.test(s) ? "Celeron" : s ? "Outros" : "Sem material"; }
+const pnlNum = s => { const t = String(s ?? "").trim(); if (!t) return null; const v = Number(t.replace(",", ".")); return Number.isFinite(v) ? v : null; };
+function pnlLer(rows){   // linhas do CSV → registros já arrumados
+  const h = rows[0] || [], c = Object.fromEntries(HIST_COLS.map(k => [k, h.indexOf(k)])), g = (r, k) => c[k] < 0 ? "" : (r[c[k]] || "");
+  return rows.slice(1).map(r => {
+    const d = pnlData(g(r, "Data")); if (!d) return null;
+    const prog = g(r, "Programa"), m = /^\d+[A-Z]?/i.exec(prog), mat = pnlMat(g(r, "Material")), a = pnlNum(g(r, "Bucha I")), b = pnlNum(g(r, "Bucha E")), [di, de] = g(r, "Nominais").split("/").map(pnlNum);
+    const tb = mat === "NBR" ? "NBR" : mat === "Viton" ? "VITON" : null, comPreco = b > 0 && (mat === "PU" || (tb && d >= new Date(2026, 11, 3))) && !!buchaPriceOf(a || 0, b, tb);   // 5.129.0 (03/12/2026): antes o NBR / Viton saía com o preço do PU
+    const ap = b > 0 && de > (di || 0) ? (de * de - (di || 0) ** 2) / (b * b - (a || 0) ** 2) : null;
+    return { d, prog, key: m ? m[0].toUpperCase().padStart(6, "0") : prog, perfil: pnlPerfil(g(r, "Perfil")), nom: g(r, "Nominais"), mat, n: pnlNum(g(r, "Pecas/ciclo")), bucha: b > 0 ? (a ? `${gen15(a)} x ${gen15(b)}` : `Tarugo Ø${gen15(b)}`) : "",
+      custo: comPreco ? pnlNum(g(r, "Custo peca (R$)")) : null, ap: ap > 0 && ap <= 1 ? ap : null };
+  }).filter(Boolean);
+}
+const pnlMediana = v => { v = v.filter(x => x != null).sort((x, y) => x - y); const n = v.length; return n ? (n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2) : null; };
+const pnlConta = (L, f) => { const m = new Map(); L.forEach(x => { const k = f(x); if (k) m.set(k, (m.get(k) || 0) + 1); }); return [...m].sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0]))); };
+function pnlPeriodo(k, hoje = new Date()){   // [início, fim) e o período anterior do mesmo tamanho
+  const y = hoje.getFullYear(), m = hoje.getMonth(), dia = n => new Date(y, m, hoje.getDate() + n);
+  if (k === "mes") return { a: new Date(y, m, 1), b: dia(1) };
+  if (k === "ant") return { a: new Date(y, m - 1, 1), b: new Date(y, m, 1), pa: new Date(y, m - 2, 1), pb: new Date(y, m - 1, 1) };
+  if (k === "tudo") return { a: null, b: dia(1) };
+  const n = +k; return { a: dia(1 - n), b: dia(1), pa: dia(1 - 2 * n), pb: dia(1 - n) };
+}
+function pnlResumo(L){   // L em ordem de data; cada número de programa conta uma vez (vale o último salvo)
+  const U = new Map(), vezes = new Map(); L.forEach(x => { U.set(x.key, x); vezes.set(x.key, (vezes.get(x.key) || 0) + 1); });
+  const pecas = [...U.values()], arr = pecas.filter(x => /^(PSA|PSE 108|ARRUELA)/.test(x.perfil) && x.n > 0), dias = new Set(L.map(x => x.d.toDateString())).size;
+  return { L, pecas, vezes, dias, refeitos: [...vezes.values()].filter(v => v > 1).length, custos: pecas.filter(x => x.custo != null), custo: pnlMediana(pecas.map(x => x.custo)), ap: pnlMediana(pecas.map(x => x.ap)), arr, arr1: arr.filter(x => x.n === 1).length };
+}
+async function painelAbrir(){
+  if (state.userTipo !== "adm"){ alert("Só o administrador pode abrir o Painel de gestão."); return; }
+  { const v = $("pnl"); if (v) v.remove(); }
+  const m = document.createElement("div"); m.id = "pnl"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "Painel de gestão"); m.tabIndex = -1;
+  m.innerHTML = `<div class="pnlW"><div class="pnlTopo"><div><h2>Painel de gestão</h2><small id="pnlSub">Lendo o histórico…</small></div>
+      <select id="pnlPer" aria-label="Período"><option value="7">Últimos 7 dias</option><option value="30" selected>Últimos 30 dias</option><option value="mes">Mês atual</option><option value="ant">Mês anterior</option><option value="tudo">Todo o histórico</option></select>
+      <select id="pnlMat" aria-label="Material"><option value="">Todos os materiais</option></select><select id="pnlPrf" aria-label="Perfil"><option value="">Todos os perfis</option></select>
+      <button class="btn" type="button" id="pnlCsv" disabled>Exportar (Excel)</button><button class="btn" type="button" id="pnlX">Fechar</button></div><div id="pnlC"></div></div><div id="pnlDica" role="status"></div>`;
+  document.body.appendChild(m); m.focus();
+  const q = id => m.querySelector("#" + id), fecha = () => m.remove(), dica = q("pnlDica");
+  q("pnlX").onclick = fecha; m.addEventListener("keydown", e => { if (e.key === "Escape"){ e.stopPropagation(); fecha(); } });
+  const mostra = e => { const t = e.target.closest && e.target.closest("[data-dica]"); if (!t){ dica.style.display = "none"; return; } dica.textContent = t.dataset.dica; dica.style.display = "block"; const r = t.getBoundingClientRect(), w = dica.offsetWidth;
+    dica.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + Math.min(r.width, 200) / 2 - w / 2)) + "px"; dica.style.top = Math.max(8, r.top - dica.offsetHeight - 6) + "px"; };
+  m.addEventListener("mouseover", mostra); m.addEventListener("focusin", mostra); m.addEventListener("mouseleave", () => dica.style.display = "none"); m.addEventListener("scroll", () => dica.style.display = "none");
+  let T = [];
+  try { const dir = await progDir(false, true); if (!dir) throw new Error("pasta da rede não encontrada"); T = pnlLer(await histRead(dir, true)).sort((a, b) => a.d - b.d); }
+  catch(e){ if (!m.isConnected) return; q("pnlSub").textContent = "Não li o histórico"; q("pnlC").innerHTML = `<div class="pnlB">Não consegui ler o histórico da rede: ${esc(e.message || e)}.<br><button class="btn" type="button" id="pnlRe" style="margin-top:10px">Tentar de novo</button></div>`; q("pnlRe").onclick = painelAbrir; return; }
+  if (!m.isConnected) return;
+  if (!T.length){ q("pnlSub").textContent = ""; q("pnlC").innerHTML = `<div class="pnlB">O histórico ainda não tem programas.</div>`; return; }
+  const op = (id, L) => q(id).insertAdjacentHTML("beforeend", L.map(([k]) => `<option>${esc(k)}</option>`).join(""));
+  op("pnlMat", pnlConta(T, x => x.mat)); op("pnlPrf", pnlConta(T, x => x.perfil));
+  const R$ = v => v == null ? "—" : "R$ " + fmtN(v, 2), pc = v => v == null ? "—" : fmtN(v * 100, 0) + "%", N = v => v.toLocaleString("pt-BR"), dt = d => d.toLocaleDateString("pt-BR"), pl = (n, a, b) => `${N(n)} ${n === 1 ? a : b}`;
+  let S = null;
+  const barras = (tit, L, un, nota) => { const tot = L.reduce((s, x) => s + x[1], 0), V = L.slice(0, 10), mx = V.length ? V[0][1] : 1;
+    return `<section class="pnlB"><h3>${tit}</h3>${V.map(([k, v]) => `<div class="pnlL" tabindex="0" data-dica="${esc(k)}: ${pl(v, ...un)} (${pc(v / tot)})"><span>${esc(k)}</span><i><b style="width:${Math.max(1, v / mx * 100)}%"></b></i><em>${N(v)}</em></div>`).join("") || "<p>Nada no período.</p>"}${L.length > 10 ? `<p>Mostrando 10 de ${N(L.length)}.</p>` : ""}${nota ? `<p>${nota}</p>` : ""}</section>`; };
+  const tabela = (cab, lin) => `<div class="pnlT"><table><thead><tr>${cab.map(([t, d]) => `<th${d ? ' class="d"' : ""}>${t}</th>`).join("")}</tr></thead><tbody>${lin}</tbody></table></div>`;
+  const linha = (x, cel) => `<tr tabindex="0" data-prog="${esc(x.key)}">${cel}</tr>`;
+  const pinta = () => {
+    const P = pnlPeriodo(q("pnlPer").value), fm = q("pnlMat").value, fp = q("pnlPrf").value, F = T.filter(x => (!fm || x.mat === fm) && (!fp || x.perfil === fp));
+    const de = (a, b) => F.filter(x => (!a || x.d >= a) && x.d < b); S = pnlResumo(de(P.a, P.b));
+    const A = P.pa && T[0].d <= P.pa ? pnlResumo(de(P.pa, P.pb)) : null, ini = P.a && P.a > T[0].d ? P.a : T[0].d;   // só compara se o histórico cobre o período anterior inteiro
+    q("pnlSub").textContent = `${dt(ini)} a ${dt(new Date(P.b - 1))} · fonte: histórico do Simulador`; q("pnlCsv").disabled = !S.pecas.length;
+    if (!S.pecas.length){ q("pnlC").innerHTML = `<div class="pnlB">Nenhum programa com esses filtros no período.</div>`; return; }
+    const cmp = (v, w, f) => A && w != null ? `<br>Período anterior: ${f(w)}` : "", nP = S.pecas.length;
+    const kpi = (t, v, s) => `<div class="pnlB pnlK"><h3>${t}</h3><strong>${v}</strong><small>${s}</small></div>`;
+    // colunas: por dia até 31 dias, acima disso por semana (segunda a domingo)
+    const d0 = new Date(ini.getFullYear(), ini.getMonth(), ini.getDate()), nd = Math.round((P.b - d0) / 864e5), sem = nd > 31, C = [];
+    if (sem) d0.setDate(d0.getDate() - (d0.getDay() + 6) % 7);
+    for (let a = new Date(d0); a < P.b; ){ const b = new Date(a); b.setDate(b.getDate() + (sem ? 7 : 1)); C.push({ a, b, n: new Set(S.L.filter(x => x.d >= a && x.d < b).map(x => x.key)).size }); a = b; }
+    const mx = Math.max(1, ...C.map(c => c.n)), dm = d => `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}`, passo = Math.ceil(C.length / 10), iMx = C.findIndex(c => c.n === mx);
+    const cols = `<section class="pnlB pnlG"><h3>Programas por ${sem ? "semana" : "dia"}</h3><div class="pnlCol">${C.map((c, i) => `<div tabindex="0" data-dica="${sem ? "Semana de " : ""}${dm(c.a)}: ${pl(c.n, "programa", "programas")}"><u>${i === iMx ? N(c.n) : ""}</u><b style="height:${c.n / mx * 130}px"></b><s>${i % passo ? "" : dm(c.a)}</s></div>`).join("")}</div></section>`;
+    const perda = S.custos.filter(x => x.ap != null).map(x => ({ x, v: x.custo * (1 - x.ap) })).sort((a, b) => b.v - a.v).slice(0, 12);
+    const ref = [...S.vezes].filter(([, v]) => v > 1).sort((a, b) => b[1] - a[1]).slice(0, 12), porKey = new Map(S.pecas.map(x => [x.key, x])), bs = k => new Set(S.L.filter(x => x.key === k && x.bucha).map(x => x.bucha)).size;
+    q("pnlC").innerHTML = `<div class="pnlKs">
+      ${kpi("Programas", N(nP), `${fmtN(nP / S.dias, 1)} por dia com programa salvo${cmp(nP, A && A.pecas.length, N)}`)}
+      ${kpi("Salvos mais de uma vez", pc(S.refeitos / nP), `${pl(S.refeitos, "programa refeito ou alterado", "programas refeitos ou alterados")}${cmp(0, A && A.pecas.length ? A.refeitos / A.pecas.length : null, pc)}`)}
+      ${kpi("Material por peça", R$(S.custo), `Mediana de ${pl(S.custos.length, "programa", "programas")} com preço de bucha${cmp(0, A && A.custo, R$)}`)}
+      ${kpi("Aproveitamento da bucha", pc(S.ap), `Mediana da secção: o resto vira cavaco${cmp(0, A && A.ap, pc)}`)}
+      ${kpi("Arruelas com 1 peça por ciclo", S.arr.length ? pc(S.arr1 / S.arr.length) : "—", `${N(S.arr1)} de ${pl(S.arr.length, "programa", "programas")} de arruela${cmp(0, A && A.arr.length ? A.arr1 / A.arr.length : null, pc)}`)}
+    </div><div class="pnlGr">${cols}
+      ${barras("Perfis mais programados", pnlConta(S.pecas, x => x.perfil), ["programa", "programas"])}
+      ${barras("Materiais", pnlConta(S.pecas, x => x.mat), ["programa", "programas"])}
+      ${barras("Buchas e tarugos mais usados", pnlConta(S.pecas, x => x.bucha), ["programa", "programas"], "Conta programas, não peças. Serve de guia para o estoque.")}
+      <section class="pnlB"><h3>Programas salvos mais vezes</h3>${ref.length ? tabela([["Programa"], ["Perfil"], ["Vezes", 1], ["Buchas diferentes", 1]], ref.map(([k, v]) => { const x = porKey.get(k); return linha(x, `<td>${esc(k)}</td><td>${esc(x.perfil)}</td><td class="d">${v}</td><td class="d">${bs(k)}</td>`); }).join("")) : "<p>Nenhum no período.</p>"}</section>
+      <section class="pnlB pnlG"><h3>Onde dá para economizar material</h3>${perda.length ? tabela([["Programa"], ["Perfil"], ["Ø int / Ø ext / altura"], ["Material"], ["Bucha"], ["Aproveitamento", 1], ["Material por peça", 1], ["Vira cavaco", 1]], perda.map(({ x, v }) => linha(x, `<td>${esc(x.key)}</td><td>${esc(x.perfil)}</td><td>${esc(x.nom.replace(/\.?0+(?=\/|$)/g, m => m[0] === "." ? "" : m).replace(/(\.\d*?)0+(?=\/|$)/g, "$1").replace(/\./g, ",").replace(/\//g, " / "))}</td><td>${esc(x.mat)}</td><td>${esc(x.bucha)}</td><td class="d">${pc(x.ap)}</td><td class="d">${R$(x.custo)}</td><td class="d">${R$(v)}</td>`)).join("")) + "<p>Clique num programa para procurar por ele. Uma bucha mais próxima da medida da peça reduz o valor da última coluna.</p>" : "<p>Nenhum programa com preço de bucha no período.</p>"}</section>
+    </div><div class="pnlB pnlN"><b>Como ler</b><br>Cada número de programa conta uma vez no período e vale o último salvo. O custo é só o material da bucha, pela tabela de compra: PU, NBR e Viton. Teflon, POM, Nylon e os outros não têm preço cadastrado e ficam fora do custo. O aproveitamento compara a secção da peça com a da bucha, sem contar bedame e altura. O histórico não guarda quantidade produzida, tempo de máquina, refugo nem quem fez.</div>`;
+    q("pnlC").querySelectorAll("tr[data-prog]").forEach(t => { const ir = () => { fecha(); homeHide(); $("btnVer").click(); setTimeout(() => { const v = $("verNum"); if (v){ v.value = t.dataset.prog.replace(/\D/g, ""); $("verForm").requestSubmit(); } }, 50); }; t.onclick = ir; t.onkeydown = e => { if (e.key === "Enter"){ e.preventDefault(); ir(); } }; });
+  };
+  ["pnlPer", "pnlMat", "pnlPrf"].forEach(id => q(id).onchange = pinta);
+  q("pnlCsv").onclick = () => { const n2 = (v, d) => v == null ? "" : v.toFixed(d).replace(".", ","), L = [["Data", "Programa", "Perfil", "Nominais", "Material", "Bucha", "Pecas/ciclo", "Vezes salvo", "Aproveitamento (%)", "Material por peca (R$)"]].concat(S.pecas.map(x => [dt(x.d), x.key, x.perfil, x.nom, x.mat, x.bucha, x.n ?? "", S.vezes.get(x.key), n2(x.ap == null ? null : x.ap * 100, 1), n2(x.custo, 2)]));
+    saveBytes(toCp1252(L.map(r => r.map(csvCell).join(";")).join("\r\n") + "\r\n"), "Painel de gestao.csv", "text/csv", "csv"); };
+  pinta();
+}
 // custo de material por peça: bucha do programa (TUBE a/b ou ;BUCHA AXB) × mm consumidos por ciclo (avanço do G92) ÷ peças por ciclo
 function pieceCost(text, perCycle){
   const m = /TUBE\s+([\d.]+)\/([\d.]+)/.exec(text) || /;BUCHA\s+([\d.]+)X([\d.]+)/i.exec(text);
@@ -6361,7 +6476,12 @@ function pieceCost(text, perCycle){
   const q = buchaPriceOf(a, b), perMm = buchaCost(a, b), n = Math.max(1, perCycle || 1);
   return { a, b, perMm, est: !q, mm: used / n, cost: perMm * used / n };
 }
-function costTxt(c){ if (!c) return ""; const R = v => "R$ " + v.toFixed(2).replace(".", ","); return ` · Bucha ${c.a ? gen15(c.a) + "x" + gen15(c.b) : "tarugo Ø" + gen15(c.b)}: ${R(c.perMm)}/mm${c.est ? " (estimado)" : ""} × ${fmtN(c.mm, 2)} mm = ${R(c.cost)} por peça`; }
+const veCusto = () => state.userTipo === "adm";   // 5.420.0: valores em R$ só para o administrador
+function costTxt(c){ const t = costTxtAdm(c); state.custoTxt = t; state.custoMsg = $("genMsg").textContent; return veCusto() ? t : ""; }
+function custoSync(){ const g = $("genMsg"), t = state.custoTxt; if (g && t){ const tem = g.textContent.includes(t);   // login depois de gerar: põe / tira o custo
+    if (veCusto()){ if (!tem && state.custoMsg && g.textContent.startsWith(state.custoMsg)) g.textContent += t; } else if (tem) g.textContent = g.textContent.replace(t, ""); }
+  try { renderBuchas(); } catch(e){} try { if (HIST_ROWS) histRenderInline(HIST_ROWS); } catch(e){} }
+function costTxtAdm(c){ if (!c) return ""; const R = v => "R$ " + v.toFixed(2).replace(".", ","); return ` · Bucha ${c.a ? gen15(c.a) + "x" + gen15(c.b) : "tarugo Ø" + gen15(c.b)}: ${R(c.perMm)}/mm${c.est ? " (estimado)" : ""} × ${fmtN(c.mm, 2)} mm = ${R(c.cost)} por peça`; }
 $("genType").onchange = buildForm;
 // 5.198.0 (usuário 07/12/2026, "programa para várias peças na PSA 108 com um bedame de 1.5"): só o campo do PSA 108 diz 0,8 a 1,5
 // (os perfis que copiaram a lista do PSA 108 continuam com o texto 0,8 a 1 mm)
@@ -7538,32 +7658,52 @@ function zerarFerrAbrir(inline){
     else if (a === "g"){ if (!play && cur === S.length - 1 && t >= 1) vai(0); play = !play; mostra(); } };
   monta(); raf = requestAnimationFrame(loop);
 }
+// 5.420.0: ícones de linha da tela inicial (no lugar dos emojis)
+const H_IC = {
+  novo: '<path d="M12 5v14M5 12h14"/>',
+  msg: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
+  ver: '<circle cx="11" cy="11" r="6"/><path d="m20 20-4.7-4.7"/>',
+  alt: '<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="m14 7 3 3"/>',
+  past: '<path d="M12 4l8 14H4z"/><circle cx="12" cy="13.5" r="2"/>',
+  abrir: '<path d="M3 6h6l2 2h10v11H3z"/>',
+  des3d: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
+  mesa: '<path d="M4 20V5l15 15z"/><path d="M8 16v-2l2 2z"/>',
+  progdes: '<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7M15 3v4h4"/>',
+  hist: '<circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/>',
+  ferr: '<path d="M15 4a5 5 0 0 0-5 6.5L4 16.5 7.5 20l6-6A5 5 0 0 0 20 9l-3 2-3-3z"/>',
+  docs: '<path d="M5 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H5zM21 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/>',
+  rpm: '<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5M4 17h16"/>',
+  zerar: '<circle cx="12" cy="12" r="6"/><path d="M12 3v5M12 16v5M3 12h5M16 12h5"/>',
+  mold: '<path d="M5 4h14M5 20h14M8 4v5h8V4M8 20v-5h8v5"/>',
+  painel: '<path d="M4 4v16h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/>' };
+const hIcone = k => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${H_IC[k] || ""}</svg>`;
 function homeHide(){ const h = $("home"); if (h) h.style.display = "none"; }
 function homeShow(){
   let h = $("home");
   if (!h){ h = document.createElement("section"); h.id = "home"; document.body.appendChild(h); }
   const top = (document.querySelector("header") || {}).offsetHeight || 60;
   h.style.cssText = `position:fixed;inset:0;z-index:1;overflow:auto;background:var(--bg);padding:${top + 18}px 20px 30px`;   // embaixo do cabeçalho (z-index 2)
-  const card = (id, ic, t, s) => `<button type="button" class="hcard" data-h="${id}"><span class="hic">${ic}</span><span><b>${t}</b><small>${s}</small></span></button>`;
+  const card = (id, ic, t, s) => `<button type="button" class="hcard" data-h="${id}"><span class="hic">${ic || hIcone(id)}</span><span><b>${t}</b><small>${s}</small></span></button>`;
   h.innerHTML = `<div class="hwrap">
-    <div class="hhead"><div><div class="htitle">${state.user ? "Olá, " + esc(state.user.split(" ")[0].replace(/\.$/, "")) : "Bem-vindo"}</div><div class="hsub">O que vamos fazer hoje?</div></div><div class="hclock"><div id="hTime"></div><div id="hDate"></div></div></div>
+    <div class="hhead"><div><div class="htitle">${state.user ? "Olá, " + esc(state.user.split(" ")[0].replace(/\.$/, "")) : "Bem-vindo"}</div><div class="hsub">Parts Seals · Programação CNC e desenho técnico</div></div><div class="hclock"><div id="hTime"></div><div id="hDate"></div></div></div>
     <div class="hsearch"><span>&#x1F50E;</span><input id="hFind" type="search" autocomplete="off" placeholder="Pesquisar perfil, atalho ou nº do programa (ex.: PSH 106, raspador, O-ring, 46025)"><kbd>Enter</kbd></div>
     <div class="hgrid">
-      ${card("novo", "&#x2795;", "Novo programa", "Escolher o perfil e gerar programa + desenho")}
-      ${card("msg", "&#x1F4F2;", "Peça pela mensagem", "Colar a medida que veio no WhatsApp: a peça sai pronta para conferir e salvar")}
-      ${card("ver", "&#x1F50E;", "Programas da I:", "Procurar por número, perfil ou medida (abre também sem rede)")}
-      ${card("alt", "&#x270F;&#xFE0F;", "Alterar programa", "Trocar a bucha, as peças por ciclo ou o bedame")}
-      ${card("past", "&#x1F9F0;", "Pastilhas", "Estoque, entrada e baixa")}
-      ${card("abrir", "&#x1F4C2;", "Abrir arquivo", "Simular um .PIT / .txt do computador")}
-      ${card("des3d", "&#x1F9CA;", "Desenho do 3D (Inventor)", "DXF do esboço ou STL do Inventor → desenho em PDF (ou arraste o arquivo para a tela)")}
-      ${card("mesa", "&#x270F;&#xFE0F;", "Mesa de desenho", "Desenhar a peça: perfil 2D + 3D → desenho em PDF, programa, STL e DXF")}
-      ${card("progdes", "&#x1F4D0;", "Desenho do programa", "Desenho a partir de um programa aberto ou colado")}
-      ${card("hist", "&#x1F5C2;&#xFE0F;", "Histórico", "Programas salvos pelo Simulador")}
-      ${card("ferr", "&#x1F527;", "Ferramentas", "Cadastro das ferramentas e pastilhas de cada T")}
-      ${card("docs", "&#x1F4C4;", "Documentos", "POPs e manuais do Simulador")}
-      ${card("rpm", "&#x2699;&#xFE0F;", "Tabela de RPM", "Rotação S pelo maior Ø (e Celeron)")}
-      ${card("zerar", "&#x1F3AF;", "Zerar ferramenta", "Passo a passo animado para zerar a ferramenta que trocou (G54 e as outras já zeradas)")}
-      ${card("mold", "&#x1F3ED;", "Moldagem", "FLANGE pelas medidas do molde (eixo e camisa) e passo a passo da moldagem")}
+      ${card("novo", "", "Novo programa", "Escolher o perfil e gerar programa + desenho")}
+      ${card("msg", "", "Peça pela mensagem", "Colar a medida que veio no WhatsApp: a peça sai pronta para conferir e salvar")}
+      ${card("ver", "", "Programas da I:", "Procurar por número, perfil ou medida (abre também sem rede)")}
+      ${card("alt", "", "Alterar programa", "Trocar a bucha, as peças por ciclo ou o bedame")}
+      ${card("past", "", "Pastilhas", "Estoque, entrada e baixa")}
+      ${card("abrir", "", "Abrir arquivo", "Simular um .PIT / .txt do computador")}
+      ${card("des3d", "", "Desenho do 3D (Inventor)", "DXF do esboço ou STL do Inventor → desenho em PDF (ou arraste o arquivo para a tela)")}
+      ${card("mesa", "", "Mesa de desenho", "Desenhar a peça: perfil 2D + 3D → desenho em PDF, programa, STL e DXF")}
+      ${card("progdes", "", "Desenho do programa", "Desenho a partir de um programa aberto ou colado")}
+      ${card("hist", "", "Histórico", "Programas salvos pelo Simulador")}
+      ${card("ferr", "", "Ferramentas", "Cadastro das ferramentas e pastilhas de cada T")}
+      ${card("docs", "", "Documentos", "POPs e manuais do Simulador")}
+      ${card("rpm", "", "Tabela de RPM", "Rotação S pelo maior Ø (e Celeron)")}
+      ${card("zerar", "", "Zerar ferramenta", "Passo a passo animado para zerar a ferramenta que trocou (G54 e as outras já zeradas)")}
+      ${card("mold", "", "Moldagem", "FLANGE pelas medidas do molde (eixo e camisa) e passo a passo da moldagem")}
+      ${state.userTipo === "adm" ? card("painel", "", "Painel de gestão", "Produção, custo de material e aproveitamento da bucha (só administrador)") : ""}
     </div>
     <div class="hsec" style="display:flex;align-items:center;justify-content:space-between;gap:10px"><span>Perfis</span>${catOcultoBox("catHideH")}</div>` +
     catGroups().filter(([gname]) => gname !== "Moldagem").map(([gname, list]) => `<div class="hfam">${esc(gname)}</div><div class="hprofs">` +
@@ -7592,7 +7732,7 @@ function homeShow(){
   h.querySelectorAll("[data-prof]").forEach(b => b.onclick = () => { chooseProf(b.dataset.prof); homeHide(); });
   h.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => catInfo(b.dataset.cat));   // 5.127.0: catálogo sem gerador
   h.querySelectorAll("[data-h]").forEach(b => b.onclick = () => {
-    const k = b.dataset.h; homeHide();
+    const k = b.dataset.h; if (k === "painel"){ painelAbrir(); return; } homeHide();   // 5.420.0: o painel abre por cima do Início
     if (k === "novo") openProfPicker(); else if (k === "msg") pecaAbrir(""); else if (k === "ver") $("btnVer").click(); else if (k === "alt") $("btnAlt").click();
     else if (k === "past") pastOpen(); else if (k === "abrir") $("file").click(); else if (k === "colar") $("btnPaste").click();
     else if (k === "des3d") $("file3D").click();   // 5.183.0 (usuário: "precisa ser na tela inicial, não dentro de um perfil")
@@ -8346,13 +8486,14 @@ async function altRegistrar(dir, gp, pitName, fagor){   // devolve o texto para 
   catch(e){ return " · alteração NÃO registrada: " + e.message; }
 }
 const HIST_SHOW = ["Data", "Programa", "Perfil", "Nominais", "Comentario", "Pecas/ciclo", "Custo peca (R$)", "Material", "Bucha I", "Bucha E", "Maquina"];
+const histShow = () => HIST_SHOW.filter(k => veCusto() || k !== "Custo peca (R$)");   // 5.420.0
 let HIST_ROWS = null;
 function histRenderInline(rows, note){
   if (!$("histTi")) return;
   HIST_ROWS = rows || [];
-  const head = HIST_ROWS[0] || HIST_COLS, data = HIST_ROWS.slice(1).reverse(), idx = HIST_SHOW.map(k => head.indexOf(k));
+  const head = HIST_ROWS[0] || HIST_COLS, data = HIST_ROWS.slice(1).reverse(), idx = histShow().map(k => head.indexOf(k));
   const q = ($("histQi").value || "").toLowerCase(), list = q ? data.filter(r => r.join(" ").toLowerCase().includes(q)) : data;
-  const th = `<tr>${HIST_SHOW.map(k => `<th style="text-align:left;padding:6px 8px;background:#f1f3f5;position:sticky;top:0;border-bottom:1px solid #dde1e6">${esc(k === "Comentario" ? "Comentário" : k === "Pecas/ciclo" ? "Peças/ciclo" : k === "Custo peca (R$)" ? "Custo peça (R$)" : k === "Maquina" ? "Máquina" : k)}</th>`).join("")}</tr>`;
+  const th = `<tr>${histShow().map(k => `<th style="text-align:left;padding:6px 8px;background:#f1f3f5;position:sticky;top:0;border-bottom:1px solid #dde1e6">${esc(k === "Comentario" ? "Comentário" : k === "Pecas/ciclo" ? "Peças/ciclo" : k === "Custo peca (R$)" ? "Custo peça (R$)" : k === "Maquina" ? "Máquina" : k)}</th>`).join("")}</tr>`;
   const fi = head.indexOf("Arquivo Fagor");
   $("histTi").innerHTML = th + list.map((r, i) => `<tr data-pit="${esc(fi >= 0 ? (r[fi] || "") : "")}" title="Clique para abrir no simulador" style="cursor:pointer;background:${i % 2 ? "#fafbfc" : "#fff"}">${idx.map(j => `<td style="padding:4px 8px;border-bottom:1px solid #eef0f2;white-space:nowrap">${esc(j >= 0 ? (r[j] || "") : "")}</td>`).join("")}</tr>`).join("");
   $("histInfo").textContent = `${data.length} programas` + (note ? " · " + note : "") + " · clique numa linha para abrir o programa";
@@ -8383,7 +8524,7 @@ async function openHistory(){
   const rows = await histRead(dir), head = rows[0] || HIST_COLS, data = rows.slice(1).reverse();
   let m = $("histModal"); if (!m){ m = document.createElement("div"); m.id = "histModal"; m.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:30px 12px"; document.body.appendChild(m); }
   m.onclick = e => { if (e.target === m) m.remove(); };
-  const show = ["Data", "Programa", "Perfil", "Nominais", "Comentario", "Pecas/ciclo", "Custo peca (R$)", "Material", "Bucha I", "Bucha E", "Maquina"].map(k => head.indexOf(k));
+  const show = histShow().map(k => head.indexOf(k));
   const tr = r => `<tr>${show.map(i => `<td style="padding:4px 8px;border-bottom:1px solid #e3e6ea;white-space:nowrap">${esc(i >= 0 ? (r[i] || "") : "")}</td>`).join("")}</tr>`;
   m.innerHTML = `<div style="background:#fff;border-radius:12px;max-width:1200px;width:100%;padding:16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.35);color:#222">
     <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><b style="font:700 16px Segoe UI,Arial">Histórico de programas salvos</b>
@@ -14232,7 +14373,7 @@ function renderBuchas(){
   const ex = new Set(buchasAll().extra.map(([a, b]) => a + "/" + b));
   if (cur){ const [ci, co] = cur.split("/"); const iI = document.querySelector("#genBox [data-k=bi]"), iO = document.querySelector("#genBox [data-k=bo]"); if (iI) iI.placeholder = "automática: " + ci; if (iO) iO.placeholder = "automática: " + co; }
   $("buchaSum").textContent = BUCHA_MAT ? "Buchas ROT (" + (BUCHA_MAT === "VITON" ? "Viton" : "NBR") + ")" : "Buchas (tabela + adicionadas)";
-  $("buchaList").innerHTML = buchasList().map(([a, b]) => { const k = a + "/" + b, nm = BUCHA_MAT ? (buchaPriceOf(a, b) || {}).cod : BUCHA_NOMINAL[k], pr = buchaPriceOf(a, b); return `<span class="${ex.has(k) ? "x" : ""} ${k === (curC || cur) ? "on" : ""}" title="${a ? "bucha" : "tarugo"}${BUCHA_MAT ? " ROT " + BUCHA_MAT : ""}${nm ? " (" + (BUCHA_MAT ? "cód. " : "compra ") + nm + ")" : ""}${pr ? " · R$ " + pr.price.toFixed(2).replace(".", ",") + " / " + pr.len + " mm (R$ " + pr.perMm.toFixed(2).replace(".", ",") + "/mm)" : " · sem preço"}">${a ? a + "/" + b : "T Ø" + b}${nm ? ` (${nm})` : ""}<a href="#" data-rm="${k}" title="remover">✕</a></span>`; }).join("")
+  $("buchaList").innerHTML = buchasList().map(([a, b]) => { const k = a + "/" + b, nm = BUCHA_MAT ? (buchaPriceOf(a, b) || {}).cod : BUCHA_NOMINAL[k], pr = buchaPriceOf(a, b); return `<span class="${ex.has(k) ? "x" : ""} ${k === (curC || cur) ? "on" : ""}" title="${a ? "bucha" : "tarugo"}${BUCHA_MAT ? " ROT " + BUCHA_MAT : ""}${nm ? " (" + (BUCHA_MAT ? "cód. " : "compra ") + nm + ")" : ""}${!veCusto() ? "" : pr ? " · R$ " + pr.price.toFixed(2).replace(".", ",") + " / " + pr.len + " mm (R$ " + pr.perMm.toFixed(2).replace(".", ",") + "/mm)" : " · sem preço"}">${a ? a + "/" + b : "T Ø" + b}${nm ? ` (${nm})` : ""}<a href="#" data-rm="${k}" title="remover">✕</a></span>`; }).join("")
     + (buchasAll().hide.size ? ` <a href="#" data-restore="1" style="font-size:12px">restaurar removidas (${buchasAll().hide.size})</a>` : "");
 }
 $("bAdd").onclick = () => {
@@ -14743,6 +14884,7 @@ function tipoSet(tipo){
   try { if (tipo) sessionStorage.setItem("ps_userTipo", tipo); else sessionStorage.removeItem("ps_userTipo"); } catch(e){}
   for (const t of Object.keys(TIPOS)) document.body.classList.toggle("tp-" + t, tipo === t);
   if (tipo === "adm") try { const eb = document.getElementById("errBanner"); if (eb && eb.dataset.aviso) eb.remove(); } catch(e){}   // 5.252.0: entrou como adm → tira a faixa laranja já aberta
+  custoSync(); if (tipo !== "adm" && $("pnl")) $("pnl").remove();   // 5.420.0
   const b = $("btnUser"); if (b) b.title = state.user ? `${state.user} · ${TIPOS[tipo] || ""} · trocar senha${tipo === "adm" ? " · cadastrar usuários" : ""}` : "Entrar com o seu usuário";
 }
 function userSet(name, tipo){

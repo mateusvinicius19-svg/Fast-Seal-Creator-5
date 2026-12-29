@@ -573,7 +573,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo"><svg viewBox="0 2 138 138" role="img" aria-label="Perfil da vedação"><path d="M33 4H105L113 13.5 116 60Q117 67 119 73L134 123 121 135H17L4 123 19 73Q21 67 22 60L25 13.5Z" fill="#e82d30"/><circle cx="68" cy="111.5" r="27" fill="#1d1d1b"/></svg></div>   <!-- perfil da vedação em corte, tirado do logo Parts Seals; o mesmo desenho dos ícones app/*.png e Iniciar/simulador.ico -->
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.450.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.451.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -11793,6 +11793,7 @@ function psr212StdViews(p, PT){
     g += `<text x="${X(H / 2)}" y="${yd + 40}" class="vt" text-anchor="middle">SECÇÃO (ampliada)</text>`; }
   return g;
 }
+const COTA_MED = ["psh102r", "psh104r", "psh117r", "pse102r", "pse104r"];   // 5.450.0 (usuário 29/12/2026: "Fazer nos 4"): cotas como o operador mede, em todos os de anel de apoio reto
 function pseViewsSVG(p, PT){
   const G = pseG(p), H = p.h, prof = profileOf(p);
   const f = v => fmtN(v, 2), tl = (base, t, sc) => (sc && secTolOv(p, base)) || (t ? tolMk(base, String(t), String(-t)) : esc(base)), tm = (base, t, sc) => (sc && secTolOv(p, base)) || (t ? tolMk(base, "0", String(-t)) : esc(base));
@@ -11823,7 +11824,7 @@ function pseViewsSVG(p, PT){
   let g = "";
   // 5.448.0 (usuário 29/12/2026, PSH 102 R): cada medida uma vez só, o que não dá para medir em ( ), o canal do anel vazio com a parede (calcanhar externo → Ø do
   // rebaixo, micrômetro de esfera) e a altura, e o anel de apoio desenhado ao lado com altura e secção
-  const N = p.tipoGen === "psh102r", rf = t => N ? `(${t})` : t, sc0 = sc, iw0 = iw;
+  const N = COTA_MED.includes(p.tipoGen), rf = t => N ? `(${t})` : t, sc0 = sc, iw0 = iw;
   boxes.forEach((bx, vi) => {
     const iw = N && vi ? iw0 - 90 : iw0, sc = Math.min(sc0, iw / H);
     const x0 = bx[0] + ML + (iw - H * sc) / 2, yT = bx[1] + MT + (ihv[vi] - (rTop - rBot) * sc) / 2;
@@ -11847,13 +11848,14 @@ function pseViewsSVG(p, PT){
       if (N){ if (!vi) g += call(PX((za + zb) / 2), PY((rI + rO) / 2), PX((za + zb) / 2), yTop - 26, `anel de apoio Ø${f(G.ringI)} x Ø${f(G.ringO)}`, "start"); } else
       g += call(PX((za + zb) / 2), PY((rI + rO) / 2), xb - 12, G.coneIn || G.degIn ? (vi ? yBot + (G.P117 ? 46 : 34) : PY(G.extCalc / 2) - 14) : PY(rO) - (vi ? 40 : 30), vi ? `${G.cone ? "calço 45°" : "anel de apoio"} altura ${ringHTol(p, G.Ls)} x ${f((G.ringO - G.ringI) / 2)}` : `${G.cone ? "calço 45°" : G.degIn ? "anel" : "anel de apoio"} Ø${f(G.ringI)} x Ø${f(G.ringO)} x ${ringHTol(p, G.Ls)}`, "end");
     }
-    if (G.O107) g += `<circle cx="${PX(-G.OC / 2)}" cy="${PY(G.Dm / 2)}" r="${G.OC / 2 * sc}" fill="#e6e6e6" fill-opacity=".8" stroke="#111" stroke-width="1.2"/>` + call(PX(-G.OC / 2) + G.OC / 2 * sc * 0.7, PY(G.Dm / 2) - G.OC / 2 * sc * 0.7, xf + 8, yTop - 28, vi ? `O-ring ${f(G.OC)} · alojamento prof. ${f(G.prof)} · R${f(G.Rg)}` : `O-ring ${f(G.OC)} x Ø int. ${f(G.Dm - G.OC)}`, "start");
+    if (G.O107 && N && vi) g += hdim(PX(-G.prof), xf, yC, f(G.prof)) + `<text x="${xf - 4}" y="${yC + 17}" class="tn" text-anchor="end">(R${f(G.Rg)})</text>`;   // canal do O-ring vazio: profundidade medida, raio de referência
+    else if (G.O107) g += `<circle cx="${PX(-G.OC / 2)}" cy="${PY(G.Dm / 2)}" r="${G.OC / 2 * sc}" fill="#e6e6e6" fill-opacity=".8" stroke="#111" stroke-width="1.2"/>` + call(PX(-G.OC / 2) + G.OC / 2 * sc * 0.7, PY(G.Dm / 2) - G.OC / 2 * sc * 0.7, xf + 8, yTop - 28, vi ? `O-ring ${f(G.OC)} · alojamento prof. ${f(G.prof)} · R${f(G.Rg)}` : `O-ring ${f(G.OC)} x Ø int. ${f(G.Dm - G.OC)}`, "start");
     // altura total e comprimento do lábio (em cima)
     const r1 = yTop - 50, r2 = yTop - 24;
     if (!N || vi){
     g += ln(xb, PY((G.wiper ? G.tipOut : G.xoBack) / 2) - 3, xb, r1 - 6, "e") + ln(xf, PY(G.xo1 / 2) - 3, xf, r1 - 6, "e") + hdim(xb, xf, r1, (tolNum(p.thS) !== null || tolNum(p.thI) !== null) ? tolMk("H " + f(H), p.thS, p.thI) : tm("H " + f(H), Math.min(G.tol.sec, 0.4)));   // altura: no máximo −0,4 (usuário 09/11/2026)
     if (G.wiper){ const xw = PX(-G.Hb); g += ln(xw, PY(G.xoBack / 2) - 3, xw, r2 - 6, "e") + hdim(xb, xw, r2, f(G.prot)) + hdim(xw, xf, r2, tm("corpo " + f(G.Hb), Math.min(G.tol.sec, 0.4))); } else
-    g += ln(PX(G.zO - G.lipLen), PY(G.extCalc / 2) - 3, PX(G.zO - G.lipLen), r2 - 6, "e") + hdim(PX(G.zO - G.lipLen), PX(G.zO), r2, rf(f(G.lipLen))) + (G.zO < 0 ? ln(PX(G.zO), PY(G.xo1 / 2) - 3, PX(G.zO), r2 - 6, "e") + hdim(PX(G.zO), xf, r2, f(G.rec)) : "");
+    g += ln(PX(G.zO - G.lipLen), PY(G.extCalc / 2) - 3, PX(G.zO - G.lipLen), r2 - 6, "e") + hdim(PX(G.zO - G.lipLen), PX(G.zO), r2, rf(f(G.lipLen))) + (G.zO < 0 ? ln(PX(G.zO), PY(G.xo1 / 2) - 3, PX(G.zO), r2 - 6, "e") + (N && xf - PX(G.zO) < 34 ? hdim(PX(G.zO), xf, r2, "") + `<text x="${xf + 15}" y="${r2 + 4}" class="t">${f(G.rec)}</text>` : hdim(PX(G.zO), xf, r2, f(G.rec))) : "");
     }
     if (vi === 0) {
       const yB = yBot + MB - 14;
@@ -11866,7 +11868,7 @@ function pseViewsSVG(p, PT){
       g += ord(xf + 28, PY(G.intAp / 2), yB, PX(G.zI - G.chI), tl("Ø " + f(G.intAp), G.tol.A));
       if (G.wiper) g += ord(xb - (T211 ? 28 : 132), PY(G.tipIn / 2), yB, PX(-H + G.cTz), tl("Ø " + f(G.tipIn), G.tol.A));
       if (G.coneIn || G.degIn) g += ord(xb - (G.P117 ? 114 : 98), PY(G.dS / 2), yB, xb, "Ø " + f(G.dS));   // PSH 102: Ø do degrau
-      if (G.step) g += ord(xb - 158, PY(G.dS / 2), yB, PX(-G.Hb + G.chc), "Ø " + f(G.dS));   // PSR 212: Ø do degrau   // v5.21.23: PSR 211 — Ø do lábio (ponta do raspador) também do lado de trás (usuário 12/11/2026)
+      if (G.step) g += ord(xb - (N ? 98 : 158), PY(G.dS / 2), yB, PX(-G.Hb + G.chc), "Ø " + f(G.dS));   // PSR 212: Ø do degrau   // v5.21.23: PSR 211 — Ø do lábio (ponta do raspador) também do lado de trás (usuário 12/11/2026)
       g += ord(xf + 56, PY(G.xgIn / 2), yB, PX(G.zI), rf("Ø " + f(G.xgIn)));
       g += ord(xf + 84, PY(G.xgOut / 2), yB, PX(G.zO), rf("Ø " + f(G.xgOut)));
       g += ord(xf + 112, PY(G.extAp / 2), yB, PX(G.zO - (G.chOz ?? G.chO)), tl("Ø " + f(G.extAp), G.tol.D));
@@ -11892,11 +11894,15 @@ function pseViewsSVG(p, PT){
           g += ln(xb - 2, yS, xw - 5, yS, "e") + vdim(xw, PY(G.extCalc / 2), yS, f((G.extCalc - G.dS) / 2)) + vdim(xw, yS, PY(G.intCalc / 2), rf(f((G.dS - G.intCalc) / 2)));
           g += ln(xb, yS + 3, xb, yb + 6, "e") + ln(w, PY(G.intCalc / 2) + 3, w, yb + 6, "e") + hdim(xb, w, yb, tolMk(f(G.Ls), "0.1", "0"));   // abertura do canal só para mais; a altura do anel só para menos (ringHTol): o anel sempre entra
         } else g += call(w, PY((G.intCalc + G.dS) / 4), xb - 12, yBot + (G.P117 ? 30 : 14), `degrau Ø${f(G.dS)} x ${f(G.Ls)}`, "end");
-        if (G.P117){ const x1 = PX(G.zS + G.aVb), x2 = PX(G.zS + G.aVb + G.aVf); g += ln(x1, PY(G.Vd / 2) + 3, x1, rv - 8, "e") + call(x1, PY(G.Vd / 2) + 2, xb - 12, rv, `V Ø${f(G.Vd)} · ${f(G.aVb)} + ${f(G.aVf)} · ${fmtN(Number(p.vAb) > 5 ? Number(p.vAb) : 30, 0)}°/${fmtN(Number(p.vAf) > 5 ? Number(p.vAf) : 45, 0)}°`, "end"); }
+        if (G.P117){ const x1 = PX(G.zS + G.aVb), x2 = PX(G.zS + G.aVb + G.aVf); g += ln(x1, PY(G.Vd / 2) + 3, x1, rv - 8, "e") + call(x1, PY(G.Vd / 2) + 2, N ? x1 : xb - 12, N ? yBot + 50 : rv, N ? `V (${f(G.aVb)} + ${f(G.aVf)}) · (${fmtN(Number(p.vAb) > 5 ? Number(p.vAb) : 30, 0)}°/${fmtN(Number(p.vAf) > 5 ? Number(p.vAf) : 45, 0)}°)` : `V Ø${f(G.Vd)} · ${f(G.aVb)} + ${f(G.aVf)} · ${fmtN(Number(p.vAb) > 5 ? Number(p.vAb) : 30, 0)}°/${fmtN(Number(p.vAf) > 5 ? Number(p.vAf) : 45, 0)}°`, N ? "start" : "end"); }
       } else if (G.step){   // PSR 212: degrau — comprimento em Z e profundidade no raio, mais o chanfro da aresta do degrau
         const xw = PX(-G.Hb), xS = PX(G.zS), yS = PY(G.dS / 2), yE = PY(G.extCalc / 2), yM = (yS + yE) / 2 + 4, xv = xw - 12;
+        if (N){ const xp = xb - 20, yI = PY(G.intCalc / 2);   // PSE: canal do anel no externo — parede do calcanhar interno até o Ø do rebaixo, espessura em ( ) e altura
+          g += ln(xb - 2, yS, xp - 5, yS, "e") + vdim(xp, yS, yI, f((G.dS - G.intCalc) / 2)) + vdim(xp, yE, yS, rf(f((G.extCalc - G.dS) / 2)));
+          g += ln(xS, yE - 3, xS, r2 - 6, "e") + hdim(xb, xS, r2, tolMk(f(G.Ls), "0.1", "0"));
+        } else {
         g += ln(xw, yS - 3, xw, yM - 6, "e") + hdim(xw, xS, yM, f(G.Ls));
-        g += ln(PX(-G.Hb + G.chc), yS, xv - 5, yS, "e") + vdim(xv, yE, yS, f((G.extCalc - G.dS) / 2));
+        g += ln(PX(-G.Hb + G.chc), yS, xv - 5, yS, "e") + vdim(xv, yE, yS, f((G.extCalc - G.dS) / 2)); }
         if (G.cone) g += call(PX(G.zS - G.cone.k / 2), PY((G.extCalc / 2 - G.cone.f + G.dS / 2) / 2), xS + 30, yE - 18, "degrau 45°", "start");   // PSE 102
         if (G.ring) g += call(PX(-H + G.chc / 2), PY(G.intCalc / 2 + G.chc / 2), xb - 12, PY(G.intCalc / 2) + 24, `${f(G.chc)} x 45°`, "end");   // PSE 102 R: degrau reto; chanfro só no interno de trás
         else g += call(PX(G.zS + G.chc / 2), PY(G.extCalc / 2 - G.chc / 2), xS + 30, yE - 18, `${f(G.chc)} x 45°`, "start");
@@ -11908,7 +11914,7 @@ function pseViewsSVG(p, PT){
       g += ln(PX(G.zO - (G.chOz ?? G.chO)), PY(G.extAp / 2), xt + 5, PY(G.extAp / 2), "e") + ln(PX(G.zI - G.chI), PY(G.intAp / 2), xt + 5, PY(G.intAp / 2), "e");
       g += ln(PX(G.zO), PY(G.xgOut / 2), xc + 5, PY(G.xgOut / 2), "e") + ln(PX(G.zI), PY(G.xgIn / 2), xc + 5, PY(G.xgIn / 2), "e");
       g += vdim(xc, PY(G.extAp / 2), PY(G.xgOut / 2), f((G.extAp - G.xgOut) / 2), 1);
-      g += vdim(xc, PY(G.xgOut / 2), PY(G.xgIn / 2), rf(f((G.xgOut - G.xgIn) / 2)), 1);
+      g += vdim(xc, PY(G.xgOut / 2), PY(G.xgIn / 2), N && (G.xgOut - G.xgIn) / 2 * sc < 40 ? `<tspan style="font-size:9px">${rf(f((G.xgOut - G.xgIn) / 2))}</tspan>` : rf(f((G.xgOut - G.xgIn) / 2)), 1);
       g += vdim(xc, PY(G.xgIn / 2), PY(G.intAp / 2), f((G.xgIn - G.intAp) / 2), 1);
       // secção: do lábio externo ao lábio interno (Ø ext. do lábio → Ø int. do lábio) em todos, PSH também
       // (usuário 09/11/2026: 54,50 → 44,00 = 5,25 = 1,30 + 2,55 + 1,40; antes o PSH media do calcanhar → ponta do lábio)
@@ -11918,7 +11924,7 @@ function pseViewsSVG(p, PT){
       if (G.wiper) g += call(PX(-H + G.cTz + 0.2), PY(G.tipOut / 2), xb + 6, yBot + 52, `corpo ${f(G.Hb)} · raspador ${f(G.prot)} a ${fmtN(G.wAng, 0)}° · ponta ${f(G.tth)} · raiz Ø${f(G.rootOut)}` + (G.step ? ` · degrau Ø${f(G.dS)} x ${f(G.Ls)}` : ""), "start");
       // comprimento do lábio embaixo, profundidade e abertura do canal
       const rb = yBot + 34;
-      g += (N ? "" : ln(PX(G.zI - G.lipLen), PY(G.intCalc / 2) + 3, PX(G.zI - G.lipLen), rb + 6, "e")) + ln(PX(G.zI), PY(G.xi1 / 2) + 3, PX(G.zI), rb + 6, "e") + (N ? "" : hdim(PX(G.zI - G.lipLen), PX(G.zI), rb, f(G.lipLen)));   // PSH 102 R: o comprimento do lábio já está em cima
+      g += (N ? "" : ln(PX(G.zI - G.lipLen), PY(G.intCalc / 2) + 3, PX(G.zI - G.lipLen), rb + 6, "e")) + (N && !(G.rec > 0 && G.zI < 0) ? "" : ln(PX(G.zI), PY(G.xi1 / 2) + 3, PX(G.zI), rb + 6, "e")) + (N ? "" : hdim(PX(G.zI - G.lipLen), PX(G.zI), rb, f(G.lipLen)));   // PSH 102 R: o comprimento do lábio já está em cima
       if (G.rec > 0 && G.zI < 0) g += ln(xf, PY(G.xgIn / 2), xf, rb + 6, "e") + hdim(PX(G.zI), xf, rb, f(G.rec));
       if (!G.O107) g += hdim(PX(-G.prof), xf, yC, f(G.prof));
       if (!G.O107) g += `<text x="${xf - 4}" y="${yC + 17}" class="tn" text-anchor="end">${rf(fmtN(G.ang, 1) + "°")}</text>`;
@@ -13608,7 +13614,7 @@ function drawingSVGCore(p){ // PSE 120 (usuário 16/11/2026): UM desenho só par
   }
   }
   if (p.tipoGen !== "custom") g = chanfrosIguais(g, ["lip", "dpr", "psg106"].includes(p.tipoGen));
-  if (p.tipoGen === "psh102r") g = g.replace(/(<text [^>]*class="tn"[^>]*>)((?:\d+x )?\d+,\d+ x \d+°)(?=<\/text>)/g, "$1($2)");   // 5.448.0: chanfro é visto por aproximação
+  if (COTA_MED.includes(p.tipoGen)) g = g.replace(/(<text [^>]*class="tn"[^>]*>)((?:\d+x )?\d+,\d+ x \d+°)(?=<\/text>)/g, "$1($2)");   // 5.448.0: chanfro é visto por aproximação
   const notes = p.tipoGen === "pse22" ? (() => { const { G, k } = pse22Part(Object.assign({}, p, { dint: p.dAl, dext: p.DAl, h: p.hAl, hp: "" }));
     return [`PSE 22 (PS26B) · ${PSE22_PECAS[k]} · alojamento Ø${fmtN(G.d, 2)} x Ø${fmtN(G.D, 2)} x ${fmtN(G.H, 2)} · altura da peça ${fmtN(G.hp, 2)}${k === "B" ? " · 2 arruelas por conjunto" : ""} · material ${esc(p.mat || "")} · Cotas em mm`]; })() : p.ringA && is138(p.tipoGen) ? [`${(R => pse102rPiece(p) === "A" ? `Anel de borracha (peça A, ${R}-2)` : `Anel de ${p.tipoGen === "pse300" ? "PU" : "teflon"} (${R}-1)`)(p.tipoGen === "psh138" ? "RS20A" : p.tipoGen === "psh238" ? "RS20C" : p.tipoGen === "pse238" ? "PS20C" : p.tipoGen === "pse300" ? "PS20I" : "PS20A")} do ${pieceName(p)} · ${p.tipoGen === "psh138" || p.tipoGen === "psh238" ? "haste" : "alojamento"} Ø${fv3(p.dAl)} x Ø${fv3(p.DAl)} x ${fv3(p.hAl)} · Ø int. ${fv3(p.dint)} · Ø ext. ${fv3(p.dext)} · altura ${fv3(p.h)} · material ${p.mat} · cotas em mm`] : p.ringA ? [`Anel de apoio (peça A) do ${pieceName(p)} ${fv3(p.dAl)} x ${fv3(p.DAl)} x ${fv3(p.hAl)} · Ø int. ${fv3(p.dint)} · Ø ext. ${fv3(p.dext)} · largura ${fv3(p.h)}${is120(p.tipoGen) ? " · 2 por conjunto" : ""} · material ${p.mat} · cotas em mm`] : p.tipoGen === "custom" ? [p.customNotes || "cotas em mm"] : p.tipoGen === "tarugo" ? [`Tarugo maciço (sem furo) · Ø${fv3(p.dext)} x ${fv3(p.h)} · chanfro externo frente e trás ${fv3(tarugoCh(p))} x 45° · cotas em mm`] : S15_TYPES.includes(p.tipoGen) ? (() => { const G = s15Geom(p); return [`${G.LIP_OUT ? "Lábio externo" : "Lábio interno"} Ø${fv3(G.lipD)} no meio da altura, ponta R${fv3(G.Rt)} · face Ø${fv3(G.faceD)} · ${G.LIP_OUT ? "interno" : "externo"} Ø${fv3(G.grvD)}, chanfros ${fv3(G.c)} x 45° · canal ${fv3(G.w)} x ${fv3(G.g)} (R${fv3(G.Rg)}) · secção ±${fv3(G.tol.sec)} · cotas em mm`]; })() : p.tipoGen === "dual" ? (() => { const G = dualGeom(p); return [`Dual Seal · lábios a ${fmtN(G.H / 4, 2)} e ${fmtN(3 * G.H / 4, 2)} da face · ${String(p.med || "A").toUpperCase() === "P" ? "medidas da peça (ponta dos lábios na medida)" : `${p.alojDone ? `alojamento (altura ${fv3(p.alojH0)} → ${fv3(p.h)}) · ` : ""}lábio ext. Ø${fv3(G.lipO)} (+${fv3(G.d)}) · lábio int. Ø${fv3(G.lipI)} (−${fv3(G.dI)})`} · vales Ø${fv3(G.valO)} / Ø${fv3(G.valI)} · secção ±${fv3(G.tol.sec, 1)} · cotas em mm`]; })() : p.tipoGen === "psr118" ? (() => { const G = psr118Geom(p); return [`Raspador PSR 118 com O-ring por fora · B ${fmtN(G.B, 2)} · C ${fmtN(G.C, 2)} · D ${fmtN(G.Dl, 2)} · R${fmtN(G.R, 2)} · paralelo na ponta ${fmtN(G.P, 2)} · convite ${fmtN(G.cv, 2)} em ${fmtN(G.Lc, 2)} · chanfros do corpo ${fmtN(G.cE, 2)} x 45°${G.cX > 0.01 ? ` · raio R no Ø ext. ${fmtN(G.cX, 2)} x 45°` : ""} · furo: chanfro ${fmtN(G.cIf, 2)} x 45°, alívio ${fmtN(G.n, 2)}, atrás ${fmtN(G.Lb, 2)} x 30° · Cotas em mm`]; })() : 
 p.tipoGen === "psr101" ? (() => { const G = psr101Geom(p); return [`Raspador PSR 101 · alturas h1 ${fmtN(G.h1, 2)} (corpo) / h2 ${fmtN(G.h2, 2)} (até o lábio) / H ${fmtN(G.H, 2)} · ponta Ø${fmtN(G.d - G.ap, 2)} a ${fmtN(G.zT, 2)} da face · degrau Ø${fmtN(G.Ds, 2)} · furo Ø${fmtN(G.d + G.bB, 2)} · Cotas em mm`]; })() : isCT(p.tipoGen) ? [ctNota(p)] : DENTE_TYPES.includes(p.tipoGen) ? [denteNota(p)] : ROTG_TYPES.includes(p.tipoGen) ? [rotgNota(p)] : p.tipoGen === "pso" ? [`O-ring usinado · secção Ø${fv3(p.sec)} · Ø interno ${fv3(p.dint)} · Ø externo ${fv3(p.dint + 2 * p.sec)} · cotas em mm`] : is120(p.tipoGen) ? pse120Notes(p) : p.tipoGen === "psr102" ? (() => { const G = psr102Geom(p); return [`Ponta Ø${fv3(G.tip)} (−${fv3(G.ap)}) · calcanhar int. Ø${fv3(G.calc)} (+${fv3(G.fi)}) · lábio na face Ø${fv3(G.lipf)} · ponta ${fv3(G.tth)} · rampa ${fv3(G.ramp)} · externo sem folga · secção ±${fv3(G.tol.sec, 1)} · cotas em mm`]; })() : ["pse106","psh106","psh108","psh117","psh105","psh101","pse105","pse101","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr211","psr212","pse102r","pse104r","pse102","pse104","psh102","psh102r","psh104r","psh117r"].includes(p.tipoGen) ? (() => { const G = pseG(p); return [`Lábio ext. Ø${fv3(G.extAp)} (+${fv3(G.extAp - p.dext)} ±${fv3(G.tol.D)}) · ${G.PSH ? `calcanhar int. Ø${fv3(G.intCalc)} (+${fv3(G.intCalc - p.dint)} ±${fv3(G.tol.B)})` : `calcanhar ext. Ø${fv3(G.extCalc)} (−${fv3(p.dext - G.extCalc)} ±${fv3(G.tol.C)})`} · lábio int. Ø${fv3(G.intAp)} (−${fv3(p.dint - G.intAp)} ±${fv3(G.tol.A)}) · ${G.PSH ? "externo" : "interno"} sem folga ·${G.O107 ? ` O-ring ${fv3(G.OC)} x Ø int. ${fv3(G.Dm - G.OC)} ·` : ""}${G.P117 ? ` V Ø${fv3(G.Vd)} ·` : ""} canal ${G.hb > 0 ? "fundo reto, 2x " : ""}R${fv3(G.Rg)} ±${fv3(G.tol.F)} · secção ±${fv3(G.tol.sec, 1)} · cotas em mm`]; })() : p.tipoGen === "lip" ? [`Chanfro externo: ${fmtN(p.ch,2)} x 45° (2 cantos)   ·   Lábio interno: flanco ${fmtN(p.af,0)}° com o degrau, base ${fmtN(p.ab,0)}°   ·   Degrau ${fmtN(p.h2,3)} x ${fmtN(p.b,3)}   ·   Cotas em mm`] : p.tipoGen === "psh110t" ? (() => { const G = psh110tGeom(p), k = psh110Piece(p); return [`Chevron PSH 110 30° · ${PSH110_PECAS[k]} · conjunto Ø${fmtN(G.d, 2)} x Ø${fmtN(G.D, 2)} x ${fmtN(G.H, 2)} com ${G.n} intermediárias · altura de cada peça ${fmtN(G.L, 2)} · V 30° (entalhe da intermediária ${fmtN(G.dM, 2)} · tampa ${fmtN(G.dF, 2)} · fundo R${fmtN(G.R, 2)}) · material ${psh110MatLabel(psh110Mat(p))} · Cotas em mm`]; })() : p.tipoGen === "psh110" ? (() => { const G = psh110Geom(p), k = psh110Piece(p); return [`Chevron PSH 110 · ${PSH110_PECAS[k]} · conjunto Ø${fmtN(G.d, 2)} x Ø${fmtN(G.D, 2)} x ${fmtN(G.H, 2)} com ${G.n} intermediárias · altura de cada peça ${fmtN(G.L, 2)} · V 45° (entalhe da intermediária ${fmtN(G.dM, 2)}) · material ${psh110MatLabel(psh110Mat(p))} · Cotas em mm`]; })() : p.tipoGen === "psa109" ? (() => { const G = psa109Geom(p); return [`Raio na face R${fmtN(G.R, 2)} · prof. ${fmtN(G.d, 2)} · paralelo ${fmtN(G.pL, 2)} no ext. e no int.   ·   Chanfro externo: frente ${fmtN(G.cEf, 2)} x 45° · trás ${fmtN(G.cE, 2)} x 45°   ·   Chanfro interno: frente ${fmtN(G.cIf, 2)} em Z x 30° · trás ${fmtN(G.cI, 2)} em Z x ${fmtN(p.angIB > 0 ? p.angIB : 30, 0)}°   ·   Cotas em mm`]; })() : p.tipoGen === "semch" ? [`Sem chanfro (cantos vivos)   ·   Ciclo ${xround(p.n, 0)} pç   ·   Cotas em mm`] : p.tipoGen === "dpr" ? (() => { const G = dprGeom(p); return [`PTFE para pistão (DPR) · Chanfro interno: ${fmtN(p.ch,2)} no raio x 30° com o eixo (${fmtN(G.cz,2)} em Z, 2 cantos) · Lábio externo: flanco ${fmtN(p.af,0)}° com o degrau, base ${fmtN(p.ab,0)}° · Degrau ${fmtN(p.h2,3)} x ${fmtN(p.b,3)} · O-ring ativador por dentro · Cotas em mm`]; })() : isDHRt(p.tipoGen) ? (() => { const G = dhrGeom(p); return [`${p.tipoGen === "pso110" ? "Rotativo de eixo" : "PTFE para haste (DHR)"} · Chanfros internos a ${fmtN(DHR_BACK,0)}° com o eixo: frente ${fmtN(G.rF,2)} no raio (${fmtN(G.zF,2)} em Z) · trás ${fmtN(G.rB,2)} no raio (${fmtN(G.zB,2)} em Z) · Chanfro externo (frente e trás): ${fmtN(p.chE,2)} em Z x ${fmtN(p.angE || 60,0)}°${p.tipoGen === "pso110" ? "" : " · O-ring ativador por fora (alojamento ISO 7425/2)"} · Cotas em mm`]; })() : p.chIT !== undefined ? [(() => { const s = (v, t) => v > 0 ? `${fmtN(v, 2)}${t}` : "sem chanfro";   // 5.99.3: PSE 108 tirado de um programa
@@ -13628,7 +13634,7 @@ p.tipoGen === "psr101" ? (() => { const G = psr101Geom(p); return [`Raspador PSR
     else if (p.tipoGen === "lip") notes.push(ativadorTxt(al && al.kind === "dh" && al.base ? ativadorFor(al.W || DH_SERIE.find(x => p.dint <= x[0])[3], al.base, "dh") : ativador("dh", p.dint)) + (al && al.kind === "dh" ? " · pelo alojamento informado" : " · alojamento ISO 3320")); } catch(e){}
   if (isCanalC(p)){ const G = canalCGeom(p); if (!G.none) notes.push(`Canal no centro do Ø ${G.EXT ? "externo" : "interno"}: profundidade ${fmtN(G.d, 2)} (no raio) · largura ${fmtN(G.w, 2)} na boca · fundo R${fmtN(G.R, 2)}${G.arco ? "" : ` · lados a ${fmtN(G.ang, 0)}° com o eixo`}`); }
   if (isDPD(p)) { const g = dpdGeom(p); notes.push(`Canal interno (PSE 142 DPD): raio R${fv3(g.R)} · profundidade ${fv3(g.dg)} (no raio) · largura ${fv3(g.w)} no meio da altura · O-ring ${fmtN(g.oc, 2)}`); }   // 5.169.0
-  if (p.tipoGen === "psh102r" && notes[0]) notes[0] = notes[0].replace(/ · canal R[^·]*(?= ·)/, "");   // 5.448.0: o raio do canal é referência, sem tolerância
+  if (COTA_MED.includes(p.tipoGen) && notes[0]) notes[0] = notes[0].replace(/ · canal R[^·]*(?= ·)/, "");   // 5.448.0: o raio do canal é referência, sem tolerância
   const nb = PT ? 832 : 511, nY = p.tolG ? nb - 15 : nb - 3;
   // 5.111.0 (usuário 30/11/2026): VISTA ISOMÉTRICA com recorte de 1/4 em todas as peças de Ø externo até 100; 5.112.0: no canto de
   // baixo à direita — se não couber, as vistas vão um pouco para a esquerda (as notas e o carimbo não mexem). p.isoPropria = o
@@ -14090,7 +14096,7 @@ ${avisos ? `<p class="al">⚠ ${esc(avisos)}</p>` : ""}${mudado ? `<p class="al"
 <div class="g"><div class="v">${ffDesenho(p, G, P, num)}</div><table><tr><th></th><th colspan="2">Ferramenta</th><th>O que faz</th><th>Medida que ela dá</th><th>Saiu errada?<br>Mexa em</th></tr>${rows}</table></div>
 <p><b>Só um dos dois Ø da mesma ferramenta saiu errado:</b> não mexa no corretor, veja a pastilha.</p><p><b>Todas as medidas em Z erradas o mesmo tanto:</b> o erro é do G54, não do corretor.</p><p>I e K são os campos do corretor na Fagor. As outras cotas estão no desenho.</p></section></body></html>`;
 }
-// 5.450.0 (usuário 29/12/2026: "coloca para sair junto com o desenho a folha … qualquer coisa imprimo no verso"): 2ª página da visualização do desenho.
+// 5.451.0 (usuário 29/12/2026: "coloca para sair junto com o desenho a folha … qualquer coisa imprimo no verso"): 2ª página da visualização do desenho.
 // Sai no Salvar, no Imprimir e no Ctrl+P. O PDF salvo na rede (Anexo 1 do ARGUS) continua só com o desenho. Não deu para gerar: imprime só o desenho e diz o motivo.
 function ffNoDesenho(){
   const p = state.genParams, nota = $("pvNotaPag"), velha = $("ffPag"); if (velha) velha.remove();

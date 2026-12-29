@@ -5,10 +5,15 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
-## 5.450.0 — PSH 106: folha de ferramentas junto com o desenho (29/12/2026)
+## 5.451.0 — PSH 106: folha de ferramentas junto com o desenho (29/12/2026)
 - Usuário: "coloca para sair junto com o desenho a folha … qualquer coisa imprimo no verso". No PSH 106 a visualização e a impressão do desenho saem com 2 páginas: o desenho e a 🧰 Folha de ferramentas.
   Vale no 💾 Salvar, no Imprimir e no Ctrl + P. O PDF salvo na pasta DESENHOS (e no ARGUS) continua só com o desenho.
 - Se a folha não puder ser gerada (programa de fora ou que não bate com as medidas), sai só o desenho e o motivo aparece no topo da visualização. O botão 🧰 continua. Nenhum programa nem desenho muda.
+## 5.450.0 — PSH 104 R, PSH 117 R, PSE 102 R e PSE 104 R: cotas como no PSH 102 R (29/12/2026)
+- Usuário: "Fazer nos 4". Só desenho; nenhum programa muda. Lista `COTA_MED`.
+- PSE (canal no externo): parede do calcanhar interno até o Ø do rebaixo, espessura do canal em ( ), altura do canal +0,1 / 0 em cima. PSH: do calcanhar externo até o Ø do rebaixo.
+- PSH / PSE 104 R: na secção o canal do O-ring aparece vazio, com a profundidade; o O-ring continua desenhado no quadro DIÂMETROS.
+- PSH 117 R: larguras e ângulos do V em ( ), sem repetir o Ø do V. PSE: Ø do rebaixo mais perto da peça (com peça alta saía da folha) e recuo do lábio ao lado da linha quando não cabe.
 ## 5.449.0 — Anéis em latão: corte com a T6D16 (29/12/2026)
 - Usuário: "Passar para T6D16". PSE / PSH 138, PSE / PSH 238 e PSE 300 em latão cortam com o bedame de 2 mm (era a T8D8, de 1 mm), a mesma regra das arruelas em latão (5.347.0).
 - Interno e externo descem 1 mm a mais, até o fim da lâmina, e o G92 sobe 1 mm. Vale para os dois anéis do conjunto. Alojamento com secção acima de 22 continua com a T6D76. Outros materiais e perfis não mudam.

@@ -5,6 +5,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.455.0 — Fila sem rede leva a edição à mão (29/12/2026)
+- Usuário: "Sim" para os itens 17 a 19 da ronda do Salvar. Nenhum programa nem desenho muda.
+- Sem rede / celular: programa editado à mão ia para a fila e o PC com rede gravava o programa SEM a edição (`gerado` era o próprio texto editado). Agora leva a edição.
+  Peça de conjunto editada: pergunta ao guardar (só esta peça com a edição, ou o conjunto sem ela; `edConjunto`, `soPeca`).
+- PDF, ARGUS ou histórico não gravado: a mensagem do 💾 Salvar sai em vermelho.
+- Imprimir os 2 desenhos (PSE 138, PSE 102 …): 46123 sai 046123 no carimbo.
 ## 5.454.0 — Salvar sem perder trabalho (29/12/2026)
 - Usuário: "Sim" para os itens 13 a 16 da ronda do Salvar. Nenhum programa nem desenho muda.
 - Substituir um programa guarda antes o que estava na pasta em `SIMULADOR CNC\Historico\Programas anteriores`, com data e hora (`guardaAnterior`): .PIT e .txt do MCS 500, também no desenho do 3D. Não guardou → pergunta antes de gravar em cima.

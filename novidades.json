@@ -3,7 +3,7 @@
   "id": "2026-12-29",
   "data": "29/12/2026",
   "quando": "",
-  "versao": "5.446.0",
+  "versao": "5.447.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -35,6 +35,10 @@
     "sub": "",
     "cor": "#2b8a3e",
     "itens": [
+     [
+      "PSH 106: folha de ferramentas",
+      "Botão novo <b>🧰 Folha de ferramentas</b>, ao lado do 👁 Ver desenho. Imprime meia folha só para consulta: as ferramentas na ordem, o <b>corte da peça na cor de cada uma</b> e <b>em qual corretor mexer</b> se a medida sair errada. Vale só para a bucha do programa: mudou a bucha, gere o programa e a folha de novo."
+     ],
      [
       "PSE 125: aviso de bucha",
       "Não pede mais para <b>digitar a bucha</b> quando ela já é automática (Teflon, PEEK, NBR e Viton). Nos outros materiais o aviso continua."

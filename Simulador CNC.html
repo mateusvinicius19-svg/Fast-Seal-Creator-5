@@ -98,7 +98,7 @@ canvas.drag{cursor:grabbing}
 @media (max-width:1000px){.inputs{grid-template-columns:1fr 1fr}.tgrid{grid-template-columns:1fr 1fr}}
 .gen{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:10px;background:#fcfcfd}
 .gen>summary{font-weight:700;cursor:pointer;text-transform:uppercase;font-size:13px;letter-spacing:.3px}
-#genBox.modo3d .genhead,#genBox.modo3d #genMain,#genBox.modo3d details.params,#genBox.modo3d #btnSave,#genBox.modo3d #btnPreview,#genBox.modo3d #btnSaveDes,#genBox.modo3d #btnPrint110,#genBox.modo3d #btnDraw,#genBox.modo3d #btnCopy,#genBox.modo3d #btnCopyMcs,#genBox.modo3d #btnAlt{display:none!important}   /* 5.190.0: tela da peça do 3D */
+#genBox.modo3d .genhead,#genBox.modo3d #genMain,#genBox.modo3d details.params,#genBox.modo3d #btnSave,#genBox.modo3d #btnPreview,#genBox.modo3d #btnFolhaFerr,#genBox.modo3d #btnSaveDes,#genBox.modo3d #btnPrint110,#genBox.modo3d #btnDraw,#genBox.modo3d #btnCopy,#genBox.modo3d #btnCopyMcs,#genBox.modo3d #btnAlt{display:none!important}   /* 5.190.0: tela da peça do 3D */
 .gen>summary .note{text-transform:none;font-weight:400;letter-spacing:0}
 .genhead{margin:8px 0}
 .genhead select{width:100%;border:1px solid var(--line);border-radius:8px;padding:7px 8px;font:600 13px "Segoe UI",Arial;background:#fff}
@@ -573,7 +573,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo"><svg viewBox="0 2 138 138" role="img" aria-label="Perfil da vedação"><path d="M33 4H105L113 13.5 116 60Q117 67 119 73L134 123 121 135H17L4 123 19 73Q21 67 22 60L25 13.5Z" fill="#e82d30"/><circle cx="68" cy="111.5" r="27" fill="#1d1d1b"/></svg></div>   <!-- perfil da vedação em corte, tirado do logo Parts Seals; o mesmo desenho dos ícones app/*.png e Iniciar/simulador.ico -->
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.446.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.447.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -630,7 +630,7 @@ if (/[?&]fila=/.test(location.search)){
       <details class="params" id="buchaBox" style="display:none"><summary id="buchaSum">Buchas (tabela + adicionadas)</summary><div class="buchas" id="buchaList"></div><div class="fields soAdm"><label>Ø interno da bucha<input id="bNewI" type="text" inputmode="decimal"></label><label>Ø externo da bucha<input id="bNewO" type="text" inputmode="decimal"></label></div><button class="btn soAdm" id="bAdd" type="button">+ Adicionar bucha</button> <span class="note">Vermelha: a escolhida (a mais leve que serve, com 1 mm de folga). T = tarugo. Amarelas: adicionadas. ✕ remove. Mudanças ficam salvas neste computador.</span></details>
       <div class="genbar">
         <button class="btn primary" id="btnCopy" style="display:none">&#x29C9; Copiar</button>
-        <button class="btn" id="btnSave" title="Salva o Fagor (.PIT) no Programas_CNC e a versão convertida (.txt) no MCS 500">&#x1F4BE; Salvar Fagor + MCS 500</button><button class="btn" id="btnPrint110" style="display:none" title="PSH 110: imprime os 3 desenhos do conjunto (intermediária, base A e tampa B) com as medidas da tela">&#x1F5A8; Imprimir os 3</button><button class="btn" id="btnSaveDes" style="display:none" title="Grava SÓ o desenho (PDF) na pasta DESENHOS para um programa que já existe — não mexe no .PIT nem no MCS 500">&#x1F4D0; Salvar só o desenho</button><button class="btn" id="btnPreview" style="display:none" title="Ver o desenho desta peça antes de salvar (não salva nada e não pede o código)">&#x1F441; Ver desenho</button><button class="btn" id="btnCopyMcs" style="display:none" title="Copia a versão convertida para o MCS 500">&#x29C9; Copiar MCS</button><button class="btn" id="btnDirRoot" style="display:none" title="Pasta única PROJETOS da rede (tem Programas_CNC, MCS 500 e DESENHOS): escolha uma vez; nos outros dias é só clicar e Permitir">&#x1F513; PROJETOS</button><button class="btn" id="btnDirProg" style="display:none" title="Escolher a pasta PROJETOS\Programas_CNC">&#x1F4C1; Programas_CNC</button><button class="btn" id="btnDirMcs" style="display:none" title="Escolher a pasta PROJETOS\Programas_CNC\MCS 500">&#x1F4C1; MCS 500</button><button class="btn" id="btnAlt" title="Abrir um programa do Programas_CNC pelo número e refazer com outra bucha (salva como NNNNNN BIxBO — o original não muda)">&#x270F;&#xFE0F; Alterar programa</button><button class="btn" id="btnVer" title="Digitar o número e ver o programa e as variantes (NNNNNN BIxBO...)">&#x1F50E; Ver programa</button><button class="btn" id="btnPast" title="Estoque de pastilhas: entrada, baixa e histórico">&#x1F9F0; Pastilhas</button><button class="btn" id="btnHist" title="Programas salvos pelo Simulador (Programas_CNC\Historico Simulador CNC.csv)">&#x1F4CB; Histórico</button><button class="btn" id="btnDirDes" title="Escolher a pasta PROJETOS\DESENHOS">&#x1F4C1; DESENHOS</button>
+        <button class="btn" id="btnSave" title="Salva o Fagor (.PIT) no Programas_CNC e a versão convertida (.txt) no MCS 500">&#x1F4BE; Salvar Fagor + MCS 500</button><button class="btn" id="btnPrint110" style="display:none" title="PSH 110: imprime os 3 desenhos do conjunto (intermediária, base A e tampa B) com as medidas da tela">&#x1F5A8; Imprimir os 3</button><button class="btn" id="btnSaveDes" style="display:none" title="Grava SÓ o desenho (PDF) na pasta DESENHOS para um programa que já existe — não mexe no .PIT nem no MCS 500">&#x1F4D0; Salvar só o desenho</button><button class="btn" id="btnPreview" style="display:none" title="Ver o desenho desta peça antes de salvar (não salva nada e não pede o código)">&#x1F441; Ver desenho</button><button class="btn" id="btnFolhaFerr" style="display:none" title="Folha de consulta para a máquina: as ferramentas na ordem em que entram, o corte da peça na cor de cada uma e em qual corretor mexer. Sai do programa aberto, com a bucha dele.">&#x1F9F0; Folha de ferramentas</button><button class="btn" id="btnCopyMcs" style="display:none" title="Copia a versão convertida para o MCS 500">&#x29C9; Copiar MCS</button><button class="btn" id="btnDirRoot" style="display:none" title="Pasta única PROJETOS da rede (tem Programas_CNC, MCS 500 e DESENHOS): escolha uma vez; nos outros dias é só clicar e Permitir">&#x1F513; PROJETOS</button><button class="btn" id="btnDirProg" style="display:none" title="Escolher a pasta PROJETOS\Programas_CNC">&#x1F4C1; Programas_CNC</button><button class="btn" id="btnDirMcs" style="display:none" title="Escolher a pasta PROJETOS\Programas_CNC\MCS 500">&#x1F4C1; MCS 500</button><button class="btn" id="btnAlt" title="Abrir um programa do Programas_CNC pelo número e refazer com outra bucha (salva como NNNNNN BIxBO — o original não muda)">&#x270F;&#xFE0F; Alterar programa</button><button class="btn" id="btnVer" title="Digitar o número e ver o programa e as variantes (NNNNNN BIxBO...)">&#x1F50E; Ver programa</button><button class="btn" id="btnPast" title="Estoque de pastilhas: entrada, baixa e histórico">&#x1F9F0; Pastilhas</button><button class="btn" id="btnHist" title="Programas salvos pelo Simulador (Programas_CNC\Historico Simulador CNC.csv)">&#x1F4CB; Histórico</button><button class="btn" id="btnDirDes" title="Escolher a pasta PROJETOS\DESENHOS">&#x1F4C1; DESENHOS</button>
         <button class="btn" id="btnDraw" style="display:none">&#x1F4D0; Desenho</button>
         <button class="btn" id="btnProgDes" title="Desenho a partir do programa aberto/gerado: simula a usinagem e cota a peça que sobra (como o desenho do 3D).">&#x1F4D0; Desenho do programa</button><button class="btn" id="btn3D" title="Desenho a partir do Inventor: DXF do esboço do perfil (botão direito no esboço do Revolve → Exportar esboço como → DXF, medidas exatas) ou STL (Arquivo → Exportar → Formato CAD → STL, mm). Também dá para arrastar o arquivo para a tela.">&#x1F9CA; Desenho do 3D (Inventor)</button><input type="file" id="file3D" accept=".stl,.dxf" style="display:none">
         <span class="note" id="genMsg"></span>
@@ -736,6 +736,16 @@ if (/[?&]fila=/.test(location.search)){
   </div>
 </div>
 
+<div id="ffBox" role="dialog" aria-modal="true" aria-label="Folha de ferramentas" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(10,20,35,.55);align-items:center;justify-content:center">
+  <div style="background:#fff;border-radius:12px;width:min(900px,96vw);height:92vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.35)">
+    <div style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);color:var(--ink)">
+      <b style="font:700 15px Segoe UI,Arial">&#x1F9F0; Folha de ferramentas</b><span style="flex:1"></span>
+      <button class="btn" id="ffPrint" type="button" title="Imprimir ou escolher &quot;Salvar como PDF&quot; na impressora. Sai na metade de cima de uma folha A4.">&#x1F5A8; Imprimir / PDF</button>
+      <button class="btn" id="ffClose" type="button">Fechar</button>
+    </div>
+    <iframe id="ffFrame" title="Folha de ferramentas" style="flex:1;border:0;background:#e9ebee"></iframe>
+  </div>
+</div>
 <div class="pv" id="pvModal">
   <div class="pvbar">
     <b>Visualizar impressão</b>
@@ -3846,6 +3856,7 @@ function buildForm(){
   { // 5.125.1 (usuário: "onde fica?"): O-ring (medida do anel, secção, Ø interno) à vista, junto das medidas, antes da ordem ext./int.; 5.125.3: Ø interno fica em Parâmetros fixos
     const ord = $("genMain").querySelector('[data-k="ordIE"]');
     for (const k of ["oSug", "oc"]){ const e = $("genParams").querySelector(`[data-k="${k}"]`); if (e && ord) ord.closest("label").before(e.closest("label")); } }
+  $("btnFolhaFerr").style.display = $("genType").value === "psh106" ? "" : "none";   // 5.447.0: por enquanto só no PSH 106
   $("btnPreview").style.display = $("btnDraw").style.display = ["psh107c","pse22","dual","pse127","psh131","pso112","pso108","pse140","pse216","psh300","psh216","pse205","psh205","pse141","psh141","psh139","pso104","pso105","pso110","pso111","pso115","pso116","iso","dhr","dpr","psh110","psh110t","psr101","psr118","psa108","psa108f","psa108a","psa108c","psa109","psa110","psa111","psg101","psg102","psg103","psg104","psg105","psg106","semch","lip","pso","pse106","psh106","psh108","psh117","psh105","psh101","pse105","pse101","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr211","psr212","pse102r","pse104r","pse102","pse104","psh102","psh102r","psh104r","psh117r","pse120","psh120","pse138","psh138","pse300","pse238","psh238","psr102","tarugo"].includes($("genType").value) ? "" : "none";
   state.orient = "portrait"; $("pvOrient").value = $("dwgOrient").value = "portrait";   // padrão: folha em pé (retrato) em todos os perfis
   generate();
@@ -4387,7 +4398,7 @@ function generateCore(fromInput){
 // (medidas da peça / folga do alojamento). Quem diz é o próprio generateCore (state.genFalta), não uma 2ª conta dos campos: perfis que
 // calculam um campo pelo outro (DH, DPR, PSO, PSE 108…) não travam à toa. O aviso aparece também para o administrador (warnShow esconde).
 document.addEventListener("click", e => {
-  if (state.progExt || state.peca3D || !e.target.closest || !e.target.closest("#btnPreview,#btnDraw,#btnSave,#btnSaveDes,#btnPrint110")) return;
+  if (state.progExt || state.peca3D || !e.target.closest || !e.target.closest("#btnPreview,#btnDraw,#btnSave,#btnSaveDes,#btnPrint110,#btnFolhaFerr")) return;
   if (genTimer){ clearTimeout(genTimer); genTimer = 0; generate(!genTimerTol); }   // clicou antes dos 0,25 s da digitação: gera já
   const f = state.genFalta; if (!f) return;
   e.preventDefault(); e.stopImmediatePropagation();
@@ -13997,6 +14008,78 @@ function askCod(force){
 // 5.99.2 (usuário 25/11/2026, 027780): programa aberto do Programas_CNC / histórico / arquivo → o desenho é o DESTE programa
 // (📐 Desenho do programa), não um perfil novo montado pelo formulário (que saía, p.ex., PSE 108 com chanfro atrás que o programa não faz)
 function progExtDesenho(){ if (state.progExt !== true) return false; progDrawing(); return true; }
+// ===== v5.447.0: 🧰 Folha de ferramentas (usuário 29/12/2026: folha de consulta para a usinagem, sem nada para preencher) — só PSH 106 =====
+// Tudo sai do PROGRAMA aberto (ferramentas, ordem, passes, Ø, bucha, G92) e da geometria do desenho (Ø e tolerâncias). Se os dois não baterem, não gera.
+const FF_COR = ["#d9480f", "#1864c7", "#157f3c", "#7b2fbe"];
+function ffLer(txt){
+  const L = txt.split("\n"), B = [], SEC = { FACING: "face", OUTSIDE: "ext", INSIDE: "int", CUTTING: "corte" }; let papel = "", fim = L.length;
+  L.forEach((l, i) => { const s = l.match(/^\s*;\(\s*(FACING|OUTSIDE|INSIDE|CUTTING)\b/), t = l.match(/^\s*(T\d+D\d+)\b/);
+    if (s) papel = SEC[s[1]]; if (t){ B.push({ c: t[1], papel, ini: i, fin: -1 }); papel = ""; } if (/^\s*;\(\s*FINISH/.test(l) && B.length) B[B.length - 1].fin = i; if (/^\s*G92\s*Z/.test(l) && fim === L.length) fim = i; });
+  if (B.length !== 4 || ["face", "ext", "int", "corte"].some(k => B.filter(b => b.papel === k).length !== 1)) throw new Error("o programa aberto não tem as 4 operações do PSH 106 (face, externo, interno e corte)");
+  const mv = []; for (const m of parseProgram(txt).moves){ if (mv.length && m.line < mv[mv.length - 1].line) break; mv.push(m); }   // só a 1ª peça
+  B.forEach((b, i) => { const ate = i < 3 ? B[i + 1].ini : fim; b.cad = []; let at = null;
+    for (const m of mv){ if (m.line <= b.ini || m.line >= ate) continue; if (m.type === 0){ at = null; continue; }
+      if (!at) b.cad.push(at = { l0: m.line, pts: [] }); at.pts.push(...m.pts); }
+    b.zMin = Math.min(...b.cad.flatMap(c => c.pts.map(q => q.z))); });
+  const g = k => (txt.match(k) || [])[1], bucha = buchaDoProg(L);
+  if (!bucha) throw new Error("não achei a bucha no programa (linha ;MATERIAL … TUBE)");
+  return { B, bucha, S: g(/G97\s*S\s*([\d.]+)/), M: g(/G97\s*S\s*[\d.]+\s*(M0?[34])/), g92: g(/^\s*G92\s*Z\s*([\d.]+)/m) };
+}
+function ffDesenho(p, G, P, bu, num){
+  const H = Number(p.h), sec = G.sec, rL = Math.max(bu[0] / 2, G.intAp / 2 - 1.2 * sec), rH = Math.min(bu[1] / 2, G.extAp / 2 + 1.2 * sec), K = Math.min(34 / H, 56 / (rH - rL));
+  const X = z => 10 + (-z) * K, Y = r => 5 + (rH - r) * K, n2 = v => v.toFixed(2), f = q => q.map(([z, r]) => n2(X(z)) + "," + n2(Y(r))).join(" ");   // z do contorno: 0 = lado do corte, −H = face (Z0), à direita
+  const w = X(-H) + 11, h = Y(rL) + 10, xf = X(-H), traco = (a, b, k) => `<polyline points="${f(P.slice(a, b + 1))}" fill="none" stroke="${FF_COR[num[k] - 1]}" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const bola = (x, y, k) => `<circle cx="${n2(x)}" cy="${n2(y)}" r="2.7" fill="${FF_COR[num[k] - 1]}" stroke="#fff" stroke-width=".4"/><text x="${n2(x)}" y="${n2(y + 1.35)}" text-anchor="middle" font-size="3.9" font-weight="700" fill="#fff">${num[k]}</text>`;
+  const lado = (x1, y1, x2, y2) => `<line x1="${n2(x1)}" y1="${n2(y1)}" x2="${n2(x2)}" y2="${n2(y2)}" stroke="#8b94a0" stroke-width=".3" stroke-dasharray="1.6 1"/>`;
+  return `<svg viewBox="0 0 ${n2(w)} ${n2(h)}" style="width:${n2(w)}mm;height:${n2(h)}mm" font-family="Segoe UI,Arial" role="img" aria-label="Corte da peça, cada trecho na cor da ferramenta">
+<rect x="0.3" y="${n2(Y(rH))}" width="${n2(xf - 0.3)}" height="${n2((rH - rL) * K)}" fill="#eceef1"/>${rH >= bu[1] / 2 - 1e-6 ? lado(0.3, Y(rH), xf, Y(rH)) : ""}${rL <= bu[0] / 2 + 1e-6 && bu[0] > 0 ? lado(0.3, Y(rL), xf, Y(rL)) : ""}
+<text x="0.3" y="3.6" font-size="3" fill="#5b6472">${esc(ffBucha(bu))}</text>
+<line x1="${n2(xf)}" y1="${n2(Y(rH))}" x2="${n2(xf)}" y2="${n2(h - 5)}" stroke="#1d232c" stroke-width=".25" stroke-dasharray="3 .8 .8 .8"/><text x="${n2(xf)}" y="${n2(h - 1.6)}" font-size="3.1" font-weight="700" text-anchor="middle">Z 0</text><text x="0.3" y="${n2(h - 1.6)}" font-size="3" fill="#5b6472">← placa</text>
+<polygon points="${f(P)}" fill="#fff3c9"/>${traco(0, 4, "ext")}${traco(4, 5, "corte")}${traco(5, 9, "int")}${traco(9, P.length - 1, "face")}
+${bola(X(-H / 2), Y(G.extCalc / 2) - 4.4, "ext")}${bola(X(-H / 2), Y(G.intCalc / 2) + 4.4, "int")}${bola(5, Y(G.Dm / 2), "corte")}${bola(xf + 5, Y(G.Dm / 2), "face")}</svg>`;
+}
+const ffN = (v, d = 1) => { const s = fmtN(v, d); return s.includes(",") ? s.replace(/0+$/, "").replace(/,$/, "") : s; };
+const ffBucha = b => b[0] > 0 ? `bucha ${ffN(b[0])} x ${ffN(b[1])}` : `tarugo Ø ${ffN(b[1])}`;
+function ffHtml(p, txt, mudado){
+  const G = pseFscGeom(p), P = profileOf(p), R = ffLer(txt), H = Number(p.h), B = R.B, num = {}, de = k => B.find(b => b.papel === k), nb = "&nbsp;";
+  B.forEach((b, i) => num[b.papel] = i + 1);
+  const pr = (b, fin) => b.cad.filter(c => (b.fin < 0 || (fin ? c.l0 > b.fin : c.l0 < b.fin)) && c.pts.some(q => q.z < -0.01)), fe = pr(de("ext"), true).flatMap(c => c.pts), fi = pr(de("int"), true).flatMap(c => c.pts);
+  const xs = a => a.map(q => 2 * q.r), dif = [["Ø do lábio externo", Math.max(...xs(fe)), G.extAp], ["Ø do lábio interno", Math.min(...xs(fi.filter(q => q.z > -H))), G.intAp], ["altura", -de("corte").zMin, H], ["canal", -de("face").zMin, G.prof]].filter(([, a, b]) => !(Math.abs(a - b) <= 0.15));
+  if (dif.length) throw new Error("o programa aberto não bate com as medidas da tela (" + dif.map(([n, a, b]) => `${n}: programa ${ffN(a, 2)}, tela ${ffN(b, 2)}`).join("; ") + ")");
+  const tol = (s, i) => { s = tolNum(s); i = tolNum(i); if (s === null && i === null) return ""; s = s || 0; i = i || 0; return s === -i ? ` ±${nb}${ffN(s, 2)}` : ` <small>${s > 0 ? "+" : ""}${ffN(s, 2)} / ${i > 0 ? "+" : ""}${ffN(i, 2).replace("-", "−")}</small>`; }, pm = t => t ? tol(t, -t) : "";
+  const D = b => "D" + b.c.split("D")[1], pas = b => { const n = pr(b, false).length, a = "acabamento"; return n ? `${n} desbaste${n > 1 ? "s" : ""} e ${a}` : "Só " + a; }, z = v => `Z${nb}−${ffN(-v)}`, par = B.some(b => b.c === "T2D2") && B.some(b => b.c === "T2D12");
+  const linha = { face: b => { const c = b.cad.find(c => c.pts.every(q => Math.abs(q.z) < 0.01) || c.pts.filter(q => Math.abs(q.z) < 0.01).length > 1), x = xs(c.pts.filter(q => Math.abs(q.z) < 0.01)), n = b.cad.filter(c => c.pts.some(q => q.z < -0.01)).length / 2, m = Math.min(...x);
+      return ["Face e canal", `Faceia de Ø${nb}${ffN(Math.max(...x))} até ${m > 0 ? "Ø" + nb + ffN(m) : "passar do centro"}.<br>Canal no Ø${nb}${ffN(G.Dm, 2)}, ${n} passada${n > 1 ? "s" : ""}, até Z${nb}−${ffN(-b.zMin, 2)}.`, `Canal <b>${ffN(G.prof, 2)}</b> de fundo`, "Não é corretor:<br>veja a pastilha"]; },
+    ext: b => ["Externo", `${pas(b)}, até ${z(b.zMin)}.${par ? "<br>Lado de <b>dentro</b> do suporte." : ""}`, `Lábio <b>Ø ${ffN(G.extAp, 2)}${pm(G.tol.D)}</b><br>Calcanhar <b>Ø ${ffN(G.extCalc, 2)}${tol(p.teS, p.teI)}</b>`, `<b>${D(b)}</b>, I (X)`],
+    int: b => ["Interno", `${pas(b)}, até ${z(b.zMin)}.${par ? "<br>Lado de <b>cima</b> do suporte." : ""}`, `Lábio <b>Ø ${ffN(G.intAp, 2)}${pm(G.tol.A)}</b><br>Calcanhar <b>Ø ${ffN(G.intCalc, 2)}${G.fi ? pm(G.tol.B) : tol(p.tiS, p.tiI)}</b>`, `<b>${D(b)}</b>, I (X)`],
+    corte: b => { const x = xs(b.cad.flatMap(c => c.pts)); return ["Corte", `Do Ø${nb}${ffN(Math.max(...x))} ao Ø${nb}${ffN(Math.min(...x))}, em ${z(b.zMin)}.`, `Altura <b>${ffN(H, 2)}${tolNum(p.thS) !== null || tolNum(p.thI) !== null ? tol(p.thS, p.thI) : tol(0, -Math.min(G.tol.sec, 0.4))}</b>`, `<b>${D(b)}</b>, K (Z)`]; } };
+  const rows = B.map((b, i) => { const [nm, faz, med, cor] = linha[b.papel](b), f = ferrInfo(b.c), src = FERR_PNG[b.c] || FERR_FOTO[b.c];
+    return `<tr><td class="n" style="background:${FF_COR[i]}">${i + 1}</td><td class="f">${src ? `<img src="${src}" alt="">` : (f && ferrFamFoto(f)) || ""}</td><td class="c"><b style="color:${FF_COR[i]}">${b.c}</b>${nm}</td><td>${faz}</td><td class="m">${med}</td><td class="m">${cor}</td></tr>`; }).join("");
+  const bu = ffBucha(R.bucha), nome = nomPeca(p), a = new Date(), d2 = n => String(n).padStart(2, "0"), quando = `${d2(a.getDate())}/${d2(a.getMonth() + 1)}/${a.getFullYear()}, ${d2(a.getHours())}:${d2(a.getMinutes())}`;
+  const cab = [["Programa", dwgInfo().prog || "sem número"], ["Perfil", "PSH 106"], ["Medidas", [nome.dint, nome.dext, nome.h].map(x => ffN(x, 2)).join(" x ")], ["Material", p.mat || "PU"], ["Rotação", `S${R.S || "?"} ${R.M || ""}`], ["G92", ffN(Number(R.g92), 3)]].map(([k, x]) => `<div><span>${k}</span><b>${esc(x)}</b></div>`).join("");
+  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Folha de ferramentas ${esc(cab ? (dwgInfo().prog || "PSH 106") : "")}</title><style>
+@page{size:A4 portrait;margin:0}*{box-sizing:border-box}body{margin:0;background:#fff;font:8.6pt/1.27 "Segoe UI",Arial,sans-serif;color:#1d232c;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+section{width:210mm;min-height:147mm;padding:7mm;background:#fff}@media screen{body{background:#e9ebee;padding:4mm 0}section{margin:0 auto;box-shadow:0 1px 8px #0003}}
+header{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2pt solid #b2221f;padding-bottom:1mm}h1{font-size:14pt;margin:0}header span{color:#5b6472}
+.d{display:flex;justify-content:space-between;gap:3mm;margin:1.6mm 0 1.8mm}.d span{display:block;font-size:7.5pt;color:#5b6472}.d b{font-size:11.5pt}
+.b{border:1.2pt solid #b2221f;padding:1.2mm 2.5mm;margin-bottom:2mm;font-size:10pt}.b b{font-size:11.5pt;color:#b2221f}.al{margin:0 0 1.6mm;color:#b2221f;font-weight:600}
+.g{display:flex;gap:2.5mm;align-items:center}.v{flex:none}.v svg{display:block}table{width:100%;border-collapse:collapse}th,td{border:.6pt solid #9aa3af;padding:.7mm 1.2mm;text-align:left;vertical-align:middle}th{background:#eef0f3;font-size:8pt;font-weight:600}
+.n{text-align:center;font-weight:700;font-size:13pt;color:#fff;width:6.5mm}.f{width:19mm;padding:.4mm}.f img{display:block;width:18mm;height:14.5mm;object-fit:contain}.f svg{width:18mm;height:11.5mm}.f .ferrFamFoto{font-size:5.5pt!important;text-align:center}.c b{display:block;font:700 11.5pt Consolas,monospace}.c,.m{white-space:nowrap}small{font-size:7.5pt}
+p{margin:1.6mm 0 0;font-size:8.8pt}p+p{margin-top:.5mm}</style></head><body><section><header><h1>Ferramentas do programa</h1><span>Folha gerada em ${quando}</span></header><div class="d">${cab}</div>
+<div class="b"><b>Vale só para ${R.bucha[0] > 0 ? "a " : "o "}${esc(bu)}.</b> Outra bucha: gere o programa de novo e imprima outra folha.</div>${state.lastWarn ? `<p class="al">⚠ ${esc(state.lastWarn)}</p>` : ""}${mudado ? `<p class="al">⚠ O programa foi mudado à mão depois de gerado: confira antes de usinar.</p>` : ""}
+<div class="g"><div class="v">${ffDesenho(p, G, P, R.bucha, num)}</div><table><tr><th></th><th colspan="2">Ferramenta</th><th>O que faz</th><th>Medida que ela dá</th><th>Saiu errada?<br>Mexa em</th></tr>${rows}</table></div>
+<p><b>Só um dos dois Ø da mesma ferramenta saiu errado:</b> não mexa no corretor, veja a pastilha.</p><p><b>Todas as medidas em Z erradas o mesmo tanto:</b> o erro é do G54, não do corretor.</p><p>I e K são os campos do corretor na Fagor. As outras cotas estão no desenho.</p></section></body></html>`;
+}
+$("btnFolhaFerr").onclick = () => {
+  const msg = t => { $("genMsg").textContent = "Folha de ferramentas: " + t; $("genMsg").style.color = "#a2231d"; };
+  if (state.progExt || !state.genParams || state.genParams.tipoGen !== "psh106") return msg("só sai de um PSH 106 gerado aqui no Simulador. Preencha as medidas de novo e clique outra vez.");
+  if (/NÃO foi gerado/.test(state.lastWarn || "")) return msg("acerte as medidas primeiro. " + state.lastWarn);
+  const txt = currentText(), lim = s => String(s || "").replace(/\r/g, "").trim();
+  try { $("ffFrame").srcdoc = ffHtml(state.genParams, txt, lim(txt) !== lim(state.genSrc)); $("ffBox").style.display = "flex"; $("ffPrint").focus(); } catch(e){ msg("não gerei, " + e.message + "."); }
+};
+$("ffClose").onclick = () => { $("ffBox").style.display = "none"; };
+$("ffPrint").onclick = () => { try { const w = $("ffFrame").contentWindow; w.focus(); w.print(); } catch(e){ alert("Não deu para imprimir: " + e.message); } };
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("ffBox").style.display !== "none") $("ffClose").click(); });
 $("btnPreview").onclick = () => { if (progExtDesenho()) return; if (!state.genParams) generate(); if (!state.genParams) return; try { openPreview(); } catch(e){ $("genMsg").textContent = "Não consegui montar o desenho: " + e.message; } };
 $("btnDraw").onclick = () => { if (progExtDesenho()) return; if (!state.genParams || !askCod()) return; $("dwgSheet").innerHTML = drawingSVG(state.genParams); $("dwgPrintDel").style.display = dwgPrintOf(state.genParams) ? "" : "none"; $("dwgModal").classList.add("show"); };
 $("dwgFields").addEventListener("input", () => { if (state.genParams) $("dwgSheet").innerHTML = drawingSVG(state.genParams); });

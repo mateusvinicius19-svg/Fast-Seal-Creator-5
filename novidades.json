@@ -3,7 +3,7 @@
   "id": "2026-12-29",
   "data": "29/12/2026",
   "quando": "",
-  "versao": "5.444.0",
+  "versao": "5.445.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -31,6 +31,10 @@
     "sub": "",
     "cor": "#2b8a3e",
     "itens": [
+     [
+      "PSH 106: folha de ferramentas",
+      "Botão novo <b>🧰 Folha de ferramentas</b>, ao lado do 👁 Ver desenho. Imprime meia folha só para consulta: as ferramentas na ordem, o <b>corte da peça na cor de cada uma</b> e <b>em qual corretor mexer</b> se a medida sair errada. Vale só para a bucha do programa: mudou a bucha, gere o programa e a folha de novo."
+     ],
      [
       "Ferramentas: família e lado de corte",
       "Em <b>🧰 Ferramentas</b>, cada ferramenta mostra a <b>família da Fagor</b> (F do corretor), com o desenho (as internas em <b>barra</b>; sem foto, ele aparece no lugar dela), o <b>lado de corte da MCS</b> (LC) e <b>CUTA, NOSEA e NOSEW</b>, que só importam em programa com compensação. Onde está escrito <b>a confirmar</b>, confira na máquina antes de usar."

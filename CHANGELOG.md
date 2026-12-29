@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.445.0 — PSH 106: botão 🧰 Folha de ferramentas (29/12/2026)
+- Usuário: folha de processo só da usinagem, pensando nas ferramentas, sem nada para preencher ("não sei se vale a pena"), com o desenho da peça e aviso da bucha. O botão fica ao lado do
+  👁 Ver desenho, só no PSH 106. Meia folha A4: ferramentas na ordem, corte da peça na cor de cada uma, medida que ela dá e em qual corretor mexer.
+- Tudo sai do programa aberto (passes, Ø, bucha, G92) e as tolerâncias são as do desenho. Programa que não bate com as medidas da tela não gera a folha; mudado à mão, sai com aviso. Nenhum programa nem desenho muda.
 ## 5.444.0 — Ferramentas: desenho da família onde não há foto (29/12/2026)
 - Usuário: "as ferramentas que ainda não temos imagem, usar as imagens da família". O quadro da foto mostra o desenho da família (internas em barra) no lugar de "foto pendente"; a foto,
   quando existir, entra no lugar. Sem foto e sem família (D21, D28 e D97) continua "foto pendente". O quadro de ferramentas da folha de desenho não muda. Nenhum programa muda.

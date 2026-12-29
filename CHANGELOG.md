@@ -5,6 +5,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.435.0 — Tela inicial mais larga (29/12/2026)
+- Usuário: "pq temos dos dois lados esses espaços grande em branco" → "pode alargar". O 🏠 Início ia só até 1180 px de largura; agora vai até 1760 px, com até 6 cartões
+  por linha e mais perfis por linha em monitor largo. Em tela menor e no celular fica como antes. Nenhum programa nem desenho muda.
 ## 5.434.0 — Manuais Fagor: medir a ferramenta e Zerar ferramenta começam pelo Z 0 do G54 (29/12/2026)
 - Usuário: "o ideal é utilizar o g54 para zerar antes a ferramenta mãe e facear, ou facear com o programa; vão jogando correção e o z está 2mm fora do real". Na operação 8037
   e na 8055 TC, o quadro "Medir a ferramenta" tem agora 3 partes: face no Z 0 do G54 (com a T7 D7 ou com o programa) e conferência Z 0.000 na tela; medir a ferramenta;

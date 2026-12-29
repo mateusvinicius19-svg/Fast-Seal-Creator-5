@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.414.5 — Desenho do 3D: não fica mais com o programa da peça anterior (29/12/2026)
+- Usuário: "estou fazendo um desenho pelo 3D e ele está selecionando o programa errado, cód. interno 47222, programa 47234". Ao abrir um STL / DXF, a folha
+  continuava com o Nº do programa e o Cód. interno da peça anterior, e o quadro de ferramentas saía desse outro programa.
+- Agora os dois começam vazios em cada peça aberta no 🧊: digite na janela de dados ao salvar (ou no painel ao lado da folha).
+- Mesa de desenho, programas e desenhos dos perfis não mudam.
 ## 5.414.4 — Alterar bucha: desbaste externo até o fundo da peça (29/12/2026)
 - Usuário: "programa 47233 fui alterar a bucha e o desbaste ficou errado, tive que fazer um novo". O 047233 (PSR 102 do Mastor, 76x114) não tem as
   configurações no histórico, então o ✏️ Alterar programa só remenda o desbaste. Com a bucha justa o desbaste externo dele para no ombro (Z-6,1) e o

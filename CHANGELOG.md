@@ -5,6 +5,8 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.437.1 — Novidades: folha de 29/12 (manhã) (29/12/2026)
+- Folha para os operadores com o que mudou da 5.414.2 até a 5.437.0 (14 itens), em PDF de uma página. Nenhum programa nem desenho muda.
 ## 5.437.0 — Tabela de brocas da usinagem primária (29/12/2026)
 - Usuário mandou as 39 medidas de broca que a usinagem primária usa para furar POM, PEAD e família do nylon → "faz uma tabela igual a do rpm". Cartão novo
   **Tabela de brocas** no 🏠 Início: as 39 brocas (5,5 a 54) e o menor Ø interno de peça que cada uma atende com 2 mm e com 1 mm de sobra no Ø. Digitando o Ø interno

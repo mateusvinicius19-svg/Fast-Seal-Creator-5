@@ -5,6 +5,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.419.0 — Log de atualizações: todas as versões em linha do tempo (29/12/2026)
+- Usuário: "conseguimos colocar um log de atualizações assim" (tela Log de Atualizações do Kuru).
+- Tela nova com todas as versões do Simulador: número, data, etiqueta Novo / Melhoria / Correção, o que mudou e o pedido que originou. Tem busca, filtro por
+  etiqueta e o quadro com o tempo de vida, versões e dias com lançamento. Marca a versão aberta neste PC e as mais novas.
+- Abre em 📰 Novidades → **🕓 Log de atualizações** ou clicando no número da versão no topo.
+- A lista é este próprio `CHANGELOG.md` da main (nada a mais para preencher); sem internet mostra a última cópia lida neste PC.
+- Nenhum programa nem desenho muda.
 ## 5.418.0 — Desenho do 3D: usa a pasta da peça que já existe sem o número (29/12/2026)
 - Usuário: "duplicou a pasta" (VEDADOR 159 X 188.8 X 19: uma com o 3D do Inventor, sem número, e outra criada pelo Simulador com o 47234).
 - Ao salvar o desenho do 3D / DXF / Mesa com programa, se já existe a pasta com o mesmo nome e medidas sem número, pergunta: OK = usa essa pasta e põe o

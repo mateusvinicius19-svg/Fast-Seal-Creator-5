@@ -26,6 +26,7 @@ html,body{margin:0;height:100%}
 body{background:var(--bg);color:var(--text);font:14px/1.4 "Segoe UI",Arial,sans-serif}
 header{display:flex;align-items:center;gap:14px;padding:10px 18px;background:var(--card);border-bottom:3px solid var(--brand)}
 header .logo{width:34px;height:34px;border-radius:6px;background:#d97a73;color:#fff;font-weight:800;display:grid;place-items:center;letter-spacing:.5px}
+header .logo svg{width:84%;height:84%;display:block}
 header h1{font-size:17px;margin:0;font-weight:700}
 header .sub{color:var(--muted);font-size:12px}
 header .spacer{flex:1}
@@ -558,9 +559,9 @@ if (/[?&]fila=/.test(location.search)){
 </head>
 <body>
 <header>
-  <div class="logo">PS</div>
+  <div class="logo"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4.5" role="img" aria-label="Vedação"><ellipse cx="32" cy="26" rx="25.75" ry="13.75"/><ellipse cx="32" cy="26" rx="16.25" ry="8.25"/><path d="M4 32a28 16 0 0 0 56 0v8a28 16 0 0 1-56 0z" fill="currentColor" stroke="none"/></svg></div>   <!-- logo com a vedação (anel de 2 lábios); o mesmo desenho dos ícones app/*.png e Iniciar/simulador.ico -->
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.425.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.426.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -16568,7 +16569,7 @@ body{margin:0;font:10.2pt/1.38 "Segoe UI",Arial,sans-serif;color:#1d2733;-webkit
 .pg{width:210mm;min-height:296mm;margin:10px auto;background:#fff;padding:0 0 12mm;box-shadow:0 2px 14px rgba(0,0,0,.12);position:relative}
 @media print{html{background:#fff}.pg{margin:0;box-shadow:none}}
 header{background:linear-gradient(120deg,#0f2d52,#1c4f8a);color:#fff;padding:7mm 14mm 6.5mm;display:flex;align-items:center;gap:5mm}
-.logo{width:15mm;height:15mm;border-radius:50%;background:#fff;color:#0f2d52;font:800 17pt "Segoe UI",Arial;display:flex;align-items:center;justify-content:center;flex:none}
+.logo{width:15mm;height:15mm;border-radius:50%;background:#fff;color:#0f2d52;font:800 17pt "Segoe UI",Arial;display:flex;align-items:center;justify-content:center;flex:none}.logo svg{width:11mm;height:11mm}
 h1{margin:0;font:700 21pt/1.1 "Segoe UI",Arial;letter-spacing:.2px}
 .sb{margin-top:1.5mm;font-size:11pt;opacity:.9}.sb b{background:rgba(255,255,255,.18);padding:.4mm 2.2mm;border-radius:3mm;margin-left:1mm}
 .aviso{margin:5mm 14mm 0;padding:3mm 4mm;border-radius:2.5mm;background:#fff6db;border:1px solid #f0d27a;font-size:10pt}
@@ -16581,7 +16582,7 @@ h2 small{font:400 9.5pt "Segoe UI",Arial;color:#6b7785}.ic{font-size:13pt}
 .it p{margin:0;flex:1}
 footer{position:absolute;left:14mm;right:14mm;bottom:6mm;display:flex;justify-content:space-between;font-size:8.6pt;color:#7a8592;border-top:1px solid #e1e6ec;padding-top:2mm}
 </style></head><body><div class="pg">
-<header><div class="logo">PS</div><div><h1>Novidades do Simulador CNC</h1><div class="sb">${esc(n.data)}${n.quando ? " · " + esc(n.quando) : ""} <b>v${esc(n.versao)}</b></div></div></header>
+<header><div class="logo"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4.5" role="img" aria-label="Vedação"><ellipse cx="32" cy="26" rx="25.75" ry="13.75"/><ellipse cx="32" cy="26" rx="16.25" ry="8.25"/><path d="M4 32a28 16 0 0 0 56 0v8a28 16 0 0 1-56 0z" fill="currentColor" stroke="none"/></svg></div><div><h1>Novidades do Simulador CNC</h1><div class="sb">${esc(n.data)}${n.quando ? " · " + esc(n.quando) : ""} <b>v${esc(n.versao)}</b></div></div></header>
 ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">⚠ O Simulador aberto é a <b>v${esc(n.aberto)}</b> e já existe a <b>v${esc(n.versao)}</b>: <b>feche e abra de novo</b> pelo atalho <b>Abrir Simulador</b> para usar as mudanças desta folha.</div>` : `<div class="aviso">🔄 <b>Para atualizar:</b> feche o Simulador e abra de novo pelo atalho <b>Abrir Simulador</b>. A versão aparece no topo, ao lado do nome.</div>`}
 <main>${n.grupos.map(grp).join("")}</main>
 <footer><span>Perfis que não estão nesta folha geram o mesmo programa de antes.</span><span>Parts Seals · Simulador CNC</span></footer>

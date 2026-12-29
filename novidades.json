@@ -3,7 +3,7 @@
   "id": "2026-12-29",
   "data": "29/12/2026",
   "quando": "",
-  "versao": "5.425.0",
+  "versao": "5.426.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -23,6 +23,10 @@
     "sub": "",
     "cor": "#2b8a3e",
     "itens": [
+     [
+      "Logo novo",
+      "O Simulador agora tem o desenho de uma <b>vedação</b> no logo e no <b>ícone da Área de Trabalho</b>, no lugar do “PS”. É o mesmo programa."
+     ],
      [
       "Frase do dia",
       "O <b>🏠 Início</b> mostra uma frase nova <b>todo dia</b>, embaixo do seu nome: segurança, qualidade, organização e equipe."

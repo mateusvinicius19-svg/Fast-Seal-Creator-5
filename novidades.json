@@ -3,7 +3,7 @@
   "id": "2026-12-29",
   "data": "29/12/2026",
   "quando": "",
-  "versao": "5.433.0",
+  "versao": "5.434.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -23,6 +23,14 @@
     "sub": "",
     "cor": "#2b8a3e",
     "itens": [
+     [
+      "Zerar ferramenta: botões da Fagor e G54",
+      "Em <b>Zerar ferramenta</b>, cada passo mostra <b>os botões</b> da <b>Fagor 8037</b> e da <b>8055 TC</b>. Modo novo na Fagor: <b>G54 com a ferramenta mãe</b> (T7 D7 com Z e K em 0). E antes de medir, confira: <b>Z 0.000 na face</b>."
+     ],
+     [
+      "Z fugindo? Comece pelo G54",
+      "Em <b>📄 Documentos</b>, manuais <b>Fagor</b>, quadro <b>Medir a ferramenta</b>: primeiro a face no <b>Z 0 do G54</b> (com a T7 D7 ou com o programa), depois a ferramenta. Todas erradas no Z: corrija o <b>G54</b>. Só uma: o <b>K</b> dela."
+     ],
      [
       "Lado de corte da MCS",
       "Em <b>Zerar ferramenta</b> com a <b>MCS 500</b>, a janela mostra os <b>9 lados de corte (LC)</b> do manual. Escolha torre <b>atrás</b> ou <b>na frente</b> e clique no lado da sua ferramenta: o número certo entra no passo do TDF."

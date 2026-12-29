@@ -5,6 +5,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.448.0 — Desenho do PSH 102 R: cotas do jeito que o operador mede (29/12/2026)
+- Usuário: "sempre o melhor layout de cotas tentando seguir as normas e sem necessidades de cotas duplas e evitar que o operador tenha que fazer conta". Instrumentos: paquímetro digital,
+  micrômetro e micrômetro de esfera. Só o desenho do PSH 102 R; nenhum programa muda.
+- Cada medida uma vez: a altura e o comprimento do lábio saem do quadro DIÂMETROS (já estão na SECÇÃO); o Ø do rebaixo só no quadro DIÂMETROS.
+- Entre parênteses o que não se mede: chanfros (vistos por aproximação), ângulo, raio, vão do canal, Ø das bordas do canal e início do lábio. O raio fica sem tolerância, também na nota.
+- Canal do anel vazio na secção: parede do calcanhar externo até o Ø do rebaixo ("vai medir pela secção do canal") e altura com +0,1 / 0 ("a abertura do canal precisa ter tolerância
+  para mais enquanto a altura no anel para menos"). O anel de apoio vai desenhado ao lado, com altura (0 / −0,1) e secção.
 ## 5.447.0 — PSH 106: botão 🧰 Folha de ferramentas (29/12/2026)
 - Usuário: folha de processo só da usinagem, pensando nas ferramentas, sem nada para preencher ("não sei se vale a pena"), com o desenho da peça e aviso da bucha. O botão fica ao lado do
   👁 Ver desenho, só no PSH 106. Meia folha A4: ferramentas na ordem, corte da peça na cor de cada uma, medida que ela dá e em qual corretor mexer.

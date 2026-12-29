@@ -5,6 +5,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.426.1 — Logo: só o perfil da vedação, como no logo Parts Seals (29/12/2026)
+- Usuário: "coloca apenas a foto do perfil tipo o nosso logo". No lugar do anel, o perfil em corte do logo Parts Seals (vermelho, com o O-ring preto), em fundo branco.
+- Topo, folha de Novidades e ícones (`app/*.png`, `Iniciar/simulador.ico`). Nenhum programa nem desenho muda.
 ## 5.426.0 — Logo do Simulador com uma vedação (29/12/2026)
 - Usuário: "o logo do simulador quero um que tenha uma vedação nele". No lugar do "PS", um anel de vedação de dois lábios visto de cima.
 - Topo do Simulador (em todos os temas), folha de Novidades, ícone do atalho, da barra de tarefas, da aba e do celular (`app/*.png`, `Iniciar/simulador.ico`).

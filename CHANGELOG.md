@@ -5,6 +5,14 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.414.4 — Alterar bucha: desbaste externo até o fundo da peça (29/12/2026)
+- Usuário: "programa 47233 fui alterar a bucha e o desbaste ficou errado, tive que fazer um novo". O 047233 (PSR 102 do Mastor, 76x114) não tem as
+  configurações no histórico, então o ✏️ Alterar programa só remenda o desbaste. Com a bucha justa o desbaste externo dele para no ombro (Z-6,1) e o
+  acabamento desce sozinho até Z-13,1: os passes novos copiavam o Z-6,1 e, com a 95x136, sobravam 24 mm no Ø para o acabamento.
+- Agora, quando o acabamento desce mais que o desbaste e sobra mais de 5 mm no Ø, os passes novos vão até o fundo do acabamento e param no Ø da bucha
+  antiga; dali em diante o programa é o original. Vale por fora e por dentro.
+- Passes retos do desbaste que ficam no ar com a bucha nova (047233: Ø82 e Ø88 com a bucha 95) saem do programa.
+- Só o remendo de programa sem configurações no histórico; os perfis geram igual.
 ## 5.414.3 — PSG 101: Nº de repetições vazio = sem repetição (29/12/2026)
 - Usuário: "quando coloco o material POM no desenho sai PEAD e não sobe o diâmetro". Faltava o Nº de repetições (N0): nada era gerado e o desenho e o
   programa continuavam os do material anterior (PEAD, sem o +0,9).

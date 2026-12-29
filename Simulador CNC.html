@@ -528,7 +528,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.414.3</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.414.4</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -8759,16 +8759,35 @@ function altRough(txt, bi, bo){
     return p.zEnd < 0 && isFinite(p.x) ? p : null;
   };
   const tool = s => { for (let i = s.i; i < s.end; i++){ const m = L[i].trim().match(/^(T\d+D\d+)/i); if (m) return m[1].toUpperCase(); } return ""; };
-  const ins = {}, notes = [];
+  const ins = {}, notes = [], del = new Set();
+  // 5.414.4 (usuário 29/12/2026, 047233 do Mastor de 76x114 para 95x136): Ø da parede e Z do fundo do ACABAMENTO da seção. Com a bucha
+  // antiga justa o desbaste do programa para no ombro (Z-6,1) e o acabamento desce sozinho (Z-13,1): copiar o Z do desbaste deixava
+  // 24 mm no Ø para o acabamento. Nesse caso os passes novos vão até o fundo do acabamento e param no Ø da bucha antiga (dali o programa segue como era).
+  const finOf = (s, out) => { let on = false, x = out ? -Infinity : Infinity, z = 0;
+    for (let i = s.i; i < s.end; i++){ const l = L[i].trim(); if (/^;\( FINISH \)/.test(l)){ on = true; continue; }
+      if (on && /^G0?[123]\b/i.test(l)){ const a = X(l), b = Z(l); if (a !== null && b !== null && b < 0) x = out ? Math.max(x, a) : Math.min(x, a); if (b !== null) z = Math.min(z, b); } }
+    return on && isFinite(x) && z < 0 ? { x, z } : null; };
+  const escada = (de, ate) => { const n = Math.ceil(Math.abs(ate - de) / 8 - 1e-9), a = []; for (let j = 1; j <= n; j++) a.push(de + j * (ate - de) / n); return a; };   // passes de até 8 no Ø, com o último em "ate"
+  // passe reto do desbaste que ficou dentro do furo / por fora da bucha nova só corta ar: sai
+  const tiraAr = (s, ar) => { let n = 0;
+    for (let i = s.i; i + 4 < s.end; i++){ if (/^;\( FINISH \)/.test(L[i].trim())) break;
+      const b = L.slice(i, i + 5).map(l => l.trim()), x = X(b[0]);
+      if (x !== null && ar(x) && /^G0\b/i.test(b[0]) && Z(b[0]) > 2 && /^G1\b/i.test(b[1]) && X(b[1]) === x && Z(b[1]) > 2 && /^G1\b/i.test(b[2]) && X(b[2]) === x && Z(b[2]) < 0
+        && /^G0\b/i.test(b[3]) && Z(b[3]) < 0 && /^G0\b/i.test(b[4]) && Z(b[4]) > 2){ for (let k = 0; k < 5; k++) del.add(i + k); n++; i += 4; } }
+    if (n) notes.push(`${n} passe(s) no ar tirado(s)`); };
   // INSIDE
   const sIn = sec.find(s => /^INSIDE/.test(s.name));
   if (sIn){
     const p = firstPass(sIn);
     if (!p && dbi < 0) return { err: "não achei o 1º passe do desbaste interno" };
-    if (p && p.x - bi > 8 + 1e-6){
+    if (dbi > 0) tiraAr(sIn, x => x <= bi + 1e-6);
+    const fin = finOf(sIn, false), raso = p && fin && dbi < 0 && fin.z < p.zEnd - 0.5 && fin.x - bi > 5 + 1e-6 && obi < fin.x;
+    if (p && (raso || p.x - bi > 8 + 1e-6)){
       const lv = []; let a = bi;
       if (bi < 13){ lv.push(13); a = 13; }   // tarugo: 1º passe Ø13
-      const n = Math.ceil((p.x - a) / 8 - 1e-9); for (let j = 1; j < n; j++) lv.push(a + j * (p.x - a) / n);
+      if (raso){ if (obi > a) lv.push(...escada(a, obi)); }
+      else { const n = Math.ceil((p.x - a) / 8 - 1e-9); for (let j = 1; j < n; j++) lv.push(a + j * (p.x - a) / n); }
+      const zP = raso ? fin.z : p.zEnd;
       const t = tool(sIn), mn = ALT_TOOL_MIN[t];
       // 5.99.17 (usuário 25/11/2026, 046496 com bucha 30x73): a ferramenta do programa não alcança o 1º passe → troca pela do
       // menor Ø trabalhado (regra 5.84: PU T4D14 / T1D45 / T2D12; outros T2D14 / T4D4) em vez de parar
@@ -8778,7 +8797,7 @@ function altRough(txt, bi, bo){
         if (nt === t || lv[0] < mn2 || ti < 0) return { err: `a ferramenta interna ${t} trabalha a partir de Ø${mn}; com a bucha Ø${gen15(bi)} o 1º passe seria Ø${f3(lv[0])} — altere à mão` };
         L[ti] = L[ti].replace(new RegExp(t, "i"), nt); notes.push(`ferramenta interna ${t} → ${nt} (1º passe Ø${f3(lv[0])})`);
       }
-      ins[p.i] = lv.flatMap(x => [`G0 X${f3(x)} Z3.500`, `G1 X${f3(x)} Z3.000 F1.000`, `G1 X${f3(x)} Z${f3(p.zEnd)} F${p.feed || "0.140"}`, `G0 X${f3(x - 0.4)} Z${f3(p.zEnd + 0.2)}`, `G0 X${f3(x - 0.4)} Z3.000`]);
+      ins[p.i] = lv.flatMap(x => [`G0 X${f3(x)} Z3.500`, `G1 X${f3(x)} Z3.000 F1.000`, `G1 X${f3(x)} Z${f3(zP)} F${p.feed || "0.140"}`, `G0 X${f3(x - 0.4)} Z${f3(zP + 0.2)}`, `G0 X${f3(x - 0.4)} Z3.000`]);
       notes.push(`+${lv.length} passe(s) interno(s)`);
     }
   } else if (dbi < 0) return { err: "o programa não tem a seção INSIDE para desbastar a bucha menor" };
@@ -8795,11 +8814,13 @@ function altRough(txt, bi, bo){
     // (046065: 1º passe reto Ø201 só no lábio, Z−4,37 — antes ficava tirando 12,4 no Ø depois do passe novo; usuário 09/11)
     const x0 = p ? X(L[p.i]) : null; let zS = null;
     if (p) for (let i = p.i + 1; i < sOut.end; i++){ const l = L[i].trim(); if (!/^G1\b/i.test(l)) continue; if (X(l) !== null && Math.abs(X(l) - x0) > 1e-6) break; const z = Z(l); if (z !== null && z < 0) zS = zS === null ? z : Math.min(zS, z); }
-    if (p && bo - x0 > 8 + 1e-6){
+    if (dbo < 0) tiraAr(sOut, x => x >= bo - 1e-6);
+    const fin = finOf(sOut, true), raso = p && fin && dbo > 0 && fin.z < p.zEnd - 0.5 && bo - fin.x > 5 + 1e-6 && obo > fin.x;
+    if (p && (raso || bo - x0 > 8 + 1e-6)){
       const mt = txt.match(/;MATERIAL: USER DEFINED (.+?) [\d.]+\/[\d.]+/i);
-      const zDeep = p.zEnd - (hd.length === 3 && bo - hd[2] > 10 && isPU(mt ? mt[1] : "") ? 1 : 0);   // sobremetal externo > 10 no Ø: passes de cima 1 mm a mais em Z (usuário 09/11)
-      const n = Math.ceil((bo - x0) / 8 - 1e-9), lv = []; for (let j = n - 1; j >= 1; j--) lv.push(x0 + j * (bo - x0) / n);
-      ins[p.i] = (ins[p.i] || []).concat(lv.flatMap(x => { const z = x > top + 1e-6 ? zDeep : (zS ?? p.zEnd);
+      const zDeep = (raso ? fin.z : p.zEnd) - (hd.length === 3 && bo - hd[2] > 10 && isPU(mt ? mt[1] : "") ? 1 : 0);   // sobremetal externo > 10 no Ø: passes de cima 1 mm a mais em Z (usuário 09/11)
+      const n = Math.ceil((bo - x0) / 8 - 1e-9), lv = raso ? escada(bo, obo) : []; if (!raso) for (let j = n - 1; j >= 1; j--) lv.push(x0 + j * (bo - x0) / n);
+      ins[p.i] = (ins[p.i] || []).concat(lv.flatMap(x => { const z = raso || x > top + 1e-6 ? zDeep : (zS ?? p.zEnd);
         return [`G0 X${f3(x)} Z3.500`, `G1 X${f3(x)} Z3.000 F1.000`, `G1 X${f3(x)} Z${f3(z)} F${p.feed || "0.160"}`, `G0 X${f3(x + 0.4)} Z${f3(z + 0.2)}`, `G0 X${f3(x + 0.4)} Z3.000`]; }));
       notes.push(`+${lv.length} passe(s) externo(s)`);
     }
@@ -8808,6 +8829,7 @@ function altRough(txt, bi, bo){
   const out = []; let shifted = 0;
   L.forEach((l, i) => {
     if (ins[i]) out.push(...ins[i]);
+    if (del.has(i)) return;
     if (/^;MATERIAL:/i.test(l)){ out.push(l.replace(/[\d.]+\/[\d.]+ - TUBE [\d.]+\/[\d.]+/i, `${f3(bi)}/${f3(bo)} - TUBE ${f3(bi)}/${f3(bo)}`)); return; }
     const s = secOf(i), x = X(l);
     if (s && x !== null && isG01(l) && !/^INSIDE/.test(s.name)){

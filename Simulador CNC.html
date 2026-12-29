@@ -257,6 +257,10 @@ header .logo{background:#fff;box-shadow:0 0 0 1px var(--line),0 1px 4px rgba(16,
 [data-theme="dark"] div[style*="background:#fff;"],[data-theme="dark"] form[style*="background:#fff;"]{background:var(--card)!important;color:var(--text)!important}
 [data-theme="dark"] .ferrc>div[style*="color:#333"]{color:var(--text)!important}   /* 5.442.0: cartão das Ferramentas ilegível no escuro */
 [data-theme="dark"] #loginOv > div{background:var(--card)!important;color:var(--text)!important}
+/* 5.446.0: Usuário, Senha, explicações e "Senha errada" ilegíveis no tema escuro */
+[data-theme="dark"] #loginOv label[style*="color:#333"]{color:var(--text)!important}
+[data-theme="dark"] #loginOv div[style*="color:#555"],[data-theme="dark"] #loginOv div[style*="color:#666"],[data-theme="dark"] #loginOv div[style*="color:#777"]{color:#b8c0cc!important}
+[data-theme="dark"] #loginOv #loginMsg{color:#ff8f87!important}
 [data-theme="dark"] #pastModal th{background:#232a35!important}
 [data-theme="dark"] #pastModal th,[data-theme="dark"] #pastModal td{border-bottom-color:var(--line)!important}
 [data-theme="dark"] #pastModal tr[style*="fdecea"]{background:#3d1a19!important}
@@ -569,7 +573,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo"><svg viewBox="0 2 138 138" role="img" aria-label="Perfil da vedação"><path d="M33 4H105L113 13.5 116 60Q117 67 119 73L134 123 121 135H17L4 123 19 73Q21 67 22 60L25 13.5Z" fill="#e82d30"/><circle cx="68" cy="111.5" r="27" fill="#1d1d1b"/></svg></div>   <!-- perfil da vedação em corte, tirado do logo Parts Seals; o mesmo desenho dos ícones app/*.png e Iniciar/simulador.ico -->
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.446.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.447.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -2298,7 +2302,7 @@ GEN.dpr = { name: "PSE 125 (DPR)",
   main: [["dext","Ø externo (bico) (mm)",100],["sec","B · Secção total (mm)",6.5],["h","A · Altura (vazio = tabela padrão)",""],
          ["h2","C · Secção do rebaixo frontal (vazio = tabela)",""],["b","D · Profundidade do rebaixo (vazio = tabela)",""],["ch","Chanfro interno, no raio (mm) — 30° com o eixo",0.5],
          ["rpt","Nº de repetições RPT (vazio = 0)",""],["desc","Descrição (desenho / arquivo)","PSE 125 (DPR)"],
-         ["matA","Material","PU"],["bi","Bucha Ø interno (vazio = automática PU)",""],["bo","Bucha Ø externo (vazio = automática PU)",""]],
+         ["matA","Material","PU"],["bi","Bucha Ø interno (vazio = automática)",""],["bo","Bucha Ø externo (vazio = automática)",""]],
   params: GEN.lip.params,
   build(p){
     const g = dprGeom(p), X = v => fx(v, 3), c = p.ch;
@@ -2344,7 +2348,8 @@ GEN.dpr = { name: "PSE 125 (DPR)",
     if (!(p.ch < p.h2 && 2 * g.cz < p.h)) m.push("chanfro interno grande demais");
     if (!(g.Dback > g.Dstep)) m.push("a base do lábio desce abaixo do degrau");
     const ok = v => v !== "" && v !== undefined && !isNaN(v);
-    if ((p.matA || "PU") !== "PU" && !(ok(p.bi) && ok(p.bo))) m.push(`digite a bucha do ${(ARR_MAT[p.matA] || ARR_MAT.PU)[0]} (a automática é da tabela PU)`);
+    // 5.446.0 (usuário 29/12/2026): como no PSH 129 (5.219.0) — o aviso fica só para material sem bucha automática
+    if ((p.matA || "PU") !== "PU" && !(ok(p.bi) && ok(p.bo)) && !lipBuchaAuto(Object.assign({}, p, { dint: g.Dint }), { Dext: p.dext })) m.push(`digite a bucha do ${(ARR_MAT[p.matA] || ARR_MAT.PU)[0]} (a automática é da tabela PU)`);
     return m.length ? "ATENÇÃO: " + m.join("; ") + "." : "";
   } };
 GEN.psr102 = { name: "PSR 102",
@@ -2975,10 +2980,10 @@ function pse102rRingBuild(p){ return fscRingBuild(p, pse102rGeom(p), { hdr: "PSE
 function ringMatKey(p){
   const v = String(p.matR || "PTFE").trim().toUpperCase();
   if (ARR_MAT[v]) return v;
-  return /PTFE|TEFLON|T-?46/.test(v) ? (/T-?46/.test(v) ? "PTFET46" : /MOL/.test(v) ? "PTFEMOL" : /BR/.test(v) ? "PTFEBR" : /GR/.test(v) ? "PTFEGR" : /FV|VIDRO/.test(v) ? "PTFEFV" : /\+\s*C(B|ARB)|CARBONO/.test(v) ? "PTFECB" : "PTFE") : /PE[EK]K/.test(v) ? "PEEK" : /UHMW/.test(v) ? "UHMW" : /NYLON\s*6|POLIAMIDA|\bPA\s*6\b/.test(v) ? "PA6" : /PEAD|NYLON/.test(v) ? "NYLON" : /POM/.test(v) ? "POM" : /CELERON/.test(v) ? "CELERON"
+  return /PTFE|TEFLON|T-?46/.test(v) ? (/T-?46/.test(v) ? "PTFET46" : /MOL/.test(v) ? "PTFEMOL" : /BR/.test(v) ? "PTFEBR" : /GR/.test(v) ? "PTFEGR" : /FV|VIDRO/.test(v) ? "PTFEFV" : /\+\s*C(B|ARB)|CARBONO/.test(v) ? "PTFECB" : "PTFE") : /PE[EK]K/.test(v) ? "PEEK" : /UHMW/.test(v) ? "UHMW" : /NYLON\s*6|POLIAMIDA|\bPA\s*6\b/.test(v) ? "PA6" : /PEAD|NYLON/.test(v) ? "NYLON" : /POM/.test(v) ? "POM" : /CELERON/.test(v) ? "CELERON" : /LAT[AÃ]O/.test(v) ? "LATAO"
        : /VITON|FKM/.test(v) ? "VITON" : /NBR|BORRACHA/.test(v) ? "NBR" : /\bPU\b/.test(v) ? "PU" : "PTFE";
 }
-function ringMatLabel(p){ return ({ PTFE: "PTFE", PTFEBR: "PTFE+BR", PTFEGR: "PTFE+GR", PTFEFV: "PTFE+FV", PTFECB: "PTFE+CB", PTFET46: "PTFE+T46", PTFEMOL: "PTFE+MOL", PEEK: "PEEK", NYLON: "PEAD", UHMW: "UHMW", PA6: "NYLON 6.0", POM: "POM", PU: "PU", NBR: "NBR", VITON: "VITON", CELERON: "CELERON" })[ringMatKey(p)]; }
+function ringMatLabel(p){ return ({ PTFE: "PTFE", PTFEBR: "PTFE+BR", PTFEGR: "PTFE+GR", PTFEFV: "PTFE+FV", PTFECB: "PTFE+CB", PTFET46: "PTFE+T46", PTFEMOL: "PTFE+MOL", PEEK: "PEEK", NYLON: "PEAD", UHMW: "UHMW", PA6: "NYLON 6.0", POM: "POM", PU: "PU", NBR: "NBR", VITON: "VITON", CELERON: "CELERON", LATAO: "LATÃO" })[ringMatKey(p)]; }
 function ringOpts(p){ if (is138(p.tipoGen)) return pse138Opts(p);
                        if (isPSHR(p.tipoGen)) return pshROpts(p);
                        if (p.tipoGen === "pse104r") return { g: pse104rGeom(p), o: { hdr: "PSE104R-A", desc: "PSE 104 R - ANEL DE APOIO (A)" } };
@@ -3851,7 +3856,7 @@ function buildForm(){
   { // 5.125.1 (usuário: "onde fica?"): O-ring (medida do anel, secção, Ø interno) à vista, junto das medidas, antes da ordem ext./int.; 5.125.3: Ø interno fica em Parâmetros fixos
     const ord = $("genMain").querySelector('[data-k="ordIE"]');
     for (const k of ["oSug", "oc"]){ const e = $("genParams").querySelector(`[data-k="${k}"]`); if (e && ord) ord.closest("label").before(e.closest("label")); } }
-  $("btnFolhaFerr").style.display = $("genType").value === "psh106" ? "" : "none";   // 5.446.0: por enquanto só no PSH 106
+  $("btnFolhaFerr").style.display = $("genType").value === "psh106" ? "" : "none";   // 5.447.0: por enquanto só no PSH 106
   $("btnPreview").style.display = $("btnDraw").style.display = ["psh107c","pse22","dual","pse127","psh131","pso112","pso108","pse140","pse216","psh300","psh216","pse205","psh205","pse141","psh141","psh139","pso104","pso105","pso110","pso111","pso115","pso116","iso","dhr","dpr","psh110","psh110t","psr101","psr118","psa108","psa108f","psa108a","psa108c","psa109","psa110","psa111","psg101","psg102","psg103","psg104","psg105","psg106","semch","lip","pso","pse106","psh106","psh108","psh117","psh105","psh101","pse105","pse101","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr211","psr212","pse102r","pse104r","pse102","pse104","psh102","psh102r","psh104r","psh117r","pse120","psh120","pse138","psh138","pse300","pse238","psh238","psr102","tarugo"].includes($("genType").value) ? "" : "none";
   state.orient = "portrait"; $("pvOrient").value = $("dwgOrient").value = "portrait";   // padrão: folha em pé (retrato) em todos os perfis
   generate();
@@ -5410,7 +5415,7 @@ const psgAcr = p => p.corte === "N" ? 0 : (p.matA === "POM" || p.matA === "CELER
 // PSA 108 C/ CORTE, os ciclos de arruelas (com e sem chanfro) e o PSA 108 (5.125.6).
 function nJuntoN0(m){ const i = m.findIndex(f => f[0] === "n"), j = m.findIndex(f => f[0] === "n0"); if (i < 0 || j < 0) return m;
   const n = m.splice(i, 1)[0]; m.splice(m.findIndex(f => f[0] === "n0"), 0, n); return m; }
-GEN.ciclo.main = nJuntoN0(GEN.ciclo.main.slice());
+GEN.ciclo.main = nJuntoN0(GEN.ciclo.main.slice()).map(f => f[0] === "n" ? ["n", f[1], 1] : f);   // 5.446.0: abre com 1 peça (PU com 2 já nascia com ATENÇÃO; várias peças em PU é no SEM CHANFRO)
 GEN.psa108.main = nJuntoN0(GEN.psa108.main.slice());   // 5.125.6 (usuário): PSA 108 também
 { // SEM CHANFRO: peças e N0 depois do material e das buchas (assim ficam lado a lado na mesma linha)
   const m = GEN.semch.main.slice(), pn = ["n", "n0"].map(k => m.splice(m.findIndex(f => f[0] === k), 1)[0]);
@@ -14003,7 +14008,7 @@ function askCod(force){
 // 5.99.2 (usuário 25/11/2026, 027780): programa aberto do Programas_CNC / histórico / arquivo → o desenho é o DESTE programa
 // (📐 Desenho do programa), não um perfil novo montado pelo formulário (que saía, p.ex., PSE 108 com chanfro atrás que o programa não faz)
 function progExtDesenho(){ if (state.progExt !== true) return false; progDrawing(); return true; }
-// ===== v5.446.0: 🧰 Folha de ferramentas (usuário 29/12/2026: folha de consulta para a usinagem, sem nada para preencher) — só PSH 106 =====
+// ===== v5.447.0: 🧰 Folha de ferramentas (usuário 29/12/2026: folha de consulta para a usinagem, sem nada para preencher) — só PSH 106 =====
 // Tudo sai do PROGRAMA aberto (ferramentas, ordem, passes, Ø, bucha, G92) e da geometria do desenho (Ø e tolerâncias). Se os dois não baterem, não gera.
 const FF_COR = ["#d9480f", "#1864c7", "#157f3c", "#7b2fbe"];
 function ffLer(txt){

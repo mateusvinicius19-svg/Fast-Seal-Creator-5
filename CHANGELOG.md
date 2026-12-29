@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.438.0 — PSG 101: medidas do alojamento (29/12/2026)
+- Usuário: "na psg 101 preciso de uma opção como altura alojamento". Campo **Medidas do alojamento?** (Não / Sim), como nas gaxetas: com Sim, digita-se a altura do
+  alojamento e a guia sai **0,2 mm mais baixa** (9,7 → 9,5; folga escolhida pelo usuário), diâmetros iguais. Campo ao lado muda a folga (vazio = 0,2).
+- Programa e vistas do desenho com a altura da guia; nome do desenho e carimbo com a do alojamento (padrão das gaxetas). Só o PSG 101; com "Não" nada muda.
 ## 5.437.1 — Novidades: folha de 29/12 (manhã) (29/12/2026)
 - Folha para os operadores com o que mudou da 5.414.2 até a 5.437.0 (14 itens), em PDF de uma página. Nenhum programa nem desenho muda.
 ## 5.437.0 — Tabela de brocas da usinagem primária (29/12/2026)

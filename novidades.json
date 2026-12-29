@@ -3,7 +3,7 @@
   "id": "2026-12-29",
   "data": "29/12/2026",
   "quando": "",
-  "versao": "5.437.0",
+  "versao": "5.438.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -11,6 +11,10 @@
     "sub": "muda o que vai para a máquina",
     "cor": "#d9480f",
     "itens": [
+     [
+      "PSG 101: altura do alojamento",
+      "Campo novo <b>Medidas do alojamento?</b>. Com <b>Sim</b>, digite a altura do alojamento e a guia sai <b>0,2 mm mais baixa</b> (9,7 → 9,5). Dá para digitar outra folga. Os diâmetros não mudam."
+     ],
      [
       "Alterar bucha: desbaste até o fundo",
       "Em programa antigo ou do Mastor, com bucha <b>maior por fora</b>, o desbaste podia parar no meio da altura e deixar tudo para o acabamento. Agora os passes novos descem <b>até o fundo da peça</b>, e os passes que ficavam no ar saem. Confira no simulador antes de usinar."

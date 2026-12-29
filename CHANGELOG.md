@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.439.2 — PSE 101 pelas medidas da peça: salvar com as medidas digitadas (29/12/2026)
+- Usuário: "precisa ajeitar isso para salvar" (item 47234, 285,6 x 304,8 x 15,85): o PDF saía com o alojamento e a camisa calculados (288,6 x 301,8) e o ARGUS avisava que as medidas
+  não correspondem. Agora o nome do .PIT, do desenho, o carimbo e as nominais do histórico saem com as medidas digitadas, iguais ao cadastro; a camisa e o alojamento ficam numa linha do carimbo.
+- Programa e cotas das vistas não mudam. Só o PSE 101 nas opções "Medidas da peça".
 ## 5.439.1 — PSE 101: medidas da peça pelos dois calcanhares (29/12/2026)
 - Usuário: "coloca essa opção pegando os dois calcanhares ext e interno". A opção que misturava lábio externo e calcanhar interno virou **Ø dos dois calcanhares, externo e
   interno**: a camisa sai do calcanhar externo + folga da tabela C (99,5 → 100) e o alojamento é o calcanhar interno. A opção dos dois lábios não muda. Só o PSE 101.

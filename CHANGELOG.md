@@ -5,6 +5,8 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.451.1 — Novidades: folha de 29/12 (tarde) (29/12/2026)
+- Folha para os operadores com o que mudou da 5.438.0 até a 5.451.0 (11 itens), em PDF de uma página. Nenhum programa nem desenho muda.
 ## 5.451.0 — PSH 106: folha de ferramentas junto com o desenho (29/12/2026)
 - Usuário: "coloca para sair junto com o desenho a folha … qualquer coisa imprimo no verso". No PSH 106 a visualização e a impressão do desenho saem com 2 páginas: o desenho e a 🧰 Folha de ferramentas.
   Vale no 💾 Salvar, no Imprimir e no Ctrl + P. O PDF salvo na pasta DESENHOS (e no ARGUS) continua só com o desenho.

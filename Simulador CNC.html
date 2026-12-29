@@ -573,7 +573,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo"><svg viewBox="0 2 138 138" role="img" aria-label="Perfil da vedação"><path d="M33 4H105L113 13.5 116 60Q117 67 119 73L134 123 121 135H17L4 123 19 73Q21 67 22 60L25 13.5Z" fill="#e82d30"/><circle cx="68" cy="111.5" r="27" fill="#1d1d1b"/></svg></div>   <!-- perfil da vedação em corte, tirado do logo Parts Seals; o mesmo desenho dos ícones app/*.png e Iniciar/simulador.ico -->
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.451.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.451.1</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -16803,6 +16803,25 @@ document.addEventListener("change", e => { const d = e.target.dataset || {}; if 
 // no GitHub ao abrir e a cada 5 min (bolinha); esta cópia só vale sem internet. Toda alteração entra no novidades.json.
 const NOV_URL = "https://raw.githubusercontent.com/mateusvinicius19-svg/Fast-Seal-Creator-5/main/novidades.json";
 const NOVIDADES = [
+ { id: "2026-12-29-tarde", data: "29/12/2026", quando: "tarde", versao: "5.451.1", grupos: [
+  { ic: "🔧", t: "Programas", sub: "muda o que vai para a máquina", cor: "#d9480f", itens: [
+   ["Anéis em latão — corte", "<b>PSE/PSH 138, PSE/PSH 238 e PSE 300</b> em latão agora cortam com a <b>T6D16</b> (bedame 2 mm); era a T8D8. Interno, externo e <b>G92</b> descem <b>1 mm a mais</b>. Programa e desenho saem escritos <b>LATÃO</b>."],
+   ["Gaxetas — medidas da peça", "Quase todas têm o campo <b>Medidas digitadas</b>: digite o <b>Ø na ponta dos dois lábios</b> ou o <b>Ø dos dois calcanhares</b>, com a <b>altura da peça</b>, e o Simulador calcula o resto. PSE/PSH 120: só lábio. PSE/PSH 216: só calcanhares. PSH 110: não tem."],
+   ["PSG 101 — altura do alojamento", "Em <b>Medidas do alojamento?</b> escolha <b>Sim</b> e digite a altura do alojamento: a guia sai <b>0,2 mm mais baixa</b> (9,7 → 9,5). Dá para digitar outra folga. Os Ø não mudam."]
+  ] },
+  { ic: "📐", t: "Desenhos", sub: "", cor: "#1c64b4", itens: [
+   ["Gaxetas com anel de apoio reto", "<b>PSH 102 R, 104 R, 117 R</b> e <b>PSE 102 R, 104 R</b>: cada medida aparece <b>uma vez só</b>. O canal do anel sai vazio, com a <b>parede</b> (micrômetro de esfera) e a <b>altura</b>; o anel vai ao lado. Medida <b>entre parênteses</b> é só referência."],
+   ["PSH 106 — folha de ferramentas", "Sai como <b>2ª página do desenho</b> (pode imprimir no verso) e no botão <b>🧰 Folha de ferramentas</b>: a ordem, o <b>corte da peça na cor de cada uma</b> e <b>em qual corretor mexer</b> se a medida sair errada."]
+  ] },
+  { ic: "🖥", t: "Telas e botões", sub: "", cor: "#2b8a3e", itens: [
+   ["Faltou um campo?", "Em <b>todos os perfis</b>, <b>Ver desenho</b>, <b>Desenho</b> e <b>Salvar</b> param, dizem o que falta e levam ao campo. Antes podia sair o desenho ou o programa da <b>peça anterior</b>."],
+   ["Referenciar a máquina", "O carro tem que estar <b>antes</b> da referência: depois dela a máquina não acha e <b>pode trombar</b>. <b>Acompanhe os eixos até o fim</b>, com a mão na emergência."],
+   ["POPs da Fagor e da MCS", "Em <b>📄 Documentos</b>: <b>30 procedimentos</b> para <b>Fagor 8037</b>, <b>8055 TC</b> e <b>MCS 500</b> (ligar, zerar ferramenta, corrigir medida, começar no meio…). Dá para <b>imprimir só um</b>."],
+   ["Tela Ferramentas", "Cada ferramenta mostra a <b>família da Fagor</b> (F), o <b>lado de corte da MCS</b> (LC) e <b>CUTA, NOSEA e NOSEW</b>, que só importam em programa com compensação. Onde está <b>a confirmar</b>, confira na máquina antes de usar."],
+   ["Arruelas com chanfro — ciclo", "Abre com <b>1 peça por ciclo</b> (eram 2). Para fazer mais, digite o número. Várias peças em <b>PU ou NBR</b>: use o ciclo <b>SEM CHANFRO</b>."],
+   ["PSE 125 — bucha", "Não pede mais para digitar a bucha quando ela já é <b>automática</b> (Teflon, PEEK, NBR e Viton). Nos outros materiais o aviso continua."]
+  ] }
+ ] },
  { id: "2026-12-29-manha", data: "29/12/2026", quando: "manhã", versao: "5.437.1", grupos: [
   { ic: "🔧", t: "Programas", sub: "muda o que vai para a máquina", cor: "#d9480f", itens: [
    ["Alterar bucha — desbaste", "Em programa antigo ou do Mastor, com bucha <b>maior</b>, o desbaste podia parar no meio e deixar tudo para o acabamento. Agora os passes novos descem <b>até o fundo da peça</b>, e os que ficavam no ar saem. Confira antes de usinar."],

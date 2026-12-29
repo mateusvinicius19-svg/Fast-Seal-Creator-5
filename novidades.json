@@ -3,7 +3,7 @@
   "id": "2026-12-29",
   "data": "29/12/2026",
   "quando": "",
-  "versao": "5.427.0",
+  "versao": "5.428.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -23,6 +23,10 @@
     "sub": "",
     "cor": "#2b8a3e",
     "itens": [
+     [
+      "Zerar ferramenta: agora com a MCS 500",
+      "Em <b>Zerar ferramenta</b>, escolha o <b>Comando</b>: Fagor ou <b>MCS 500</b>. Na MCS, cada passo mostra <b>os botões na ordem certa</b>, acendendo um a um (MODOS, M.D.I., TDF, LX, LZ…)."
+     ],
      [
       "Campanha do mês",
       "O <b>🏠 Início</b> mostra a <b>campanha do mês</b> (saúde, segurança e respeito), com um lembrete novo por semana. Clique nela para ver mais e <b>onde buscar ajuda</b>. O Simulador não registra quem abriu."

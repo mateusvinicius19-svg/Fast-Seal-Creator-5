@@ -567,7 +567,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo"><svg viewBox="0 2 138 138" role="img" aria-label="Perfil da vedação"><path d="M33 4H105L113 13.5 116 60Q117 67 119 73L134 123 121 135H17L4 123 19 73Q21 67 22 60L25 13.5Z" fill="#e82d30"/><circle cx="68" cy="111.5" r="27" fill="#1d1d1b"/></svg></div>   <!-- perfil da vedação em corte, tirado do logo Parts Seals; o mesmo desenho dos ícones app/*.png e Iniciar/simulador.ico -->
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.427.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.428.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -7667,6 +7667,39 @@ function zfPassos(T, D, int){
   for (const s of P) for (const k of s.kf){ for (const n of ["cap", "turn", "bore"]) if (k[n] !== undefined) g[n] = k[n]; k.g = { ...g }; }
   return P;
 }
+// 5.428.0 (usuário 29/12/2026: "nos documentos tenho o passo a passo para o MCS com botões"): a mesma animação com o comando MCS 500 e os
+// botões de cada passo, na ordem do Manual básico MCS (docMcsBasicoHtml — mudou lá, mude aqui). bt = linhas de botões: {botão da tela},
+// [tecla], «valor|como aparece no comando», ~texto~. k = ponto do movimento em que a ferramenta espera os botões; mv = [início, fim] de
+// cada botão que acende junto com o movimento.
+function zfMcs(P, T, D, int){
+  const nm = `T${T}D${D}`, ds = int ? "30.12" : "52.4", oq = int ? "furo" : "Ø", ap = int ? "{XMAIS}" : "{XMENOS}", ok = int ? "26" : "60";
+  const chama = { l: `Chamar a ${nm} (CYC CALL 2)`, k: 0, t: `{MODOS} {M.D.I.} [4] [2] [ENT] ~cursor até T~ «${T}|T ${T}» [ENT] ~cursor até D~ «${D}|T ${T} D ${D}» [ENT] [END] [F1]` };
+  const tdf = `{MODOS} {M.D.I.} [TDF] «${D}|TDF ${D}» [ENT]`;
+  const M = [
+    {},
+    { tx: "Rode só o faceamento do programa em EX. PASSO: cada F1 (Start) faz uma linha. Como o G54 e a ferramenta de facear já estão zerados, a face sai exatamente no Z0. Depois pare o programa e zere só o que precisa.",
+      bt: [{ l: "Chamar o programa", k: 0, t: "{MODOS} {EX. PASSO} {DIRETÓRIO} «nº|% nº do programa» [ENT]" }, { l: "Facear, linha a linha", t: "[F1] [F1] [F1]", mv: [[0, .35], [.35, .8], [.8, 1]] }] },
+    { tx: `Afaste a torre e chame a ${nm}. Ligue a placa (rotação já gravada) e passe leve no ${oq}, uns 15 mm, com o avanço baixo. Recue SÓ em Z: não mexa mais no X. O ${oq} da tela sai diferente do real: é o corretor antigo.`,
+      bt: [chama, { l: "Ligar a placa (M3 ou M4)", k: 0, t: "{MODOS} {MANUAL} [→] {GIRO ARV.} {M3}" }, { l: "Mover os eixos", k: 0, t: "{MODOS} {MANUAL} [→] {MOV. EIXOS}" },
+        { l: "Aproximar, passar e recuar", t: `${ap} {ZMENOS} {ZMAIS}`, mv: [[0, .25], [.25, .8], [.8, 1]] }] },
+    { bt: [{ l: "Parar a placa", k: 0, t: "{MODOS} {MANUAL} [→] {GIRO ARV.} {M5}" }] },
+    { tt: `Digite LX ${ds} no corretor ${D}`, tx: `Abra o corretor ${D} no TDF (tecla 3), leve o cursor até LX e digite ${ds} (o ${oq} medido, não o raio). O 2nd TDF faz a conta com a posição da ferramenta; END e ENT gravam.`,
+      bt: [{ l: "Abrir o corretor", k: .1, t: tdf }, { l: `LX = ${oq} medido`, k: .1, t: `~cursor até LX~ «${ds}|LX ${ds}» [2nd] [TDF] [END] [ENT]` }] },
+    { tt: "Encoste na face e digite LZ 0", spin: 0, tx: `Com a placa parada, encoste a ponta da ${nm} de leve na face que o programa deixou em Z0. No corretor ${D}, digite LZ 0 (com papel, a espessura dele, ex.: 0.05). Depois vêm o raio da pastilha e o lado de corte: se a pastilha é igual à anterior, são os mesmos de antes.`,
+      bt: [{ l: "Encostar na face", t: `${ap === "{XMAIS}" ? "{ZMENOS} {XMAIS}" : "{XMENOS} {ZMENOS}"}`, mv: int ? [[0, .3], [.1, .45]] : [[0, .25], [.25, .4]] }, { l: "Abrir o corretor", k: .5, t: tdf },
+        { l: "LZ = 0 (a face)", k: .5, t: "~cursor até LZ~ «0|LZ 0» [2nd] [TDF]" }, { l: "Raio e lado de corte", k: .5, t: "«0.8|R 0.8» [ENT] «LC|LC (figura no Manual MCS)» [END] [ENT]" }] },
+    { tt: "Confira no manual", mode: "MANUAL", tx: `Chame a ${nm} de novo para valer o corretor novo. Com o avanço baixo, mova até a tela mostrar X ${ok} e Z 2: a ponta tem que ficar a 2 mm da face. Se bateu, a ${nm} está zerada; agora confira a primeira peça.`,
+      bt: [chama, { l: "Mover os eixos", k: 0, t: "{MODOS} {MANUAL} [→] {MOV. EIXOS}" }, { l: `Até X ${ok} e Z 2`, t: "{XMENOS} {ZMENOS}", mv: [[.4, .85], [.4, .85]] }] },
+    { bt: [{ l: "Chamar o programa", k: 0, t: "{MODOS} {EX. CONT.} {DIRETÓRIO} «nº|% nº do programa» [ENT]" }, { l: "Começar devagar", k: 0, t: "~avanço em 0%~ [F1] ~abra devagar~" }] }
+  ];
+  P.forEach((s, i) => { const m = M[i], ty = s.type; Object.assign(s, m); let n = 0;
+    s.bt = (m.bt || []).map(b => { const L = [...b.t.matchAll(/\{([^}]+)\}|\[([^\]]+)\]|«([^|»]+)\|([^»]*)»|~([^~]+)~/g)].map(x => x[1] ? { c: "sk", x: x[1] } : x[2] ? { c: "tc", x: x[2] } : x[3] ? { c: "vl", x: x[3], s: x[4] } : { c: "tt", x: x[5] });
+      if (!b.mv){ L.forEach(o => o.n = n++); b = { ...b, a: n - L.length, b: n }; } else L.forEach((o, j) => o.mv = b.mv[j]);
+      return { ...b, L }; });
+    const m3 = s.bt.flatMap(b => b.L).find(o => o.x === "M3"); if (m3) s.liga = m3.n + 1;   // a placa só gira depois do M3
+    s.nk = n; s.type = ty && ty.k ? { ...ty, b: Math.max(...s.bt.filter(b => !b.mv).map(b => b.k)) + 1e-6 } : null; });   // o corretor novo vale quando os botões acabam
+  return P;
+}
 function zerarFerrAbrir(inline){
   let ov = document.getElementById("zfOv"); if (ov){ ov._fim && ov._fim(); ov.remove(); }
   const AX = 330, FX = 470, K = 4, Y = d => AX - d / 2 * K, X = z => FX + z * K, P = a => a.map(p => p.join(",")).join(" "), E = x => String(x).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -7693,31 +7726,43 @@ function zerarFerrAbrir(inline){
 #zfOv input{width:56px;padding:0 6px;text-align:center;cursor:text;font-size:16px}#zfOv label{display:flex;align-items:center;gap:5px;font-weight:600}
 #zfOv button.pri{background:#f2b705;border-color:#f2b705;color:#1a1c1e}#zfOv .zfl button{font-weight:500;font-size:13px;min-height:32px}
 #zfOv .zfl button.on{background:#ecebe7;color:#1a1c1e}#zfOv .zfl button.ok{border-color:#f2b705}
+#zfOv #zfK{margin-top:10px;min-height:158px;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:7px 14px;align-items:center;align-content:start}#zfOv #zfK:empty{display:none}
+#zfOv #zfK>span{color:#a5a8ab;font-size:13px}#zfOv #zfK>div{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+#zfOv #zfK i{font:700 13px/1.3 "Segoe UI",Arial;padding:3px 9px;min-width:30px;text-align:center;white-space:nowrap;border:1px solid #59616a;color:#ecebe7}
+#zfOv #zfK i.tc{border-bottom-width:3px;border-radius:6px;background:#33383d}#zfOv #zfK i.sk{border-radius:3px;background:#46505a}
+#zfOv #zfK i.vl{border-radius:3px;background:#071220;border-color:#2c4664;color:#7cf29b;font-family:Consolas,monospace}#zfOv #zfK i.tt{border-color:transparent;font-weight:400;padding:3px 2px}
+#zfOv #zfK i.ok{border-color:#f2b705}#zfOv #zfK i.tt.ok{border-color:transparent}#zfOv #zfK i.on{background:#f2b705;border-color:#f2b705;color:#1a1c1e}
+@media(max-width:820px){#zfOv #zfK{grid-template-columns:minmax(0,1fr);gap:4px}}
 #zfOv .zfn{font-size:12px;color:#a5a8ab;margin-top:8px}
 @media(max-width:820px){#zfOv .zfs{grid-template-columns:minmax(0,1fr)}#zfOv .zfc{border-left:0}#zfOv .zft{grid-template-columns:minmax(0,1fr)}}
 </style><div class="zfb">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px"><b style="font-size:19px">Zerar uma ferramenta <span style="color:#f2b705">· G54 + face do programa</span></b>
-    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="color:#a5a8ab">Ferramenta a zerar:</span><label>T <input id="zfFT" inputmode="numeric" value="2"></label><label>D <input id="zfFD" inputmode="numeric" value="2"></label>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label><span style="color:#a5a8ab;font-weight:400">Comando:</span> <select id="zfFC" title="Comando da máquina: muda os botões de cada passo"><option value="fagor">Fagor</option><option value="mcs">MCS 500</option></select></label><span style="color:#a5a8ab">Ferramenta a zerar:</span><label>T <input id="zfFT" inputmode="numeric" value="2"></label><label>D <input id="zfFD" inputmode="numeric" value="2"></label>
       <select id="zfFI" title="Externa (passa no Ø) ou interna (passa no furo)"><option value="0">Externa</option><option value="1">Interna</option></select>
       ${inline ? "" : `<button type="button" data-a="x" title="Fechar (Esc)">✕</button>`}</div></div>
   <div class="zfs"><svg id="zfV" viewBox="0 0 800 470" role="img" aria-label="Vista de cima do torno com a placa, a bucha e a ferramenta"></svg>
     <div class="zfc"><div class="zfh"><b id="zfM">MANUAL</b><span id="zfT"></span></div>
       <div class="zfa" id="zfAX"><b>X</b><span id="zfX"></span></div><div class="zfa" id="zfAZ"><b>Z</b><span id="zfZ"></span></div>
       <div class="zfh"><span id="zfS"></span><span id="zfC"></span></div><div class="zfi" id="zfI"></div>
-      <table><thead><tr><th></th><th>X</th><th>Z</th></tr></thead><tbody id="zfTb"></tbody></table>
+      <table><thead><tr><th id="zfH0"></th><th id="zfHX">X</th><th id="zfHZ">Z</th></tr></thead><tbody id="zfTb"></tbody></table>
       <div style="font-size:11px;color:#7b93ad;line-height:1.35">Vermelho = corretor antigo (errado). G54 = Z da face (zero peça). Corretor = X e Z da ferramenta.</div></div></div>
   <div class="zft"><div><h3><small id="zfN"></small><span id="zfTT"></span></h3><p id="zfTx"></p></div>
     <div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" data-a="p">◀ Anterior</button><button type="button" data-a="g" class="pri" id="zfG">Pausar</button><button type="button" data-a="n">Próximo ▶</button></div>
     <div class="zfp"><div id="zfPb"></div></div></div>
+  <div id="zfK" aria-label="Botões da MCS neste passo"></div>
   <div class="zfl" id="zfL"></div>
-  <div class="zfn">Depois de passar no Ø (ou no furo), recue só em Z. X é sempre o diâmetro. Além da medida, confira sempre o acabamento e a rebarba. A face tem que estar no Z0 do G54: chame o programa e deixe ele facear. Exemplo com Fagor 8055 T (Calibração de ferramentas no modo Manual); medidas e números de máquina são de exemplo.</div>
+  <div class="zfn">Depois de passar no Ø (ou no furo), recue só em Z. X é sempre o diâmetro. Além da medida, confira sempre o acabamento e a rebarba. A face tem que estar no Z0 do G54: chame o programa e deixe ele facear. <span id="zfNt"></span>; medidas e números de máquina são de exemplo.</div>
 </div>`;
   (inline || document.body).appendChild ? (inline ? inline.appendChild(ov) : document.body.appendChild(ov)) : 0;
   const q = id => ov.querySelector("#" + id);
-  let S = [], T = "2", D = "2", INT = false, cur = 0, t = 0, play = true, last = 0, ph = 0, raf = 0, vivo = true;
+  let S = [], T = "2", D = "2", INT = false, MCS = false, cur = 0, t = 0, kp = 0, play = true, last = 0, ph = 0, raf = 0, vivo = true;
   // corretor da ferramenta a zerar: antigo (errado alguns décimos) e novo; máquina = valor da tela sem corretor
   const COR = () => INT ? { x: [98.122, 98.506], z: [42.447, 42.232] } : { x: [155.834, 156.218], z: [-14.115, -14.330] };
-  const monta = () => { T = String(parseInt(q("zfFT").value) || 0); D = String(parseInt(q("zfFD").value) || 0); INT = q("zfFI").value === "1"; S = zfPassos(T, D, INT); cur = 0; t = 0; play = true; mostra(); };
+  const TK = 650;   // tempo de cada botão da MCS (ms)
+  try { if (localStorage.getItem("ps_zfComando") === "mcs") q("zfFC").value = "mcs"; } catch(e){}
+  const comando = () => { MCS = q("zfFC").value === "mcs"; q("zfH0").textContent = MCS ? "TDF" : ""; q("zfHX").textContent = MCS ? "LX" : "X"; q("zfHZ").textContent = MCS ? "LZ" : "Z";
+    q("zfNt").textContent = MCS ? "Exemplo com MCS Série 500, botões do Manual básico MCS (em Documentos). Botão retangular = botão da tela; com a borda de baixo grossa = tecla do painel" : "Exemplo com Fagor 8055 T (Calibração de ferramentas no modo Manual)"; };
+  const monta = () => { T = String(parseInt(q("zfFT").value) || 0); D = String(parseInt(q("zfFD").value) || 0); INT = q("zfFI").value === "1"; comando(); S = zfPassos(T, D, INT); if (MCS) zfMcs(S, T, D, INT); cur = 0; t = 0; kp = 0; play = true; mostra(); };
   const at = (s, t) => { const f = s.kf; let i = 0; while (i < f.length - 2 && t > f[i + 1].t) i++; const a = f[i], b = f[i + 1] || a,
     u = b.t > a.t ? Math.min(1, Math.max(0, (t - a.t) / (b.t - a.t))) : 1, L = (p, r) => p + (r - p) * u;
     return { d: L(a.d, b.d), z: L(a.z, b.z), cap: L(a.g.cap, b.g.cap), turn: L(a.g.turn, b.g.turn), bore: L(a.g.bore, b.g.bore), cut: a.cut && u > 0 && u < 1 }; };
@@ -7734,7 +7779,7 @@ function zerarFerrAbrir(inline){
     const lb = w === "Z" && INT;
     return m + `<text x="${lb ? x + 60 : w === "R" ? x - 150 : x + 40}" y="${lb ? y + 18 : y - 70}" fill="${w === "R" ? "#f2b705" : "#9fd0ff"}" font-family="Segoe UI,Arial" font-weight="700" font-size="20">${E(nome)}${w === "R" ? " do programa" : ""}</text>`; };
   function desenha(){
-    const s = S[cur], p = at(s, Math.min(t, 1)), tx = X(p.z), ty = Y(p.d);
+    const s = S[cur]; if (s.liga) s.spin = kp >= s.liga ? 1 : 0; const p = at(s, Math.min(t, 1)), tx = X(p.z), ty = Y(p.d);
     let h = `<defs><pattern id="zfHt" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#d9a441"/><line x1="0" y1="0" x2="0" y2="8" stroke="#9c6f1f" stroke-width="2"/></pattern><clipPath id="zfCk"><rect x="40" y="${AX - 140}" width="80" height="280"/></clipPath></defs>`;
     h += `<line x1="0" x2="800" y1="${AX}" y2="${AX}" stroke="#7d868c" stroke-dasharray="18 5 3 5"/><rect x="40" y="${AX - 140}" width="80" height="280" rx="6" fill="#4a5257" stroke="#1b1f22"/>`;
     if (s.spin && play) ph = (ph + 1.6) % 40;
@@ -7752,29 +7797,39 @@ function zerarFerrAbrir(inline){
       s.chk.forEach((c, i) => { const v = t >= .15 + i * .22, y = by + 56 + i * 30; h += `<rect x="${bx + 12}" y="${y - 15}" width="18" height="18" rx="3" fill="${v ? "#7cf29b" : "none"}" stroke="#7cf29b" stroke-width="2"/>${v ? `<path d="M${bx + 15},${y - 6} l4,5 l8,-10" fill="none" stroke="#0d1a2b" stroke-width="3"/>` : ""}<text x="${bx + 38}" y="${y}" fill="#dfe9f5" font-family="Segoe UI,Arial" font-size="18">${E(c)}</text>`; }); }
     q("zfV").innerHTML = h;
     const ok = feitos(), c = COR(), ref = s.tool === "R", kx = ref || ok.has("X"), kz = ref || ok.has("Z");
-    q("zfM").textContent = s.mode; q("zfT").textContent = ref ? "programa · faceamento" : `T${T} D${D} · ${INT ? "interna" : "externa"}`;
+    let modo = s.mode === "AUTOMÁTICO" ? "EX. CONT." : s.mode === "CALIBRAÇÃO" ? "M.D.I." : s.mode, cmd = "";   // MCS: modo e linha digitada pelos botões já apertados
+    if (MCS){ const el = q("zfK").querySelectorAll("i"); let j = 0; if (s.nk) modo = "MANUAL";
+      for (const b of s.bt) for (const o of b.L){ const feito = o.mv ? t >= o.mv[1] : kp >= o.n + 1, agora = !feito && (o.mv ? t > o.mv[0] : kp > o.n);
+        const e = el[j++]; if (e) e.className = o.c + (agora ? " on" : feito ? " ok" : "");
+        if ((feito || agora) && o.n !== undefined){ if (/^(MANUAL|M\.D\.I\.|EX\. (PASSO|CONT\.))$/.test(o.x)) modo = o.x; if (o.c === "vl") cmd = o.s; } } }
+    q("zfM").textContent = MCS ? modo : s.mode; q("zfT").textContent = ref ? "programa · faceamento" : `T${T} D${D} · ${INT ? "interna" : "externa"}`;
     q("zfX").textContent = (kx ? p.d : p.d + c.x[1] - c.x[0]).toFixed(3); q("zfZ").textContent = (kz ? p.z : p.z + c.z[1] - c.z[0]).toFixed(3);
     q("zfAX").classList.toggle("raw", !kx); q("zfAZ").classList.toggle("raw", !kz);
     q("zfS").textContent = (s.spin ? "S 300 M3" : "S 0 M5") + " · G54"; q("zfC").textContent = ref ? "zerada" : kx && kz ? "zerada" : kx || kz ? "zerada em " + (kx ? "X" : "Z") : "corretor antigo";
     let it = ""; if (s.type){ const y = s.type, k = Math.min(1, Math.max(0, (t - y.a) / (y.b - y.a))); it = E(y.s.slice(0, Math.round(k * y.s.length))) + (t >= y.b ? " <i>✓ ok</i>" : "▌"); }
+    if (MCS) it = E(cmd) + (s.type && t >= s.type.b ? " <i>✓ ok</i>" : cmd ? "▌" : "");
     q("zfI").innerHTML = it;
     const nx = ok.has("X"), nz = ok.has("Z");
     q("zfTb").innerHTML = `<tr><td style="color:#f2b705">G54</td><td>—</td><td>${ZF_G54.toFixed(3)}</td></tr>`
             + `<tr class="${ref ? "" : "on"}"><td>${E(`T${T} D${D}`)}</td><td class="${nx ? "" : "old"}">${c.x[nx ? 1 : 0].toFixed(3)}</td><td class="${nz ? "" : "old"}">${c.z[nz ? 1 : 0].toFixed(3)}</td></tr>`
       + `<tr><td colspan="3" style="color:#7b93ad;text-align:left">outras: já zeradas, não mexer</td></tr>`;
-    q("zfPb").style.width = Math.min(100, t * 100) + "%";
+    const kt = MCS ? s.nk * TK : 0; q("zfPb").style.width = Math.min(100, (Math.min(1, t) * s.dur + (kt ? kp * TK : 0)) / (s.dur + kt) * 100) + "%";
   }
   function mostra(){ const s = S[cur]; q("zfN").textContent = `Passo ${cur + 1} de ${S.length}`; q("zfTT").textContent = s.tt; q("zfTx").textContent = s.tx;
+    q("zfK").innerHTML = MCS ? s.bt.map(b => `<span>${E(b.l)}</span><div>${b.L.map(o => `<i class="${o.c}">${E(o.x)}</i>`).join("")}</div>`).join("") : "";
     q("zfL").innerHTML = S.map((s, i) => `<button type="button" data-i="${i}" class="${i === cur ? "on" : i < cur ? "ok" : ""}">${i + 1}. ${E(s.tt)}</button>`).join("");
     q("zfG").textContent = play ? "Pausar" : cur === S.length - 1 && t >= 1 ? "Ver de novo" : "Continuar"; }
-  const vai = i => { cur = Math.max(0, Math.min(S.length - 1, i)); t = 0; mostra(); };
+  const vai = i => { cur = Math.max(0, Math.min(S.length - 1, i)); t = 0; kp = 0; mostra(); };
   function loop(ts){ if (!vivo) return; const dt = last ? Math.min(100, ts - last) : 0; last = ts;
-    if (play){ t += dt / S[cur].dur; if (t >= 1.2){ if (cur < S.length - 1) vai(cur + 1); else { t = 1; play = false; mostra(); } } }
+    const bk = MCS && play && S[cur].bt.find(b => !b.mv && kp < b.b);   // MCS: a ferramenta espera os botões da linha
+    if (bk && t + dt / S[cur].dur >= bk.k){ t = bk.k; kp = Math.min(bk.b, kp + dt / TK); }
+    else if (play){ t += dt / S[cur].dur; if (t >= 1.2){ if (cur < S.length - 1) vai(cur + 1); else { t = 1; play = false; mostra(); } } }
     desenha(); raf = requestAnimationFrame(loop); }
   const tecla = e => { if (/^(INPUT|SELECT)$/.test((e.target || {}).tagName || "")) return; if (e.key === "Escape" && !inline) fecha(); else if (e.key === "ArrowRight") vai(cur + 1); else if (e.key === "ArrowLeft") vai(cur - 1); };
   const fecha = () => { ov._fim(); ov.remove(); };
   ov._fim = () => { vivo = false; cancelAnimationFrame(raf); document.removeEventListener("keydown", tecla); };
   document.addEventListener("keydown", tecla);
+  q("zfFC").onchange = () => { try { localStorage.setItem("ps_zfComando", q("zfFC").value); } catch(e){} const i = cur; monta(); vai(i); };
   q("zfFT").oninput = q("zfFD").oninput = q("zfFI").onchange = monta;
   ov.onclick = e => { if (e.target === ov && !inline) return fecha(); const b = e.target.closest("button"); if (!b) return;
     if (b.dataset.i !== undefined) return vai(+b.dataset.i);

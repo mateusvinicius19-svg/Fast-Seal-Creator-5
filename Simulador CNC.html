@@ -126,9 +126,10 @@ canvas.drag{cursor:grabbing}
 .dwgf .wide2{grid-column:span 2}
 .pv{position:fixed;inset:0;z-index:20;background:#525659;display:none;flex-direction:column}
 .pv.show{display:flex}
-.pvbar{display:flex;align-items:center;gap:8px;padding:8px 14px;background:#323639;color:#fff}
+.pvbar{display:flex;flex-wrap:wrap;flex:none;align-items:center;gap:8px;padding:8px 14px;background:#323639;color:#fff}
 .pvbar .note{color:#c9cdd2}
 .pvbar .spacer{flex:1}
+.pvbar .btn,.pvbar .note{white-space:nowrap;flex:none}   /* 5.416.1: janela estreita quebra a linha (Salvar na rede e Imprimir ficavam fora da tela) */
 .pvbar .btn{background:#4a4f54;border-color:#5d6369;color:#fff}
 .pvbar .btn:hover{background:#5a6066}
 .pvbar .btn.primary{background:var(--brand);border-color:var(--brand)}

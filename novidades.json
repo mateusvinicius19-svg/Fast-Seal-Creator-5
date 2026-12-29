@@ -28,6 +28,10 @@
       "Com o Simulador <b>já aberto</b>, a telinha pergunta: <b>Fechar e abrir de novo</b> (o que não foi salvo se perde) ou <b>Continuar no aberto</b>. Enquanto carrega, o botão <b>–</b> minimiza: o Simulador abre na barra de tarefas e <b>pisca</b> quando estiver pronto."
      ],
      [
+      "Folha do desenho: botões sempre na tela",
+      "Com a janela estreita, <b>💾 Salvar na rede</b> e <b>🖨 Imprimir / PDF</b> ficavam escondidos à direita. Agora a barra de cima passa para a linha de baixo."
+     ],
+     [
       "Desenho do 3D: Imprimir também salva",
       "No desenho do 3D, DXF ou Mesa, o <b>🖨 Imprimir / PDF</b> agora também <b>salva o PDF na rede</b> e grava no <b>ARGUS</b>, e mostra em que pasta ficou. Antes só imprimia."
      ],

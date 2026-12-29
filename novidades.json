@@ -3,7 +3,7 @@
   "id": "2026-12-29",
   "data": "29/12/2026",
   "quando": "",
-  "versao": "5.431.0",
+  "versao": "5.432.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -33,7 +33,7 @@
      ],
      [
       "Manuais Fagor em português",
-      "Em <b>📄 Documentos</b>: <b>operação</b> e <b>programação</b> da Fagor 8037 e a <b>8055 TC</b>, que era em inglês. Passo a passo para medir ferramenta, corrigir desgaste, trocar pastilha e começar no meio, com <b>busca dos códigos G e ciclos</b>."
+      "Em <b>📄 Documentos</b>: <b>operação</b> e <b>programação</b> da Fagor 8037 e a <b>8055 TC</b>, que era em inglês. Passo a passo para medir ferramenta, corrigir desgaste, trocar pastilha e começar no meio, com <b>busca dos códigos G e ciclos</b>. As <b>formas das ferramentas (F)</b> estão todas desenhadas: pastilha comum, canal, redonda, rosca, broca e fresa."
      ],
      [
       "Zerar ferramenta: agora com a MCS 500",

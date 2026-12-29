@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.432.0 — Manuais Fagor: todas as famílias de ferramenta com as formas (29/12/2026)
+- Usuário: "toma cuidado com os resumos, a família das ferramentas não está completa com as formas". Nos três manuais Fagor, o código de forma mostra agora as famílias
+  pastilha comum, canal, redonda, rosca, broca e fresa, com as **45 formas desenhadas** (cabo, ponta e ponto calibrado), X para cima e X para baixo, e as medidas da ponta.
+- Corrigido na 8055 TC: ângulo C da broca (não é 0; 0 é da fresa). Na programação entraram o G75 e o G76. Nenhum programa nem desenho de perfil muda.
 ## 5.431.0 — Zerar ferramenta: opções de lado de corte da MCS (29/12/2026)
 - Usuário: "coloca as opções de lado de corte no simulador, tem na apostila também". Com o comando MCS 500, a janela mostra os 9 códigos (LC) da figura do manual, com a
   posição da torre (atrás / na frente; o PC lembra). Clicar troca o LC digitado no passo 6. Começa em 00 na externa e 02 na interna. Nenhum programa nem desenho muda.

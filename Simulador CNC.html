@@ -215,8 +215,15 @@ header .logo{background:linear-gradient(135deg,#c8102e,#8f1a17);box-shadow:0 2px
 .left h2::before{border-radius:3px}
 #btnTheme{width:38px;justify-content:center;padding:7px 0;font-size:15px}
 #cfgBox{position:relative}
+.modo-celular #cfgBox{display:none!important}
+#btnCfg{position:relative}
+#cfgDot{display:none;position:absolute;top:3px;right:4px;width:8px;height:8px;border-radius:50%;background:#e0321f}
+#cfgBox:has(#novDot[style*="display: block"]) #cfgDot{display:block}   /* bolinha das Novidades também no botão */
+.cfgG{display:flex;flex-direction:column;gap:6px}
+.cfgG>b{font:600 11.5px "Segoe UI",Arial,sans-serif;color:var(--muted);padding:4px 4px 0}
+#cfgMenu #btnTheme::after,#cfgMenu #btnNatal::after{content:attr(title);font-size:14px;margin-left:2px}
 #cfgMenu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:210px;flex-direction:column;gap:6px;padding:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.28)}
-#cfgMenu .btn{width:100%;justify-content:flex-start;text-align:left}
+#cfgMenu .btn{width:100%;justify-content:flex-start;text-align:left;padding:7px 12px}
 #cfgAv{margin-left:6px;min-width:18px;padding:1px 6px;border-radius:9px;background:#1c64b4;color:#fff;font-size:11.5px;font-weight:700;text-align:center}
 #cfgAv.erro{background:#c92a2a}
 /* ---------- tema escuro ---------- */
@@ -552,22 +559,28 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.423.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.424.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
-  <button class="btn" id="btnInstalar" style="display:none" title="Instala o Simulador como aplicativo do Windows: Menu Iniciar, barra de tarefas e ícone próprio, em janela sem abas">&#x1F4F2; Instalar aplicativo</button>
   <button class="btn" id="btnHome" title="Tela inicial">&#x1F3E0; Início</button>
-  <button class="btn" id="btnNovid" title="Novidades: o que mudou no Simulador (folha para imprimir / PDF para os operadores)" style="position:relative">&#x1F4F0; Novidades<span id="novDot" style="display:none;position:absolute;top:3px;right:4px;width:8px;height:8px;border-radius:50%;background:#e0321f"></span></button>   <!-- 5.217.0 -->
-  <button class="btn" id="btnTheme" title="Tema claro / escuro">&#x1F319;</button>
-  <button class="btn" id="btnNatal" title="Tema de Natal (liga/desliga)">&#x1F384;</button>
   <button class="btn" id="juntaBtn" style="display:none" title="Junta num PDF só os desenhos de um item com várias peças (ex.: feitos no Mastor) e grava no Anexo do ARGUS">&#x1F4CE; Juntar PDFs do item</button>   <!-- 5.358.0 -->
   <button class="btn" id="pendBtn" style="display:none;background:#fff1e0;border-color:#e8a33d;color:#8a4b00" title="Pedidos do ARGUS que não foram gravados (fila SIMULADOR CNC\ARGUS\Pedidos): clique para ver">&#x1F514; ARGUS pendente</button>   <!-- 5.280.0 -->
   <button class="btn" id="argusDesf" style="display:none" title="Volta o item do ARGUS para como estava antes desta gravação (Cód. interno digitado errado)">&#x21A9; Desfazer ARGUS</button>
-  <div id="cfgBox" style="display:none">   <!-- 5.423.0 (usuário 29/12/2026: "criar uma opção com configurações e colocar essas opções lá"): 🔌 ARGUS e 📤 Fila saíram do topo -->
-    <button class="btn" id="btnCfg" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="cfgMenu" title="Configurações: conexão com o ARGUS e fila de programas salvos sem rede">&#x2699;&#xFE0F; Configurações<span id="cfgAv" style="display:none"></span></button>
-    <div id="cfgMenu" style="display:none">
-      <button class="btn soAdm" id="argusCfg" title="Conexão com o banco do ARGUS: com ela, salvar/imprimir o desenho grava o Anexo e o programa no item na hora">&#x1F50C; ARGUS</button>   <!-- 5.175.1: no topo (na janela do desenho o usuário não achou) -->
+  <div id="cfgBox">   <!-- 5.423.0 (usuário 29/12/2026: "criar uma opção com configurações e colocar essas opções lá"): 🔌 ARGUS e 📤 Fila saíram do topo -->
+    <button class="btn" id="btnCfg" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="cfgMenu" title="Configurações: novidades, temas, perfis à vista, ARGUS, fila sem rede e log de atualizações">&#x2699;&#xFE0F; Configurações<span id="cfgAv" style="display:none"></span><span id="cfgDot" title="Tem novidade nova"></span></button>
+    <div id="cfgMenu" style="display:none">   <!-- 5.424.0 (usuário 29/12/2026: "veja o que mais temos que colocar em configurações" → "pode passar"): temas, ocultar perfis, alterações, log e instalar -->
+      <div class="cfgG"><b>Aparência</b>
+        <button class="btn" id="btnTheme" title="Tema claro / escuro">&#x1F319;</button>
+        <button class="btn" id="btnNatal" title="Tema de Natal (liga/desliga)">&#x1F384;</button>
+        <button class="btn" id="cfgCat" type="button" title="Esconde da tela inicial e da janela Escolha o perfil os perfis do catálogo que o Simulador ainda não faz"></button></div>
+      <div class="cfgG" id="cfgRede"><b>Rede e ARGUS</b>
+        <button class="btn soAdm" id="argusCfg" title="Conexão com o banco do ARGUS: com ela, salvar/imprimir o desenho grava o Anexo e o programa no item na hora">&#x1F50C; ARGUS</button>   <!-- 5.175.1: no topo (na janela do desenho o usuário não achou) -->
+        <button class="btn soAdm" id="btnAltLog" title="Alterações que o Administrador fez à mão nos programas (Programas_CNC\Alteracoes do Administrador.txt): copia tudo para colar na conversa com o Claude">&#x1F4DD; Alterações do administrador</button></div>
+      <div class="cfgG"><b>Simulador</b>
+        <button class="btn" id="btnNovid" title="Novidades: o que mudou no Simulador (folha para imprimir / PDF para os operadores)" style="position:relative">&#x1F4F0; Novidades<span id="novDot" style="display:none;position:absolute;top:3px;right:4px;width:8px;height:8px;border-radius:50%;background:#e0321f"></span></button>   <!-- 5.217.0 -->
+        <button class="btn" id="cfgLog" type="button" title="Todas as versões do Simulador, com busca">&#x1F553; Log de atualizações</button>
+        <button class="btn" id="btnInstalar" style="display:none" title="Instala o Simulador como aplicativo do Windows: Menu Iniciar, barra de tarefas e ícone próprio, em janela sem abas">&#x1F4F2; Instalar aplicativo</button></div>
     </div>
   </div>
   <button class="btn" id="btnUser" title="Usuário (vai no DESENHADO do carimbo) · trocar senha · cadastrar usuários">&#x1F464; Entrar</button>
@@ -603,7 +616,7 @@ if (/[?&]fila=/.test(location.search)){
       <details class="params" id="buchaBox" style="display:none"><summary id="buchaSum">Buchas (tabela + adicionadas)</summary><div class="buchas" id="buchaList"></div><div class="fields soAdm"><label>Ø interno da bucha<input id="bNewI" type="text" inputmode="decimal"></label><label>Ø externo da bucha<input id="bNewO" type="text" inputmode="decimal"></label></div><button class="btn soAdm" id="bAdd" type="button">+ Adicionar bucha</button> <span class="note">Vermelha: a escolhida (a mais leve que serve, com 1 mm de folga). T = tarugo. Amarelas: adicionadas. ✕ remove. Mudanças ficam salvas neste computador.</span></details>
       <div class="genbar">
         <button class="btn primary" id="btnCopy" style="display:none">&#x29C9; Copiar</button>
-        <button class="btn" id="btnSave" title="Salva o Fagor (.PIT) no Programas_CNC e a versão convertida (.txt) no MCS 500">&#x1F4BE; Salvar Fagor + MCS 500</button><button class="btn" id="btnPrint110" style="display:none" title="PSH 110: imprime os 3 desenhos do conjunto (intermediária, base A e tampa B) com as medidas da tela">&#x1F5A8; Imprimir os 3</button><button class="btn" id="btnSaveDes" style="display:none" title="Grava SÓ o desenho (PDF) na pasta DESENHOS para um programa que já existe — não mexe no .PIT nem no MCS 500">&#x1F4D0; Salvar só o desenho</button><button class="btn" id="btnPreview" style="display:none" title="Ver o desenho desta peça antes de salvar (não salva nada e não pede o código)">&#x1F441; Ver desenho</button><button class="btn" id="btnCopyMcs" style="display:none" title="Copia a versão convertida para o MCS 500">&#x29C9; Copiar MCS</button><button class="btn" id="btnDirRoot" style="display:none" title="Pasta única PROJETOS da rede (tem Programas_CNC, MCS 500 e DESENHOS): escolha uma vez; nos outros dias é só clicar e Permitir">&#x1F513; PROJETOS</button><button class="btn" id="btnDirProg" style="display:none" title="Escolher a pasta PROJETOS\Programas_CNC">&#x1F4C1; Programas_CNC</button><button class="btn" id="btnDirMcs" style="display:none" title="Escolher a pasta PROJETOS\Programas_CNC\MCS 500">&#x1F4C1; MCS 500</button><button class="btn" id="btnAlt" title="Abrir um programa do Programas_CNC pelo número e refazer com outra bucha (salva como NNNNNN BIxBO — o original não muda)">&#x270F;&#xFE0F; Alterar programa</button><button class="btn" id="btnVer" title="Digitar o número e ver o programa e as variantes (NNNNNN BIxBO...)">&#x1F50E; Ver programa</button><button class="btn" id="btnPast" title="Estoque de pastilhas: entrada, baixa e histórico">&#x1F9F0; Pastilhas</button><button class="btn" id="btnHist" title="Programas salvos pelo Simulador (Programas_CNC\Historico Simulador CNC.csv)">&#x1F4CB; Histórico</button><button class="btn soAdm" id="btnAltLog" title="Alterações que o Administrador fez à mão nos programas (Programas_CNC\Alteracoes do Administrador.txt): copia tudo para colar na conversa com o Claude">&#x1F4DD; Alterações</button><button class="btn" id="btnDirDes" title="Escolher a pasta PROJETOS\DESENHOS">&#x1F4C1; DESENHOS</button>
+        <button class="btn" id="btnSave" title="Salva o Fagor (.PIT) no Programas_CNC e a versão convertida (.txt) no MCS 500">&#x1F4BE; Salvar Fagor + MCS 500</button><button class="btn" id="btnPrint110" style="display:none" title="PSH 110: imprime os 3 desenhos do conjunto (intermediária, base A e tampa B) com as medidas da tela">&#x1F5A8; Imprimir os 3</button><button class="btn" id="btnSaveDes" style="display:none" title="Grava SÓ o desenho (PDF) na pasta DESENHOS para um programa que já existe — não mexe no .PIT nem no MCS 500">&#x1F4D0; Salvar só o desenho</button><button class="btn" id="btnPreview" style="display:none" title="Ver o desenho desta peça antes de salvar (não salva nada e não pede o código)">&#x1F441; Ver desenho</button><button class="btn" id="btnCopyMcs" style="display:none" title="Copia a versão convertida para o MCS 500">&#x29C9; Copiar MCS</button><button class="btn" id="btnDirRoot" style="display:none" title="Pasta única PROJETOS da rede (tem Programas_CNC, MCS 500 e DESENHOS): escolha uma vez; nos outros dias é só clicar e Permitir">&#x1F513; PROJETOS</button><button class="btn" id="btnDirProg" style="display:none" title="Escolher a pasta PROJETOS\Programas_CNC">&#x1F4C1; Programas_CNC</button><button class="btn" id="btnDirMcs" style="display:none" title="Escolher a pasta PROJETOS\Programas_CNC\MCS 500">&#x1F4C1; MCS 500</button><button class="btn" id="btnAlt" title="Abrir um programa do Programas_CNC pelo número e refazer com outra bucha (salva como NNNNNN BIxBO — o original não muda)">&#x270F;&#xFE0F; Alterar programa</button><button class="btn" id="btnVer" title="Digitar o número e ver o programa e as variantes (NNNNNN BIxBO...)">&#x1F50E; Ver programa</button><button class="btn" id="btnPast" title="Estoque de pastilhas: entrada, baixa e histórico">&#x1F9F0; Pastilhas</button><button class="btn" id="btnHist" title="Programas salvos pelo Simulador (Programas_CNC\Historico Simulador CNC.csv)">&#x1F4CB; Histórico</button><button class="btn" id="btnDirDes" title="Escolher a pasta PROJETOS\DESENHOS">&#x1F4C1; DESENHOS</button>
         <button class="btn" id="btnDraw" style="display:none">&#x1F4D0; Desenho</button>
         <button class="btn" id="btnProgDes" title="Desenho a partir do programa aberto/gerado: simula a usinagem e cota a peça que sobra (como o desenho do 3D).">&#x1F4D0; Desenho do programa</button><button class="btn" id="btn3D" title="Desenho a partir do Inventor: DXF do esboço do perfil (botão direito no esboço do Revolve → Exportar esboço como → DXF, medidas exatas) ou STL (Arquivo → Exportar → Formato CAD → STL, mm). Também dá para arrastar o arquivo para a tela.">&#x1F9CA; Desenho do 3D (Inventor)</button><input type="file" id="file3D" accept=".stl,.dxf" style="display:none">
         <span class="note" id="genMsg"></span>
@@ -7715,7 +7728,7 @@ function homeShow(){
       ${card("mold", "", "Moldagem", "FLANGE pelas medidas do molde (eixo e camisa) e passo a passo da moldagem")}
       ${state.userTipo === "adm" ? card("painel", "", "Painel de gestão", "Produção, custo de material e aproveitamento da bucha (só administrador)") : ""}
     </div>
-    <div class="hsec" style="display:flex;align-items:center;justify-content:space-between;gap:10px"><span>Perfis</span>${catOcultoBox("catHideH")}</div>` +
+    <div class="hsec" style="display:flex;align-items:center;justify-content:space-between;gap:10px"><span>Perfis</span>${document.documentElement.classList.contains("modo-celular") ? catOcultoBox("catHideH") : ""}</div>` +
     catGroups().filter(([gname]) => gname !== "Moldagem").map(([gname, list]) => `<div class="hfam">${esc(gname)}</div><div class="hprofs">` +
       list.filter(t => GEN[t] || t === "dp" || t === "pse142").map(t => `<button type="button" class="hprof" data-prof="${t}" title="${esc(profOptText(t))}">${profThumb(t)}<span>${esc((s => s.length > 16 ? s.replace(/\s*\(.*$/, "") : s)(profCode(t)))}</span>${profTesteTag(t)}</button>`).join("") + catCardsHome(gname) + `</div>`).join("") +
     `</div>`;
@@ -8337,11 +8350,15 @@ function cfgAviso(){
   const f = $("filaBtn"), av = $("cfgAv"), n = f ? +f.dataset.n || 0 : 0, er = !!(f && +f.dataset.er) || (state.userTipo === "adm" && $("argusCfg").classList.contains("primary"));
   av.textContent = (n || "") + (er ? "⚠" : ""); av.className = er ? "erro" : ""; av.style.display = n || er ? "" : "none";
 }
+const cfgCatTxt = () => { $("cfgCat").textContent = (catOculto() ? "☑" : "☐") + " Ocultar perfis que ainda não fazemos"; $("cfgCat").setAttribute("aria-pressed", catOculto() ? "true" : "false"); };
 function cfgAbre(on){ const m = $("cfgMenu"); m.style.display = on ? "flex" : "none";
+  if (on){ cfgCatTxt(); m.querySelectorAll(".cfgG").forEach(g => { g.style.display = ""; g.style.display = [...g.querySelectorAll(".btn")].some(b => b.offsetParent !== null) ? "" : "none"; }); }   // grupo sem botão à vista (tipo de usuário) some
   if (on){ const c = $("cfgBox").getBoundingClientRect(), esq = c.right - m.offsetWidth < 8; m.style.left = esq ? "0" : "auto"; m.style.right = esq ? "auto" : "0"; }   // topo em 2 linhas: não corta na esquerda
   $("btnCfg").setAttribute("aria-expanded", on ? "true" : "false"); }
 $("btnCfg").onclick = () => cfgAbre($("cfgMenu").style.display === "none");
-$("cfgMenu").addEventListener("click", e => { if (e.target.closest("button")) cfgAbre(false); });
+$("cfgMenu").addEventListener("click", e => { const b = e.target.closest("button"); if (b && !/^(btnTheme|btnNatal|cfgCat)$/.test(b.id)) cfgAbre(false); });   // liga/desliga: o menu fica aberto
+$("cfgCat").onclick = () => { catOcultoSet(!catOculto()); cfgCatTxt(); const h = $("home"); if (h && h.style.display !== "none") homeShow(); };
+$("cfgLog").onclick = () => $("appVer").click();
 document.addEventListener("pointerdown", e => { if (!e.target.closest || !e.target.closest("#cfgBox")) cfgAbre(false); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && $("cfgMenu").style.display !== "none"){ cfgAbre(false); $("btnCfg").focus(); } });
 // 5.175.1: o botão mostra se a gravação direta está ligada neste PC
@@ -19318,7 +19335,7 @@ const FILA = (() => {
     const h = document.getElementById("btnHome");
     if (h && !document.getElementById("filaBtn")){ const b = document.createElement("button"); b.className = "btn"; b.id = "filaBtn"; b.innerHTML = "&#x1F4E4; Fila";
       b.title = "Programas salvos sem rede (gravam sozinhos quando um PC da empresa estiver com o Simulador aberto)"; b.onclick = janela;
-      if (CEL) h.parentNode.insertBefore(b, h); else { document.getElementById("cfgMenu").appendChild(b); document.getElementById("cfgBox").style.display = ""; } }   // 5.423.0: no celular a fila continua no topo
+      if (CEL) h.parentNode.insertBefore(b, h); else document.getElementById("cfgRede").insertBefore(b, document.getElementById("btnAltLog")); }   // 5.423.0: no celular a fila continua no topo
     // 💾 Salvar sem rede → fila (com rede: igual a antes)
     const sv = $("btnSave"), orig = sv.onclick;
     // 5.347.0: a rede caiu no meio do Salvar → oferece guardar na fila; FLANGE e 📐 Salvar só o desenho também vão para a fila

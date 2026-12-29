@@ -5,11 +5,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
-## 5.433.0 — Manuais Fagor: medir a ferramenta começa pela face no Z 0 do G54 (29/12/2026)
+## 5.434.0 — Manuais Fagor: medir a ferramenta e Zerar ferramenta começam pelo Z 0 do G54 (29/12/2026)
 - Usuário: "o ideal é utilizar o g54 para zerar antes a ferramenta mãe e facear, ou facear com o programa; vão jogando correção e o z está 2mm fora do real". Na operação 8037
   e na 8055 TC, o quadro "Medir a ferramenta" tem agora 3 partes: face no Z 0 do G54 (com a T7 D7 ou com o programa) e conferência Z 0.000 na tela; medir a ferramenta;
   e onde corrigir quando o Z sai errado (todas = G54, uma = K).
 - Usuário: "se o corretor já estiver diferente de zero ele zera com o valor do corretor": aviso em destaque, Z e K da T7 D7 em 0 antes de fazer o G54. Nenhum programa nem desenho muda.
+- Usuário: "temos bastante conteúdo das máquinas, agora conseguimos até melhorar o zerar ferramenta". Na animação Zerar ferramenta: botões de cada passo também na **Fagor 8037** e na
+  **8055 TC** (antes só MCS); modo novo **G54 com a ferramenta mãe** (Fagor), com o Z e o K da mãe em 0; e um passo a mais em todos os comandos: conferir Z 0.000 na face antes de medir.
 ## 5.432.0 — Manuais Fagor: todas as famílias de ferramenta com as formas (29/12/2026)
 - Usuário: "toma cuidado com os resumos, a família das ferramentas não está completa com as formas". Nos três manuais Fagor, o código de forma mostra agora as famílias
   pastilha comum, canal, redonda, rosca, broca e fresa, com as **45 formas desenhadas** (cabo, ponta e ponto calibrado), X para cima e X para baixo, e as medidas da ponta.

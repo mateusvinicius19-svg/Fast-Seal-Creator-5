@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.425.0 — Frase do dia na tela inicial (29/12/2026)
+- Usuário: "consegue colocar para todo dia colocar uma frase". Embaixo do "Olá" aparece uma frase de segurança, qualidade, organização ou equipe.
+- São 60 frases, uma por dia, iguais em todos os PCs. Troca sozinha à meia-noite, mesmo com a tela aberta, e funciona sem internet.
+- Nenhum programa nem desenho muda.
 ## 5.424.0 — ⚙ Configurações: temas, ocultar perfis, alterações, log e instalar (29/12/2026)
 - Usuário: "veja o que mais temos que colocar em configurações" → "pode passar" + "novidades também".
 - Foram para o menu ⚙ Configurações, em grupos: **Aparência** (tema claro/escuro, tema da época, ocultar perfis que ainda não fazemos), **Rede e ARGUS** (ARGUS,

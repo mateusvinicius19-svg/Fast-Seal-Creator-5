@@ -7974,8 +7974,8 @@ function homeShow(){
   const card = (id, ic, t, s) => `<button type="button" class="hcard" data-h="${id}"><span class="hic">${ic || hIcone(id)}</span><span><b>${t}</b><small>${s}</small></span></button>`;
   h.innerHTML = `<div class="hwrap">
     <div class="hhead"><div><div class="htitle">${state.user ? "Olá, " + esc(state.user.split(" ")[0].replace(/\.$/, "")) : "Bem-vindo"}</div><div class="hsub">Parts Seals · Programação CNC e desenho técnico</div><div id="hFrase" title="Frase do dia"></div></div><div class="hclock"><div id="hTime"></div><div id="hDate"></div></div></div>
-    <div class="hsearch"><span>&#x1F50E;</span><input id="hFind" type="search" autocomplete="off" placeholder="Pesquisar perfil, atalho ou nº do programa (ex.: PSH 106, raspador, O-ring, 46025)"><kbd title="Ctrl + M abre esta pesquisa de qualquer perfil">Ctrl + M</kbd><kbd>Enter</kbd></div>
     ${campanhaHtml()}
+    <div class="hsearch"><span>&#x1F50E;</span><input id="hFind" type="search" autocomplete="off" placeholder="Pesquisar perfil, atalho ou nº do programa (ex.: PSH 106, raspador, O-ring, 46025)"><kbd title="Ctrl + M abre esta pesquisa de qualquer perfil">Ctrl + M</kbd><kbd>Enter</kbd></div>
     <div class="hgrid">
       ${card("novo", "", "Novo programa", "Escolher o perfil e gerar programa + desenho")}
       ${card("msg", "", "Peça pela mensagem", "Colar a medida que veio no WhatsApp: a peça sai pronta para conferir e salvar")}
@@ -8004,7 +8004,7 @@ function homeShow(){
   const fi = $("hFind"), norm = x => String(x || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
   h.querySelectorAll(".hprof").forEach(b => { b.dataset.q = norm(b.textContent + " " + b.title); b.dataset.c = norm(b.querySelector("span").textContent).replace(/\s+/g, ""); });
   h.querySelectorAll(".hcard").forEach(b => b.dataset.q = norm(b.textContent));
-  const filt = () => { $("hCamp").style.display = fi.value.trim() ? "none" : ""; const q = norm(fi.value).trim(), words = q.split(/\s+/).filter(Boolean), num = /^\d{1,6}$/.test(q);
+  const filt = () => { const q = norm(fi.value).trim(), words = q.split(/\s+/).filter(Boolean), num = /^\d{1,6}$/.test(q);
     const qc = q.replace(/\s+/g, ""), exact = [...h.querySelectorAll(".hprof")].some(b => b.dataset.c === qc);   // código exato (ex.: "psh 106"): só ele
     const hit = el => exact ? el.dataset.c === qc : !words.length || words.every(w => el.dataset.q.includes(w));
     h.querySelectorAll(".hcard").forEach(b => b.style.display = num ? (b.dataset.h === "ver" ? "" : "none") : hit(b) || (SRV && b.dataset.h === "ver" && /\d/.test(q)) ? "" : "none");

@@ -9,6 +9,8 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - Usuário: "esses 3 manuais são do fagor, reestrutura eles e acrescenta no simulador, um deles está em inglês, altera para português". Em 📄 Documentos, no padrão dos
   manuais MCS: **operação 8037 (passo a passo)**, **programação 8037 (códigos G e ciclos)**, com busca por código ou palavra, e **8055 TC (ciclos da tela)**, traduzido do inglês.
 - Resumo com o que serve para torno; o que ficou fora está no fim de cada um, com a pasta do manual completo. Entram sozinhos na pesquisa dos Documentos. Nenhum programa nem desenho muda.
+## 5.428.1 — Início: pesquisa embaixo da campanha do mês (29/12/2026)
+- Usuário: "desce a pesquisa". Fica logo acima dos cartões. A campanha não some mais ao pesquisar (o campo pularia enquanto digita). Nenhum programa muda.
 ## 5.428.0 — Zerar ferramenta: passo a passo da MCS 500 com os botões (29/12/2026)
 - Usuário: "nos documentos tenho o passo a passo para o MCS com botões". A animação Zerar ferramenta ganhou a escolha do **Comando** (Fagor / MCS 500; o PC lembra).
 - Na MCS cada passo mostra os botões na ordem do Manual básico MCS (MODOS, M.D.I., TDF, 2nd…), acendendo um a um; a ferramenta espera os botões. LX = Ø medido, LZ = 0 na

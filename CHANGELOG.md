@@ -12,6 +12,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - Usuário: "se o corretor já estiver diferente de zero ele zera com o valor do corretor": aviso em destaque, Z e K da T7 D7 em 0 antes de fazer o G54. Nenhum programa nem desenho muda.
 - Usuário: "temos bastante conteúdo das máquinas, agora conseguimos até melhorar o zerar ferramenta". Na animação Zerar ferramenta: botões de cada passo também na **Fagor 8037** e na
   **8055 TC** (antes só MCS); modo novo **G54 com a ferramenta mãe** (Fagor), com o Z e o K da mãe em 0; e um passo a mais em todos os comandos: conferir Z 0.000 na face antes de medir.
+## 5.433.0 — Frase do dia com emojis (29/12/2026)
+- Usuário: "na frase do dia consegue colocar algumas imagens em relação ao conteúdo da frase" → "emoji". Cada uma das 60 frases do 🏠 Início tem 2 ou 3 emojis ligados ao
+  assunto, maiores, ao lado do texto. Funciona sem internet. Nenhum programa nem desenho muda.
 ## 5.432.0 — Manuais Fagor: todas as famílias de ferramenta com as formas (29/12/2026)
 - Usuário: "toma cuidado com os resumos, a família das ferramentas não está completa com as formas". Nos três manuais Fagor, o código de forma mostra agora as famílias
   pastilha comum, canal, redonda, rosca, broca e fresa, com as **45 formas desenhadas** (cabo, ponta e ponto calibrado), X para cima e X para baixo, e as medidas da ponta.

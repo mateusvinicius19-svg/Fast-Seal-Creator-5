@@ -3,7 +3,7 @@
   "id": "2026-12-29",
   "data": "29/12/2026",
   "quando": "",
-  "versao": "5.439.2",
+  "versao": "5.440.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -12,8 +12,8 @@
     "cor": "#d9480f",
     "itens": [
      [
-      "PSE 101: medidas da peça",
-      "Em <b>Medidas digitadas</b>, escolha <b>Medidas da peça</b> e digite o <b>Ø na ponta dos dois lábios</b> ou o <b>Ø dos dois calcanhares</b>. O Simulador calcula a camisa e o alojamento, e a peça sai no Ø digitado. O <b>nome do programa e do desenho</b> sai com as medidas digitadas, iguais às do ARGUS. A <b>altura</b> também é a da peça, sem desconto."
+      "Gaxetas: medidas da peça",
+      "Quase todas as gaxetas têm agora o campo <b>Medidas digitadas</b>. Com <b>Medidas da peça</b>, digite o <b>Ø na ponta dos dois lábios</b> ou o <b>Ø dos dois calcanhares</b>: o Simulador calcula o alojamento, a haste ou a camisa, e a peça sai no Ø digitado. Os <b>nomes do programa e do desenho</b> saem com as medidas digitadas, iguais às do ARGUS. A <b>altura</b> também é a da peça. PSE/PSH 120 só têm a do lábio; PSE/PSH 216, só a dos calcanhares."
      ],
      [
       "PSG 101: altura do alojamento",

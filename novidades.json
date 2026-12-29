@@ -3,7 +3,7 @@
   "id": "2026-12-29",
   "data": "29/12/2026",
   "quando": "",
-  "versao": "5.440.1",
+  "versao": "5.441.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -31,6 +31,10 @@
     "sub": "",
     "cor": "#2b8a3e",
     "itens": [
+     [
+      "POPs da Fagor e da MCS",
+      "Em <b>📄 Documentos</b>: <b>30 procedimentos</b>, um por função, para <b>Fagor 8037</b>, <b>Fagor 8055 TC</b> e <b>MCS 500</b>: ligar, zerar ferramenta, corrigir medida, simular, primeira peça, começar no meio e outros. O botão <b>Imprimir só este</b> imprime um POP."
+     ],
      [
       "Tabela de brocas",
       "Cartão novo no <b>Início</b>: as <b>39 brocas da usinagem primária</b> para <b>POM, PEAD e nylon</b>. Digite o <b>Ø interno da peça</b> e veja qual broca serve, com 2 mm ou 1 mm de sobra."

@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.441.0 — Documentos: POPs das funções da Fagor e da MCS (29/12/2026)
+- Usuário: "preciso criar POP para as funções das apostilas Fagor e MCS" → "tem elas resumidas em documentos". Três documentos novos em 📄 Documentos, um por máquina, com
+  um POP por função: **Fagor 8037** (POP-PS-006 a 016), **Fagor 8055 TC** (POP-PS-017 a 026) e **MCS 500** (POP-PS-027 a 035). São 30 procedimentos.
+- Cada um tem objetivo, quando fazer, antes de começar, passo a passo com os botões, conferência para marcar, problemas e de qual quadro do manual saiu. Imprime tudo ou só um.
+- Ficou de fora, por faltar no material: zero da peça (G54) pelos botões da MCS, envio pelo RGDNC e troca de pastilha no meio da peça na MCS. Nenhum programa nem desenho muda.
 ## 5.440.1 — PSH 110 sem as medidas da peça (29/12/2026)
 - Usuário: "na psh 110 não". O campo **Medidas digitadas** (lábios / calcanhares, 5.440.0) saiu da PSH 110 e da PSH 110 30°, que voltam a ser como antes. As outras gaxetas não mudam.
 ## 5.440.0 — Medidas da peça em todas as gaxetas (29/12/2026)

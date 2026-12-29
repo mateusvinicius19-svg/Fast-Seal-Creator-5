@@ -5,6 +5,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.439.1 — PSE 101: medidas da peça pelos dois calcanhares (29/12/2026)
+- Usuário: "coloca essa opção pegando os dois calcanhares ext e interno". A opção que misturava lábio externo e calcanhar interno virou **Ø dos dois calcanhares, externo e
+  interno**: a camisa sai do calcanhar externo + folga da tabela C (99,5 → 100) e o alojamento é o calcanhar interno. A opção dos dois lábios não muda. Só o PSE 101.
 ## 5.439.0 — PSE 101: medidas da peça, com Ø no lábio (29/12/2026)
 - Usuário: "preciso fazer uma pse 101 como medidas de peça, a medida no lábio precisa ter o diâmetro e fazer o processo reverso para chegar nas outras medidas, a altura é
   peça também" → "Opção fixa no perfil". O campo do alojamento virou **Medidas digitadas**, com duas opções novas: **Ø na ponta dos dois lábios** ou **Ø do lábio externo e do calcanhar interno**.

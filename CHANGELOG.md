@@ -5,6 +5,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.418.0 — Desenho do 3D: usa a pasta da peça que já existe sem o número (29/12/2026)
+- Usuário: "duplicou a pasta" (VEDADOR 159 X 188.8 X 19: uma com o 3D do Inventor, sem número, e outra criada pelo Simulador com o 47234).
+- Ao salvar o desenho do 3D / DXF / Mesa com programa, se já existe a pasta com o mesmo nome e medidas sem número, pergunta: OK = usa essa pasta e põe o
+  número no nome dela (o .ipt e o .stl ficam junto do PDF); Cancelar = cria outra, como antes. Pasta em uso no Inventor: avisa e deixa tentar de novo.
+- Um PDF salvo antes sem número, dentro dela, também ganha o número. Só pelo servidor; a fila sem rede continua criando a pasta com o número.
+- Nenhum programa muda.
 ## 5.417.0 — Abrir Simulador: pergunta dentro da telinha e botão de minimizar (29/12/2026)
 - Usuário: "melhora essa janela, muito feio" e "enquanto carregar quero poder minimizar para poder trabalhar em outras coisas".
 - A pergunta do Simulador já aberto sai na própria telinha de abertura (**Fechar e abrir de novo** / **Continuar no aberto**), logo no começo, antes de

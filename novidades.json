@@ -3,7 +3,7 @@
   "id": "2026-12-29",
   "data": "29/12/2026",
   "quando": "",
-  "versao": "5.417.0",
+  "versao": "5.418.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -26,6 +26,10 @@
      [
       "Abrir o Simulador: pergunta e minimizar",
       "Com o Simulador <b>já aberto</b>, a telinha pergunta: <b>Fechar e abrir de novo</b> (o que não foi salvo se perde) ou <b>Continuar no aberto</b>. Enquanto carrega, o botão <b>–</b> minimiza: o Simulador abre na barra de tarefas e <b>pisca</b> quando estiver pronto."
+     ],
+     [
+      "Desenho do 3D: não duplica a pasta",
+      "Se já existe a pasta da peça <b>sem o número</b> do programa, o Simulador pergunta se quer usar essa. Com <b>OK</b>, ela ganha o número e o PDF fica junto do 3D. Feche a peça no Inventor antes."
      ],
      [
       "Folha do desenho: botões sempre na tela",

@@ -5,6 +5,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.448.1 — PSH 106: folha de ferramentas sem a bucha (29/12/2026)
+- Usuário: "acho que vai ser melhor retirar a bucha". Saem da 🧰 Folha de ferramentas o aviso "Vale só para a bucha", o cinza da bucha no desenho e os números que dependem dela
+  (Ø do faceamento, quantidade de passadas, Z do desbaste e entrada da faca). O corte da peça fica maior. Nenhum programa nem desenho muda.
 ## 5.448.0 — Desenho do PSH 102 R: cotas do jeito que o operador mede (29/12/2026)
 - Usuário: "sempre o melhor layout de cotas tentando seguir as normas e sem necessidades de cotas duplas e evitar que o operador tenha que fazer conta". Instrumentos: paquímetro digital,
   micrômetro e micrômetro de esfera. Só o desenho do PSH 102 R; nenhum programa muda.

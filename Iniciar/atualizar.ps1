@@ -29,7 +29,7 @@ if (-not $SoBaixar) {
     [void]$uiPs.AddScript({
       try {
       # 5.349.0 (usuario 22/12/2026: "essa telinha que aparece e muito feia"): tela nova em WPF - cantos redondos, sombra, anel girando
-      # em volta do PS, barra que anda de verdade e frases simples (o texto tecnico continua no log.txt)
+      # em volta do logo (perfil da vedacao), barra que anda de verdade e frases simples (o texto tecnico continua no log.txt)
       Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
       $u = { param($s) [regex]::Unescape($s) }
       $w = [Windows.Markup.XamlReader]::Parse(@'
@@ -61,8 +61,10 @@ if (-not $SoBaixar) {
           <Path.Triggers><EventTrigger RoutedEvent="Loaded"><BeginStoryboard><Storyboard RepeatBehavior="Forever">
             <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)" From="0" To="360" Duration="0:0:1.4"/></Storyboard></BeginStoryboard></EventTrigger></Path.Triggers>
         </Path>
-        <Ellipse Margin="15" Fill="#C8102E"/>
-        <TextBlock Text="PS" Foreground="White" FontSize="27" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,3"/>
+        <Ellipse Margin="13" Fill="White"/>
+        <Viewbox Width="46" Height="46" Margin="0,0,0,2"><Canvas Width="138" Height="138">
+          <Path Fill="#E82D30" Data="M33,2 H105 L113,11.5 L116,58 Q117,65 119,71 L134,121 L121,133 H17 L4,121 L19,71 Q21,65 22,58 L25,11.5 Z"/>
+          <Ellipse Canvas.Left="41" Canvas.Top="82.5" Width="54" Height="54" Fill="#1D1D1B"/></Canvas></Viewbox>
       </Grid>
       <StackPanel Grid.Column="1" Margin="26,0,0,0" VerticalAlignment="Center">
         <TextBlock Text="PARTS SEALS" Foreground="#8FA3C4" FontSize="11.5" FontWeight="SemiBold"/>
@@ -88,8 +90,9 @@ if (-not $SoBaixar) {
   </Border>
 </Window>
 '@)
-      $ic = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'FastSealCreator\simulador.ico'
-      if (Test-Path -LiteralPath $ic) { try { $w.Icon = [Windows.Media.Imaging.BitmapFrame]::Create([uri]$ic) } catch {} }
+      # 5.426.2: le o icone para a memoria (abrir pelo caminho prendia o arquivo e o atualizador nao conseguia por o icone novo)
+      $ic = 'simulador-perfil.ico', 'simulador.ico' | ForEach-Object { Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) "FastSealCreator\$_" } | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+      if ($ic) { try { $w.Icon = [Windows.Media.Imaging.BitmapFrame]::Create((New-Object IO.MemoryStream (, [IO.File]::ReadAllBytes($ic))), 'None', 'OnLoad') } catch {} }
       $msg = $w.FindName('msg'); $bar = $w.FindName('bar'); $ver = $w.FindName('ver'); $rede = $w.FindName('rede')
       # 5.417.0 (usuario 29/12/2026: "melhora essa janela, muito feio" / "enquanto carregar quero poder minimizar"): a pergunta do Simulador
       # ja aberto sai aqui dentro (abrir.ps1 liga $ui.Perguntar e espera $ui.Resposta) e a telinha minimiza. Os botoes nao pegam o
@@ -282,8 +285,9 @@ function Instala-Atalho([string]$app) {
   try {
     $ini = Join-Path $app 'Iniciar\iniciar.ps1'; if (-not (Test-Path -LiteralPath $ini)) { return }
     Copy-Item -LiteralPath $ini -Destination (Join-Path $Root 'iniciar.ps1') -Force
-    $ico = Join-Path $Root 'simulador.ico'; $icoA = Join-Path $app 'Iniciar\simulador.ico'
-    if (Test-Path -LiteralPath $icoA) { Copy-Item -LiteralPath $icoA -Destination $ico -Force }
+    # 5.426.2: nome novo = o Windows troca o icone do atalho na hora (com o mesmo nome mostra a copia antiga guardada)
+    $ico = Join-Path $Root 'simulador-perfil.ico'; $icoA = Join-Path $app 'Iniciar\simulador.ico'
+    if (Test-Path -LiteralPath $icoA) { try { Copy-Item -LiteralPath $icoA -Destination $ico -Force -ErrorAction Stop } catch { Log "icone do atalho em uso: $($_.Exception.Message)" } }
     $vbs = Join-Path $Root 'simulador.vbs'
     $cmd = 'powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File ""' + (Join-Path $Root 'iniciar.ps1') + '""'
     $txt = "' Fast Seal Creator: abre o Simulador CNC sem janela preta (atalho da Area de Trabalho)`r`nCreateObject(""WScript.Shell"").Run ""$cmd"", 0, False`r`n"

@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.426.2 — Logo novo também na telinha de abertura, no atalho e no aplicativo (29/12/2026)
+- Usuário: "o logo do aplicativo e na tela de abrir faltou mudar". A telinha de abertura mostra o perfil da vedação no lugar do "PS".
+- Atalho da Área de Trabalho: a telinha prendia o `simulador.ico` e o atualizador não conseguia trocar (erro "nao criei o atalho" no log em toda abertura). Agora ela
+  lê o ícone para a memória e o atalho usa `simulador-perfil.ico` (nome novo: o Windows não mostra a cópia antiga).
+- Aplicativo instalado e aba: ícones com endereço novo (`?v=2`), para o navegador buscar o desenho novo. Nenhum programa nem desenho muda.
 ## 5.426.1 — Logo: só o perfil da vedação, como no logo Parts Seals (29/12/2026)
 - Usuário: "coloca apenas a foto do perfil tipo o nosso logo". No lugar do anel, o perfil em corte do logo Parts Seals (vermelho, com o O-ring preto), em fundo branco.
 - Topo, folha de Novidades e ícones (`app/*.png`, `Iniciar/simulador.ico`). Nenhum programa nem desenho muda.

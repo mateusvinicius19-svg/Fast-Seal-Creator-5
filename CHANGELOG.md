@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.451.0 — PSH 106: folha de ferramentas junto com o desenho (29/12/2026)
+- Usuário: "coloca para sair junto com o desenho a folha … qualquer coisa imprimo no verso". No PSH 106 a visualização e a impressão do desenho saem com 2 páginas: o desenho e a 🧰 Folha de ferramentas.
+  Vale no 💾 Salvar, no Imprimir e no Ctrl + P. O PDF salvo na pasta DESENHOS (e no ARGUS) continua só com o desenho.
+- Se a folha não puder ser gerada (programa de fora ou que não bate com as medidas), sai só o desenho e o motivo aparece no topo da visualização. O botão 🧰 continua. Nenhum programa nem desenho muda.
 ## 5.450.0 — PSH 104 R, PSH 117 R, PSE 102 R e PSE 104 R: cotas como no PSH 102 R (29/12/2026)
 - Usuário: "Fazer nos 4". Só desenho; nenhum programa muda. Lista `COTA_MED`.
 - PSE (canal no externo): parede do calcanhar interno até o Ø do rebaixo, espessura do canal em ( ), altura do canal +0,1 / 0 em cima. PSH: do calcanhar externo até o Ø do rebaixo.

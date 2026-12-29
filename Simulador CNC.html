@@ -573,7 +573,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo"><svg viewBox="0 2 138 138" role="img" aria-label="Perfil da vedação"><path d="M33 4H105L113 13.5 116 60Q117 67 119 73L134 123 121 135H17L4 123 19 73Q21 67 22 60L25 13.5Z" fill="#e82d30"/><circle cx="68" cy="111.5" r="27" fill="#1d1d1b"/></svg></div>   <!-- perfil da vedação em corte, tirado do logo Parts Seals; o mesmo desenho dos ícones app/*.png e Iniciar/simulador.ico -->
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.450.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.451.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -749,7 +749,7 @@ if (/[?&]fila=/.test(location.search)){
 <div class="pv" id="pvModal">
   <div class="pvbar">
     <b>Visualizar impressão</b>
-    <select id="pvOrient" class="orient"><option value="portrait">A4 Retrato</option><option value="landscape">A4 Paisagem</option></select><span class="note">margem 5 mm · 1 página</span>
+    <select id="pvOrient" class="orient"><option value="portrait">A4 Retrato</option><option value="landscape">A4 Paisagem</option></select><span class="note" id="pvNotaPag">margem 5 mm · 1 página</span>
     <span class="spacer"></span>
     <button class="btn icon" id="pvZoomOut" title="Diminuir">&minus;</button>
     <span id="pvZoomTxt" class="pvz">100%</span>
@@ -14084,8 +14084,8 @@ function ffHtml(p, txt, mudado){
   const nome = nomPeca(p), a = new Date(), d2 = n => String(n).padStart(2, "0"), quando = `${d2(a.getDate())}/${d2(a.getMonth() + 1)}/${a.getFullYear()}, ${d2(a.getHours())}:${d2(a.getMinutes())}`;
   const cab = [["Programa", dwgInfo().prog || "sem número"], ["Perfil", "PSH 106"], ["Medidas", [nome.dint, nome.dext, nome.h].map(x => ffN(x, 2)).join(" x ")], ["Material", p.mat || "PU"], ["Rotação", `S${R.S || "?"} ${R.M || ""}`], ["G92", ffN(Number(R.g92), 3)]].map(([k, x]) => `<div><span>${k}</span><b>${esc(x)}</b></div>`).join("");
   return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Folha de ferramentas ${esc(cab ? (dwgInfo().prog || "PSH 106") : "")}</title><style>
-@page{size:A4 portrait;margin:0}*{box-sizing:border-box}body{margin:0;background:#fff;font:8.6pt/1.27 "Segoe UI",Arial,sans-serif;color:#1d232c;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-section{width:210mm;min-height:147mm;padding:7mm;background:#fff}@media screen{body{background:#e9ebee;padding:4mm 0}section{margin:0 auto;box-shadow:0 1px 8px #0003}}
+@page{size:A4 portrait;margin:0}*{box-sizing:border-box}body{margin:0;background:#fff}
+section{font:8.6pt/1.27 "Segoe UI",Arial,sans-serif;color:#1d232c;-webkit-print-color-adjust:exact;print-color-adjust:exact;width:210mm;min-height:147mm;padding:7mm;background:#fff}@media screen{body{background:#e9ebee;padding:4mm 0}section{margin:0 auto;box-shadow:0 1px 8px #0003}}
 header{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2pt solid #b2221f;padding-bottom:1mm}h1{font-size:14pt;margin:0}header span{color:#5b6472}
 .d{display:flex;justify-content:space-between;gap:3mm;margin:1.6mm 0 1.8mm}.d span{display:block;font-size:7.5pt;color:#5b6472}.d b{font-size:11.5pt}
 .al{margin:0 0 1.6mm;color:#b2221f;font-weight:600}
@@ -14095,6 +14095,22 @@ p{margin:1.6mm 0 0;font-size:8.8pt}p+p{margin-top:.5mm}</style></head><body><sec
 ${avisos ? `<p class="al">⚠ ${esc(avisos)}</p>` : ""}${mudado ? `<p class="al">⚠ O programa foi mudado à mão depois de gerado: confira antes de usinar.</p>` : ""}
 <div class="g"><div class="v">${ffDesenho(p, G, P, num)}</div><table><tr><th></th><th colspan="2">Ferramenta</th><th>O que faz</th><th>Medida que ela dá</th><th>Saiu errada?<br>Mexa em</th></tr>${rows}</table></div>
 <p><b>Só um dos dois Ø da mesma ferramenta saiu errado:</b> não mexa no corretor, veja a pastilha.</p><p><b>Todas as medidas em Z erradas o mesmo tanto:</b> o erro é do G54, não do corretor.</p><p>I e K são os campos do corretor na Fagor. As outras cotas estão no desenho.</p></section></body></html>`;
+}
+// 5.451.0 (usuário 29/12/2026: "coloca para sair junto com o desenho a folha … qualquer coisa imprimo no verso"): 2ª página da visualização do desenho.
+// Sai no Salvar, no Imprimir e no Ctrl+P. O PDF salvo na rede (Anexo 1 do ARGUS) continua só com o desenho. Não deu para gerar: imprime só o desenho e diz o motivo.
+function ffNoDesenho(){
+  const p = state.genParams, nota = $("pvNotaPag"), velha = $("ffPag"); if (velha) velha.remove();
+  nota.textContent = "margem 5 mm · 1 página"; nota.style.color = "";
+  if (!p || p.tipoGen !== "psh106" || !$("pvModal").classList.contains("show")) return;
+  try {
+    if (state.progExt) throw new Error("o programa aberto não foi gerado aqui");
+    if (/NÃO foi gerado/.test(state.lastWarn || "")) throw new Error("acerte as medidas primeiro");
+    const txt = currentText(), lim = s => String(s || "").replace(/\r/g, "").trim(), doc = new DOMParser().parseFromString(ffHtml(p, txt, lim(txt) !== lim(state.genSrc)), "text/html");
+    const P = state.orient === "portrait", w = (P ? 199 : 287) * 96 / 25.4, hh = (P ? 286 : 199) * 96 / 25.4, d = document.createElement("div"); d.id = "ffPag"; d.className = "pvpage pvExtra";
+    d.innerHTML = `<svg viewBox="0 0 ${w} ${hh}"><foreignObject width="${w}" height="${hh}"><div></div></foreignObject></svg>`;   // svg: acompanha o zoom da tela e o tamanho do papel
+    d.querySelector("div").attachShadow({ mode: "open" }).innerHTML = `<style>${doc.querySelector("style").textContent}section{width:199mm!important;padding:2mm!important;margin:0 auto!important;box-shadow:none!important}</style>${doc.querySelector("section").outerHTML}`;
+    $("pvPage").after(d); nota.textContent = "margem 5 mm · 2 páginas: desenho e folha de ferramentas";
+  } catch(e){ nota.textContent = "1 página · sem a folha de ferramentas: " + e.message; nota.style.color = "#ffb4a8"; }
 }
 $("btnFolhaFerr").onclick = () => {
   const msg = t => { $("genMsg").textContent = "Folha de ferramentas: " + t; $("genMsg").style.color = "#a2231d"; };
@@ -15482,7 +15498,7 @@ state.orient = state.orient || "portrait";
 function rerenderDrawing(){
   if (!state.genParams) return;
   if ($("dwgModal").classList.contains("show")) $("dwgSheet").innerHTML = drawingSVG(state.genParams);
-  if ($("pvModal").classList.contains("show")) { $("pvPage").innerHTML = drawingSVG(state.genParams); pvLayout(); desenhoOcultoLimpa(); if (state.genParams.cjG) cjFolhas(); }
+  if ($("pvModal").classList.contains("show")) { $("pvPage").innerHTML = drawingSVG(state.genParams); ffNoDesenho(); pvLayout(); desenhoOcultoLimpa(); if (state.genParams.cjG) cjFolhas(); }
 }
 function setOrient(v){ state.orient = v; $("pvOrient").value = v; $("dwgOrient").value = v; rerenderDrawing(); }
 function renderBuchas(){
@@ -15787,7 +15803,7 @@ setOrient = v => { _setOrient(v); updatePrintCss(); };
 $("pvOrient").onchange = e => setOrient(e.target.value);
 $("dwgOrient").onchange = e => setOrient(e.target.value);
 const _openPreview = openPreview;
-openPreview = () => { document.querySelectorAll(".pvExtra").forEach(e => e.remove()); _openPreview(); document.body.classList.add("pvopen"); updatePrintCss(); if (window.cjFolhas) cjFolhas(); };
+openPreview = () => { document.querySelectorAll(".pvExtra").forEach(e => e.remove()); _openPreview(); ffNoDesenho(); pvLayout(); document.body.classList.add("pvopen"); updatePrintCss(); if (window.cjFolhas) cjFolhas(); };
 $("dwgPrint").onclick = openPreview;
 function closePreview(){ $("pvModal").classList.remove("show"); document.body.classList.remove("pvopen"); document.querySelectorAll(".pvExtra").forEach(e => e.remove()); }
 $("pvClose").onclick = closePreview;

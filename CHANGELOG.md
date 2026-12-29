@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.437.0 — Tabela de brocas da usinagem primária (29/12/2026)
+- Usuário mandou as 39 medidas de broca que a usinagem primária usa para furar POM, PEAD e família do nylon → "faz uma tabela igual a do rpm". Cartão novo
+  **Tabela de brocas** no 🏠 Início: as 39 brocas (5,5 a 54) e o menor Ø interno de peça que cada uma atende com 2 mm e com 1 mm de sobra no Ø. Digitando o Ø interno
+  da peça, mostra e destaca a broca. Só consulta: nenhum programa nem desenho muda.
 ## 5.436.0 — Documentos: material PTFE com bronze (29/12/2026)
 - Usuário: "melhora ele e coloca no nosso padrão" (PTFE.pdf, dissertação da Unicamp de 2011, 64 páginas). Em 📄 Documentos: **Material: PTFE com bronze (Teflon + BR)**, resumo com texto próprio e
   a fonte citada: medida x temperatura (salto em 19 °C), por que bronze, tipos de PTFE, como é feita a bucha, ensaios, calor e as tabelas das 10 amostras. Gráficos redesenhados.

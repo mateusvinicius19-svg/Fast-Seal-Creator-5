@@ -3,7 +3,7 @@
   "id": "2026-12-29",
   "data": "29/12/2026",
   "quando": "",
-  "versao": "5.447.0",
+  "versao": "5.448.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -26,6 +26,18 @@
      [
       "Alterar bucha: desbaste até o fundo",
       "Em programa antigo ou do Mastor, com bucha <b>maior por fora</b>, o desbaste podia parar no meio da altura e deixar tudo para o acabamento. Agora os passes novos descem <b>até o fundo da peça</b>, e os passes que ficavam no ar saem. Confira no simulador antes de usinar."
+     ]
+    ]
+   },
+   {
+    "ic": "📐",
+    "t": "Desenhos",
+    "sub": "",
+    "cor": "#1864ab",
+    "itens": [
+     [
+      "PSH 102 R: cotas como o operador mede",
+      "Cada medida aparece <b>uma vez só</b>. O <b>canal do anel</b> aparece vazio, com a <b>parede</b> (micrômetro de esfera) e a <b>altura</b> (+0,1 / 0). O <b>anel de apoio</b> vai desenhado ao lado, com altura (0 / −0,1) e secção. Medida <b>entre parênteses</b> é só referência; chanfro, por aproximação."
      ]
     ]
    },

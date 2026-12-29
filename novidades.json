@@ -3,7 +3,7 @@
   "id": "2026-12-29",
   "data": "29/12/2026",
   "quando": "",
-  "versao": "5.420.0",
+  "versao": "5.421.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -23,6 +23,10 @@
     "sub": "",
     "cor": "#2b8a3e",
     "itens": [
+     [
+      "Histórico com o nome de quem salvou",
+      "Ao salvar, o Simulador grava no histórico o <b>usuário do login</b>. Entre sempre com o <b>seu usuário</b>. Não precisa digitar nada."
+     ],
      [
       "Tela inicial mais limpa",
       "Os atalhos do <b>Início</b> ganharam ícones novos. Os botões continuam no <b>mesmo lugar</b> e fazem a mesma coisa. O <b>custo em R$</b> das peças e das buchas agora aparece só para o administrador."

@@ -5,6 +5,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.421.0 — Histórico grava quem salvou o programa (29/12/2026)
+- Usuário: "Pode fazer" (registro de quem fez cada programa, continuação do painel de gestão).
+- O histórico ganha a coluna **Usuario** no fim (o arquivo antigo ganha a coluna no primeiro Salvar): o usuário do login, sem digitar nada. Pela fila sem rede vai
+  quem salvou, não o PC que gravou. Programas de antes ficam sem usuário.
+- Só o Administrador vê: coluna Usuário no Histórico, quadro **Programas por usuário** no Painel de gestão e coluna na exportação.
+- Nenhum programa nem desenho muda.
 ## 5.420.0 — Painel de gestão, custos só para o administrador e visual mais sóbrio (29/12/2026)
 - Usuário: "gostaria que colocasse uma pegada mais profissional de empresa algo mais serio e melhorias pensando em produção custo e pessoas" → escolheu
   painel de gestão, ajustes leves no visual (os temas de data ficam) e valores em R$ só para o administrador.

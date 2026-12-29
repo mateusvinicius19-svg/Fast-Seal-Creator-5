@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.439.0 — PSE 101: medidas da peça, com Ø no lábio (29/12/2026)
+- Usuário: "preciso fazer uma pse 101 como medidas de peça, a medida no lábio precisa ter o diâmetro e fazer o processo reverso para chegar nas outras medidas, a altura é
+  peça também" → "Opção fixa no perfil". O campo do alojamento virou **Medidas digitadas**, com duas opções novas: **Ø na ponta dos dois lábios** ou **Ø do lábio externo e do calcanhar interno**.
+- A camisa e o alojamento saem da conta inversa das tabelas de aperto (101,5 / 78,5 → 100 / 80); o lábio sai exatamente no Ø digitado e a altura não muda. Nome do desenho com
+  o Ø da camisa e do alojamento; o carimbo mostra as medidas da peça. Começa sempre no padrão. Só o PSE 101; nas opções de antes o programa não muda.
 ## 5.438.0 — PSG 101: medidas do alojamento (29/12/2026)
 - Usuário: "na psg 101 preciso de uma opção como altura alojamento". Campo **Medidas do alojamento?** (Não / Sim), como nas gaxetas: com Sim, digita-se a altura do
   alojamento e a guia sai **0,2 mm mais baixa** (9,7 → 9,5; folga escolhida pelo usuário), diâmetros iguais. Campo ao lado muda a folga (vazio = 0,2).

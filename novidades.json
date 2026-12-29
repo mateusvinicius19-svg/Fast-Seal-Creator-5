@@ -3,7 +3,7 @@
   "id": "2026-12-29",
   "data": "29/12/2026",
   "quando": "",
-  "versao": "5.438.0",
+  "versao": "5.439.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -11,6 +11,10 @@
     "sub": "muda o que vai para a máquina",
     "cor": "#d9480f",
     "itens": [
+     [
+      "PSE 101: medidas da peça",
+      "Em <b>Medidas digitadas</b>, escolha <b>Medidas da peça</b> e digite o <b>Ø na ponta do lábio</b>. O Simulador calcula a camisa e o alojamento, e o lábio sai no Ø digitado. A <b>altura</b> também é a da peça, sem desconto."
+     ],
      [
       "PSG 101: altura do alojamento",
       "Campo novo <b>Medidas do alojamento?</b>. Com <b>Sim</b>, digite a altura do alojamento e a guia sai <b>0,2 mm mais baixa</b> (9,7 → 9,5). Dá para digitar outra folga. Os diâmetros não mudam."

@@ -3,7 +3,7 @@
   "id": "2026-12-29",
   "data": "29/12/2026",
   "quando": "",
-  "versao": "5.449.0",
+  "versao": "5.450.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -36,8 +36,8 @@
     "cor": "#1864ab",
     "itens": [
      [
-      "PSH 102 R: cotas como o operador mede",
-      "Cada medida aparece <b>uma vez só</b>. O <b>canal do anel</b> aparece vazio, com a <b>parede</b> (micrômetro de esfera) e a <b>altura</b> (+0,1 / 0). O <b>anel de apoio</b> vai desenhado ao lado, com altura (0 / −0,1) e secção. Medida <b>entre parênteses</b> é só referência; chanfro, por aproximação."
+      "Gaxetas com anel de apoio reto: cotas como o operador mede",
+      "<b>PSH 102 R, 104 R, 117 R</b> e <b>PSE 102 R, 104 R</b>. Cada medida aparece <b>uma vez só</b>. O <b>canal do anel</b> aparece vazio, com a <b>parede</b> (micrômetro de esfera) e a <b>altura</b> (+0,1 / 0). O <b>anel de apoio</b> vai desenhado ao lado, com altura (0 / −0,1) e secção. Medida <b>entre parênteses</b> é só referência; chanfro, por aproximação. No <b>104 R</b>, o canal do O-ring aparece vazio na secção, com a profundidade."
      ]
     ]
    },

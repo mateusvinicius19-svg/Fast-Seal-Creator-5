@@ -275,6 +275,12 @@ header .logo{background:#fff;box-shadow:0 0 0 1px var(--line),0 1px 4px rgba(16,
 .hsearch span{font-size:17px;opacity:.7}
 .hsearch input{flex:1;border:0!important;outline:0;background:transparent!important;color:var(--text);font:500 15px "Segoe UI",Arial,sans-serif;padding:10px 0;box-shadow:none!important}
 .hsearch kbd{font:600 11px "Segoe UI",Arial;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:2px 6px}
+#hCamp{border:1px solid var(--line);border-left:5px solid var(--cc);background:var(--card);color:var(--text);border-radius:8px;margin:0 0 16px;box-shadow:var(--shadow);font:14px/1.45 "Segoe UI",Arial,sans-serif}
+#hCamp summary{display:flex;align-items:center;gap:14px;padding:11px 16px;cursor:pointer;list-style:none}#hCamp summary::-webkit-details-marker{display:none}
+#hCamp summary>span{flex:1;min-width:0}#hCamp small{display:block;color:var(--muted);font-size:13px}#hCamp summary i{font-style:normal;font-size:12.5px;color:var(--muted);white-space:nowrap}
+#hCamp .hcN{background:var(--cc);color:#fff;border-radius:6px;padding:4px 10px;font-size:13px;white-space:nowrap}#hCamp[open] summary i{visibility:hidden}
+#hCamp>div{padding:0 16px 12px}#hCamp p{margin:8px 0 0}#hCamp ul{margin:6px 0 0;padding-left:20px}
+@media (max-width:640px){ #hCamp summary{flex-wrap:wrap;gap:8px}#hCamp summary>span{flex-basis:100%;order:3} }
 .hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .hcard{display:flex;align-items:center;gap:14px;text-align:left;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text);padding:16px 18px;cursor:pointer;box-shadow:var(--shadow);transition:transform .12s,border-color .12s,box-shadow .12s;font-family:"Segoe UI",Arial,sans-serif}
 .hcard:hover{border-color:var(--brand)}
@@ -561,7 +567,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo"><svg viewBox="0 2 138 138" role="img" aria-label="Perfil da vedação"><path d="M33 4H105L113 13.5 116 60Q117 67 119 73L134 123 121 135H17L4 123 19 73Q21 67 22 60L25 13.5Z" fill="#e82d30"/><circle cx="68" cy="111.5" r="27" fill="#1d1d1b"/></svg></div>   <!-- perfil da vedação em corte, tirado do logo Parts Seals; o mesmo desenho dos ícones app/*.png e Iniciar/simulador.ico -->
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.426.2</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.427.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -4280,7 +4286,7 @@ function generateCore(fromInput){
     lines = lines.map(l => { l = String(l).replace(/:/g, ""); return /^\s*(G0+\s+)?Z(50|70)(\.0+)?\s*$/.test(l) ? l.replace(/Z(50|70)(\.0+)?/, "Z100") : l; });
   const fname = (type === "psh107c" || type === "pse22" || type === "dual" || type === "pse127" || type === "psh131" || isCT(type) || ROT_TYPES.includes(type) || type === "iso" || type === "pso111" || isDHRt(type) || type === "dpr" || type === "psh110" || type === "psh110t" || type === "psr101" || type === "psr118" || type === "psa108" || type === "psa108f" || type === "psa108a" || type === "psa108c" || type === "psa109" || type === "psa110" || type === "psa111" || type === "psg101" || type === "psg102" || type === "psg103" || type === "psg104" || isPSG56(type) || type === "lip" || type === "pso" || type === "pse106" || type === "psh106" || type === "psh108" || type === "psh117" || type === "psh125" || type === "psh105" || type === "psh101" || type === "pse105" || type === "pse101" || type === "pse103" || type === "pse107" || type === "pse118" || type === "psh107" || type === "psh121" || type === "psh103" || type === "psr102" || type === "psr211" || type === "psr212" || type === "pse102r" || type === "pse104r" || type === "pse102" || type === "pse104" || type === "psh102" || isPSHR(type) || is120(type) || type === "tarugo" || is138(type)) ? pieceFile(p) + ((pb => buchaIsException(pb) || (state.alterNum && pb.bi !== "" && pb.bo !== "") ? ` ${gen15(pb.bi)}X${gen15(pb.bo)}` : "")(type === "psh107c" ? psh107cBucha(p) : is138(type) ? pse138Q(p) : type === "pse102r" || type === "pse102" || type === "pse104" || type === "psh102" || isPSHR(type) ? pse102Q(p) : p)) : `PSA108 ${gen15(p.dint)}X${gen15(p.dext)}X${gen15(p.h)} - ${xround(p.n,0)} pcs`;
   load(lines.join("\n"), fname); state.progExt = false; state.genSrc = lines.join("\n");   // 5.255.0: programa como o Simulador gerou (registro das alterações do adm) · 5.99.2: programa do formulário → desenho do formulário
-  if (!g.check(p)) try { $("genMsg").textContent += costTxt(pieceCost(lines.join("\n"), ["ciclo", "semch"].includes(type) ? xround(p.n, 0) : (isPSA(type) || type === "iso" || type === "pso111" || isDHRt(type) || type === "tarugo") ? cicloPcs(p) : 1)); } catch(e){}
+  if (!g.check(p)) try { $("genMsg").textContent += aprovTxt(p, lines.join("\n")); $("genMsg").textContent += costTxt(pieceCost(lines.join("\n"), ["ciclo", "semch"].includes(type) ? xround(p.n, 0) : (isPSA(type) || type === "iso" || type === "pso111" || isDHRt(type) || type === "tarugo") ? cicloPcs(p) : 1)); } catch(e){}
   // 🧰 T8D8 → T6D16 quando a secção passa de 14,8 (feito acima, antes de montar o programa)
   if ((isPSG(type) || type === "psa108c") && p.corte !== "N") $("genMsg").textContent += (psgAcr(p) > 0 ? ` · ${(ARR_MAT[p.matA] || [p.matA])[0].split(" ")[0]}: usinado ${fmtN(psgAcr(p), 2)} mm maior nos diâmetros (Ø${fmtN(p.dint + psgAcr(p), 3)} / Ø${fmtN(p.dext + psgAcr(p), 3)}) por causa da serra de ${fmtN(PSG_SERRA, 1)}; desenho com a medida nominal` : "") + ` · corte da ${type === "psa108c" ? "arruela" : "guia"} a ${fmtN(psgAng(p), 0)}° no acabamento${psgAcr(p) > 0 ? "" : " (sem perda)"}.`;
   if (d16 && celD16 && secCorte <= 14.8 + 1e-9){ $("genMsg").textContent += ` · ${p.matA === "LATAO" ? "Latão: corte com a T6D16 (bedame 2 mm)" : "Celeron: corte com a T6D16"} — bedame 2 nas peças, G92 +1 mm, desbaste e acabamento terminam no mesmo Z (sem passar para a peça seguinte).`; }
@@ -6500,6 +6506,13 @@ function pieceCost(text, perCycle){
   const q = buchaPriceOf(a, b), perMm = buchaCost(a, b), n = Math.max(1, perCycle || 1);
   return { a, b, perMm, est: !q, mm: used / n, cost: perMm * used / n };
 }
+// 5.427.0 (conscientização, 29/12/2026): quanto da bucha vira peça, em %, para todos (sem R$). Mesma conta do painel: secção da peça ÷ secção da
+// bucha, pelos diâmetros nominais (sem o bedame e a altura). Programa com duas buchas diferentes ou sem os dois diâmetros: não mostra.
+function aprovTxt(p, text){
+  const L = [...new Set([...text.matchAll(/TUBE\s+([\d.]+)\/([\d.]+)|;BUCHA\s+([\d.]+)X([\d.]+)/gi)].map(m => `${+(m[1] || m[3])}/${+(m[2] || m[4])}`))]; if (L.length !== 1) return "";
+  const [a, b] = L[0].split("/").map(Number), di = +p.dint, de = p.tipoGen === "lip" ? di + 2 * p.sec : +p.dext, ap = (de * de - di * di) / (b * b - a * a);
+  return di >= 0 && de > di && ap > 0 && ap <= 1 ? ` · Aproveitamento da bucha: ${Math.round(ap * 100)}% (${100 - Math.round(ap * 100)}% vira cavaco)` : "";
+}
 const veCusto = () => state.userTipo === "adm";   // 5.420.0: valores em R$ só para o administrador
 function costTxt(c){ const t = costTxtAdm(c); state.custoTxt = t; state.custoMsg = $("genMsg").textContent; return veCusto() ? t : ""; }
 function custoSync(){ const g = $("genMsg"), t = state.custoTxt; if (g && t){ const tem = g.textContent.includes(t);   // login depois de gerar: põe / tira o custo
@@ -7060,6 +7073,27 @@ const FRASES = [
   "Termine bem o que começou antes de abrir outra frente."
 ];
 function fraseDoDia(d = new Date()){ const n = Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5) - 20816; return FRASES[((n % FRASES.length) + FRASES.length) % FRASES.length]; }   // 20816 = 29/12/2026
+// 5.427.0 (usuário 29/12/2026: conscientização "visando lado empresa e colaborador"): campanha do mês no 🏠 Início, com um lembrete por semana.
+// Só informa: não grava quem leu nem nada de ninguém. [campanha, cor, tema, chamada, lembretes, onde buscar ajuda]
+const CAMPANHAS = [
+  ["Janeiro Branco", "#5b6b82", "Saúde mental", "Cuidar da cabeça também é cuidar da saúde", ["Comece o ano com um combinado possível: dormir melhor já ajuda na atenção e no humor.", "Cansaço, irritação ou desânimo que não passam merecem conversa com um profissional.", "Pergunte ao colega como ele está e escute sem julgar.", "Pausa não é perda de tempo: cabeça descansada erra menos na medida."], "Apoio emocional: CVV, telefone 188, 24 horas, ligação gratuita e sigilosa. Atendimento: posto de saúde."],
+  ["Fevereiro Laranja", "#b45309", "Prevenção da leucemia", "Seja um possível doador de medula", ["O cadastro de doador de medula óssea é feito no hemocentro, com uma amostra de sangue.", "A chance de achar alguém compatível é pequena: cada cadastro a mais conta.", "Já tem cadastro? Mantenha telefone e endereço atualizados.", "Cansaço sem motivo, manchas roxas ou febre que não passa: procure o médico."], "Cadastro e dúvidas: hemocentro da região ou redome.inca.gov.br."],
+  ["Março Azul-Marinho", "#1e3a8a", "Prevenção do câncer de intestino", "Prevenir é mais simples do que tratar", ["Fibras, água e movimento ajudam o intestino e o corpo todo.", "Sangue nas fezes ou mudança que não passa: procure o médico, sem vergonha.", "Caso de câncer de intestino na família? Conte ao médico: a prevenção pode começar antes.", "Troque um trecho de carro por caminhada. O corpo agradece no fim do turno."], "Onde ir: posto de saúde. Dúvidas sobre o SUS: Disque Saúde 136."],
+  ["Abril Verde", "#15803d", "Segurança no trabalho", "Todo mundo volta inteiro para casa", ["Óculos de proteção desde a primeira peça: cavaco não avisa.", "Luva, manga solta, anel e cordão longe da placa girando.", "Cavaco se tira com gancho e com a máquina parada, nunca com a mão.", "Viu um risco? Avise antes que vire acidente. Quase acidente também se conta.", "Confira a placa apertada e o caminho livre antes de dar a partida."], "Risco na área: pare e fale com o responsável ou com a CIPA. Emergência: SAMU 192, Bombeiros 193."],
+  ["Maio Amarelo", "#a16207", "Segurança no trânsito", "No trânsito, sua família espera você chegar", ["Celular guardado ao dirigir: a mensagem pode esperar.", "De moto, capacete preso e farol ligado, mesmo no trajeto curto.", "Se beber, não dirija.", "Saia dez minutos antes: pressa não compensa.", "Turno puxado e sono? Pare e descanse antes de pegar a estrada."], "Acidente: SAMU 192, Bombeiros 193. Rodovia federal: PRF 191."],
+  ["Junho Vermelho", "#b91c1c", "Doação de sangue", "Uma doação pode ajudar mais de uma pessoa", ["No frio os estoques caem: é quando a doação faz mais falta.", "Vá alimentado, descansado e com documento com foto.", "Nunca doou? O hemocentro faz uma triagem e explica tudo antes.", "Combine com um colega e vão juntos."], "Onde doar e quem pode doar: hemocentro da região ou Disque Saúde 136."],
+  ["Julho Amarelo", "#a16207", "Hepatites virais", "A hepatite pode não dar sinal: faça o teste", ["O teste das hepatites B e C é rápido e gratuito no SUS.", "A vacina protege contra a hepatite B. Confira sua carteira.", "Não compartilhe lâmina de barbear, alicate de unha nem seringa.", "A hepatite C tem tratamento pelo SUS. Descobrir cedo faz diferença."], "Teste e vacina: posto de saúde. Dúvidas: Disque Saúde 136."],
+  ["Agosto Lilás", "#7e22ce", "Fim da violência contra a mulher", "Respeito dentro e fora da empresa", ["Violência não é só física: ameaça, humilhação e controle do dinheiro também são.", "Piada que diminui a colega não é brincadeira.", "Conhece alguém nessa situação? Ouça, acredite e ajude a buscar apoio.", "Em caso de perigo, ligue 190 na hora."], "Ligue 180: orientação e denúncia, 24 horas, ligação gratuita. Emergência: 190."],
+  ["Setembro Amarelo", "#a16207", "Valorização da vida", "Se precisar, peça ajuda. Se perceber, ofereça", ["Conversar ajuda. Você não precisa passar por isso sem apoio.", "Colega mais quieto ou diferente do normal? Pergunte como está e ouça com calma.", "Falar sobre o assunto com respeito não piora: abre caminho para a ajuda.", "Pedir ajuda é coragem, não fraqueza."], "CVV: telefone 188, 24 horas, ligação gratuita e sigilosa, ou cvv.org.br. Perigo imediato: SAMU 192."],
+  ["Outubro Rosa", "#be185d", "Prevenção do câncer de mama", "Descobrir cedo muda a história", ["Conheça seu corpo: notou algo diferente na mama, procure o posto de saúde.", "Pergunte no posto quando fazer a mamografia e o preventivo.", "Lembre quem você ama de marcar os exames.", "Homem também pode ter câncer de mama, embora seja raro: caroço merece consulta."], "Onde ir: posto de saúde. Dúvidas: Disque Saúde 136."],
+  ["Novembro Azul", "#1d4ed8", "Saúde do homem", "Quem cuida da máquina também precisa de revisão", ["Homem também faz revisão: marque a consulta que você está adiando.", "Converse com o médico sobre a próstata e quais exames valem para o seu caso.", "Pressão, glicose e colesterol: exame simples que evita susto.", "Dor que não passa não é normal. Procure atendimento."], "Onde ir: posto de saúde. Dúvidas: Disque Saúde 136."],
+  ["Dezembro Vermelho", "#b91c1c", "Prevenção do HIV e da aids", "Prevenção, teste e respeito", ["O teste de HIV é rápido, gratuito e sigiloso no SUS.", "Use camisinha: ela é distribuída de graça nos postos de saúde.", "Quem vive com HIV e faz o tratamento trabalha e vive bem. Preconceito não protege ninguém.", "Fim de ano: se beber, não dirija, e volte com saúde."], "Teste e orientação: posto de saúde. Dúvidas: Disque Saúde 136."]
+];
+function campanhaHtml(d = window.TEMA_DIA || new Date()){
+  const [nome, cor, tema, frase, L, ajuda] = CAMPANHAS[d.getMonth()], i = Math.floor((d.getDate() - 1) / 7) % L.length;
+  return `<details id="hCamp" style="--cc:${cor}"><summary><b class="hcN">${nome}</b><span><b>${frase}</b><small>${L[i]}</small></span><i>Ver mais</i></summary>
+    <div><p><b>${tema}</b></p><ul>${L.map(x => `<li>${x}</li>`).join("")}</ul><p><b>Onde buscar ajuda</b><br>${ajuda}</p></div></details>`;
+}
 function homeClock(){ { const f = $("hFrase"), x = fraseDoDia(); if (f && f.textContent !== x) f.textContent = x; }
    const t = $("hTime"), d = $("hDate"); if (!t || !d) return; const n = new Date();
   t.textContent = n.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
@@ -7778,6 +7812,7 @@ function homeShow(){
   h.innerHTML = `<div class="hwrap">
     <div class="hhead"><div><div class="htitle">${state.user ? "Olá, " + esc(state.user.split(" ")[0].replace(/\.$/, "")) : "Bem-vindo"}</div><div class="hsub">Parts Seals · Programação CNC e desenho técnico</div><div id="hFrase" title="Frase do dia"></div></div><div class="hclock"><div id="hTime"></div><div id="hDate"></div></div></div>
     <div class="hsearch"><span>&#x1F50E;</span><input id="hFind" type="search" autocomplete="off" placeholder="Pesquisar perfil, atalho ou nº do programa (ex.: PSH 106, raspador, O-ring, 46025)"><kbd title="Ctrl + M abre esta pesquisa de qualquer perfil">Ctrl + M</kbd><kbd>Enter</kbd></div>
+    ${campanhaHtml()}
     <div class="hgrid">
       ${card("novo", "", "Novo programa", "Escolher o perfil e gerar programa + desenho")}
       ${card("msg", "", "Peça pela mensagem", "Colar a medida que veio no WhatsApp: a peça sai pronta para conferir e salvar")}
@@ -7806,7 +7841,7 @@ function homeShow(){
   const fi = $("hFind"), norm = x => String(x || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
   h.querySelectorAll(".hprof").forEach(b => { b.dataset.q = norm(b.textContent + " " + b.title); b.dataset.c = norm(b.querySelector("span").textContent).replace(/\s+/g, ""); });
   h.querySelectorAll(".hcard").forEach(b => b.dataset.q = norm(b.textContent));
-  const filt = () => { const q = norm(fi.value).trim(), words = q.split(/\s+/).filter(Boolean), num = /^\d{1,6}$/.test(q);
+  const filt = () => { $("hCamp").style.display = fi.value.trim() ? "none" : ""; const q = norm(fi.value).trim(), words = q.split(/\s+/).filter(Boolean), num = /^\d{1,6}$/.test(q);
     const qc = q.replace(/\s+/g, ""), exact = [...h.querySelectorAll(".hprof")].some(b => b.dataset.c === qc);   // código exato (ex.: "psh 106"): só ele
     const hit = el => exact ? el.dataset.c === qc : !words.length || words.every(w => el.dataset.q.includes(w));
     h.querySelectorAll(".hcard").forEach(b => b.style.display = num ? (b.dataset.h === "ver" ? "" : "none") : hit(b) || (SRV && b.dataset.h === "ver" && /\d/.test(q)) ? "" : "none");

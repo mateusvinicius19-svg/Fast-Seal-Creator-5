@@ -528,7 +528,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.414.5</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.414.6</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -12014,7 +12014,7 @@ async function progFerr3D(p, num){
   if (!p || !p.from3D || p.fromProg || p.cjG) return;
   num = String(num || "").trim(); if (p.progToolsN === num) return;
   p.progToolsN = num; let L = [];
-  if (/^\d+$/.test(num)) try { const dir = await progDir(false, true), f = dir && await altFind(dir, num); if (f) L = progFerr(await (await f.fh.getFile()).text()); if (!dir) p.progToolsN = null; } catch(e){ p.progToolsN = null; }
+  if (/^\d+$/.test(num)) try { const dir = await progDir(false, true), f = dir && await altFind(dir, altNumNorm(num)); /* 5.414.6: 47234 → 047234.PIT (sem os zeros não achava) */ if (f) L = progFerr(await (await f.fh.getFile()).text()); if (!dir) p.progToolsN = null; } catch(e){ p.progToolsN = null; }
   if (p.progToolsN !== null && p.progToolsN !== num) return;   // o número mudou enquanto procurava
   const antes = (p.progTools || []).join(); p.progTools = L;
   if (L.join() !== antes && state.genParams === p) rerenderDrawing();
@@ -13489,6 +13489,7 @@ async function rev3DOpen(file){
     saveForm();
     errHide(); state.gerar3D = null; peca3DEntrar(); openPreview();
     $("genMsg").textContent = `Desenho do 3D: ${name} · ${state.genParams.customNotes}. Confira as cotas; "Imprimir / PDF" salva o PDF.`; $("genMsg").style.color = "";
+    form3D(false);   // 5.414.6 (usuário 29/12/2026: "está aparecendo sem o número do programa e as ferramentas"): pergunta programa e cód. já ao abrir → folha com o nº e as ferramentas
   } catch(e){ errShow("Erro ao ler o 3D", e); }
 }
 // ---- v5.61.0 (usuário 16/11/2026, testado na cópia "TESTE desenho do programa"): DESENHO A PARTIR DO PROGRAMA — simula a usinagem numa grade (Z × raio): os trajetos de
@@ -13978,7 +13979,7 @@ function form3D(salvar){
     const old = $("form3D"); if (old) old.remove();
     const m = document.createElement("div"); m.id = "form3D"; m.className = "modal show"; m.style.zIndex = 30;
     const campo = (k, t, val, ph, extra) => `<label style="display:grid;gap:3px;font:600 12px Segoe UI,Arial">${t}<input data-f="${k}" value="${esc(val)}" placeholder="${esc(ph || "")}" ${extra || ""} style="font:14px Segoe UI,Arial;padding:6px 8px;border:1px solid var(--line);border-radius:6px"></label>`;
-    m.innerHTML = `<div class="box" style="height:auto;width:min(460px,92vw)"><b>Dados do desenho antes de salvar</b>
+    m.innerHTML = `<div class="box" style="height:auto;width:min(460px,92vw)"><b>${salvar ? "Dados do desenho antes de salvar" : "Dados do desenho"}</b>
       <div class="note">Vão direto para o carimbo da folha. Vazio no programa = desenho sem programa; vazio no Cód. interno = não grava no ARGUS.</div>
       <div style="display:grid;gap:9px">
         ${campo("fam", "Família / pasta em DESENHOS", p.desc || "", "ex.: VEDADOR, PSE 124 E")}
@@ -14018,6 +14019,7 @@ function form3D(salvar){
         state.gerar3D = { on, frente: g("frente").value, bucha: bu ? [+bu[1], +bu[2]] : null, buchaTxt: g("bucha").value.trim() };
       } else state.gerar3D = Object.assign({}, state.gerar3D, { on: false });
       try { saveForm(); } catch(e){} try { rerenderDrawing(); } catch(e){}
+      progFerr3D(p, prog);   // 5.414.6: ferramentas do programa digitado, na hora
       fim(true); };
   });
 }

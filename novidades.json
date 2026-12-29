@@ -3,7 +3,7 @@
   "id": "2026-12-29",
   "data": "29/12/2026",
   "quando": "",
-  "versao": "5.429.0",
+  "versao": "5.430.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -23,6 +23,10 @@
     "sub": "",
     "cor": "#2b8a3e",
     "itens": [
+     [
+      "Fagor não comunica com o PC?",
+      "Em <b>📄 Documentos</b>: <b>Manual Fagor: comunicação com o PC pelo WinDNC</b>. Como <b>mandar</b> e <b>receber</b> programa, <b>o que olhar</b> quando não comunica, configuração, cabo e backup."
+     ],
      [
       "Manuais Fagor em português",
       "Em <b>📄 Documentos</b>: <b>operação</b> e <b>programação</b> da Fagor 8037 e a <b>8055 TC</b>, que era em inglês. Passo a passo para medir ferramenta, corrigir desgaste, trocar pastilha e começar no meio, com <b>busca dos códigos G e ciclos</b>."

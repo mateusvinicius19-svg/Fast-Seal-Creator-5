@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.430.0 — Documentos: Comunicação Fagor e PC pelo WinDNC, Rev. 3.0 (29/12/2026)
+- Usuário: "atualiza esse manual e também acrescenta aos documentos" (PDF Comunicacao_CNC FAGORRS_Rev_2.0, de 2008). Em 📄 Documentos, junto dos manuais Fagor: mandar programa
+  (📤 Mandar para a Fagor → C:\programas → WinDNC), receber o corrigido na máquina, o que olhar quando não comunica, configuração, parâmetros da serial, cabo, instalação, rede e backup.
+- Corrigido: cabo simples de 25 pinos (2 e 3 estavam trocados no desenho antigo; conferido no manual de instalação 8055 ref. 1402), modelo T e 57.600 Bd (registro da fábrica de 30/01/2020).
+- O mesmo em PDF na I:, em MANUAL - OPERAÇÃO E PROGRAMAÇÃO\FAGOR (Rev_3.0); a Rev_2.0 ficou. Nenhum programa nem desenho muda.
 ## 5.429.0 — Documentos: três manuais Fagor em português (29/12/2026)
 - Usuário: "esses 3 manuais são do fagor, reestrutura eles e acrescenta no simulador, um deles está em inglês, altera para português". Em 📄 Documentos, no padrão dos
   manuais MCS: **operação 8037 (passo a passo)**, **programação 8037 (códigos G e ciclos)**, com busca por código ou palavra, e **8055 TC (ciclos da tela)**, traduzido do inglês.

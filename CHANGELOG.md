@@ -5,6 +5,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.433.0 — Frase do dia com emojis (29/12/2026)
+- Usuário: "na frase do dia consegue colocar algumas imagens em relação ao conteúdo da frase" → "emoji". Cada uma das 60 frases do 🏠 Início tem 2 ou 3 emojis ligados ao
+  assunto, maiores, ao lado do texto. Funciona sem internet. Nenhum programa nem desenho muda.
 ## 5.432.0 — Manuais Fagor: todas as famílias de ferramenta com as formas (29/12/2026)
 - Usuário: "toma cuidado com os resumos, a família das ferramentas não está completa com as formas". Nos três manuais Fagor, o código de forma mostra agora as famílias
   pastilha comum, canal, redonda, rosca, broca e fresa, com as **45 formas desenhadas** (cabo, ponta e ponto calibrado), X para cima e X para baixo, e as medidas da ponta.

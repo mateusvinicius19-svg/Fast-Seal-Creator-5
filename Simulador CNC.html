@@ -528,7 +528,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.415.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.416.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -13488,7 +13488,7 @@ async function rev3DOpen(file){
     for (const k of ["prog", "cod"]) document.querySelectorAll(`#dwgFields [data-d="${k}"], #pvSide [data-dd="${k}"]`).forEach(e => { e.value = ""; });
     saveForm();
     errHide(); state.gerar3D = null; peca3DEntrar(); openPreview();
-    $("genMsg").textContent = `Desenho do 3D: ${name} · ${state.genParams.customNotes}. Confira as cotas; "Imprimir / PDF" salva o PDF.`; $("genMsg").style.color = "";
+    $("genMsg").textContent = `Desenho do 3D: ${name} · ${state.genParams.customNotes}. Confira as cotas; 💾 Salvar na rede ou 🖨 Imprimir / PDF salvam o PDF em DESENHOS.`; $("genMsg").style.color = "";
     form3D(false);   // 5.414.6 (usuário 29/12/2026: "está aparecendo sem o número do programa e as ferramentas"): pergunta programa e cód. já ao abrir → folha com o nº e as ferramentas
   } catch(e){ errShow("Erro ao ler o 3D", e); }
 }
@@ -14527,6 +14527,13 @@ $("pvPrint").onclick = async () => { if (!state.genParams) return; if (state.gen
   { const l = state.lastDrawing; if (l && pieceFile(l.p) === pieceFile(gp)) await argusCodConfere(l.p, l.num, desenhoFolderName(l.p, l.num)); }   // 5.406.0: antes de imprimir o carimbo
   const pvCod = document.querySelector("#pvSide [data-dd=cod]"); if (pvCod && codEl) pvCod.value = codEl.value;
   rerenderDrawing();
+  // 5.416.0 (usuário 29/12/2026: "onde ficou salvo o desenho PDF?"): desenho do 3D / DXF / Mesa — o Imprimir também salva o PDF na rede e grava
+  // o ARGUS (igual ao 💾 Salvar na rede, sem gerar programa) e mostra onde ficou. Sempre salva: cotas e programa podem ter mudado desde a última
+  if (gp.from3D && !gp.fromProg){
+    const semR = typeof FILA !== "undefined" && !FILA.F.modo && await FILA.semRede();
+    if (!semR && await save3DDrawing(true)) alert($("genMsg").textContent.replace(/ · /g, "\n"));
+    else if (!confirm(`O PDF NÃO foi salvo na rede${semR ? " (sem a pasta da rede: use 💾 Salvar na rede, que guarda na fila)" : ""}.\n\nImprimir mesmo assim?`)) return;
+    updatePrintCss(); window.print(); return; }
   if (gp.fromProg && !(state.lastDrawing && pieceFile(state.lastDrawing.p) === pieceFile(gp))){
     if (!(await save3DDrawing(true))) return;   // salvou agora: PDF e pedido já com o código
     updatePrintCss(); window.print(); return; }
@@ -18555,7 +18562,7 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
       errHide();
       state.genParams = montarP(ok, nome);
       state.gerar3D = null; peca3DEntrar(); openPreview();
-      $("genMsg").textContent = `Desenho da Mesa: ${state.genParams.customNotes}. Confira as cotas; "Imprimir / PDF" salva o PDF.`; $("genMsg").style.color = "";
+      $("genMsg").textContent = `Desenho da Mesa: ${state.genParams.customNotes}. Confira as cotas; 💾 Salvar na rede ou 🖨 Imprimir / PDF salvam o PDF em DESENHOS.`; $("genMsg").style.color = "";
       { const p = state.genParams, V = [...new Set(p.cotasVelhas || [])]; delete p.cotasVelhas; if (V.length){ cotas3DGravar(p); try { buildPvSide(); } catch(e){} alert("A peça mudou: estes valores digitados na folha não valem mais e voltaram para a medida da peça:\n\n• " + V.join("\n• ")); } }
     } catch(e){ errShow("Erro ao fazer o desenho da Mesa", e); }
   }

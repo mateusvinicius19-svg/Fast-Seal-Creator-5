@@ -5,6 +5,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.416.0 — Desenho do 3D: Imprimir / PDF também salva na rede (29/12/2026)
+- Usuário: "onde ficou salvo o desenho PDF?" + "sim, salvar junto". No desenho do 3D / DXF / Mesa, o Imprimir / PDF só abria a impressão do Windows, mas a
+  mensagem dizia que salvava o PDF.
+- Agora salva o PDF em DESENHOS e grava o ARGUS (igual ao 💾 Salvar na rede, sem gerar programa), mostra a pasta e depois abre a impressão. Desenho que já
+  existe: pergunta se substitui. Não salvou (sem rede, sem permissão, erro): avisa e pergunta se imprime mesmo assim.
+- Nenhum programa muda.
 ## 5.415.0 — Abrir Simulador: pergunta quando já tem um aberto (29/12/2026)
 - Usuário: "quando abrir o Simulador e já estiver aberto preciso que ou feche o antigo ou pergunte se quer fechar e abrir novamente".
 - O atalho agora pergunta. **Sim** = fecha a janela aberta (todas, se tiver mais de uma) e abre de novo; **Não** = traz para a frente a que já estava aberta.

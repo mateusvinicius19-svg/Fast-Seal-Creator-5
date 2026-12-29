@@ -5,6 +5,16 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.420.0 — Painel de gestão, custos só para o administrador e visual mais sóbrio (29/12/2026)
+- Usuário: "gostaria que colocasse uma pegada mais profissional de empresa algo mais serio e melhorias pensando em produção custo e pessoas" → escolheu
+  painel de gestão, ajustes leves no visual (os temas de data ficam) e valores em R$ só para o administrador.
+- **Painel de gestão** (tela inicial, só Administrador): programas por dia / semana, perfis, materiais e buchas mais usados, programas salvos mais de uma vez,
+  material por peça, aproveitamento da bucha, arruelas com 1 peça por ciclo e a lista de onde dá para economizar material. Filtro de período, material e
+  perfil, comparação com o período anterior (quando o histórico cobre) e exportação para Excel. Só lê o histórico da rede.
+- Custo no painel só de PU, NBR e Viton com bucha na tabela de compra. Teflon, POM, Nylon… não têm preço cadastrado (o custo deles no histórico é estimado pelo
+  preço do PU) e ficam fora; NBR / Viton de antes de 03/12/2026 também (saíam com o preço do PU).
+- Valores em R$ (mensagem do programa gerado, dica das buchas e coluna do Histórico) aparecem só para o Administrador. O histórico continua gravando o custo.
+- Tela inicial: ícones de linha no lugar dos emojis, cantos e cores mais sóbrios. Nenhum programa nem desenho muda.
 ## 5.419.1 — Log de atualizações: nascimento em 06/11/2026 (29/12/2026)
 - Usuário: "achei que tivesse mais tempo" → "pode mudar". O tempo de vida agora conta de 06/11/2026, a data do `Simulador CNC.html` mais antigo achado
   (antes 09/11/2026, a entrada no GitHub).

@@ -28,6 +28,10 @@
       "Em <b>Zerar ferramenta</b> com a <b>MCS 500</b>, a janela mostra os <b>9 lados de corte (LC)</b> do manual. Escolha torre <b>atrás</b> ou <b>na frente</b> e clique no lado da sua ferramenta: o número certo entra no passo do TDF."
      ],
      [
+      "Fagor não comunica com o PC?",
+      "Em <b>📄 Documentos</b>: <b>Manual Fagor: comunicação com o PC pelo WinDNC</b>. Como <b>mandar</b> e <b>receber</b> programa, <b>o que olhar</b> quando não comunica, configuração, cabo e backup."
+     ],
+     [
       "Manuais Fagor em português",
       "Em <b>📄 Documentos</b>: <b>operação</b> e <b>programação</b> da Fagor 8037 e a <b>8055 TC</b>, que era em inglês. Passo a passo para medir ferramenta, corrigir desgaste, trocar pastilha e começar no meio, com <b>busca dos códigos G e ciclos</b>."
      ],

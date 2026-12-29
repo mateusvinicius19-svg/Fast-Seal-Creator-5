@@ -3,7 +3,7 @@
   "id": "2026-12-29",
   "data": "29/12/2026",
   "quando": "",
-  "versao": "5.434.0",
+  "versao": "5.435.0",
   "grupos": [
    {
     "ic": "🔧",
@@ -23,6 +23,10 @@
     "sub": "",
     "cor": "#2b8a3e",
     "itens": [
+     [
+      "Tela inicial mais larga",
+      "O <b>Início</b> agora aproveita o monitor largo: <b>até 6 cartões por linha</b> e mais perfis à vista, sem os espaços vazios dos lados."
+     ],
      [
       "Zerar ferramenta: botões da Fagor e G54",
       "Em <b>Zerar ferramenta</b>, cada passo mostra <b>os botões</b> da <b>Fagor 8037</b> e da <b>8055 TC</b>. Modo novo na Fagor: <b>G54 com a ferramenta mãe</b> (T7 D7 com Z e K em 0). E antes de medir, confira: <b>Z 0.000 na face</b>."

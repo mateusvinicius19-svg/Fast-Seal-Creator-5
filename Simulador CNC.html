@@ -569,7 +569,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo"><svg viewBox="0 2 138 138" role="img" aria-label="Perfil da vedação"><path d="M33 4H105L113 13.5 116 60Q117 67 119 73L134 123 121 135H17L4 123 19 73Q21 67 22 60L25 13.5Z" fill="#e82d30"/><circle cx="68" cy="111.5" r="27" fill="#1d1d1b"/></svg></div>   <!-- perfil da vedação em corte, tirado do logo Parts Seals; o mesmo desenho dos ícones app/*.png e Iniciar/simulador.ico -->
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.443.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.443.1</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -10854,6 +10854,10 @@ FERR.forEach(f => { const n = FERR_CORR_NOME[f.c] || FERR_CORR_NOME[f.alt]; if (
 [ ["T1D1", { sup: "S16 R SVUCL 11", pastilha: "VCGT 110304-AK" }],
   ["T4D4", { sup: "S10K-SDUCR 07", pastilha: "DCGT 070204-AK", min: 15 }],
   ["T1D45", { alt: "T2D45", pastilha: "DCGT 070204-AK", min: 12, mat: "PU na T1 · PTFE, POM, PEAD, NBR e Viton na T2 (T2D45)", uso: "Interno com o MENOR Ø trabalhado de 12 a 40 em PU (T1D45) e de 12 a 15 nos outros materiais (T2D45)" }],
+  // 5.443.1 (usuário 29/12/2026): D51 = D12 afiada, abertura de uns 15°; D54 (externa) e D64 (interna) = suporte da D2 / D12 com a pastilha da D4
+  ["T1D51", { obs: "Igual à T2D12, mas afiada sem as costas: o ângulo de abertura cai para uns 15°." }],
+  ["T2D54", { sup: "H100 (igual ao da T2D2 / T2D12)", pastilha: "DCGT 070204-AK", raio: 0.4, obs: "Mesma configuração da T4D4 (pastilha 55°, R0,4), usinando por fora. Par da T2D64." }],
+  ["T2D64", { sup: "H100 (igual ao da T2D2 / T2D12)", pastilha: "DCGT 070204-AK", raio: 0.4, obs: "Mesma configuração da T4D4 (pastilha 55°, R0,4), usinando por dentro. Par da T2D54." }],
   ["T4D14", { min: 4, uso: "Interno em PU quando o MENOR Ø trabalhado é < 10 (e de 10 a 12 quando o interno tem chanfro)" }],
   ["T2D14", { corr: "INTERNO AFIADO", min: 4, uso: "Interno em PTFE, POM, PEAD, NBR e Viton com o MENOR Ø trabalhado < 10 e de 10 a 12 com chanfro (de 12 a 15 é a T2D45)" }],
   ["T4D81", { alt: "T2D81", min: 10, mat: "PU na T4 · PTFE, POM, PEAD, NBR e Viton na T2", uso: "Interno RETO (sem chanfro / ângulo) com o MENOR Ø trabalhado de 10 a 12" }],
@@ -10874,8 +10878,8 @@ const FERR_FAM = {
   10: ["F66","t","02","m"], 11: ["F5","p","02","m"], 12: ["F5","p","02","t"], 13: ["F27","u","10","m"], 14: ["F5","p","02","m"], 15: ["F22","u","00","t"], 16: ["F21","u","12","m"], 17: ["F3","p","00","t"], 18: ["F21","p","00","t"],
   19: ["F5","t","02","t"], 20: ["F5","t","02","t"], 21: ["ESP","u","",""], 22: ["F27","u","10","t"], 24: ["F27","u","00","z"], 26: ["F21","u","12","t"], 27: ["F35","u","01","t"], 28: ["ESP","u","",""], 30: ["ESP","u","",""],
   31: ["F10","t","02","m"], 32: ["F49","p","11","t"], 34: ["F22","u","00","t"], 36: ["F21","u","12","t"], 37: ["F3","t","00","m"], 38: ["F35","u","01","t"], 40: ["F35","u","00","z"], 41: ["F5","p","02","t"],
-  42: ["F54","p","01","t"], 44: ["F5","t","02","u"], 45: ["F5","p","02","m"], 46: ["F21","u","12","t"], 47: ["F3","t","00","m"], 51: ["F5","t","02","t"], 52: ["F54","p","00","z"], 54: ["F3","t","00","m"], 56: ["F3","t","00","t"],
-  61: ["F3","t","00","m"], 62: ["F54","p","01","t"], 64: ["F5","t","02","m"], 66: ["F27","t","10","t"], 71: ["F5","t","02","u"], 72: ["F54","p","01","t"], 74: ["F27","l","10","m"], 76: ["F21","p","00","m"], 81: ["F5","t","02","m"],
+  42: ["F54","p","01","t"], 44: ["F5","t","02","u"], 45: ["F5","p","02","m"], 46: ["F21","u","12","t"], 47: ["F3","t","00","m"], 51: ["F5","t","02","t"], T1D51: ["F5","u","02","u"], 52: ["F54","p","00","z"], 54: ["F3","u","00","m"], 56: ["F3","t","00","t"],
+  61: ["F3","t","00","m"], 62: ["F54","p","01","t"], 64: ["F5","u","02","m"], 66: ["F27","t","10","t"], 71: ["F5","t","02","u"], 72: ["F54","p","01","t"], 74: ["F27","l","10","m"], 76: ["F21","p","00","m"], 81: ["F5","t","02","m"],
   82: ["F54","p","01","t"], 84: ["F27","l","00","z"], 86: ["F35","l","01","t"], 91: ["F21","l","12","t"], 92: ["F49","p","11","t"], 93: ["F4","u","01","t"], 94: ["F35","u","01","t"], 98: ["F62","t","00","m"]
 };
 const FERR_FAM_ORI = { u: "informado pelo usuário", p: "dos programas .PIT", m: "do %0 da MCS", z: "do %0 da MCS", l: "da lista de corretores", t: "pelo tipo da ferramenta" };
@@ -10888,8 +10892,8 @@ const FERR_FAM_NOME = { comum: "pastilha comum", canal: "canal (bedame)", redond
 const FERR_GEO = {
   1: [93,35,11,"u"], 2: [93,35,16,"p"], 3: [null,35,16,"u"], 4: [93,55,7,"p"], 5: [92,4,15,"p"], 6: [90,90,1.5,"c"], 7: [93,35,16,"p"], 8: [90,90,1,"p"], 11: [93,35,7,"p"], 12: [93,35,11,"u"], 13: [90,90,2,"c"], 14: [93,55,7,"p"],
   15: [92,4,15,"t"], 16: [90,90,2,"p"], 17: [93,35,16,"p"], 18: [90,90,1,"p"], 19: ["",60,16,"c"], 22: [90,90,2,"c"], T2D24: [90,90,1.4,"c"], T4D24: [90,90,1.8,"c"], 26: [90,90,2,"p"], 27: [90,90,1.8,"c"], 31: [null,118,"","c"],
-  32: [null,null,null,"p"], 34: [92,4,15,"t"], 36: [90,90,3,"c"], 37: ["",60,16,"c"], 40: [90,90,1.5,"c"], 41: [93,55,7,"p"], 42: [null,90,1.78,"c"], 45: [93,55,7,"p"], 46: [90,90,2.2,"c"], 47: ["",80,"","c"], T1D51: [93,35,11,"t"],
-  52: [null,90,2.62,"c"], 54: ["",55,7,"t"], 61: [93,35,16,"t"], 62: [null,90,3.53,"c"], 64: ["",55,7,"t"], 66: [90,90,1.5,"c"], 71: [93,35,16,"t"], 72: [null,90,5.33,"c"], 74: [90,90,.8,"c"], 76: [90,90,3.2,"p"], 82: [null,90,6.99,"c"],
+  32: [null,null,null,"p"], 34: [92,4,15,"t"], 36: [90,90,3,"c"], 37: ["",60,16,"c"], 40: [90,90,1.5,"c"], 41: [93,55,7,"p"], 42: [null,90,1.78,"c"], 45: [93,55,7,"p"], 46: [90,90,2.2,"c"], 47: ["",80,"","c"], T1D51: [93,15,11,"u"],
+  52: [null,90,2.62,"c"], 54: [93,55,7,"u"], 61: [93,35,16,"t"], 62: [null,90,3.53,"c"], 64: [93,55,7,"u"], 66: [90,90,1.5,"c"], 71: [93,35,16,"t"], 72: [null,90,5.33,"c"], 74: [90,90,.8,"c"], 76: [90,90,3.2,"p"], 82: [null,90,6.99,"c"],
   84: [90,90,.8,"c"], 86: [90,90,3,"c"], 91: [90,90,1.3,"c"], 92: [null,null,null,"p"], 93: [null,20,"","c"], 94: [90,90,2.4,"t"], 97: [90,90,3.8,"c"]
 };
 const FERR_GEO_ORI = { u: "informado pelo usuário", p: "dos programas .PIT", c: "da pastilha / largura do cadastro", t: "pelo tipo da ferramenta" };
@@ -10902,7 +10906,7 @@ function ferrGeoHtml(f){
   return `<div title="${conf ? "conferido na máquina" : FERR_GEO_ORI[f.geoO] || ""}"><b>Fagor, ponta:</b> ` + L.filter(([, x]) => x !== null).map(([n, x]) => `${n} ` + (tem(x) ? `<b style="font:700 14px Consolas,monospace">${esc(String(x).replace(".", ","))}</b>` : `<span style="color:#8a5a00">?</span>`)).join(" · ") + (!conf && f.geoO === "t" ? ` <span class="kindtag" style="background:#fff4d6;color:#8a5a00">a confirmar</span>` : "") + `</div>`;
 }
 function ferrFam(c){ return { ...ferrGeo(c), ...ferrFamLc(c) }; }
-function ferrFamLc(c){ const m = /D(\d+)$/.exec(c), r = m && FERR_FAM[Number(m[1])]; return r ? { fam: r[0], famO: r[1], lc: r[2], lcO: r[3], ...(FERR_FAM_ESP[Number(m[1])] ? { famN: FERR_FAM_ESP[Number(m[1])] } : {}) } : {}; }
+function ferrFamLc(c){ const m = /D(\d+)$/.exec(c), r = m && (FERR_FAM[c] || FERR_FAM[Number(m[1])]); return r ? { fam: r[0], famO: r[1], lc: r[2], lcO: r[3], ...(FERR_FAM_ESP[Number(m[1])] ? { famN: FERR_FAM_ESP[Number(m[1])] } : {}) } : {}; }
 function ferrFamDe(cod){ for (const k in FG_FORMAS){ const r = FG_FORMAS[k].find(x => x[0] === cod); if (r) return [k, r]; } return null; }
 function ferrFamTxt(cod){   // F21 → "canal (bedame), por fora, canto do lado contrário da placa"
   const a = ferrFamDe(cod); if (!a) return "";

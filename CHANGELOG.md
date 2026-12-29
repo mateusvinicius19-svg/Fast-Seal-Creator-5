@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.443.1 — Ferramentas: D51, D54 e D64 (29/12/2026)
+- Usuário: "D51 igual à D12 só que afiada, a abertura reduz para uns 15 graus" → T1D51 com NOSEA 15 (CUTA 93, NOSEW 11, F5, LC 02).
+- Usuário: "mesma configuração da D4 só que usina no externo; o suporte é igual ao da D2/D12 com a pastilha da D4" → D54 (externa) e D64 (interna) com CUTA 93, NOSEA 55, NOSEW 7,
+  pastilha DCGT 070204 R0,4 e suporte H100. Ele escreveu D64, mas nos programas, na lista de corretores e no %0 da MCS a externa é a D54. Nenhum programa nem desenho muda.
 ## 5.443.0 — Ferramentas: CUTA, NOSEA e NOSEW (29/12/2026)
 - Usuário: "conseguimos preencher agora CUTA, NOSEA e NOSEW; são para programa que requer compensação, a maioria dos que fazemos já sai compensada". O cartão da 🧰 Ferramentas mostra
   os três valores da ponta, que também se mudam em ✏️ Editar. O aviso de que só servem na compensação (G41 / G42) fica no alto da tela.

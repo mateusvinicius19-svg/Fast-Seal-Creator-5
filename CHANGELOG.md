@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.443.0 — Ferramentas: CUTA, NOSEA e NOSEW (29/12/2026)
+- Usuário: "conseguimos preencher agora CUTA, NOSEA e NOSEW; são para programa que requer compensação, a maioria dos que fazemos já sai compensada". O cartão da 🧰 Ferramentas mostra
+  os três valores da ponta, que também se mudam em ✏️ Editar. O aviso de que só servem na compensação (G41 / G42) fica no alto da tela.
+- De onde veio: cabeçalhos dos .PIT, pastilha e largura do cadastro, e o usuário (D3 = 35 / 16, D1 = 35 / 11, D12 = 35 / 11). Frontais de O-ring pela regra do manual (NOSEA 90, NOSEW = 2 × R),
+  não pelo 85 / 10 / 16 dos programas antigos. "?" = falta o dado; "a confirmar" = só pelo tipo. Nenhum programa nem desenho muda.
 ## 5.442.1 — Ferramentas: internas desenhadas como barra (29/12/2026)
 - Usuário: "as internas a imagem poderia ser de barra". No cartão da 🧰 Ferramentas, as famílias internas (F5, F27, F49, F66…) mostram a barra deitada dentro do furo, com a pastilha
   e a cruz vermelha no ponto medido. Os manuais continuam com a figura do fabricante. Nenhum programa nem desenho muda.

@@ -5,6 +5,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.440.0 — Medidas da peça em todas as gaxetas (29/12/2026)
+- Usuário: "quero essas duas opções que criamos para todos os modelos de gaxetas". O campo **Medidas digitadas** do PSE 101, com **Ø na ponta dos dois lábios** e **Ø dos dois calcanhares**,
+  entrou em PSH 101, 102, 102 R, 103, 104 R, 105, 106, 107, 107 com calço, 108, 110, 110 30°, 117, 117 R, 121, 125, 131, 139, 141, 205 e 300 e em PSE 102, 102 R, 103, 104, 104 R, 105, 106,
+  107, 118, 127, 141 e 205. PSE / PSH 120: só a do lábio (não têm calcanhar do lado do lábio). PSE / PSH 216: só a dos calcanhares (o padrão deles já é a ponta do lábio).
+- O alojamento, a haste ou a camisa saem da conta inversa pela geometria do próprio perfil (`pecaInv` / `pecaDia`); altura = a da peça. Nome do .PIT e do desenho, carimbo e nominais do
+  histórico com as medidas digitadas. PSH / PSE 205: o Ø do lábio é o que a peça mede, depois do raio da ponta. O calço da PSH 107 continua com o Ø da haste e do alojamento.
+- Secção pequena demais para o aperto: não gera e avisa. Nas opções de antes nenhum programa nem desenho muda. DUAL SEAL, PSH 129 e PSE 125 já têm a medida no lábio; os anéis de teflon + borracha ficaram de fora.
 ## 5.439.2 — PSE 101 pelas medidas da peça: salvar com as medidas digitadas (29/12/2026)
 - Usuário: "precisa ajeitar isso para salvar" (item 47234, 285,6 x 304,8 x 15,85): o PDF saía com o alojamento e a camisa calculados (288,6 x 301,8) e o ARGUS avisava que as medidas
   não correspondem. Agora o nome do .PIT, do desenho, o carimbo e as nominais do histórico saem com as medidas digitadas, iguais ao cadastro; a camisa e o alojamento ficam numa linha do carimbo.

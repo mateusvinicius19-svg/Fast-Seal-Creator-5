@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.419.1 — Log de atualizações: nascimento em 06/11/2026 (29/12/2026)
+- Usuário: "achei que tivesse mais tempo" → "pode mudar". O tempo de vida agora conta de 06/11/2026, a data do `Simulador CNC.html` mais antigo achado
+  (antes 09/11/2026, a entrada no GitHub).
+- Nenhum programa nem desenho muda.
 ## 5.419.0 — Log de atualizações: todas as versões em linha do tempo (29/12/2026)
 - Usuário: "conseguimos colocar um log de atualizações assim" (tela Log de Atualizações do Kuru).
 - Tela nova com todas as versões do Simulador: número, data, etiqueta Novo / Melhoria / Correção, o que mudou e o pedido que originou. Tem busca, filtro por

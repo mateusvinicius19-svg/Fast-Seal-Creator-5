@@ -529,7 +529,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.419.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.419.1</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -16412,7 +16412,7 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
 // A lista é o próprio CHANGELOG.md da main (nada a mais para preencher a cada versão); a última lida fica no PC (kv "logCache") para sem internet.
 // Etiqueta: X.Y.0 = Novo; X.Y.Z = Correção se o texto fala de erro/conserto, senão Melhoria. Linha "Usuário: …" = pedido que originou.
 (function(){
-  const URL_LOG = "https://raw.githubusercontent.com/mateusvinicius19-svg/Fast-Seal-Creator-5/main/CHANGELOG.md", NASC = new Date(2026, 10, 9), PAG = 40;
+  const URL_LOG = "https://raw.githubusercontent.com/mateusvinicius19-svg/Fast-Seal-Creator-5/main/CHANGELOG.md", NASC = new Date(2026, 10, 6), PAG = 40;
   const NOMES = { novo: "NOVO", melhoria: "MELHORIA", correcao: "CORREÇÃO" };
   const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const md = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
@@ -16453,7 +16453,7 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
     const mk = k => new Date(NASC.getFullYear(), NASC.getMonth() + k, NASC.getDate()), dd = dias(mk(m), h), prox = mk(m + 1), anos = Math.floor(m / 12), mm = m % 12;
     const idade = [anos ? pl(anos, "ano", "anos") : "", mm ? pl(mm, "mês", "meses") : "", dd || !m ? pl(dd, "dia", "dias") : ""].filter(Boolean).join(" e ").replace(/ e (?=.* e )/, ", ");
     const p = m + 1, pt = p % 12 ? pl(p, "mês", "meses") : pl(p / 12, "ano", "anos");
-    $("logVida").innerHTML = `<div style="font-size:34px;line-height:1" aria-hidden="true">🌱</div><div style="flex:1;min-width:190px"><b>${idade} de vida</b><span>No GitHub desde ${NASC.toLocaleDateString("pt-BR")}</span></div>` +
+    $("logVida").innerHTML = `<div style="font-size:34px;line-height:1" aria-hidden="true">🌱</div><div style="flex:1;min-width:190px"><b>${idade} de vida</b><span>Nasceu em ${NASC.toLocaleDateString("pt-BR")}</span></div>` +
       [[dias(NASC, h), "dias de vida"], [L.length.toLocaleString("pt-BR"), "versões"], [new Set(L.map(x => x.d).filter(Boolean)).size, "dias com lançamento"]].map(([n, t]) => `<div class="lgNum"><b>${n}</b><span>${t}</span></div>`).join("") +
       `<div class="lgNum"><b style="color:var(--la)">${pt}</b><span>em ${pl(dias(h, prox), "dia", "dias")}</span></div>`;
   }

@@ -5,6 +5,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.422.0 — Ctrl + M abre a pesquisa da tela inicial (29/12/2026)
+- Usuário: "coloca para pesquisar um ctrl + p" → "coloca m no lugar do p".
+- De qualquer perfil, **Ctrl + M** abre a tela inicial com o cursor na pesquisa (perfil, atalho ou nº do programa). A peça aberta não se perde: Esc com o
+  campo vazio volta para ela.
+- Ctrl + P continua sendo imprimir. Com outra janela aberta por cima (desenho, Mesa, Novidades) o Ctrl + M não faz nada.
+- Nenhum programa nem desenho muda.
 ## 5.421.0 — Histórico grava quem salvou o programa (29/12/2026)
 - Usuário: "Pode fazer" (registro de quem fez cada programa, continuação do painel de gestão).
 - O histórico ganha a coluna **Usuario** no fim (o arquivo antigo ganha a coluna no primeiro Salvar): o usuário do login, sem digitar nada. Pela fila sem rede vai

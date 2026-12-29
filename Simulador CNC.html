@@ -547,7 +547,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo">PS</div>
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.421.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.422.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -7683,12 +7683,13 @@ function homeHide(){ const h = $("home"); if (h) h.style.display = "none"; }
 function homeShow(){
   let h = $("home");
   if (!h){ h = document.createElement("section"); h.id = "home"; document.body.appendChild(h); }
+  delete h.dataset.volta;
   const top = (document.querySelector("header") || {}).offsetHeight || 60;
   h.style.cssText = `position:fixed;inset:0;z-index:1;overflow:auto;background:var(--bg);padding:${top + 18}px 20px 30px`;   // embaixo do cabeçalho (z-index 2)
   const card = (id, ic, t, s) => `<button type="button" class="hcard" data-h="${id}"><span class="hic">${ic || hIcone(id)}</span><span><b>${t}</b><small>${s}</small></span></button>`;
   h.innerHTML = `<div class="hwrap">
     <div class="hhead"><div><div class="htitle">${state.user ? "Olá, " + esc(state.user.split(" ")[0].replace(/\.$/, "")) : "Bem-vindo"}</div><div class="hsub">Parts Seals · Programação CNC e desenho técnico</div></div><div class="hclock"><div id="hTime"></div><div id="hDate"></div></div></div>
-    <div class="hsearch"><span>&#x1F50E;</span><input id="hFind" type="search" autocomplete="off" placeholder="Pesquisar perfil, atalho ou nº do programa (ex.: PSH 106, raspador, O-ring, 46025)"><kbd>Enter</kbd></div>
+    <div class="hsearch"><span>&#x1F50E;</span><input id="hFind" type="search" autocomplete="off" placeholder="Pesquisar perfil, atalho ou nº do programa (ex.: PSH 106, raspador, O-ring, 46025)"><kbd title="Ctrl + M abre esta pesquisa de qualquer perfil">Ctrl + M</kbd><kbd>Enter</kbd></div>
     <div class="hgrid">
       ${card("novo", "", "Novo programa", "Escolher o perfil e gerar programa + desenho")}
       ${card("msg", "", "Peça pela mensagem", "Colar a medida que veio no WhatsApp: a peça sai pronta para conferir e salvar")}
@@ -7725,7 +7726,7 @@ function homeShow(){
       g.style.display = n ? "" : "none"; const t = g.previousElementSibling; if (t && t.classList.contains("hfam")) t.style.display = n ? "" : "none"; });
     const sec = h.querySelector(".hsec"); if (sec) sec.style.display = num || !h.querySelector('.hprof:not([style*="none"])') ? "none" : ""; };
   fi.oninput = filt;
-  fi.onkeydown = e => { if (e.key === "Escape"){ fi.value = ""; filt(); return; } if (e.key !== "Enter") return; e.preventDefault();
+  fi.onkeydown = e => { if (e.key === "Escape"){ if (!fi.value && h.dataset.volta){ homeHide(); return; } fi.value = ""; filt(); return; } if (e.key !== "Enter") return; e.preventDefault();
     const q = fi.value.trim();
     // 5.351.0: número, ou perfil/medida que não é nome de perfil da tela (ex.: "pse 106 100x120") → Programas da I:
     if (/^\d{1,6}$/.test(q) || (SRV && /\d/.test(q) && ![...h.querySelectorAll(".hprof,.hcard")].some(b => b.dataset.h !== "ver" && b.offsetParent !== null))){ homeHide(); $("btnVer").click(); setTimeout(() => { const v = $("verNum"); if (v){ v.value = q; $("verForm").requestSubmit(); } }, 50); return; }
@@ -7742,6 +7743,18 @@ function homeShow(){
     else if (k === "progdes") $("btnProgDes").click(); else if (k === "hist") $("btnHist").click(); else if (k === "ferr" && $("btnFerr")) $("btnFerr").click(); else if (k === "docs") docsOpen(); else if (k === "rpm") rpmOpen(); else if (k === "mold") chooseProf("psa108a"); else if (k === "zerar") zerarFerrAbrir();
   });
 }
+// 5.422.0 (usuário 29/12/2026: "coloca para pesquisar um ctrl + p" → "coloca m no lugar do p"): Ctrl+M abre a tela inicial com o cursor na pesquisa, de qualquer perfil; a peça
+// aberta continua embaixo (Esc com o campo vazio volta para ela). Com outra janela aberta por cima: não mexe. Ctrl+P continua sendo imprimir.
+document.addEventListener("keydown", e => {
+  if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || String(e.key).toLowerCase() !== "m" || $("pvModal").classList.contains("show")) return;
+  let x = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
+  for (; x && x !== document.body; x = x.parentElement){ const r = x.getBoundingClientRect();
+    if (x.id !== "home" && getComputedStyle(x).position === "fixed" && r.width >= innerWidth * .9 && r.height >= innerHeight * .9) return; }
+  e.preventDefault();
+  let h = $("home"); const ja = h && h.style.display !== "none";
+  if (!ja){ homeShow(); h = $("home"); h.dataset.volta = "1"; }
+  h.scrollTop = 0; $("hFind").focus(); $("hFind").select();
+});
 $("btnHome").onclick = () => { const h = $("home"); h && h.style.display !== "none" ? homeHide() : homeShow(); };
 // abre a tela inicial já no começo: ela fica embaixo da janela de login (z-index menor) e aparece quando o login fecha
 setTimeout(homeShow, 0);

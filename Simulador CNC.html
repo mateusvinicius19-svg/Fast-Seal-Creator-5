@@ -98,7 +98,7 @@ canvas.drag{cursor:grabbing}
 @media (max-width:1000px){.inputs{grid-template-columns:1fr 1fr}.tgrid{grid-template-columns:1fr 1fr}}
 .gen{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:10px;background:#fcfcfd}
 .gen>summary{font-weight:700;cursor:pointer;text-transform:uppercase;font-size:13px;letter-spacing:.3px}
-#genBox.modo3d .genhead,#genBox.modo3d #genMain,#genBox.modo3d details.params,#genBox.modo3d #btnSave,#genBox.modo3d #btnPreview,#genBox.modo3d #btnFolhaFerr,#genBox.modo3d #btnSaveDes,#genBox.modo3d #btnPrint110,#genBox.modo3d #btnDraw,#genBox.modo3d #btnCopy,#genBox.modo3d #btnCopyMcs,#genBox.modo3d #btnAlt{display:none!important}   /* 5.190.0: tela da peça do 3D */
+#genBox.modo3d .genhead,#genBox.modo3d #genMain,#genBox.modo3d details.params,#genBox.modo3d #btnSave,#genBox.modo3d #btnConf,#genBox.modo3d #btnPreview,#genBox.modo3d #btnFolhaFerr,#genBox.modo3d #btnSaveDes,#genBox.modo3d #btnPrint110,#genBox.modo3d #btnDraw,#genBox.modo3d #btnCopy,#genBox.modo3d #btnCopyMcs,#genBox.modo3d #btnAlt{display:none!important}   /* 5.190.0: tela da peça do 3D */
 .gen>summary .note{text-transform:none;font-weight:400;letter-spacing:0}
 .genhead{margin:8px 0}
 .genhead select{width:100%;border:1px solid var(--line);border-radius:8px;padding:7px 8px;font:600 13px "Segoe UI",Arial;background:#fff}
@@ -573,7 +573,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo"><svg viewBox="0 2 138 138" role="img" aria-label="Perfil da vedação"><path d="M33 4H105L113 13.5 116 60Q117 67 119 73L134 123 121 135H17L4 123 19 73Q21 67 22 60L25 13.5Z" fill="#e82d30"/><circle cx="68" cy="111.5" r="27" fill="#1d1d1b"/></svg></div>   <!-- perfil da vedação em corte, tirado do logo Parts Seals; o mesmo desenho dos ícones app/*.png e Iniciar/simulador.ico -->
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.455.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.456.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -630,7 +630,7 @@ if (/[?&]fila=/.test(location.search)){
       <details class="params" id="buchaBox" style="display:none"><summary id="buchaSum">Buchas (tabela + adicionadas)</summary><div class="buchas" id="buchaList"></div><div class="fields soAdm"><label>Ø interno da bucha<input id="bNewI" type="text" inputmode="decimal"></label><label>Ø externo da bucha<input id="bNewO" type="text" inputmode="decimal"></label></div><button class="btn soAdm" id="bAdd" type="button">+ Adicionar bucha</button> <span class="note">Vermelha: a escolhida (a mais leve que serve, com 1 mm de folga). T = tarugo. Amarelas: adicionadas. ✕ remove. Mudanças ficam salvas neste computador.</span></details>
       <div class="genbar">
         <button class="btn primary" id="btnCopy" style="display:none">&#x29C9; Copiar</button>
-        <button class="btn" id="btnSave" title="Salva o Fagor (.PIT) no Programas_CNC e a versão convertida (.txt) no MCS 500">&#x1F4BE; Salvar Fagor + MCS 500</button><button class="btn" id="btnPrint110" style="display:none" title="PSH 110: imprime os 3 desenhos do conjunto (intermediária, base A e tampa B) com as medidas da tela">&#x1F5A8; Imprimir os 3</button><button class="btn" id="btnSaveDes" style="display:none" title="Grava SÓ o desenho (PDF) na pasta DESENHOS para um programa que já existe — não mexe no .PIT nem no MCS 500">&#x1F4D0; Salvar só o desenho</button><button class="btn" id="btnPreview" style="display:none" title="Ver o desenho desta peça antes de salvar (não salva nada e não pede o código)">&#x1F441; Ver desenho</button><button class="btn" id="btnFolhaFerr" style="display:none" title="Folha de consulta para a máquina: as ferramentas na ordem em que entram, o corte da peça na cor de cada uma e em qual corretor mexer. Sai do programa aberto.">&#x1F9F0; Folha de ferramentas</button><button class="btn" id="btnCopyMcs" style="display:none" title="Copia a versão convertida para o MCS 500">&#x29C9; Copiar MCS</button><button class="btn" id="btnDirRoot" style="display:none" title="Pasta única PROJETOS da rede (tem Programas_CNC, MCS 500 e DESENHOS): escolha uma vez; nos outros dias é só clicar e Permitir">&#x1F513; PROJETOS</button><button class="btn" id="btnDirProg" style="display:none" title="Escolher a pasta PROJETOS\Programas_CNC">&#x1F4C1; Programas_CNC</button><button class="btn" id="btnDirMcs" style="display:none" title="Escolher a pasta PROJETOS\Programas_CNC\MCS 500">&#x1F4C1; MCS 500</button><button class="btn" id="btnAlt" title="Abrir um programa do Programas_CNC pelo número e refazer com outra bucha (salva como NNNNNN BIxBO — o original não muda)">&#x270F;&#xFE0F; Alterar programa</button><button class="btn" id="btnVer" title="Digitar o número e ver o programa e as variantes (NNNNNN BIxBO...)">&#x1F50E; Ver programa</button><button class="btn" id="btnPast" title="Estoque de pastilhas: entrada, baixa e histórico">&#x1F9F0; Pastilhas</button><button class="btn" id="btnHist" title="Programas salvos pelo Simulador (Programas_CNC\Historico Simulador CNC.csv)">&#x1F4CB; Histórico</button><button class="btn" id="btnDirDes" title="Escolher a pasta PROJETOS\DESENHOS">&#x1F4C1; DESENHOS</button>
+        <button class="btn" id="btnSave" title="Salva o Fagor (.PIT) no Programas_CNC e a versão convertida (.txt) no MCS 500">&#x1F4BE; Salvar Fagor + MCS 500</button><button class="btn" id="btnConf" type="button" title="Confere o programa que está na tela: material, bucha, ferramentas, corte e G92, e mostra o que está fora da regra (não salva nada)">&#x1F50E; Conferir</button><button class="btn" id="btnPrint110" style="display:none" title="PSH 110: imprime os 3 desenhos do conjunto (intermediária, base A e tampa B) com as medidas da tela">&#x1F5A8; Imprimir os 3</button><button class="btn" id="btnSaveDes" style="display:none" title="Grava SÓ o desenho (PDF) na pasta DESENHOS para um programa que já existe — não mexe no .PIT nem no MCS 500">&#x1F4D0; Salvar só o desenho</button><button class="btn" id="btnPreview" style="display:none" title="Ver o desenho desta peça antes de salvar (não salva nada e não pede o código)">&#x1F441; Ver desenho</button><button class="btn" id="btnFolhaFerr" style="display:none" title="Folha de consulta para a máquina: as ferramentas na ordem em que entram, o corte da peça na cor de cada uma e em qual corretor mexer. Sai do programa aberto.">&#x1F9F0; Folha de ferramentas</button><button class="btn" id="btnCopyMcs" style="display:none" title="Copia a versão convertida para o MCS 500">&#x29C9; Copiar MCS</button><button class="btn" id="btnDirRoot" style="display:none" title="Pasta única PROJETOS da rede (tem Programas_CNC, MCS 500 e DESENHOS): escolha uma vez; nos outros dias é só clicar e Permitir">&#x1F513; PROJETOS</button><button class="btn" id="btnDirProg" style="display:none" title="Escolher a pasta PROJETOS\Programas_CNC">&#x1F4C1; Programas_CNC</button><button class="btn" id="btnDirMcs" style="display:none" title="Escolher a pasta PROJETOS\Programas_CNC\MCS 500">&#x1F4C1; MCS 500</button><button class="btn" id="btnAlt" title="Abrir um programa do Programas_CNC pelo número e refazer com outra bucha (salva como NNNNNN BIxBO — o original não muda)">&#x270F;&#xFE0F; Alterar programa</button><button class="btn" id="btnVer" title="Digitar o número e ver o programa e as variantes (NNNNNN BIxBO...)">&#x1F50E; Ver programa</button><button class="btn" id="btnPast" title="Estoque de pastilhas: entrada, baixa e histórico">&#x1F9F0; Pastilhas</button><button class="btn" id="btnHist" title="Programas salvos pelo Simulador (Programas_CNC\Historico Simulador CNC.csv)">&#x1F4CB; Histórico</button><button class="btn" id="btnDirDes" title="Escolher a pasta PROJETOS\DESENHOS">&#x1F4C1; DESENHOS</button>
         <button class="btn" id="btnDraw" style="display:none">&#x1F4D0; Desenho</button>
         <button class="btn" id="btnProgDes" title="Desenho a partir do programa aberto/gerado: simula a usinagem e cota a peça que sobra (como o desenho do 3D).">&#x1F4D0; Desenho do programa</button><button class="btn" id="btn3D" title="Desenho a partir do Inventor: DXF do esboço do perfil (botão direito no esboço do Revolve → Exportar esboço como → DXF, medidas exatas) ou STL (Arquivo → Exportar → Formato CAD → STL, mm). Também dá para arrastar o arquivo para a tela.">&#x1F9CA; Desenho do 3D (Inventor)</button><input type="file" id="file3D" accept=".stl,.dxf" style="display:none">
         <span class="note" id="genMsg"></span>
@@ -3875,6 +3875,7 @@ function buildForm(){
   syncTolRows();
   { const aco = $("genType").value === "psa108a";   // 5.241.0: FLANGE grava só o desenho
     if (aco) acoProgLimpa();   // 5.410.0
+    $("btnConf").style.display = aco ? "none" : "";
     $("btnSave").innerHTML = aco ? "&#x1F4BE; Salvar só o desenho" : "&#x1F4BE; Salvar Fagor + MCS 500";
     $("btnSave").title = aco ? "FLANGE: grava só o PDF do desenho em DESENHOS\\FLANGE (sem .PIT, MCS 500 nem histórico)" : "Salva o Fagor (.PIT) no Programas_CNC e a versão convertida (.txt) no MCS 500"; }
   $("genParams").innerHTML = g.params.map(f => fieldHTML(f)).join("");
@@ -9535,12 +9536,12 @@ function isoN(p){ if (String(p.tipoP || "") !== "dp" && p.tipoGen !== "pso111" &
 function cicloPcs(p){ if (p.tipoGen === "tarugo") return Math.max(1, Math.min(10, xround(p.n, 0))); if (p.tipoGen === "iso" || p.tipoGen === "pso111" || isDHRt(p.tipoGen)) return isoN(p); if (!isPSA(p.tipoGen)) return 0; return Math.max(1, Math.min(10, xround(p.n, 0), psaMaxN(p))); }
 // v5.87.0: W: sem resposta ou servidor desligado antes de gravar (procurando número, conferindo se já existe) → diz na tela, não fica parado em "Procurando…"
 // 5.283.0: janela com vários botões (o confirm só tem OK/Cancelar). Devolve a chave do botão; Esc/Cancelar/fora = null
-function escolhaDup(html, bts){ return new Promise(res => {
+function escolhaDup(html, bts, canc = "Cancelar"){ return new Promise(res => {
   const m = document.createElement("div"); m.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:10000;display:flex;align-items:center;justify-content:center;padding:12px";
   m.innerHTML = `<div style="background:#fff;color:#222;border-radius:12px;max-width:560px;width:100%;padding:18px 20px;box-shadow:0 10px 40px rgba(0,0,0,.35);font:14px Segoe UI,Arial">
     <div style="margin-bottom:14px;line-height:1.45">${html}</div><div style="display:flex;flex-direction:column;gap:8px">${bts.map(([k, t, c]) =>
     `<button type="button" data-k="${k}" style="padding:10px 12px;border:0;border-radius:8px;background:${c};color:#fff;font:600 14px Segoe UI,Arial;cursor:pointer;text-align:left">${t}</button>`).join("")}
-    <button type="button" data-k="" style="padding:8px 12px;border:1px solid #ccd;border-radius:8px;background:#fff;color:#333;font:14px Segoe UI,Arial;cursor:pointer">Cancelar</button></div></div>`;
+    <button type="button" data-k="" style="padding:8px 12px;border:1px solid #ccd;border-radius:8px;background:#fff;color:#333;font:14px Segoe UI,Arial;cursor:pointer">${canc}</button></div></div>`;
   const fim = k => { document.removeEventListener("keydown", kd, true); m.remove(); res(k || null); }, kd = e => { if (e.key === "Escape"){ e.stopPropagation(); fim(null); } };
   m.onclick = e => { const b = e.target.closest("button"); if (b) fim(b.dataset.k); else if (e.target === m) fim(null); };
   document.addEventListener("keydown", kd, true); document.body.appendChild(m); const b0 = m.querySelector("button"); if (b0) b0.focus();
@@ -9736,6 +9737,7 @@ async function salvarConfere(){
   if ($("genType").value === "psa108a") return salvarPeca();
   if (!podeSalvarProg()) return false;
   const nao = t => { $("genMsg").textContent = "NÃO salvo: " + t; $("genMsg").style.color = "#b2221f"; return false; };
+  if (!(await confereJanela(true))) return nao("volte ao programa e confira o que a janela mostrou.");
   if (progDeFora()){
     const nm = String(state.header || state.fileName || "programa aberto").replace(/^%/, "").replace(/,.*$/, "").trim(), at = state.genParams ? alterIdent().txt : "";
     const op = await escolhaDup(`<b>Este programa foi aberto de fora:</b> ${esc(nm)}<br><br>O desenho e as medidas do formulário são de outra peça${at ? ` (${esc(at)})` : ""} e não vão junto.`,
@@ -9790,6 +9792,68 @@ async function salvarSoPrograma(){
   try { state.genParams = null; state.genType = ""; return await saveProgram(false); } finally { state.genParams = gp; state.genType = gt; }
 }
 $("btnSave").onclick = () => salvarConfere();
+// janela da conferência · salvando = true: só abre se tiver "erro" (devolve true = pode salvar)
+async function confereJanela(salvando){
+  if (salvando && window.__fila) return true;
+  const txt = currentText(); if (!txt.trim() || salvando && state.confOk === txt) return true;
+  const p = state.progExt ? null : state.genParams, tg = $("genType").value; let c;
+  try { c = confereProg(txt, p); } catch(e){ try { console.error("Conferência", e); } catch(_){} if (salvando) return true; c = { A: [{ n: "erro", t: "Não consegui ler este programa: " + (e && e.message || e), l: null }], L: [] }; }
+  const er = c.A.filter(a => a.n === "erro"), av = c.A.filter(a => a.n !== "erro"); if (salvando && !er.length) return true;
+  const ed = p && progEditado(), lin = a => `<div style="padding:7px 10px;margin-top:6px;border-left:4px solid ${a.n === "erro" ? "#c92a2a" : "#e67700"};background:${a.n === "erro" ? "#fff0f0" : "#fff8e6"};border-radius:4px">${esc(a.t)}${a.l === null || a.l === undefined ? "" : ` <button type="button" data-k="L${a.l}" style="border:1px solid #bbb;border-radius:6px;background:#fff;color:#1c64b4;font:600 12px Segoe UI,Arial;padding:2px 8px;cursor:pointer">ver linha ${a.l + 1}</button>`}</div>`;
+  const html = `<b style="font-size:16px">🔎 Conferência do programa</b>
+    <div style="max-height:56vh;overflow:auto;margin-top:8px">${er.length ? `<b style="color:#c92a2a">Confira antes de usar na máquina:</b>${er.map(lin).join("")}` : `<div style="padding:8px 10px;background:#ebfbee;border-left:4px solid #2b8a3e;border-radius:4px">Não achei nada fora da regra.</div>`}${av.map(lin).join("")}
+    <table style="width:100%;border-collapse:collapse;margin-top:12px">${c.L.map(([k, v]) => `<tr><td style="padding:4px 8px 4px 0;border-top:1px solid #e3e6eb;color:#667085;white-space:nowrap;vertical-align:top">${k}</td><td style="padding:4px 0;border-top:1px solid #e3e6eb;font-weight:600">${esc(v)}</td></tr>`).join("")}</table>
+    <div style="margin-top:10px;font-size:12px;color:#667085">${ed ? "Programa editado à mão. " : ""}${conj2(tg) || ["psh110", "pse22"].includes(tg) ? "É um conjunto: confere só a peça que está na tela. " : ""}Não substitui a simulação nem a primeira peça acompanhada.</div></div>`;
+  const op = await escolhaDup(html, salvando ? [["ok", "💾 Já conferi: salvar assim mesmo", "#d9480f"]] : [], salvando ? "Voltar sem salvar" : "Fechar");
+  if (op === "ok"){ state.confOk = txt; return true; }
+  if (op && op[0] === "L"){ const e = $("code").querySelectorAll(".ln")[+op.slice(1)]; if (e){ e.click(); $("code").querySelectorAll(".ln").forEach(x => x.style.outline = ""); e.style.outline = "2px solid #c92a2a"; e.scrollIntoView({ block: "center" }); } }
+  return false;
+}
+$("btnConf").onclick = () => confereJanela(false);
+// ---- 5.456.0 (usuário 29/12/2026: "Sim" para a conferência antes de salvar): resumo do programa + o que está fora da regra ----
+// Só lê o texto do programa (gerado, editado ou aberto de fora): não muda nada nele. "erro" abre a janela sozinho no 💾 Salvar;
+// "aviso" só aparece na janela (botão 🔎 Conferir), para o Salvar de todo dia não ficar mais lento.
+const CONF_EXT = [2, 7, 17, 54, 5, 8, 16], CONF_INT = [4, 11, 12, 14, 45, 51, 64, 81], CONF_MIN = { 45: 11, 12: 39, 4: 15, 81: 10, 14: 4 };
+function confereProg(txt, p){
+  const n = v => String(Math.round(v * 100) / 100).replace(".", ","), A = [], nv = (t, l) => A.push({ n: "erro", t, l }), av = (t, l) => A.push({ n: "aviso", t, l });
+  const P = parseProgram(txt), raw = P.lines.map(l => l.raw), b = buchaDoProg(raw), ferr = progFerr(txt), mv = P.moves, D = t => +((/D(\d+)$/.exec(t) || [])[1] || 0);
+  const mat = p ? String(p.matA || p.mat || "") : "", cel = /CELERON/i.test(mat + " " + raw.slice(0, 12).join(" ")), iG92 = P.lines.findIndex(l => /\bG92\b.*Z/.test(l.c));
+  const corte = mv.filter(m => m.type !== 0 && m.len > 1e-6);
+  if (!corte.length){ nv("O programa não tem nenhum corte (G1).", null); return { A, L: [] }; }
+  let iFim = mv.length; for (let i = 1; i < mv.length; i++) if (mv[i].line < mv[i - 1].line){ iFim = i; break; }   // só a 1ª volta do RPT
+  const M = mv.slice(0, iFim), ult = M.filter(m => m.type !== 0 && m.len > 1e-6).pop(), tCorte = ult ? ult.tool : "";
+  if (!b) av("O programa não diz qual é a bucha: confira a medida antes de montar.", null);
+  if (iG92 < 0) av("O programa não tem G92 (avanço da barra).", null);
+  // rápido dentro do material: ponto de um G0 numa altura em que aquele lado ainda não foi cortado
+  { const ext = [], int = [], frente = [], ja = new Set(), rs = corte.flatMap(m => m.pts.map(q => q.r)), R0 = b ? b[0] / 2 : Math.min(...rs), R1 = b ? b[1] / 2 : Math.max(...rs);
+    for (const m of M){ const d = D(m.tool), L = CONF_EXT.includes(d) ? ext : CONF_INT.includes(d) ? int : null;
+      if (m.type !== 0 && d === 3){ for (let i = 1; i < m.pts.length; i++){ const u = m.pts[i - 1], v = m.pts[i]; frente.push([Math.max(u.z, v.z), Math.min(u.r, v.r) - 0.6, Math.max(u.r, v.r) + 0.6]); } continue; }   // T3D3 corta pela frente: só limpa a faixa por onde passou
+      if (m.type !== 0){ for (const q of m.pts){ if (L) L.push(q); else { ext.push(q); int.push(q); } } continue; }   // ferramenta de lado desconhecido vale para os dois
+      if (!L) continue;
+      const [a, c] = [m.pts[0], m.pts[m.pts.length - 1]], k = Math.max(1, Math.ceil(m.len / 0.5));
+      for (let i = 1; i <= k; i++){ const z = a.z + (c.z - a.z) * i / k, q = a.r + (c.r - a.r) * i / k;
+        if (z > -0.1 || q <= R0 + 0.05 || q >= R1 - 0.05) continue;
+        if (L.some(o => o.z <= z + 0.25 && (L === ext ? o.r <= q + 0.05 : o.r >= q - 0.05))) continue;
+        if (frente.some(o => o[0] <= z + 0.25 && q >= o[1] && q <= o[2])) continue;
+        if (!ja.has(m.line)){ ja.add(m.line); nv(`Rápido (G0) entrando no material com a ${m.tool}: X${n(q * 2)} Z${n(z)}. Risco de batida.`, m.line); } break; } } }
+  // ferramenta interna em Ø pequeno demais para ela (limites do usuário: T1D45 a partir de Ø12, com 1 mm de tolerância)
+  { const mn = {}; for (const m of M) if (m.type !== 0 && Math.abs(m.pts[m.pts.length - 1].z - m.pts[0].z) > Math.abs(m.pts[m.pts.length - 1].r - m.pts[0].r)) /* só andando em Z: a saída radial no fundo é recuo */ for (const q of m.pts) if (q.z < -0.05 && (!mn[m.tool] || q.r * 2 < mn[m.tool][0])) mn[m.tool] = [q.r * 2, m.line];
+    for (const t in mn){ const v = CONF_MIN[D(t)]; if (v && mn[t][0] < v - 0.01) (D(t) === 45 || mn[t][0] < 0.8 * v - 0.01 ? nv : av)(`A ${t} está trabalhando em Ø${n(mn[t][0])}: é pequeno demais para ela (mínimo Ø${v}).`, mn[t][1]); /* perto do limite = só aviso */ } }
+  for (const m of M) if (m.type > 1 && Math.hypot(m.pts[0].z - m.pts[m.pts.length - 1].z, m.pts[0].r - m.pts[m.pts.length - 1].r) < 1e-6){ nv("Arco (G2/G3) que começa e termina no mesmo ponto: dá alarme na máquina.", m.line); break; }
+  P.lines.forEach(l => { const g = /\bG0?[23]\b/.test(l.c) && !/[XZ]\s*-?[\d.]/.test(l.c); if (g) nv("Arco (G2/G3) sem ponto final.", l.i); });
+  const sF = !P.lines.some(l => /F\s*\.?\d/.test(l.c)), S = Math.max(0, ...P.lines.map(l => +((/S\s*([\d.]+)/.exec(/G92|G68|G69/.test(l.c) ? "" : l.c) || [])[1] || 0)));
+  if (sF) nv("O programa não tem avanço (F).", null);
+  if (!S) nv("O programa não tem rotação (S).", null);
+  if (cel){ const i = raw.findIndex(l => l.includes(":")); if (i >= 0) nv('Celeron: a máquina não lê ":" no programa.', i); }
+  if ((!p || progEditado()) && ["PU", "NBR", "VITON"].includes(mat.toUpperCase()) && tCorte && P.piecesPerPass < 2 && D(tCorte) !== 5) av(`Corte com a ${tCorte}: em ${mat} o padrão é a faca T5D5.`, ult.line);
+  if (S > 2600) av(`Rotação S${S}: acima do máximo de costume (2600).`, null);
+  const gm = String(state.lastWarn || "").replace(/ *AVISE O RESPONSÁVEL[^.]*\./g, "").trim(); if (gm && p) av(gm, null);
+  const zg = iG92 >= 0 ? +(/Z\s*(-?[\d.]+)/.exec(P.lines[iG92].c) || [])[1] : null, X = [...new Set(ferr)];
+  return { A, L: [["Material", p ? (() => { const s = document.querySelector('#genBox select[data-k="matA"],#genBox select[data-k="mat"]'); return s && s.selectedOptions[0] ? s.selectedOptions[0].textContent.replace(/ *[·(].*$/, "") : mat; })() : "do programa aberto"],
+    ["Bucha", b ? buchaTxt(b).replace(/^Bucha /, "") : "não achei"], ["Ferramentas", X.join(" · ") || "não achei"], ["Corte", tCorte ? `${tCorte} em Z${n(ult.z)}` : "não achei"],
+    ["Rotação máxima", S ? "S" + S : "não achei"], ["Avanço da barra (G92)", zg === null ? "não tem" : `Z${n(zg)}`], ["Peças", `${P.piecesPerPass * P.passes}${P.hasRpt ? ` (${P.passes} voltas${P.piecesPerPass > 1 ? " de " + P.piecesPerPass : ""})` : ""}`], ["Tempo na máquina", (() => { const s = Math.round(P.total); return `${Math.floor(s / 60)} min ${s % 60} s`; })()]] };
+}
+
 // 5.99.16 (usuário 25/11/2026): PSH 110 = sempre as 3 peças. Um 💾 Salvar grava a intermediária (número normal, pergunta número,
 // Cód. interno e "Quem desenhou?"), a base (número + A) e a tampa (número + B), programa + desenho de cada uma na mesma pasta;
 // pedido ARGUS só da intermediária (o item do conjunto). No fim imprime os 3 desenhos. 🖨 Imprimir os 3 reimprime depois.
@@ -20606,7 +20670,7 @@ const FILA = (() => {
     // 5.347.0: a rede caiu no meio do Salvar → oferece guardar na fila; FLANGE e 📐 Salvar só o desenho também vão para a fila
     const caiu = async f => { if (!CEL && /^NÃO salvo/.test($("genMsg").textContent) && !(await redeAgora()) && confirm("A pasta da rede parou de responder e NÃO foi salvo.\n\nGuardar na fila? Grava sozinho quando a rede voltar.")) return f(); };
     sv.onclick = async () => { const aco = $("genType").value === "psa108a", f = aco ? guardarDes : guardar;
-      if (!CEL && await redeAgora()){ const r = await orig(); await caiu(f); return r; } if (!aco && !podeSalvarProg()) return; return f(); };
+      if (!CEL && await redeAgora()){ const r = await orig(); await caiu(f); return r; } if (!aco && (!podeSalvarProg() || !(await confereJanela(true)))) return; return f(); };
     const sd = $("btnSaveDes"), origD = sd && sd.onclick;
     if (sd) sd.onclick = async () => { if (!CEL && await redeAgora()){ const r = await origD(); await caiu(guardarDes); return r; } return guardarDes(); };
     if (CEL){ sv.title = "Celular: guarda na fila com o número reservado; um PC da empresa grava na rede (programa, MCS, desenho, histórico e ARGUS)";

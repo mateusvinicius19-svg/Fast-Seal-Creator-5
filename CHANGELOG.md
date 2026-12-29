@@ -5,6 +5,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.456.0 — Conferência antes de salvar (29/12/2026)
+- Usuário: "Sim" para a conferência antes de salvar. Só lê o programa: nenhum programa nem desenho muda.
+- Botão 🔎 Conferir: material, bucha, ferramentas, corte, rotação, G92, peças, tempo e o que está fora da regra (`confereProg`, `confereJanela`).
+- 💾 Salvar (também sem rede): a janela abre sozinha só com erro sério: rápido (G0) dentro do material, ferramenta interna em Ø pequeno demais,
+  arco com início = fim, sem F ou S, ":" no Celeron. Dá para voltar, ver a linha ou salvar assim mesmo. Sem erro, o Salvar segue como antes.
+- Conjunto: confere só a peça que está na tela.
 ## 5.455.0 — Fila sem rede leva a edição à mão (29/12/2026)
 - Usuário: "Sim" para os itens 17 a 19 da ronda do Salvar. Nenhum programa nem desenho muda.
 - Sem rede / celular: programa editado à mão ia para a fila e o PC com rede gravava o programa SEM a edição (`gerado` era o próprio texto editado). Agora leva a edição.

@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.441.1 — POPs e manuais: cuidado ao referenciar a máquina (29/12/2026)
+- Usuário: "pede para o operador acompanhar a referência para não bater em nada e o carro não pode estar depois da referência, senão a máquina não acha e corre o risco de trombar".
+- POP-PS-006, 017 e 027 (Rev. 01): carro antes da referência na lista de antes de começar, acompanhar os eixos com a mão na emergência e o que fazer se o carro estiver depois.
+  O mesmo aviso no quadro da referência dos manuais Fagor 8037, 8055 TC, básico MCS e MCS Série 500. Nenhum programa nem desenho muda.
 ## 5.441.0 — Documentos: POPs das funções da Fagor e da MCS (29/12/2026)
 - Usuário: "preciso criar POP para as funções das apostilas Fagor e MCS" → "tem elas resumidas em documentos". Três documentos novos em 📄 Documentos, um por máquina, com
   um POP por função: **Fagor 8037** (POP-PS-006 a 016), **Fagor 8055 TC** (POP-PS-017 a 026) e **MCS 500** (POP-PS-027 a 035). São 30 procedimentos.

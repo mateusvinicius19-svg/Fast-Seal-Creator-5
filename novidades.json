@@ -3,7 +3,7 @@
   "id": "2026-12-29",
   "data": "29/12/2026",
   "quando": "",
-  "versao": "5.442.0",
+  "versao": "5.442.1",
   "grupos": [
    {
     "ic": "🔧",
@@ -33,7 +33,7 @@
     "itens": [
      [
       "Ferramentas: família e lado de corte",
-      "Em <b>🧰 Ferramentas</b>, cada ferramenta mostra a <b>família da Fagor</b> (F do corretor), com o desenho, e o <b>lado de corte da MCS</b> (LC). Onde está escrito <b>a confirmar</b>, confira na máquina antes de usar."
+      "Em <b>🧰 Ferramentas</b>, cada ferramenta mostra a <b>família da Fagor</b> (F do corretor), com o desenho (as internas em <b>barra</b>), e o <b>lado de corte da MCS</b> (LC). Onde está escrito <b>a confirmar</b>, confira na máquina antes de usar."
      ],
      [
       "Cuidado ao referenciar a máquina",

@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.436.0 — Documentos: material PTFE com bronze (29/12/2026)
+- Usuário: "melhora ele e coloca no nosso padrão" (PTFE.pdf, dissertação da Unicamp de 2011, 64 páginas). Em 📄 Documentos: **Material: PTFE com bronze (Teflon + BR)**, resumo com texto próprio e
+  a fonte citada: medida x temperatura (salto em 19 °C), por que bronze, tipos de PTFE, como é feita a bucha, ensaios, calor e as tabelas das 10 amostras. Gráficos redesenhados.
+- Médias calculadas pelas tabelas; o que não bate no original está listado no documento. O PDF inteiro fica só na pasta Documentos da rede. Nenhum programa nem desenho muda.
 ## 5.435.0 — Tela inicial mais larga (29/12/2026)
 - Usuário: "pq temos dos dois lados esses espaços grande em branco" → "pode alargar". O 🏠 Início ia só até 1180 px de largura; agora vai até 1760 px, com até 6 cartões
   por linha e mais perfis por linha em monitor largo. Em tela menor e no celular fica como antes. Nenhum programa nem desenho muda.

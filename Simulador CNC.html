@@ -573,7 +573,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo"><svg viewBox="0 2 138 138" role="img" aria-label="Perfil da vedação"><path d="M33 4H105L113 13.5 116 60Q117 67 119 73L134 123 121 135H17L4 123 19 73Q21 67 22 60L25 13.5Z" fill="#e82d30"/><circle cx="68" cy="111.5" r="27" fill="#1d1d1b"/></svg></div>   <!-- perfil da vedação em corte, tirado do logo Parts Seals; o mesmo desenho dos ícones app/*.png e Iniciar/simulador.ico -->
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.459.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.459.1</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -14270,7 +14270,7 @@ ${bola(X(-H / 2), Y(G.extCalc / 2) - 4.4, "ext")}${bola(X(-H / 2), Y(G.intCalc /
 }
 // 5.458.0 (usuário 30/12/2026): fixação do PU como informação a mais na folha. Só texto: NÃO entra em gerador nenhum (nem os furos reais das buchas).
 const FIX_PU = { linhas: [
-  ["Tarugo (sem furo)", "Direto na placa, pelo menos 80 mm <b>para dentro</b>. Para fora, só até o <b>stop</b> (abaixo)", "10 mm da castanha", "Puxe até o stop e continue. Sobra: cole em outro tarugo"],
+  ["Tarugo (sem furo)", "Direto na placa. Para fora, só até o <b>stop</b> (abaixo)", "10 mm da castanha", "Puxe até o stop e continue. Sobra: cole em outro tarugo"],
   ["Bucha até Ø 142", "Na placa com <b>bolacha</b> por dentro, encostada no fundo, 80 mm <b>para dentro</b>", "10 mm da castanha", "Sobra de 50 a 100 mm: pinça"],
   ["Sobra de bucha até Ø 142", "Na <b>pinça</b> (pega 5 ou 10 mm)", "2 mm da pinça", "Abaixo de 20 mm: cole no alumínio"],
   ["Bucha acima de Ø 142 ou sobra abaixo de 20 mm", "<b>Colada no alumínio</b>", "6 mm do alumínio", "Última peça: não corte. Descole, vire, prenda com dupla face e faceie o lado da cola"]],

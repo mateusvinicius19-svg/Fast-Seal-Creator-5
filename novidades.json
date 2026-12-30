@@ -3,7 +3,7 @@
   "id": "2026-12-30",
   "data": "30/12/2026",
   "quando": "",
-  "versao": "5.459.0",
+  "versao": "5.459.1",
   "grupos": [
    {
     "ic": "🖥",
@@ -17,7 +17,7 @@
      ],
      [
       "PSH 106 em PU: fixação na folha de processo",
-      "Embaixo das ferramentas a folha mostra <b>como prender</b> o tarugo e a bucha (placa com bolacha, pinça ou alumínio), <b>até onde pode cortar</b> e o <b>furo real das buchas</b>. O tarugo fica com pelo menos <b>80 mm para dentro</b> da placa e o <b>stop</b> é por diâmetro: até Ø20 = 1 x o Ø para fora, até 35 = 1,5 x, até 40 = 1,75 x, acima = 2 x. O programa não muda."
+      "Embaixo das ferramentas a folha mostra <b>como prender</b> o tarugo e a bucha (placa com bolacha, pinça ou alumínio), <b>até onde pode cortar</b> e o <b>furo real das buchas</b>. O <b>stop</b> do tarugo é por diâmetro: até Ø20 = 1 x o Ø para fora, até 35 = 1,5 x, até 40 = 1,75 x, acima = 2 x. O programa não muda."
      ]
     ]
    }

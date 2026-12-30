@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.458.0 — PSH 106: fixação do PU na folha de ferramentas (30/12/2026)
+- Usuário: "Colocar no simulador mas não mexer ainda em nada os programas, vai ser algo que colocaremos a mais na folha de processo".
+- Quadro "Fixação do PU" embaixo das ferramentas (botão 🧰 e 2ª página do desenho), só com material PU: placa, bolacha, pinça, alumínio, folga do corte e
+  furo real das buchas. É só texto (`FIX_PU`, `ffFixacao`): `PU_TABELA`, `BUCHA_REAL` e os geradores não mudam. Regras em `Claude contexto/fixacao-materiais.md`.
+- Nenhum programa nem desenho muda.
 ## 5.457.0 — Tarugo de PU: 1º passe interno em Ø13 (29/12/2026)
 - Usuário: "Os tarugos de pu vem para a usinagem sem furo". O interno entrava no maciço em Ø5 a 7 com a T4D4 / T1D45 (achado pela conferência, 5.456.0).
 - PSA 109, PSA 108 C/ CORTE, Ciclo arruelas (com chanfro), PSG 101, PSG 102, PSH 124 (DHR) e PSO 110, só PU de tarugo: passes do PSA 108 / gaxetas

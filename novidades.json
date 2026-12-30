@@ -1,5 +1,25 @@
 [
  {
+  "id": "2026-12-30",
+  "data": "30/12/2026",
+  "quando": "",
+  "versao": "5.458.0",
+  "grupos": [
+   {
+    "ic": "🖥",
+    "t": "Telas e botões",
+    "sub": "",
+    "cor": "#2b8a3e",
+    "itens": [
+     [
+      "PSH 106 em PU: fixação na folha de ferramentas",
+      "Embaixo das ferramentas a folha mostra <b>como prender</b> o tarugo e a bucha (placa com bolacha, pinça ou alumínio), <b>até onde pode cortar</b> e o <b>furo real das buchas</b>. O programa não muda."
+     ]
+    ]
+   }
+  ]
+ },
+ {
   "id": "2026-12-29",
   "data": "29/12/2026",
   "quando": "",

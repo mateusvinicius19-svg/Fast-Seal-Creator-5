@@ -5,6 +5,9 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.471.0 — Tolerância geral volta a sair no desenho (30/12/2026)
+- Usuário: "Pode consertar" (item 39 da ronda de 30/12). O campo "Tolerância geral (texto no desenho)" não saía em nenhum desenho: a linha que escreve estava dentro de um comentário.
+- Sai em negrito embaixo da nota, acima do carimbo; texto comprido diminui a letra para caber na folha. Campo vazio: desenho igual ao de antes. Nenhum programa muda.
 ## 5.470.0 — Desenho sem texto cortado, bucha na simulação e tema escuro (30/12/2026)
 - Usuário: "Pode fazer os 3" (itens 9, 35 e 37 da ronda de 30/12).
 - Desenho: a nota comprida quebra em 2 linhas quando não cabe na folha (`notaLinhas`): PSR 118, PSH 124 (DHR), PSE 125 (DPR), PSH 110, PSH 110 30°, PSA 109, PSE 104 e PSG 106 em medida pequena. As que já cabiam saem iguais.

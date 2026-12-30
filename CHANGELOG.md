@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.462.0 — Folha de processo em todos os perfis (30/12/2026)
+- Usuário: "Agora podemos replicar a folha para os outros modelos". O botão 🧰 e a folha gravada no 💾 Salvar valem para todos os perfis com programa (menos FLANGE, que só tem desenho); conjuntos: uma folha por peça.
+- `ffHtmlG`: cada trecho do contorno do desenho (`profileOf`) vai para a ferramenta que passa ali no programa (`ffCobre`); saem a cor, o que ela faz e os Ø. Programa que não passa no contorno não gera a folha.
+- Guias com corte na serra (Ø +0,9): Ø da máquina com o do desenho ao lado. Material lido do programa. Tolerância só na do PSH 106 (igual à de antes); nas outras, "no desenho".
+- Peça do 3D, da Mesa e programa de fora: sem folha. Nenhum programa nem desenho muda.
 ## 5.461.0 — Barra do perfil: botões repetidos no Mais (30/12/2026)
 - Usuário: "esses botões todos eles são realmente usados?" → "Sim" para tirar o DESENHOS e juntar os repetidos.
 - À vista: Salvar, Conferir, Ver desenho, Salvar só o desenho, Folha de processo (PSH 106) e Alterar programa. No **Mais ▾** (`#genMais`): Ver programa, Histórico, Ferramentas, Pastilhas, Desenho do programa, Desenho do 3D e Mesa de desenho (continuam no Início). Pastilha no mínimo: o aviso aparece no Mais.

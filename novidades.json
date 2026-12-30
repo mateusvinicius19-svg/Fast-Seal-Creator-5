@@ -3,7 +3,7 @@
   "id": "2026-12-30",
   "data": "30/12/2026",
   "quando": "",
-  "versao": "5.461.0",
+  "versao": "5.462.0",
   "grupos": [
    {
     "ic": "🖥",
@@ -17,11 +17,11 @@
      ],
      [
       "Tabela de fixação",
-      "Nova no <b>🏠 Início</b>: como prender o PU (tarugo, bucha com bolacha, pinça ou alumínio), a <b>folga do corte</b>, o <b>stop de cada tarugo</b> e o <b>furo real das buchas</b>. Na folha de processo do <b>PSH 106</b> sai só a fixação do material daquele item, sem o G92, que não vale para a MCS, e o corretor aparece em <b>X</b> e <b>Z</b>. O programa não muda."
+      "Nova no <b>🏠 Início</b>: como prender o PU (tarugo, bucha com bolacha, pinça ou alumínio), a <b>folga do corte</b>, o <b>stop de cada tarugo</b> e o <b>furo real das buchas</b>. Na folha de processo sai só a fixação do material daquele item, sem o G92, que não vale para a MCS, e o corretor aparece em <b>X</b> e <b>Z</b>. O programa não muda."
      ],
      [
-      "PSH 106: folha de processo salva",
-      "A folha <b>não sai mais na impressão</b> do desenho. Ela é gravada no <b>💾 Salvar</b>. Para conferir na máquina: abra o programa pela <b>🔎</b> e clique em <b>🧰 Folha de processo</b> (era Folha de ferramentas)."
+      "Folha de processo em todos os perfis",
+      "O <b>💾 Salvar</b> grava uma folha com as <b>ferramentas na ordem</b>, o <b>corte da peça na cor de cada uma</b>, os <b>Ø que ela dá</b>, em qual <b>corretor</b> mexer e a <b>fixação</b>. Para conferir na máquina: abra o programa pela <b>🔎</b> e clique em <b>🧰 Folha de processo</b>. Não sai na impressão do desenho. Conjunto: uma folha por peça."
      ]
     ]
    }

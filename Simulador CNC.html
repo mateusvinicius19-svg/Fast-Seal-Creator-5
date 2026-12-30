@@ -576,7 +576,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo"><svg viewBox="0 2 138 138" role="img" aria-label="Perfil da vedação"><path d="M33 4H105L113 13.5 116 60Q117 67 119 73L134 123 121 135H17L4 123 19 73Q21 67 22 60L25 13.5Z" fill="#e82d30"/><circle cx="68" cy="111.5" r="27" fill="#1d1d1b"/></svg></div>   <!-- perfil da vedação em corte, tirado do logo Parts Seals; o mesmo desenho dos ícones app/*.png e Iniciar/simulador.ico -->
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.461.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.462.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -3890,7 +3890,7 @@ function buildForm(){
   { // 5.125.1 (usuário: "onde fica?"): O-ring (medida do anel, secção, Ø interno) à vista, junto das medidas, antes da ordem ext./int.; 5.125.3: Ø interno fica em Parâmetros fixos
     const ord = $("genMain").querySelector('[data-k="ordIE"]');
     for (const k of ["oSug", "oc"]){ const e = $("genParams").querySelector(`[data-k="${k}"]`); if (e && ord) ord.closest("label").before(e.closest("label")); } }
-  $("btnFolhaFerr").style.display = $("genType").value === "psh106" ? "" : "none";   // 5.447.0: por enquanto só no PSH 106
+  $("btnFolhaFerr").style.display = $("genType").value === "psa108a" ? "none" : "";   // 5.461.0: todos os perfis com programa
   $("btnPreview").style.display = ["psh107c","pse22","dual","pse127","psh131","pso112","pso108","pse140","pse216","psh300","psh216","pse205","psh205","pse141","psh141","psh139","pso104","pso105","pso110","pso111","pso115","pso116","iso","dhr","dpr","psh110","psh110t","psr101","psr118","psa108","psa108f","psa108a","psa108c","psa109","psa110","psa111","psg101","psg102","psg103","psg104","psg105","psg106","semch","lip","pso","pse106","psh106","psh108","psh117","psh105","psh101","pse105","pse101","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr211","psr212","pse102r","pse104r","pse102","pse104","psh102","psh102r","psh104r","psh117r","pse120","psh120","pse138","psh138","pse300","pse238","psh238","psr102","tarugo"].includes($("genType").value) ? "" : "none";
   state.orient = "portrait"; $("pvOrient").value = $("dwgOrient").value = "portrait";   // padrão: folha em pé (retrato) em todos os perfis
   generate();
@@ -9719,7 +9719,7 @@ async function saveProgram0(auto){
     else if (!auto && gp && gp.fromProg){ const nn = (base.match(/^\d+/) || [""])[0].replace(/^0+(?=\d)/, "");
       if (nn) for (const el of [document.querySelector("#dwgFields [data-d=prog]"), document.querySelector("#pvSide [data-dd=prog]")]) if (el) el.value = nn;
       pdfMsg += " · desenho ainda não gravado: 👁 Visualizar → 🖨 Imprimir"; }
-    if (!auto && gp && gp.tipoGen === "psh106" && !state.progExt){ passo("Gravando a folha de processo"); pdfMsg += await ffSalva(gp, base, fagor); }   // 5.459.0
+    if (!auto && ffTem(gp) && !state.progExt){ passo("Gravando a folha de processo"); pdfMsg += await ffSalva(gp, base, fagor); }   // 5.459.0
     passo("Gravando o histórico");
     try { const fora = !auto && state.progExt, rec = histRecord(auto ? {} : (gp || {}), auto || fora ? "" : (state.genType || ""), fagor, pitName, mcsName, pdfMsg); if (auto && state.alterRec) Object.assign(rec, state.alterRec); if (fora) Object.assign(rec, foraRec(fagor, rec)); await histAppend(dir, rec); if (histOpen()) histLoadInline(false); } catch(e){ pdfMsg += " · histórico não gravado: " + e.message; }
     if (!auto) pdfMsg += await altRegistrar(dir, gp, pitName, fagor);   // 5.255.0: Administrador editou o programa à mão → registra com o motivo
@@ -14330,10 +14330,14 @@ function ffHtml(p, txt, mudado, nProg){
     corte: b => ["Corte", `Corta a peça em ${z(b.zMin)}.`, `Altura <b>${ffN(H, 2)}${tolNum(p.thS) !== null || tolNum(p.thI) !== null ? tol(p.thS, p.thI) : tol(0, -Math.min(G.tol.sec, 0.4))}</b>`, `<b>${D(b)}</b>, em <b>Z</b>`] };
   const rows = B.map((b, i) => { const [nm, faz, med, cor] = linha[b.papel](b), f = ferrInfo(b.c), src = FERR_PNG[b.c] || FERR_FOTO[b.c];
     return `<tr><td class="n" style="background:${FF_COR[i]}">${i + 1}</td><td class="f">${src ? `<img src="${src}" alt="">` : (f && ferrFamFoto(f)) || ""}</td><td class="c"><b style="color:${FF_COR[i]}">${b.c}</b>${nm}</td><td>${faz}</td><td class="m">${med}</td><td class="m">${cor}</td></tr>`; }).join("");
+  const nome = nomPeca(p);
+  return ffPagina({ nProg, perf: "PSH 106", cab: [["Programa", nProg || dwgInfo().prog || "sem número"], ["Perfil", "PSH 106"], ["Medidas", [nome.dint, nome.dext, nome.h].map(x => ffN(x, 2)).join(" x ")], ["Material", p.mat || "PU"], ["Rotação", `S${R.S || "?"} ${R.M || ""}`]], mudado, svg: ffDesenho(p, G, P, num), rows, nota: "As outras cotas estão no desenho.", fix: ffFixacao(p, txt) });
+}
+function ffPagina(o){   // a página é a mesma para todos os perfis
   const avisos = (av => av.length ? av.join("; ").replace(/[.\s]+$/, "") + ". Avise o responsável antes de usar este programa." : "")(String(state.lastWarn || "").replace(/\s*AVISE O RESPONS.*$/, "").split(/;\s*/).filter(x => x.trim() && !/bucha|tubo sob medida/i.test(x)));   // o aviso da bucha fica só na tela
-  const nome = nomPeca(p), a = new Date(), d2 = n => String(n).padStart(2, "0"), quando = `${d2(a.getDate())}/${d2(a.getMonth() + 1)}/${a.getFullYear()}, ${d2(a.getHours())}:${d2(a.getMinutes())}`;
-  const cab = [["Programa", nProg || dwgInfo().prog || "sem número"], ["Perfil", "PSH 106"], ["Medidas", [nome.dint, nome.dext, nome.h].map(x => ffN(x, 2)).join(" x ")], ["Material", p.mat || "PU"], ["Rotação", `S${R.S || "?"} ${R.M || ""}`]].map(([k, x]) => `<div><span>${k}</span><b>${esc(x)}</b></div>`).join("");
-  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Folha de processo ${esc(nProg || dwgInfo().prog || "PSH 106")}</title><style>
+  const a = new Date(), d2 = n => String(n).padStart(2, "0"), quando = `${d2(a.getDate())}/${d2(a.getMonth() + 1)}/${a.getFullYear()}, ${d2(a.getHours())}:${d2(a.getMinutes())}`;
+  const cab = o.cab.map(([k, x]) => `<div><span>${k}</span><b>${esc(x)}</b></div>`).join("");
+  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Folha de processo ${esc(o.nProg || dwgInfo().prog || o.perf)}</title><style>
 @page{size:A4 portrait;margin:0}*{box-sizing:border-box}body{margin:0;background:#fff}
 section{font:8.6pt/1.27 "Segoe UI",Arial,sans-serif;color:#1d232c;-webkit-print-color-adjust:exact;print-color-adjust:exact;width:210mm;min-height:147mm;padding:7mm;background:#fff}@media screen{body{background:#e9ebee;padding:4mm 0}section{margin:0 auto;box-shadow:0 1px 8px #0003}}
 header{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2pt solid #b2221f;padding-bottom:1mm}h1{font-size:14pt;margin:0}header span{color:#5b6472}
@@ -14342,10 +14346,107 @@ header{display:flex;justify-content:space-between;align-items:baseline;border-bo
 .g{display:flex;gap:2.5mm;align-items:center}.v{flex:none}.v svg{display:block}table{width:100%;border-collapse:collapse}th,td{border:.6pt solid #9aa3af;padding:.7mm 1.2mm;text-align:left;vertical-align:middle}th{background:#eef0f3;font-size:8pt;font-weight:600}
 .n{text-align:center;font-weight:700;font-size:13pt;color:#fff;width:6.5mm}.f{width:19mm;padding:.4mm}.f img{display:block;width:18mm;height:14.5mm;object-fit:contain}.f svg{width:18mm;height:11.5mm}.f .ferrFamFoto{font-size:5.5pt!important;text-align:center}.c b{display:block;font:700 11.5pt Consolas,monospace}.c,.m{white-space:nowrap}small{font-size:7.5pt}
 p{margin:1.6mm 0 0;font-size:8.8pt}p+p{margin-top:.5mm}.fx{margin-top:2mm;break-inside:avoid}.fx td,.fx th{padding:.35mm 1.2mm}.fx table{font-size:8.2pt}h2{font-size:11pt;margin:0 0 1mm}</style></head><body><section><header><h1>Folha de processo</h1><span>Folha gerada em ${quando}</span></header><div class="d">${cab}</div>
-${avisos ? `<p class="al">⚠ ${esc(avisos)}</p>` : ""}${mudado ? `<p class="al">⚠ O programa foi mudado à mão depois de gerado: confira antes de usinar.</p>` : ""}
-<div class="g"><div class="v">${ffDesenho(p, G, P, num)}</div><table><tr><th></th><th colspan="2">Ferramenta</th><th>O que faz</th><th>Medida que ela dá</th><th>Saiu errada?<br>Mexa em</th></tr>${rows}</table></div>
-<p><b>Só um dos dois Ø da mesma ferramenta saiu errado:</b> não mexa no corretor, veja a pastilha.</p><p><b>Todas as medidas em Z erradas o mesmo tanto:</b> o erro é do G54, não do corretor.</p><p>As outras cotas estão no desenho.</p>${ffFixacao(p, txt)}</section></body></html>`;
+${avisos ? `<p class="al">⚠ ${esc(avisos)}</p>` : ""}${o.mudado ? `<p class="al">⚠ O programa foi mudado à mão depois de gerado: confira antes de usinar.</p>` : ""}
+<div class="g"><div class="v">${o.svg}</div><table><tr><th></th><th colspan="2">Ferramenta</th><th>O que faz</th><th>Medida que ela dá</th><th>Saiu errada?<br>Mexa em</th></tr>${o.rows}</table></div>
+<p><b>Só um dos dois Ø da mesma ferramenta saiu errado:</b> não mexa no corretor, veja a pastilha.</p><p><b>Todas as medidas em Z erradas o mesmo tanto:</b> o erro é do G54, não do corretor.</p><p>${o.nota}</p>${o.fix}</section></body></html>`;
 }
+// ===== 5.462.0 (usuário 30/12/2026: "replicar a folha para os outros modelos"): folha de processo de todos os perfis =====
+// O PSH 106 continua com a folha dele (ffHtml, com as tolerâncias). Nos outros, cada trecho do contorno do desenho (profileOf) vai para a
+// ferramenta que passa ali no PROGRAMA; daí saem a cor, o que ela faz e os Ø. Programa que não passa no contorno não gera a folha.
+// Tolerância não entra: cada desenho tem a sua regra, e a folha manda olhar lá.
+const FF_COR6 = [...FF_COR, "#b8860b", "#0b7a8a", "#a8326e"];
+const FF_ANEL = ["pse120","psh120","pse102r","pse104r","pse102","pse104","psh102","psh102r","psh104r","psh117r"];
+const ffTem = p => !!(p && p.tipoGen && !p.from3D && !p.fromProg && !p.mesa && !["psa108a","custom"].includes(p.tipoGen));
+function ffPeca(p){   // medidas da peça do programa: anel de apoio = o anel, não o conjunto
+  if (FF_ANEL.includes(p.tipoGen) && !p.ringA && String(p.peca || "").toUpperCase() === "A") return ringDrawP(p);
+  if (p.tipoGen === "ciclo") return Object.assign({}, p, { tipoP: "arruela", chF: p.ch, chT: p.ch, chI: p.ch, angE: 45, angI: 90 - (Number(p.ang) || 30), angIB: Number(p.ang) || 30 });
+  return p;
+}
+function ffOps(txt){
+  const L = txt.split("\n"), ops = []; let sec = "", fim = L.length;
+  L.forEach((l, i) => { const s = l.match(/^\s*;\(\s*([A-Z][A-Z0-9 .+\/-]*?)\s*\)/), t = l.match(/^\s*(T\d+D\d+)\b/);
+    if (s && !/^(FINISH|ROUGH)/.test(s[1])) sec = s[1]; else if (/^\s*;\(\s*FINISH/.test(l) && ops.length) ops[ops.length - 1].fin = i;
+    if (t){ ops.push({ c: t[1], sec, ini: i, fin: -1 }); sec = ""; }
+    if (/^\s*G92\s*Z/.test(l) && ops.length && fim === L.length) fim = i; });
+  const mv = []; for (const m of parseProgram(txt).moves){ if (mv.length && m.line < mv[mv.length - 1].line) break; mv.push(m); }   // só a 1ª volta do RPT
+  ops.forEach((o, i) => { const ate = i < ops.length - 1 ? ops[i + 1].ini : fim; o.seg = []; o.desb = false; let at = null;
+    for (const m of mv){ if (m.line <= o.ini || m.line >= ate) continue; const q = m.pts; if (m.type === 0){ at = q[q.length - 1]; continue; }
+      for (const b of q){ if (at){ o.seg.push([at, b]); if (o.fin > 0 && m.line < o.fin && b.z < -0.01) o.desb = true; } at = b; } } });
+  return ops;
+}
+function ffDist(z, r, S){ let d = 1e9; for (const [a, b] of S){ const dz = b.z - a.z, dr = b.r - a.r, n = dz * dz + dr * dr, t = n ? Math.max(0, Math.min(1, ((z - a.z) * dz + (r - a.r) * dr) / n)) : 0; d = Math.min(d, Math.hypot(z - a.z - t * dz, r - a.r - t * dr)); } return d; }
+const ffMat = txt => ((/;MATERIAL:?\s*(?:USER DEFINED\s+)?(.+?)(?:\s+[\d.]+\/[\d.]+.*|\s+-\s+.*)?$/im.exec(txt.split("\n").slice(0, 12).join("\n")) || [])[1] || "").trim();
+const ffForma = o => !/D3$/.test(o.c) && (/GROOVE| 2$/.test(o.sec) || /D(6|74)$/.test(o.c));   // ferramenta de canal: o programa é o centro ou a quina dela, não o contorno
+function ffCobre(q, txt){
+  const P0 = profileOf(q), ops = ffOps(txt), zs = P0.map(x => x[0]), z0 = Math.max(...zs), H = z0 - Math.min(...zs), a = Number((txt.match(/USINADO ([\d.]+) MAIOR NOS DIAMETROS/) || [])[1]) || 0;
+  if (![H, ...P0.flat()].every(Number.isFinite) || H <= 0) throw new Error("este perfil não tem o contorno da peça");
+  if (ops.length < 2) throw new Error("não achei as ferramentas no programa");
+  const corte = ops.length - 1; let best = null;
+  for (const vira of [true, false]){   // o contorno de uns perfis começa na face, o de outros no corte: fica o lado que o programa segue
+    const P = P0.map(([z, r]) => [vira ? -H - (z - z0) : z - z0, r + a / 2]).filter((x, i, A) => { const y = A[(i || A.length) - 1]; return Math.hypot(x[0] - y[0], x[1] - y[1]) > 1e-6; }), T = [];
+    P.forEach((A, i) => { const B = P[(i + 1) % P.length], n = Math.hypot(B[0] - A[0], B[1] - A[1]), k = Math.max(1, Math.ceil(n / 0.25)); if (A[1] < 0.02 && B[1] < 0.02) return;   // eixo do tarugo
+      for (let j = 0; j < k; j++){ const em = f => [A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f], [z, r] = em((j + .5) / k); let op = -1, d = 0;
+        if (Math.abs(A[0] + H) < 0.02 && Math.abs(B[0] + H) < 0.02) op = corte;
+        else { d = 1e9; ops.forEach((o, x) => { if (x === corte) return; const e = ffDist(z, r, o.seg); if (e < d - 0.02 || (e <= d + 0.02 && op >= 0)){ d = Math.min(e, d); op = x; } }); }
+        T.push({ i, A, B, n: n / k, a: em(j / k), b: em((j + 1) / k), z, r, op, d }); } });
+    const tot = T.reduce((s, t) => s + t.n, 0), erro = T.reduce((s, t) => s + Math.min(t.d, 2) * t.n, 0) / tot;
+    if (!best || erro < best.erro - 1e-6) best = { P, T, H, ops, corte, erro, tot, a };
+  }
+  const fr = ops.findIndex(o => /FRONT GROOVE/.test(o.sec) && ffForma(o));   // canal do O-ring: a ferramenta tem a forma dele e o programa só leva o centro
+  if (fr >= 0) best.T.forEach(t => { if (t.op !== corte && !ffForma(ops[t.op]) && t.d > 0.3 && ffDist(t.z, t.r, ops[fr].seg) < 3) t.op = fr; });
+  const { T, tot } = best, V = T.filter(t => t.op !== corte && !ffForma(ops[t.op])), ruim = V.filter(t => t.d > 0.6).reduce((s, t) => s + t.n, 0) / tot, medio = V.reduce((s, t) => s + t.d * t.n, 0) / V.reduce((s, t) => s + t.n, 0);
+  if (ruim > 0.05 || medio > 0.2) throw new Error("o programa aberto não bate com as medidas da tela");
+  return best;
+}
+function ffHtmlG(p, txt, mudado, nProg){
+  const q = ffPeca(p), { P, T, H, ops, corte, a } = ffCobre(q, txt), nb = "&nbsp;", n2 = v => v.toFixed(2), rs = P.map(x => x[1]), rL = Math.min(...rs), rH = Math.max(...rs);
+  // de fora / de dentro = o mais externo / interno do contorno naquela altura; o resto é a frente (canal, lábios)
+  const cruza = z => { const R = []; P.forEach((A, i) => { const B = P[(i + 1) % P.length]; if (Math.abs(A[0] - B[0]) > 1e-9 && z >= Math.min(A[0], B[0]) && z <= Math.max(A[0], B[0])) R.push(A[1] + (B[1] - A[1]) * (z - A[0]) / (B[0] - A[0])); }); return R; };
+  T.forEach(t => { if (t.op === corte){ t.k = "corte"; return; } if (Math.abs(t.A[0]) < 0.02 && Math.abs(t.B[0]) < 0.02){ t.k = "face"; return; }
+    const R = [t.z - 0.02, t.z + 0.02].map(z => cruza(Math.max(-H + 1e-4, Math.min(-1e-4, z)))).filter(x => x.length); if (!R.length){ t.k = "face"; return; }   // dos dois lados: ressalto é de fora ou de dentro
+    t.k = t.r >= Math.min(...R.map(x => Math.max(...x))) - 0.03 ? "ext" : t.r <= Math.max(...R.map(x => Math.min(...x))) + 0.03 ? "int" : "canal"; });
+  // onde o programa diz a operação (FACING / OUTSIDE / INSIDE), vale ela: a face não dá Ø e o externo não faceia
+  const temExt = ops.some(o => /^OUTSIDE/.test(o.sec)), acerto = x => /^FACING/.test(ops[x].sec) && ops.slice(0, x).some(o => /^FACING/.test(o.sec)), oring = ops.some(o => /FRONT GROOVE/.test(o.sec) && ffForma(o));
+  T.forEach(t => { const c = ops[t.op].sec; if (t.op === corte) return; if (/^FACING|^FRONT/.test(c) && temExt && t.k !== "face") t.k = "canal"; else if (/^OUTSIDE/.test(c)) t.k = "ext"; else if (/^INSIDE/.test(c)) t.k = "int"; });
+  const usa = ops.map((o, x) => { const L = T.filter(t => t.op === x), s = {}; L.forEach(t => s[t.k] = (s[t.k] || 0) + t.n); const tt = L.reduce((c, t) => c + t.n, 0); const fu = -Math.min(0, ...L.filter(t => t.k === "canal").map(t => t.z)), u = ["face", "canal", "ext", "int", "corte"].filter(k => s[k] && (k === "face" || (s[k] / tt > 0.12 && (k !== "canal" || fu > 0.3)))); return u.length ? u : ["face"]; });   // menos de 0,3 mm não é canal, é a sobra da face
+  const extremo = { ext: rH, int: rL }; ops.forEach((o, x) => { if (ffForma(o)) return; const tem = k => T.some(t => t.op === x && t.k === k && (Math.abs(t.r - extremo[k]) < 0.1 || (Math.abs(t.A[1] - t.B[1]) < 0.02 && Math.abs(t.A[0] - t.B[0]) >= 0.4))); const u = usa[x].filter(k => !extremo[k] || tem(k)); if (u.length) usa[x] = u; });   // só o pedaço que dá medida
+  const D = c => "D" + c.split("D")[1], ds = r => ffN(2 * r - a, 2), dia = (r, t) => `${t || ""}<b>Ø ${a ? ffN(2 * r, 2) : ds(r)}</b>${a ? ` <small>(desenho ${ds(r)})</small>` : ""}`;
+  const retos = (x, k) => [...new Set(T.filter(t => t.op === x && t.k === k && Math.abs(t.A[1] - t.B[1]) < 0.02 && Math.abs(t.A[0] - t.B[0]) >= 0.4).map(t => +t.r.toFixed(3)))];
+  const medidas = (x, k) => { const o = ops[x], L = T.filter(t => t.op === x && t.k === k); if (!L.length) return []; const fora = k === "ext", R = retos(x, k), pts = L.flatMap(t => [t.a[1], t.b[1]]), pt = fora ? Math.max(...pts) : Math.min(...pts), fu = fora ? Math.min(...pts) : Math.max(...pts);
+    if (ffForma(o)) return [dia(fu, "Fundo ")];
+    const V = R.some(r => Math.abs(r - pt) < 0.05) || (R.length && Math.abs(pt - extremo[k]) > 0.05) ? R : [pt, ...R]; return V.sort((m, n) => fora ? n - m : m - n).slice(0, 3).map(r => dia(r)); };
+  const par = ops.some(o => o.c === "T2D2") && ops.some(o => o.c === "T2D12"), junta = v => v.length < 2 ? v.join("") : v.slice(0, -1).join(", ") + " e " + v[v.length - 1], mai = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const rows = ops.map((o, x) => { const u = usa[x], forma = ffForma(o), frente = forma && /FRONT GROOVE/.test(o.sec), f = ferrInfo(o.c), src = FERR_PNG[o.c] || FERR_FOTO[o.c]; let nm, faz, med, cor;
+    if (x === corte){ nm = "Corte"; faz = "Corta a peça."; med = [`Altura <b>${ffN(H, 2)}</b>`]; cor = `<b>${D(o.c)}</b>, em <b>Z</b>`; }
+    else if (frente){ nm = "Canal frontal"; faz = "Abre o canal do O-ring na frente."; med = ["Veja o desenho"]; cor = `<b>${D(o.c)}</b>: Ø em <b>X</b>,<br>fundo em <b>Z</b>`; }
+    else if (acerto(x)){ nm = "Frente"; faz = "Acerta a frente da peça."; med = ["Veja o desenho"]; cor = "—"; }
+    else if (forma){ const k = u.includes("int") || /INSIDE/.test(o.sec) || (!u.includes("ext") && /D74$/.test(o.c)) ? "int" : "ext"; nm = k === "int" ? "Canal interno" : "Canal externo"; faz = `Abre o canal do ${k === "int" ? "interno" : "externo"}.`; med = medidas(x, k); cor = `<b>${D(o.c)}</b>: Ø em <b>X</b>,<br>altura em <b>Z</b>`; }
+    else { const nome = { face: "face", canal: "canal", ext: "externo", int: "interno" }; nm = mai(junta(u.map(k => nome[k]))) || "Passe";
+      const zc = -Math.min(0, ...T.filter(t => t.op === x && t.k === "canal").flatMap(t => [t.a[0], t.b[0]])), cor0 = u.includes("ext") || u.includes("int"), v = [];
+      if (u.includes("face")) v.push(`faceia em Z${nb}0`); if (u.includes("canal")) v.push(oring ? "abre a entrada do canal" : `abre o canal até Z${nb}−${ffN(zc, 2)}`); if (cor0) { const q2 = o.desb ? (v.length ? "faz " : "") + "desbaste e acabamento d" : "usina "; v.push(q2 + (u.includes("ext") && u.includes("int") ? `o externo e ${o.desb ? "d" : ""}o interno` : u.includes("ext") ? "o externo" : "o interno")); };
+      faz = (mai(junta(v)) || "Passe de acerto") + "." + (par && o.c === "T2D2" ? "<br>Lado de <b>dentro</b> do suporte." : par && o.c === "T2D12" ? "<br>Lado de <b>cima</b> do suporte." : "");
+      med = [...(u.includes("canal") ? [oring ? "Veja o desenho" : `Canal <b>${ffN(zc, 2)}</b> de fundo`] : []), ...(u.includes("ext") ? medidas(x, "ext") : []), ...(u.includes("int") ? medidas(x, "int") : [])];
+      cor = cor0 ? `<b>${D(o.c)}</b>, em <b>X</b>` : u.includes("canal") ? "Não é corretor:<br>veja a pastilha" : "—"; }
+    return `<tr><td class="n" style="background:${FF_COR6[x % 7]}">${x + 1}</td><td class="f">${src ? `<img src="${src}" alt="">` : (f && ferrFamFoto(f)) || ""}</td><td class="c"><b style="color:${FF_COR6[x % 7]}">${o.c}</b>${nm}</td><td>${faz}</td><td class="m">${med.join("<br>") || "—"}</td><td class="m">${cor}</td></tr>`; }).join("");
+  // corte da peça: Z 0 (face) à direita, placa à esquerda
+  const K = Math.min(38 / H, 50 / (rH - rL)), X = z => 13 + (z + H) * K, Y = r => 12 + (rH - r) * K, w = X(0) + 13, h = Y(rL) + 15;
+  let tr = ""; T.forEach((t, i) => { const ant = T[i - 1]; if (ant && ant.op === t.op && Math.hypot(ant.b[0] - t.a[0], ant.b[1] - t.a[1]) < 1e-6) tr += ` ${n2(X(t.b[0]))},${n2(Y(t.b[1]))}`; else tr += `${tr ? '"/>' : ""}<polyline fill="none" stroke="${FF_COR6[t.op % 7]}" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round" points="${n2(X(t.a[0]))},${n2(Y(t.a[1]))} ${n2(X(t.b[0]))},${n2(Y(t.b[1]))}`; }); tr += '"/>';
+  const med = (x, ks) => { const L = T.filter(t => t.op === x && ks.includes(t.k)), s = L.reduce((c, t) => c + t.n, 0); return s ? [L.reduce((c, t) => c + t.z * t.n, 0) / s, L.reduce((c, t) => c + t.r * t.n, 0) / s] : null; };
+  const lado = { cima: [], baixo: [], dir: [], esq: [] }; ops.forEach((o, x) => { const u = usa[x], m = k => med(x, k); if (x === corte) return lado.esq.push([x, Y((rL + rH) / 2)]);
+    if (m(["ext"]) && u.includes("ext")) lado.cima.push([x, X(m(["ext"])[0])]); if (m(["int"]) && u.includes("int")) lado.baixo.push([x, X(m(["int"])[0])]); if (!u.includes("ext") && !u.includes("int") && m(["face", "canal"])) lado.dir.push([x, Y(m(["face", "canal"])[1])]); });
+  const abre = (L, lo, hi) => { L.sort((m, n) => m[1] - n[1]); for (let i = 1; i < L.length; i++) L[i][1] = Math.max(L[i][1], L[i - 1][1] + 6.4); const ex = L.length ? L[L.length - 1][1] - hi : 0; if (ex > 0) L.forEach(m => m[1] -= ex); return L; };
+  const bola = (x, y, i) => `<circle cx="${n2(x)}" cy="${n2(y)}" r="2.7" fill="${FF_COR6[i % 7]}" stroke="#fff" stroke-width=".4"/><text x="${n2(x)}" y="${n2(y + 1.35)}" text-anchor="middle" font-size="3.9" font-weight="700" fill="#fff">${i + 1}</text>`;
+  const svg = `<svg viewBox="0 0 ${n2(w)} ${n2(h)}" style="width:${n2(w)}mm;height:${n2(h)}mm" font-family="Segoe UI,Arial" role="img" aria-label="Corte da peça, cada trecho na cor da ferramenta">
+<line x1="${n2(X(0))}" y1="${n2(Y(rH) - 8)}" x2="${n2(X(0))}" y2="${n2(h - 4.6)}" stroke="#1d232c" stroke-width=".25" stroke-dasharray="3 .8 .8 .8"/><text x="${n2(X(0))}" y="${n2(h - 1.2)}" font-size="3.1" font-weight="700" text-anchor="middle">Z 0</text><text x="0.3" y="${n2(h - 1.2)}" font-size="3" fill="#5b6472">← placa</text>
+<polygon points="${P.map(([z, r]) => n2(X(z)) + "," + n2(Y(r))).join(" ")}" fill="#fff3c9"/>${tr}
+${abre(lado.cima, 3, w - 3).map(([i, x]) => bola(x, Y(rH) - 5, i)).join("")}${abre(lado.baixo, 3, w - 3).map(([i, x]) => bola(x, Y(rL) + 5, i)).join("")}${abre(lado.esq, 0, h).map(([i, y]) => bola(X(-H) - 5, y, i)).join("")}${abre(lado.dir, 0, h).map(([i, y]) => bola(X(0) + 5, y, i)).join("")}</svg>`;
+  const g = k => (txt.match(k) || [])[1], ncol = nomPeca(q) || q, num3 = (v, alt) => { const x = Number(v); return Number.isFinite(x) && x > 0 ? x : alt; }, mat = ffMat(txt) || p.mat || p.matA;   // o do programa: no conjunto, cada peça tem o seu
+  const op = $("genType") && $("genType").querySelector(`option[value="${p.tipoGen}"]`), sel = document.querySelector('#genBox select[data-k="peca"]'), pc = sel && p.peca && sel.value === p.peca && sel.selectedOptions[0] ? sel.selectedOptions[0].textContent.replace(/\s*[(—·:,].*$/, "").trim() : p.peca && p.peca !== "U" && p.peca !== "M" ? "peça " + p.peca : "";
+  const perf = (op ? op.textContent : p.tipoGen).replace(/\s*\(.*$/, "").trim();
+  return ffPagina({ nProg, perf, cab: [["Programa", nProg || dwgInfo().prog || "sem número"], ["Perfil", perf + (pc && pc.length < 26 ? " · " + pc : "")], ["Medidas", [num3(ncol.dint, 0), num3(ncol.dext, 2 * rH - a), num3(ncol.h, H)].filter((x, i) => i || x).map(x => ffN(x, 2)).join(" x ")], ...(mat ? [["Material", String(mat).replace(/^PTFEBR$/, "PTFE+BR")]] : []), ["Rotação", `S${g(/G97\s*S\s*([\d.]+)/) || "?"} ${g(/G97\s*S\s*[\d.]+\s*(M0?[34])/) || ""}`]],
+    mudado, svg, rows, nota: "Tolerâncias e outras cotas: no desenho." + (a ? ` Peça usinada ${ffN(a, 2)} mm maior nos diâmetros, por causa do corte com a serra.` : ""), fix: ffFixacao({ mat }, txt) });
+}
+const ffFolha = (p, txt, mudado, nProg) => (p.tipoGen === "psh106" ? ffHtml : ffHtmlG)(p, txt, mudado, nProg);
 // 5.459.0 (usuário 30/12/2026: "a gente não imprimir, mas gerar elas e deixar salva; se o operador precisar conferir, ele abre a folha"):
 // o 💾 Salvar grava a folha em SIMULADOR CNC\Folhas de processo\<nome do .PIT>.html; o botão 🧰 com o programa aberto pela 🔎 abre a que foi salva.
 // A folha guarda a marca do programa (ffMarca): se o .PIT mudou depois, ela abre com aviso.
@@ -14354,7 +14455,7 @@ function ffMarca(t){ let h = 5381; for (const c of String(t || "").split("\n").m
 const ffNome = n => String(n || "").replace(/ \(MCS 500\)$/, "").replace(/\.(PIT|txt)$/i, "").trim().replace(/^\d+/, d => d.padStart(6, "0"));
 async function ffSalva(p, base, txt){   // depois do .PIT e do desenho; não gravou → o programa continua salvo e a mensagem diz
   try {
-    const lim = t => String(t || "").replace(/\r/g, "").trim(), h = ffHtml(p, txt, lim(txt) !== lim(state.genSrc), ffNome(base).replace(/^0+(?=\d)/, ""));
+    const lim = t => String(t || "").replace(/\r/g, "").trim(), h = ffFolha(p, txt, lim(txt) !== lim(state.genSrc), ffNome(base).replace(/^0+(?=\d)/, ""));
     const d = await simDir([FOLHAS_DIR]); if (!d) throw new Error("sem acesso à pasta " + FOLHAS_DIR);
     await writeFile(d, ffNome(base) + ".html", new TextEncoder().encode(h.replace("<head>", `<head><meta name="programa" content="${ffMarca(txt)}">`)));
     return " · folha de processo salva";
@@ -14370,14 +14471,14 @@ async function ffProcura(){   // programa aberto pela 🔎: tem folha salva? mos
 $("btnFolhaFerr").onclick = async () => {
   const msg = t => { $("genMsg").textContent = "Folha de processo: " + t; $("genMsg").style.color = "#a2231d"; };
   if (state.progExt === true){
-    const h = await ffLida(state.fileName); if (!h) return msg("este programa não tem folha salva. Ela é gravada no 💾 Salvar do PSH 106, a partir de 30/12/2026.");
+    const h = await ffLida(state.fileName); if (!h) return msg("este programa não tem folha salva. Ela é gravada no 💾 Salvar, a partir de 30/12/2026.");
     const m = (h.match(/<meta name="programa" content="([0-9a-f]+)">/) || [])[1], mcs = / \(MCS 500\)$/.test(state.fileName || "");
     return ffAbre(!mcs && m === ffMarca(currentText()) ? h : h.replace("<section>", `<section><p class="al">⚠ ${mcs ? "Folha do programa Fagor de mesmo número: confira se é a mesma versão." : "O programa mudou depois que esta folha foi salva: confira antes de usar."}</p>`));
   }
-  if (state.progExt || !state.genParams || state.genParams.tipoGen !== "psh106") return msg("só sai de um PSH 106. Preencha as medidas ou abra um programa salvo.");
+  if (state.progExt || !ffTem(state.genParams)) return msg("só sai dos perfis do Simulador. Preencha as medidas ou abra um programa salvo.");
   if (/NÃO foi gerado/.test(state.lastWarn || "")) return msg("acerte as medidas primeiro. " + state.lastWarn);
   const txt = currentText(), lim = s => String(s || "").replace(/\r/g, "").trim();
-  try { ffAbre(ffHtml(state.genParams, txt, lim(txt) !== lim(state.genSrc))); } catch(e){ msg("não gerei, " + e.message + "."); }
+  try { ffAbre(ffFolha(state.genParams, txt, lim(txt) !== lim(state.genSrc))); } catch(e){ msg("não gerei, " + e.message + "."); }
 };
 $("ffFix").onclick = () => fixOpen();
 $("ffClose").onclick = () => { $("ffBox").style.display = "none"; };

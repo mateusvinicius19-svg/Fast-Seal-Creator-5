@@ -5,6 +5,8 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.460.1 — PSH 106: corretor em X e Z na folha de processo (30/12/2026)
+- Usuário: "Melhor alterar para x e z". "D2, I (X)" virou "D2, em X" e "D5, K (Z)" virou "D5, em Z", para servir na Fagor e na MCS. Só a folha: nenhum programa nem desenho muda.
 ## 5.460.0 — Tabela de fixação no Início e folha só com a do item (30/12/2026)
 - Usuário: "Quero uma tabela separada para as fixação e na folha quero apenas o que vai ser utilizado no item".
 - 🏠 Início → Tabela de fixação (`fixOpen`, também no alto da janela da folha de processo): como prender o PU, stop de cada tarugo e furo real das buchas.

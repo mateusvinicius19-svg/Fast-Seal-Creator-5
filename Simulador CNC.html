@@ -573,7 +573,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo"><svg viewBox="0 2 138 138" role="img" aria-label="Perfil da vedação"><path d="M33 4H105L113 13.5 116 60Q117 67 119 73L134 123 121 135H17L4 123 19 73Q21 67 22 60L25 13.5Z" fill="#e82d30"/><circle cx="68" cy="111.5" r="27" fill="#1d1d1b"/></svg></div>   <!-- perfil da vedação em corte, tirado do logo Parts Seals; o mesmo desenho dos ícones app/*.png e Iniciar/simulador.ico -->
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.460.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.460.1</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -14318,9 +14318,9 @@ function ffHtml(p, txt, mudado, nProg){
   const tol = (s, i) => { s = tolNum(s); i = tolNum(i); if (s === null && i === null) return ""; s = s || 0; i = i || 0; return s === -i ? ` ±${nb}${ffN(s, 2)}` : ` <small>${s > 0 ? "+" : ""}${ffN(s, 2)} / ${i > 0 ? "+" : ""}${ffN(i, 2).replace("-", "−")}</small>`; }, pm = t => t ? tol(t, -t) : "";
   const D = b => "D" + b.c.split("D")[1], pas = b => pr(b, false).length ? "Desbaste e acabamento" : "Só acabamento", z = v => `Z${nb}−${ffN(-v)}`, par = B.some(b => b.c === "T2D2") && B.some(b => b.c === "T2D12");
   const linha = { face: b => ["Face e canal", `Faceia em Z${nb}0 e abre o canal no Ø${nb}${ffN(G.Dm, 2)}, até Z${nb}−${ffN(-b.zMin, 2)}.`, `Canal <b>${ffN(G.prof, 2)}</b> de fundo`, "Não é corretor:<br>veja a pastilha"],
-    ext: b => ["Externo", `${pas(b)} do externo.${par ? "<br>Lado de <b>dentro</b> do suporte." : ""}`, `Lábio <b>Ø ${ffN(G.extAp, 2)}${pm(G.tol.D)}</b><br>Calcanhar <b>Ø ${ffN(G.extCalc, 2)}${tol(p.teS, p.teI)}</b>`, `<b>${D(b)}</b>, I (X)`],
-    int: b => ["Interno", `${pas(b)} do interno.${par ? "<br>Lado de <b>cima</b> do suporte." : ""}`, `Lábio <b>Ø ${ffN(G.intAp, 2)}${pm(G.tol.A)}</b><br>Calcanhar <b>Ø ${ffN(G.intCalc, 2)}${G.fi ? pm(G.tol.B) : tol(p.tiS, p.tiI)}</b>`, `<b>${D(b)}</b>, I (X)`],
-    corte: b => ["Corte", `Corta a peça em ${z(b.zMin)}.`, `Altura <b>${ffN(H, 2)}${tolNum(p.thS) !== null || tolNum(p.thI) !== null ? tol(p.thS, p.thI) : tol(0, -Math.min(G.tol.sec, 0.4))}</b>`, `<b>${D(b)}</b>, K (Z)`] };
+    ext: b => ["Externo", `${pas(b)} do externo.${par ? "<br>Lado de <b>dentro</b> do suporte." : ""}`, `Lábio <b>Ø ${ffN(G.extAp, 2)}${pm(G.tol.D)}</b><br>Calcanhar <b>Ø ${ffN(G.extCalc, 2)}${tol(p.teS, p.teI)}</b>`, `<b>${D(b)}</b>, em <b>X</b>`],
+    int: b => ["Interno", `${pas(b)} do interno.${par ? "<br>Lado de <b>cima</b> do suporte." : ""}`, `Lábio <b>Ø ${ffN(G.intAp, 2)}${pm(G.tol.A)}</b><br>Calcanhar <b>Ø ${ffN(G.intCalc, 2)}${G.fi ? pm(G.tol.B) : tol(p.tiS, p.tiI)}</b>`, `<b>${D(b)}</b>, em <b>X</b>`],
+    corte: b => ["Corte", `Corta a peça em ${z(b.zMin)}.`, `Altura <b>${ffN(H, 2)}${tolNum(p.thS) !== null || tolNum(p.thI) !== null ? tol(p.thS, p.thI) : tol(0, -Math.min(G.tol.sec, 0.4))}</b>`, `<b>${D(b)}</b>, em <b>Z</b>`] };
   const rows = B.map((b, i) => { const [nm, faz, med, cor] = linha[b.papel](b), f = ferrInfo(b.c), src = FERR_PNG[b.c] || FERR_FOTO[b.c];
     return `<tr><td class="n" style="background:${FF_COR[i]}">${i + 1}</td><td class="f">${src ? `<img src="${src}" alt="">` : (f && ferrFamFoto(f)) || ""}</td><td class="c"><b style="color:${FF_COR[i]}">${b.c}</b>${nm}</td><td>${faz}</td><td class="m">${med}</td><td class="m">${cor}</td></tr>`; }).join("");
   const avisos = (av => av.length ? av.join("; ").replace(/[.\s]+$/, "") + ". Avise o responsável antes de usar este programa." : "")(String(state.lastWarn || "").replace(/\s*AVISE O RESPONS.*$/, "").split(/;\s*/).filter(x => x.trim() && !/bucha|tubo sob medida/i.test(x)));   // o aviso da bucha fica só na tela
@@ -14337,7 +14337,7 @@ header{display:flex;justify-content:space-between;align-items:baseline;border-bo
 p{margin:1.6mm 0 0;font-size:8.8pt}p+p{margin-top:.5mm}.fx{margin-top:2mm;break-inside:avoid}.fx td,.fx th{padding:.35mm 1.2mm}.fx table{font-size:8.2pt}h2{font-size:11pt;margin:0 0 1mm}</style></head><body><section><header><h1>Folha de processo</h1><span>Folha gerada em ${quando}</span></header><div class="d">${cab}</div>
 ${avisos ? `<p class="al">⚠ ${esc(avisos)}</p>` : ""}${mudado ? `<p class="al">⚠ O programa foi mudado à mão depois de gerado: confira antes de usinar.</p>` : ""}
 <div class="g"><div class="v">${ffDesenho(p, G, P, num)}</div><table><tr><th></th><th colspan="2">Ferramenta</th><th>O que faz</th><th>Medida que ela dá</th><th>Saiu errada?<br>Mexa em</th></tr>${rows}</table></div>
-<p><b>Só um dos dois Ø da mesma ferramenta saiu errado:</b> não mexa no corretor, veja a pastilha.</p><p><b>Todas as medidas em Z erradas o mesmo tanto:</b> o erro é do G54, não do corretor.</p><p>I e K são os campos do corretor na Fagor. As outras cotas estão no desenho.</p>${ffFixacao(p, txt)}</section></body></html>`;
+<p><b>Só um dos dois Ø da mesma ferramenta saiu errado:</b> não mexa no corretor, veja a pastilha.</p><p><b>Todas as medidas em Z erradas o mesmo tanto:</b> o erro é do G54, não do corretor.</p><p>As outras cotas estão no desenho.</p>${ffFixacao(p, txt)}</section></body></html>`;
 }
 // 5.459.0 (usuário 30/12/2026: "a gente não imprimir, mas gerar elas e deixar salva; se o operador precisar conferir, ele abre a folha"):
 // o 💾 Salvar grava a folha em SIMULADOR CNC\Folhas de processo\<nome do .PIT>.html; o botão 🧰 com o programa aberto pela 🔎 abre a que foi salva.

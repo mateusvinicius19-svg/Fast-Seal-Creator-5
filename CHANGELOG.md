@@ -5,6 +5,8 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.467.1 — Novidades: folha de 30/12 (manhã) (30/12/2026)
+- Folha para os operadores com o que mudou da 5.452.0 até a 5.467.0 (12 itens), em PDF de uma página. Nenhum programa nem desenho muda.
 ## 5.467.0 — Folha de processo também na troca de bucha (30/12/2026)
 - Usuário: "a folha de processo preciso que seja atualizada com as alterações de buchas e já colocada junto à outra na pasta".
 - ✏️ Alterar programa → só a bucha: grava também `NNNNNN BIxBO - FOLHA DE PROCESSO.html` na pasta da peça, com a bucha nova na fixação. A folha original fica como estava.

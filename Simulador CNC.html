@@ -17325,7 +17325,20 @@ document.addEventListener("change", e => { const d = e.target.dataset || {}; if 
 // Nova folha = novo item NO COMEÇO do NOVIDADES (o mais novo primeiro). Bolinha vermelha no botão até abrir a folha da versão nova.
 // 5.279.0 (usuário 15/12/2026: "nas novidades quero as atualizações em tempo real lá"): a lista vem do novidades.json da main
 // no GitHub ao abrir e a cada 5 min (bolinha); esta cópia só vale sem internet. Toda alteração entra no novidades.json.
-const NOV_URL = "https://raw.githubusercontent.com/mateusvinicius19-svg/Fast-Seal-Creator-5/main/novidades.json";
+// 5.469.0 (usuário 30/12/2026: "Proteger o código"): com o repositório privado, Novidades e Log vêm pela API com a chave de leitura de
+// SIMULADOR CNC\Cadastros\codigo.json (só na rede; cópia neste PC para quando estiver sem ela). Sem chave = endereço público, como antes.
+const CODIGO_REPO = "mateusvinicius19-svg/Fast-Seal-Creator-5";
+async function codigoChave(){
+  try { const d = SRV ? await simDir(["Cadastros"], false) : null; if (d){ const j = JSON.parse(await (await (await d.getFileHandle("codigo.json")).getFile()).text()); if (j && j.token) localStorage.setItem("ps_codigo", String(j.token).trim()); } } catch(e){}
+  try { return localStorage.getItem("ps_codigo") || ""; } catch(e){ return ""; }
+}
+async function codigoTexto(arq){
+  const k = await codigoChave();
+  if (k) try { const r = await fetch(`https://api.github.com/repos/${CODIGO_REPO}/contents/${arq}?ref=main&t=${Date.now()}`, { cache: "no-store", headers: { Authorization: `Bearer ${k}`, Accept: "application/vnd.github.raw" } }); if (r.ok) return await r.text(); } catch(e){}
+  const r = await fetch(`https://raw.githubusercontent.com/${CODIGO_REPO}/main/${arq}?t=${Date.now()}`, { cache: "no-store" });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.text();
+}
 const NOVIDADES = [
  { id: "2026-12-30-manha", data: "30/12/2026", quando: "manhã", versao: "5.467.1", grupos: [
   { ic: "🔧", t: "Programas", sub: "muda o que vai para a máquina", cor: "#d9480f", itens: [
@@ -18205,9 +18218,7 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
     fr.srcdoc = novidadesHTML(Object.assign({}, n, { aberto: aberto(), velho: +sel.value === 0 && vnum(n.versao) > vnum(aberto()) })); };
   async function buscar(){
     try {
-      const r = await fetch(NOV_URL + "?t=" + Date.now(), { cache: "no-store" });
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      const j = await r.json();
+      const j = JSON.parse(await codigoTexto("novidades.json"));
       if (!Array.isArray(j) || !j.length || !j[0].grupos) throw new Error("lista vazia");
       const s = JSON.stringify(j), mudou = s !== assin;
       lista = j; assin = s;
@@ -18276,7 +18287,7 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
 // A lista é o próprio CHANGELOG.md da main (nada a mais para preencher a cada versão); a última lida fica no PC (kv "logCache") para sem internet.
 // Etiqueta: X.Y.0 = Novo; X.Y.Z = Correção se o texto fala de erro/conserto, senão Melhoria. Linha "Usuário: …" = pedido que originou.
 (function(){
-  const URL_LOG = "https://raw.githubusercontent.com/mateusvinicius19-svg/Fast-Seal-Creator-5/main/CHANGELOG.md", NASC = new Date(2026, 10, 6), PAG = 40;
+  const NASC = new Date(2026, 10, 6), PAG = 40;
   const NOMES = { novo: "NOVO", melhoria: "MELHORIA", correcao: "CORREÇÃO" };
   const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const md = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
@@ -18337,8 +18348,7 @@ ${n.velho ? `<div class="aviso" style="background:#ffe3e0;border-color:#f0a59c">
   async function abrir(){
     $("logBox").style.display = "flex"; qtd = PAG; $("logSub").textContent = "Buscando…"; $("logClose").focus(); if (!L.length) lista();
     const c = await kvGet("logCache"); if (c && c.txt) mostra(c.txt, "buscando as mais novas…");
-    try { const r = await fetch(URL_LOG + "?t=" + Date.now(), { cache: "no-store" }); if (!r.ok) throw new Error("HTTP " + r.status);
-      const t = await r.text(); if (!ler(t).length) throw new Error("vazio");
+    try { const t = await codigoTexto("CHANGELOG.md"); if (!ler(t).length) throw new Error("vazio");
       mostra(t, "atualizado agora"); kvSet("logCache", { em: new Date().toISOString(), txt: t });
     } catch(e){
       if (c && c.txt) mostra(c.txt, "sem internet: lista de " + new Date(c.em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }));

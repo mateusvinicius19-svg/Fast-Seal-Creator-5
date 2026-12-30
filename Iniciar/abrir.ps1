@@ -47,6 +47,11 @@ try {
     if ($novo -ne $velho) { Copy-Item -LiteralPath $html -Destination $alvo -Force; Write-Host "Simulador atualizado na rede ($alvo)" }
     else { Write-Host 'A pasta da rede ja esta com a versao mais nova.' }
     try { $fw = Get-Item -LiteralPath $alvo; Set-Content -LiteralPath $marca "$novo|$($fw.Length)|$($fw.LastWriteTimeUtc.Ticks)" } catch {}
+    # 5.469.0: o atualizador tambem fica na rede: PC novo (sem nada baixado) comeca por ele, porque o repositorio privado nao entrega o arquivo solto
+    try {
+      $atO = Join-Path $App 'Iniciar\atualizar.ps1'; $atD = Join-Path $dest 'atualizar.ps1'
+      if (-not (Test-Path -LiteralPath $atD) -or (Get-FileHash -LiteralPath $atD).Hash -ne (Get-FileHash -LiteralPath $atO).Hash) { Copy-Item -LiteralPath $atO -Destination $atD -Force }
+    } catch { Write-Host "Aviso: nao copiei o atualizador para a rede: $($_.Exception.Message)" -ForegroundColor Yellow }
   } else { Write-Host "Pasta SIMULADOR CNC\Programa nao encontrada em $base (nao copiei)." -ForegroundColor Yellow }
 } catch { Write-Host "Nao consegui copiar para a pasta da rede: $($_.Exception.Message)" -ForegroundColor Yellow }
 

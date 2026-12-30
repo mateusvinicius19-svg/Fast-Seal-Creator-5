@@ -3,7 +3,7 @@
   "id": "2026-12-30",
   "data": "30/12/2026",
   "quando": "",
-  "versao": "5.464.0",
+  "versao": "5.465.0",
   "grupos": [
    {
     "ic": "🖥",
@@ -21,7 +21,7 @@
      ],
      [
       "Folha de processo em todos os perfis",
-      "O <b>💾 Salvar</b> grava uma folha com as <b>ferramentas na ordem</b>, o <b>corte da peça na cor de cada uma</b>, os <b>Ø que ela dá</b>, em qual <b>corretor</b> mexer e a <b>fixação</b>. Para conferir na máquina: abra o programa pela <b>🔎</b> e clique em <b>🧰 Folha de processo</b>. Não sai na impressão do desenho. Conjunto: uma folha por peça."
+      "O <b>💾 Salvar</b> grava uma folha com as <b>ferramentas na ordem</b>, o <b>corte da peça na cor de cada uma</b>, os <b>Ø que ela dá</b>, em qual <b>corretor</b> mexer e a <b>fixação</b>. Para conferir na máquina: abra o programa pela <b>🔎</b> e clique em <b>🧰 Folha de processo</b>. Fica na <b>pasta da peça</b>, junto do desenho, e não sai na impressão. Conjunto: uma folha por peça."
      ]
     ]
    }

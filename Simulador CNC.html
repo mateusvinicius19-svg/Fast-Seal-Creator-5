@@ -576,7 +576,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo"><svg viewBox="0 2 138 138" role="img" aria-label="Perfil da vedação"><path d="M33 4H105L113 13.5 116 60Q117 67 119 73L134 123 121 135H17L4 123 19 73Q21 67 22 60L25 13.5Z" fill="#e82d30"/><circle cx="68" cy="111.5" r="27" fill="#1d1d1b"/></svg></div>   <!-- perfil da vedação em corte, tirado do logo Parts Seals; o mesmo desenho dos ícones app/*.png e Iniciar/simulador.ico -->
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.464.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.465.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -14452,40 +14452,62 @@ ${abre(lado.cima, 3, w - 3).map(([i, x]) => bola(x, Y(rH) - 5, i)).join("")}${ab
 }
 const ffFolha = (p, txt, mudado, nProg) => (p.tipoGen === "psh106" ? ffHtml : ffHtmlG)(p, txt, mudado, nProg);
 // 5.459.0 (usuário 30/12/2026: "a gente não imprimir, mas gerar elas e deixar salva; se o operador precisar conferir, ele abre a folha"):
-// o 💾 Salvar grava a folha em SIMULADOR CNC\Folhas de processo\<nome do .PIT>.html; o botão 🧰 com o programa aberto pela 🔎 abre a que foi salva.
+// o 💾 Salvar grava a folha (na pasta da peça desde a 5.465.0); o botão 🧰 com o programa aberto pela 🔎 abre a que foi salva.
 // A folha guarda a marca do programa (ffMarca): se o .PIT mudou depois, ela abre com aviso.
 const FOLHAS_DIR = "Folhas de processo";
 function ffMarca(t){ let h = 5381; for (const c of String(t || "").split("\n").map(l => l.replace(/[^\x21-\x7e]/g, "")).filter(l => l).join("\n")) h = (h * 33 ^ c.charCodeAt(0)) >>> 0; return h.toString(16); }
 const ffNome = n => String(n || "").replace(/ \(MCS 500\)$/, "").replace(/\.(PIT|txt)$/i, "").trim().replace(/^\d+/, d => d.padStart(6, "0"));
-async function ffGrava(d, base, p, txt, mudado){
-  const h = ffFolha(p, txt, mudado, ffNome(base).replace(/^0+(?=\d)/, ""));
-  await writeFile(d, ffNome(base) + ".html", new TextEncoder().encode(h.replace("<head>", `<head><meta name="programa" content="${ffMarca(txt)}">`)));
+// 5.465.0 (usuário 30/12/2026: "quero que seja salva direto na pasta da peça", para o botão da listagem diária dos operadores): a folha fica com o
+// desenho, em DESENHOS\<família>\<pasta da peça>\<nome do .PIT> - FOLHA DE PROCESSO.html. Peça sem pasta de desenho: SIMULADOR CNC\Folhas de processo.
+const ffArq = n => ffNome(n) + " - FOLHA DE PROCESSO.html", ffNum = n => (ffNome(n).match(/^\d+/) || [""])[0].replace(/^0+(?=\d)/, "");
+async function ffPasta(fam, fd, num){   // pasta da peça que já existe: pelo nome ou, se mudou, pelo número no fim
+  if (!fam || !num) return null; const dd = await desDir(false, true); if (!dd || !(FF_HIST.des || (await isDesenhosDir(dd)))) return null; if (SRV) FF_HIST.des = true;   // pelo servidor a pasta é fixa: confere uma vez
+  let f; try { f = await dd.getDirectoryHandle(fam); } catch(e){ if (e && e.srvFalha) throw e; return null; }
+  if (fd) try { return await f.getDirectoryHandle(fd); } catch(e){ if (e && e.srvFalha) throw e; }
+  try { for await (const [n, h] of f.entries("* " + num)) if (h.kind === "directory" && n.endsWith(" " + num)) return h; } catch(e){ if (e && e.srvFalha) throw e; }
+  return null;
+}
+const ffPastaDe = (p, base) => { const n = ffNum(base); return ffPasta(desFam(p), desenhoFolderName(p, n), n); };
+async function ffGrava(base, p, txt, mudado){   // devolve true = na pasta da peça, false = na pasta geral
+  const h = ffFolha(p, txt, mudado, ffNome(base).replace(/^0+(?=\d)/, "")), by = new TextEncoder().encode(h.replace("<head>", `<head><meta name="programa" content="${ffMarca(txt)}">`));
+  const d = await ffPastaDe(p, base); if (d){ await writeFile(d, ffArq(base), by); return true; }
+  const g = await simDir([FOLHAS_DIR]); if (!g) throw new Error("sem acesso à pasta da rede"); await writeFile(g, ffNome(base) + ".html", by); return false;
 }
 async function ffSalva(p, base, txt){   // depois do .PIT e do desenho; não gravou → o programa continua salvo e a mensagem diz
   try {
-    const lim = t => String(t || "").replace(/\r/g, "").trim(), d = await simDir([FOLHAS_DIR]); if (!d) throw new Error("sem acesso à pasta " + FOLHAS_DIR);
-    await ffGrava(d, base, p, txt, lim(txt) !== lim(state.genSrc));
-    return " · folha de processo salva";
+    const lim = t => String(t || "").replace(/\r/g, "").trim(); FF_HIST.m = null; FF_HIST.t = 0;
+    return await ffGrava(base, p, txt, lim(txt) !== lim(state.genSrc)) ? " · folha de processo salva na pasta da peça" : ` · folha de processo salva em SIMULADOR CNC\\${FOLHAS_DIR} (não achei a pasta do desenho)`;
   } catch(e){ return " · folha de processo não salva: " + e.message; }
+}
+// programa aberto só pelo número (🔎): a pasta vem da coluna Desenho do histórico (guardada 10 min)
+const FF_HIST = { t: 0, m: null, des: false };
+async function ffHistPasta(num){
+  if (!FF_HIST.m || Date.now() - FF_HIST.t > 600000 || !FF_HIST.m.has(num)){
+    if (FF_HIST.m && Date.now() - FF_HIST.t < 15000) return null;
+    const dir = await progDir(false, true), H = await histRead(dir), c = H[0] || [], iP = c.indexOf("Programa"), iD = c.indexOf("Desenho"), m = new Map();
+    for (const l of H.slice(1)){ const x = String(l[iD] || "").match(/DESENHOS\\([^\\]+)\\([^\\]+)\\/i); if (x) m.set(ffNum(l[iP]), [x[1], x[2]]); }
+    FF_HIST.m = m; FF_HIST.t = Date.now(); }
+  return FF_HIST.m.get(num) || null;
 }
 // 5.464.0 (usuário 30/12/2026: "para os itens que já fizemos pelo simulador, a gente consegue refazer essa folha para salvar junto?"):
 // ⚙ Configurações → 🧰 Folhas dos programas salvos. As medidas saem do histórico (coluna Parametros) e a folha, do .PIT que está na pasta:
-// se os dois não baterem, não grava. Só escreve em Folhas de processo; programa, desenho e histórico não são tocados.
+// se os dois não baterem, não grava. Só grava a folha; programa, desenho e histórico não são tocados.
 async function ffRefaz(tudo, passo, para){
-  const R = { feitas: 0, tinham: 0, falhas: [] }, dir = (await progDir(false, true)) || (await progDir(false, false)); if (!dir) throw new Error("sem acesso à pasta Programas_CNC");
-  const d = await simDir([FOLHAS_DIR]); if (!d) throw new Error("sem acesso à pasta " + FOLHAS_DIR);
+  const R = { feitas: 0, tinham: 0, soltas: [], falhas: [] }, dir = (await progDir(false, true)) || (await progDir(false, false)); if (!dir) throw new Error("sem acesso à pasta Programas_CNC");
+  const dd = await desDir(false, true); if (!dd || !(await isDesenhosDir(dd))) throw new Error("sem acesso à pasta DESENHOS");
   const H = await histRead(dir, true), c = H[0] || [], iF = c.indexOf("Arquivo Fagor"), iP = c.indexOf("Programa"), iJ = c.indexOf("Parametros"); if (iP < 0 || iJ < 0) throw new Error("o histórico está vazio");
   const M = new Map(); for (const l of H.slice(1)){ const n = String(l[iF] || l[iP] || "").trim().replace(/\.PIT$/i, ""); if (!n) continue; const j = String(l[iJ] || "").trim(), k = n.toUpperCase(); if (/^\{/.test(j)) M.set(k, { n, j }); else if (!M.has(k)) M.set(k, { n, j: "" }); }
-  const tem = new Set(); for await (const [n] of d.entries()) tem.add(n.toUpperCase());
   const L = [...M.values()]; R.total = L.length; let i = 0;
   for (const { n, j } of L){
     if (para()) { R.parou = true; break; }
     passo(++i, L.length, n, R); if (i % 5 === 0) await new Promise(ok => setTimeout(ok));
-    if (!tudo && tem.has((ffNome(n) + ".html").toUpperCase())){ R.tinham++; continue; }
     if (!j){ R.falhas.push([n, "salvo sem as medidas no histórico"]); continue; }
+    try { state.genParams = null; formRestore(j); } catch(e){ R.falhas.push([n, e.message]); continue; }
+    const p = state.genParams; if (!ffTem(p)){ R.falhas.push([n, "perfil sem folha"]); continue; }
+    if (!tudo){ const d = await ffPastaDe(p, n); if (d && await fileExists(d, ffArq(n))){ R.tinham++; continue; } }
     let txt; try { txt = progFagor("P", progTexto(new Uint8Array(await (await (await dir.getFileHandle(n + ".PIT")).getFile()).arrayBuffer()))).replace(/\r\n?/g, "\n"); }
     catch(e){ if (e && e.srvFalha) throw e; R.falhas.push([n, e && e.name === "NotFoundError" ? "o programa não está mais na pasta" : "não consegui ler o programa"]); continue; }
-    try { state.genParams = null; formRestore(j); if (!ffTem(state.genParams)) throw new Error("perfil sem folha"); state.lastWarn = ""; await ffGrava(d, n, state.genParams, txt, false); R.feitas++; }
+    try { state.lastWarn = ""; if (!(await ffGrava(n, p, txt, false))) R.soltas.push(n); R.feitas++; }
     catch(e){ if (e && e.srvFalha) throw e; R.falhas.push([n, /não bate/.test(e.message) ? "o programa não bate com as medidas do histórico" : e.message]); }
   }
   return R;
@@ -14497,7 +14519,7 @@ function ffRefazAbrir(){
   m = document.createElement("div"); m.id = "ffLote"; m.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:10000;display:flex;align-items:flex-start;justify-content:center;padding:50px 12px;overflow:auto";
   m.innerHTML = `<div role="dialog" aria-modal="true" aria-label="Folhas dos programas salvos" style="background:#fff;border-radius:12px;max-width:620px;width:100%;padding:16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.35);color:#222;font:13px Segoe UI,Arial;display:grid;grid-template-columns:minmax(0,1fr);gap:10px">
     <b style="font:700 16px Segoe UI,Arial">🧰 Folhas dos programas salvos</b>
-    <div style="line-height:1.45">Refaz a folha de processo dos programas que já foram salvos pelo Simulador, a partir do programa que está na pasta. Nenhum programa, desenho ou histórico é mudado.</div>
+    <div style="line-height:1.45">Refaz a folha de processo dos programas que já foram salvos pelo Simulador, a partir do programa que está na pasta, e grava na pasta da peça, junto do desenho. Nenhum programa, desenho ou histórico é mudado.</div>
     <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="ffLTudo" style="width:auto"> Refazer também as que já têm folha</label>
     <progress id="ffLBar" value="0" max="1" style="width:100%;display:none"></progress>
     <div id="ffLMsg" aria-live="polite" style="font-size:14px"></div><div id="ffLOut" style="max-height:40vh;overflow:auto"></div>
@@ -14510,14 +14532,18 @@ function ffRefazAbrir(){
     try {
       const R = await ffRefaz($("ffLTudo").checked, (i, n, nome, r) => { $("ffLBar").max = n; $("ffLBar").value = i; msg(`${i} de ${n} · ${nome} · ${conta(r)}`); }, () => para);
       msg((R.parou ? "Parado. " : "Pronto. ") + conta(R) + ".");
-      const G = {}; R.falhas.forEach(([n, t]) => (G[t] = G[t] || []).push(n));
+      const G = {}; if (R.soltas.length) G["folha feita, mas não achei a pasta do desenho: ficou em SIMULADOR CNC\\" + FOLHAS_DIR] = R.soltas; R.falhas.forEach(([n, t]) => (G[t] = G[t] || []).push(n));
       $("ffLOut").innerHTML = Object.entries(G).sort((x, y) => y[1].length - x[1].length).map(([t, N]) => `<details style="margin:4px 0"><summary style="cursor:pointer"><b>${N.length}</b> · ${esc(t)}</summary><div style="padding:4px 0 4px 16px;overflow-wrap:anywhere">${esc(N.join(", "))}</div></details>`).join("");
     } catch(e){ msg("Parou: " + e.message + ". As folhas já gravadas valem; pode rodar de novo que ele continua."); }
     roda = false; $("ffLIr").disabled = $("ffLTudo").disabled = false; $("ffLFecha").textContent = "Fechar";
     try { formRestore(snap); alterSolta(); $("genMsg").textContent = ""; } catch(e){}   // volta a peça que estava no formulário
   };
 }
-async function ffLida(nome){ try { const d = await simDir([FOLHAS_DIR], false); return d ? await (await (await d.getFileHandle(ffNome(nome) + ".html")).getFile()).text() : ""; } catch(e){ return ""; } }
+async function ffLida(nome){
+  const le = async (d, n) => { try { return d ? await (await (await d.getFileHandle(n)).getFile()).text() : ""; } catch(e){ return ""; } };
+  try { const n = ffNum(nome), x = n && await ffHistPasta(n), h = x ? await le(await ffPasta(x[0], x[1], n), ffArq(nome)) : ""; if (h) return h; } catch(e){}
+  try { return await le(await simDir([FOLHAS_DIR], false), ffNome(nome) + ".html"); } catch(e){ return ""; }
+}
 function ffAbre(h){ $("ffFrame").srcdoc = h; $("ffBox").style.display = "flex"; $("ffClose").focus(); }
 async function ffProcura(){   // programa aberto pela 🔎: tem folha salva? mostra o botão e avisa
   const src = state.src, h = await ffLida(state.fileName); if (state.src !== src || state.progExt !== true) return;

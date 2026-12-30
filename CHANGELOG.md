@@ -5,6 +5,8 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.459.1 — PSH 106: tarugo sem os 80 mm para dentro (30/12/2026)
+- Usuário: "Esses 80 mm para dentro no tarugo pode retirar". Só o texto da folha de processo; a bucha continua com 80 mm. Nenhum programa nem desenho muda.
 ## 5.459.0 — PSH 106: folha de processo salva, sem imprimir (30/12/2026)
 - Usuário: "não imprimir, mas a gente gerar elas e deixar salva. Se o operador precisar conferir algum desses tópicos, ele abre a folha de processo".
 - O 💾 Salvar grava `SIMULADOR CNC\Folhas de processo\<nome do .PIT>.html` (`ffSalva`; também pela fila sem rede). A impressão do desenho volta a ter 1 página (saiu `ffNoDesenho`, 5.451.0).

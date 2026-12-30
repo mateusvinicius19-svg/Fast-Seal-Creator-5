@@ -75,6 +75,12 @@ merge na main que mexa no `Simulador CNC.html`:
   no HTML use `simDir([...])`, nos .ps1 `Get-PastasSimulador`. Não mude o banco do ARGUS (172.16.99.40).
 - Esta sessão na nuvem não enxerga a pasta da rede (I:). Para ver um programa, peça para o usuário colar o texto (🔎 Ver programa → ⧉ Copiar).
 
+## Chave do código (5.469.0)
+O repositório vai ficar privado. O token **só de leitura** deste repositório fica em `SIMULADOR CNC\Cadastros\codigo.json` (`{"token": "..."}`),
+nunca no código nem no chat; o `atualizar.ps1` e o Simulador (`codigoTexto`) usam a API com ele e caem no endereço público se não houver chave.
+Só feche o repositório quando todos os PCs em `SIMULADOR CNC\Cadastros\Computadores\*.txt` estiverem com "chave". Fechar tira do ar o GitHub Pages (celular).
+Arquivo novo lido do GitHub pelo Simulador: sempre por `codigoTexto`, nunca `raw.githubusercontent.com` direto.
+
 ## Fila offline (5.341.0)
 Sem a pasta da rede o 💾 Salvar vai para a fila (módulo `FILA` no fim do `Simulador CNC.html`): número reservado em `numero.json` da nuvem
 (repositório privado do GitHub; repo + token em `SIMULADOR CNC\Cadastros\nuvem.json`, nunca no código), item em `fila/`. PC com rede grava

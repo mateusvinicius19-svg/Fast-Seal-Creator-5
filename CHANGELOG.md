@@ -5,6 +5,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.469.0 — Atualização pronta para o repositório privado (30/12/2026)
+- Usuário: "Proteger o código" (item 26 da lista de melhorias). Esta versão só prepara: o repositório continua como estava até todos os PCs passarem para a chave.
+- `atualizar.ps1`: com a chave de leitura de `SIMULADOR CNC\Cadastros\codigo.json` (`{"token": "..."}`, cópia em cada PC) busca a versão e o zip pela API do GitHub. Sem chave, ou chave recusada, usa o endereço público, como antes.
+- Chave vencida ou trocada: o Simulador abre na versão que já está no PC e avisa para chamar o administrador; a tarefa de 10 min busca a chave nova na rede.
+- Cada PC anota a versão e por onde atualizou em `SIMULADOR CNC\Cadastros\Computadores\<PC>.txt` ("chave" ou "publico").
+- PC novo: o atualizador também fica em `SIMULADOR CNC\Programa`; o atalho e o .bat pegam de lá se o GitHub não entregar.
+- Novidades e Log de atualizações: também pela chave. Nenhum programa nem desenho muda.
 ## 5.468.0 — Pesquisa do Início pelo nome comum, código do Fast Seal e documentos (30/12/2026)
 - Usuário: "Pesquisa do Início" (item 24 da ronda de 30/12). "gaxeta de haste", "oring", "RS20A", "manual" e "tolerância" não achavam nada.
 - `profBusca`: cada perfil responde também pela família, pela descrição (`PROF_DESC`), por gaxeta / teflon / ptfe e pelo código do Fast Seal (`PROF_FSC`, que também sai na dica do cartão). Hífen, plural e "de / com / para" não atrapalham.

@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.464.0 — Folhas de processo dos programas já salvos (30/12/2026)
+- Usuário: "para os itens que a gente já fez pelo simulador, a gente consegue refazer essa folha de processo para poder salvar junto?"
+- ⚙ Configurações → 🧰 Folhas dos programas salvos (Administrador e Programador): lê o histórico, põe as medidas de volta e monta a folha com o .PIT que está na pasta (`ffRefaz`).
+  Programa que não bate com as medidas do histórico, sem medidas ou fora da pasta: não grava e aparece na lista. Dá para parar e continuar; as que já têm folha são puladas (ou refeitas, marcando a caixa).
+- Só escreve em `SIMULADOR CNC\Folhas de processo`. Nenhum programa, desenho ou histórico muda.
 ## 5.463.0 — Folha de processo: todas as opções de fixação do tubo (30/12/2026)
 - Usuário: "quando temos mais de uma opção temos que descrever todas, pois na hora de eu fazer o projeto não sei como vai ser a bucha separada". A fixação da folha lista as opções da bucha do programa
   pela altura: inteira (placa com bolacha), sobra de 20 a 100 mm (pinça), abaixo de 20 mm (alumínio); acima de Ø 142, só alumínio; tarugo: placa com o stop, sobra colada ou na pinça.

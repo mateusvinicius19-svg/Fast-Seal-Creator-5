@@ -173,11 +173,15 @@ try { $px = [Net.WebRequest]::GetSystemWebProxy(); $px.Credentials = [Net.Creden
 $curl = Join-Path $env:WINDIR 'System32\curl.exe'
 # v5.95.0: cada pedido tem prazo ($ms). A consulta da versao usa prazo curto: se o GitHub demorar (a primeira conexao do
 # dia as vezes trava 10 s ou mais), abre a versao ja baixada em vez de deixar a janela preta esperando.
-function Baixar([string]$url, [string]$Out, [int]$ms = 120000) {
-  $tempo = $false
+# 5.469.0: -chave = pedido com a chave de leitura do codigo (repositorio privado); -tipo = Accept da API. $ultSt = codigo HTTP do erro.
+$ultSt = 0
+function Baixar([string]$url, [string]$Out, [int]$ms = 120000, [string]$chave = '', [string]$tipo = '') {
+  $tempo = $false; $script:ultSt = 0
   try {
     $rq = [Net.HttpWebRequest]::Create($url); $rq.Timeout = $ms; $rq.ReadWriteTimeout = $ms
     $rq.UserAgent = 'FastSealCreator'; $rq.Proxy = [Net.WebRequest]::DefaultWebProxy
+    if ($tipo) { $rq.Accept = $tipo }
+    if ($chave) { $rq.Headers['Authorization'] = "Bearer $chave" }   # o .NET tira este cabecalho sozinho quando o GitHub redireciona
     $rs = $rq.GetResponse(); $st = $rs.GetResponseStream()
     try {
       if ($Out) { $fs = [IO.File]::Create($Out); try { $st.CopyTo($fs) } finally { $fs.Close() }; return $true }
@@ -186,17 +190,60 @@ function Baixar([string]$url, [string]$Out, [int]$ms = 120000) {
   } catch {
     $e = $_.Exception; while ($e.InnerException) { $e = $e.InnerException }
     if ($e -is [Net.WebException] -and $e.Status -eq [Net.WebExceptionStatus]::Timeout) { $tempo = $true }
+    if ($e -is [Net.WebException] -and $e.Response) { try { $script:ultSt = [int]$e.Response.StatusCode } catch {} }
     Falha "PowerShell $url" $e.Message
   }
   if ($tempo -and $ms -lt 60000) { return $null }   # consulta rapida que estourou o prazo: nao tenta de novo pelo curl
+  if ($script:ultSt -in 401, 403, 404) { return $null }   # o GitHub respondeu que nao: o curl receberia a mesma resposta
   if (Test-Path $curl) {
     $tmp = if ($Out) { $Out } else { Join-Path $Root 'dl.txt' }
     $ErrorActionPreference = 'Continue'   # PS 5.1: stderr do curl com 'Stop' vira erro fatal
-    $msg = & $curl -fsSL --ssl-no-revoke --proxy-ntlm -U : -A FastSealCreator --max-time ([math]::Ceiling($ms / 1000)) -o $tmp $url 2>&1
+    # cabecalhos pela entrada (-K -): a chave nao aparece na lista de processos do Windows
+    $cab = @('user-agent = "FastSealCreator"'); if ($tipo) { $cab += 'header = "Accept: ' + $tipo + '"' }; if ($chave) { $cab += 'header = "Authorization: Bearer ' + $chave + '"' }
+    $msg = $cab | & $curl -K - -fsSL --ssl-no-revoke --proxy-ntlm -U : --max-time ([math]::Ceiling($ms / 1000)) -o $tmp $url 2>&1
     if ($LASTEXITCODE -eq 0) { if ($Out) { return $true } else { return [IO.File]::ReadAllText($tmp, [Text.Encoding]::UTF8) } }
     Falha "curl $url" "codigo $LASTEXITCODE $msg"
   }
   return $null
+}
+# 5.469.0 (usuario 30/12/2026: "Proteger o codigo"): o repositorio vai ficar PRIVADO. A chave de leitura (token do GitHub que so le este
+# repositorio) fica em PROJETOS\SIMULADOR CNC\Cadastros\codigo.json {"token": "..."}, nunca no codigo; cada PC guarda uma copia em
+# %LOCALAPPDATA%\FastSealCreator. Com chave, tudo pela API; sem chave ou chave recusada, o caminho publico de sempre (enquanto existir).
+$RedesProj = '\\ad\projetos\Parts\PartsSeals\PROJETOS', '\\ad\projetos\PartsSeals\PROJETOS', '\\ad\projetos\PROJETOS', '\\ad\projetos', 'I:\Parts\PartsSeals\PROJETOS', 'I:\PartsSeals\PROJETOS', 'I:\PROJETOS', 'I:'
+function Rede-Simulador { foreach ($r in $RedesProj) { try { if ([IO.Directory]::Exists("$r\SIMULADOR CNC\Cadastros")) { return "$r\SIMULADOR CNC" } } catch {} }; return '' }
+function Chave-Codigo([switch]$Rede) {   # -Rede: antes traz a da rede (chave nova ou trocada)
+  $loc = Join-Path $Root 'codigo.json'
+  if ($Rede) { try { $s = Rede-Simulador; if ($s -and [IO.File]::Exists("$s\Cadastros\codigo.json")) { [IO.File]::Copy("$s\Cadastros\codigo.json", $loc, $true) } } catch { Log "chave do codigo: $($_.Exception.Message)" } }
+  try { if ([IO.File]::Exists($loc)) { $t = ([string]([IO.File]::ReadAllText($loc) | ConvertFrom-Json).token).Trim(); if ($t -match '^[A-Za-z0-9_]{20,}$') { return $t } } } catch {}
+  return ''
+}
+$chaveRuim = $false; $via = ''
+function Procura-Main([int]$ms, [string]$chave) {   # @{ sha; v } da main, ou $null
+  $script:via = ''
+  if ($chave) {
+    $sha = Baixar "https://api.github.com/repos/$repo/commits/main" -ms $ms -chave $chave -tipo 'application/vnd.github.sha'
+    if ($sha -and $sha.Trim() -match '^[0-9a-f]{40}$') {
+      $sha = $sha.Trim(); $script:via = 'chave'; $script:chaveRuim = $false
+      $v = Baixar "https://api.github.com/repos/$repo/contents/VERSION?ref=$sha" -ms $ms -chave $chave -tipo 'application/vnd.github.raw'
+      return @{ sha = $sha; v = $(if ($v) { $v.Trim() } else { $sha.Substring(0, 7) }) }
+    }
+    if ($script:ultSt -in 401, 403, 404) { $script:chaveRuim = $true; Log "chave do codigo recusada ($($script:ultSt))" }
+    elseif ($ms -lt 60000) { return $null }   # sem resposta: nao gasta outro prazo
+  }
+  $b = $null; $rl = [Diagnostics.Stopwatch]::StartNew()
+  $refs = Baixar "https://github.com/$repo.git/info/refs?service=git-upload-pack" -ms $ms
+  if ($refs) { $m = [regex]::Match($refs, '([0-9a-f]{40}) refs/heads/main\b'); if ($m.Success) { $b = @{ sha = $m.Groups[1].Value } } }
+  if (-not $b -and $rl.ElapsedMilliseconds -lt $ms) { $j = Baixar "https://api.github.com/repos/$repo/commits/main" -ms $ms; if ($j) { $b = @{ sha = ($j | ConvertFrom-Json).sha } } }
+  if ($b) { $script:via = 'publico'; $v = Baixar "https://raw.githubusercontent.com/$repo/$($b.sha)/VERSION" -ms $ms; $b.v = if ($v) { $v.Trim() } else { $b.sha.Substring(0, 7) } }
+  return $b
+}
+# cada PC anota em SIMULADOR CNC\Cadastros\Computadores\<PC>.txt a versao e por onde atualizou: so se fecha o repositorio com todos em "chave"
+function Anota-PC([string]$v) {
+  try {
+    $s = Rede-Simulador; if (-not $s) { return }
+    $d = [IO.Directory]::CreateDirectory("$s\Cadastros\Computadores").FullName
+    [IO.File]::WriteAllText("$d\$env:COMPUTERNAME.txt", ("{0:dd/MM/yyyy HH:mm};{1};{2}" -f (Get-Date), $v, $(if ($script:via) { $script:via } else { 'sem resposta' })))
+  } catch { Log "nao anotei este PC: $($_.Exception.Message)" }
 }
 # 5.321.7 (usuario 17/12/2026: a Programas_CNC so atualizava no Explorer com F5): vigia escondido que da o F5 nas janelas do
 # Explorer abertas na Programas_CNC quando um arquivo muda (Iniciar\explorer-auto.ps1). Copia para %LOCALAPPDATA%\FastSealCreator\
@@ -332,6 +379,7 @@ if ($Sincronizar) {
 try {
   Write-Host 'Procurando a versao mais nova no GitHub...'
   $best = $null
+  $chave = Chave-Codigo -Rede:$Sincronizar
   $relogio = [Diagnostics.Stopwatch]::StartNew()
   # v5.95.0: o DNS da rede da fabrica (172.16.99.32) nao responde nomes da internet; cada nome novo espera ~11 s ate o Windows
   # tentar o DNS do Wi-Fi, e o github.com so fica guardado 60 s. O prazo do .NET nao conta o DNS, entao pergunta o DNS antes
@@ -340,24 +388,24 @@ try {
   if (-not $SoBaixar) { try {
     $u = [uri]'https://github.com/'
     if (-not $px -or $px.IsBypassed($u) -or $px.GetProxy($u) -eq $u) {
-      $dns = @('github.com', 'raw.githubusercontent.com', 'codeload.github.com' | ForEach-Object { [Net.Dns]::GetHostAddressesAsync($_) })
+      $dns = @($(if ($chave) { 'api.github.com' }), 'github.com', 'raw.githubusercontent.com', 'codeload.github.com' | Where-Object { $_ } | ForEach-Object { [Net.Dns]::GetHostAddressesAsync($_) })
       if (-not $dns[0].Wait(3000)) { $dnsLento = $true }
     } } catch {} }
   $msC = if ($SoBaixar) { 60000 } else { 5000 }
   if (-not $dnsLento) {
-    $refs = Baixar "https://github.com/$repo.git/info/refs?service=git-upload-pack" -ms $msC
-    if ($refs) { $m = [regex]::Match($refs, '([0-9a-f]{40}) refs/heads/main\b'); if ($m.Success) { $best = @{ sha = $m.Groups[1].Value } } }
-    if (-not $best -and $relogio.ElapsedMilliseconds -lt $msC) { $j = Baixar "https://api.github.com/repos/$repo/commits/main" -ms $msC; if ($j) { $best = @{ sha = ($j | ConvertFrom-Json).sha } } }
-    if ($best) { $v = Baixar "https://raw.githubusercontent.com/$repo/$($best.sha)/VERSION" -ms $msC; $best.v = if ($v) { $v.Trim() } else { $best.sha.Substring(0, 7) } }
+    $best = Procura-Main $msC $chave
+    # repositorio privado e este PC sem chave (ou com a chave antiga): busca a da rede e tenta de novo
+    if (-not $best -and ($chaveRuim -or (-not $chave -and $ultSt -in 401, 403, 404))) { $c2 = Chave-Codigo -Rede; if ($c2 -and $c2 -ne $chave) { $chave = $c2; $best = Procura-Main $msC $chave } }
   }
-  Log ($(if ($Sincronizar) { 'tarefa: ' } elseif ($SoBaixar) { 'por tras: ' } else { '' }) + "main: " + $(if ($best) { "$($best.v) $($best.sha)" } elseif ($dnsLento) { 'DNS lento, nao esperei' } else { 'sem resposta' }) + " ($($relogio.ElapsedMilliseconds) ms)")
+  Log ($(if ($Sincronizar) { 'tarefa: ' } elseif ($SoBaixar) { 'por tras: ' } else { '' }) + "main: " + $(if ($best) { "$($best.v) $($best.sha)" } elseif ($dnsLento) { 'DNS lento, nao esperei' } else { 'sem resposta' }) + $(if ($via -eq 'chave') { ' com a chave' }) + " ($($relogio.ElapsedMilliseconds) ms)")
   $atual = ''; if (Test-Path "$Root\sha.txt") { $atual = (Get-Content "$Root\sha.txt" -Raw).Trim() }
   $appDe = { param($sha) Join-Path $Root ('app-' + $sha.Substring(0, 10)) }
   if (-not $best -and -not ($atual -and (Test-Path -LiteralPath (Join-Path (& $appDe $atual) 'Iniciar\abrir.ps1')))) {
     # sem versao baixada neste PC: ai vale esperar o GitHub (prazo longo)
-    $refs = Baixar "https://github.com/$repo.git/info/refs?service=git-upload-pack" -ms 60000
-    if ($refs) { $m = [regex]::Match($refs, '([0-9a-f]{40}) refs/heads/main\b'); if ($m.Success) { $best = @{ sha = $m.Groups[1].Value; v = $m.Groups[1].Value.Substring(0, 7) } } }
+    if (-not $chave) { $chave = Chave-Codigo -Rede }
+    $best = Procura-Main 60000 $chave
   }
+  if ($Sincronizar) { Anota-PC $(if ($best) { $best.v } else { '' }) }
   if ($best) {
     $app = & $appDe $best.sha
     if (-not (Test-Path -LiteralPath (Join-Path $app 'Iniciar\abrir.ps1'))) {
@@ -365,7 +413,8 @@ try {
       Log "baixando $($best.v) $($best.sha)"
       $nm = if ($Sincronizar) { 'download-tarefa' } elseif ($SoBaixar) { 'download-tras' } else { 'download' }
       $zip = Join-Path $Root "$nm.zip"; $tmp = Join-Path $Root $nm
-      if (-not (Baixar "https://codeload.github.com/$repo/zip/$($best.sha)" -Out $zip)) {
+      $ok = $via -eq 'chave' -and (Baixar "https://api.github.com/repos/$repo/zipball/$($best.sha)" -Out $zip -chave $chave)
+      if (-not $ok -and -not (Baixar "https://codeload.github.com/$repo/zip/$($best.sha)" -Out $zip)) {
         if (-not (Baixar "https://github.com/$repo/archive/$($best.sha).zip" -Out $zip)) { throw 'nao consegui baixar o zip do projeto' } }
       if (Test-Path $tmp) { Remove-Item $tmp -Recurse -Force }
       Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -395,6 +444,7 @@ try {
       Write-Host 'O GitHub esta demorando - abrindo a versao ja baixada (a atualizacao baixa por tras, para a proxima vez).' -ForegroundColor Yellow
       try { Start-Process powershell.exe -WindowStyle Hidden -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$PSCommandPath`" -Root `"$Root`" -SoBaixar" } catch { Log "nao liguei o download por tras: $($_.Exception.Message)" }
     } else { Write-Host 'Nao consegui falar com o GitHub - usando a versao ja baixada.' -ForegroundColor Yellow }
+    if ($chaveRuim) { Write-Host 'ATENCAO: o Simulador parou de se atualizar neste computador (a chave de atualizacao venceu ou foi trocada). Ele abre na versao que ja estava aqui. Avise o administrador.' -ForegroundColor Yellow }
     $app = if ($atual) { & $appDe $atual } else { '' }
     if (-not $app -or -not (Test-Path -LiteralPath (Join-Path $app 'Iniciar\abrir.ps1'))) { $app = Join-Path $Root 'app' }   # versao antiga do .bat
   }
@@ -417,6 +467,8 @@ try {
   } catch { Log "nao criei a tarefa do Windows: $($_.Exception.Message)" }
   Instala-ExplorerAuto $app
   Instala-Atalho $app
+  # 5.469.0: repositorio privado = o atalho nao baixa mais este arquivo solto; ele vem da versao baixada
+  try { $nv = Join-Path $app 'Iniciar\atualizar.ps1'; if ($best -and (Test-Path -LiteralPath $nv)) { Copy-Item -LiteralPath $nv -Destination (Join-Path $Root 'atualizar.ps1') -Force } } catch {}
   if (Test-Path -LiteralPath (Join-Path $app 'Iniciar\abrir.ps1')) {
     Write-Host 'Abrindo...'
     & (Join-Path $app 'Iniciar\abrir.ps1') -App $app

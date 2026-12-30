@@ -576,7 +576,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo"><svg viewBox="0 2 138 138" role="img" aria-label="Perfil da vedação"><path d="M33 4H105L113 13.5 116 60Q117 67 119 73L134 123 121 135H17L4 123 19 73Q21 67 22 60L25 13.5Z" fill="#e82d30"/><circle cx="68" cy="111.5" r="27" fill="#1d1d1b"/></svg></div>   <!-- perfil da vedação em corte, tirado do logo Parts Seals; o mesmo desenho dos ícones app/*.png e Iniciar/simulador.ico -->
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.467.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.467.1</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -17286,6 +17286,26 @@ document.addEventListener("change", e => { const d = e.target.dataset || {}; if 
 // no GitHub ao abrir e a cada 5 min (bolinha); esta cópia só vale sem internet. Toda alteração entra no novidades.json.
 const NOV_URL = "https://raw.githubusercontent.com/mateusvinicius19-svg/Fast-Seal-Creator-5/main/novidades.json";
 const NOVIDADES = [
+ { id: "2026-12-30-manha", data: "30/12/2026", quando: "manhã", versao: "5.467.1", grupos: [
+  { ic: "🔧", t: "Programas", sub: "muda o que vai para a máquina", cor: "#d9480f", itens: [
+   ["Tarugo de PU — furo por dentro", "O tarugo vem sem furo: o primeiro passe interno agora é em <b>Ø13</b> com a <b>T1D45</b> (Ø interno abaixo de 14: <b>T4D14</b>). Antes entrava em Ø5 a 7. Vale para <b>PSA 109, PSA 108 C/ CORTE, Ciclo arruelas com chanfro, PSG 101, PSG 102, PSH 124 e PSO 110</b>. Bucha com furo não muda."]
+  ] },
+  { ic: "📐", t: "Desenhos", sub: "", cor: "#1c64b4", itens: [
+   ["Gaxetas em U — cotas", "<b>PSH 101, 103, 105, 106, 107, 107 C, 108, 117, 121, 125</b> e <b>PSE 101, 103, 105, 106, 107, 118</b>: altura e lábio aparecem <b>uma vez só</b>. Com O-ring, o canal sai <b>vazio</b>, com a profundidade. Medida <b>entre parênteses</b> é só referência."]
+  ] },
+  { ic: "🖥", t: "Telas e botões", sub: "", cor: "#2b8a3e", itens: [
+   ["Folha de processo", "O <b>💾 Salvar</b> grava uma folha com as <b>ferramentas na ordem</b>, o <b>corte da peça na cor de cada uma</b>, os Ø, a <b>fixação</b> e em qual <b>corretor</b> mexer (X ou Z). Vale para <b>todos os perfis com programa</b>. Conjunto: uma folha por peça."],
+   ["Onde abrir a folha", "Abra o programa pela <b>🔎</b> e clique em <b>🧰 Folha de processo</b>. Ela fica na <b>pasta da peça</b>, junto do desenho. <b>Não sai mais</b> como 2ª página na impressão do PSH 106."],
+   ["Trocou a bucha?", "No <b>✏️ Alterar programa</b>, mudando só a bucha, sai uma <b>folha nova</b> com ela, ao lado da original. Use a folha da <b>mesma bucha</b> do programa que está na máquina."],
+   ["Tabela de fixação", "Nova no <b>🏠 Início</b>: como prender o PU (placa com bolacha, pinça ou alumínio), a <b>folga do corte</b>, o <b>stop de cada tarugo</b> e o <b>furo real das buchas</b>."],
+   ["Botão 🔎 Conferir", "Mostra material, bucha, ferramentas, rotação, G92, tempo e o que está <b>fora da regra</b>. No <b>💾 Salvar</b>, abre sozinho só com <b>erro sério</b> (ex.: G0 dentro do material)."],
+   ["Botão Mais ▾", "Ver programa, Histórico, Ferramentas, Pastilhas, Desenho do 3D e outros foram para lá. <b>DXF e STEP</b> para o Inventor estão no <b>👁 Ver desenho</b>."],
+   ["Salvar programa aberto de fora", "Não grava mais o desenho da peça que estava no formulário. Ele pergunta: <b>montar o desenho deste programa</b> ou <b>salvar só o programa</b>."],
+   ["Alterar programa — número", "Mudou o <b>Ø</b> ou a <b>altura</b>? O <b>💾 Salvar</b> mostra a peça antiga e a nova e pergunta se é <b>número novo</b> ou gravar em cima."],
+   ["Programa editado à mão", "Mudar um campo agora <b>pergunta antes</b> de refazer o programa: <b>Cancelar</b> mantém a sua edição. Salvando <b>sem rede</b>, a edição também vai junto."],
+   ["Gravou em cima ou deu falha?", "O programa antigo fica <b>guardado</b> antes de ser substituído. Mensagem em <b>vermelho</b>: alguma coisa não gravou, leia."]
+  ] }
+ ] },
  { id: "2026-12-29-tarde", data: "29/12/2026", quando: "tarde", versao: "5.451.1", grupos: [
   { ic: "🔧", t: "Programas", sub: "muda o que vai para a máquina", cor: "#d9480f", itens: [
    ["Anéis em latão — corte", "<b>PSE/PSH 138, PSE/PSH 238 e PSE 300</b> em latão agora cortam com a <b>T6D16</b> (bedame 2 mm); era a T8D8. Interno, externo e <b>G92</b> descem <b>1 mm a mais</b>. Programa e desenho saem escritos <b>LATÃO</b>."],

@@ -3,7 +3,7 @@
   "id": "2026-12-30",
   "data": "30/12/2026",
   "quando": "",
-  "versao": "5.470.0",
+  "versao": "5.471.0",
   "grupos": [
    {
     "ic": "🖥",
@@ -39,6 +39,10 @@
     "sub": "",
     "cor": "#1971c2",
     "itens": [
+     [
+      "Tolerância geral sai no desenho",
+      "O que você escreve em <b>Tolerância geral (texto no desenho)</b> não aparecia. Agora sai em negrito embaixo da nota, acima do carimbo."
+     ],
      [
       "Texto não sai mais da folha",
       "<b>PSR 118</b>, <b>PSH 124 (DHR)</b>, <b>PSE 125 (DPR)</b>, <b>PSH 110</b>, <b>PSA 109</b>, <b>PSE 104</b> e <b>PSE / PSH 120</b>: a nota e as cotas que eram cortadas na impressão agora saem inteiras, em mais de uma linha. As medidas não mudaram."

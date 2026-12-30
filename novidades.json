@@ -3,7 +3,7 @@
   "id": "2026-12-30",
   "data": "30/12/2026",
   "quando": "",
-  "versao": "5.468.0",
+  "versao": "5.470.0",
   "grupos": [
    {
     "ic": "🖥",
@@ -11,6 +11,10 @@
     "sub": "",
     "cor": "#2b8a3e",
     "itens": [
+     [
+      "Bucha aparece na simulação",
+      "Nas <b>arruelas</b>, <b>guias</b>, <b>DH</b>, <b>DHR</b>, <b>DPR</b>, <b>PSO 109 / 110</b> e no <b>tarugo</b>, a simulação agora mostra a <b>bucha</b> no fundo e na legenda, como já fazia nas gaxetas. No <b>tema escuro</b>, os textos de Ferramentas, Escolha o perfil e Alterar programa ficaram legíveis."
+     ],
      [
       "Pesquisa do Início acha pelo nome comum",
       "Digite <b>gaxeta de haste</b>, <b>oring</b>, <b>teflon</b> ou o código do Fast Seal (<b>RS20A</b>, <b>PS16P</b>) e aparecem os perfis certos. <b>Manual</b>, <b>tolerância</b> ou <b>paquímetro</b> mostram os documentos. <b>Ctrl + M</b> abre a pesquisa de qualquer perfil."
@@ -26,6 +30,18 @@
      [
       "Folha de processo em todos os perfis",
       "O <b>💾 Salvar</b> grava uma folha com as <b>ferramentas na ordem</b>, o <b>corte da peça na cor de cada uma</b>, os <b>Ø que ela dá</b>, em qual <b>corretor</b> mexer e a <b>fixação</b>. Para conferir na máquina: abra o programa pela <b>🔎</b> e clique em <b>🧰 Folha de processo</b>. Fica na <b>pasta da peça</b>, junto do desenho, e não sai na impressão. Conjunto: uma folha por peça. Trocou a <b>bucha</b> no <b>✏️ Alterar programa</b>: sai uma folha nova com ela, ao lado da original."
+     ]
+    ]
+   },
+   {
+    "ic": "📐",
+    "t": "Desenhos",
+    "sub": "",
+    "cor": "#1971c2",
+    "itens": [
+     [
+      "Texto não sai mais da folha",
+      "<b>PSR 118</b>, <b>PSH 124 (DHR)</b>, <b>PSE 125 (DPR)</b>, <b>PSH 110</b>, <b>PSA 109</b>, <b>PSE 104</b> e <b>PSE / PSH 120</b>: a nota e as cotas que eram cortadas na impressão agora saem inteiras, em mais de uma linha. As medidas não mudaram."
      ]
     ]
    }

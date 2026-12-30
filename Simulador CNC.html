@@ -259,6 +259,12 @@ header .logo{background:#fff;box-shadow:0 0 0 1px var(--line),0 1px 4px rgba(16,
 /* janelas montadas pelo programa com fundo branco no estilo: ficam escuras (o desenho / folha continua branco) */
 [data-theme="dark"] div[style*="background:#fff;"],[data-theme="dark"] form[style*="background:#fff;"]{background:var(--card)!important;color:var(--text)!important}
 [data-theme="dark"] .ferrc>div[style*="color:#333"]{color:var(--text)!important}   /* 5.442.0: cartão das Ferramentas ilegível no escuro */
+/* 5.470.0: textos cinza e vermelho escuro quase apagados no tema escuro (Ferramentas, Escolha o perfil, Alterar, Peça pela mensagem, Conferir, Mesa) */
+[data-theme="dark"] :is(.ferrc,#altModal,#pecaModal,#verModal,#btnProf) [style*="color:#555"],[data-theme="dark"] :is(.ferrc,#altModal,#pecaModal,#verModal,#btnProf) [style*="color:#666"],[data-theme="dark"] :is(.ferrc,#altModal,#pecaModal,#verModal,#btnProf) [style*="color:#888"],[data-theme="dark"] #altInfo{color:#b8c0cc!important}
+[data-theme="dark"] .ferrc b[style*="19px"],[data-theme="dark"] #profModal div[style*="uppercase"]{color:#ff8f87!important}
+[data-theme="dark"] #verMsg,[data-theme="dark"] #verCopia[style*="b45309"],[data-theme="dark"] #verCopia[style*="180, 83"]{color:#f0c75e!important}
+[data-theme="dark"] div[style*="background:#ebfbee"],[data-theme="dark"] div[style*="background:#fff0f0"],[data-theme="dark"] div[style*="background:#fff8e6"]{color:#1d232c!important}
+[data-theme="dark"] #mesaModal .mb.on{color:#10252a}[data-theme="dark"] #mesaModal .mabas button.on{color:#ff8f87;border-color:#ff8f87}
 [data-theme="dark"] #loginOv > div{background:var(--card)!important;color:var(--text)!important}
 /* 5.446.0: Usuário, Senha, explicações e "Senha errada" ilegíveis no tema escuro */
 [data-theme="dark"] #loginOv label[style*="color:#333"]{color:var(--text)!important}
@@ -576,7 +582,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo"><svg viewBox="0 2 138 138" role="img" aria-label="Perfil da vedação"><path d="M33 4H105L113 13.5 116 60Q117 67 119 73L134 123 121 135H17L4 123 19 73Q21 67 22 60L25 13.5Z" fill="#e82d30"/><circle cx="68" cy="111.5" r="27" fill="#1d1d1b"/></svg></div>   <!-- perfil da vedação em corte, tirado do logo Parts Seals; o mesmo desenho dos ícones app/*.png e Iniciar/simulador.ico -->
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.468.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.470.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -995,6 +1001,7 @@ function load(src, name){
   state.src = src; state.fileName = name || "Programa colado";
   const p = parseProgram(src);
   Object.assign(state, {lines: p.lines, moves: p.moves, total: p.total, header: p.header, tube: p.tube});
+  { const b = p.tube ? null : buchaDoProg(p.lines.map(l => l.raw)); state.buchaSim = p.tube || (b && { i: b[0], o: b[1] }); }   // 5.470.0: ";BUCHA AxB" também aparece na simulação (state.tube continua só o TUBE: o corte do 3D usa ele)
   state.tools = [...new Set(p.moves.map(m => m.tool))];
   state.toolColor = {}; state.tools.forEach((t, k) => state.toolColor[t] = TOOL_COLORS[k % TOOL_COLORS.length]);
   state.parse = p;
@@ -1029,7 +1036,7 @@ function renderLegend(){
     try { const f = ferrInfo(t); if (f){ s.title = f.nome + " — clique para ver na biblioteca"; s.style.cursor = "pointer"; s.onclick = () => openFerr(t); } } catch(e){}   // 🧰 biblioteca
     lg.appendChild(s); });
   const r = document.createElement("span"); r.innerHTML = `<i style="background:repeating-linear-gradient(90deg,var(--rapid) 0 4px,transparent 4px 7px)"></i>Rápido G0`; lg.appendChild(r);
-  if (state.tube){ const tb = document.createElement("span"); tb.innerHTML = `<i style="background:#e9dcc6;height:9px"></i>Tubo ${state.tube.i}/${state.tube.o}`; lg.appendChild(tb); }
+  if (state.buchaSim){ const b = state.buchaSim, tb = document.createElement("span"); tb.innerHTML = `<i style="background:#e9dcc6;height:9px"></i>${state.tube ? "Tubo" : b.i > 0 ? "Bucha" : "Tarugo"} ${b.i > 0 ? b.i + "/" : "Ø"}${b.o}`; lg.appendChild(tb); }
 }
 function fmtN(v, d=2){ return v.toLocaleString("pt-BR", {minimumFractionDigits: d, maximumFractionDigits: d}); }
 function stats(){
@@ -1119,9 +1126,9 @@ function draw(){
   let [, ay] = toScr(0, 0); ctx.beginPath(); ctx.moveTo(0, ay); ctx.lineTo(w, ay); ctx.stroke();
   if (!state.moves.length) return;
   // tube (stock)
-  if (state.tube){
+  if (state.buchaSim){
     const b = bbox(m => m.type !== 0);
-    if (b){ const [x0, y0] = toScr(b.z0, state.tube.o/2), [x1, y1] = toScr(Math.min(0, b.z1) + 0.5, state.tube.i/2);
+    if (b){ const [x0, y0] = toScr(b.z0, state.buchaSim.o/2), [x1, y1] = toScr(Math.min(0, b.z1) + 0.5, state.buchaSim.i/2);
       ctx.fillStyle = "rgba(214,190,150,.22)"; ctx.fillRect(x0, y0, x1 - x0, y1 - y0); }
   }
   const showR = $("showRapid").checked, ghost = $("showGhost").checked;
@@ -3478,7 +3485,7 @@ function psh120ViewsSVG(p, PT){
       g += ord(xf + 28, PY(rO), yB, xf, "Ø " + f(G.ringO) + " (anel)");
       g += ord(xf + 56, PY(rI), yB, xf, tolMk("Ø " + f(G.d), p.tiS, p.tiI));
       g += ord(xf + 84, PY(rBot), yB, PX(G.zc), tl("Ø " + f(G.apex), G.tol.A));
-      g += call(PX(-G.w / 2), PY((rI + rO) / 2), xb - 12, yTop - 8, `anel de apoio Ø${f(G.ringI)} x Ø${f(G.ringO)} x ${ringHTol(p, G.w)} (2x)`, "end");
+      g += call(PX(-G.w / 2), PY((rI + rO) / 2), xb - 12, yTop - 8, `x ${ringHTol(p, G.w)} (2x)`, "end") + ["anel de apoio", `Ø${f(G.ringI)} x Ø${f(G.ringO)}`].map((t, i) => `<text x="${xb - 15}" y="${yTop - 32 + 14 * i}" class="tn" text-anchor="end">${t}</text>`).join("");   // 5.470.0: em 3 linhas (saía da folha)
       g += call(PX(G.zc - G.R * 0.5), PY(G.rc - G.R * 0.87), PX(G.zc) + 40, yBot + 18, `R${f(G.R)} · tangentes a ${G.ang}°`, "start");
     } else {
       const xs = xb - 44, xt = xf + 34;
@@ -3491,7 +3498,7 @@ function psh120ViewsSVG(p, PT){
          + hdim(xb, xl1, yC, f(G.w)) + hdim(xl1, xl2, yC, f(2 * G.R)) + hdim(xl2, xf, yC, f(G.w));
       g += call(PX(-G.chI / 2), PY(rTop - G.chI / 2), xf + 8, yTop - 8, `${f(G.chI)} x 45°`, "start");
       g += call(PX(-H + G.chI / 2), PY(rTop - G.chI * G.T30 / 2), xb - 12, yTop - 8, `${f(G.chI)} x 30°`, "end");
-      g += call(PX(-G.w / 2), PY((rI + rO) / 2), xf + 8, yBot + 56, `anel de apoio altura ${ringHTol(p, G.w)} x ${f((G.ringO - G.ringI) / 2)} (2x)`, "start");
+      g += call(PX(-G.w / 2), PY((rI + rO) / 2), xf + 8, yBot + 56, `altura ${ringHTol(p, G.w)} x ${f((G.ringO - G.ringI) / 2)} (2x)`, "start") + `<text x="${xf + 11}" y="${yBot + 46}" class="tn" text-anchor="start">anel de apoio</text>`;
     }
   });
   return g;
@@ -3537,7 +3544,7 @@ function pse120ViewsSVG(p, PT){
       g += ord(xb - 34, PY(G.d / 2), yB, PX(-H + G.chI), tolMk("Ø " + f(G.d), p.tiS, p.tiI));
       g += ord(xb - 62, PY(G.s), yB, xb, "Ø " + f(G.seat));
       g += ord(xf + 28, PY(G.ringI / 2), yB, xf, "Ø " + f(G.ringI) + " (anel)");
-      g += call(PX(-G.w / 2), PY((rI + rO) / 2), xb - 12, yTop - 8, `anel de apoio Ø${f(G.ringI)} x Ø${f(G.ringO)} x ${ringHTol(p, G.w)} (2x)`, "end");
+      g += call(PX(-G.w / 2), PY((rI + rO) / 2), xb - 12, yTop - 8, `x ${ringHTol(p, G.w)} (2x)`, "end") + ["anel de apoio", `Ø${f(G.ringI)} x Ø${f(G.ringO)}`].map((t, i) => `<text x="${xb - 15}" y="${yTop - 32 + 14 * i}" class="tn" text-anchor="end">${t}</text>`).join("");   // 5.470.0: em 3 linhas (saía da folha)
       g += ord(xf + 56, PY(rO), yB, xf, tolMk("Ø " + f(G.D), p.teS, p.teI));
       g += ord(xf + 84, PY(rTop), yB, PX(G.zc), tl("Ø " + f(G.apex), G.tol.D));
       g += call(PX(G.zc - G.R * 0.5), PY(G.rc + G.R * 0.87), PX(G.zc) + 40, yTop - 8, `R${f(G.R)}`, "start");
@@ -3548,7 +3555,7 @@ function pse120ViewsSVG(p, PT){
       const xt2 = xf + 84; g += ln(PX(G.zc), PY(rTop), xt2 + 5, PY(rTop), "e") + ln(xf, PY(G.d / 2), xt2 + 5, PY(G.d / 2), "e") + vdim(xt2, PY(rTop), PY(G.d / 2), tl(f((G.apex - G.d) / 2), G.tol.sec), 1);
       g += call(PX(-G.chI / 2), PY(G.d / 2 + G.chI / 2), xf + 8, yBot + 14, `${f(G.chI)} x 45°`, "start");
       g += call(PX(-H + G.chI / 2), PY(G.d / 2 + G.chI * G.T30 / 2), xb - 12, PY(G.d / 2) + 24, `${f(G.chI)} x 30°`, "end");
-      g += call(PX(-G.w / 2), PY((rI + rO) / 2), xf + 8, yTop - 8, `anel de apoio altura ${ringHTol(p, G.w)} x ${f((G.ringO - G.ringI) / 2)} (2x)`, "start");
+      g += call(PX(-G.w / 2), PY((rI + rO) / 2), xf + 8, yTop - 8, `altura ${ringHTol(p, G.w)} x ${f((G.ringO - G.ringI) / 2)} (2x)`, "start") + `<text x="${xf + 11}" y="${yTop - 18}" class="tn" text-anchor="start">anel de apoio</text>`;
     }
   });
   return g;
@@ -13517,6 +13524,15 @@ function chanfrosIguais(g, tras){
 }
 // 5.399.0: perfis do desenho comum (CORTE A-A / DETALHE B) com o contorno em z = 0 na frente — viram para a frente (Z0) ficar à DIREITA. Os outros já saem assim
 const FRENTE_DIR = ["iso", "semch", "psa108", "psa108c", "psa108f", "psa108a", "psg101", "psg102", "psg106", "dhr", "pso110", "pso111", "pse22", "psh110t"];
+// 5.470.0: nota do desenho que não cabe na largura quebra nos " · " (as que cabem saem iguais, numa linha só)
+let NOTA_CTX = null;
+function notaLinhas(t, max, px){
+  const c = NOTA_CTX = NOTA_CTX || document.createElement("canvas").getContext("2d"); c.font = px + "px Arial, sans-serif";
+  const w = x => c.measureText(x.replace(/\s+/g, " ")).width, s = String(t ?? "");
+  if (w(s) <= max) return [s];
+  const L = []; for (const q of s.split(/\s*·\s*/)){ const k = L.length - 1, j = k >= 0 ? L[k] + " · " + q : q; if (k >= 0 && w(j) <= max) L[k] = j; else L.push(q); }
+  return L;
+}
 function drawingSVGCore(p){ // PSE 120 (usuário 16/11/2026): UM desenho só para as duas peças (ANEL GT e anel de apoio) — o do conjunto; ringDrawP não é mais usado aqui
   if (p && is138(p.tipoGen)) p = pse138DrawP(p);   // PSE 138 (03/12/2026): desenho da peça escolhida (anel PTFE ou arruela A) com as medidas dela
    if (p && p.tipoGen === "psh107c") p = psh107cDrawP(p);   // PSH 107 com calço: folha da peça escolhida
@@ -13642,7 +13658,8 @@ function drawingSVGCore(p){ // PSE 120 (usuário 16/11/2026): UM desenho só par
   } else if (p.tipoGen === "psr118") {   // PSR 118: medidas da tabela (B, C, D, R), convite da ponta e O-ring (tracejado)
     const G = psr118Geom(p), M = z => DX(-h - z);   // desenho invertido: lábio à direita (dzb), corpo à esquerda (dzf)
     g += `<circle cx="${M(G.za).toFixed(2)}" cy="${DY(G.rC).toFixed(2)}" r="${(G.R * ds).toFixed(2)}" fill="none" stroke="#555" stroke-width="0.8" stroke-dasharray="4 3"/>`;
-    g += call(M(0), DY(G.rT), dzb + 22, dyE - 22, `ponta Ø${fmtN(2 * G.rT, 2)} · paralelo ${fmtN(G.P, 2)} (convite ${fmtN(G.cv, 2)})`);
+    g += call(M(0), DY(G.rT), dzb + 22, dyE - 22, `convite ${fmtN(G.cv, 2)}`);
+    g += [`ponta Ø${fmtN(2 * G.rT, 2)}`, `paralelo ${fmtN(G.P, 2)}`].map((t, i) => `<text x="${dzb + 26}" y="${dyE - 44 + 13 * i}" class="tn" text-anchor="start">${t}</text>`).join("");   // 5.470.0: em 3 linhas (saía da folha)
     g += call(M(-G.P - G.Lc - 0.1), DY(G.rL), dzb + 22, dyI + 26, `lábio Ø${fmtN(2 * G.rL, 2)}`);
     // 5.136.0 (usuário 03/12/2026): cota D (do furo até o lábio) com a tolerância da secção do PSH 129 (+0,1 / −0,05) e o chanfro do raio no Ø ext.
     const xD = dzb + 62; g += ext(M(-G.P - G.Lc - 0.1) + 4, DY(G.rL), xD + 8, DY(G.rL)) + ext(dzb + 4, dyI, xD + 8, dyI) + dimV(xD, DY(G.rL), dyI, tolMk("D " + fmtN(G.Dl, 2), "0.1", "-0.05"), 1);
@@ -13859,7 +13876,7 @@ function drawingSVGCore(p){ // PSE 120 (usuário 16/11/2026): UM desenho só par
     g += `<rect x="${X(0).toFixed(2)}" y="${Y(G.D / 2).toFixed(2)}" width="${(G.H * sc).toFixed(2)}" height="${(G.S * sc).toFixed(2)}" fill="none" stroke="#777" stroke-width="0.8" stroke-dasharray="4 3"/>`;
     g += ext(X(0), Y(G.D / 2) - 3, X(0), Y(G.D / 2) - 16) + ext(X(G.H), Y(G.D / 2) - 3, X(G.H), Y(G.D / 2) - 16) + dimH(X(0), X(G.H), Y(G.D / 2) - 12, "H " + f2(G.H));
     g += `<text x="${X(G.H / 2)}" y="${Y(G.d / 2) + 20}" class="vt" text-anchor="middle" style="font-size:12px">CONJUNTO MONTADO</text>` +
-         `<text x="${X(G.H / 2)}" y="${Y(G.d / 2) + 33}" class="n" text-anchor="middle">base + ${n} intermediárias + tampa · ${fmtN(Lp, 2)} cada · V 30°</text>`;
+         `<text x="${X(G.H / 2)}" y="${Y(G.d / 2) + 33}" class="n" text-anchor="middle">base + ${n} intermediárias + tampa${PT ? `</text><text x="${X(G.H / 2)}" y="${Y(G.d / 2) + 46}" class="n" text-anchor="middle">` : " · "}${fmtN(Lp, 2)} cada · V 30°</text>`;
   }
   if ((isPSG(p.tipoGen) || p.tipoGen === "psa108c") && p.corte !== "N"){   // v5.73.0: PSA 108 C/ CORTE também · v5.21.1 (PSG 103 sem corte: sem a vista do corte): corte da guia (aberto em cima) + vista de fora com o ângulo
     const ang = psgAng(p), gp = 3, yTop = fy0 - re * fs, yBot = fy0 - ri * fs;
@@ -13896,17 +13913,18 @@ p.tipoGen === "psr101" ? (() => { const G = psr101Geom(p); return [`Raspador PSR
   if (isDPD(p)) { const g = dpdGeom(p); notes.push(`Canal interno (PSE 142 DPD): raio R${fv3(g.R)} · profundidade ${fv3(g.dg)} (no raio) · largura ${fv3(g.w)} no meio da altura · O-ring ${fmtN(g.oc, 2)}`); }   // 5.169.0
   if (COTA_MED.includes(p.tipoGen) && notes[0]) notes[0] = notes[0].replace(/ · canal R[^·]*(?= ·)/, "").replace(/( · canal fundo reto), 2x R[^·]*(?= ·)/, "$1");   // 5.448.0: o raio do canal é referência, sem tolerância
   const nb = PT ? 832 : 511, nY = p.tolG ? nb - 15 : nb - 3;
+  const nL = notaLinhas(notes[0], W - 44, PT ? 9 : 11.5);   // 5.470.0: nota comprida em 2 linhas (saía da folha)
   // 5.111.0 (usuário 30/11/2026): VISTA ISOMÉTRICA com recorte de 1/4 em todas as peças de Ø externo até 100; 5.112.0: no canto de
   // baixo à direita — se não couber, as vistas vão um pouco para a esquerda (as notas e o carimbo não mexem). p.isoPropria = o
   // desenho já traz a sua (BUCHA 35824).
   const prt = dwgPrintOf(p);   // 5.211.0: print colado (Ctrl+V) no lugar das vistas — notas e carimbo continuam
   if (prt){ const ax = 26, ay = 26, aw = W - 52, ah = nY - 24 - ay, k = Math.min(aw / prt.w, ah / prt.h), iw = prt.w * k, ih = prt.h * k;
     g = `<image href="${prt.url}" x="${(ax + (aw - iw) / 2).toFixed(1)}" y="${(ay + (ah - ih) / 2).toFixed(1)}" width="${iw.toFixed(1)}" height="${ih.toFixed(1)}" preserveAspectRatio="xMidYMid meet"/>`; }
-  else if ((p.dext > 0 && p.dext <= ISO_DMAX || p.aco108) && !p.isoPropria) try { const iso = isoAutoSVG(rosc ? psg104RoscaProf(p, prof, rosc) : p.profIso || prof, W, H, nY - 26, g, p.tipoGen === "psh110",
+  else if ((p.dext > 0 && p.dext <= ISO_DMAX || p.aco108) && !p.isoPropria) try { const iso = isoAutoSVG(rosc ? psg104RoscaProf(p, prof, rosc) : p.profIso || prof, W, H, nY - 26 - 13 * Math.max(0, nL.length + (notes[1] ? 1 : 0) - 2), g, p.tipoGen === "psh110",
       (isPSG(p.tipoGen) || p.tipoGen === "psa108c") && p.corte !== "N" ? { ang: psgAng(p), gap: Math.max(psgAcr(p) > 0 ? PSG_SERRA : 0.5, p.dext * 0.03), th: ISO_CORTE_TH } : null, p.furosFace && p.furosFace.length ? (p.furos3D || []).concat(p.furosFace) : p.furos3D, p.aco108 ? (x0, y0, S) => flangeMoldeSVG(p, x0, y0, S) : null);   // peça com corte = só o corte · 5.243.0: FLANGE = montagem no molde
     if (iso.shift > 0) g = `<g transform="translate(${-iso.shift},0)">${g}</g>`; g += iso.svg; } catch(e){}
-  g += `<text x="30" y="${nY}" class="n" ${PT ? 'style="font-size:9px"' : ""}>${esc(notes[0])}</text>`;
-  if (notes[1]) g += `<text x="30" y="${nY - 13}" class="n" style="font-weight:700${PT ? ";font-size:9px" : ""}">${esc(notes[1])}</text>`;   // 2ª linha: anel ativador (DP/DH) if (p.tolG) g += `<text x="30" y="${nb}" class="n" style="font-weight:700">${esc(p.tolG)}</text>`;
+  nL.forEach((l, i) => { g += `<text x="30" y="${nY - 13 * (nL.length - 1 - i)}" class="n" ${PT ? 'style="font-size:9px"' : ""}>${esc(l)}</text>`; });
+  if (notes[1]) g += `<text x="30" y="${nY - 13 * nL.length}" class="n" style="font-weight:700${PT ? ";font-size:9px" : ""}">${esc(notes[1])}</text>`;   // 2ª linha: anel ativador (DP/DH) if (p.tolG) g += `<text x="30" y="${nb}" class="n" style="font-weight:700">${esc(p.tolG)}</text>`;
 
   // ---- CABEÇALHO PARTS SEALS ----
   const L = 20, R = W - 20, B = H - 20, T0 = B - 256;

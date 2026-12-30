@@ -5,6 +5,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.470.0 — Desenho sem texto cortado, bucha na simulação e tema escuro (30/12/2026)
+- Usuário: "Pode fazer os 3" (itens 9, 35 e 37 da ronda de 30/12).
+- Desenho: a nota comprida quebra em 2 linhas quando não cabe na folha (`notaLinhas`): PSR 118, PSH 124 (DHR), PSE 125 (DPR), PSH 110, PSH 110 30°, PSA 109, PSE 104 e PSG 106 em medida pequena. As que já cabiam saem iguais.
+- PSR 118: cota da ponta em 3 linhas (ponta Ø, paralelo, convite). PSE / PSH 120: texto do anel de apoio em mais linhas. PSH 110 30°: legenda do conjunto montado em 2 linhas.
+- Simulação: a bucha de `;BUCHA AxB` aparece no fundo e na legenda (arruelas, guias, DH, DHR, DPR, PSO 109 / 110; tarugo = "Tarugo Ø"). `state.buchaSim`; o `state.tube` continua só o TUBE.
+- Tema escuro: textos legíveis em Ferramentas, Escolha o perfil, Alterar programa, Peça pela mensagem, Conferir e Mesa.
+- Falta: folha deitada do PSE 102, PSE 104 e PSH 102 (texto do calço e uma cota de Ø passam da folha). Nenhum programa muda.
 ## 5.468.0 — Pesquisa do Início pelo nome comum, código do Fast Seal e documentos (30/12/2026)
 - Usuário: "Pesquisa do Início" (item 24 da ronda de 30/12). "gaxeta de haste", "oring", "RS20A", "manual" e "tolerância" não achavam nada.
 - `profBusca`: cada perfil responde também pela família, pela descrição (`PROF_DESC`), por gaxeta / teflon / ptfe e pelo código do Fast Seal (`PROF_FSC`, que também sai na dica do cartão). Hífen, plural e "de / com / para" não atrapalham.

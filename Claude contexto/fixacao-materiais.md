@@ -1,6 +1,6 @@
 # Fixação de materiais no torno (usuário, 30/12/2026)
 
-Informação para a folha de processo (🧰 Folha de ferramentas). **Não usar nos geradores** até o usuário pedir: "não mexer ainda em nada os programas".
+Informação para a folha de processo (🧰 Folha de processo). **Não usar nos geradores** até o usuário pedir: "não mexer ainda em nada os programas".
 
 ## PU
 - Tarugo: sem furo, 300 mm, direto na placa: pelo menos 80 mm para dentro; para fora (stop), no máximo: até Ø 20 = 1 x o Ø; acima de 20 até 35 = 1,5 x; acima de 35 até 40 = 1,75 x; acima de 40 = 2 x. A sobra é colada em outro pedaço (segura melhor que a pinça).

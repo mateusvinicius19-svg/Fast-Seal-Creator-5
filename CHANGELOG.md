@@ -5,6 +5,13 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.461.0 — Barra do perfil: botões repetidos no Mais (30/12/2026)
+- Usuário: "esses botões todos eles são realmente usados?" → "Sim" para tirar o DESENHOS e juntar os repetidos.
+- À vista: Salvar, Conferir, Ver desenho, Salvar só o desenho, Folha de processo (PSH 106) e Alterar programa. No **Mais ▾** (`#genMais`): Ver programa, Histórico, Ferramentas, Pastilhas, Desenho do programa, Desenho do 3D e Mesa de desenho (continuam no Início). Pastilha no mínimo: o aviso aparece no Mais.
+- 📁 DESENHOS escondido, como os outros botões de pasta (a pasta é fixa pelo servidor).
+- 📐 Desenho juntou com o 👁 Ver desenho, que ganhou Linhas p/ Inventor (DXF), 3D p/ Inventor (STEP) e Baixar SVG. O `btnDraw` continua no HTML, escondido, para o `gerar-programa.js`.
+- `testar-perfis`: passa pelo Ver desenho, que monta a folha de verdade (o Desenho parava na pergunta do Cód. interno).
+- Nenhum programa nem desenho muda.
 ## 5.460.1 — PSH 106: corretor em X e Z na folha de processo (30/12/2026)
 - Usuário: "Melhor alterar para x e z". "D2, I (X)" virou "D2, em X" e "D5, K (Z)" virou "D5, em Z", para servir na Fagor e na MCS. Só a folha: nenhum programa nem desenho muda.
 ## 5.460.0 — Tabela de fixação no Início e folha só com a do item (30/12/2026)

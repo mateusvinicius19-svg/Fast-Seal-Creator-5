@@ -121,6 +121,9 @@ canvas.drag{cursor:grabbing}
 .params .fields{max-height:190px;overflow:auto;padding-right:4px}
 .genbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
 .genbar .note{flex-basis:100%}
+.mais>summary{list-style:none}.mais>summary::-webkit-details-marker{display:none}.mais>summary::after{content:"\25BE"}.mais[open]>summary::after{content:"\25B4"}   /* 5.461.0: Mais (consultas e outros desenhos) */
+.genbar .mais[open]{flex-basis:100%}.maisB{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;padding:8px;border:1px solid var(--line);border-radius:8px}
+#btnDraw[hidden]{display:none!important}
 .left .code{min-height:160px}
 .dwg .box{width:min(1180px,96vw);height:min(900px,94vh)}
 .dwgf{grid-template-columns:repeat(8,1fr)}
@@ -516,7 +519,7 @@ html:not(:has(#home)) :is(#tmCai,#tmCanto),html:has(#home[style*="display: none"
 .modo-celular .fields label{font-size:12px}
 .modo-celular input,.modo-celular select,.modo-celular textarea{font-size:16px}   /* 16px: o iPhone não dá zoom ao tocar no campo */
 .modo-celular .genbar .btn{flex:1 1 auto;justify-content:center}
-.modo-celular #genBox .genbar > button:not(#btnSave):not(#btnPreview):not(#btnDraw){display:none!important}   /* no celular: Salvar (fila), Ver desenho e Desenho */
+.modo-celular #genBox .genbar > button:not(#btnSave):not(#btnPreview),.modo-celular #genMais{display:none!important}   /* no celular: Salvar (fila) e Ver desenho */
 .modo-celular .codecol{height:260px!important}
 .modo-celular .codecol h2{font-size:13px}
 .modo-celular .stage{min-height:260px!important;height:52vh!important}
@@ -573,7 +576,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo"><svg viewBox="0 2 138 138" role="img" aria-label="Perfil da vedação"><path d="M33 4H105L113 13.5 116 60Q117 67 119 73L134 123 121 135H17L4 123 19 73Q21 67 22 60L25 13.5Z" fill="#e82d30"/><circle cx="68" cy="111.5" r="27" fill="#1d1d1b"/></svg></div>   <!-- perfil da vedação em corte, tirado do logo Parts Seals; o mesmo desenho dos ícones app/*.png e Iniciar/simulador.ico -->
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.460.1</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.461.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -630,9 +633,10 @@ if (/[?&]fila=/.test(location.search)){
       <details class="params" id="buchaBox" style="display:none"><summary id="buchaSum">Buchas (tabela + adicionadas)</summary><div class="buchas" id="buchaList"></div><div class="fields soAdm"><label>Ø interno da bucha<input id="bNewI" type="text" inputmode="decimal"></label><label>Ø externo da bucha<input id="bNewO" type="text" inputmode="decimal"></label></div><button class="btn soAdm" id="bAdd" type="button">+ Adicionar bucha</button> <span class="note">Vermelha: a escolhida (a mais leve que serve, com 1 mm de folga). T = tarugo. Amarelas: adicionadas. ✕ remove. Mudanças ficam salvas neste computador.</span></details>
       <div class="genbar">
         <button class="btn primary" id="btnCopy" style="display:none">&#x29C9; Copiar</button>
-        <button class="btn" id="btnSave" title="Salva o Fagor (.PIT) no Programas_CNC e a versão convertida (.txt) no MCS 500">&#x1F4BE; Salvar Fagor + MCS 500</button><button class="btn" id="btnConf" type="button" title="Confere o programa que está na tela: material, bucha, ferramentas, corte e G92, e mostra o que está fora da regra (não salva nada)">&#x1F50E; Conferir</button><button class="btn" id="btnPrint110" style="display:none" title="PSH 110: imprime os 3 desenhos do conjunto (intermediária, base A e tampa B) com as medidas da tela">&#x1F5A8; Imprimir os 3</button><button class="btn" id="btnSaveDes" style="display:none" title="Grava SÓ o desenho (PDF) na pasta DESENHOS para um programa que já existe — não mexe no .PIT nem no MCS 500">&#x1F4D0; Salvar só o desenho</button><button class="btn" id="btnPreview" style="display:none" title="Ver o desenho desta peça antes de salvar (não salva nada e não pede o código)">&#x1F441; Ver desenho</button><button class="btn" id="btnFolhaFerr" style="display:none" title="Folha de consulta para a máquina: as ferramentas na ordem em que entram, o corte da peça na cor de cada uma e em qual corretor mexer. Fica salva com o programa: abra o programa pela lupa e clique aqui.">&#x1F9F0; Folha de processo</button><button class="btn" id="btnCopyMcs" style="display:none" title="Copia a versão convertida para o MCS 500">&#x29C9; Copiar MCS</button><button class="btn" id="btnDirRoot" style="display:none" title="Pasta única PROJETOS da rede (tem Programas_CNC, MCS 500 e DESENHOS): escolha uma vez; nos outros dias é só clicar e Permitir">&#x1F513; PROJETOS</button><button class="btn" id="btnDirProg" style="display:none" title="Escolher a pasta PROJETOS\Programas_CNC">&#x1F4C1; Programas_CNC</button><button class="btn" id="btnDirMcs" style="display:none" title="Escolher a pasta PROJETOS\Programas_CNC\MCS 500">&#x1F4C1; MCS 500</button><button class="btn" id="btnAlt" title="Abrir um programa do Programas_CNC pelo número e refazer com outra bucha (salva como NNNNNN BIxBO — o original não muda)">&#x270F;&#xFE0F; Alterar programa</button><button class="btn" id="btnVer" title="Digitar o número e ver o programa e as variantes (NNNNNN BIxBO...)">&#x1F50E; Ver programa</button><button class="btn" id="btnPast" title="Estoque de pastilhas: entrada, baixa e histórico">&#x1F9F0; Pastilhas</button><button class="btn" id="btnHist" title="Programas salvos pelo Simulador (Programas_CNC\Historico Simulador CNC.csv)">&#x1F4CB; Histórico</button><button class="btn" id="btnDirDes" title="Escolher a pasta PROJETOS\DESENHOS">&#x1F4C1; DESENHOS</button>
-        <button class="btn" id="btnDraw" style="display:none">&#x1F4D0; Desenho</button>
-        <button class="btn" id="btnProgDes" title="Desenho a partir do programa aberto/gerado: simula a usinagem e cota a peça que sobra (como o desenho do 3D).">&#x1F4D0; Desenho do programa</button><button class="btn" id="btn3D" title="Desenho a partir do Inventor: DXF do esboço do perfil (botão direito no esboço do Revolve → Exportar esboço como → DXF, medidas exatas) ou STL (Arquivo → Exportar → Formato CAD → STL, mm). Também dá para arrastar o arquivo para a tela.">&#x1F9CA; Desenho do 3D (Inventor)</button><input type="file" id="file3D" accept=".stl,.dxf" style="display:none">
+        <button class="btn" id="btnSave" title="Salva o Fagor (.PIT) no Programas_CNC e a versão convertida (.txt) no MCS 500">&#x1F4BE; Salvar Fagor + MCS 500</button><button class="btn" id="btnConf" type="button" title="Confere o programa que está na tela: material, bucha, ferramentas, corte e G92, e mostra o que está fora da regra (não salva nada)">&#x1F50E; Conferir</button><button class="btn" id="btnPrint110" style="display:none" title="PSH 110: imprime os 3 desenhos do conjunto (intermediária, base A e tampa B) com as medidas da tela">&#x1F5A8; Imprimir os 3</button><button class="btn" id="btnSaveDes" style="display:none" title="Grava SÓ o desenho (PDF) na pasta DESENHOS para um programa que já existe — não mexe no .PIT nem no MCS 500">&#x1F4D0; Salvar só o desenho</button><button class="btn" id="btnPreview" style="display:none" title="Ver o desenho desta peça antes de salvar (não salva nada e não pede o código)">&#x1F441; Ver desenho</button><button class="btn" id="btnFolhaFerr" style="display:none" title="Folha de consulta para a máquina: as ferramentas na ordem em que entram, o corte da peça na cor de cada uma e em qual corretor mexer. Fica salva com o programa: abra o programa pela lupa e clique aqui.">&#x1F9F0; Folha de processo</button><button class="btn" id="btnCopyMcs" style="display:none" title="Copia a versão convertida para o MCS 500">&#x29C9; Copiar MCS</button><button class="btn" id="btnDirRoot" style="display:none" title="Pasta única PROJETOS da rede (tem Programas_CNC, MCS 500 e DESENHOS): escolha uma vez; nos outros dias é só clicar e Permitir">&#x1F513; PROJETOS</button><button class="btn" id="btnDirProg" style="display:none" title="Escolher a pasta PROJETOS\Programas_CNC">&#x1F4C1; Programas_CNC</button><button class="btn" id="btnDirMcs" style="display:none" title="Escolher a pasta PROJETOS\Programas_CNC\MCS 500">&#x1F4C1; MCS 500</button><button class="btn" id="btnAlt" title="Abrir um programa do Programas_CNC pelo número e refazer com outra bucha (salva como NNNNNN BIxBO — o original não muda)">&#x270F;&#xFE0F; Alterar programa</button><button class="btn" id="btnDirDes" style="display:none" title="Escolher a pasta PROJETOS\DESENHOS">&#x1F4C1; DESENHOS</button>
+        <details class="mais" id="genMais"><summary class="btn" id="btnMais" title="Consultas e outros desenhos (também estão no Início)">Mais <span id="maisAviso"></span></summary><div class="maisB"><button class="btn" id="btnVer" title="Digitar o número e ver o programa e as variantes (NNNNNN BIxBO...)">&#x1F50E; Ver programa</button><button class="btn" id="btnHist" title="Programas salvos pelo Simulador (Programas_CNC\Historico Simulador CNC.csv)">&#x1F4CB; Histórico</button><button class="btn" id="btnPast" title="Estoque de pastilhas: entrada, baixa e histórico">&#x1F9F0; Pastilhas</button><button class="btn" id="btnProgDes" title="Desenho a partir do programa aberto/gerado: simula a usinagem e cota a peça que sobra (como o desenho do 3D).">&#x1F4D0; Desenho do programa</button><button class="btn" id="btn3D" title="Desenho a partir do Inventor: DXF do esboço do perfil (botão direito no esboço do Revolve → Exportar esboço como → DXF, medidas exatas) ou STL (Arquivo → Exportar → Formato CAD → STL, mm). Também dá para arrastar o arquivo para a tela.">&#x1F9CA; Desenho do 3D (Inventor)</button></div></details>
+        <button class="btn" id="btnDraw" style="display:none" hidden>&#x1F4D0; Desenho</button>
+        <input type="file" id="file3D" accept=".stl,.dxf" style="display:none">
         <span class="note" id="genMsg"></span>
       </div>
     </details>
@@ -761,6 +765,9 @@ if (/[?&]fila=/.test(location.search)){
     <button class="btn" id="pvCota" style="display:none" title="Cota feita à mão na folha: clique nos 2 pontos, depois onde fica a linha de cota (Shift = alinhada): a medida já vem pronta. Encaixa nas pontas das linhas do desenho. Clique numa cota feita à mão para mudar o texto ou apagar.">&#x1F4CF; Cota manual</button>
     <button class="btn" id="pvAng" style="display:none" title="Cota de ângulo: clique no vértice (canto), num ponto da 1ª linha, num ponto da 2ª linha e onde fica o arco (o lado do mouse escolhe o ângulo). O ângulo medido na folha já vem no texto.">&#x2220; Cota de ângulo</button>
     <button class="btn" id="pvNota" style="display:none" title="Nota com seta (chanfro, raio, observação): clique onde a seta aponta, depois onde fica o texto e digite.">&#x2196;&#xFE0F; Nota com seta</button>
+    <button class="btn" id="pvDxf" title="Só as linhas da secção (corte), em mm, para importar no esboço do Inventor (Sketch &rarr; Insert &rarr; ACAD) e cotar ângulos e paralelos à vontade">&#x1F4CF; Linhas p/ Inventor (DXF)</button>
+    <button class="btn" id="pvStep" title="Baixa a peça em 3D (STEP, sólido) para abrir no Inventor e fazer as cotas que faltarem (ângulos, paralelos…)">&#x1F4E6; 3D p/ Inventor (STEP)</button>
+    <button class="btn" id="pvSvg" title="Baixa a folha de desenho em SVG">Baixar SVG</button>
     <button class="btn" id="pvClose">Voltar</button>
     <button class="btn" id="pvSave3D" style="display:none" title="Salva o PDF na rede, em PROJETOS\DESENHOS\<família>\<peça> <programa>\ (como os perfis padrão)">&#x1F4BE; Salvar na rede</button>
     <button class="btn primary" id="pvPrint">&#x1F5A8; Imprimir / PDF</button>
@@ -3884,7 +3891,7 @@ function buildForm(){
     const ord = $("genMain").querySelector('[data-k="ordIE"]');
     for (const k of ["oSug", "oc"]){ const e = $("genParams").querySelector(`[data-k="${k}"]`); if (e && ord) ord.closest("label").before(e.closest("label")); } }
   $("btnFolhaFerr").style.display = $("genType").value === "psh106" ? "" : "none";   // 5.447.0: por enquanto só no PSH 106
-  $("btnPreview").style.display = $("btnDraw").style.display = ["psh107c","pse22","dual","pse127","psh131","pso112","pso108","pse140","pse216","psh300","psh216","pse205","psh205","pse141","psh141","psh139","pso104","pso105","pso110","pso111","pso115","pso116","iso","dhr","dpr","psh110","psh110t","psr101","psr118","psa108","psa108f","psa108a","psa108c","psa109","psa110","psa111","psg101","psg102","psg103","psg104","psg105","psg106","semch","lip","pso","pse106","psh106","psh108","psh117","psh105","psh101","pse105","pse101","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr211","psr212","pse102r","pse104r","pse102","pse104","psh102","psh102r","psh104r","psh117r","pse120","psh120","pse138","psh138","pse300","pse238","psh238","psr102","tarugo"].includes($("genType").value) ? "" : "none";
+  $("btnPreview").style.display = ["psh107c","pse22","dual","pse127","psh131","pso112","pso108","pse140","pse216","psh300","psh216","pse205","psh205","pse141","psh141","psh139","pso104","pso105","pso110","pso111","pso115","pso116","iso","dhr","dpr","psh110","psh110t","psr101","psr118","psa108","psa108f","psa108a","psa108c","psa109","psa110","psa111","psg101","psg102","psg103","psg104","psg105","psg106","semch","lip","pso","pse106","psh106","psh108","psh117","psh105","psh101","pse105","pse101","pse107","psh107","psh103","pse103","pse118","psh121","psh125","psr211","psr212","pse102r","pse104r","pse102","pse104","psh102","psh102r","psh104r","psh117r","pse120","psh120","pse138","psh138","pse300","pse238","psh238","psr102","tarugo"].includes($("genType").value) ? "" : "none";
   state.orient = "portrait"; $("pvOrient").value = $("dwgOrient").value = "portrait";   // padrão: folha em pé (retrato) em todos os perfis
   generate();
   try { updateProfBtn(); } catch(e){}
@@ -8748,7 +8755,7 @@ function stepsRender(){
     if (k === "perfil") openProfPicker();
     else if (k === "medidas"){ const i = document.querySelector("#genMain input"); if (i){ i.scrollIntoView({ block: "center" }); i.focus(); } }
     else if (k === "sim"){ const s = document.querySelector(".stage"); if (s) s.scrollIntoView({ block: "center" }); state.stepDone.sim = true; stepsRender(); }
-    else if (k === "desenho"){ const v = $("btnPreview"); if (v && v.style.display !== "none") v.click(); else $("btnDraw").click(); }
+    else if (k === "desenho")$("btnPreview").click();
     else if (k === "salvar") $("btnSave").click();
   });
 }
@@ -15324,6 +15331,7 @@ async function progDrawingNum(num){
     progDrawing();
   } catch(e){ errShow("Desenho do programa", e); }
 }
+$("genMais").addEventListener("click", e => { if (e.target.closest(".maisB button")) $("genMais").open = false; });   // 5.461.0: escolheu → fecha o Mais
 $("btnProgDes").onclick = () => {
   const old = $("pdModal"); if (old) old.remove();
   const m = document.createElement("div"); m.id = "pdModal";
@@ -15740,6 +15748,7 @@ function openPreview(){
   $("pvPage").innerHTML = drawingSVG(state.genParams);
   pvZoom = 1; $("pvModal").classList.add("show"); desenhoOcultoLimpa(); buildPvSide(); pvLayout(); dwgPrintBtns();
   $("pvSave3D").style.display = state.genParams.from3D || state.genParams.fromProg ? "" : "none";   // v5.54.0: desenho do 3D salva no W: (v5.71.0: e o do programa)
+  { const v = state.genParams.from3D || state.genParams.fromProg ? "none" : ""; for (const k of ["pvDxf", "pvStep", "pvSvg"]) $(k).style.display = v; }   // 5.461.0: vieram da janela 📐 Desenho (só peça de perfil)
   cmBotoes();
 }
 $("pvClose").onclick = () => $("pvModal").classList.remove("show");
@@ -16093,9 +16102,9 @@ $("pvPrint").onclick = async () => { if (!state.genParams) return; if (state.gen
   if (ld && codEl && codEl.value.trim() !== codOld) try { const nm = desenhoFolderName(ld.p, ld.num), sub = await (await ld.dd.getDirectoryHandle(desFam(ld.p))).getDirectoryHandle(nm); await writeFile(sub, String(ld.pdf).split("\\").pop() || nm + ".pdf", await drawingPdfBytes(state.genParams)); if (ld.anexo) await (ld.p.cjG ? mesaCjPdf(sub, nm, ld.p, String(ld.pdf).split("\\").pop()) : pdfCompleto(sub, nm, ld.p)); } catch(e){ $("genMsg").textContent = "PDF NÃO regravado com o código novo: " + e.message; }   // código interno digitado só na hora de imprimir: grava o pedido do Anexo 1 do desenho já salvo
   if (ld) try { const m = await pedidoArgus(ld.dd, ld.p, ld.num, ld.anexo || ld.pdf, ld.pit);$("genMsg").textContent = "Impressão" + m + "."; } catch(e){ $("genMsg").textContent = "Pedido ARGUS NÃO gravado: " + e.message; }
   updatePrintCss(); window.print(); };
-$("dwgSvg").onclick = () => { const p = state.genParams; saveBytes(new TextEncoder().encode(drawingSVG(p)), `${pieceFile(p)}.svg`, "image/svg+xml", "svg"); };
-$("dwgStep").onclick = () => { const p = state.genParams; if (!p) return; if (p.cjG && !p.cjG.i) return alert("STEP é de uma peça: escolha a folha da peça na visualização."); let s; try { s = stepOf(p); } catch(e){ errShow("Erro ao montar o 3D (STEP)", e); return; } saveBytes(new TextEncoder().encode(s), `${pieceFile(p)}.stp`, "application/step", "stp"); };
-$("dwgDxf").onclick = () => { const p = state.genParams; if (!p) return; if (p.cjG && !p.cjG.i) return alert("DXF é de uma peça: escolha a folha da peça na visualização."); let s; try { s = dxfOf(p); } catch(e){ errShow("Erro ao montar o DXF", e); return; } saveBytes(new TextEncoder().encode(s), `${pieceFile(p)}.dxf`, "application/dxf", "dxf"); };
+$("dwgSvg").onclick = $("pvSvg").onclick = () => { const p = state.genParams; saveBytes(new TextEncoder().encode(drawingSVG(p)), `${pieceFile(p)}.svg`, "image/svg+xml", "svg"); };
+$("dwgStep").onclick = $("pvStep").onclick = () => { const p = state.genParams; if (!p) return; if (p.cjG && !p.cjG.i) return alert("STEP é de uma peça: escolha a folha da peça na visualização."); let s; try { s = stepOf(p); } catch(e){ errShow("Erro ao montar o 3D (STEP)", e); return; } saveBytes(new TextEncoder().encode(s), `${pieceFile(p)}.stp`, "application/step", "stp"); };
+$("dwgDxf").onclick = $("pvDxf").onclick = () => { const p = state.genParams; if (!p) return; if (p.cjG && !p.cjG.i) return alert("DXF é de uma peça: escolha a folha da peça na visualização."); let s; try { s = dxfOf(p); } catch(e){ errShow("Erro ao montar o DXF", e); return; } saveBytes(new TextEncoder().encode(s), `${pieceFile(p)}.dxf`, "application/dxf", "dxf"); };
 
 sizeCanvas(); draw();
 (function restoreForm(){
@@ -16653,7 +16662,7 @@ async function pastApply(op){
 }
 const pastNum = v => { const s = String(v ?? "").trim().replace(",", "."); const n = s === "" ? NaN : Number(s); return isFinite(n) ? n : NaN; };
 const pastBaixo = it => Number(it.min) > 0 && Number(it.saldo) <= Number(it.min);
-function pastBadge(db){ const b = $("btnPast"); if (!b) return; const n = db.itens.filter(pastBaixo).length; b.innerHTML = "&#x1F9F0; Pastilhas" + (n ? ` <b style="color:#b2221f">(${n} ⚠)</b>` : ""); b.title = n ? `${n} pastilha(s) no estoque mínimo ou abaixo — comprar` : "Estoque de pastilhas: entrada, baixa e histórico"; }
+function pastBadge(db){ const b = $("btnPast"); if (!b) return; const n = db.itens.filter(pastBaixo).length; $("maisAviso").innerHTML = n ? `<b style="color:#b2221f">⚠ ${n}</b>` : ""; $("btnMais").title = n ? `${n} pastilha(s) no estoque mínimo ou abaixo (Pastilhas)` : "Consultas e outros desenhos (também estão no Início)"; b.innerHTML = "&#x1F9F0; Pastilhas" + (n ? ` <b style="color:#b2221f">(${n} ⚠)</b>` : ""); b.title = n ? `${n} pastilha(s) no estoque mínimo ou abaixo — comprar` : "Estoque de pastilhas: entrada, baixa e histórico"; }
 function pastCSV(db){
   const q = s => `"${String(s ?? "").replace(/"/g, '""')}"`, L = [["Código","Descrição","Ferramentas","Local","Saldo","Mínimo","Comprar"].map(q).join(";")];
   db.itens.forEach(it => L.push([it.cod, it.desc, it.ferr, it.local, String(it.saldo).replace(".", ","), String(it.min || 0).replace(".", ","), pastBaixo(it) ? "SIM" : ""].map(q).join(";")));

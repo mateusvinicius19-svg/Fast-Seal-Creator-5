@@ -55,7 +55,7 @@ async function rodar(url, prog){
       try { generate(true); } catch (e) { return { erro: String(e && e.message || e) }; }
       const ban = document.getElementById("errBanner");
       let des = "";
-      try { if (typeof DESENHO_TYPES !== "undefined" && DESENHO_TYPES.includes(t) && document.getElementById("btnDraw").offsetParent) { document.getElementById("btnDraw").click(); } } catch (e) { des = String(e && e.message || e); }
+      try { if (typeof DESENHO_TYPES !== "undefined" && DESENHO_TYPES.includes(t) && document.getElementById("btnPreview").style.display !== "none") { document.getElementById("btnPreview").click(); if (/^Não consegui montar o desenho/.test(gm.textContent)) des = gm.textContent; } } catch (e) { des = String(e && e.message || e); }
       const ban2 = document.getElementById("errBanner");
       return { msg: gm.textContent, faixa: ban ? ban.textContent : "", faixaDes: ban2 && ban2 !== ban ? ban2.textContent : "", des, prog: state.src || "" };
     }`);

@@ -5,6 +5,8 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.458.1 — PSH 106: stop do tarugo na fixação do PU (30/12/2026)
+- Usuário: os 80 mm são o que fica para dentro da placa; para fora (stop) o máximo do tarugo é por faixa: até Ø 20 = 1 x o Ø; até 35 = 1,5 x; até 40 = 1,75 x; acima = 2 x. Só o texto da folha de ferramentas: nenhum programa nem desenho muda.
 ## 5.458.0 — PSH 106: fixação do PU na folha de ferramentas (30/12/2026)
 - Usuário: "Colocar no simulador mas não mexer ainda em nada os programas, vai ser algo que colocaremos a mais na folha de processo".
 - Quadro "Fixação do PU" embaixo das ferramentas (botão 🧰 e 2ª página do desenho), só com material PU: placa, bolacha, pinça, alumínio, folga do corte e

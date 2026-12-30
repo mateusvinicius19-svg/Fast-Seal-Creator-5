@@ -5,6 +5,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.460.0 — Tabela de fixação no Início e folha só com a do item (30/12/2026)
+- Usuário: "Quero uma tabela separada para as fixação e na folha quero apenas o que vai ser utilizado no item".
+- 🏠 Início → Tabela de fixação (`fixOpen`, também no alto da janela da folha de processo): como prender o PU, stop de cada tarugo e furo real das buchas.
+- Folha de processo (PSH 106): só a linha do material do programa (`buchaDoProg`): tarugo com o stop dele, bucha na placa com bolacha e furo real, ou colada no alumínio.
+- Sai o G92 do cabeçalho da folha (usuário: "não vale para o MCS").
+- Nenhum programa nem desenho muda.
 ## 5.459.2 — PSH 106: bucha até encostar na placa (30/12/2026)
 - Usuário: "Na bucha colocar até encostar na placa". Só o texto da folha de processo (saem os 80 mm). Nenhum programa nem desenho muda.
 ## 5.459.1 — PSH 106: tarugo sem os 80 mm para dentro (30/12/2026)

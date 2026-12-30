@@ -3,7 +3,7 @@
   "id": "2026-12-30",
   "data": "30/12/2026",
   "quando": "",
-  "versao": "5.459.2",
+  "versao": "5.460.0",
   "grupos": [
    {
     "ic": "🖥",
@@ -12,12 +12,12 @@
     "cor": "#2b8a3e",
     "itens": [
      [
-      "PSH 106: folha de processo salva",
-      "A folha <b>não sai mais na impressão</b> do desenho. Ela é gravada no <b>💾 Salvar</b>. Para conferir na máquina: abra o programa pela <b>🔎</b> e clique em <b>🧰 Folha de processo</b> (era Folha de ferramentas)."
+      "Tabela de fixação",
+      "Nova no <b>🏠 Início</b>: como prender o PU (tarugo, bucha com bolacha, pinça ou alumínio), a <b>folga do corte</b>, o <b>stop de cada tarugo</b> e o <b>furo real das buchas</b>. Na folha de processo do <b>PSH 106</b> sai só a fixação do material daquele item, sem o G92, que não vale para a MCS. O programa não muda."
      ],
      [
-      "PSH 106 em PU: fixação na folha de processo",
-      "Embaixo das ferramentas a folha mostra <b>como prender</b> o tarugo e a bucha (placa com bolacha, pinça ou alumínio), <b>até onde pode cortar</b> e o <b>furo real das buchas</b>. O <b>stop</b> do tarugo é por diâmetro: até Ø20 = 1 x o Ø para fora, até 35 = 1,5 x, até 40 = 1,75 x, acima = 2 x. O programa não muda."
+      "PSH 106: folha de processo salva",
+      "A folha <b>não sai mais na impressão</b> do desenho. Ela é gravada no <b>💾 Salvar</b>. Para conferir na máquina: abra o programa pela <b>🔎</b> e clique em <b>🧰 Folha de processo</b> (era Folha de ferramentas)."
      ]
     ]
    }

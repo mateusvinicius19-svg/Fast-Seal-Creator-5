@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.459.0 — PSH 106: folha de processo salva, sem imprimir (30/12/2026)
+- Usuário: "não imprimir, mas a gente gerar elas e deixar salva. Se o operador precisar conferir algum desses tópicos, ele abre a folha de processo".
+- O 💾 Salvar grava `SIMULADOR CNC\Folhas de processo\<nome do .PIT>.html` (`ffSalva`; também pela fila sem rede). A impressão do desenho volta a ter 1 página (saiu `ffNoDesenho`, 5.451.0).
+- Programa aberto pela 🔎: o botão 🧰 Folha de processo (era "Folha de ferramentas") aparece quando há folha salva. Se o .PIT mudou depois, ela abre com aviso (`ffMarca`).
+- Não gravou a folha: o programa e o desenho continuam salvos e a mensagem sai em vermelho. Nenhum programa nem desenho muda.
 ## 5.458.1 — PSH 106: stop do tarugo na fixação do PU (30/12/2026)
 - Usuário: os 80 mm são o que fica para dentro da placa; para fora (stop) o máximo do tarugo é por faixa: até Ø 20 = 1 x o Ø; até 35 = 1,5 x; até 40 = 1,75 x; acima = 2 x. Só o texto da folha de ferramentas: nenhum programa nem desenho muda.
 ## 5.458.0 — PSH 106: fixação do PU na folha de ferramentas (30/12/2026)

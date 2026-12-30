@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.466.0 — Folha de processo aberta pelo Kuru (30/12/2026)
+- Usuário: botão na listagem diária dos operadores, no Kuru, para abrir a folha.
+- `http://localhost:8765/#folha=046587` mostra a folha salva na pasta da peça: só leitura, sem login e sem mexer no programa aberto. Conjunto e ciclo: lista com as outras folhas do mesmo número.
+  Programa mudado depois da folha, ou que não deu para ler: abre com aviso. Sem folha: a tela diz.
+- Botão para o Kuru: `Kuru - folha de processo/folhaProcesso.js` (JavaScript puro) com LEIA-ME. Nenhum programa nem desenho muda.
 ## 5.465.0 — Folha de processo na pasta da peça (30/12/2026)
 - Usuário: "quero que seja salva direto na pasta da peça; depois vou colocar um botão na listagem diária dos operadores para eles abrirem".
 - A folha vai junto do desenho: `DESENHOS\<família>\<pasta da peça>\<nome do .PIT> - FOLHA DE PROCESSO.html` (conjunto e ciclo: um arquivo por programa, na mesma pasta). Vale no 💾 Salvar e no 🧰 Folhas dos programas salvos.

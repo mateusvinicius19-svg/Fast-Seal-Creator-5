@@ -576,7 +576,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo"><svg viewBox="0 2 138 138" role="img" aria-label="Perfil da vedação"><path d="M33 4H105L113 13.5 116 60Q117 67 119 73L134 123 121 135H17L4 123 19 73Q21 67 22 60L25 13.5Z" fill="#e82d30"/><circle cx="68" cy="111.5" r="27" fill="#1d1d1b"/></svg></div>   <!-- perfil da vedação em corte, tirado do logo Parts Seals; o mesmo desenho dos ícones app/*.png e Iniciar/simulador.ico -->
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.465.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.466.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -745,6 +745,7 @@ if (/[?&]fila=/.test(location.search)){
   <div style="background:#fff;border-radius:12px;width:min(900px,96vw);height:92vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.35)">
     <div style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);color:var(--ink)">
       <b style="font:700 15px Segoe UI,Arial">&#x1F9F0; Folha de processo</b><span style="flex:1"></span>
+      <select id="ffPecas" aria-label="Outras folhas deste programa" style="display:none;width:auto"></select>
       <button class="btn" id="ffFix" type="button" title="Todas as formas de prender, com o stop dos tarugos e o furo das buchas">Tabela de fixação</button>
       <button class="btn" id="ffPrint" type="button" title="Imprimir ou escolher &quot;Salvar como PDF&quot; na impressora. Sai em uma folha A4.">&#x1F5A8; Imprimir / PDF</button>
       <button class="btn" id="ffClose" type="button">Fechar</button>
@@ -10781,6 +10782,25 @@ function kuruAlterar(){
   };
   setTimeout(abre, 600);
 }
+// 5.466.0 (usuário 30/12/2026: botão na listagem diária dos operadores, no Kuru): abre só a folha de processo já salva.
+//   http://localhost:8765/#folha=046587        (número do .PIT; peça de conjunto: 046587A)
+// Só leitura e sem login (é o arquivo que já está na pasta da peça); não mexe no programa que estiver aberto nesta aba. Módulo: "Kuru - folha de processo/".
+async function kuruFolha(){
+  if (!/^#folha=/i.test(location.hash)) return;
+  let pede = location.hash.slice(7); try { pede = decodeURIComponent(pede.replace(/\+/g, "%20")); } catch(e){}
+  try { history.replaceState(null, "", location.pathname + location.search); } catch(e){}
+  const nome = ffNome(pede.slice(0, 80)), ok = /^\d{6}[A-Z]?(\s+[^\\\/:*?"<>|]+)?$/i.test(nome), sel = $("ffPecas"), box = $("ffBox"), n = ffNum(nome);
+  const aviso = t => ffAbre(`<!doctype html><html lang="pt-BR"><meta charset="utf-8"><body style="font:18px/1.5 Segoe UI,Arial;color:#1d232c;padding:40px;text-align:center"><b>${esc(t)}</b></body></html>`);
+  box.style.zIndex = 100000; box.dataset.link = "1"; sel.style.display = "none"; aviso("Abrindo a folha…");
+  if (!ok) return aviso(`"${pede.slice(0, 40)}" não é número de programa.`);
+  const mostra = async q => { const h = await ffLida(q); if (!h) return false; let pit = null; try { pit = progFagor("P", progTexto((await progBytes("P", ffNome(q) + ".PIT")).buf)); } catch(e){}
+    ffAbre(ffAviso(q === ini && ini.toUpperCase() !== nome.toUpperCase() ? ffAviso(h, `Não achei a folha do ${esc(nome)}. Esta é a do ${esc(ini)}, de mesmo número: confira a peça.`) : h, pit === null ? "Não consegui ler o programa para conferir se esta folha é da versão atual." : (h.match(FF_META) || [])[1] === ffMarca(pit) ? "" : "O programa mudou depois que esta folha foi salva: confira antes de usar.")); return true; };
+  let L = []; try { const x = await ffHistPasta(n), d = x && await ffPasta(x[0], x[1], n); if (d) for await (const [f, e] of d.entries()){ const m = e.kind === "file" && f.match(/^(\d{6}.*) - FOLHA DE PROCESSO\.html$/i); if (m && ffNum(m[1]) === n) L.push(m[1]); } } catch(e){}
+  L.sort(); const ini = L.find(x => x.toUpperCase() === nome.toUpperCase()) || (L.length ? L[0] : nome);
+  if (!(await mostra(ini))) return aviso(SRV && !(await progRede()) ? "Sem acesso à pasta da rede agora. Tente de novo daqui a pouco." : `O programa ${nome} ainda não tem folha de processo.`);
+  if (L.length > 1){ sel.innerHTML = L.map(x => `<option${x === ini ? " selected" : ""}>${esc(x)}</option>`).join(""); sel.style.display = ""; sel.onchange = () => mostra(sel.value); }   // conjunto / ciclo: as outras folhas do mesmo número
+}
+window.addEventListener("hashchange", kuruFolha); setTimeout(kuruFolha, 0);
 window.addEventListener("hashchange", kuruAlterar);   // Kuru reaproveita a mesma aba do Simulador
 setTimeout(kuruAlterar, 0);
 // 5.356.0 (usuário 22/12/2026: "quero poder mandar a medida e fazer a peça e já salvar", pelo WhatsApp): a mensagem vira a peça.
@@ -14302,7 +14322,7 @@ function ffFixacao(p, txt){
 }
 function fixOpen(){
   let m = $("fixModal"); if (m) m.remove();
-  m = document.createElement("div"); m.id = "fixModal"; m.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:10000;display:flex;align-items:flex-start;justify-content:center;padding:40px 12px;overflow:auto";
+  m = document.createElement("div"); m.id = "fixModal"; m.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100001;display:flex;align-items:flex-start;justify-content:center;padding:40px 12px;overflow:auto";
   const td = "padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top", th = t => t.map(x => `<th style="${td}">${x}</th>`).join(""), tab = (h, R, w = "") => `<table style="border-collapse:collapse;font:14px Segoe UI,Arial;${w}"><thead><tr style="background:var(--bg)">${th(h)}</tr></thead><tbody>${R.map(l => `<tr>${l.map(x => `<td style="${td}">${x}</td>`).join("")}</tr>`).join("")}</tbody></table>`, h = t => `<b style="font:700 14px Segoe UI,Arial;margin-top:4px">${t}</b>`;
   const tar = PU_TABELA.filter(([a, b, , len]) => !a && fixStop(b) < len).map(([, b]) => [`<b>${b}</b>`, fmtN(fixStop(b), fixStop(b) % 1 ? 1 : 0) + " mm"]), t3 = Math.ceil(tar.length / 3);
   m.innerHTML = `<div style="background:#fff;border-radius:12px;max-width:900px;width:100%;padding:16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.35);color:#222;font:13px Segoe UI,Arial;display:grid;grid-template-columns:minmax(0,1fr);gap:10px">
@@ -14544,6 +14564,7 @@ async function ffLida(nome){
   try { const n = ffNum(nome), x = n && await ffHistPasta(n), h = x ? await le(await ffPasta(x[0], x[1], n), ffArq(nome)) : ""; if (h) return h; } catch(e){}
   try { return await le(await simDir([FOLHAS_DIR], false), ffNome(nome) + ".html"); } catch(e){ return ""; }
 }
+const FF_META = /<meta name="programa" content="([0-9a-f]+)">/, ffAviso = (h, t) => t ? h.replace("<section>", `<section><p class="al">⚠ ${t}</p>`) : h;
 function ffAbre(h){ $("ffFrame").srcdoc = h; $("ffBox").style.display = "flex"; $("ffClose").focus(); }
 async function ffProcura(){   // programa aberto pela 🔎: tem folha salva? mostra o botão e avisa
   const src = state.src, h = await ffLida(state.fileName); if (state.src !== src || state.progExt !== true) return;
@@ -14554,8 +14575,8 @@ $("btnFolhaFerr").onclick = async () => {
   const msg = t => { $("genMsg").textContent = "Folha de processo: " + t; $("genMsg").style.color = "#a2231d"; };
   if (state.progExt === true){
     const h = await ffLida(state.fileName); if (!h) return msg("este programa não tem folha salva. Ela é gravada no 💾 Salvar, a partir de 30/12/2026.");
-    const m = (h.match(/<meta name="programa" content="([0-9a-f]+)">/) || [])[1], mcs = / \(MCS 500\)$/.test(state.fileName || "");
-    return ffAbre(!mcs && m === ffMarca(currentText()) ? h : h.replace("<section>", `<section><p class="al">⚠ ${mcs ? "Folha do programa Fagor de mesmo número: confira se é a mesma versão." : "O programa mudou depois que esta folha foi salva: confira antes de usar."}</p>`));
+    const m = (h.match(FF_META) || [])[1], mcs = / \(MCS 500\)$/.test(state.fileName || "");
+    return ffAbre(ffAviso(h, !mcs && m === ffMarca(currentText()) ? "" : mcs ? "Folha do programa Fagor de mesmo número: confira se é a mesma versão." : "O programa mudou depois que esta folha foi salva: confira antes de usar."));
   }
   if (state.progExt || !ffTem(state.genParams)) return msg("só sai dos perfis do Simulador. Preencha as medidas ou abra um programa salvo.");
   if (/NÃO foi gerado/.test(state.lastWarn || "")) return msg("acerte as medidas primeiro. " + state.lastWarn);
@@ -14564,7 +14585,7 @@ $("btnFolhaFerr").onclick = async () => {
 };
 $("ffFix").onclick = () => fixOpen();
 $("cfgFolhas").onclick = () => ffRefazAbrir();
-$("ffClose").onclick = () => { $("ffBox").style.display = "none"; };
+$("ffClose").onclick = () => { const b = $("ffBox"), link = b.dataset.link; b.style.display = "none"; b.style.zIndex = 9999; delete b.dataset.link; $("ffPecas").style.display = "none"; if (link && window.opener) window.close(); };   // aberta pelo Kuru: fecha a aba
 $("ffPrint").onclick = () => { try { const w = $("ffFrame").contentWindow; w.focus(); w.print(); } catch(e){ alert("Não deu para imprimir: " + e.message); } };
 document.addEventListener("keydown", e => { if (e.key === "Escape" && $("fixModal")) $("fixModal").remove(); else if (e.key === "Escape" && $("ffBox").style.display !== "none") $("ffClose").click(); });
 $("btnPreview").onclick = () => { if (progExtDesenho()) return; if (!state.genParams) generate(); if (!state.genParams) return; try { openPreview(); } catch(e){ $("genMsg").textContent = "Não consegui montar o desenho: " + e.message; } };

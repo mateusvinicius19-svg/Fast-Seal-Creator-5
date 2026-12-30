@@ -5,6 +5,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.467.0 — Folha de processo também na troca de bucha (30/12/2026)
+- Usuário: "a folha de processo preciso que seja atualizada com as alterações de buchas e já colocada junto à outra na pasta".
+- ✏️ Alterar programa → só a bucha: grava também `NNNNNN BIxBO - FOLHA DE PROCESSO.html` na pasta da peça, com a bucha nova na fixação. A folha original fica como estava.
+  Só o desbaste refeito (altRough): as medidas vêm do histórico do mesmo número e são conferidas com o programa. Peça fora do histórico: sem folha, e a mensagem diz.
+- 🧰 Folhas dos programas salvos: faz também a dos programas que já tinham só a bucha trocada.
+- `#folha=` (Kuru): item com folha para mais de uma bucha abre com aviso para escolher a do programa da máquina. Nenhum programa muda.
 ## 5.466.0 — Folha de processo aberta pelo Kuru (30/12/2026)
 - Usuário: botão na listagem diária dos operadores, no Kuru, para abrir a folha.
 - `http://localhost:8765/#folha=046587` mostra a folha salva na pasta da peça: só leitura, sem login e sem mexer no programa aberto. Conjunto e ciclo: lista com as outras folhas do mesmo número.

@@ -576,7 +576,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo"><svg viewBox="0 2 138 138" role="img" aria-label="Perfil da vedação"><path d="M33 4H105L113 13.5 116 60Q117 67 119 73L134 123 121 135H17L4 123 19 73Q21 67 22 60L25 13.5Z" fill="#e82d30"/><circle cx="68" cy="111.5" r="27" fill="#1d1d1b"/></svg></div>   <!-- perfil da vedação em corte, tirado do logo Parts Seals; o mesmo desenho dos ícones app/*.png e Iniciar/simulador.ico -->
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.466.0</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.467.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -9721,7 +9721,8 @@ async function saveProgram0(auto){
     else if (!auto && gp && gp.fromProg){ const nn = (base.match(/^\d+/) || [""])[0].replace(/^0+(?=\d)/, "");
       if (nn) for (const el of [document.querySelector("#dwgFields [data-d=prog]"), document.querySelector("#pvSide [data-dd=prog]")]) if (el) el.value = nn;
       pdfMsg += " · desenho ainda não gravado: 👁 Visualizar → 🖨 Imprimir"; }
-    if (!auto && ffTem(gp) && !state.progExt){ passo("Gravando a folha de processo"); pdfMsg += await ffSalva(gp, base, fagor); }   // 5.459.0
+    if (ffTem(gp) && !state.progExt){ passo("Gravando a folha de processo"); pdfMsg += await ffSalva(gp, base, fagor); }   // 5.459.0; 5.467.0: só a bucha trocada também (folha própria, ao lado da original)
+    else if (auto && state.progExt) pdfMsg += state.alterFolha ? await ffSalva(state.alterFolha.p, base, fagor, state.alterFolha.aviso) : " · sem folha de processo: a peça não está no histórico com as medidas";
     passo("Gravando o histórico");
     try { const fora = !auto && state.progExt, rec = histRecord(auto ? {} : (gp || {}), auto || fora ? "" : (state.genType || ""), fagor, pitName, mcsName, pdfMsg); if (auto && state.alterRec) Object.assign(rec, state.alterRec); if (fora) Object.assign(rec, foraRec(fagor, rec)); await histAppend(dir, rec); if (histOpen()) histLoadInline(false); } catch(e){ pdfMsg += " · histórico não gravado: " + e.message; }
     if (!auto) pdfMsg += await altRegistrar(dir, gp, pitName, fagor);   // 5.255.0: Administrador editou o programa à mão → registra com o motivo
@@ -10255,6 +10256,7 @@ async function altRun(num, bi, bo){
   const r = altRough(txt, bi, bo);
   if (r.err) return msg(`✏️ ${num}: ${r.err}. Nada foi salvo.`, true);
   const sfx = `${gen15(bi)}X${gen15(bo)}`, h = (txt.split(/\r?\n/)[0] || "").trim();
+  state.alterFolha = null; try { state.alterFolha = await ffMedidas(dir, num); } catch(e){}   // 5.467.0: as medidas para a folha de processo
   load(r.text, `${num} ${sfx}`); state.progExt = true;   // 5.453.0: o formulário é de outra peça
   state.alterNum = num;
   const hm = h.match(/^%\s*([^ ,]+)\s+([\d.\/]+)/), mt = txt.match(/;MATERIAL: USER DEFINED (.+?) [\d.]+\/[\d.]+/i);
@@ -10794,7 +10796,8 @@ async function kuruFolha(){
   box.style.zIndex = 100000; box.dataset.link = "1"; sel.style.display = "none"; aviso("Abrindo a folha…");
   if (!ok) return aviso(`"${pede.slice(0, 40)}" não é número de programa.`);
   const mostra = async q => { const h = await ffLida(q); if (!h) return false; let pit = null; try { pit = progFagor("P", progTexto((await progBytes("P", ffNome(q) + ".PIT")).buf)); } catch(e){}
-    ffAbre(ffAviso(q === ini && ini.toUpperCase() !== nome.toUpperCase() ? ffAviso(h, `Não achei a folha do ${esc(nome)}. Esta é a do ${esc(ini)}, de mesmo número: confira a peça.`) : h, pit === null ? "Não consegui ler o programa para conferir se esta folha é da versão atual." : (h.match(FF_META) || [])[1] === ffMarca(pit) ? "" : "O programa mudou depois que esta folha foi salva: confira antes de usar.")); return true; };
+    const bu = L.filter(x => x !== q && ffChave(x) === ffChave(q) && (ffSoBucha(x) || ffSoBucha(q))), h2 = bu.length ? ffAviso(h, `Este item tem folha para mais de uma bucha (também: ${bu.map(esc).join(", ")}). Escolha em cima a do programa que está na máquina.`) : h;
+    ffAbre(ffAviso(q === ini && ini.toUpperCase() !== nome.toUpperCase() ? ffAviso(h2, `Não achei a folha do ${esc(nome)}. Esta é a do ${esc(ini)}, de mesmo número: confira a peça.`) : h2, pit === null ? "Não consegui ler o programa para conferir se esta folha é da versão atual." : (h.match(FF_META) || [])[1] === ffMarca(pit) ? "" : "O programa mudou depois que esta folha foi salva: confira antes de usar.")); return true; };
   let L = []; try { const x = await ffHistPasta(n), d = x && await ffPasta(x[0], x[1], n); if (d) for await (const [f, e] of d.entries()){ const m = e.kind === "file" && f.match(/^(\d{6}.*) - FOLHA DE PROCESSO\.html$/i); if (m && ffNum(m[1]) === n) L.push(m[1]); } } catch(e){}
   L.sort(); const ini = L.find(x => x.toUpperCase() === nome.toUpperCase()) || (L.length ? L[0] : nome);
   if (!(await mostra(ini))) return aviso(SRV && !(await progRede()) ? "Sem acesso à pasta da rede agora. Tente de novo daqui a pouco." : `O programa ${nome} ainda não tem folha de processo.`);
@@ -14493,10 +14496,20 @@ async function ffGrava(base, p, txt, mudado){   // devolve true = na pasta da pe
   const d = await ffPastaDe(p, base); if (d){ await writeFile(d, ffArq(base), by); return true; }
   const g = await simDir([FOLHAS_DIR]); if (!g) throw new Error("sem acesso à pasta da rede"); await writeFile(g, ffNome(base) + ".html", by); return false;
 }
-async function ffSalva(p, base, txt){   // depois do .PIT e do desenho; não gravou → o programa continua salvo e a mensagem diz
+// 5.467.0 (usuário 30/12/2026: "preciso que seja atualizada com as alterações de buchas"): programa com só o desbaste refeito (altRough) não tem as
+// medidas na tela; vêm do histórico do mesmo número. ffCobre / ffHtml conferem com o programa: se não baterem, a folha não sai.
+const ffChave = n => (ffNome(n).toUpperCase().match(/^\d+[A-Z]?(?![A-Z\d])/) || [""])[0], ffSoBucha = n => /^\d+[A-Z]? \d+(\.\d+)?X\d+(\.\d+)?$/i.test(ffNome(n));
+async function ffMedidas(dir, num){
+  const H = await histRead(dir), c = H[0] || [], iP = c.indexOf("Programa"), iJ = c.indexOf("Parametros"), k = ffChave(num); if (iP < 0 || iJ < 0 || !k) return null;
+  const l = H.slice(1).filter(l => ffChave(l[iP]) === k && /^\{/.test(String(l[iJ] || "").trim()) && !/CICLO/i.test(l[iP])).pop(); if (!l) return null;
+  const volta = formSnapshot(); try { state.genParams = null; state.lastWarn = ""; formRestore(l[iJ]); const p = state.genParams; return ffTem(p) ? { p, aviso: state.lastWarn || "" } : null; }
+  finally { try { formRestore(volta); } catch(e){} }
+}
+async function ffSalva(p, base, txt, aviso){   // aviso = folha com as medidas do histórico (o da tela é de outra peça)   // depois do .PIT e do desenho; não gravou → o programa continua salvo e a mensagem diz
   try {
     const lim = t => String(t || "").replace(/\r/g, "").trim(); FF_HIST.m = null; FF_HIST.t = 0;
-    return await ffGrava(base, p, txt, lim(txt) !== lim(state.genSrc)) ? " · folha de processo salva na pasta da peça" : ` · folha de processo salva em SIMULADOR CNC\\${FOLHAS_DIR} (não achei a pasta do desenho)`;
+    if (aviso !== undefined) state.lastWarn = aviso;
+    return await ffGrava(base, p, txt, aviso === undefined && lim(txt) !== lim(state.genSrc)) ? " · folha de processo salva na pasta da peça" : ` · folha de processo salva em SIMULADOR CNC\\${FOLHAS_DIR} (não achei a pasta do desenho)`;
   } catch(e){ return " · folha de processo não salva: " + e.message; }
 }
 // programa aberto só pelo número (🔎): a pasta vem da coluna Desenho do histórico (guardada 10 min)
@@ -14517,7 +14530,8 @@ async function ffRefaz(tudo, passo, para){
   const dd = await desDir(false, true); if (!dd || !(await isDesenhosDir(dd))) throw new Error("sem acesso à pasta DESENHOS");
   const H = await histRead(dir, true), c = H[0] || [], iF = c.indexOf("Arquivo Fagor"), iP = c.indexOf("Programa"), iJ = c.indexOf("Parametros"); if (iP < 0 || iJ < 0) throw new Error("o histórico está vazio");
   const M = new Map(); for (const l of H.slice(1)){ const n = String(l[iF] || l[iP] || "").trim().replace(/\.PIT$/i, ""); if (!n) continue; const j = String(l[iJ] || "").trim(), k = n.toUpperCase(); if (/^\{/.test(j)) M.set(k, { n, j }); else if (!M.has(k)) M.set(k, { n, j: "" }); }
-  const L = [...M.values()]; R.total = L.length; let i = 0;
+  const L = [...M.values()], doNum = new Map(L.filter(x => x.j && !/CICLO/i.test(x.n)).map(x => [ffChave(x.n), x.j])); L.forEach(x => { if (!x.j && ffSoBucha(x.n)) x.j = doNum.get(ffChave(x.n)) || ""; });   // 5.467.0: só a bucha trocada = medidas do original
+  R.total = L.length; let i = 0;
   for (const { n, j } of L){
     if (para()) { R.parou = true; break; }
     passo(++i, L.length, n, R); if (i % 5 === 0) await new Promise(ok => setTimeout(ok));

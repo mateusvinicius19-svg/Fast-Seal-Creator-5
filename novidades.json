@@ -3,7 +3,7 @@
   "id": "2026-12-30",
   "data": "30/12/2026",
   "quando": "",
-  "versao": "5.460.1",
+  "versao": "5.461.0",
   "grupos": [
    {
     "ic": "🖥",
@@ -11,6 +11,10 @@
     "sub": "",
     "cor": "#2b8a3e",
     "itens": [
+     [
+      "Menos botões na tela do perfil",
+      "<b>Ver programa</b>, <b>Histórico</b>, <b>Ferramentas</b>, <b>Pastilhas</b>, <b>Desenho do programa</b>, <b>Desenho do 3D</b> e <b>Mesa de desenho</b> agora ficam no botão <b>Mais ▾</b> (e continuam no <b>🏠 Início</b>). O <b>📐 Desenho</b> juntou com o <b>👁 Ver desenho</b>: os arquivos para o Inventor (DXF e STEP) estão lá."
+     ],
      [
       "Tabela de fixação",
       "Nova no <b>🏠 Início</b>: como prender o PU (tarugo, bucha com bolacha, pinça ou alumínio), a <b>folga do corte</b>, o <b>stop de cada tarugo</b> e o <b>furo real das buchas</b>. Na folha de processo do <b>PSH 106</b> sai só a fixação do material daquele item, sem o G92, que não vale para a MCS, e o corretor aparece em <b>X</b> e <b>Z</b>. O programa não muda."

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kuru - Folha de processo (exemplo)</title>
+<style>body{margin:0;padding:28px;background:#f4f5f7;font:14px 'Segoe UI',Arial,sans-serif;color:#222}table{border-collapse:collapse;background:#fff}td,th{padding:9px 14px;border:1px solid #dde;text-align:left}</style>
+</head>
+<body>
+<h1 style="font-size:18px">Listagem diária — exemplo</h1>
+<table><thead><tr><th>OP</th><th>Programa</th><th>Peça</th><th></th></tr></thead><tbody>
+<tr data-programa="46587"><td>12345</td><td>46587</td><td>PSH 106 (100 X 120 X 12)</td><td></td></tr>
+<tr data-programa="46588A"><td>12346</td><td>46588A</td><td>PSH 102 R - anel</td><td></td></tr>
+<tr data-programa=""><td>12347</td><td></td><td>sem programa: não põe o botão</td><td></td></tr>
+</tbody></table>
+<script src="folhaProcesso.js"></script>
+<script>
+  document.querySelectorAll("tr[data-programa]").forEach(function (tr) { KuruFolha.botao(tr.lastElementChild, tr.dataset.programa); });
+</script>
+</body>
+</html>

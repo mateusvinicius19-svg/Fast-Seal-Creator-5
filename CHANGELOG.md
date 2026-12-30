@@ -5,6 +5,11 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.465.0 — Folha de processo na pasta da peça (30/12/2026)
+- Usuário: "quero que seja salva direto na pasta da peça; depois vou colocar um botão na listagem diária dos operadores para eles abrirem".
+- A folha vai junto do desenho: `DESENHOS\<família>\<pasta da peça>\<nome do .PIT> - FOLHA DE PROCESSO.html` (conjunto e ciclo: um arquivo por programa, na mesma pasta). Vale no 💾 Salvar e no 🧰 Folhas dos programas salvos.
+- Peça sem pasta de desenho: continua em `SIMULADOR CNC\Folhas de processo` e a mensagem diz. Programa aberto pela 🔎: a pasta sai da coluna Desenho do histórico (`ffHistPasta`), depois a pasta geral.
+- Nenhum programa nem desenho muda.
 ## 5.464.0 — Folhas de processo dos programas já salvos (30/12/2026)
 - Usuário: "para os itens que a gente já fez pelo simulador, a gente consegue refazer essa folha de processo para poder salvar junto?"
 - ⚙ Configurações → 🧰 Folhas dos programas salvos (Administrador e Programador): lê o histórico, põe as medidas de volta e monta a folha com o .PIT que está na pasta (`ffRefaz`).

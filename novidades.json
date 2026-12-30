@@ -3,7 +3,7 @@
   "id": "2026-12-30",
   "data": "30/12/2026",
   "quando": "",
-  "versao": "5.462.1",
+  "versao": "5.463.0",
   "grupos": [
    {
     "ic": "🖥",
@@ -17,7 +17,7 @@
      ],
      [
       "Tabela de fixação",
-      "Nova no <b>🏠 Início</b>: como prender o PU (tarugo, bucha com bolacha, pinça ou alumínio), a <b>folga do corte</b>, o <b>stop de cada tarugo</b> e o <b>furo real das buchas</b>. Na folha de processo sai só a fixação do material daquele item, sem o G92, que não vale para a MCS, e o corretor aparece em <b>X</b> e <b>Z</b>. O programa não muda."
+      "Nova no <b>🏠 Início</b>: como prender o PU (tarugo, bucha com bolacha, pinça ou alumínio), a <b>folga do corte</b>, o <b>stop de cada tarugo</b> e o <b>furo real das buchas</b>. Na folha de processo saem <b>todas as opções</b> da bucha daquele item (inteira, sobra na pinça ou no alumínio), sem o G92, que não vale para a MCS, e o corretor aparece em <b>X</b> e <b>Z</b>. O programa não muda."
      ],
      [
       "Folha de processo em todos os perfis",

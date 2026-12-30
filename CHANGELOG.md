@@ -5,6 +5,10 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.463.0 — Folha de processo: todas as opções de fixação do tubo (30/12/2026)
+- Usuário: "quando temos mais de uma opção temos que descrever todas, pois na hora de eu fazer o projeto não sei como vai ser a bucha separada". A fixação da folha lista as opções da bucha do programa
+  pela altura: inteira (placa com bolacha), sobra de 20 a 100 mm (pinça), abaixo de 20 mm (alumínio); acima de Ø 142, só alumínio; tarugo: placa com o stop, sobra colada ou na pinça.
+- Zero do X e do Z: no G54, nas duas máquinas (confirmado). Nenhum programa nem desenho muda.
 ## 5.462.1 — Folha de processo: avisos de X e Z como acontece na máquina (30/12/2026)
 - Usuário: "não tem como as medidas em Z saírem todas erradas: ou o material não faceia ou faceia demais; em X pode acontecer de estar todas acima". Em Z: não faceou ou faceou demais → zero da face (G54). Em X: todos os Ø acima ou abaixo → zero do X. Só o texto da folha.
 ## 5.462.0 — Folha de processo em todos os perfis (30/12/2026)

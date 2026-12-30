@@ -576,7 +576,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo"><svg viewBox="0 2 138 138" role="img" aria-label="Perfil da vedação"><path d="M33 4H105L113 13.5 116 60Q117 67 119 73L134 123 121 135H17L4 123 19 73Q21 67 22 60L25 13.5Z" fill="#e82d30"/><circle cx="68" cy="111.5" r="27" fill="#1d1d1b"/></svg></div>   <!-- perfil da vedação em corte, tirado do logo Parts Seals; o mesmo desenho dos ícones app/*.png e Iniciar/simulador.ico -->
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.462.1</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.463.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -14291,10 +14291,13 @@ const fixStop = d => d * (d <= 20 ? 1 : d <= 35 ? 1.5 : d <= 40 ? 1.75 : 2);   /
 function ffFixacao(p, txt){
   const b = buchaDoProg(txt.split("\n")); if (String(p.mat || "PU").trim().toUpperCase() !== "PU" || !b) return "";
   const [bi, be] = b, L = FIX_PU.linhas, real = (FIX_PU.furos.find(([n]) => +n === bi) || [])[1];
-  const c = !bi ? [`Tarugo Ø ${ffN(be, 2)}`, `Direto na placa. <b>Stop: ${ffN(fixStop(be), 2)} mm para fora</b>, no máximo`, L[0][2]]
-    : be <= 142 ? [`Bucha ${ffN(bi, 2)} x ${ffN(be, 2)}`, `${L[1][1]}${real ? `. Furo real da bucha: <b>${real}</b>` : ""}`, L[1][2]]
-    : [`Bucha ${ffN(bi, 2)} x ${ffN(be, 2)}`, L[3][1], L[3][2]];
-  return `<div class="fx"><h2>Fixação</h2><table><tr><th>Material</th><th>Como prender</th><th>Folga do corte</th></tr><tr><td class="m"><b>${c[0]}</b></td><td>${c[1]}</td><td class="m"><b>${c[2]}</b></td></tr></table></div>`;
+  // 5.463.0 (usuário 30/12/2026: "quando temos mais de uma opção temos que descrever todas, na hora do projeto não sei como vai ser a bucha separada"):
+  // todas as opções daquele tubo, pela altura que estiver na mão
+  const cola = "<b>Colada no alumínio</b>. Última peça: não corte; descole, vire, prenda com dupla face e faceie o lado da cola";
+  const op = !bi ? [["Tarugo", `Direto na placa. <b>Stop: ${ffN(fixStop(be), 2)} mm para fora</b>, no máximo`, L[0][2]], ["Sobra curta de tarugo", "<b>Cole em outro tarugo</b> (segura melhor) ou use a pinça", "10 mm da castanha,<br>2 mm da pinça"]]
+    : be <= 142 ? [["Inteira ou acima de 100 mm", "Na <b>placa com bolacha</b> por dentro, até encostar na placa", L[1][2]], ["Sobra de 20 a 100 mm", "Na <b>pinça</b>", L[2][2]], ["Sobra abaixo de 20 mm", cola, L[3][2]]]
+    : [["Qualquer altura", cola, L[3][2]]];
+  return `<div class="fx"><h2>Fixação · ${!bi ? `Tarugo Ø ${ffN(be, 2)}` : `Bucha ${ffN(bi, 2)} x ${ffN(be, 2)}${real ? ` (furo real ${real})` : ""}`}</h2><table><tr><th>${bi ? "Altura da bucha" : "Material"}</th><th>Como prender</th><th>Folga do corte</th></tr>${op.map(c => `<tr><td class="m"><b>${c[0]}</b></td><td>${c[1]}</td><td class="m"><b>${c[2]}</b></td></tr>`).join("")}</table></div>`;
 }
 function fixOpen(){
   let m = $("fixModal"); if (m) m.remove();
@@ -14348,7 +14351,7 @@ header{display:flex;justify-content:space-between;align-items:baseline;border-bo
 p{margin:1.6mm 0 0;font-size:8.8pt}p+p{margin-top:.5mm}.fx{margin-top:2mm;break-inside:avoid}.fx td,.fx th{padding:.35mm 1.2mm}.fx table{font-size:8.2pt}h2{font-size:11pt;margin:0 0 1mm}</style></head><body><section><header><h1>Folha de processo</h1><span>Folha gerada em ${quando}</span></header><div class="d">${cab}</div>
 ${avisos ? `<p class="al">⚠ ${esc(avisos)}</p>` : ""}${o.mudado ? `<p class="al">⚠ O programa foi mudado à mão depois de gerado: confira antes de usinar.</p>` : ""}
 <div class="g"><div class="v">${o.svg}</div><table><tr><th></th><th colspan="2">Ferramenta</th><th>O que faz</th><th>Medida que ela dá</th><th>Saiu errada?<br>Mexa em</th></tr>${o.rows}</table></div>
-<p><b>Só um dos dois Ø da mesma ferramenta saiu errado:</b> não mexa no corretor, veja a pastilha.</p><p><b>Todos os Ø saíram acima (ou abaixo) o mesmo tanto:</b> confira o zero do X antes de mexer nos corretores.</p><p><b>Não faceou ou faceou demais:</b> confira o zero da face em Z (G54), não é corretor.</p><p>${o.nota}</p>${o.fix}</section></body></html>`;
+<p><b>Só um dos dois Ø da mesma ferramenta saiu errado:</b> não mexa no corretor, veja a pastilha.</p><p><b>Todos os Ø saíram acima (ou abaixo) o mesmo tanto:</b> confira o zero do X no G54 antes de mexer nos corretores.</p><p><b>Não faceou ou faceou demais:</b> confira o zero do Z no G54, não é corretor.</p><p>${o.nota}</p>${o.fix}</section></body></html>`;
 }
 // ===== 5.462.0 (usuário 30/12/2026: "replicar a folha para os outros modelos"): folha de processo de todos os perfis =====
 // O PSH 106 continua com a folha dele (ffHtml, com as tolerâncias). Nos outros, cada trecho do contorno do desenho (profileOf) vai para a

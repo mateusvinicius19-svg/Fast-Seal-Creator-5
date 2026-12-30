@@ -5,6 +5,12 @@ Regra: toda alteração sobe a versão em `VERSION`, ganha uma entrada aqui (dat
 - CORREÇÃO (5.0.x): conserto de erro, ajuste de regra pequena.
 - MENOR (5.x.0): recurso novo, perfil novo, rotina nova.
 - MAIOR (x.0.0): mudança grande de formato/fluxo.
+## 5.468.0 — Pesquisa do Início pelo nome comum, código do Fast Seal e documentos (30/12/2026)
+- Usuário: "Pesquisa do Início" (item 24 da ronda de 30/12). "gaxeta de haste", "oring", "RS20A", "manual" e "tolerância" não achavam nada.
+- `profBusca`: cada perfil responde também pela família, pela descrição (`PROF_DESC`), por gaxeta / teflon / ptfe e pelo código do Fast Seal (`PROF_FSC`, que também sai na dica do cartão). Hífen, plural e "de / com / para" não atrapalham.
+- Código exato mostra só ele também nos que têm outro nome entre parênteses (PSE 108 (DP) trazia o PSH 124 junto, e o Enter abria o errado).
+- Documentos: cartão com os que têm a palavra no nome (abre a tela Documentos já pesquisada); sem nada no Início, oferece procurar no texto deles.
+- Nenhum programa nem desenho muda.
 ## 5.467.1 — Novidades: folha de 30/12 (manhã) (30/12/2026)
 - Folha para os operadores com o que mudou da 5.452.0 até a 5.467.0 (12 itens), em PDF de uma página. Nenhum programa nem desenho muda.
 ## 5.467.0 — Folha de processo também na troca de bucha (30/12/2026)

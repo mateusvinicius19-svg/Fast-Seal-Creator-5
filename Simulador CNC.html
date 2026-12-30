@@ -576,7 +576,7 @@ if (/[?&]fila=/.test(location.search)){
 <header>
   <div class="logo"><svg viewBox="0 2 138 138" role="img" aria-label="Perfil da vedação"><path d="M33 4H105L113 13.5 116 60Q117 67 119 73L134 123 121 135H17L4 123 19 73Q21 67 22 60L25 13.5Z" fill="#e82d30"/><circle cx="68" cy="111.5" r="27" fill="#1d1d1b"/></svg></div>   <!-- perfil da vedação em corte, tirado do logo Parts Seals; o mesmo desenho dos ícones app/*.png e Iniciar/simulador.ico -->
   <div>
-    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.467.1</small></h1>
+    <h1>Simulador CNC &middot; Torno <small id="appVer" title="Versão do Simulador (a mesma do arquivo VERSION do GitHub). Versão velha? Feche e abra de novo pelo atalho Abrir Simulador." style="font-size:12px;font-weight:600;opacity:.6;margin-left:4px;white-space:nowrap">v5.468.0</small></h1>
     <div class="sub" id="progName" style="display:none">Abra um .PIT / .txt ou cole o programa da planilha</div>
   </div>
   <div class="spacer"></div>
@@ -8227,7 +8227,7 @@ function docTrecho(x, W){ const i = docPos(x.f, W); if (i < 0) return "";
   let a = Math.max(0, i - 45), b = Math.min(x.t.length, i + 125); if (a) while (a < i && /\S/.test(x.t[a - 1])) a++; if (b < x.t.length) while (b > i + 60 && /\S/.test(x.t[b])) b--;
   return (a ? "… " : "") + docMarca(x.t.slice(a, b), W).replace(/\s+/g, " ").trim() + (b < x.t.length ? " …" : ""); }
 async function docsDir(){ return await simDir(["Documentos"], false); }
-async function docsOpen(){
+async function docsOpen(busca){   // busca (5.468.0): texto que veio da pesquisa do Início
   let m = $("docsModal"); if (m) m.remove();
   m = document.createElement("div"); m.id = "docsModal"; m.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:flex-start;justify-content:center;padding:50px 12px;overflow:auto";
   m.innerHTML = `<div style="background:#fff;border-radius:12px;max-width:640px;width:100%;padding:16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.35);color:#222;font:13px Segoe UI,Arial;display:grid;grid-template-columns:minmax(0,1fr);gap:10px">
@@ -8275,6 +8275,7 @@ async function docsOpen(){
     } catch(e){ alert("Não consegui abrir " + n + ": " + e.message); }
   };
   out.onclick = e => { const b = e.target.closest(".hcard"); if (b) abre(b); };
+  if (typeof busca === "string") q.value = busca;
   mostra(); if (!CELULAR) q.focus();   // no celular o teclado taparia a lista
   // a lista aparece já; a pasta da rede e o texto dos documentos vêm depois, um de cada vez
   const embutidos = (async () => { for (const d of DOCS_BUILTIN){ if (DOC_TXT["b:" + d.name]) continue; await new Promise(r => setTimeout(r)); try { docGuarda("b:" + d.name, docHtmlDe(d), true); } catch(e){} if (q.value) mostra(); } })();
@@ -8627,6 +8628,18 @@ const H_IC = {
   mold: '<path d="M5 4h14M5 20h14M8 4v5h8V4M8 20v-5h8v5"/>',
   painel: '<path d="M4 4v16h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/>' };
 const hIcone = k => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${H_IC[k] || ""}</svg>`;
+// 5.468.0 (usuário 30/12/2026: "Pesquisa do Início"): a pesquisa acha também pelo nome comum (gaxeta de haste, oring, teflon) e pelo código do
+// Fast Seal. Só entra na pesquisa (e o código na dica do cartão): nenhum nome de perfil muda.
+const PROF_FSC = { psh106: "SS01P", pse106: "SS01P", psh101: "RS01P", pse101: "PS01P PS04P", psh107: "SS06P", pse107: "SS06P", pse102r: "PS05P", psh102r: "RS05P", psh117r: "RS05PW",
+  psh104r: "RS07A", pse104r: "PS07A", lip: "RS18C", pse120: "PS16P", pse127: "PS15P", psh131: "RS15P", pse138: "PS20A", psh138: "RS20A", pse300: "PS20I", pse238: "PS20C", psh238: "RS20C",
+  pse140: "PS18F", psh110: "VPA01B", psh110t: "VPA02A", psh139: "SS13B RS13B", psh141: "RS19P", pse141: "PS19A", psh205: "RS03P", pse205: "PS03P", psh216: "RS21A", pse216: "PS21A", psh300: "RS24P",
+  pse22: "PS26B", pso104: "R05A", pso105: "R06A", pso108: "R09P", pso110: "R10C", pso111: "R11C", pso112: "R05C", dual: "S03", psg105: "GR04", psg106: "GR05" };
+const PROF_ANEL = new Set(["lip", "dhr", "dpr", "dp", "pse142", "pse138", "psh138", "pse238", "psh238", "pse300", "pse22"]);   // haste / pistão que não são gaxeta
+const HCARD_BUSCA = { ver: "buscar abrir pit", past: "inserto", rpm: "rotacao velocidade", zerar: "zero corretor", fix: "prender castanha", brocas: "furo furar", hist: "salvos", des3d: "step", mold: "molde" };
+const BUSCA_FORA = new Set(["de", "da", "do", "das", "dos", "com", "para", "e", "o", "a"]);
+function profBusca(t, fam){   // descrição sem os códigos dos outros perfis ("PSH 107 com chanfros…" não pode responder por PSH 107)
+  const d = String(PROF_DESC[t] || "").replace(/PS[A-Z] \d+( R\b)?/g, ""), hp = /^(Veio|Pistão)/.test(fam);
+  return [fam, d, PROF_FSC[t] || "", hp && !PROF_ANEL.has(t) ? "gaxeta" : "", /teflon|ptfe/i.test(d) || ["dp", "pse142"].includes(t) ? "teflon ptfe" : ""].join(" "); }
 function homeHide(){ const h = $("home"); if (h) h.style.display = "none"; }
 function homeShow(){
   let h = $("home");
@@ -8638,7 +8651,7 @@ function homeShow(){
   h.innerHTML = `<div class="hwrap">
     <div class="hhead"><div><div class="htitle">${state.user ? "Olá, " + esc(state.user.split(" ")[0].replace(/\.$/, "")) : "Bem-vindo"}</div><div class="hsub">Parts Seals · Programação CNC e desenho técnico</div><div id="hFrase" title="Frase do dia"></div></div><div class="hclock"><div id="hTime"></div><div id="hDate"></div></div></div>
     ${campanhaHtml()}
-    <div class="hsearch"><span>&#x1F50E;</span><input id="hFind" type="search" autocomplete="off" placeholder="Pesquisar perfil, atalho ou nº do programa (ex.: PSH 106, raspador, O-ring, 46025)"><kbd title="Ctrl + M abre esta pesquisa de qualquer perfil">Ctrl + M</kbd><kbd>Enter</kbd></div>
+    <div class="hsearch"><span>&#x1F50E;</span><input id="hFind" type="search" autocomplete="off" placeholder="Pesquisar perfil, atalho ou nº do programa (ex.: PSH 106, gaxeta de haste, RS20A, 46025)"><kbd title="Ctrl + M abre esta pesquisa de qualquer perfil">Ctrl + M</kbd><kbd>Enter</kbd></div>
     <div class="hgrid">
       ${card("novo", "", "Novo programa", "Escolher o perfil e gerar programa + desenho")}
       ${card("msg", "", "Peça pela mensagem", "Colar a medida que veio no WhatsApp: a peça sai pronta para conferir e salvar")}
@@ -8658,24 +8671,34 @@ function homeShow(){
       ${card("zerar", "", "Zerar ferramenta", "Passo a passo animado, com os botões da Fagor e da MCS: a ferramenta que trocou ou o G54")}
       ${card("mold", "", "Moldagem", "FLANGE pelas medidas do molde (eixo e camisa) e passo a passo da moldagem")}
       ${state.userTipo === "adm" ? card("painel", "", "Painel de gestão", "Produção, custo de material e aproveitamento da bucha (só administrador)") : ""}
+      <button type="button" class="hcard" id="hDocs" data-h="docsq" style="display:none"><span class="hic">${hIcone("docs")}</span><span><b></b><small></small></span></button>
     </div>
     <div class="hsec" style="display:flex;align-items:center;justify-content:space-between;gap:10px"><span>Perfis</span>${document.documentElement.classList.contains("modo-celular") ? catOcultoBox("catHideH") : ""}</div>` +
     catGroups().filter(([gname]) => gname !== "Moldagem").map(([gname, list]) => `<div class="hfam">${esc(gname)}</div><div class="hprofs">` +
-      list.filter(t => GEN[t] || t === "dp" || t === "pse142").map(t => `<button type="button" class="hprof" data-prof="${t}" title="${esc(profOptText(t))}">${profThumb(t)}<span>${esc((s => s.length > 16 ? s.replace(/\s*\(.*$/, "") : s)(profCode(t)))}</span>${profTesteTag(t)}</button>`).join("") + catCardsHome(gname) + `</div>`).join("") +
+      list.filter(t => GEN[t] || t === "dp" || t === "pse142").map(t => `<button type="button" class="hprof" data-prof="${t}" data-b="${esc(profBusca(t, gname))}" title="${esc(profOptText(t))}${PROF_FSC[t] ? " · Fast Seal " + PROF_FSC[t].replace(" ", " / ") : ""}">${profThumb(t)}<span>${esc((s => s.length > 16 ? s.replace(/\s*\(.*$/, "") : s)(profCode(t)))}</span>${profTesteTag(t)}</button>`).join("") + catCardsHome(gname) + `</div>`).join("") +
     `</div>`;
   h.style.display = ""; homeClock();
   { const c = $("catHideH"); if (c) c.onchange = e => { catOcultoSet(e.target.checked); homeShow(); }; }
   // pesquisa (usuário 17/11/2026): filtra atalhos e perfis pelo nome / descrição; só número = Ver programa com esse nº
   const fi = $("hFind"), norm = x => String(x || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
-  h.querySelectorAll(".hprof").forEach(b => { b.dataset.q = norm(b.textContent + " " + b.title); b.dataset.c = norm(b.querySelector("span").textContent).replace(/\s+/g, ""); });
-  h.querySelectorAll(".hcard").forEach(b => b.dataset.q = norm(b.textContent));
-  const filt = () => { const q = norm(fi.value).trim(), words = q.split(/\s+/).filter(Boolean), num = /^\d{1,6}$/.test(q);
+  const junta = x => x.replace(/[-'’]/g, "");   // "oring" = "o-ring"
+  h.querySelectorAll(".hprof").forEach(b => { b.dataset.q = junta(norm(b.textContent + " " + b.title + " " + (b.dataset.b || ""))); b.dataset.c = norm(b.querySelector("span").textContent).replace(/\s+/g, "").replace(/^(ps[a-z]\d+)\(.*$/, "$1"); });
+  h.querySelectorAll(".hcard").forEach(b => b.dataset.q = junta(norm(b.textContent + " " + (HCARD_BUSCA[b.dataset.h] || ""))));
+  const hd = $("hDocs"), docNomes = DOCS_BUILTIN.map(d => [d.name, junta(norm(d.name))]);
+  const filt = () => { const q = norm(fi.value).trim(), W0 = junta(q).split(/\s+/).filter(Boolean), W1 = W0.filter(w => !BUSCA_FORA.has(w)), words = W1.length ? W1 : W0, num = /^\d{1,6}$/.test(q);
     const qc = q.replace(/\s+/g, ""), exact = [...h.querySelectorAll(".hprof")].some(b => b.dataset.c === qc);   // código exato (ex.: "psh 106"): só ele
-    const hit = el => exact ? el.dataset.c === qc : !words.length || words.every(w => el.dataset.q.includes(w));
+    const tem = (t, w) => t.includes(w) || (w.length > 4 && w.endsWith("s") && t.includes(w.slice(0, -1)));   // plural
+    const hit = el => exact ? el.dataset.c === qc : !words.length || words.every(w => tem(el.dataset.q, w));
     h.querySelectorAll(".hcard").forEach(b => b.style.display = num ? (b.dataset.h === "ver" ? "" : "none") : hit(b) || (SRV && b.dataset.h === "ver" && /\d/.test(q)) ? "" : "none");
     h.querySelectorAll(".hprofs").forEach(g => { let n = 0; g.querySelectorAll(".hprof").forEach(b => { const v = !num && hit(b); b.style.display = v ? "" : "none"; n += v; });
       g.style.display = n ? "" : "none"; const t = g.previousElementSibling; if (t && t.classList.contains("hfam")) t.style.display = n ? "" : "none"; });
-    const sec = h.querySelector(".hsec"); if (sec) sec.style.display = num || !h.querySelector('.hprof:not([style*="none"])') ? "none" : ""; };
+    const sec = h.querySelector(".hsec"); if (sec) sec.style.display = num || !h.querySelector('.hprof:not([style*="none"])') ? "none" : "";
+    // documentos: pelo nome; sem nada no Início, oferece procurar dentro do texto deles (medida com número continua indo para Programas da I:)
+    const D = words.length && !num && !exact ? docNomes.filter(([, n]) => words.every(w => tem(n, w))).map(([n]) => n) : [];
+    const vazio = words.length && !num && !(SRV && /\d/.test(q)) && ![...h.querySelectorAll(".hprof,.hcard")].some(b => b !== hd && b.style.display !== "none");
+    hd.style.display = D.length || vazio ? "" : "none";
+    hd.querySelector("b").textContent = D.length ? (D.length === 1 ? "1 documento" : D.length + " documentos") + ` com “${fi.value.trim()}”` : `Procurar “${fi.value.trim()}” nos documentos`;
+    hd.querySelector("small").textContent = D.length ? D.slice(0, 3).join(" · ") + (D.length > 3 ? " …" : "") : "Nenhum perfil ou atalho com esse nome"; };
   fi.oninput = filt;
   fi.onkeydown = e => { if (e.key === "Escape"){ if (!fi.value && h.dataset.volta){ homeHide(); return; } fi.value = ""; filt(); return; } if (e.key !== "Enter") return; e.preventDefault();
     const q = fi.value.trim();
@@ -8686,7 +8709,7 @@ function homeShow(){
   h.querySelectorAll("[data-prof]").forEach(b => b.onclick = () => { chooseProf(b.dataset.prof); homeHide(); });
   h.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => catInfo(b.dataset.cat));   // 5.127.0: catálogo sem gerador
   h.querySelectorAll("[data-h]").forEach(b => b.onclick = () => {
-    const k = b.dataset.h; if (k === "painel"){ painelAbrir(); return; } homeHide();   // 5.420.0: o painel abre por cima do Início
+    const k = b.dataset.h; if (k === "painel"){ painelAbrir(); return; } if (k === "docsq"){ docsOpen(fi.value.trim()); return; } homeHide();   // 5.420.0: o painel abre por cima do Início
     if (k === "novo") openProfPicker(); else if (k === "msg") pecaAbrir(""); else if (k === "ver") $("btnVer").click(); else if (k === "alt") $("btnAlt").click();
     else if (k === "past") pastOpen(); else if (k === "abrir") $("file").click(); else if (k === "colar") $("btnPaste").click();
     else if (k === "des3d") $("file3D").click();   // 5.183.0 (usuário: "precisa ser na tela inicial, não dentro de um perfil")
